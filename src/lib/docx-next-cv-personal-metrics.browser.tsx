@@ -675,6 +675,12 @@ export async function captureClassicCvPageFlow(
       const fields: NonNullable<InteriorTextMetrics["cvPageFlow"]>["fields"] = {};
       const pageInkMm: number[] = [];
       const datedRubricLeads: NonNullable<NonNullable<InteriorTextMetrics["cvPageFlow"]>["datedRubricLeads"]> = {};
+      const defaultDatedFlow =
+        sheets.length === 1 && source.settings.cvLayout === "classic" &&
+        source.settings.cvSectionGapMm == null &&
+        !source.cv.data.person.foto &&
+        !Object.keys(source.settings.fieldStyles ?? {}).some((key) => key.startsWith("cv.")) &&
+        !Object.keys(source.cv.elementStyles ?? {}).length;
       const simpleDatedFlow =
         sheets.length === 1 && source.settings.cvLayout === "classic" &&
         source.settings.cvSectionGapMm == null &&
@@ -744,8 +750,9 @@ export async function captureClassicCvPageFlow(
             }
           }
           if (
-            simpleDatedFlow &&
-            inkMm < 270 &&
+            ((simpleDatedFlow && inkMm < 270) ||
+              (defaultDatedFlow && inkMm >= 270 && canvas &&
+                cvSectionLayout(source.cv.data, id.startsWith("cv.entry.schule:") ? "schule" : "erfahrung").width === "full")) &&
             id.endsWith(".description") &&
             /^cv\.entry\.(schule|erfahrung):/.test(id)
           ) {
@@ -784,8 +791,24 @@ export async function captureClassicCvPageFlow(
                   return { id: fieldId, text, lines };
                 });
                 const heightMm = (entry.getBoundingClientRect().height * 297) / frame.height;
-                if (body.every((field) => field !== undefined) && heightMm > 0 && heightMm < 40)
-                  datedFootprints[entryId] = { heightMm, body };
+                if (body.every((field) => field !== undefined) && heightMm > 0 && heightMm < 40) {
+                  if (inkMm < 270) {
+                    datedFootprints[entryId] = { heightMm, body };
+                  } else if (canvas && body.at(-1)?.lines === 2) {
+                    // Recheck the complete description against native half-point
+                    // sizing and the actual rail coupling after the model is built.
+                    const text = body.at(-1)!.text;
+                    const advancePerPt = Math.max(...CLASSIC_WORD_MEASUREMENT_FACES.map((font) => {
+                      canvas.font = `48pt ${font}`;
+                      return (canvas.measureText(text).width * 0.75) / 48;
+                    }));
+                    const widthMm = (box.width * 210) / frame.width;
+                    if (advancePerPt > 0 && widthMm > 0)
+                      datedFootprints[entryId] = {
+                        heightMm, body, oneLineNative: { advancePerPt, widthMm },
+                      };
+                  }
+                }
               }
             }
           }

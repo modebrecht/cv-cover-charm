@@ -254,6 +254,7 @@ export function applyMeasuredCvPageRhythm(
 ) {
   if (part.layout.mode === "classic" && flow.pages === 1 && !flow.tightPages?.includes(1))
     applyMeasuredCvDatedRubricLead(part.blocks, flow.datedRubricLeads);
+  let compactReserveMm = 0;
   for (const block of walkBlocks(part.blocks)) {
     if (block.kind === "table" && !block.position) {
       if (
@@ -307,14 +308,20 @@ export function applyMeasuredCvPageRhythm(
     // established reserve after clamping so that lead is not lost entirely.
     const withReserve = (value: number, reserve: number) =>
       Math.max(0, value - reserve) + reserve * (1 - trim);
-    if (tight && block.id.startsWith("cv.section.") && block.id.endsWith(".heading"))
-      block.beforeMm = withReserve(block.beforeMm, 1.75);
+    if (tight && block.id.startsWith("cv.section.") && block.id.endsWith(".heading")) {
+      const previous = block.beforeMm;
+      block.beforeMm = withReserve(previous, 1.75);
+      compactReserveMm += Math.max(0, previous - block.beforeMm);
+    }
     if (tight && block.id.startsWith("cv.entry.")) {
       if (
         block.id.endsWith(".description") ||
         (part.layout.mode === "sidebar" && block.role === "body")
-      )
-        block.afterMm = withReserve(block.afterMm, 0.52);
+      ) {
+        const previous = block.afterMm;
+        block.afterMm = withReserve(previous, 0.52);
+        compactReserveMm += Math.max(0, previous - block.afterMm);
+      }
       if (/^cv\.entry\.(hobbys|staerken):/.test(block.id))
         block.afterMm = Math.max(0, block.afterMm - 0.24);
     }
@@ -329,6 +336,8 @@ export function applyMeasuredCvPageRhythm(
     if (!linePt || linePt < nativeSizePt - 0.25) continue;
     block.exactLineHeightPt = Math.max(linePt, nativeSizePt);
   }
-  if (part.layout.mode === "classic" && flow.pages === 1 && !flow.tightPages?.includes(1))
-    applyMeasuredCvDatedRowFootprints(part, flow.datedRowFootprints);
+  if (part.layout.mode === "classic" && flow.pages === 1)
+    applyMeasuredCvDatedRowFootprints(
+      part, flow.datedRowFootprints, flow.tightPages?.includes(1) ? compactReserveMm : undefined,
+    );
 }

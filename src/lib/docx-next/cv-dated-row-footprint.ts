@@ -1,16 +1,22 @@
-import { walkBlocks, type DocumentPart } from "./model";
+import { walkBlocks, type DocumentPart, type Paragraph, type TableBlock } from "./model";
 import { twips } from "./xml";
 
 export type CvDatedRowFootprint = {
   heightMm: number;
+  /** Measured advance of a two-line Web description for native line verification. */
+  oneLineNative?: { advancePerPt: number; widthMm: number };
   body: { id: string; text: string; lines: number }[];
 };
+
+type FootprintPacket = { inkBottomMm: number; rows: Record<string, CvDatedRowFootprint> };
+type NativeFootprint = { table: TableBlock; height: number; added: number };
 
 /** Keep the authored footprint if a narrower Word font wraps the editable
  * description to fewer lines. A native minimum may grow normally after edits. */
 export function applyMeasuredCvDatedRowFootprints(
   part: DocumentPart,
-  packet: { inkBottomMm: number; rows: Record<string, CvDatedRowFootprint> } | undefined,
+  packet: FootprintPacket | undefined,
+  compactReserveMm?: number,
 ): void {
   if (
     part.id !== "cv" ||
@@ -21,7 +27,21 @@ export function applyMeasuredCvDatedRowFootprints(
   )
     return;
   let remaining = twips(part.page.heightMm - part.page.margins.bottom - packet.inkBottomMm - 2);
-  for (const table of walkBlocks(part.blocks)) {
+  const tight = compactReserveMm !== undefined;
+  const blocks = walkBlocks(part.blocks);
+  const affected: NativeFootprint[] = [];
+  if (
+    tight &&
+    (remaining < twips(2) ||
+      blocks.some(
+        (block) =>
+          block.kind === "image" ||
+          (block.kind === "table" && !!block.position) ||
+          block.kind === "page-break",
+      ))
+  )
+    return;
+  for (const table of blocks) {
     if (
       table.kind !== "table" ||
       table.position ||
@@ -47,7 +67,8 @@ export function applyMeasuredCvDatedRowFootprints(
       body.length !== proof.body.length ||
       row.cellDecorations ||
       row.cellRowSpans ||
-      row.spanContactColumns
+      row.spanContactColumns ||
+      tight !== Boolean(proof.oneLineNative)
     )
       continue;
     let height = 1,
@@ -81,14 +102,59 @@ export function applyMeasuredCvDatedRowFootprints(
       added += line * (m.lines - 1);
       return true;
     });
-    if (
-      !valid ||
-      !added ||
-      remaining < added ||
-      Math.abs(height - twips(proof.heightMm)) > twips(1.8)
-    )
-      continue;
-    row.minimumHeightMm = (height * 25.4) / 1440;
-    remaining -= added; // charge the worst case: Word used one line for each field
+    if (!valid || !added || Math.abs(height - twips(proof.heightMm)) > twips(1.8)) continue;
+    if (tight) {
+      const p = body.at(-1) as Paragraph;
+      const run = p.runs[0];
+      const railWidth = table.columnWidthsMm?.[0];
+      if (!railWidth || !proof.oneLineNative || run.style.trackingPt || run.style.bold) continue;
+      const outerWidth =
+        table.widthMm ?? part.page.widthMm - part.page.margins.left - part.page.margins.right;
+      const nativeWidth =
+        outerWidth -
+        railWidth -
+        (table.indentMm ?? 0) -
+        (p.indentMm ?? 0) -
+        (p.rightIndentMm ?? 0) -
+        2 * (table.decoration?.paddingXMm ?? 0);
+      const width = Math.min(nativeWidth, proof.oneLineNative.widthMm);
+      const sizePt = Math.round(run.style.sizePt * 2) / 2;
+      const scale = (run.style.horizontalScalePct ?? 100) / 100;
+      const advanceMm = (proof.oneLineNative.advancePerPt * sizePt * scale * 25.4) / 72;
+      // A near-fit in the common fallback can fit on one line in the
+      // requested Word face. The only change is a floor equal to the
+      // proven two-line Web footprint; a real two-line row still flows.
+      if (!(advanceMm > 0 && advanceMm <= width * 1.065)) continue;
+      // This footprint is already reserved on the Web sheet. Charge only
+      // any amount above its measured row instead of charging the line twice.
+      affected.push({ table, height, added: Math.max(0, height - twips(proof.heightMm)) });
+    } else if (remaining >= added) {
+      row.minimumHeightMm = (height * 25.4) / 1440;
+      remaining -= added;
+    }
   }
+  if (!tight || !affected.length || affected.length > 2) return;
+  const headings = blocks.filter(
+    (block): block is Paragraph =>
+      block.kind === "paragraph" &&
+      /^cv\.section\..+\.heading$/.test(block.id) &&
+      !block.flowSurface?.paddingYMm,
+  );
+  const descriptions = blocks.filter(
+    (block): block is Paragraph =>
+      block.kind === "paragraph" &&
+      /^cv\.entry\.(schule|erfahrung|custom:).+\.description$/.test(block.id),
+  );
+  const lead = 1;
+  const tail = 0.38;
+  const cost =
+    affected.reduce((total, row) => total + row.added, 0) +
+    headings.length * twips(lead) +
+    descriptions.length * twips(tail);
+  // The compact pass already removed native whitespace from this
+  // actual page. Reuse only its measured-out allowance plus spare space.
+  if (cost > remaining + twips(compactReserveMm ?? 0)) return;
+  for (const { table, height } of affected) table.rows[0].minimumHeightMm = (height * 25.4) / 1440;
+  for (const p of headings) p.beforeMm += lead;
+  for (const p of descriptions) p.afterMm += tail;
 }

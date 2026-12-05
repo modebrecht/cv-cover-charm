@@ -66,8 +66,9 @@ function fixture(): { part: DocumentPart; rail: TableBlock } {
     id: "cv",
     layout: { mode: "classic" },
     page: {
+      widthMm: 210,
       heightMm: 297,
-      margins: { bottom: 20 },
+      margins: { bottom: 20, left: 20, right: 20 },
     },
     blocks: [rail],
   } as DocumentPart;
@@ -106,4 +107,43 @@ test("leave tight pages, stale content and incompatible native rows alone", () =
     applyMeasuredCvDatedRowFootprints(part, p);
     expect(rail).toEqual(before);
   }
+});
+
+test("a close two-line row on a compact sheet retains an editable native footprint", () => {
+  const make = () => {
+    const { part, rail } = fixture();
+    part.page.margins.bottom = 5;
+    rail.columnWidthsMm = [27, null];
+    const packet = {
+      inkBottomMm: 282,
+      rows: {
+        [id]: {
+          ...structuredClone(proof.rows[id]),
+          oneLineNative: { advancePerPt: 35, widthMm: 139 },
+        },
+      },
+    };
+    const description = rail.rows[0].cells[1][2] as Paragraph;
+    const heading = field("heading", 280, 24);
+    heading.id = "cv.section.erfahrung.heading";
+    part.blocks.unshift(heading);
+    return { part, rail, description, heading, packet };
+  };
+  const { part, rail, description, heading, packet } = make();
+  const original = structuredClone(description);
+  applyMeasuredCvDatedRowFootprints(part, packet, 1);
+  expect(twips(rail.rows[0].minimumHeightMm!)).toBe(1259);
+  expect(description.afterMm).toBeCloseTo(original.afterMm + 0.38);
+  expect(description.runs).toEqual(original.runs);
+  expect(heading.beforeMm).toBe(1);
+  const longer = make();
+  longer.packet.rows[id].oneLineNative.advancePerPt = 45;
+  applyMeasuredCvDatedRowFootprints(longer.part, longer.packet, 1);
+  expect(longer.rail.rows[0].minimumHeightMm).toBeUndefined();
+  expect(longer.heading.beforeMm).toBe(0);
+  const full = make();
+  full.packet.inkBottomMm = 291.8;
+  applyMeasuredCvDatedRowFootprints(full.part, full.packet, 0);
+  expect(full.rail.rows[0].minimumHeightMm).toBeUndefined();
+  expect(full.heading.beforeMm).toBe(0);
 });
