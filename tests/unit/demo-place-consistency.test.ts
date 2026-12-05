@@ -27,7 +27,29 @@ describe("editor demo place consistency", () => {
       "Beispiel AG, Hubersdorf",
       "Muster GmbH, Hubersdorf",
     ]);
-    expect(DEMO_CV.referenzen[0]?.funktion).toBe("Klassenlehrer, Schulhaus Zentrum");
+    expect(DEMO_CV.referenzen[0]?.funktion).toBe("Klassenlehrerin, Schulhaus Zentrum");
+  });
+
+  test("the three demos tell one coherent apprenticeship story", () => {
+    expect(DEMO_DATA.geburtsdatum).toBe("14.03.2012");
+    expect(DEMO_CV.person.geburtsdatum).toBe(DEMO_DATA.geburtsdatum);
+    expect(DEMO_CV.schule.map(({ zeit }) => zeit)).toEqual(["2024 – heute", "2018 – 2024"]);
+    expect(DEMO_CV.schule[0].titel).toContain("Sek E");
+    expect(DEMO_LETTER.empfaengerName).toBe(DEMO_DATA.ansprechperson);
+    expect(DEMO_CV.referenzen[0]?.name).toBe("Frau Nina Keller");
+    expect(DEMO_CV.referenzen[0]?.name).not.toBe(DEMO_LETTER.empfaengerName);
+    expect(
+      DEMO_CV.customSections
+        ?.flatMap(({ entries }) => entries)
+        .every(
+          ({ zeit, titel, ort, beschreibung }) => ![zeit, titel, ort, beschreibung].some(Boolean),
+        ),
+    ).toBe(true);
+    expect(DEMO_LETTER.text).toContain(DEMO_DATA.lehrbeginn);
+    expect(DEMO_LETTER.text).toContain(DEMO_DATA.lehrbetrieb);
+    expect(DEMO_LETTER.text).toContain("September 2026");
+    expect(DEMO_LETTER.text).toContain("Python-Skript");
+    expect(DEMO_CV.erfahrung[0].beschreibung).toContain("Python-Skript");
   });
 
   test("all title page templates omit demo place and date, but preserve legacy authored values", () => {

@@ -1,6 +1,6 @@
-import { DEMO_DATA } from "../../../src/components/cover/types";
-import { DEMO_CV, emptyCv } from "../../../src/components/cv/types";
-import { DEMO_LETTER, emptyLetterDesign } from "../../../src/components/letter/types";
+import { LEGACY_DEMO_COVER, LEGACY_DEMO_CV, LEGACY_DEMO_LETTER } from "../legacy-demo-dossier";
+import { emptyCv } from "../../../src/components/cv/types";
+import { emptyLetterDesign } from "../../../src/components/letter/types";
 import { coverPdfDocumentFromSaved } from "../../../src/lib/dossier-pdf-document";
 import type { DossierAppSnapshot } from "../../../src/lib/docx-next/build-model";
 import { buildCustomBlocks } from "../../../src/components/cover/layouts-base";
@@ -469,14 +469,13 @@ export function briefChromeFixture(stackedFooter = false): DossierAppSnapshot {
 export function briefFixture(kind: BriefFixture = "normal"): DossierAppSnapshot {
   const cover = coverPdfDocumentFromSaved({
     template: "brief",
-    // Keep legacy authored place/date as an explicit DOCX test case.
-    data: { ...structuredClone(DEMO_DATA), ort: "Hubersdorf", datum: "15.11.2026" },
+    data: structuredClone(LEGACY_DEMO_COVER),
     fontScale: 1,
   })!;
   const input: DossierAppSnapshot = {
     cover,
     letter: {
-      data: structuredClone(DEMO_LETTER),
+      data: structuredClone(LEGACY_DEMO_LETTER),
       design: {
         ...emptyLetterDesign(),
         template: "brief",
@@ -485,7 +484,7 @@ export function briefFixture(kind: BriefFixture = "normal"): DossierAppSnapshot 
       },
     },
     cv: {
-      data: structuredClone(DEMO_CV),
+      data: structuredClone(LEGACY_DEMO_CV),
       design: {
         template: "brief",
         colors: { ink: "#111111", accent: "#244a61" },

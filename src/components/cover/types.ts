@@ -586,7 +586,7 @@ export const DEMO_DATA: CoverData = {
   plzOrt: "4535 Hubersdorf",
   telefon: "079 123 45 67",
   email: "lea.mueller@example.ch",
-  geburtsdatum: "14.03.2010",
+  geburtsdatum: "14.03.2012",
   lehrbetrieb: "Beispiel AG",
   ansprechperson: "Herr Thomas Weber",
   betriebAdresse: "Industriestrasse 8, 4535 Hubersdorf",

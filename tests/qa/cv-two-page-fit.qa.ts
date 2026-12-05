@@ -1,5 +1,6 @@
+import { LEGACY_DEMO_CV } from "../fixtures/legacy-demo-dossier";
 import { expect, test, type Page } from "@playwright/test";
-import { DEMO_CV, type CvData, type CvDesign } from "../../src/components/cv/types";
+import { type CvData, type CvDesign } from "../../src/components/cv/types";
 import { BASE_URL, waitEditorReady } from "../e2e/support/dossier-gallery-shared";
 import { collectDocument, documentRoots } from "./pagination-browser";
 import { mkdir, writeFile, readFile } from "node:fs/promises";
@@ -82,7 +83,7 @@ async function snapshot(page: Page) {
 test("two-page: prior Masonry must not change the resulting full-width split", async ({ page }) => {
   const results = [];
   for (const compact of [false, true]) {
-    const data = structuredClone(DEMO_CV);
+    const data = structuredClone(LEGACY_DEMO_CV);
     data.person.foto = "";
     if (compact)
       data.sectionLayouts = Object.fromEntries(
@@ -154,7 +155,7 @@ for (const layout of ["classic", "modern"]) {
   test(`two-page ${layout}: an oversized experience rubric reuses page one and continues on page two`, async ({
     page,
   }) => {
-    const data = structuredClone(DEMO_CV);
+    const data = structuredClone(LEGACY_DEMO_CV);
     data.person.foto = "";
     data.schule = [];
     data.sprachen = [];
@@ -163,7 +164,7 @@ for (const layout of ["classic", "modern"]) {
     data.referenzen = [];
     data.customSections = [];
     data.erfahrung = Array.from({ length: 10 }, (_, index) => ({
-      ...DEMO_CV.erfahrung[0],
+      ...LEGACY_DEMO_CV.erfahrung[0],
       id: `continued-experience-${index}`,
       titel: `Praxis${String(index + 1).padStart(2, "0")}`,
       ort: "Beispiel AG",
@@ -229,7 +230,7 @@ for (const layout of ["classic", "modern"]) {
   test(`two-page ${layout}: preserves custom typography and source order, repeats and exports PDF`, async ({
     page,
   }) => {
-    const data = structuredClone(DEMO_CV);
+    const data = structuredClone(LEGACY_DEMO_CV);
     data.person.foto = "";
     const root = await load(page, data, layout, {
       bodyScale: 1.08,
@@ -256,7 +257,7 @@ for (const mirrored of [false, true]) {
     page,
   }) => {
     if (mirrored) await page.setViewportSize({ width: 390, height: 844 });
-    const data = structuredClone(DEMO_CV);
+    const data = structuredClone(LEGACY_DEMO_CV);
     data.person.foto = approvedProject.cv.data.person.foto;
     data.sprachen = Array.from({ length: 10 }, (_, i) => ({
       id: `language-${i}`,
@@ -293,7 +294,7 @@ for (const mirrored of [false, true]) {
 test("two-page: custom continuation top and section spacing are measured and preserved", async ({
   page,
 }) => {
-  const data = structuredClone(DEMO_CV);
+  const data = structuredClone(LEGACY_DEMO_CV);
   data.person.foto = "";
   await load(
     page,
@@ -314,7 +315,7 @@ test("two-page: custom continuation top and section spacing are measured and pre
 test("two-page: an impossible fit retains the source instead of clipping or shrinking", async ({
   page,
 }) => {
-  const data = structuredClone(DEMO_CV);
+  const data = structuredClone(LEGACY_DEMO_CV);
   data.person.foto = "";
   data.erfahrung = Array.from({ length: 30 }, (_, i) => ({
     ...data.erfahrung[0],
@@ -335,7 +336,7 @@ test("two-page: an impossible fit retains the source instead of clipping or shri
 });
 
 test("two-page: protects a free second-page rubric and its coordinates", async ({ page }) => {
-  const data = structuredClone(DEMO_CV);
+  const data = structuredClone(LEGACY_DEMO_CV);
   data.person.foto = "";
   data.sectionLayouts = {
     staerken: { page: 2, positioning: "free", width: "half", x: 25, y: 80, widthMm: 65 },

@@ -1,7 +1,7 @@
+import { LEGACY_DEMO_CV } from "../fixtures/legacy-demo-dossier";
 import type { EditableProject } from "../e2e/support/native-docx-fixture";
 import { expect, test, type Page } from "@playwright/test";
 import {
-  DEMO_CV,
   CV_SECTION_ORDER,
   cvSectionOrder,
   type CvData,
@@ -16,7 +16,7 @@ import { readZipEntries } from "../../src/lib/docx-next/zip";
 import { createCanvas } from "@napi-rs/canvas";
 
 function splitFixture() {
-  const data = structuredClone(DEMO_CV);
+  const data = structuredClone(LEGACY_DEMO_CV);
   data.person.foto = "";
   data.sectionLayouts = Object.fromEntries(
     cvSectionOrder(data).map((key, index) => [
@@ -102,7 +102,7 @@ function denseFixture(count: number) {
 }
 
 function unevenMasonryFixture(targetPage: 1 | 2 = 1) {
-  const data = structuredClone(DEMO_CV);
+  const data = structuredClone(LEGACY_DEMO_CV);
   data.person.foto = "";
   data.hidden = Object.fromEntries(CV_SECTION_ORDER.map((key) => [key, true]));
   data.customSections = [

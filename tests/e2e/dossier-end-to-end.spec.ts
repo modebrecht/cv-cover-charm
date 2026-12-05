@@ -2,6 +2,7 @@ import { openEditorArea } from "./support/editor-area";
 import { expect, test, type Page } from "@playwright/test";
 import { mkdir, readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
+import { readZipEntries } from "../../src/lib/docx-next/zip";
 
 const BASE_URL = "http://127.0.0.1:4173";
 const GALLERY_DIR = process.env.DOSSIER_GALLERY_DIR;
@@ -90,6 +91,10 @@ async function downloadCompleteDossier(page: Page) {
   const pdfText = await extractPdfText(path ?? "");
   expect(pdfText).toContain("Bewerbung um eine Lehrstelle als Informatiker/in EFZ");
   expect(pdfText).toContain("Herr Thomas Weber");
+  expect(pdfText).toContain("Frau Nina Keller");
+  expect(pdfText).toContain("Sek E");
+  expect(pdfText).toContain("Python-Skript");
+  expect(pdfText).not.toMatch(/Sohn von|Bruder von/);
   expect(pdfText).toContain("Guten Tag");
 
   if (GALLERY_DIR) {
@@ -101,7 +106,7 @@ async function downloadCompleteDossier(page: Page) {
 test.describe("complete dossier end-to-end", () => {
   test.setTimeout(180_000);
 
-  test("Beispieldaten in allen drei Bereichen erzeugen ein echtes Gesamtdossier-PDF", async ({
+  test("Beispieldaten in allen drei Bereichen erzeugen ein echtes Gesamtdossier als PDF und Word", async ({
     page,
   }) => {
     await page.goto(BASE_URL, { waitUntil: "domcontentloaded" });
@@ -117,7 +122,7 @@ test.describe("complete dossier end-to-end", () => {
         data?.betreff === "Bewerbung um eine Lehrstelle als Informatiker/in EFZ" &&
         data?.absenderName === "Lea Müller" &&
         typeof data?.text === "string" &&
-        data.text.includes("Die Informatik begeistert mich")
+        data.text.includes("Schnupperlehre bei der Beispiel AG")
       );
     });
     await applyExampleData(page, "/lebenslauf", "lebenslauf:v1", (saved) => {
@@ -126,6 +131,21 @@ test.describe("complete dossier end-to-end", () => {
     });
 
     await downloadCompleteDossier(page);
+    await page.getByRole("button", { name: "Gesamtdossier herunterladen", exact: true }).click();
+    const dialog = page.getByRole("dialog", { name: "Dossier herunterladen" });
+    await dialog.getByRole("radio", { name: "Bearbeitbares Dossier (DOCX)" }).click();
+    const [word] = await Promise.all([
+      page.waitForEvent("download", { timeout: 45_000 }),
+      dialog.getByRole("button", { name: "DOCX herunterladen", exact: true }).click(),
+    ]);
+    expect(word.suggestedFilename()).toMatch(/\.docx$/);
+    const xml = readZipEntries(await readFile((await word.path())!))
+      .filter(({ name }) => /^word\/(document|header\d+|footer\d+)\.xml$/.test(name))
+      .map(({ bytes }) => new TextDecoder().decode(bytes))
+      .join("\n");
+    expect(xml).toContain("Nina Keller");
+    expect(xml).toContain("Python-Skript");
+    expect(xml).not.toMatch(/Sohn von|Bruder von/);
   });
 
   test("alle 39 Motivationsschreiben-Vorlagen sind auswählbar und Fresh-Designs bleiben gespeichert", async ({
