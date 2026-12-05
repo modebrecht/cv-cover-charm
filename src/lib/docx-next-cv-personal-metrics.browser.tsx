@@ -200,16 +200,21 @@ export async function captureClassicCvBody(
 export async function captureClassicDatedEntryGaps(
   source: DossierAppSnapshot,
 ): Promise<InteriorTextMetrics["cvDatedEntryGaps"]> {
+  const opening = ["modern", "brief"].includes(source.cv.design.template);
   if (
-    !registeredAppCvProfile(source.cv.design.template)?.measureDefaultDatedEntryGaps ||
+    (!opening && !registeredAppCvProfile(source.cv.design.template)?.measureDefaultDatedEntryGaps) ||
     source.settings.cvLayout !== "classic" || source.cv.design.useElements ||
     !cvSectionOrder(source.cv.data).every((key) => {
       const l = cvSectionLayout(source.cv.data, key);
       return l.width === "full" && l.positioning === "flow" && l.packing === "rows";
     })
   ) return;
-  return withMeasuredClassicCv(source, (host) => {
+  const authored = opening ? { ...source, cv: { ...source.cv, design: {
+    ...source.cv.design, font: source.settings.cvPreviewFont ?? source.cv.design.font,
+  } } } : source;
+  return withMeasuredClassicCv(authored, (host) => {
     const result: NonNullable<InteriorTextMetrics["cvDatedEntryGaps"]> = {};
+    if (opening && host.querySelectorAll("[data-cv-page]").length !== 1) return result;
     const visited = new Set<string>();
     for (const row of host.querySelectorAll<HTMLElement>("[data-cv-page] [data-cv-entry]")) {
       const css = getComputedStyle(row);
@@ -639,6 +644,8 @@ export async function captureClassicCvPageFlow(
             continue;
           let horizontalScalePct: number | undefined;
           let nativeHalfPointReserve: true | undefined;
+          let proseAdvancePerPt: number | undefined;
+          let proseTrackWidthMm: number | undefined;
           if (
             canvas &&
             (id.endsWith(".description") || /^cv\.entry\.(hobbys|staerken):/.test(id)) &&
@@ -660,6 +667,15 @@ export async function captureClassicCvPageFlow(
             const widthPt = ((box.width / frame.width) * 210 * 72) / 25.4 - 1;
             const text = node.textContent.trim();
             if (lines.size > 0 && Number.isFinite(sizePt) && widthPt > 0) {
+              if (lines.size === 1 && id.endsWith(".description") &&
+                  source.settings.cvLayout === "classic" && sheets.length === 1 &&
+                  ["modern", "brief"].includes(source.cv.design.template)) {
+                proseTrackWidthMm = box.width * 210 / frame.width;
+                proseAdvancePerPt = Math.max(...CLASSIC_WORD_MEASUREMENT_FACES.map(font => {
+                  canvas.font = `48pt ${font}`;
+                  return canvas.measureText(text).width * 0.75 / 48;
+                }));
+              }
               const fit = fitClassicProseAdvance(canvas, text, sizePt, widthPt, lines.size);
               if (fit && (!fit.extraLines || inkMm >= 270)) {
                 horizontalScalePct = fit.pct;
@@ -687,8 +703,30 @@ export async function captureClassicCvPageFlow(
               labelWidthMm = Math.max(...widths) + 1;
             }
           }
+          let dateAdvancePerPt: number | undefined;
+          if (canvas && source.settings.cvLayout === "classic" &&
+              ["modern", "brief"].includes(source.cv.design.template) && id.endsWith(".date") &&
+              /^cv\.entry\.(schule|erfahrung|custom:)/.test(id) &&
+              !node.children.length && !/\n/.test(node.textContent.trim())) {
+            const range = document.createRange();
+            range.selectNodeContents(node);
+            const rows = new Set([...range.getClientRects()]
+              .filter(r => r.width > 0).map(r => Math.round(r.top * 2)));
+            if (rows.size === 1) {
+              const text = node.textContent.trim();
+              const widths = CLASSIC_WORD_MEASUREMENT_FACES.flatMap(font =>
+                ["normal", "italic"].map(style => {
+                  canvas.font = `${style} 48pt ${font}`;
+                  return canvas.measureText(text).width * 0.75 / 48;
+                }));
+              const value = Math.max(...widths);
+              if (value > 0 && Number.isFinite(value)) dateAdvancePerPt = value;
+            }
+          }
           const metric = {
             page: index + 1,
+            ...(dateAdvancePerPt ? { dateAdvancePerPt } : {}),
+            ...(proseAdvancePerPt && proseTrackWidthMm ? { proseAdvancePerPt, proseTrackWidthMm } : {}),
             ...(Number.isFinite(linePt) && linePt > 0 ? { linePt } : {}),
             ...(horizontalScalePct ? { horizontalScalePct } : {}),
             ...(nativeHalfPointReserve ? { nativeHalfPointReserve } : {}),

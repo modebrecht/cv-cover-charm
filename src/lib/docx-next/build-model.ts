@@ -3302,12 +3302,15 @@ export function buildDossierDocModel(
       const layout = cvSectionLayout(data, key);
       return layout.width === "full" && layout.positioning === "flow" && layout.packing === "rows";
     });
-  if (includeCv && readingRows && cvVariant === "classic" && appCvProfile?.measureDefaultDatedEntryGaps) {
+  if (includeCv && readingRows && cvVariant === "classic" &&
+      (appCvProfile?.measureDefaultDatedEntryGaps ||
+       (exportPart === "cv" && ["modern", "brief"].includes(cd.template)))) {
     for (const block of walkBlocks(cvPart.blocks)) {
       if (block.kind !== "table" || block.position || block.rows.length !== 1 || !block.id.endsWith(".dateRail"))
         continue;
       const match = capturedInteriorMetrics?.cvDatedEntryGaps?.[block.id.slice(0, -9)];
-      if (match) applyDatedRowGaps(block, match, Boolean(reviewedCompactRows));
+      if (match) applyDatedRowGaps(block, match, Boolean(reviewedCompactRows ||
+        (exportPart === "cv" && ["modern", "brief"].includes(cd.template))));
     }
   }
   if (useReviewedDatedOpeningCadence) {

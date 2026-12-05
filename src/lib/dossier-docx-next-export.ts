@@ -608,7 +608,8 @@ async function createDossierDocxNextFromSnapshot(
           ).catch(() => undefined)
         : undefined;
     const authoredDatedEntryGaps =
-      profileCv?.measureDefaultDatedEntryGaps &&
+      (profileCv?.measureDefaultDatedEntryGaps || (part === "cv" &&
+        ["modern", "brief"].includes(source.cv.design.template))) &&
       classicChrome?.headerMode === "compact" && !classicChrome.headerDifferentFirstPage &&
       !source.settings.margins?.cv &&
       !source.cv.design.paperColor && !Object.keys(source.cv.design.colors).length &&

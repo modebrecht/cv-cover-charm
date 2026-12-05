@@ -350,6 +350,34 @@ for (const [i, entry] of cases.entries()) {
     }
     const writerPdf = info.outputPath("writer.pdf");
     await writer(docx, writerPdf, "pdf");
+    // Prevent reintroducing the two accidental breaks, while keeping the
+    // full-page visual acceptance test separate.
+    if (n === 1 || n === 3) {
+      const [app, word] = await Promise.all([readTextPages(pdf), readTextPages(writerPdf)]);
+      const phrase =
+        n === 1
+          ? "Mit einer Lernenden Reifen geprüft, Licht eingestellt und Werkzeuge sortiert."
+          : "September 2026";
+      const sameLine = (sheet: (typeof app)[0]) => {
+        const lines = new Map<number, { x: number; text: string }[]>();
+        for (const item of sheet) {
+          const key = Math.round(item.transform[5] * 4);
+          const row = lines.get(key) ?? [];
+          row.push({ x: item.transform[4], text: item.str });
+          lines.set(key, row);
+        }
+        return [...lines.values()].some((row) =>
+          norm(
+            row
+              .sort((a, b) => a.x - b.x)
+              .map((item) => item.text)
+              .join(""),
+          ).includes(norm(phrase)),
+        );
+      };
+      expect(sameLine(app[0]), "Source has an intentional single line").toBe(true);
+      expect(sameLine(word[0]), "DOCX retains the source line break choice").toBe(true);
+    }
     // Check the two independent text tracks, not a flattened screenshot. The
     // separate visual acceptance script still applies the full-page 99% gate.
     if (n === 11 || n === 41) {

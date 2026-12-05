@@ -197,6 +197,35 @@ export function applyMeasuredCvPageRhythm(
         block.id.endsWith(".dateRail")
       )
         block.compactReadingBoundaries = "one-twip";
+      if (part.layout.mode === "classic" && block.id.endsWith(".dateRail") &&
+          block.rows.length === 1 && block.columnWidthsMm?.[0]) {
+        const date = block.rows[0].cells[0]?.[0];
+        if (date?.kind === "paragraph" && date.runs.length === 1 &&
+            date.runs[0].style.horizontalScalePct === undefined &&
+            !date.runs[0].style.trackingPt) {
+          const metric = splitMetrics[date.id] ?? flow.fields[date.id];
+          const advance = metric?.dateAdvancePerPt;
+          const width = (block.columnWidthsMm[0] - 2 * (block.decoration?.paddingXMm ?? 0)) * 72/25.4;
+          const size = Math.round(date.runs[0].style.sizePt * 2) / 2;
+          if (advance && width > 0 && size > 0) {
+            const body = block.rows[0].cells[1] ?? [];
+            const paragraphs = body.filter((item): item is Extract<DocBlock,{kind:"paragraph"}> =>
+              item.kind === "paragraph");
+            // The date may use the existing gutter but may not move the main story.
+            const gap = paragraphs.length && paragraphs.length === body.length
+              ? Math.min(...paragraphs.map(p => p.indentMm ?? 0)) : 0;
+            const delta = Math.max(0, Math.min(gap - .65, (size * advance + .4 - width)*25.4/72));
+            const pct = Math.floor((width + delta * 72/25.4 - .4) * 100 / (size * advance));
+            if (pct >= 90) {
+              if (delta > .05) {
+                block.columnWidthsMm[0] += delta;
+                paragraphs.forEach(p => { p.indentMm = (p.indentMm ?? 0) - delta; });
+              }
+              if (pct < 100) date.runs[0].style = {...date.runs[0].style, horizontalScalePct: pct};
+            }
+          }
+        }
+      }
       // Word requires a paragraph after each language table. It is structure,
       // not another blank line between levels, so give it the minimum height.
       if (
@@ -222,6 +251,14 @@ export function applyMeasuredCvPageRhythm(
           ? { sizePt: Math.max(8, block.runs[0].style.sizePt - 0.5) }
           : {}),
       };
+    if (metric?.proseAdvancePerPt && metric.proseTrackWidthMm && block.runs.length === 1 &&
+        block.runs[0].style.horizontalScalePct === undefined && !block.runs[0].style.trackingPt) {
+      const run = block.runs[0];
+      const sizePt = Math.round(run.style.sizePt * 2) / 2;
+      const pct = Math.floor((metric.proseTrackWidthMm * 72/25.4 - .25) * 100 /
+        (metric.proseAdvancePerPt * sizePt));
+      if (pct >= 90 && pct < 100) run.style = {...run.style, horizontalScalePct:pct};
+    }
     const tight = flow.tightPages?.includes(metric?.page ?? 0);
     if (tight && block.id.startsWith("cv.section.") && block.id.endsWith(".heading"))
       block.beforeMm = Math.max(0, block.beforeMm - 1.75);

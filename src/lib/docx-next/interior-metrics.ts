@@ -33,6 +33,10 @@ export type InteriorTextMetrics = {
         linePt?: number;
         horizontalScalePct?: number;
         labelWidthMm?: number;
+        /** Maximum measured advance of a one-line date, in points per point of font size. */
+        dateAdvancePerPt?: number;
+        proseAdvancePerPt?: number;
+        proseTrackWidthMm?: number;
         nativeHalfPointReserve?: true;
         fragments?: { page: number; text: string; linePt?: number; horizontalScalePct?: number; nativeHalfPointReserve?: true }[];
       }
