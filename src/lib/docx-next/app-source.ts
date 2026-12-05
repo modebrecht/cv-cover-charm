@@ -465,6 +465,12 @@ function captureSavedAppDocxNextInput(part?: DocumentPart["id"]) {
     cv ?? cvPdfDocumentFromSaved({ data: {}, design: { template: "modern", font: "sans" } })!,
     {},
     part,
+    !letter || !cv
+      ? {
+          ...(!letter ? { letter: true as const } : {}),
+          ...(!cv ? { cv: true as const } : {}),
+        }
+      : undefined,
   );
   prepareAppWordLayout(source, part);
   assertAppDocxNextSource(source, part);

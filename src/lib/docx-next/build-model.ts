@@ -693,8 +693,7 @@ export function buildDossierDocModel(
   const nativeLetterContentBox =
     nativePaginationLetter && settings.chrome
       ? letterPageGeometry(letter.data, letter.design, {
-          chromeOptions: resolveDossierChromeSnapshot({ cover, letter, cv }, settings.chrome).letter
-            .options,
+          chromeOptions: resolveDossierChromeSnapshot(input, settings.chrome).letter.options,
           pageMargins: settings.margins?.letter ?? null,
         }).content
       : undefined;
@@ -705,7 +704,7 @@ export function buildDossierDocModel(
           0,
           "classic",
           cv.design.sidebarPct,
-          resolveDossierChromeSnapshot({ cover, letter, cv }, settings.chrome).cv.options,
+          resolveDossierChromeSnapshot(input, settings.chrome).cv.options,
           {
             pageMargins: settings.margins?.cv ?? null,
             continuationTopMarginMm: settings.cvContinuationTopMarginMm ?? null,
@@ -2064,7 +2063,7 @@ export function buildDossierDocModel(
         }
       : undefined);
   if (chromeState) {
-    const resolved = resolveDossierChromeSnapshot({ cover, letter, cv }, chromeState);
+    const resolved = resolveDossierChromeSnapshot(input, chromeState);
     for (const target of interiorParts) {
       const scope = target.id as "letter" | "cv";
       const { options, contact, content } = resolved[scope];
@@ -2797,7 +2796,7 @@ export function buildDossierDocModel(
     const signature = target.id === "cover" ? undefined
       : nextTemplate(input[target.id].design.template).interiorCornerSignature;
     if (signature && target.id !== "cover" && chromeState) {
-      signatureChrome ??= resolveDossierChromeSnapshot({ cover, letter, cv }, chromeState);
+      signatureChrome ??= resolveDossierChromeSnapshot(input, chromeState);
       const options = signatureChrome[target.id].options;
       const mode = options && effectiveDossierHeaderModeForOptions(options, 0);
       if (mode === "compact" || mode === "contact") {

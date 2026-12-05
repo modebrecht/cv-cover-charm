@@ -3,6 +3,7 @@ import type { StyleOverrides } from "@/components/cover/layouts";
 import type { CvData, CvDesign, CvPlacements } from "@/components/cv/types";
 import type { LetterData, LetterDesign } from "@/components/letter/types";
 import type { DossierChromeState } from "@/lib/dossier-chrome";
+import type { DossierChromeMissingDocuments } from "@/lib/dossier-resolved-chrome";
 import type { DossierPhotoStyle } from "@/lib/dossier-photo";
 import type { CvPhotoPlacement } from "@/components/cv/photo-place";
 import type { Alignment, PageMargins, TextStyle } from "./model";
@@ -35,6 +36,7 @@ export type DossierAppSnapshot = {
   cv: DossierCvSource;
   settings: {
     chrome?: DossierChromeState;
+    chromeMissingDocuments?: DossierChromeMissingDocuments;
     margins?: Partial<Record<"letter" | "cv", PageMargins>>;
     cvLayout?: CvLayoutInput;
     /** The canonical preview uses the authored face, independently of Word. */

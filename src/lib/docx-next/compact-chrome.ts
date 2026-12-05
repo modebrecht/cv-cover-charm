@@ -327,7 +327,7 @@ export function composeSourceCompactBands(
       shapes.push(...paintCoveCompactMasthead(shapes.pop()!, source.colors));
     } else if (!options.headerBackgroundColor && policy.coveCompactChrome === "cv" && source) {
       const band = part.headerShapes!.at(-1)!;
-      band.fill = { color: color(source.colors.primary, headerColor) };
+      band.fill = { color: color(source.colors.primary, color(headerColor, "FFFFFF")) };
     } else if (!options.headerBackgroundColor && policy.orbitMasthead && source) {
       const shapes = part.headerShapes!;
       shapes.push(...paintOrbitCompactMasthead(shapes.pop()!, source.colors, palette?.motifOpacity ?? 1));

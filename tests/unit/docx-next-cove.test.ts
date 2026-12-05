@@ -5,6 +5,8 @@ import { validateDecoration, decorationAssetKey } from "../../src/lib/docx-next/
 import { COVE_FIXTURES, coveFixture } from "../fixtures/docx-next/cove";
 import { paintCoveCompactFooter, paintCoveCompactMasthead } from "../../src/lib/docx-next/compact-masthead";
 import { firstPageChromePaint } from "../../src/lib/docx-next/page-artwork";
+import { composeSourceCompactBands } from "../../src/lib/docx-next/compact-chrome";
+import { DEFAULT_DOSSIER_CHROME_STATE } from "../../src/lib/dossier-chrome";
 import { COVE } from "../../src/lib/docx-next/templates";
 describe("Cove shared asymmetric stationery", () => {
   test("fixtures retain semantic identities and portable deterministic data", () => {
@@ -60,6 +62,27 @@ describe("Cove shared asymmetric stationery", () => {
     const bundled = firstPageChromePaint(isolated);
     expect(bundled.header?.layers?.some((layer) => layer.id.includes(".wash:"))).not.toBe(true);
     expect(bundled.body.map((band) => band.layers?.length)).toEqual([2, 4]);
+  });
+  test("a lone CV with no authored primary colour keeps a valid native compact band", () => {
+    const part = buildDossierDocModel(coveFixture()).cv;
+    part.header = [];
+    part.firstHeader = [];
+    composeSourceCompactBands(
+      part,
+      {
+        ...DEFAULT_DOSSIER_CHROME_STATE.shared,
+        headerMode: "compact",
+        footerMode: "compact",
+        borderEnabled: false,
+      },
+      {},
+      { footerOpacity: 1, useResolvedPaletteDefaults: true, coveCompactChrome: "cv" },
+      { template: "cove", colors: {} },
+    );
+    const band = part.headerShapes?.find((shape) => shape.id === "cv.compact.header");
+    if (!band) throw Error("Cove compact header paint missing");
+    expect(band.fill?.color).toMatch(/^[0-9A-F]{6}$/);
+    validateDecoration(band);
   });
   test("disabled header has quiet paint, while first/contact and continuation own one bay", () => {
     const none = buildDossierDocModel(coveFixture("none"));
