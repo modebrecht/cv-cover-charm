@@ -1,4 +1,5 @@
 import { fitMeasuredCvDateRail } from "./cv-dated-row-gaps";
+import { applyMeasuredCvDatedRowFootprints } from "./cv-dated-row-footprint";
 import { applyMeasuredCvDatedRubricLead } from "./cv-dated-rubric-lead";
 import { DocxDownloadError } from "./download-error";
 import type { InteriorTextMetrics } from "./interior-metrics";
@@ -262,4 +263,6 @@ export function applyMeasuredCvPageRhythm(
     if (!linePt || linePt < nativeSizePt - 0.25) continue;
     block.exactLineHeightPt = Math.max(linePt, nativeSizePt);
   }
+  if (part.layout.mode === "classic" && flow.pages === 1 && !flow.tightPages?.includes(1))
+    applyMeasuredCvDatedRowFootprints(part, flow.datedRowFootprints);
 }

@@ -684,6 +684,10 @@ export async function captureClassicCvPageFlow(
           const layout = cvSectionLayout(source.cv.data, key);
           return layout.width === "full" && layout.positioning === "flow" && layout.packing === "rows";
         });
+      const datedFootprints: NonNullable<
+        NonNullable<InteriorTextMetrics["cvPageFlow"]>["datedRowFootprints"]
+      >["rows"] = {};
+      const footprintSeen = new Set<string>();
       let freeReference: NonNullable<InteriorTextMetrics["cvPageFlow"]>["freeReference"];
       const canvas = document.createElement("canvas").getContext("2d");
       for (const [index, sheet] of sheets.entries()) {
@@ -737,6 +741,52 @@ export async function captureClassicCvPageFlow(
                   previousText: peer.textContent?.trim() ?? "",
                   leadMm,
                 };
+            }
+          }
+          if (
+            simpleDatedFlow &&
+            inkMm < 270 &&
+            id.endsWith(".description") &&
+            /^cv\.entry\.(schule|erfahrung):/.test(id)
+          ) {
+            const entryId = id.slice(0, -".description".length);
+            if (footprintSeen.has(entryId)) delete datedFootprints[entryId];
+            else {
+              footprintSeen.add(entryId);
+              const content = node.parentElement;
+              const entry = content?.parentElement;
+              if (
+                entry?.matches("[data-cv-entry]") &&
+                entry.children.length === 2 &&
+                entry.firstElementChild?.getAttribute("data-dossier-field-id") ===
+                  entryId + ".date" &&
+                content?.lastElementChild === node &&
+                content.children.length <= 3
+              ) {
+                const body = Array.from(content.children).map((field) => {
+                  const fieldId = field.getAttribute("data-dossier-field-id");
+                  const text = field.textContent?.trim();
+                  const range = document.createRange();
+                  range.selectNodeContents(field);
+                  const lines = new Set(
+                    [...range.getClientRects()]
+                      .filter((rect) => rect.width > 0)
+                      .map((rect) => Math.round(rect.top * 2)),
+                  ).size;
+                  if (
+                    !fieldId?.startsWith(entryId + ".") ||
+                    !text ||
+                    field.children.length ||
+                    /[\r\n]/.test(text) ||
+                    (field === node ? lines < 2 || lines > 3 : lines !== 1)
+                  )
+                    return;
+                  return { id: fieldId, text, lines };
+                });
+                const heightMm = (entry.getBoundingClientRect().height * 297) / frame.height;
+                if (body.every((field) => field !== undefined) && heightMm > 0 && heightMm < 40)
+                  datedFootprints[entryId] = { heightMm, body };
+              }
             }
           }
           let linePt = parseFloat(css.lineHeight) * 0.75 * cvDocumentZoom(node);
@@ -835,6 +885,9 @@ export async function captureClassicCvPageFlow(
         pages: sheets.length,
         fields,
         ...(Object.keys(datedRubricLeads).length ? { datedRubricLeads } : {}),
+        ...(Object.keys(datedFootprints).length
+          ? { datedRowFootprints: { inkBottomMm: pageInkMm[0], rows: datedFootprints } }
+          : {}),
         ...(source.settings.cvSectionGapMm == null
           ? { tightPages: pageInkMm.flatMap((bottom, i) => (bottom >= 270 ? [i + 1] : [])) }
           : {}),

@@ -1,5 +1,6 @@
 import type { CvDateAdvance } from "./cv-date-advance.browser";
 import type { DatedRowGaps } from "./cv-dated-row-gaps";
+import type { CvDatedRowFootprint } from "./cv-dated-row-footprint";
 import type { DossierAppSnapshot } from "./source";
 import type { ParagraphFrameBlock, ImageBlock, TextStyle, Paragraph } from "./model";
 
@@ -27,6 +28,7 @@ export type InteriorTextMetrics = {
     pages: number;
     datedRubricLeads?: Record<string, { previousId: string; previousText: string; leadMm: number }>;
     tightPages?: number[];
+    datedRowFootprints?: { inkBottomMm: number; rows: Record<string, CvDatedRowFootprint> };
     freeReference?: { page: number; xMm: number; yMm: number; widthMm: number; heightMm: number };
     fields: Record<
       string,
