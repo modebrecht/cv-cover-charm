@@ -1,3 +1,4 @@
+import { saveProjectFile } from "../e2e/support/project-file-menu";
 import { expect, test } from "@playwright/test";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
@@ -179,7 +180,7 @@ test("Modern default chrome exports through normal PDF, Word and JSON downloads"
     await dialog.getByRole("button", { name: "Zurück zum Bearbeiten" }).click();
   const [backup] = await Promise.all([
     page.waitForEvent("download", { timeout: 90_000 }),
-    page.getByRole("button", { name: "Projekt sichern", exact: true }).click(),
+    saveProjectFile(page),
   ]);
   await backup.saveAs(join(out, "01_Modern_Sidebar_Standard-Kopf-Fuss_Projekt.json"));
   expect(

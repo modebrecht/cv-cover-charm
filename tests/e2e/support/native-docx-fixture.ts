@@ -1,3 +1,4 @@
+import { expectProjectCanBeSaved } from "./project-file-menu";
 import { expect, type Page } from "@playwright/test";
 import approvedProject from "../../fixtures/import/modern-sidebar-from-23okt.json" with { type: "json" };
 
@@ -23,7 +24,7 @@ export async function importNativeDossier(
   configure?.(project);
   await page.goto("http://127.0.0.1:4173/", { waitUntil: "domcontentloaded" });
   // Initial IndexedDB recovery and lazy route hydration complete before import.
-  await expect(page.getByRole("button", { name: "Dossier laden", exact: true })).toBeVisible({
+  await expect(page.getByRole("button", { name: "Zwischenstand", exact: true })).toBeVisible({
     timeout: 20_000,
   });
   page.once("dialog", (dialog) => void dialog.accept());
@@ -45,13 +46,17 @@ export async function expectUnreviewedDocxBlocked(
   await expect(page.getByRole("radio", { name: /Bearbeitbares Dossier \(DOCX\)/ })).toBeDisabled();
   await expect(page.locator("[data-dossier-export-check]")).toContainText(reason);
   // An unsupported Word profile must not prevent PDF or lossless project backup.
-  await expect(page.getByRole("button", { name: "Projekt sichern", exact: true })).toBeEnabled();
   await expect(page.getByRole("radio", { name: /Fertiges Dossier \(PDF\)/ })).toBeEnabled();
+  const dialog = page.getByRole("dialog", { name: "Dossier herunterladen" });
+  await dialog.getByRole("button", { name: "Zurück zum Bearbeiten" }).click();
+  await expectProjectCanBeSaved(page);
+  await page.getByRole("button", { name: "Gesamtdossier herunterladen" }).click();
+  await expect(dialog).toBeVisible();
 }
 
 /** Export isolation starts after the editor has persisted its load migrations. */
 export async function waitForNativeEditorSaved(page: Page) {
-  await expect(
-    page.getByRole("status").filter({ hasText: "Automatisch gespeichert" }),
-  ).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("status").filter({ hasText: "Automatisch gespeichert" })).toBeVisible(
+    { timeout: 20_000 },
+  );
 }

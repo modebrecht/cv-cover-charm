@@ -1,3 +1,4 @@
+import { saveProjectFile } from "../e2e/support/project-file-menu";
 import { createCanvas } from "@napi-rs/canvas";
 import { expect, test, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
@@ -125,7 +126,7 @@ test("letter: real editor, fixed page, JSON round-trip and two PDF entry points"
   const dialog = page.getByRole("dialog", { name: "Dossier herunterladen" });
   const open = () => page.getByRole("button", { name: /Gesamtdossier herunterladen/ }).click();
   const pending = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Projekt sichern", exact: true }).click();
+  await saveProjectFile(page);
   const file = (await (await pending).path())!;
   expect(JSON.parse(await readFile(file, "utf8")).letter.design.freeElements).toEqual(expected);
   await page.keyboard.press("Escape");
@@ -321,7 +322,7 @@ for (const target of ["lebenslauf", "anschreiben"] as const) {
 
     await page.goto(base, { waitUntil: "networkidle" });
     const downloaded = page.waitForEvent("download");
-    await page.getByRole("button", { name: "Projekt sichern", exact: true }).click();
+    await saveProjectFile(page);
     const file = (await (await downloaded).path())!;
     const parsed = JSON.parse(await readFile(file, "utf8"));
     expect(parsed.cover.customs).toEqual(fixtures);

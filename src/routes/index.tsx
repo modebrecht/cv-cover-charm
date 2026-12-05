@@ -17,7 +17,7 @@ import {
 import { DossierPdfCanvas } from "@/components/dossier/DossierPdfCanvas";
 import { DossierNativePrintRoot } from "@/components/dossier/DossierNativePrintRoot";
 import { useDossierNativePrint } from "@/components/dossier/useDossierNativePrint";
-import { ProjectLoadButton } from "@/components/dossier/ProjectFileControls";
+import { ProjectFileMenu } from "@/components/dossier/ProjectFileControls";
 import { letterReadiness } from "@/components/letter/preflight";
 import type { CvLayoutWarning } from "@/components/cv/CvCanvas";
 import {
@@ -426,12 +426,12 @@ function Start() {
   const downloadProject = () => {
     const freshDocuments = readDossierDocuments();
     if (!freshDocuments.cover && !freshDocuments.letter && !freshDocuments.cv) {
-      setDossierNote("Noch keine Dossierdaten zum Sichern vorhanden.");
+      setDossierNote("Noch kein Zwischenstand zum Speichern.");
       return;
     }
     downloadDossierProjectFromBrowser();
     setReviewOpen(false);
-    setDossierNote("Projekt wurde als JSON-Datei gespeichert.");
+    setDossierNote("Zwischenstand gespeichert.");
   };
 
   const downloadDocx = async () => {
@@ -470,7 +470,7 @@ function Start() {
             Für die Lehrstellenbewerbung in der Schweiz
           </p>
         </div>
-        <ProjectLoadButton />
+        <ProjectFileMenu canSave={projectAvailable && !downloading} onSave={downloadProject} />
         <ThemeToggle />
       </header>
 
@@ -486,50 +486,29 @@ function Start() {
           />
         </nav>
 
-        <div className="flex flex-col items-start gap-2 border-t border-border/70 pt-4">
+        <div className="flex flex-col items-start gap-2">
           <button
             type="button"
             disabled={!readiness.complete}
             aria-describedby={readiness.complete ? undefined : "dossier-download-hint"}
             onClick={openDossierReview}
-            className="inline-flex min-h-10 items-center gap-2 rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground sm:w-auto"
           >
             <Download aria-hidden="true" className="h-4 w-4" />
             Gesamtdossier herunterladen
           </button>
           {!readiness.complete && (
             <p id="dossier-download-hint" className="text-xs text-muted-foreground">
-              Das Dossier lässt sich herunterladen, wenn alle drei Dokumente ausgefüllt sind.
+              Zum Herunterladen alle drei Dokumente ausfüllen.
             </p>
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <button
-            type="button"
-            disabled={!projectAvailable || downloading}
-            onClick={downloadProject}
-            className="rounded-md border border-input bg-background px-3 py-2 text-sm font-medium hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            Projekt sichern
-          </button>
-          <span className="text-xs text-muted-foreground">
-            Speichert deinen Zwischenstand als JSON-Datei zum Weiterbearbeiten.
-          </span>
-        </div>
-
         {dossierNote ? (
-          <p
-            role="status"
-            className="rounded-lg border bg-muted/30 px-3 py-2 text-xs leading-relaxed text-muted-foreground"
-          >
+          <p role="status" className="text-xs leading-relaxed text-muted-foreground">
             {dossierNote}
           </p>
         ) : null}
-
-        <p className="text-xs text-muted-foreground">
-          Projektdateien und Exporte werden lokal erstellt. Es wird nichts hochgeladen.
-        </p>
       </main>
 
       <DossierExportDialog

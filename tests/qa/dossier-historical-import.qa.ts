@@ -1,3 +1,4 @@
+import { saveProjectFile } from "../e2e/support/project-file-menu";
 import { expect, test, type Page } from "@playwright/test";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
@@ -23,7 +24,7 @@ const provenance = () => ({
 
 async function boot(page: Page) {
   await page.goto(BASE, { waitUntil: "domcontentloaded" });
-  await expect(page.getByRole("button", { name: "Dossier laden", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Zwischenstand", exact: true })).toBeVisible();
   await page.waitForLoadState("networkidle");
 }
 
@@ -33,7 +34,7 @@ async function loadFile(page: Page, input: Buffer, name: string) {
     .locator('input[type="file"][accept*="json"]')
     .setInputFiles({ name, mimeType: "application/json", buffer: input });
   await reload;
-  await expect(page.getByRole("button", { name: "Dossier laden", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Zwischenstand", exact: true })).toBeVisible();
   await page.waitForLoadState("networkidle");
 }
 
@@ -141,7 +142,7 @@ for (const [index, item] of catalog.entries()) {
     if (await dialog.isVisible())
       await dialog.getByRole("button", { name: "Zurück zum Bearbeiten" }).click();
     const downloading = page.waitForEvent("download");
-    await page.getByRole("button", { name: "Projekt sichern", exact: true }).click();
+    await saveProjectFile(page);
     const download = await downloading;
     const savedPath = join(OUT, `${id}-saved.json`);
     await download.saveAs(savedPath);

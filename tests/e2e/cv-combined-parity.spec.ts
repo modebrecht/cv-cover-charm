@@ -1,3 +1,4 @@
+import { expectProjectCanBeSaved } from "./support/project-file-menu";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import {
@@ -354,5 +355,6 @@ test("a CV collision blocks PDF and identifies the CV instead of blaming the let
   await expect(
     dialog.getByRole("button", { name: "PDF herunterladen", exact: true }),
   ).toBeDisabled();
-  await expect(page.getByRole("button", { name: "Projekt sichern", exact: true })).toBeEnabled();
+  await dialog.getByRole("button", { name: "Zurück zum Bearbeiten" }).click();
+  await expectProjectCanBeSaved(page);
 });
