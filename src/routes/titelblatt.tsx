@@ -740,7 +740,7 @@ function Titelblatt() {
   // Demo-Daten starten mit den unverschobenen Elementen der Vorlage.
   const loadDemo = () => {
     keepSnapshot("Vor den Demo-Daten", true);
-    setData(prefill({ ...DEMO_DATA, datum: "", ort: "", kicker: "" }));
+    setData(prefill(DEMO_DATA));
     resetAllLayouts();
     setMenuOpen(false);
     setConfirmDemo(false);

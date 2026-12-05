@@ -208,3 +208,29 @@ test.describe("complete dossier end-to-end", () => {
     ).toHaveAttribute("aria-pressed", "true");
   });
 });
+
+test("Titelblatt-Beispieldaten enthalten keine separate Orts- und Datumszeile", async ({
+  page,
+}) => {
+  await page.goto(`${BASE_URL}/titelblatt`);
+  await expect(page.locator('button[data-editor-ready="true"]')).toBeVisible();
+  await page.getByRole("button", { name: "Menü", exact: true }).click();
+  await page.getByRole("button", { name: "Beispieldaten übernehmen", exact: true }).click();
+  await page.getByRole("button", { name: /^Ja(?:,.*)?$/ }).click();
+
+  const cover = page.locator('main [data-dossier-document="cover"]').first();
+  await expect(cover.getByText("4535 Hubersdorf", { exact: true })).toBeVisible();
+  await expect(cover.locator('[data-block-id="ortDatum"]')).toHaveCount(0);
+  const draft = () =>
+    page.evaluate(() => JSON.parse(localStorage.getItem("titelblatt:v3") ?? "{}").data);
+  await expect.poll(draft).toMatchObject({ ort: "", datum: "", plzOrt: "4535 Hubersdorf" });
+
+  // A pre-existing draft is not migrated away.
+  await page.evaluate(() => {
+    const stored = JSON.parse(localStorage.getItem("titelblatt:v3")!);
+    stored.data = { ...stored.data, ort: "Bern", datum: "01.02.2024" };
+    localStorage.setItem("titelblatt:v3", JSON.stringify(stored));
+  });
+  await page.reload();
+  await expect(cover.locator('[data-block-id="ortDatum"]')).toContainText("Bern, 01.02.2024");
+});

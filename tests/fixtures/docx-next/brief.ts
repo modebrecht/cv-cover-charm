@@ -469,7 +469,8 @@ export function briefChromeFixture(stackedFooter = false): DossierAppSnapshot {
 export function briefFixture(kind: BriefFixture = "normal"): DossierAppSnapshot {
   const cover = coverPdfDocumentFromSaved({
     template: "brief",
-    data: structuredClone(DEMO_DATA),
+    // Keep legacy authored place/date as an explicit DOCX test case.
+    data: { ...structuredClone(DEMO_DATA), ort: "Hubersdorf", datum: "15.11.2026" },
     fontScale: 1,
   })!;
   const input: DossierAppSnapshot = {
