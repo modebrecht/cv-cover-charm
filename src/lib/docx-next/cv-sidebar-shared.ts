@@ -116,16 +116,14 @@ export function composeSharedCvSidebar(
           if (target === side) sidePhotoSpaceMm += reserveMm;
           else mainPhotoSpaceMm += reserveMm;
           const measured = measuredAutomaticSidePhoto;
-          // This mirrored photo is already a non-wrapping native drawing. Use
-          // the same first-page point as Web without touching the story's lead,
-          // crop or editable text. Keep measurements owned by other compositions out.
+          // Use the same first-page point as Web without touching the story's
+          // lead, crop or editable text. Keep other compositions' measurements out.
           const useMeasured =
-            sideRight &&
             target === side &&
             block.id === "cv.person.photo" &&
             !differentContactContinuation &&
             measured &&
-            measured.xMm >= Math.max(part.page.margins.left, rail.leftMm) &&
+            measured.xMm >= (sideRight ? Math.max(part.page.margins.left, rail.leftMm) : rail.leftMm) &&
             // When the rail begins at the story's existing origin, keep the
             // proven paragraph anchor. Card layouts can start much lower.
             measured.yMm > part.page.margins.top + 1 &&
@@ -148,6 +146,7 @@ export function composeSharedCvSidebar(
                   yMm: useMeasured ? measured.yMm : area.topMm + borderOutsetMm,
                   verticalOrigin: "margin",
                   measuredPageAnchor: true,
+                  ...(useMeasured && !sideRight ? { standalonePageAnchor: true as const } : {}),
                   wrapMode: "none",
                 }
               : {

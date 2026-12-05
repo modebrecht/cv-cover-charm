@@ -142,6 +142,15 @@ const cases = [
     })),
   ),
 ];
+if (process.env.CV_QA_SIDEBAR_PHOTO_STRESS === "1") {
+  cases.push(
+    ...["neon", "modern"].flatMap((template) =>
+      ["foto-links", "foto-rechts"].flatMap((feature) =>
+        [3, 10, 23].map((size) => ({ template, name: "", size, mode: "auto", feature })),
+      ),
+    ),
+  );
+}
 const norm = (s: string) =>
   s
     .normalize("NFKC")
@@ -350,7 +359,7 @@ for (const [i, entry] of cases.entries()) {
     }
     // Neon has a lowered card rail; Modern already starts at the story origin.
     // Both photos must remain independent, cropped native pictures.
-    if (n === 42 || n === 49) {
+    if ([42, 49, 55].includes(n)) {
       const xml = await readDocxDocument(docx);
       const pictures = [...xml.matchAll(/<wp:anchor\b[^>]*>[\s\S]*?<\/wp:anchor>/g)]
         .map(([anchor]) => anchor)
@@ -359,11 +368,32 @@ for (const [i, entry] of cases.entries()) {
       expect(pictures[0]).toContain("<wp:wrapNone/>");
       expect(pictures[0]).toContain("<a:srcRect");
       expect(pictures[0]).toContain('<wp:positionH relativeFrom="margin">');
-      const origin = n === 49 ? "margin" : "paragraph";
+      const origin = n === 42 ? "paragraph" : "margin";
       expect(pictures[0]).toContain(`<wp:positionV relativeFrom="${origin}">`);
+      if (n === 55) {
+        const picture = xml.indexOf(pictures[0]);
+        const firstTable = xml.indexOf("<w:tbl>");
+        expect(firstTable).toBeGreaterThan(picture);
+        const carrier = xml.slice(xml.lastIndexOf("<w:p>", picture), picture);
+        expect(carrier).toContain('<w:spacing w:after="0" w:line="1" w:lineRule="exact"/>');
+      }
     }
     const writerPdf = info.outputPath("writer.pdf");
     await writer(docx, writerPdf, "pdf");
+    if (n > 60) {
+      const pages = await readTextPages(writerPdf);
+      expect(pages).toHaveLength(preview.length);
+      expect(pages.every((sheet) => sheet.some((item) => item.str.trim()))).toBe(true);
+      if (entry.template === "neon" && entry.feature === "foto-links") {
+        const xml = await readDocxDocument(docx);
+        const photo = xml
+          .match(/<wp:anchor\b[^>]*>[\s\S]*?<\/wp:anchor>/g)
+          ?.find((anchor) => anchor.includes('name="cv.person.photo"'));
+        expect(photo).toContain(
+          '<wp:positionV relativeFrom="' + (preview.length > 2 ? "paragraph" : "margin") + '">',
+        );
+      }
+    }
     // Prevent reintroducing the two accidental breaks, while keeping the
     // full-page visual acceptance test separate.
     if (feature === "kurzkontakt" || [1, 2, 3, 34, 39, 42, 48, 49, 55].includes(n)) {

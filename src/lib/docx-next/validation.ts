@@ -519,6 +519,17 @@ export function validateDossierDocModel(model: DossierDocModel): void {
         throw Error(`DOCX Next invalid measured page picture anchor ${block.id}`);
       if (
         block.kind === "image" &&
+        block.standalonePageAnchor !== undefined &&
+        (block.standalonePageAnchor !== true ||
+          block.id !== "cv.person.photo" ||
+          part.layout.side !== "left" ||
+          block.measuredPageAnchor !== true ||
+          block.verticalOrigin !== "margin" ||
+          block.wrapMode !== "none")
+      )
+        throw Error(`DOCX Next invalid standalone page picture anchor ${block.id}`);
+      if (
+        block.kind === "image" &&
         block.wrapMode !== undefined &&
         (block.wrapMode !== "none" ||
           block.placement !== "free" ||

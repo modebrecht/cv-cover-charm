@@ -2661,7 +2661,12 @@ export function buildDossierDocModel(
         twoPageMembership !== undefined,
         capturedSidebarMetrics?.contactHeaders === true &&
           effectiveDossierHeaderModeForOptions(chrome.cv.options, 1) !== "contact",
-        sidebarPhoto && !capturedSidebarMetrics?.physical && !capturedSidebarMetrics?.opening
+        sidebarPhoto &&
+          !capturedSidebarMetrics?.physical &&
+          !capturedSidebarMetrics?.opening &&
+          // A standalone left anchor can strand itself before a long story
+          // in older Word-compatible renderers. Keep its existing carrier.
+          (cvPart.layout.side === "right" || !capturedSidebarMetrics?.longFlow)
           ? capturedSidebarMetrics?.automaticSidePhoto
           : undefined,
       );

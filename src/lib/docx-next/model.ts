@@ -117,6 +117,8 @@ export type ImageBlock = {
   verticalOrigin?: "paragraph" | "margin";
   /** Project measured page coordinates onto native page or section-relative anchors. */
   measuredPageAnchor?: true;
+  /** An automatically placed portrait that needs a body, not cell, anchor. */
+  standalonePageAnchor?: true;
   /** The body flow reserves space for the picture independently of text wrap. */
   wrapMode?: "none";
   sourceLayout?: ElementSourceLayout;

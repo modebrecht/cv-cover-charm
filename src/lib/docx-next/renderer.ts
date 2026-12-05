@@ -944,6 +944,7 @@ export async function renderDossierDocx(
         let ownsPicture = false;
         let ordinaryPicture = false;
         let bodyPaintAnchor = false;
+        let standalonePicture = "";
         let cursor = index;
         while (
           values[cursor]?.kind === "decorative-shape" ||
@@ -961,6 +962,12 @@ export async function renderDossierDocx(
                 (value.coordinateOrigin === "content" || value.nativeOwner === "page-frame")))
           )
             ownsPicture = true;
+          if (value.kind === "image" && value.standalonePageAnchor) {
+            if (standalonePicture) throw new Error("DOCX Next duplicate standalone CV picture");
+            standalonePicture = ownedImageRun(value, widthMm, page);
+            cursor++;
+            continue;
+          }
           drawings.push(
             value.kind === "decorative-shape"
               ? decorationRun(value, page, "word/document.xml", bodyPaintIds.has(value.id))
@@ -974,14 +981,21 @@ export async function renderDossierDocx(
           anchor?.kind === "table" &&
           anchor.bodyBoundary === "section-start"
         ) {
-          // A body paragraph before a continuous CV row can strand the photo
-          // on its own Word page. Reuse the row's existing structural paragraph.
+          // Only the lowered automatic left portrait needs a page anchor
+          // outside the table: inside the left cell Writer adds its padding
+          // to the margin-relative X. A kept, one-twip carrier leaves the
+          // continuous table and the other drawing anchors alone.
+          if (standalonePicture) result += emptyParagraphWithRuns(standalonePicture, true, 1);
+          // Other drawings still use the row's structural paragraph; do not
+          // add body paragraph space ahead of a continuous page unnecessarily.
           // layoutInCell=0 leaves the ordinary picture free of cell layout bounds;
           // no content control or enclosing shape is introduced.
           result += table(anchor, widthMm, page, cumulativeGrid, drawings.join(""));
           index = cursor;
           continue;
         }
+        if (standalonePicture)
+          throw new Error("DOCX Next standalone CV picture requires a section-start table");
         if (anchor?.kind === "paragraph") {
           // Keep text ownership separate from the native picture frame anchored here.
           result += renderParagraph(
