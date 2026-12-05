@@ -904,6 +904,13 @@ export async function captureClassicCvPageFlow(
         }
         pageInkMm[index] = inkMm;
       }
+      const datedOpeningRhythm = sheets.length === 2 && source.settings.cvLayout === "classic" &&
+        source.settings.cvSectionGapMm == null && !source.cv.data.person.foto &&
+        !Object.keys(source.settings.fieldStyles ?? {}).some((id) => id.startsWith("cv.")) &&
+        !Object.keys(source.cv.elementStyles ?? {}).length &&
+        cvSectionLayout(source.cv.data, "erfahrung").width === "full" && pageInkMm[0] >= 270
+        ? measureDatedOpeningRhythm(sheets[0])
+        : undefined;
       const datedContinuationPitch = sheets.length === 2 && source.settings.cvLayout === "classic" &&
         source.settings.cvSectionGapMm == null && !source.cv.data.person.foto &&
         !Object.keys(source.settings.fieldStyles ?? {}).some((id) => id.startsWith("cv.")) &&
@@ -915,6 +922,7 @@ export async function captureClassicCvPageFlow(
         pages: sheets.length,
         fields,
         ...(datedContinuationPitch ? { datedContinuationPitch } : {}),
+        ...(datedOpeningRhythm ? { datedOpeningRhythm } : {}),
         ...(source.settings.cvLayout === "classic" ? { pageInkBottomMm: pageInkMm } : {}),
         ...(Object.keys(datedRubricLeads).length ? { datedRubricLeads } : {}),
         ...(Object.keys(datedFootprints).length
@@ -928,6 +936,48 @@ export async function captureClassicCvPageFlow(
     },
     { isolateZoom: true },
   );
+}
+
+function measureDatedOpeningRhythm(
+  sheet: HTMLElement,
+): NonNullable<InteriorTextMetrics["cvPageFlow"]>["datedOpeningRhythm"] {
+  const frame = sheet.getBoundingClientRect();
+  if (frame.height <= 0) return;
+  const factor = 297 / frame.height;
+  const school = sheet.querySelector('[data-dossier-field-id="cv.section.schule.heading"]');
+  const experience = sheet.querySelector('[data-dossier-field-id="cv.section.erfahrung.heading"]');
+  const preceding = [...sheet.querySelectorAll('[data-dossier-field-id^="cv.entry.schule:"][data-dossier-field-id$=".description"]')].at(-1);
+  const contacts = [...sheet.querySelectorAll('[data-dossier-field-id^="cv.person."]')];
+  if (!school || !experience || !preceding || contacts.length < 4) return;
+  const schoolLeadMm = (school.getBoundingClientRect().top -
+    Math.max(...contacts.map((field) => field.getBoundingClientRect().bottom))) * factor;
+  const experienceLeadMm = (experience.getBoundingClientRect().top -
+    preceding.getBoundingClientRect().bottom) * factor;
+  const range = document.createRange();
+  const rows = [];
+  for (const entry of sheet.querySelectorAll<HTMLElement>("[data-cv-entry]")) {
+    const nodes = [...entry.querySelectorAll<HTMLElement>("[data-dossier-field-id]")];
+    const title = nodes.find((n) => /^cv\.entry\.erfahrung:.+\.title$/.test(n.dataset.dossierFieldId ?? ""));
+    if (!title) continue;
+    if (nodes.length !== 4) return;
+    const id = title.dataset.dossierFieldId!.slice(0, -".title".length);
+    const fields = ["date", "title", "place", "description"].map((key) => {
+      const fieldId = id + "." + key;
+      const node = nodes.find((n) => n.dataset.dossierFieldId === fieldId);
+      const text = node?.textContent?.trim();
+      if (!node || !text || node.children.length || /[\r\n]/.test(text)) return;
+      range.selectNodeContents(node);
+      const lines = new Set([...range.getClientRects()].filter((r) => r.width > 0)
+        .map((r) => Math.round(2 * r.top))).size;
+      if (key === "description" ? lines < 1 || lines > 4 : lines !== 1) return;
+      return { id: fieldId, text, lines };
+    });
+    if (!fields.every((field) => field !== undefined)) return;
+    const box = entry.getBoundingClientRect();
+    const margin = Number.parseFloat(getComputedStyle(entry).marginBottom);
+    rows.push({id, fields, pitchMm: (box.height + margin) * factor});
+  }
+  return { schoolLeadMm, experienceLeadMm, rows };
 }
 
 function measureDatedContinuationPitch(
