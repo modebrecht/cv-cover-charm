@@ -1,3 +1,4 @@
+import { applyCvDatedContinuationPitch } from "./cv-dated-continuation-pitch";
 import { fitMeasuredCvDateRail } from "./cv-dated-row-gaps";
 import { applyMeasuredCvDatedRowFootprints } from "./cv-dated-row-footprint";
 import { applyMeasuredCvDatedRubricLead } from "./cv-dated-rubric-lead";
@@ -186,6 +187,10 @@ export function composeMeasuredClassicCvPages(part: DocumentPart, flow: PageFlow
     );
 
   applyMeasuredCvPageRhythm(part, flow, splitMetrics, firstPageTrim);
+  if (measuredBreaks && flow.pages === 2 && !flow.freeReference)
+    applyCvDatedContinuationPitch(
+      part, buckets[1], flow.pageInkBottomMm?.[1], flow.datedContinuationPitch,
+    );
 }
 
 /** A fully measured, dense dated opening already has a proven explicit

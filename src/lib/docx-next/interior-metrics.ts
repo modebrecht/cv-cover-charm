@@ -1,5 +1,6 @@
 import type { CvDateAdvance } from "./cv-date-advance.browser";
 import type { DatedRowGaps } from "./cv-dated-row-gaps";
+import type { CvDatedContinuationPitch } from "./cv-dated-continuation-pitch";
 import type { CvDatedRowFootprint } from "./cv-dated-row-footprint";
 import type { DossierAppSnapshot } from "./source";
 import type { ParagraphFrameBlock, ImageBlock, TextStyle, Paragraph } from "./model";
@@ -30,6 +31,7 @@ export type InteriorTextMetrics = {
     tightPages?: number[];
     /** Physical bottom of the last measured text box on each preview page. */
     pageInkBottomMm?: number[];
+    datedContinuationPitch?: CvDatedContinuationPitch;
     datedRowFootprints?: { inkBottomMm: number; rows: Record<string, CvDatedRowFootprint> };
     freeReference?: { page: number; xMm: number; yMm: number; widthMm: number; heightMm: number };
     fields: Record<

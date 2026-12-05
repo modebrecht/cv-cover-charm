@@ -904,9 +904,17 @@ export async function captureClassicCvPageFlow(
         }
         pageInkMm[index] = inkMm;
       }
+      const datedContinuationPitch = sheets.length === 2 && source.settings.cvLayout === "classic" &&
+        source.settings.cvSectionGapMm == null && !source.cv.data.person.foto &&
+        !Object.keys(source.settings.fieldStyles ?? {}).some((id) => id.startsWith("cv.")) &&
+        !Object.keys(source.cv.elementStyles ?? {}).length &&
+        cvSectionLayout(source.cv.data, "erfahrung").width === "full"
+        ? measureDatedContinuationPitch(sheets[1])
+        : undefined;
       return {
         pages: sheets.length,
         fields,
+        ...(datedContinuationPitch ? { datedContinuationPitch } : {}),
         ...(source.settings.cvLayout === "classic" ? { pageInkBottomMm: pageInkMm } : {}),
         ...(Object.keys(datedRubricLeads).length ? { datedRubricLeads } : {}),
         ...(Object.keys(datedFootprints).length
@@ -920,6 +928,52 @@ export async function captureClassicCvPageFlow(
     },
     { isolateZoom: true },
   );
+}
+
+function measureDatedContinuationPitch(
+  sheet: HTMLElement,
+): NonNullable<InteriorTextMetrics["cvPageFlow"]>["datedContinuationPitch"] {
+  const frame = sheet.getBoundingClientRect();
+  if (frame.height <= 0) return;
+  const entries = Array.from(sheet.querySelectorAll<HTMLElement>("[data-cv-entry]"));
+  const rows: Array<{ id: string; fields: { id: string; text: string }[]; topMm: number }> = [];
+  const range = document.createRange();
+  for (const entry of entries) {
+    const fields = Array.from(entry.querySelectorAll<HTMLElement>("[data-dossier-field-id]"));
+    const title = fields.find((node) =>
+      /^cv\.entry\.erfahrung:.+\.title$/.test(node.dataset.dossierFieldId ?? ""),
+    );
+    if (!title) continue;
+    if (fields.length !== 4) return;
+    const id = title.dataset.dossierFieldId!.slice(0, -".title".length);
+    const ordered = ["date", "title", "place", "description"].map((key) => {
+      const tag = id + "." + key;
+      const el = fields.find((node) => node.dataset.dossierFieldId === tag);
+      const text = el?.textContent?.trim();
+      if (!el || !text || el.children.length || /[\r\n]/.test(text)) return;
+      range.selectNodeContents(el);
+      const lines = new Set(
+        [...range.getClientRects()].filter((row) => row.width > 0)
+          .map((row) => Math.round(2 * row.top)),
+      );
+      if (lines.size !== 1) return;
+      return { id: tag, text };
+    });
+    if (!ordered.every((field) => field !== undefined)) return;
+    rows.push({
+      id, fields: ordered,
+      topMm: (title.getBoundingClientRect().top - frame.top) * 297 / frame.height,
+    });
+  }
+  if (rows.length < 4 || rows.length > 12) return;
+  const gaps = rows.slice(1).map((row, index) => row.topMm - rows[index].topMm);
+  const min = Math.min(...gaps);
+  const max = Math.max(...gaps);
+  if (min < 12 || max > 22 || max - min > 0.2) return;
+  return {
+    stepMm: gaps.reduce((sum, gap) => sum + gap, 0) / gaps.length,
+    rows: rows.map(({ id, fields }) => ({ id, fields })),
+  };
 }
 
 function fitClassicProseAdvance(
