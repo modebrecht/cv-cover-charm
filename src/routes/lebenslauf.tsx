@@ -45,6 +45,8 @@ import {
   EditorFormToggle,
   EditorNextDocument,
 } from "@/components/dossier/EditorDocumentNavigation";
+import { EditorElementInspector } from "@/components/dossier/EditorElementWorkspace";
+import { useEditorElementWorkspace } from "@/components/dossier/useEditorElementWorkspace";
 import { EditorAreaTabs } from "@/components/dossier/EditorAreaTabs";
 import { EditorPreviewZoom } from "@/components/dossier/EditorPreviewZoom";
 import { useEditorPreviewZoom } from "@/components/dossier/useEditorPreviewZoom";
@@ -322,6 +324,7 @@ function Lebenslauf() {
   const [cover, setCover] = useState<CoverDraft | null>(null);
   const [storedCoverDocument, setStoredCoverDocument] = useState<CoverPdfDocument | null>(null);
   const [panelOpen, setPanelOpen] = useState(true);
+  const elementWorkspace = useEditorElementWorkspace(panelOpen, () => setPanelOpen(false));
   const previewZoom = useEditorPreviewZoom();
   const [downloading, setDownloading] = useState(false);
   const [status, setStatus] = useState<{
@@ -448,13 +451,13 @@ function Lebenslauf() {
     setDesign((d) => (d.useElements ? d : { ...d, useElements: true }));
     setSelectedSection(null);
     setSelected(field.id);
+    elementWorkspace.noteAdded(field.id);
   };
 
   const addCustom = (shape?: ShapeKind, pill = false) => {
     if (shape === "path") {
       setDrawing(true);
       setSelected(null);
-      setStatus({ kind: "ok", text: "Form aufs Blatt zeichnen – Esc bricht ab." });
       return;
     }
     place(
@@ -471,7 +474,7 @@ function Lebenslauf() {
 
   const addImage = () => {
     place(newImageElement(elements));
-    setStatus({ kind: "ok", text: "Bild-Element eingefügt – unten „Bild wählen“." });
+    setStatus({ kind: "ok", text: "Bild-Element eingefügt. Wähle jetzt ein Bild." });
   };
 
   const addRule = () => place(newRuleElement(elements));
@@ -1192,8 +1195,10 @@ function Lebenslauf() {
   }, []);
   const closeDossierReview = useCallback(() => setDossierReviewOpen(false), []);
 
-  const addElementMenu = (
+  const addElementMenu = (placement: "down" | "inline") => (
     <AddElementMenu
+      placement={placement}
+      onChoose={elementWorkspace.revealPreview}
       onText={() => addCustom()}
       onPill={() => addCustom(undefined, true)}
       onImage={addImage}
@@ -1226,6 +1231,124 @@ function Lebenslauf() {
       }}
     />
   );
+
+  const selectionTools = selectedBlock ? (
+    <ElementBar
+      block={selectedBlock}
+      slots={activeTemplate.slots}
+      colors={design.colors}
+      onChange={(p) => patchStyle(selectedBlock.id, p)}
+      onReset={() => resetElement(selectedBlock.id)}
+      onClose={() => setSelected(null)}
+      custom={selectedCustom ?? undefined}
+      dossierFieldId={selectedCustom ? dossierElementFieldId("cv", selectedCustom.id) : undefined}
+      onCustomChange={selectedCustom ? (p) => patchCustom(selectedCustom.id, p) : undefined}
+      addMenu={addElementMenu("inline")}
+      allowPagePlacement
+      onDelete={() => removeElement(selectedBlock.id)}
+      onPickImage={
+        selectedCustom && customKind(selectedCustom) !== "shape"
+          ? (file) => pickImage(selectedCustom.id, file)
+          : undefined
+      }
+      onAddImage={addImage}
+    />
+  ) : selectedSection && selectedSectionLayout ? (
+    <div className="flex flex-wrap items-end gap-3 rounded-xl border bg-background px-4 py-2.5 shadow-lg">
+      <div className="mr-auto flex min-w-32 flex-col gap-0.5">
+        <span className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+          Rubrik
+        </span>
+        <span className="truncate text-sm font-semibold">{selectedSectionLabel}</span>
+      </div>
+
+      <label className="flex min-w-24 flex-col gap-1">
+        <span className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+          Seite
+        </span>
+        <select
+          value={selectedSectionLayout.page}
+          onChange={(event) =>
+            setSectionLayout(selectedSection, {
+              page: Number(event.target.value) === 2 ? 2 : 1,
+            })
+          }
+          className="rounded-md border border-input bg-background px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-ring"
+        >
+          <option value={1}>Seite 1</option>
+          <option value={2}>Seite 2</option>
+        </select>
+      </label>
+
+      <label className="flex min-w-32 flex-col gap-1">
+        <span className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+          Breite
+        </span>
+        <select
+          value={selectedSectionLayout.width}
+          onChange={(event) =>
+            setSectionLayout(selectedSection, {
+              width: event.target.value === "half" ? "half" : "full",
+            })
+          }
+          className="rounded-md border border-input bg-background px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-ring"
+        >
+          <option value="full">Volle Breite</option>
+          <option value="half">Halbe Breite</option>
+        </select>
+      </label>
+
+      <label className="flex min-w-36 flex-col gap-1">
+        <span className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+          Positionierung
+        </span>
+        <select
+          value={selectedSectionLayout.positioning}
+          onChange={(event) =>
+            setSectionLayout(selectedSection, {
+              positioning: event.target.value === "free" ? "free" : "flow",
+            })
+          }
+          className="rounded-md border border-input bg-background px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-ring"
+        >
+          <option value="flow">Automatisch</option>
+          <option value="free">Frei platzieren</option>
+        </select>
+      </label>
+
+      <button
+        type="button"
+        onClick={() =>
+          setSectionLayout(selectedSection, {
+            x: null,
+            y: null,
+            widthMm: null,
+            heightMm: null,
+          })
+        }
+        className="rounded-md border border-input px-3 py-1.5 text-xs hover:bg-accent"
+      >
+        Position &amp; Grösse zurücksetzen
+      </button>
+      <button
+        type="button"
+        onClick={() => setSelectedSection(null)}
+        aria-label="Rubrik-Auswahl schliessen"
+        className="rounded-md border border-input px-2.5 py-1.5 text-sm hover:bg-accent"
+      >
+        ×
+      </button>
+    </div>
+  ) : null;
+  const elementInspector = (placement: "sidebar" | "sheet") =>
+    !drawing && selectionTools ? (
+      <EditorElementInspector
+        placement={placement}
+        hint={Boolean(selected && selected === elementWorkspace.addedId)}
+      >
+        {selectionTools}
+      </EditorElementInspector>
+    ) : null;
 
   return (
     <div className="dossier-editor-viewport flex h-screen flex-col overflow-hidden bg-muted/30">
@@ -1478,7 +1601,10 @@ function Lebenslauf() {
       </header>
 
       <div className="relative flex min-h-0 flex-1">
-        <ResizableEditorPanel open={panelOpen}>
+        <ResizableEditorPanel
+          open={panelOpen}
+          inspector={elementWorkspace.inSidebar ? elementInspector("sidebar") : null}
+        >
           <div className="flex w-[min(92vw,420px)] max-w-full flex-col gap-3 p-3 sm:w-full">
             <EditorAreaTabs
               fill={
@@ -1763,6 +1889,7 @@ function Lebenslauf() {
                                 setDesign((current) => ({ ...current, useElements: true }));
                                 setSelectedSection(null);
                                 setSelected(copies[0].field.id);
+                                elementWorkspace.revealPreview();
                                 setStatus({
                                   kind: "ok",
                                   text: `${copies.length} vom Titelblatt kopiert`,
@@ -2052,6 +2179,7 @@ function Lebenslauf() {
               }
               design={
                 <>
+                  {addElementMenu("down")}
                   <div className="flex flex-col gap-3">
                     <Section
                       title="Vorlage"
@@ -2673,7 +2801,7 @@ function Lebenslauf() {
           />
         )}
 
-        <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        <main className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
           <div
             ref={previewZoom.viewportRef}
             data-editor-preview-viewport
@@ -2684,162 +2812,44 @@ function Lebenslauf() {
             </div>
           </div>
 
-          <div className="shrink-0 px-2 pb-3 pt-2 lg:px-6">
-            <div className="mx-auto w-full max-w-[900px]">
-              {drawing ? (
-                <div className="flex flex-wrap items-center gap-3 rounded-xl border border-dashed bg-background px-4 py-3 text-sm">
-                  <span className="font-medium">Freihand zeichnen</span>
-                  <span className="text-muted-foreground">
-                    Mit gedrückter Maustaste eine Form aufs Blatt ziehen.
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setDrawing(false)}
-                    className="ml-auto rounded-md border border-input px-3 py-1.5 text-xs hover:bg-accent"
-                  >
-                    Abbrechen
-                  </button>
-                </div>
-              ) : selectedBlock ? (
-                <ElementBar
-                  block={selectedBlock}
-                  slots={activeTemplate.slots}
-                  colors={design.colors}
-                  onChange={(p) => patchStyle(selectedBlock.id, p)}
-                  onReset={() => resetElement(selectedBlock.id)}
-                  onClose={() => setSelected(null)}
-                  custom={selectedCustom ?? undefined}
-                  dossierFieldId={
-                    selectedCustom ? dossierElementFieldId("cv", selectedCustom.id) : undefined
-                  }
-                  onCustomChange={
-                    selectedCustom ? (p) => patchCustom(selectedCustom.id, p) : undefined
-                  }
-                  addMenu={addElementMenu}
-                  allowPagePlacement
-                  onDelete={() => removeElement(selectedBlock.id)}
-                  onPickImage={
-                    selectedCustom && customKind(selectedCustom) !== "shape"
-                      ? (file) => pickImage(selectedCustom.id, file)
-                      : undefined
-                  }
-                  onAddImage={addImage}
-                />
-              ) : selectedSection && selectedSectionLayout ? (
-                <div className="flex flex-wrap items-end gap-3 rounded-xl border bg-background px-4 py-2.5 shadow-lg">
-                  <div className="mr-auto flex min-w-32 flex-col gap-0.5">
-                    <span className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-                      Rubrik
-                    </span>
-                    <span className="truncate text-sm font-semibold">{selectedSectionLabel}</span>
-                  </div>
-
-                  <label className="flex min-w-24 flex-col gap-1">
-                    <span className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-                      Seite
-                    </span>
-                    <select
-                      value={selectedSectionLayout.page}
-                      onChange={(event) =>
-                        setSectionLayout(selectedSection, {
-                          page: Number(event.target.value) === 2 ? 2 : 1,
-                        })
-                      }
-                      className="rounded-md border border-input bg-background px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-ring"
-                    >
-                      <option value={1}>Seite 1</option>
-                      <option value={2}>Seite 2</option>
-                    </select>
-                  </label>
-
-                  <label className="flex min-w-32 flex-col gap-1">
-                    <span className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-                      Breite
-                    </span>
-                    <select
-                      value={selectedSectionLayout.width}
-                      onChange={(event) =>
-                        setSectionLayout(selectedSection, {
-                          width: event.target.value === "half" ? "half" : "full",
-                        })
-                      }
-                      className="rounded-md border border-input bg-background px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-ring"
-                    >
-                      <option value="full">Volle Breite</option>
-                      <option value="half">Halbe Breite</option>
-                    </select>
-                  </label>
-
-                  <label className="flex min-w-36 flex-col gap-1">
-                    <span className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-                      Positionierung
-                    </span>
-                    <select
-                      value={selectedSectionLayout.positioning}
-                      onChange={(event) =>
-                        setSectionLayout(selectedSection, {
-                          positioning: event.target.value === "free" ? "free" : "flow",
-                        })
-                      }
-                      className="rounded-md border border-input bg-background px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-ring"
-                    >
-                      <option value="flow">Automatisch</option>
-                      <option value="free">Frei platzieren</option>
-                    </select>
-                  </label>
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setSectionLayout(selectedSection, {
-                        x: null,
-                        y: null,
-                        widthMm: null,
-                        heightMm: null,
-                      })
-                    }
-                    className="rounded-md border border-input px-3 py-1.5 text-xs hover:bg-accent"
-                  >
-                    Position &amp; Grösse zurücksetzen
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedSection(null)}
-                    aria-label="Rubrik-Auswahl schliessen"
-                    className="rounded-md border border-input px-2.5 py-1.5 text-sm hover:bg-accent"
-                  >
-                    ×
-                  </button>
-                </div>
-              ) : (
-                <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-background px-4 py-2.5">
-                  <span className="text-sm text-muted-foreground">
-                    Eigenes Element antippen zum Anpassen, ziehen zum Verschieben.
-                  </span>
-                  {addElementMenu}
-                </div>
-              )}
-              {status && (
-                <p
-                  role="status"
-                  className={`mt-2 flex flex-wrap items-center justify-center gap-2 text-center text-xs md:hidden ${
-                    status.kind === "error" ? "text-destructive" : "text-primary"
-                  }`}
+          {drawing ? (
+            <EditorElementInspector placement="drawing">
+              <div className="flex flex-wrap items-center gap-3 rounded-xl border border-dashed bg-background px-4 py-3 text-sm">
+                <span className="font-medium">Freihand zeichnen</span>
+                <span className="text-muted-foreground">Zieh eine Form direkt auf dem Blatt.</span>
+                <button
+                  type="button"
+                  onClick={() => setDrawing(false)}
+                  className="ml-auto rounded-md border border-input px-3 py-1.5 text-xs hover:bg-accent"
                 >
-                  {status.text}
-                  {status.undo && (
-                    <button
-                      type="button"
-                      onClick={status.undo}
-                      className="font-medium underline underline-offset-2"
-                    >
-                      Rückgängig
-                    </button>
-                  )}
-                </p>
-              )}
+                  Abbrechen
+                </button>
+              </div>
+            </EditorElementInspector>
+          ) : !elementWorkspace.inSidebar ? (
+            elementInspector("sheet")
+          ) : null}
+          {!drawing && status && (
+            <div className="pointer-events-none absolute inset-x-2 top-2 z-[9] flex justify-center md:hidden">
+              <p
+                role="status"
+                className={`pointer-events-auto flex flex-wrap items-center justify-center gap-2 rounded-lg border bg-background px-3 py-2 text-center text-xs shadow ${
+                  status.kind === "error" ? "text-destructive" : "text-primary"
+                }`}
+              >
+                {status.text}
+                {status.undo && (
+                  <button
+                    type="button"
+                    onClick={status.undo}
+                    className="font-medium underline underline-offset-2"
+                  >
+                    Rückgängig
+                  </button>
+                )}
+              </p>
             </div>
-          </div>
+          )}
         </main>
       </div>
 

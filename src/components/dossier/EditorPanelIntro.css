@@ -276,3 +276,10 @@
 [data-editor-panel] [data-letter-body-caption] {
   margin-bottom: -0.5rem;
 }
+
+/* Scroll the bottom of the paper above the open sheet without changing fit-to-page zoom. */
+main:has(> [data-editor-element-inspector="sheet"]) > [data-editor-preview-viewport]::after {
+  content: "";
+  display: block;
+  height: min(48dvh, 360px);
+}

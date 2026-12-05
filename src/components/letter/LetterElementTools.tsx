@@ -1,3 +1,5 @@
+import { EditorElementInspector } from "@/components/dossier/EditorElementWorkspace";
+import type { useEditorElementWorkspace } from "@/components/dossier/useEditorElementWorkspace";
 import { customDefaultStyle } from "@/components/cover/layouts-base";
 import { useEffect, useState } from "react";
 import { AddElementMenu } from "@/components/cover/AddElementMenu";
@@ -29,6 +31,7 @@ export function useLetterElementTools(
   design: LetterDesign,
   update: (fn: (state: LetterElements) => LetterElements) => void,
   pageCount: number,
+  workspace: ReturnType<typeof useEditorElementWorkspace>,
 ) {
   const [selected, onSelect] = useState<string | null>(null);
   const [drawing, setDrawing] = useState(false);
@@ -70,10 +73,13 @@ export function useLetterElementTools(
       };
     });
     onSelect(field.id);
+    workspace.noteAdded(field.id);
   };
   const addImage = () => place(newImageElement(fields));
-  const menu = (
+  const menu = (placement: "down" | "inline") => (
     <AddElementMenu
+      placement={placement}
+      onChoose={workspace.revealPreview}
       onText={() => place(newTextElement(fields))}
       onPill={() => place(newTextElement(fields, slots.at(-1)?.key ?? "accent"))}
       onImage={addImage}
@@ -86,6 +92,61 @@ export function useLetterElementTools(
       }}
     />
   );
+  const selectionTools =
+    selectedItem && selectedField && block ? (
+      <ElementBar
+        block={block}
+        slots={slots}
+        colors={design.colors}
+        custom={selectedField}
+        addMenu={menu("inline")}
+        pagePlacement={{
+          page: selectedItem.page,
+          pages: pageCount,
+          onChange: (page) => patch(selectedItem.id, { page }),
+        }}
+        onChange={(changes) => onMove(selectedItem.id, changes)}
+        onCustomChange={(changes) => {
+          const { page: _page, ...content } = changes;
+          patch(selectedItem.id, content);
+        }}
+        onClose={() => onSelect(null)}
+        onReset={() =>
+          update((state) => {
+            const styles = { ...state.styles };
+            const { x, y, w } = customDefaultStyle(
+              design.template,
+              state.items.findIndex(({ id }) => id === selectedItem.id),
+              slots,
+              selectedField,
+            );
+            styles[selectedItem.id] = { x, y, w };
+            return { ...state, styles };
+          })
+        }
+        onDelete={() => {
+          onSelect(null);
+          update((state) => {
+            const styles = { ...state.styles };
+            delete styles[selectedItem.id];
+            return { items: state.items.filter(({ id }) => id !== selectedItem.id), styles };
+          });
+        }}
+        onPickImage={
+          customKind(selectedField) !== "shape"
+            ? async (file) => {
+                setError("");
+                try {
+                  patch(selectedItem.id, { src: file ? await readPhoto(file) : null });
+                } catch {
+                  setError("Dieses Bild konnte nicht gelesen werden.");
+                }
+              }
+            : undefined
+        }
+        onAddImage={addImage}
+      />
+    ) : null;
   return {
     editor: {
       selected,
@@ -97,8 +158,9 @@ export function useLetterElementTools(
         place(newDrawnElement(fields, points, SHAPE.MIN_DRAW), page);
       },
     },
-    toolbar: (
-      <div className="mx-auto w-full max-w-[900px]" data-letter-element-tools>
+    addControls: (
+      <div className="flex flex-col gap-2">
+        {menu("down")}
         {unplaced.length > 0 && (
           <div className="mb-2 flex flex-wrap items-center gap-2 text-xs" role="status">
             <span>Diese Elemente sind gespeichert, aber ihre Seite fehlt:</span>
@@ -107,91 +169,47 @@ export function useLetterElementTools(
                 type="button"
                 key={item.id}
                 className="rounded border border-input px-2 py-1"
-                onClick={() => onSelect(item.id)}
+                onClick={() => {
+                  workspace.revealPreview();
+                  onSelect(item.id);
+                }}
               >
                 {item.label} (Seite {item.page}) auswählen
               </button>
             ))}
           </div>
         )}
-        {drawing ? (
-          <div className="flex items-center gap-3 rounded-xl border bg-background px-4 py-2 text-sm">
-            Freihand zeichnen: Form direkt auf die gewünschte Seite ziehen.
-            <button
-              type="button"
-              onClick={() => setDrawing(false)}
-              className="ml-auto rounded border px-2 py-1"
-            >
-              Abbrechen
-            </button>
-          </div>
-        ) : selectedItem && selectedField && block ? (
-          <ElementBar
-            block={block}
-            slots={slots}
-            colors={design.colors}
-            custom={selectedField}
-            addMenu={menu}
-            pagePlacement={{
-              page: selectedItem.page,
-              pages: pageCount,
-              onChange: (page) => patch(selectedItem.id, { page }),
-            }}
-            onChange={(changes) => onMove(selectedItem.id, changes)}
-            onCustomChange={(changes) => {
-              const { page: _page, ...content } = changes;
-              patch(selectedItem.id, content);
-            }}
-            onClose={() => onSelect(null)}
-            onReset={() =>
-              update((state) => {
-                const styles = { ...state.styles };
-                const { x, y, w } = customDefaultStyle(
-                  design.template,
-                  state.items.findIndex(({ id }) => id === selectedItem.id),
-                  slots,
-                  selectedField,
-                );
-                styles[selectedItem.id] = { x, y, w };
-                return { ...state, styles };
-              })
-            }
-            onDelete={() => {
-              onSelect(null);
-              update((state) => {
-                const styles = { ...state.styles };
-                delete styles[selectedItem.id];
-                return { items: state.items.filter(({ id }) => id !== selectedItem.id), styles };
-              });
-            }}
-            onPickImage={
-              customKind(selectedField) !== "shape"
-                ? async (file) => {
-                    setError("");
-                    try {
-                      patch(selectedItem.id, { src: file ? await readPhoto(file) : null });
-                    } catch {
-                      setError("Dieses Bild konnte nicht gelesen werden.");
-                    }
-                  }
-                : undefined
-            }
-            onAddImage={addImage}
-          />
-        ) : (
-          <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-background px-4 py-2.5">
-            <span className="text-sm text-muted-foreground">
-              Element antippen zum Anpassen, ziehen zum Verschieben.
-            </span>
-            {menu}
-          </div>
-        )}
-        {error && (
-          <p className="mt-1 text-xs text-destructive" role="alert">
-            {error}
-          </p>
-        )}
       </div>
     ),
+    drawingTools: drawing ? (
+      <EditorElementInspector placement="drawing">
+        <div className="flex items-center gap-3 rounded-xl border bg-background px-4 py-2 text-sm">
+          Freihand zeichnen: Form direkt auf die gewünschte Seite ziehen.
+          <button
+            type="button"
+            onClick={() => setDrawing(false)}
+            className="ml-auto rounded border px-2 py-1"
+          >
+            Abbrechen
+          </button>
+        </div>
+      </EditorElementInspector>
+    ) : null,
+    inspector: (placement: "sidebar" | "sheet") =>
+      !drawing && selectionTools ? (
+        <EditorElementInspector
+          placement={placement}
+          hint={Boolean(selected && selected === workspace.addedId)}
+        >
+          <div data-letter-element-tools>
+            {selectionTools}
+            {error && (
+              <p className="px-3 py-1 text-xs text-destructive" role="alert">
+                {error}
+              </p>
+            )}
+          </div>
+        </EditorElementInspector>
+      ) : null,
   };
 }

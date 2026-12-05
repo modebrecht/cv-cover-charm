@@ -41,6 +41,8 @@ import {
   EditorFormToggle,
   EditorNextDocument,
 } from "@/components/dossier/EditorDocumentNavigation";
+import { EditorElementInspector } from "@/components/dossier/EditorElementWorkspace";
+import { useEditorElementWorkspace } from "@/components/dossier/useEditorElementWorkspace";
 import { EditorAreaTabs } from "@/components/dossier/EditorAreaTabs";
 import { EditorPreviewZoom } from "@/components/dossier/EditorPreviewZoom";
 import { useEditorPreviewZoom } from "@/components/dossier/useEditorPreviewZoom";
@@ -282,6 +284,7 @@ function Anschreiben() {
   const [hydrated, setHydrated] = useState(false);
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const [panelOpen, setPanelOpen] = useState(true);
+  const elementWorkspace = useEditorElementWorkspace(panelOpen, () => setPanelOpen(false));
   const previewZoom = useEditorPreviewZoom();
   const [menuOpen, setMenuOpen] = useState(false);
   const [downloadMenuOpen, setDownloadMenuOpen] = useState(false);
@@ -302,6 +305,7 @@ function Anschreiben() {
         return { ...current, freeElements: next.items.length ? next : undefined };
       }),
     Math.max(1, letterPagination.pageCount),
+    elementWorkspace,
   );
   const [pdfDownloading, setPdfDownloading] = useState(false);
   const [pdfError, setPdfError] = useState<string | null>(null);
@@ -1100,7 +1104,10 @@ function Anschreiben() {
       </header>
 
       <div className="relative flex min-h-0 flex-1 overflow-hidden">
-        <ResizableEditorPanel open={panelOpen}>
+        <ResizableEditorPanel
+          open={panelOpen}
+          inspector={elementWorkspace.inSidebar ? letterElements.inspector("sidebar") : null}
+        >
           <div className="flex flex-col gap-3 p-3 pb-12 sm:p-4">
             <EditorAreaTabs
               fill={
@@ -1399,6 +1406,7 @@ function Anschreiben() {
                                 },
                               }));
                               letterElements.editor.onSelect(copies[0].field.id);
+                              elementWorkspace.revealPreview();
                               setTransferNote({
                                 kind: "ok",
                                 text: `${copies.length} vom Titelblatt kopiert`,
@@ -1721,6 +1729,7 @@ function Anschreiben() {
               }
               design={
                 <>
+                  {letterElements.addControls}
                   <Section title="Vorlage" open={open.vorlage} onToggle={() => toggle("vorlage")}>
                     <LetterTemplatePicker
                       value={design.template}
@@ -1842,7 +1851,7 @@ function Anschreiben() {
           </div>
         </ResizableEditorPanel>
 
-        <main className="flex min-w-0 flex-1 flex-col bg-muted/40">
+        <main className="relative flex min-w-0 flex-1 flex-col bg-muted/40">
           <div
             ref={previewZoom.viewportRef}
             data-editor-preview-viewport
@@ -1862,7 +1871,8 @@ function Anschreiben() {
               />
             </div>
           </div>
-          <div className="shrink-0 px-2 pb-3 pt-2 lg:px-6">{letterElements.toolbar}</div>
+          {letterElements.drawingTools ??
+            (!elementWorkspace.inSidebar ? letterElements.inspector("sheet") : null)}
         </main>
 
         {nativePrint.error ? (

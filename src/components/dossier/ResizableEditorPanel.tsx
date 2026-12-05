@@ -26,7 +26,15 @@ function storeWidth(width: number | null) {
 }
 
 /** Gemeinsames, per Maus, Touch und Tastatur verstellbares Formularpanel. */
-export function ResizableEditorPanel({ open, children }: { open: boolean; children: ReactNode }) {
+export function ResizableEditorPanel({
+  open,
+  children,
+  inspector,
+}: {
+  open: boolean;
+  children: ReactNode;
+  inspector?: ReactNode;
+}) {
   const panelRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<{ pointerId: number; startX: number; startWidth: number } | null>(null);
   const widthRef = useRef<number | null>(null);
@@ -107,12 +115,15 @@ export function ResizableEditorPanel({ open, children }: { open: boolean; childr
     >
       <aside
         data-editor-form-scroll
-        className={`h-full overscroll-contain overflow-y-auto overflow-x-hidden ${open ? "" : "md:overflow-hidden"}`}
-        aria-hidden={!open}
-        inert={!open}
+        className={`h-full overscroll-contain overflow-y-auto overflow-x-hidden ${open ? "" : "md:overflow-hidden"} ${inspector ? "invisible" : ""}`}
+        aria-hidden={!open || Boolean(inspector)}
+        inert={!open || Boolean(inspector)}
       >
         {children}
       </aside>
+      {inspector ? (
+        <aside className="absolute inset-0 overflow-auto overscroll-contain">{inspector}</aside>
+      ) : null}
 
       {/*
         Scope detection inside the contextual typography helper needs the browser URL.

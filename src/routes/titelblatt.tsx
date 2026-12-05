@@ -33,6 +33,8 @@ import {
   EditorFormToggle,
   EditorNextDocument,
 } from "@/components/dossier/EditorDocumentNavigation";
+import { EditorElementInspector } from "@/components/dossier/EditorElementWorkspace";
+import { useEditorElementWorkspace } from "@/components/dossier/useEditorElementWorkspace";
 import { EditorAreaTabs } from "@/components/dossier/EditorAreaTabs";
 import { EditorPreviewZoom } from "@/components/dossier/EditorPreviewZoom";
 import { useEditorPreviewZoom } from "@/components/dossier/useEditorPreviewZoom";
@@ -296,6 +298,7 @@ function Titelblatt() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [downloadMenuOpen, setDownloadMenuOpen] = useState(false);
   const [panelOpen, setPanelOpen] = useState(true);
+  const elementWorkspace = useEditorElementWorkspace(panelOpen, () => setPanelOpen(false));
   const [drawing, setDrawing] = useState(false);
   /** Zweiter Klick bestätigt "Alles zurücksetzen" im Menü oben rechts. */
   const [confirmWipe, setConfirmWipe] = useState(false);
@@ -413,6 +416,7 @@ function Titelblatt() {
     setCustoms((c) => [...c, field]);
     if (style) patchStyle(field.id, style);
     setSelected(field.id);
+    elementWorkspace.noteAdded(field.id);
     return field.id;
   };
 
@@ -424,7 +428,6 @@ function Titelblatt() {
     if (shape === "path") {
       setDrawing(true);
       setSelected(null);
-      setStatus({ kind: "ok", text: "Form aufs Blatt zeichnen – Esc bricht ab." });
       return;
     }
     place(
@@ -445,7 +448,7 @@ function Titelblatt() {
    */
   const addImage = () => {
     place(newImageElement(customs));
-    setStatus({ kind: "ok", text: "Bild-Element eingefügt – unten „Bild wählen“." });
+    setStatus({ kind: "ok", text: "Bild-Element eingefügt. Wähle jetzt ein Bild." });
   };
 
   /** Datei in ein Bild-Element laden (null leert es wieder). */
@@ -957,6 +960,55 @@ function Titelblatt() {
     data.email,
   ]);
 
+  const addElementMenu = (placement: "down" | "inline") => (
+    <AddElementMenu
+      placement={placement}
+      onChoose={elementWorkspace.revealPreview}
+      onText={() => addCustom()}
+      onPill={() => addCustom(undefined, true)}
+      onImage={addImage}
+      onRule={addRule}
+      onShape={addCustom}
+    />
+  );
+
+  const selectionTools = selectedBlock ? (
+    <ElementBar
+      block={selectedBlock}
+      slots={activeTemplate.slots}
+      colors={colors}
+      onChange={(p) => patchStyle(selectedBlock.id, p)}
+      onReset={() => resetBlock(selectedBlock.id)}
+      onClose={() => setSelected(null)}
+      addMenu={addElementMenu("inline")}
+      custom={selectedCustom ?? undefined}
+      onCustomChange={selectedCustom ? (p) => patchCustom(selectedCustom.id, p) : undefined}
+      onDelete={() => removeBlock(selectedBlock)}
+      hasPhoto={!!data.foto}
+      // eigene Elemente dürfen ein Bild tragen – beim Textfeld
+      // liegt es hinter dem Text, beim Bild-Element ist es das
+      // Element selbst
+      onPickImage={
+        selectedCustom && customKind(selectedCustom) !== "shape"
+          ? (file) => pickImage(selectedCustom.id, file)
+          : undefined
+      }
+      onAddImage={addImage}
+      title={titleField ? data[titleField] : undefined}
+      titlePlaceholder={titleField ? templateTitle(selectedBlock) : undefined}
+      onTitleChange={titleField ? (v) => patch({ [titleField]: v }) : undefined}
+    />
+  ) : null;
+  const elementInspector = (placement: "sidebar" | "sheet") =>
+    !drawing && selectionTools ? (
+      <EditorElementInspector
+        placement={placement}
+        hint={Boolean(selected && selected === elementWorkspace.addedId)}
+      >
+        {selectionTools}
+      </EditorElementInspector>
+    ) : null;
+
   return (
     <div className="dossier-editor-viewport flex h-screen flex-col overflow-hidden bg-muted/30">
       <header className="z-30 shrink-0 border-b bg-background/95 backdrop-blur">
@@ -1222,7 +1274,10 @@ function Titelblatt() {
 
       <div className="relative flex min-h-0 flex-1">
         {/* Formular-Panel: schiebt sich nach links raus, die Vorschau wächst nach */}
-        <ResizableEditorPanel open={panelOpen}>
+        <ResizableEditorPanel
+          open={panelOpen}
+          inspector={elementWorkspace.inSidebar ? elementInspector("sidebar") : null}
+        >
           <div className="flex w-[min(92vw,420px)] max-w-full flex-col gap-3 p-3 sm:w-full">
             <EditorAreaTabs
               fill={
@@ -1297,6 +1352,24 @@ function Titelblatt() {
               }
               design={
                 <>
+                  {addElementMenu("down")}
+                  {hiddenBlocks.length > 0 && (
+                    <div className="flex flex-col gap-2 rounded-md border border-dashed p-2">
+                      <span className="text-xs text-muted-foreground">Ausgeblendet</span>
+                      <div className="flex flex-wrap gap-1">
+                        {hiddenBlocks.map((b) => (
+                          <button
+                            key={b.id}
+                            type="button"
+                            onClick={() => patchStyle(b.id, { hidden: false })}
+                            className="rounded-md border border-input px-2 py-1 text-xs hover:bg-accent"
+                          >
+                            {b.label} einblenden
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                   <Section
                     title="Vorlage"
                     open={open.vorlage}
@@ -1389,24 +1462,6 @@ function Titelblatt() {
                       >
                         Layout zurücksetzen
                       </button>
-
-                      {hiddenBlocks.length > 0 && (
-                        <div className="flex flex-col gap-2 rounded-md border border-dashed p-2">
-                          <span className="text-xs text-muted-foreground">Ausgeblendet</span>
-                          <div className="flex flex-wrap gap-1">
-                            {hiddenBlocks.map((b) => (
-                              <button
-                                key={b.id}
-                                type="button"
-                                onClick={() => patchStyle(b.id, { hidden: false })}
-                                className="rounded-md border border-input px-2 py-1 text-xs hover:bg-accent"
-                              >
-                                {b.label} einblenden
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      )}
                     </div>
                   </Section>
 
@@ -1438,7 +1493,7 @@ function Titelblatt() {
           />
         )}
 
-        <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        <main className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
           <div
             ref={previewZoom.viewportRef}
             data-editor-preview-viewport
@@ -1462,106 +1517,44 @@ function Titelblatt() {
             </div>
           </div>
 
-          {/* Werkzeugleiste unter dem Blatt – verdeckt nie das Element selbst */}
-          <div className="shrink-0 px-2 pb-3 pt-2 lg:px-6">
-            <div className="mx-auto w-full max-w-[900px]">
-              {drawing ? (
-                <div className="flex flex-wrap items-center gap-3 rounded-xl border border-dashed bg-background px-4 py-3 text-sm">
-                  <span className="font-medium">Freihand zeichnen</span>
-                  <span className="text-muted-foreground">
-                    Mit gedrückter Maustaste eine Form aufs Blatt ziehen.
-                  </span>
+          {drawing ? (
+            <EditorElementInspector placement="drawing">
+              <div className="flex flex-wrap items-center gap-3 rounded-xl border border-dashed bg-background px-4 py-3 text-sm">
+                <span className="font-medium">Freihand zeichnen</span>
+                <span className="text-muted-foreground">Zieh eine Form direkt auf dem Blatt.</span>
+                <button
+                  type="button"
+                  onClick={() => setDrawing(false)}
+                  className="ml-auto rounded-md border border-input px-3 py-1.5 text-xs hover:bg-accent"
+                >
+                  Abbrechen
+                </button>
+              </div>
+            </EditorElementInspector>
+          ) : !elementWorkspace.inSidebar ? (
+            elementInspector("sheet")
+          ) : null}
+          {!drawing && status && (
+            <div className="pointer-events-none absolute inset-x-2 top-2 z-[9] flex justify-center md:hidden">
+              <p
+                role="status"
+                className={`pointer-events-auto flex flex-wrap items-center justify-center gap-2 rounded-lg border bg-background px-3 py-2 text-center text-xs shadow ${
+                  status.kind === "error" ? "text-destructive" : "text-primary"
+                }`}
+              >
+                {status.text}
+                {status.undo && (
                   <button
                     type="button"
-                    onClick={() => setDrawing(false)}
-                    className="ml-auto rounded-md border border-input px-3 py-1.5 text-xs hover:bg-accent"
+                    onClick={status.undo}
+                    className="font-medium underline underline-offset-2"
                   >
-                    Abbrechen
+                    Rückgängig
                   </button>
-                </div>
-              ) : selectedBlock ? (
-                <ElementBar
-                  block={selectedBlock}
-                  slots={activeTemplate.slots}
-                  colors={colors}
-                  onChange={(p) => patchStyle(selectedBlock.id, p)}
-                  onReset={() => resetBlock(selectedBlock.id)}
-                  onClose={() => setSelected(null)}
-                  custom={selectedCustom ?? undefined}
-                  onCustomChange={
-                    selectedCustom ? (p) => patchCustom(selectedCustom.id, p) : undefined
-                  }
-                  onDelete={() => removeBlock(selectedBlock)}
-                  hasPhoto={!!data.foto}
-                  // eigene Elemente dürfen ein Bild tragen – beim Textfeld
-                  // liegt es hinter dem Text, beim Bild-Element ist es das
-                  // Element selbst
-                  onPickImage={
-                    selectedCustom && customKind(selectedCustom) !== "shape"
-                      ? (file) => pickImage(selectedCustom.id, file)
-                      : undefined
-                  }
-                  onAddImage={addImage}
-                  title={titleField ? data[titleField] : undefined}
-                  titlePlaceholder={titleField ? templateTitle(selectedBlock) : undefined}
-                  onTitleChange={titleField ? (v) => patch({ [titleField]: v }) : undefined}
-                />
-              ) : (
-                <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-background px-4 py-2.5">
-                  <span className="text-sm text-muted-foreground">
-                    Element antippen zum Anpassen, ziehen zum Verschieben.
-                  </span>
-
-                  {/*
-                    Ausgeblendetes direkt hier anbieten und nicht nur tief im
-                    Formular: Wer ein Element entfernt, sucht den Weg zurück
-                    genau an dieser Stelle.
-                  */}
-                  {hiddenBlocks.length > 0 && (
-                    <div className="flex flex-wrap items-center gap-1">
-                      {hiddenBlocks.map((b) => (
-                        <button
-                          key={b.id}
-                          type="button"
-                          onClick={() => patchStyle(b.id, { hidden: false })}
-                          className="rounded-full border border-dashed border-input px-2.5 py-1 text-xs text-muted-foreground hover:bg-accent hover:text-foreground"
-                          title={`${b.label} wieder einblenden`}
-                        >
-                          + {b.label}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                  <AddElementMenu
-                    onText={() => addCustom()}
-                    onPill={() => addCustom(undefined, true)}
-                    onImage={addImage}
-                    onRule={addRule}
-                    onShape={(sh) => addCustom(sh)}
-                  />
-                </div>
-              )}
-              {status && (
-                <p
-                  role="status"
-                  className={`mt-2 flex flex-wrap items-center justify-center gap-2 text-center text-xs md:hidden ${
-                    status.kind === "error" ? "text-destructive" : "text-primary"
-                  }`}
-                >
-                  {status.text}
-                  {status.undo && (
-                    <button
-                      type="button"
-                      onClick={status.undo}
-                      className="font-medium underline underline-offset-2"
-                    >
-                      Rückgängig
-                    </button>
-                  )}
-                </p>
-              )}
+                )}
+              </p>
             </div>
-          </div>
+          )}
         </main>
       </div>
 

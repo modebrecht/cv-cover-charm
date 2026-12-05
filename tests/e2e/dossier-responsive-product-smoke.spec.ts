@@ -573,3 +573,56 @@ test("dark mode uses charcoal surfaces without repainting the A4 preview", async
   await expect(theme).toHaveAttribute("data-theme-mode", "light");
   expect((await layoutColors()).bg).toEqual(light.bg);
 });
+
+for (const device of [
+  { name: "Handy", width: 390, height: 640, hasTouch: true, placement: "sheet" },
+  { name: "Tablet hoch", width: 820, height: 1180, hasTouch: true, placement: "sheet" },
+  { name: "Tablet quer", width: 1180, height: 820, hasTouch: true, placement: "sidebar" },
+  { name: "Desktop", width: 1440, height: 900, hasTouch: false, placement: "sidebar" },
+]) {
+  test(`${device.name}: element tools leave the canvas full size and appear only on selection`, async ({
+    browser,
+  }) => {
+    const page = await browser.newPage({
+      viewport: { width: device.width, height: device.height },
+      hasTouch: device.hasTouch,
+    });
+    await seed(page);
+    for (const route of ["/titelblatt", "/lebenslauf", "/anschreiben"]) {
+      await page.goto(BASE_URL + route);
+      await expect(page.locator("button[data-editor-ready='true']").first()).toBeVisible();
+      const preview = page.locator("[data-editor-preview-viewport]");
+      const inspector = page.locator("[data-editor-element-inspector]");
+      const toggle = page.getByRole("button", { name: "Formular", exact: true });
+      await expect(inspector).toHaveCount(0);
+      await expect(page.getByText(/Element antippen zum Anpassen/)).toHaveCount(0);
+      await expect(preview.getByRole("button", { name: "+ Element" })).toHaveCount(0);
+      if (device.width < 768) await toggle.click();
+      const idleHeight = await preview.evaluate((node) => node.clientHeight);
+      if (device.width < 768) await toggle.click();
+
+      await page.getByRole("tab", { name: "Gestalten", exact: true }).click();
+      await page.getByRole("button", { name: "+ Element", exact: true }).click();
+      await page.getByRole("button", { name: /Textfeld/ }).click();
+
+      await expect(inspector).toHaveAttribute("data-editor-element-inspector", device.placement);
+      const textbox = inspector.getByRole("textbox", { name: /Eigenes Feld 1/ });
+      await textbox.fill("Testelement");
+      const element = preview.locator("[data-block-id]").filter({ hasText: "Testelement" });
+      await expect(element).toHaveCount(1);
+      await inspector.getByRole("button", { name: "Auswahl aufheben" }).click();
+      await expect(inspector).toHaveCount(0);
+      await expect.poll(() => preview.evaluate((node) => node.clientHeight)).toBe(idleHeight);
+
+      if (device.hasTouch) await element.tap();
+      else await element.click();
+      await expect(inspector).toHaveAttribute("data-editor-element-inspector", device.placement);
+      await expect(textbox).toHaveValue("Testelement");
+      await expect.poll(() => preview.evaluate((node) => node.clientHeight)).toBe(idleHeight);
+      await inspector.getByRole("button", { name: "Entfernen" }).click();
+      await expect(element).toHaveCount(0);
+      await expect(inspector).toHaveCount(0);
+    }
+    await page.close();
+  });
+}
