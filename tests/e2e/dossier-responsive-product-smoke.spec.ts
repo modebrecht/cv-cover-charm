@@ -511,3 +511,65 @@ test("mobile editor tabs share one row and field labels stay close to their fiel
   expect(rhythm.inside).toBeLessThanOrEqual(5);
   expect(rhythm.between).toBeGreaterThan(rhythm.inside);
 });
+
+test("dark mode uses charcoal surfaces without repainting the A4 preview", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await seed(page);
+  await page.evaluate(() => localStorage.setItem("theme", "light"));
+  await page.goto(`${BASE_URL}/lebenslauf`, { waitUntil: "domcontentloaded" });
+  const theme = page.locator("[data-editor-theme-toggle]");
+  const layoutColors = () =>
+    page.evaluate(() => {
+      const root = getComputedStyle(document.documentElement);
+      const sample = document.createElement("canvas").getContext("2d")!;
+      const read = (key: string) => {
+        sample.clearRect(0, 0, 1, 1);
+        sample.fillStyle = root.getPropertyValue(`--${key}`).trim();
+        sample.fillRect(0, 0, 1, 1);
+        return Array.from(sample.getImageData(0, 0, 1, 1).data.slice(0, 3));
+      };
+      const paper = document.querySelector("[data-editor-preview-viewport] [data-cv-page]")!;
+      return {
+        paper: getComputedStyle(paper).backgroundColor,
+        bg: read("background"),
+        card: read("card"),
+        muted: read("muted"),
+        text: read("foreground"),
+        mutedText: read("muted-foreground"),
+      };
+    });
+  const luminance = (rgb: number[]) =>
+    rgb
+      .map((value) => value / 255)
+      .map((unit) => (unit <= 0.04045 ? unit / 12.92 : ((unit + 0.055) / 1.055) ** 2.4))
+      .reduce((sum, unit, index) => sum + unit * [0.2126, 0.7152, 0.0722][index], 0);
+  const contrast = (a: number[], b: number[]) => {
+    const levels = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    return (levels[0] + 0.05) / (levels[1] + 0.05);
+  };
+
+  await expect(theme).toHaveAttribute("data-theme-mode", "light");
+  const light = await layoutColors();
+  await theme.click();
+  await expect(theme).toHaveAttribute("data-theme-mode", "grey");
+  const grey = await layoutColors();
+  expect(grey.bg[0]).toBeGreaterThan(220);
+  await theme.click();
+  await expect(theme).toHaveAttribute("data-theme-mode", "dark");
+  const dark = await layoutColors();
+  expect(Math.min(...dark.bg)).toBeGreaterThan(25);
+  expect(Math.max(...dark.bg)).toBeLessThan(55);
+  expect(luminance(dark.card)).toBeGreaterThan(luminance(dark.bg));
+  for (const surface of [dark.bg, dark.card, dark.muted]) {
+    expect(contrast(dark.text, surface)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(dark.mutedText, surface)).toBeGreaterThanOrEqual(4.5);
+  }
+  expect(dark.paper).toBe(light.paper);
+  expect(grey.paper).toBe(light.paper);
+  await page.reload();
+  await expect(theme).toHaveAttribute("data-theme-mode", "dark");
+  expect((await layoutColors()).bg).toEqual(dark.bg);
+  await theme.click();
+  await expect(theme).toHaveAttribute("data-theme-mode", "light");
+  expect((await layoutColors()).bg).toEqual(light.bg);
+});
