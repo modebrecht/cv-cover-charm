@@ -119,7 +119,7 @@ export function EditorDownloadMenu({
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem className={itemClass} disabled={downloading} onSelect={onJson}>
-          <FileJson aria-hidden="true" /> Dossier JSON
+          <FileJson aria-hidden="true" /> Zwischenstand speichern
         </DropdownMenuItem>
         <DropdownMenuItem
           className={itemClass}

@@ -1,3 +1,4 @@
+import { saveProjectFile, expectProjectCanBeSaved } from "../e2e/support/project-file-menu";
 import { createCanvas, loadImage } from "@napi-rs/canvas";
 import { expect, test } from "@playwright/test";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -257,7 +258,7 @@ test("mixed JSON roundtrip preserves its template and keeps the PDF fallback usa
   const before = await snapshot();
   await dialog.getByRole("button", { name: "Zurück zum Bearbeiten" }).click();
   const stored = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Projekt sichern", exact: true }).click();
+  await saveProjectFile(page);
   const backup = await stored;
   expect(backup.suggestedFilename()).toMatch(/\.json$/);
   const backupBytes = await readFile((await backup.path())!);
@@ -6854,7 +6855,7 @@ for (const template of [
         await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle" });
         await expect(page.getByRole("button", { name: /Gesamtdossier herunterladen/ })).toBeDisabled();
         const pendingBackup = page.waitForEvent("download");
-        await page.getByRole("button", { name: "Projekt sichern", exact: true }).click();
+        await saveProjectFile(page);
         const json = info.outputPath(`${template}-letter-backup.json`);
         await (await pendingBackup).saveAs(json);
         const backup = JSON.parse(await readFile(json, "utf-8"));
@@ -6869,7 +6870,7 @@ for (const template of [
         const ready = page.waitForEvent("domcontentloaded", { timeout: 20_000 });
         await page.locator('input[type="file"][accept*="json"]').setInputFiles(json);
         await ready;
-        await expect(page.getByRole("button", { name: "Projekt sichern", exact: true })).toBeEnabled();
+        await expectProjectCanBeSaved(page);
         await page.goto("http://127.0.0.1:4173/anschreiben", { waitUntil: "networkidle" });
         await waitForNativeEditorSaved(page);
         await page.getByRole("button", { name: "Download", exact: true }).click();
@@ -9086,7 +9087,7 @@ for (const template of [
     }
     await open();
     const jsonRequest = page.waitForEvent("download", { timeout: 20_000 });
-    await item("Dossier JSON").click();
+    await item("Zwischenstand speichern").click();
     const json = info.outputPath("saved-dossier.json");
     await (await jsonRequest).saveAs(json);
     const raw = JSON.parse(await readFile(json, "utf8"));
@@ -11072,7 +11073,7 @@ for (const [template, long] of [
     if (measuredLeftPhoto && long) {
       const open = () => page.getByRole("button", { name: /Gesamtdossier herunterladen/ }).click();
       const pendingJson = page.waitForEvent("download");
-      await page.getByRole("button", { name: "Projekt sichern", exact: true }).click();
+      await saveProjectFile(page);
       const json = info.outputPath(`${template}-backup.json`);
       await (await pendingJson).saveAs(json);
       const data = JSON.parse(await readFile(json, "utf8"));
