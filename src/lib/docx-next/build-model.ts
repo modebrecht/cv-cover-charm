@@ -2661,6 +2661,9 @@ export function buildDossierDocModel(
         twoPageMembership !== undefined,
         capturedSidebarMetrics?.contactHeaders === true &&
           effectiveDossierHeaderModeForOptions(chrome.cv.options, 1) !== "contact",
+        sidebarPhoto && !capturedSidebarMetrics?.physical && !capturedSidebarMetrics?.opening
+          ? capturedSidebarMetrics?.automaticSidePhoto
+          : undefined,
       );
     } else {
       composeCvSidebar(

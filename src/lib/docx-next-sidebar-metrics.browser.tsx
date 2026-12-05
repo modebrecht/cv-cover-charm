@@ -455,6 +455,26 @@ export async function captureCvSidebarTextMetrics(
       result.referenceGapMm =
         mm(number(getComputedStyle(references).columnGap)) * cvDocumentZoom(references);
     const pages = host.querySelectorAll<HTMLElement>("[data-cv-page]");
+    const firstPage = pages[0];
+    const automaticPhoto = firstPage?.querySelector<HTMLElement>(
+      "[data-cv-sidebar-content] > [data-cv-photo]:not([data-cv-photo-free])",
+    );
+    if (automaticPhoto) {
+      const sheet = firstPage.getBoundingClientRect();
+      const photo = automaticPhoto.getBoundingClientRect();
+      const next = automaticPhoto.nextElementSibling?.getBoundingClientRect();
+      if (sheet.width > 0 && sheet.height > 0 && photo.width > 0 && photo.height > 0) {
+        const mmX = 210 / sheet.width;
+        const mmY = 297 / sheet.height;
+        result.automaticSidePhoto = {
+          xMm: (photo.left - sheet.left) * mmX,
+          yMm: (photo.top - sheet.top) * mmY,
+          widthMm: photo.width * mmX,
+          heightMm: photo.height * mmY,
+          ...(next && next.height > 0 ? { nextTextTopMm: (next.top - sheet.top) * mmY } : {}),
+        };
+      }
+    }
     if (
       pages.length === 1 && !captureOpening &&
       ["terracotta", "studio3"].includes(source.cv.design.template)

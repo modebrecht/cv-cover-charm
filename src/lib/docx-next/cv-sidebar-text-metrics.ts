@@ -11,6 +11,14 @@ export function canMeasureCabinSidebar(source: DossierAppSnapshot) {
   );
 }
 
+export type CvSidebarPhotoRect = {
+  xMm: number;
+  yMm: number;
+  widthMm: number;
+  heightMm: number;
+  nextTextTopMm?: number;
+};
+
 export type CvSidebarOpeningMetrics = {
   headerInsetMm: number;
   headerReserveMm: number;
@@ -24,6 +32,8 @@ export type CvSidebarTextMetrics = {
   sourceKey: string;
   profile: string;
   opening?: CvSidebarOpeningMetrics;
+  /** First-page photo owned by the shared Sidebar story, not a free user element. */
+  automaticSidePhoto?: CvSidebarPhotoRect;
   /** Measured single-sheet template geometry; never substitutes semantic content. */
   physical?: {
     geometry: CvSidebarGeometry;

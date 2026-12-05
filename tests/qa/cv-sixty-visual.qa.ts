@@ -348,6 +348,20 @@ for (const [i, entry] of cases.entries()) {
       );
       throw Error(`${error} (${diagnostic})`);
     }
+    // Neon has a lowered card rail; Modern already starts at the story origin.
+    // Both photos must remain independent, cropped native pictures.
+    if (n === 42 || n === 49) {
+      const xml = await readDocxDocument(docx);
+      const pictures = [...xml.matchAll(/<wp:anchor\b[^>]*>[\s\S]*?<\/wp:anchor>/g)]
+        .map(([anchor]) => anchor)
+        .filter((anchor) => anchor.includes('name="cv.person.photo"'));
+      expect(pictures).toHaveLength(1);
+      expect(pictures[0]).toContain("<wp:wrapNone/>");
+      expect(pictures[0]).toContain("<a:srcRect");
+      expect(pictures[0]).toContain('<wp:positionH relativeFrom="margin">');
+      const origin = n === 49 ? "margin" : "paragraph";
+      expect(pictures[0]).toContain(`<wp:positionV relativeFrom="${origin}">`);
+    }
     const writerPdf = info.outputPath("writer.pdf");
     await writer(docx, writerPdf, "pdf");
     // Prevent reintroducing the two accidental breaks, while keeping the

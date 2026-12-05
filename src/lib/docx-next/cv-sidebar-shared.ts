@@ -1,6 +1,7 @@
 import type { CvSidebarGeometry } from "@/components/cv/sidebar-geometry";
 import type { CellDecoration, DocBlock, DocumentPart, TableBlock } from "./model";
 import { walkBlocks } from "./model";
+import type { CvSidebarPhotoRect } from "./cv-sidebar-text-metrics";
 import { imageZoneExtent } from "./image-zone";
 import { compositeTextColor } from "./colors";
 import { CV_EXPLICIT_SECOND_PAGE_ERROR, DocxDownloadError } from "./download-error";
@@ -17,6 +18,7 @@ export function composeSharedCvSidebar(
   ordinaryPicture = false,
   twoPagePreview = false,
   differentContactContinuation = false,
+  measuredAutomaticSidePhoto?: CvSidebarPhotoRect,
 ): void {
   if (part.layout.mode !== "sidebar") throw Error("DOCX Next shared grid requires Sidebar");
   const { rail, mainText, sideText } = first;
@@ -113,18 +115,37 @@ export function composeSharedCvSidebar(
           const reserveMm = heightMm + 2 * borderOutsetMm + 3;
           if (target === side) sidePhotoSpaceMm += reserveMm;
           else mainPhotoSpaceMm += reserveMm;
+          const measured = measuredAutomaticSidePhoto;
+          // This mirrored photo is already a non-wrapping native drawing. Use
+          // the same first-page point as Web without touching the story's lead,
+          // crop or editable text. Keep measurements owned by other compositions out.
+          const useMeasured =
+            sideRight &&
+            target === side &&
+            block.id === "cv.person.photo" &&
+            !differentContactContinuation &&
+            measured &&
+            measured.xMm >= Math.max(part.page.margins.left, rail.leftMm) &&
+            // When the rail begins at the story's existing origin, keep the
+            // proven paragraph anchor. Card layouts can start much lower.
+            measured.yMm > part.page.margins.top + 1 &&
+            measured.xMm + widthMm + borderOutsetMm <= rail.leftMm + rail.widthMm + 0.05 &&
+            measured.yMm + heightMm + borderOutsetMm <=
+              Math.min(part.page.heightMm, measured.nextTextTopMm ?? part.page.heightMm) + 0.05 &&
+            Math.abs(measured.widthMm - widthMm) <= 1.5 &&
+            Math.abs(measured.heightMm - heightMm) <= 1.5;
           pagePictures.push({
             ...image,
             placement: "free",
             coordinateOrigin: "page",
             nativeOwner: "page-picture",
             gapMm: 0,
-            xMm: area.leftMm + borderOutsetMm,
-            // The opening paragraph follows the recurring inset. A photo with a
-            // different follow-up header needs its own stable first-page offset.
-            ...(differentContactContinuation
+            xMm: useMeasured ? measured.xMm : area.leftMm + borderOutsetMm,
+            // The opening paragraph follows the recurring inset unless a
+            // measured rail or a different first-page header owns the origin.
+            ...(useMeasured || differentContactContinuation
               ? {
-                  yMm: area.topMm + borderOutsetMm,
+                  yMm: useMeasured ? measured.yMm : area.topMm + borderOutsetMm,
                   verticalOrigin: "margin",
                   measuredPageAnchor: true,
                   wrapMode: "none",
@@ -138,8 +159,8 @@ export function composeSharedCvSidebar(
                     : {}),
                 }),
             sourceLayout: {
-              xMm: area.leftMm,
-              yMm: area.topMm,
+              xMm: useMeasured ? measured.xMm : area.leftMm,
+              yMm: useMeasured ? measured.yMm : area.topMm,
               widthMm,
               minimumHeightMm: heightMm,
             },
