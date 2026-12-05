@@ -305,7 +305,7 @@ export function applyCvSidebarTypography(
           rail.rows.length !== 1
         )
           fail(block.id);
-        fitMeasuredCvDateRail(rail, entry.dateRail.advance);
+        fitMeasuredCvDateRail(rail, entry.dateRail.advance, { measuredSidebar: true });
         const widths = tableColumnWidths(rail, widthMm);
         const height = Math.max(
           ...rail.rows[0].cells.map((cell, index) =>

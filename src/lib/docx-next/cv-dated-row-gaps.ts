@@ -60,6 +60,7 @@ export function applyDatedRowGaps(
 export function fitMeasuredCvDateRail(
   block: TableBlock,
   measured: CvDateAdvance | undefined,
+  options: { measuredSidebar?: boolean } = {},
 ): boolean {
   if (
     !measured ||
@@ -106,20 +107,32 @@ export function fitMeasuredCvDateRail(
       : 0;
   // Keep a visible gutter and use no more than half a point of size reserve
   // for a compact date that was demonstrably one line in the source.
-  const candidate = (sizePt: number) => {
+  const candidate = (sizePt: number, reservePt = 1.15) => {
     const ink = sizePt * advancePerPt;
     const delta = Math.max(
       0,
-      Math.min(gap - 0.65, (((ink * maxScale) / 100 + 1.15 - widthPt) * 25.4) / 72),
+      Math.min(gap - 0.65, (((ink * maxScale) / 100 + reservePt - widthPt) * 25.4) / 72),
     );
     const scale = Math.min(
       maxScale,
-      Math.floor(((widthPt + (delta * 72) / 25.4 - 1.15) * 100) / ink),
+      Math.floor(((widthPt + (delta * 72) / 25.4 - reservePt) * 100) / ink),
     );
     return { sizePt, delta, scale };
   };
   const original = candidate(baseSize);
-  const fit = original.scale < 90 && baseSize >= 10 ? candidate(baseSize - 0.5) : original;
+  let fit = original.scale < 90 && baseSize >= 10 ? candidate(baseSize - 0.5) : original;
+  // In the measured zero-gutter sidebar rail, sometimes the only usable
+  // reserve is inside the last twip-rounded cell. Keep at least a quarter
+  // point clear and retain the same 90% width and 9.5pt minimum.
+  if (
+    options.measuredSidebar &&
+    fit.scale < 90 &&
+    baseSize >= 10 &&
+    !gap &&
+    !paddingLeft &&
+    !paddingRight
+  )
+    fit = candidate(baseSize - 0.5, 0.25);
   if (fit.scale < 90) return false;
   if (fit.delta > 0.05) {
     block.columnWidthsMm[0] += fit.delta;

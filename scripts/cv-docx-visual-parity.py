@@ -23,25 +23,39 @@ def normalized(text):
     return re.sub(r"[\s\u00ad\u200b]+", "", unicodedata.normalize("NFKC", text.lower()))
 
 
-def locate(words, query):
-    fragments = [normalized(word[4]) for word in words]
+def anchor_index(page):
+    """Keep text order but attach coordinates to the glyph, not the entire word.
+
+    Adjacent Word/PDF fields can extract as e.g. "2026Einblick". The date's
+    bounding box must not become the position of the neighbouring entry title.
+    """
+    letters, boxes = [], []
+    blocks = page.get_text("rawdict", flags=fitz.TEXTFLAGS_WORDS)["blocks"]
+    for block in blocks:
+        for line in block.get("lines", []):
+            for span in line["spans"]:
+                glyphs = span["chars"]
+                groups = []
+                for glyph in glyphs:
+                    if groups and unicodedata.combining(glyph["c"]):
+                        groups[-1].append(glyph)
+                    else:
+                        groups.append([glyph])
+                for group in groups:
+                    text = normalized("".join(glyph["c"] for glyph in group))
+                    boxes.extend([group[0]["bbox"]] * len(text))
+                    letters.append(text)
+    return "".join(letters), boxes
+
+
+def locate(index, query):
+    text, boxes = index
     needle = normalized(query)
-    start = "".join(fragments).find(needle)
+    start = text.find(needle)
     if start < 0 or not needle:
         return None
-    offset, end = 0, start + len(needle)
-    matching = []
-    for fragment, word in zip(fragments, words):
-        if offset < end and offset + len(fragment) > start:
-            matching.append(word)
-        offset += len(fragment)
-        if offset >= end:
-            break
-    return min(word[0] for word in matching), min(word[1] for word in matching)
-
-
-def ordered_words(page):
-    return sorted(page.get_text("words"), key=lambda word: (word[5], word[6], word[7]))
+    matching = boxes[start:start + len(needle)]
+    return min(box[0] for box in matching), min(box[1] for box in matching)
 
 
 MONTH_DATE = re.compile(
@@ -113,9 +127,9 @@ def evaluate(fixture):
         for index, (first, second) in enumerate(zip(document, rendered)):
             visual.append(matching_area(first, second))
             date_wraps.extend({"page": index + 1, "date": value} for value in dated_wraps(first, second))
-            words = [ordered_words(first), ordered_words(second)]
+            indexes = [anchor_index(first), anchor_index(second)]
             for anchor, expected in zip(row["anchors"], row["expected"]):
-                x, y = [locate(w, anchor) for w in words]
+                x, y = [locate(index, anchor) for index in indexes]
                 if x is not None and y is not None:
                     delta = max(abs(a - b) for a, b in zip(x, y)) * 25.4 / 72
                     locations.append((anchor, index + 1, round(delta, 2)))

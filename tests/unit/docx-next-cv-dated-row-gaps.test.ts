@@ -143,3 +143,23 @@ test("bold dates use the bold advance rather than the regular-face width", () =>
   expect(date.runs[0].style.bold).toBe(true);
   expect(date.runs[0].style.horizontalScalePct).toBeLessThan(100);
 });
+
+test("only an exact zero-gutter measured sidebar may use the tight fit reserve", () => {
+  const table = row();
+  table.columnWidthsMm![0] = 24.3;
+  const date = table.rows[0].cells[0][0] as Paragraph;
+  const run = date.runs[0];
+  run.text = "September 2026";
+  Object.assign(run.style, { sizePt: 10, bold: true });
+  const metrics = { text: run.text, advancePerPt: 7.8, boldAdvancePerPt: 8.008 };
+  const copy = structuredClone(table);
+  expect(fitMeasuredCvDateRail(table, metrics)).toBe(false);
+  expect(fitMeasuredCvDateRail(table, metrics, { measuredSidebar: true })).toBe(true);
+  expect(table.columnWidthsMm).toEqual(copy.columnWidthsMm);
+  expect(table.rows[0].cells[1]).toEqual(copy.rows[0].cells[1]);
+  expect(run.style).toMatchObject({ sizePt: 9.5, horizontalScalePct: 90 });
+
+  const tooNarrow = structuredClone(copy);
+  tooNarrow.columnWidthsMm![0] = 23.8;
+  expect(fitMeasuredCvDateRail(tooNarrow, metrics, { measuredSidebar: true })).toBe(false);
+});
