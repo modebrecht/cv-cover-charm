@@ -28,6 +28,8 @@ export type InteriorTextMetrics = {
     pages: number;
     datedRubricLeads?: Record<string, { previousId: string; previousText: string; leadMm: number }>;
     tightPages?: number[];
+    /** Physical bottom of the last measured text box on each preview page. */
+    pageInkBottomMm?: number[];
     datedRowFootprints?: { inkBottomMm: number; rows: Record<string, CvDatedRowFootprint> };
     freeReference?: { page: number; xMm: number; yMm: number; widthMm: number; heightMm: number };
     fields: Record<

@@ -169,7 +169,9 @@ export function composeMeasuredClassicCvPages(part: DocumentPart, flow: PageFlow
       decoration: { borderColor: "FFFFFF", borderWidthMm: 0, paddingXMm: 0, paddingYMm: 0 },
     });
   }
-  if (flow.pages > 1 && good && buckets.every((b) => b.length))
+  const measuredBreaks = flow.pages > 1 && good && buckets.every((bucket) => bucket.length);
+  const firstPageTrim = measuredBreaks ? bufferedDatedOpeningTrim(part, flow, buckets[0]) : 1;
+  if (measuredBreaks)
     part.blocks = buckets.flatMap((blocks, index) =>
       index
         ? [
@@ -183,7 +185,64 @@ export function composeMeasuredClassicCvPages(part: DocumentPart, flow: PageFlow
         : blocks,
     );
 
-  applyMeasuredCvPageRhythm(part, flow, splitMetrics);
+  applyMeasuredCvPageRhythm(part, flow, splitMetrics, firstPageTrim);
+}
+
+/** A fully measured, dense dated opening already has a proven explicit
+ * continuation. Preserve most of its authored rhythm instead of subtracting
+ * the full emergency allowance on every row. Leave a quarter as a native
+ * renderer reserve and keep the established behavior for unproven flows. */
+function bufferedDatedOpeningTrim(part: DocumentPart, flow: PageFlow, first: DocBlock[]): number {
+  if (
+    part.layout.mode !== "classic" ||
+    flow.pages !== 2 ||
+    !flow.tightPages?.includes(1) ||
+    flow.freeReference ||
+    part.page.heightMm !== 297 ||
+    first.some((block) => block.kind === "image" || (block.kind === "table" && block.position))
+  )
+    return 1;
+  const inkEnd = flow.pageInkBottomMm?.[0];
+  if (inkEnd === undefined) return 1;
+  const clearance = part.page.heightMm - part.page.margins.bottom - inkEnd;
+  // Only the actual last text box on the authored A4 sheet qualifies. A
+  // numerical overflow or a loose page is not a reviewed tight opening.
+  if (!Number.isFinite(clearance) || clearance < 1 || clearance > 9) return 1;
+  const school = first.find((block) => block.id === "cv.section.schule");
+  const experience = first.find((block) => block.id === "cv.section.erfahrung");
+  if (
+    school?.kind !== "section" ||
+    experience?.kind !== "section" ||
+    school.width !== "full" ||
+    experience.width !== "full" ||
+    experience.blocks.length < 8 ||
+    first.some(
+      (block) =>
+        block.kind === "section" &&
+        !["cv.section.person", "cv.section.schule", "cv.section.erfahrung"].includes(block.id),
+    )
+  )
+    return 1;
+  const dated = [...school.blocks, ...experience.blocks];
+  return dated.every(
+    (entry) =>
+      entry.kind === "entry" &&
+      entry.blocks.length === 1 &&
+      entry.blocks[0].kind === "table" &&
+      entry.blocks[0].id.endsWith(".dateRail") &&
+      entry.blocks[0].rows.length === 1 &&
+      entry.blocks[0].rows[0].cells.length === 2 &&
+      entry.blocks[0].rows[0].cells[1].some(
+        (body) =>
+          body.kind === "paragraph" &&
+          body.id.endsWith(".description") &&
+          flow.fields[body.id]?.page === 1 &&
+          !!flow.fields[body.id].linePt &&
+          !flow.fields[body.id].nativeHalfPointReserve,
+      ),
+  )
+    ? 0.25
+    : 1;
 }
 
 /** Use native line settings without altering a separately composed Sidebar page split. */
@@ -191,6 +250,7 @@ export function applyMeasuredCvPageRhythm(
   part: DocumentPart,
   flow: PageFlow,
   splitMetrics: PageFlow["fields"] = {},
+  firstPageTrim = 1,
 ) {
   if (part.layout.mode === "classic" && flow.pages === 1 && !flow.tightPages?.includes(1))
     applyMeasuredCvDatedRubricLead(part.blocks, flow.datedRubricLeads);
@@ -241,19 +301,25 @@ export function applyMeasuredCvPageRhythm(
       if (pct >= 90 && pct < 100) run.style = {...run.style, horizontalScalePct:pct};
     }
     const tight = flow.tightPages?.includes(metric?.page ?? 0);
+    const trim = metric?.page === 1 ? firstPageTrim : 1;
+    // Some headings have no native paragraph-before spacing; the Web lead
+    // is carried by the preceding flow row instead. Restore part of the
+    // established reserve after clamping so that lead is not lost entirely.
+    const withReserve = (value: number, reserve: number) =>
+      Math.max(0, value - reserve) + reserve * (1 - trim);
     if (tight && block.id.startsWith("cv.section.") && block.id.endsWith(".heading"))
-      block.beforeMm = Math.max(0, block.beforeMm - 1.75);
+      block.beforeMm = withReserve(block.beforeMm, 1.75);
     if (tight && block.id.startsWith("cv.entry.")) {
       if (
         block.id.endsWith(".description") ||
         (part.layout.mode === "sidebar" && block.role === "body")
       )
-        block.afterMm = Math.max(0, block.afterMm - 0.52);
+        block.afterMm = withReserve(block.afterMm, 0.52);
       if (/^cv\.entry\.(hobbys|staerken):/.test(block.id))
         block.afterMm = Math.max(0, block.afterMm - 0.24);
     }
     if (flow.tightPages?.includes(1) && block.id === "cv.person.name")
-      block.afterMm = Math.max(0, block.afterMm - 2);
+      block.afterMm = Math.max(0, block.afterMm - 2) + 2 * (1 - firstPageTrim);
 
     if (block.flowSurface) continue;
     const linePt = metric?.linePt;

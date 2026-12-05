@@ -884,6 +884,7 @@ export async function captureClassicCvPageFlow(
       return {
         pages: sheets.length,
         fields,
+        ...(source.settings.cvLayout === "classic" ? { pageInkBottomMm: pageInkMm } : {}),
         ...(Object.keys(datedRubricLeads).length ? { datedRubricLeads } : {}),
         ...(Object.keys(datedFootprints).length
           ? { datedRowFootprints: { inkBottomMm: pageInkMm[0], rows: datedFootprints } }
