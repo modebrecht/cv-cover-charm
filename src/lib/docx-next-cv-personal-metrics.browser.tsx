@@ -571,8 +571,6 @@ export async function captureClassicCvPageFlow(
 ): Promise<InteriorTextMetrics["cvPageFlow"]> {
   if (
     !source.settings.chrome ||
-    !["modern", "brief"].includes(source.cv.design.template) ||
-    source.settings.cvLayout !== "classic" ||
     source.cv.design.useElements
   )
     return;
@@ -587,6 +585,7 @@ export async function captureClassicCvPageFlow(
     preview,
     (host) => {
       const sheets = [...host.querySelectorAll<HTMLElement>("[data-cv-page]")];
+      if (source.settings.cvLayout !== "classic" && sheets.length !== 1) return;
       const fields: NonNullable<InteriorTextMetrics["cvPageFlow"]>["fields"] = {};
       const pageInkMm: number[] = [];
       let freeReference: NonNullable<InteriorTextMetrics["cvPageFlow"]>["freeReference"];
@@ -624,15 +623,14 @@ export async function captureClassicCvPageFlow(
           let linePt = parseFloat(css.lineHeight) * 0.75 * cvDocumentZoom(node);
           // A repeated heading can be drawn on a continuation sheet. Keep
           // its first owner; a fragmented text field has no single owner.
-          if (fields[id]) {
-            if (fields[id].page !== index + 1 && !node.hasAttribute("data-cv-section-title"))
-              fields[id].page = 0;
+          const existing = fields[id];
+          if (existing && (existing.page === index + 1 || node.hasAttribute("data-cv-section-title")))
             continue;
-          }
           let horizontalScalePct: number | undefined;
+          let nativeHalfPointReserve: true | undefined;
           if (
             canvas &&
-            id.endsWith(".description") &&
+            (id.endsWith(".description") || /^cv\.entry\.(hobbys|staerken):/.test(id)) &&
             css.fontStyle === "normal" &&
             css.fontWeight === "400" &&
             !node.querySelector("[data-dossier-field-id]")
@@ -652,13 +650,15 @@ export async function captureClassicCvPageFlow(
             const text = node.textContent.trim();
             if (lines.size > 0 && Number.isFinite(sizePt) && widthPt > 0) {
               const fit = fitClassicProseAdvance(canvas, text, sizePt, widthPt, lines.size);
-              if (fit && (!fit.extraLines || (inkMm >= 270 && lines.size > 1))) {
+              if (fit && (!fit.extraLines || inkMm >= 270)) {
                 horizontalScalePct = fit.pct;
                 // If a long, editable paragraph still needs extra lines at
                 // the minimum glyph scale, use its remaining leading budget.
                 // This is local to an already tight sheet, not a smaller font.
                 if (fit.extraLines && lines.size >= 20)
                   linePt *= Math.max(0.94, lines.size / (lines.size + fit.extraLines + 0.5));
+                else if (fit.extraLines && inkMm >= 270 && sizePt >= 9)
+                  nativeHalfPointReserve = true;
               }
             }
           }
@@ -676,12 +676,22 @@ export async function captureClassicCvPageFlow(
               labelWidthMm = Math.max(...widths) + 1;
             }
           }
-          fields[id] = {
+          const metric = {
             page: index + 1,
             ...(Number.isFinite(linePt) && linePt > 0 ? { linePt } : {}),
             ...(horizontalScalePct ? { horizontalScalePct } : {}),
-            ...(labelWidthMm ? { labelWidthMm } : {}),
+            ...(nativeHalfPointReserve ? { nativeHalfPointReserve } : {}),
           };
+          if (existing) {
+            existing.page = 0;
+            existing.fragments?.push({ ...metric, text: node.textContent });
+          } else {
+            fields[id] = {
+              ...metric,
+              ...(labelWidthMm ? { labelWidthMm } : {}),
+              ...(id.endsWith(".description") ? { fragments: [{ ...metric, text: node.textContent }] } : {}),
+            };
+          }
         }
         pageInkMm[index] = inkMm;
       }
@@ -691,12 +701,12 @@ export async function captureClassicCvPageFlow(
       if (
         freeReference ||
         sheets.length > 1 ||
-        (source.cv.design.template === "modern" && sheets.length === 1 && pageInkMm[0] >= 235)
+        (sheets.length === 1 && pageInkMm[0] >= (source.cv.design.template === "modern" ? 235 : 260))
       )
         return {
           pages: sheets.length,
           fields,
-          ...(source.cv.design.template === "modern" && source.settings.cvSectionGapMm == null
+          ...(source.settings.cvSectionGapMm == null
             ? { tightPages: pageInkMm.flatMap((bottom, i) => (bottom >= 270 ? [i + 1] : [])) }
             : {}),
           ...(freeReference ? { freeReference } : {}),

@@ -107,9 +107,14 @@ function supportsClassicMasonry(source: DossierAppSnapshot): boolean {
     return false;
   const layouts = order
     .filter((key) => key === "person" || hasCvSectionContent(data, key))
-    .map((key) => cvSectionLayout(data, key));
+    .map((key) => ({ key, ...cvSectionLayout(data, key) }));
   return (
-    layouts.every((layout) => layout.positioning === "flow") &&
+    layouts.every(
+      (layout) =>
+        layout.positioning === "flow" ||
+        (design.template === "modern" && layout.key === "referenzen" &&
+          layout.page === 2 && layout.width === "full"),
+    ) &&
     layouts.some((layout) => layout.width === "half" && layout.packing === "masonry")
   );
 }
@@ -165,7 +170,7 @@ function supportsClassicFullRows(source: DossierAppSnapshot) {
       .every((key) => {
         const { page, width, positioning, packing } = cvSectionLayout(data, key);
         return (
-          (page === 1 || (key !== "person" && ["modern", "brief"].includes(design.template))) &&
+          (page === 1 || (key !== "person" && ["modern", "brief", "serioes", "neon"].includes(design.template))) &&
           width === "full" &&
           (positioning === "flow" ||
             (design.template === "modern" && key === "referenzen" && page === 2)) &&
@@ -240,7 +245,8 @@ export function assertAppDocxNextSource(
       !profileLetter) ||
     (includes("cv") &&
       (briefCv || serioesCv || profileCv
-        ? !supportsClassicFullRows(source)
+        ? !supportsClassicFullRows(source) &&
+          (profileCv?.owner !== "studio3" || !supportsClassicMasonry(source))
         : source.cv.design.template !== "modern" ||
           (source.settings.cvLayout !== "sidebar" &&
             !supportsClassicMasonry(source) &&
@@ -503,7 +509,7 @@ function prepareAppWordLayout(source: DossierAppSnapshot, part?: DocumentPart["i
   }
   if (includes("cv")) {
     const design = source.cv.design;
-    if (["modern", "brief"].includes(design.template) && source.settings.cvLayout === "classic")
+    if (source.settings.cvLayout === "classic")
       source.settings.cvPreviewFont = design.font;
     design.font =
       design.template === "brief" && design.font === "freundlich"

@@ -33,6 +33,8 @@ export type InteriorTextMetrics = {
         linePt?: number;
         horizontalScalePct?: number;
         labelWidthMm?: number;
+        nativeHalfPointReserve?: true;
+        fragments?: { page: number; text: string; linePt?: number; horizontalScalePct?: number; nativeHalfPointReserve?: true }[];
       }
     >;
   };

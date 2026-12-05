@@ -238,8 +238,12 @@ export function composeSourceCompactBands(
     secondary: source.colors.secondary ?? defaults?.footer ?? footerColor,
     paper: source.colors.bg ?? "#fffdf9",
   } : undefined;
-  if (citrus && (border || headerHeight <= 0.35 || headerHeight > 8 || footerHeight <= 0.35))
-    return incompatible("Citrus unterstützt hier nur geprüfte kompakte Leisten ohne Zusatzrahmen.");
+  // The decorative Citrus strip has a reviewed short-height shape. For a
+  // taller strip or an explicit edge, retain the configured solid bands.
+  const paintCitrusMotif =
+    citrus && !border && headerHeight > 0.35 && headerHeight <= 8 && footerHeight > 0.35
+      ? citrus
+      : undefined;
   if ((policy.cornerCompactChrome || policy.transparentDefaultChrome) && border &&
       (!options.headerBackgroundColor || !options.footerBackgroundColor))
     return incompatible("Die dekorativen Grundflächen benötigen bei Standardfarben keinen zusätzlichen Rahmen.");
@@ -248,11 +252,11 @@ export function composeSourceCompactBands(
   if (headerHeight > headerBorder && !(policy.paleCanopy && options.headerBackgroundColor)) {
     paint("header", 0, headerHeight - headerBorder, color(headerColor, "FFFFFF"),
       policy.transparentDefaultChrome && !options.headerBackgroundColor ? 0 : 1);
-    if (citrus) {
+    if (paintCitrusMotif) {
       const shapes = part.headerShapes!;
       const base = shapes.pop()!;
       shapes.push(...paintCitrusCompactMasthead(
-        base, citrus, palette?.motifOpacity ?? 1, !options.headerBackgroundColor,
+        base, paintCitrusMotif, palette?.motifOpacity ?? 1, !options.headerBackgroundColor,
       ));
     } else if (defaultGradient && source) {
       const shape = part.headerShapes!.at(-1)!;

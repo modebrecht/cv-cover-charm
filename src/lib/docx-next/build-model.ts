@@ -1653,6 +1653,17 @@ export function buildDossierDocModel(
         title = data.labels[key] || CV_SECTION_LABELS[key];
         if (key === "schule" || key === "erfahrung") blocks = entries(data[key], key);
         if (key === "sprachen") {
+          const fit = capturedInteriorMetrics?.cvPageFlow;
+          const half = cvSectionLayout(data, key).width === "half";
+          // The label rail is shared by all language rows. Keep normal rails
+          // unchanged unless the measured bold labels genuinely need more space.
+          const measuredLabelMm = fit?.pages === 1 && cv.design.template === "modern"
+            ? Math.max(27, Math.min(half ? 43 : 84,
+                Math.max(0, ...data.sprachen.map((entry) =>
+                  fit.fields[`cv.entry.sprachen:${entry.id}.name`]?.labelWidthMm ?? 0)) /
+                  (capturedInteriorMetrics?.cvFlowScale ?? 1),
+              ))
+            : half ? 24 : 27;
           blocks = data.sprachen
             .filter((e) => e.name.trim() || e.niveau.trim())
             .map((e) => ({
@@ -1694,20 +1705,7 @@ export function buildDossierDocModel(
                       ? { compactReadingBoundaries: "one-twip" as const }
                       : {}),
                     widths: [1, 1],
-                    // Derive the measured half-rubric label width from the
-                    // native face; keep a useful track for the skill level.
-                    columnWidthsMm: [
-                      cvSectionLayout(data, key).width !== "half"
-                        ? 27
-                        : cv.design.template === "modern" &&
-                            capturedInteriorMetrics?.cvPageFlow?.pages === 1
-                          ? Math.max(27, Math.min(43,
-                              (capturedInteriorMetrics.cvPageFlow.fields[language.id]?.labelWidthMm ?? 0) /
-                                (capturedInteriorMetrics.cvFlowScale ?? 1),
-                            ))
-                          : 24,
-                      null,
-                    ],
+                    columnWidthsMm: [measuredLabelMm, null],
                     rows: [
                       {
                         cells: [

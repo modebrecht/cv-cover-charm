@@ -146,7 +146,8 @@ export function buildAppDocxNextModel(
           cvContentComposition: "reading-rows",
           // A text-free compact stripe already lives at the paper edge in
           // PDF. Its Word footer story must not reserve a second text zone.
-          ...(source.cv.design.template === "modern" && measured.interior?.cvPageFlow
+          ...(measured.interior?.cvPageFlow &&
+            (source.cv.design.template === "modern" || measured.interior.cvPageFlow.tightPages?.length)
             ? { cvFooterComposition: "painted-compact" as const }
             : {}),
           ...(COMPACT_CV_TABLE_BOUNDARIES.has(source.cv.design.template) &&
@@ -199,7 +200,7 @@ export function buildAppDocxNextModel(
         }
       : {}),
   });
-  if (classicCv && measured.interior?.cvPageFlow)
+  if (includeCv && measured.interior?.cvPageFlow)
     composeMeasuredClassicCvPages(model.cv, measured.interior.cvPageFlow);
   if (briefCv && source.cv.data.person.foto && classicCvPhotoPosition(source) === "right") {
     const photo = model.cv.blocks.find((block) => block.id === "cv.person.photo");
@@ -555,6 +556,7 @@ async function createDossierDocxNextFromSnapshot(
         ? await captureInteriorTextMetrics(source, fonts.profile, {
             scope: "cv",
             cvAuthoredRubrics: true,
+            ...(classicCv ? { cvMasonry: true } : {}),
           })
         : (includeLetter || includeCv) &&
             !briefLetter &&
@@ -564,7 +566,7 @@ async function createDossierDocxNextFromSnapshot(
             !serioesCv &&
             !profileCv
           ? await captureInteriorTextMetrics(source, fonts.profile, {
-              ...(classicCv ? { cvMasonry: "whole-pages" } : { headersOnly: true }),
+              ...(classicCv ? { cvMasonry: true } : { headersOnly: true }),
               ...(part === "cv" || part === "letter" ? { scope: part } : {}),
             })
           : undefined;
@@ -743,11 +745,16 @@ async function createDossierDocxNextFromSnapshot(
           classicCvPhotoPosition(source) !== "free"))
         ? await captureClassicCvAutoPhotoWidth(source)
         : undefined;
-    if (interior && classicCv && (source.cv.design.template === "modern" || briefCv))
-      interior.cvPageFlow = await captureClassicCvPageFlow(source);
+    if (classicCv || (sidebarCv && !twoPageCv)) {
+      const pageFlow = await captureClassicCvPageFlow(source);
+      if (pageFlow) {
+        interior ??= { version: 1, sourceKey: interiorMetricsKey(source), profile: fonts.profile, headers: {} };
+        interior.cvPageFlow = pageFlow;
+      }
+    }
     const classicCvBody = profileCv?.measureClassicBody
       ? await captureClassicCvBody(source)
-      : modernBody ?? (interior?.cvPageFlow
+      : modernBody ?? (classicCv && source.cv.design.template === "modern" && interior?.cvPageFlow
         ? await captureClassicCvBody({
           ...source,
           cv: { ...source.cv, design: { ...source.cv.design,

@@ -8,68 +8,130 @@ type PageFlow = NonNullable<InteriorTextMetrics["cvPageFlow"]>;
  * page breaks. If a Word row has no unambiguous Web owner, keep native flow
  * rather than moving it to an arbitrary page or dropping its content. */
 export function composeMeasuredClassicCvPages(part: DocumentPart, flow: PageFlow) {
-  const lower = (block: DocBlock): number[] => [
-    ...new Set(
-      walkBlocks([block])
-        .filter((b) => b.kind === "paragraph")
-        .flatMap((p) => {
-          const ids = [p.id, ...p.runs.flatMap((r) => (r.fieldId ? [r.fieldId] : []))];
-          return ids.flatMap((id) => (flow.fields[id] ? [flow.fields[id].page] : []));
-        }),
-    ),
-  ];
+  const owner = (id: string) => {
+    const field = flow.fields[id];
+    if (!field) return [];
+    if (field.page) return [field.page];
+    return field.fragments?.length ? field.fragments.map((fragment) => fragment.page) : [0];
+  };
+  const memo = new WeakMap<DocBlock, number[]>();
+  const lower = (block: DocBlock): number[] => {
+    const cached = memo.get(block);
+    if (cached) return cached;
+    const membership = [
+      ...new Set(
+        walkBlocks([block])
+          .filter((node) => node.kind === "paragraph")
+          .flatMap((p) => [p.id, ...p.runs.flatMap((r) => (r.fieldId ? [r.fieldId] : []))])
+          .flatMap(owner),
+      ),
+    ].sort((a, b) => a - b);
+    memo.set(block, membership);
+    return membership;
+  };
   const buckets: DocBlock[][] = Array.from({ length: flow.pages }, () => []);
   let good = true;
-  const add = (page: number, block: DocBlock) => {
-    if (buckets[page - 1]) buckets[page - 1].push(block);
-    else good = false;
+  const normalText = (text: string) => text.replace(/[\s\u00ad\u200b]+/g, "");
+  const splitMetrics: PageFlow["fields"] = {};
+  const addMetric = (block: DocBlock, id: string, page: number) => {
+    if (block.kind !== "paragraph" || block.runs.length !== 1) return;
+    const metric = flow.fields[block.id];
+    if (!metric?.fragments || !metric.fragments.length) return;
+    const { fragments } = metric;
+    const raw = block.runs[0].text;
+    const rawChars = [...raw];
+    const offsets: number[] = [];
+    let offset = 0;
+    for (const char of rawChars) {
+      if (normalText(char)) offsets.push(offset);
+      offset += char.length;
+    }
+    offsets.push(raw.length);
+    if (normalText(raw) !== fragments.map((fragment) => normalText(fragment.text)).join("")) {
+      return;
+    }
+    let start = 0;
+    for (const fragment of fragments) {
+      const end = start + [...normalText(fragment.text)].length;
+      if (fragment.page === page) {
+        splitMetrics[id] = fragment;
+        return raw.slice(offsets[start], offsets[end]).trim();
+      }
+      start = end;
+    }
   };
+  function sliceBlocks(blocks: DocBlock[], page: number, first: number): DocBlock[] {
+    return blocks.flatMap((block) => {
+      const split = sliceBlock(block, page, first);
+      return split ? [split] : [];
+    });
+  }
+  function sliceBlock(block: DocBlock, page: number, fallback: number): DocBlock | undefined {
+    const membership = lower(block);
+    if (membership.includes(0)) good = false;
+    if (!membership.length && page !== fallback) return;
+    if (membership.length && !membership.includes(page)) return;
+    const first = membership[0] ?? fallback;
+    if (membership.length <= 1)
+      return block.kind === "section" || block.kind === "group"
+        ? { ...block, startPage: 1 }
+        : block;
+    const id = first === page ? block.id : `${block.id}.continuation.${page}`;
+    if (block.kind === "paragraph") {
+      const text = addMetric(block, id, page);
+      if (text === undefined) {
+        good = false;
+        return;
+      }
+      return {
+        ...block,
+        id,
+        runs: [{ ...block.runs[0], id: `${id}.run`, text }],
+        ...(first === page ? {} : { beforeMm: 0 }),
+        ...(membership.at(-1) === page ? {} : { afterMm: 0, keepNext: false }),
+      };
+    }
+    if (block.kind === "entry" || block.kind === "group" || block.kind === "section") {
+      const blocks = sliceBlocks(block.blocks, page, first);
+      if (block.kind === "section") {
+        const heading = block.heading ? sliceBlock(block.heading, page, first) : undefined;
+        return {
+          ...block,
+          id,
+          heading: heading?.kind === "paragraph" ? heading : undefined,
+          startPage: 1,
+          blocks,
+        };
+      }
+      return block.kind === "group"
+        ? { ...block, id, startPage: 1, blocks }
+        : { ...block, id, blocks };
+    }
+    if (block.kind === "table" && !block.position && block.rows.every((row) => !row.cellRowSpans)) {
+      const rows = block.rows.flatMap((row) => {
+        const cells = row.cells.map((cell) => sliceBlocks(cell, page, first));
+        return cells.some((cell) => cell.length) ? [{ ...row, cells }] : [];
+      });
+      if (!rows.length) return;
+      return {
+        ...block,
+        id:
+          first !== page && block.id.endsWith(".dateRail")
+            ? block.id.replace(/\.dateRail$/, `.continuation.${page}.dateRail`)
+            : id,
+        rows,
+      };
+    }
+    good = false;
+  }
   for (const block of part.blocks) {
     const membership = lower(block);
-    if (block.kind === "section" && block.width === "full" && membership.length > 1) {
-      let previous = 0;
-      let current: typeof block | undefined;
-      for (const child of block.blocks) {
-        const pages = lower(child);
-        if (pages.length > 1) {
-          good = false;
-          break;
-        }
-        const page = pages[0] ?? (previous || membership[0]);
-        if (page < previous) {
-          good = false;
-          break;
-        }
-        if (page !== previous || !current) {
-          current = {
-            ...block,
-            id: previous ? `${block.id}.continuation.${page}` : block.id,
-            heading: previous ? undefined : block.heading,
-            startPage: 1,
-            blocks: [],
-          };
-          if (
-            !previous &&
-            block.heading &&
-            flow.fields[block.heading.id]?.page !== undefined &&
-            flow.fields[block.heading.id].page !== page
-          )
-            good = false;
-          add(page, current);
-        }
-        current.blocks.push(child);
-        previous = page;
-      }
-    } else if (membership.length <= 1) {
-      const fallback =
-        block.kind === "section" || block.kind === "group" ? (block.startPage ?? 1) : 1;
-      const next =
-        block.kind === "section" || block.kind === "group"
-          ? { ...block, startPage: 1 as const }
-          : block;
-      add(membership[0] ?? fallback, next);
-    } else {
-      good = false;
+    const fallback =
+      block.kind === "section" || block.kind === "group" ? (block.startPage ?? 1) : 1;
+    for (const page of membership.length ? membership : [fallback]) {
+      const sliced = sliceBlock(block, page, fallback);
+      if (!buckets[page - 1] || !sliced) good = false;
+      else buckets[page - 1].push(sliced);
     }
   }
   if (flow.freeReference) {
@@ -120,16 +182,24 @@ export function composeMeasuredClassicCvPages(part: DocumentPart, flow: PageFlow
 
   for (const block of walkBlocks(part.blocks)) {
     if (block.kind === "table" && !block.position) {
-      if (block.id.startsWith("cv.entry.") && block.id.endsWith(".dateRail"))
+      if (
+        part.layout.mode === "classic" &&
+        block.id.startsWith("cv.entry.") &&
+        block.id.endsWith(".dateRail")
+      )
         block.compactReadingBoundaries = "one-twip";
       // Word requires a paragraph after each language table. It is structure,
       // not another blank line between levels, so give it the minimum height.
-      if (block.id.startsWith("cv.entry.") && block.id.endsWith(".languageRow")) {
+      if (
+        part.layout.mode === "classic" &&
+        block.id.startsWith("cv.entry.") &&
+        block.id.endsWith(".languageRow")
+      ) {
         block.compactReadingBoundaries = "one-twip";
       }
     }
-    if (block.kind !== "paragraph" || block.flowSurface || !block.runs.length) continue;
-    const metric = flow.fields[block.id];
+    if (block.kind !== "paragraph" || !block.runs.length) continue;
+    const metric = splitMetrics[block.id] ?? flow.fields[block.id];
     if (
       metric?.horizontalScalePct &&
       block.runs.length === 1 &&
@@ -139,15 +209,26 @@ export function composeMeasuredClassicCvPages(part: DocumentPart, flow: PageFlow
       block.runs[0].style = {
         ...block.runs[0].style,
         horizontalScalePct: metric.horizontalScalePct,
+        ...(metric.nativeHalfPointReserve
+          ? { sizePt: Math.max(8, block.runs[0].style.sizePt - 0.5) }
+          : {}),
       };
     const tight = flow.tightPages?.includes(metric?.page ?? 0);
     if (tight && block.id.startsWith("cv.section.") && block.id.endsWith(".heading"))
-      block.beforeMm = Math.max(0, block.beforeMm - 1.2);
-    if (tight && block.id.endsWith(".description") && block.id.startsWith("cv.entry."))
-      block.afterMm = Math.max(0, block.afterMm - 0.35);
+      block.beforeMm = Math.max(0, block.beforeMm - 1.75);
+    if (tight && block.id.startsWith("cv.entry.")) {
+      if (
+        block.id.endsWith(".description") ||
+        (part.layout.mode === "sidebar" && block.role === "body")
+      )
+        block.afterMm = Math.max(0, block.afterMm - 0.52);
+      if (/^cv\.entry\.(hobbys|staerken):/.test(block.id))
+        block.afterMm = Math.max(0, block.afterMm - 0.24);
+    }
     if (flow.tightPages?.includes(1) && block.id === "cv.person.name")
       block.afterMm = Math.max(0, block.afterMm - 2);
 
+    if (block.flowSurface) continue;
     const linePt = metric?.linePt;
     const nativeSizePt = Math.max(...block.runs.map((r) => Math.round(r.style.sizePt * 2) / 2));
     // The measured line can be fractionally shorter than Word's rounded font
