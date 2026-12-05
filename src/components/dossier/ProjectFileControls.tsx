@@ -48,7 +48,7 @@ export function ProjectLoadButton() {
       const project = parseDossierProjectText(await file.text());
       if (!project) {
         window.alert(
-          "Diese Datei kann hier nicht als Dossier geöffnet werden. Wähle eine JSON-Datei, die zuvor mit «Dossier speichern» erstellt wurde.",
+          "Diese Datei kann hier nicht als Dossier geöffnet werden. Wähle einen gespeicherten Zwischenstand (.json).",
         );
         return;
       }
@@ -59,7 +59,7 @@ export function ProjectLoadButton() {
       window.location.reload();
     } catch {
       window.alert(
-        "Die Dossierdatei konnte nicht gelesen werden. Wähle eine JSON-Datei, die zuvor mit «Dossier speichern» erstellt wurde.",
+        "Die Dossierdatei konnte nicht gelesen werden. Wähle einen gespeicherten Zwischenstand (.json).",
       );
     } finally {
       setLoading(false);

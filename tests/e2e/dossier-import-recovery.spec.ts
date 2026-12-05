@@ -1,3 +1,4 @@
+import { saveProjectFile } from "./support/project-file-menu";
 import { expect, test, type Page } from "@playwright/test";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
@@ -735,7 +736,7 @@ test("confirmed project settings survive reload, both editors, a real JSON downl
   await button.click();
   const [download] = await Promise.all([
     page.waitForEvent("download"),
-    page.getByRole("menuitem", { name: "Dossier JSON", exact: true }).click(),
+    page.getByRole("menuitem", { name: "Zwischenstand speichern", exact: true }).click(),
   ]);
   const bytes = await readFile((await download.path())!);
   const exported = JSON.parse(bytes.toString("utf8"));
@@ -1016,7 +1017,7 @@ test("free element geometry and the CV page survive a real JSON roundtrip", asyn
   await button.click();
   const [download] = await Promise.all([
     page.waitForEvent("download"),
-    page.getByRole("menuitem", { name: "Dossier JSON", exact: true }).click(),
+    page.getByRole("menuitem", { name: "Zwischenstand speichern", exact: true }).click(),
   ]);
   const bytes = await readFile((await download.path())!);
   const restored = JSON.parse(bytes.toString("utf8"));
@@ -1090,7 +1091,7 @@ async function downloadRestoredDossier(
   if (format === "json") {
     const [backup] = await Promise.all([
       page.waitForEvent("download", { timeout: 60_000 }),
-      page.getByRole("button", { name: "Projekt sichern", exact: true }).click(),
+      saveProjectFile(page),
     ]);
     const path = test.info().outputPath(`${phase}.json`);
     await backup.saveAs(path);

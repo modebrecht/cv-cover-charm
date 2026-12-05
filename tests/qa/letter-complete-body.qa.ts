@@ -1,3 +1,4 @@
+import { saveProjectFile } from "../e2e/support/project-file-menu";
 import { expect, test, type Page } from "@playwright/test";
 import { mkdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -123,7 +124,7 @@ test("import merges a legacy rich letter in the editor, preserves layout and is 
   const current = await stored(page);
   await page.goto(base, { waitUntil: "networkidle" });
   const pending = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Projekt sichern", exact: true }).click();
+  await saveProjectFile(page);
   const file = await (await pending).path();
   const exported = JSON.parse(await readFile(file!, "utf8"));
   page.once("dialog", (d) => void d.accept());
