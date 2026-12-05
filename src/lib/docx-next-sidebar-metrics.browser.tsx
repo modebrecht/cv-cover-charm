@@ -1,3 +1,4 @@
+import { measureSingleLineCvDate, type CvDateAdvance } from "./docx-next/cv-date-advance.browser";
 import { createRoot } from "react-dom/client";
 import { flushSync } from "react-dom";
 import { CvCanvas } from "@/components/cv/CvCanvas";
@@ -414,6 +415,11 @@ export async function captureCvSidebarTextMetrics(
         };
       }
     }
+    const dates = new Map<string, CvDateAdvance | undefined>();
+    for (const field of host.querySelectorAll<HTMLElement>("[data-cv-page] [data-cv-rail][data-cv-date][data-dossier-field-id]")) {
+      const id = field.dataset.dossierFieldId!;
+      dates.set(id, dates.has(id) ? undefined : measureSingleLineCvDate(field, canvas));
+    }
     const measurement = host.querySelector<HTMLElement>("[data-cv-measure-page]")!;
     for (const entry of [
       ...measurement.querySelectorAll<HTMLElement>("[data-cv-entry]"),
@@ -426,6 +432,7 @@ export async function captureCvSidebarTextMetrics(
       const css = getComputedStyle(entry),
         zoom = cvDocumentZoom(entry);
       const date = entry.querySelector<HTMLElement>("[data-cv-rail][data-cv-date]");
+      const advance = dates.get(id + ".date");
       result.entries[id] = {
         afterMm: mm(number(css.marginBottom)) * zoom,
         ...(date
@@ -433,6 +440,7 @@ export async function captureCvSidebarTextMetrics(
               dateRail: {
                 widthMm: mm(number(getComputedStyle(date).width)) * zoom,
                 gapMm: mm(number(css.columnGap)) * zoom,
+                ...(advance ? { advance } : {}),
               },
             }
           : {}),

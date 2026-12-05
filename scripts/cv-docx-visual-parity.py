@@ -44,6 +44,38 @@ def ordered_words(page):
     return sorted(page.get_text("words"), key=lambda word: (word[5], word[6], word[7]))
 
 
+MONTH_DATE = re.compile(
+    r"\b(Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember) +(20\d{2})(?!\d)",
+    re.IGNORECASE,
+)
+
+
+def dated_wraps(first, second):
+    """Find the month/year split with the year directly under the same date track."""
+    def lines(page):
+        return [
+            ("".join(span["text"] for span in spans).strip(), *spans[0]["origin"])
+            for block in page.get_text("dict")["blocks"]
+            for line in block.get("lines", [])
+            if (spans := line["spans"])
+        ]
+
+    source, word = lines(first), lines(second)
+    phrases = {
+        (month, year)
+        for text, _, _ in source
+        for month, year in MONTH_DATE.findall(text)
+    }
+    return sorted(
+        f"{month} {year}" for month, year in phrases
+        if any(
+            left == month and right == year and abs(x - u) <= 1 and 1 < v - y <= 20
+            for left, x, y in word
+            for right, u, v in word
+        )
+    )
+
+
 def raster(page):
     pixmap = page.get_pixmap(alpha=False, colorspace=fitz.csRGB)
     return (
@@ -75,11 +107,12 @@ def evaluate(fixture):
             "diagnostic": json.loads(failure.read_text())["diagnostic"] if failure.exists() else None,
         }
 
-    locations, missing, visual = [], [], []
+    locations, missing, visual, date_wraps = [], [], [], []
     with fitz.open(app) as document, fitz.open(writer) as rendered:
         pages = [row["preview"], len(document), len(rendered)]
         for index, (first, second) in enumerate(zip(document, rendered)):
             visual.append(matching_area(first, second))
+            date_wraps.extend({"page": index + 1, "date": value} for value in dated_wraps(first, second))
             words = [ordered_words(first), ordered_words(second)]
             for anchor, expected in zip(row["anchors"], row["expected"]):
                 x, y = [locate(w, anchor) for w in words]
@@ -106,6 +139,7 @@ def evaluate(fixture):
         "max_anchor_offset_mm": worst,
         "worst_anchors": sorted(locations, key=lambda item: -item[2])[:5],
         "missing_anchors": missing,
+        "unexpected_date_wraps": date_wraps,
     }
 
 
@@ -120,6 +154,8 @@ def main():
     )
     args.json_report.write_text(json.dumps(rows, ensure_ascii=False, indent=2) + "\n")
     print(len(rows), dict(Counter(row["status"] for row in rows)))
+    affected = [row for row in rows if row.get("unexpected_date_wraps")]
+    print(f"Date wraps: {len(affected)} cases, {len({row['template'] for row in affected})} templates.")
     return int(
         [row["n"] for row in rows] != list(range(1, 61))
         or any(row["status"] != "pass" for row in rows)

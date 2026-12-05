@@ -1,3 +1,4 @@
+import type { CvDateAdvance } from "./cv-date-advance.browser";
 import type { DatedRowGaps } from "./cv-dated-row-gaps";
 import type { DossierAppSnapshot } from "./source";
 import type { ParagraphFrameBlock, ImageBlock, TextStyle, Paragraph } from "./model";
@@ -34,7 +35,7 @@ export type InteriorTextMetrics = {
         horizontalScalePct?: number;
         labelWidthMm?: number;
         /** Maximum measured advance of a one-line date, in points per point of font size. */
-        dateAdvancePerPt?: number;
+        dateAdvance?: CvDateAdvance;
         proseAdvancePerPt?: number;
         proseTrackWidthMm?: number;
         nativeHalfPointReserve?: true;

@@ -1,3 +1,4 @@
+import type { CvDateAdvance } from "./cv-date-advance.browser";
 import type { CvSidebarGeometry } from "@/components/cv/sidebar-geometry";
 import type { DecorativeShape, TextStyle } from "./model";
 import type { DossierAppSnapshot } from "./source";
@@ -76,7 +77,7 @@ export type CvSidebarTextMetrics = {
     string,
     {
       afterMm: number;
-      dateRail?: { widthMm: number; gapMm: number };
+      dateRail?: { widthMm: number; gapMm: number; advance?: CvDateAdvance };
     }
   >;
   headerAfterMm: number;

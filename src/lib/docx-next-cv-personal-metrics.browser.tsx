@@ -1,3 +1,4 @@
+import { CV_WORD_MEASUREMENT_FACES as CLASSIC_WORD_MEASUREMENT_FACES, measureSingleLineCvDate } from "./docx-next/cv-date-advance.browser";
 import { readCvMasonryColumns } from "./docx-next-interior-metrics.browser";
 import { hasReviewedDefaultOnlyStraightRubrics, registeredAppCvProfile } from "./docx-next/templates";
 import { createRoot } from "react-dom/client";
@@ -703,29 +704,13 @@ export async function captureClassicCvPageFlow(
               labelWidthMm = Math.max(...widths) + 1;
             }
           }
-          let dateAdvancePerPt: number | undefined;
-          if (canvas && source.settings.cvLayout === "classic" &&
-              ["modern", "brief"].includes(source.cv.design.template) && id.endsWith(".date") &&
-              /^cv\.entry\.(schule|erfahrung|custom:)/.test(id) &&
-              !node.children.length && !/\n/.test(node.textContent.trim())) {
-            const range = document.createRange();
-            range.selectNodeContents(node);
-            const rows = new Set([...range.getClientRects()]
-              .filter(r => r.width > 0).map(r => Math.round(r.top * 2)));
-            if (rows.size === 1) {
-              const text = node.textContent.trim();
-              const widths = CLASSIC_WORD_MEASUREMENT_FACES.flatMap(font =>
-                ["normal", "italic"].map(style => {
-                  canvas.font = `${style} 48pt ${font}`;
-                  return canvas.measureText(text).width * 0.75 / 48;
-                }));
-              const value = Math.max(...widths);
-              if (value > 0 && Number.isFinite(value)) dateAdvancePerPt = value;
-            }
-          }
+          const dateAdvance =
+            canvas && source.settings.cvLayout === "classic"
+              ? measureSingleLineCvDate(node, canvas)
+              : undefined;
           const metric = {
             page: index + 1,
-            ...(dateAdvancePerPt ? { dateAdvancePerPt } : {}),
+            ...(dateAdvance ? { dateAdvance } : {}),
             ...(proseAdvancePerPt && proseTrackWidthMm ? { proseAdvancePerPt, proseTrackWidthMm } : {}),
             ...(Number.isFinite(linePt) && linePt > 0 ? { linePt } : {}),
             ...(horizontalScalePct ? { horizontalScalePct } : {}),
@@ -756,11 +741,6 @@ export async function captureClassicCvPageFlow(
     { isolateZoom: true },
   );
 }
-
-const CLASSIC_WORD_MEASUREMENT_FACES = [
-  '"Trebuchet MS", "Noto Sans", Arial, sans-serif',
-  '"Noto Sans", Arial, sans-serif',
-];
 
 function fitClassicProseAdvance(
   canvas: CanvasRenderingContext2D,

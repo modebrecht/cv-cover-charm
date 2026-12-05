@@ -1,3 +1,4 @@
+import { fitMeasuredCvDateRail } from "./cv-dated-row-gaps";
 import {
   canMeasureCabinSidebar,
   type CvSidebarOpeningMetrics,
@@ -304,6 +305,7 @@ export function applyCvSidebarTypography(
           rail.rows.length !== 1
         )
           fail(block.id);
+        fitMeasuredCvDateRail(rail, entry.dateRail.advance);
         const widths = tableColumnWidths(rail, widthMm);
         const height = Math.max(
           ...rail.rows[0].cells.map((cell, index) =>

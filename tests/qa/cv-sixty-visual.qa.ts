@@ -352,7 +352,7 @@ for (const [i, entry] of cases.entries()) {
     await writer(docx, writerPdf, "pdf");
     // Prevent reintroducing the two accidental breaks, while keeping the
     // full-page visual acceptance test separate.
-    if (n === 1 || n === 3) {
+    if ([1, 2, 3, 34, 42, 48].includes(n)) {
       const [app, word] = await Promise.all([readTextPages(pdf), readTextPages(writerPdf)]);
       const phrase =
         n === 1

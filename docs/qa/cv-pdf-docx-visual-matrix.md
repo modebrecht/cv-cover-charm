@@ -18,6 +18,7 @@ The browser run verifies a real PDF download and native editable DOCX, not
 visual acceptance. The second command checks all 60 include corresponding
 pages, matching text anchors within 2 mm, and at least 99% matching pixel area
 on every page after light antialias smoothing. It exits nonzero when any case
-misses the visual gate. Keep the same fonts and Writer build when comparing two
+misses the visual gate. The report also lists unintended month/year splits when
+the full date was on one line in the browser PDF. Keep the same fonts and Writer build when comparing two
 runs. The DOCX requests Trebuchet MS; rendered substitutes on a host without
 that font do not establish Microsoft Word Desktop fidelity.
