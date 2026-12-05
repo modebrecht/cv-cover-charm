@@ -418,3 +418,96 @@ for (const viewport of [
     }
   });
 }
+
+test("desktop preview zoom reports the real fit and tracks the persisted panel width", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1360, height: 1300 });
+  await seed(page);
+  await page.goto(`${BASE_URL}/lebenslauf`, { waitUntil: "domcontentloaded" });
+  const zoom = page.getByRole("combobox", { name: "Zoom der Vorschau" });
+  const viewport = page.locator("[data-editor-preview-viewport]");
+  const scale = viewport.locator("[data-editor-preview-scale]").first();
+  const shownScale = async () => Number(await scale.getAttribute("data-editor-preview-scale"));
+  const expectedScale = () =>
+    viewport.evaluate((el) => {
+      const style = getComputedStyle(el);
+      const width = el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      const height =
+        el.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+      return Math.floor(100 * Math.min(width / 794, height / 1123)) / 100;
+    });
+  const expectFit = async () => {
+    await expect(zoom).toHaveValue("auto");
+    await expect.poll(shownScale).toBe(await expectedScale());
+    await expect(zoom.locator("option:checked")).toHaveText(
+      `Auto · ${Math.round((await expectedScale()) * 100)} %`,
+    );
+  };
+
+  await expectFit();
+  const before = await shownScale();
+  const handle = page.getByRole("separator", { name: "Formularbreite ändern" });
+  const handleBox = await handle.boundingBox();
+  expect(handleBox).not.toBeNull();
+  const x = handleBox!.x + handleBox!.width / 2;
+  const y = handleBox!.y + Math.min(240, handleBox!.height / 2);
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 460, y, { steps: 8 });
+  await page.mouse.up();
+
+  const stored = await page.evaluate(() =>
+    Number(localStorage.getItem("bewerbungsdossier:editor-panel-width")),
+  );
+  expect(stored).toBeGreaterThan(700);
+  await expectFit();
+  expect(await shownScale()).toBeLessThan(before);
+
+  for (const route of ["/titelblatt", "/anschreiben", "/lebenslauf"]) {
+    await page.goto(`${BASE_URL}${route}`, { waitUntil: "domcontentloaded" });
+    const panel = page.locator("[data-editor-panel]");
+    await expect.poll(async () => Math.round((await panel.boundingBox())?.width ?? 0)).toBe(stored);
+    await expectFit();
+    await zoom.selectOption("1.75");
+    await expect.poll(shownScale).toBe(1.75);
+    await expect.poll(() => viewport.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+    await zoom.selectOption("auto");
+    await expectFit();
+  }
+
+  await page.setViewportSize({ width: 2560, height: 2150 });
+  await expect
+    .poll(
+      async () => (await shownScale()) === (await expectedScale()) && (await shownScale()) > 1.5,
+    )
+    .toBe(true);
+  await expectFit();
+});
+
+test("mobile editor tabs share one row and field labels stay close to their fields", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto(`${BASE_URL}/lebenslauf`, { waitUntil: "domcontentloaded" });
+  const fill = page.getByRole("tab", { name: "Ausfüllen" });
+  const design = page.getByRole("tab", { name: "Gestalten" });
+  await expect(fill).toBeVisible();
+  const [left, right] = await Promise.all([fill.boundingBox(), design.boundingBox()]);
+  expect(left).not.toBeNull();
+  expect(right).not.toBeNull();
+  expect(left!.y).toBe(right!.y);
+  expect(right!.x).toBeGreaterThanOrEqual(left!.x + left!.width);
+  expect(Math.abs(left!.width - right!.width)).toBeLessThanOrEqual(1);
+  const rhythm = await page.getByLabel("Vorname", { exact: true }).evaluate((field) => {
+    const label = field.closest("label")!;
+    const caption = label.querySelector("span")!;
+    const next = label.nextElementSibling!.querySelector("span")!;
+    return {
+      inside: field.getBoundingClientRect().top - caption.getBoundingClientRect().bottom,
+      between: next.getBoundingClientRect().top - field.getBoundingClientRect().bottom,
+    };
+  });
+  expect(rhythm.inside).toBeLessThanOrEqual(5);
+  expect(rhythm.between).toBeGreaterThan(rhythm.inside);
+});

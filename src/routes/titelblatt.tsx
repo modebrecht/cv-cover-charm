@@ -34,6 +34,8 @@ import {
   EditorNextDocument,
 } from "@/components/dossier/EditorDocumentNavigation";
 import { EditorAreaTabs } from "@/components/dossier/EditorAreaTabs";
+import { EditorPreviewZoom } from "@/components/dossier/EditorPreviewZoom";
+import { useEditorPreviewZoom } from "@/components/dossier/useEditorPreviewZoom";
 import { ResizableEditorPanel } from "@/components/dossier/ResizableEditorPanel";
 import {
   coverPdfHasContent,
@@ -83,7 +85,7 @@ import {
   readHistory,
   type Snapshot,
 } from "@/lib/history";
-import { DEFAULTS, FONT, PAGE, PDF, PREVIEW, SHAPE } from "@/default-config";
+import { DEFAULTS, FONT, PAGE, PDF, SHAPE } from "@/default-config";
 import {
   DEFAULT_DOSSIER_CHROME_STATE,
   getDossierChromeState,
@@ -301,7 +303,7 @@ function Titelblatt() {
   const [confirmDemo, setConfirmDemo] = useState(false);
   /** Die Liste der früheren Stände ist zugeklappt, bis man sie aufruft. */
   const [historyOpen, setHistoryOpen] = useState(false);
-  const [zoom, setZoom] = useState<number>(PREVIEW.ZOOM_DEFAULT);
+  const previewZoom = useEditorPreviewZoom();
   const [history, setHistory] = useState<Snapshot[]>([]);
   const [storedCvDocument, setStoredCvDocument] = useState<CvPdfDocument | null>(null);
   const [dossierReviewOpen, setDossierReviewOpen] = useState(false);
@@ -325,7 +327,6 @@ function Titelblatt() {
     beilagen: false,
     meta: false,
   });
-  const [fitHeight, setFitHeight] = useState<number | undefined>(undefined);
 
   const visible = usePageVisible();
   const { markWritten, changedElsewhere } = useForeignWrite(STORAGE_KEY);
@@ -597,14 +598,6 @@ function Titelblatt() {
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, []);
-
-  // Vorschau soll ohne Scrollen ganz sichtbar sein.
-  useEffect(() => {
-    const update = () => setFitHeight(window.innerHeight - 230);
-    update();
-    window.addEventListener("resize", update);
-    return () => window.removeEventListener("resize", update);
   }, []);
 
   /** Gespeicherten Entwurf in den Zustand holen. Gibt zurück, ob es einen gab. */
@@ -1021,21 +1014,11 @@ function Titelblatt() {
 
           <div className="flex shrink-0 items-center gap-2">
             <ThemeToggle />
-            <label className="hidden items-center gap-1 sm:inline-flex">
-              <span className="sr-only">Zoom der Vorschau</span>
-              <select
-                value={zoom}
-                onChange={(e) => setZoom(Number(e.target.value))}
-                className="rounded-md border border-input bg-background px-2 py-2 text-sm hover:bg-accent focus:outline-none focus:ring-2 focus:ring-ring"
-                title="Zoom der Vorschau"
-              >
-                {PREVIEW.ZOOM_STEPS.map((z) => (
-                  <option key={z} value={z}>
-                    {Math.round(z * 100)} %
-                  </option>
-                ))}
-              </select>
-            </label>
+            <EditorPreviewZoom
+              choice={previewZoom.choice}
+              automatic={previewZoom.automatic}
+              onChange={previewZoom.setChoice}
+            />
             <EditorDownloadMenu
               part="cover"
               ready={saveState !== "idle"}
@@ -1456,9 +1439,13 @@ function Titelblatt() {
         )}
 
         <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
-          <div className="min-h-0 flex-1 overflow-auto px-2 pt-3 lg:px-6 lg:pt-4">
-            <div className="mx-auto w-full max-w-[900px]">
-              <ScaledPreview max={1} fitHeight={fitHeight} zoom={zoom}>
+          <div
+            ref={previewZoom.viewportRef}
+            data-editor-preview-viewport
+            className="min-h-0 flex-1 overflow-auto px-2 pt-3 lg:px-6 lg:pt-4"
+          >
+            <div className="w-full">
+              <ScaledPreview scale={previewZoom.scale}>
                 <CoverCanvas
                   template={template}
                   data={data}

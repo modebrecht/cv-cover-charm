@@ -42,6 +42,8 @@ import {
   EditorNextDocument,
 } from "@/components/dossier/EditorDocumentNavigation";
 import { EditorAreaTabs } from "@/components/dossier/EditorAreaTabs";
+import { EditorPreviewZoom } from "@/components/dossier/EditorPreviewZoom";
+import { useEditorPreviewZoom } from "@/components/dossier/useEditorPreviewZoom";
 import { ResizableEditorPanel } from "@/components/dossier/ResizableEditorPanel";
 import { AttachmentListEditor } from "@/components/dossier/AttachmentListEditor";
 import { SaveStatus, type SaveState } from "@/components/dossier/SaveStatus";
@@ -280,6 +282,7 @@ function Anschreiben() {
   const [hydrated, setHydrated] = useState(false);
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const [panelOpen, setPanelOpen] = useState(true);
+  const previewZoom = useEditorPreviewZoom();
   const [menuOpen, setMenuOpen] = useState(false);
   const [downloadMenuOpen, setDownloadMenuOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -860,6 +863,11 @@ function Anschreiben() {
         </div>
         <SaveStatus state={saveState} />
         <ThemeToggle />
+        <EditorPreviewZoom
+          choice={previewZoom.choice}
+          automatic={previewZoom.automatic}
+          onChange={previewZoom.setChoice}
+        />
         <EditorDownloadMenu
           part="letter"
           ready={hydrated}
@@ -1134,7 +1142,9 @@ function Anschreiben() {
                         </p>
                       )}
                       {completeBody ? (
-                        <p className="text-sm font-medium">Brieftext (inkl. Anrede und Gruss)</p>
+                        <p className="text-sm font-medium" data-letter-body-caption>
+                          Brieftext (inkl. Anrede und Gruss)
+                        </p>
                       ) : (
                         <Field
                           label="Anrede"
@@ -1833,8 +1843,12 @@ function Anschreiben() {
         </ResizableEditorPanel>
 
         <main className="flex min-w-0 flex-1 flex-col bg-muted/40">
-          <div className="min-h-0 flex-1 overflow-auto p-3 sm:p-6">
-            <div className="mx-auto w-full max-w-[980px] py-2 sm:py-4">
+          <div
+            ref={previewZoom.viewportRef}
+            data-editor-preview-viewport
+            className="min-h-0 flex-1 overflow-auto px-3 py-3 sm:px-6 sm:py-4"
+          >
+            <div className="w-full">
               <LetterDocument
                 data={data}
                 design={design}
@@ -1844,7 +1858,7 @@ function Anschreiben() {
                 onImageChange={patchLetterImage}
                 onImageRemove={removeLetterImage}
                 elementEditor={letterElements.editor}
-                scaledPreview
+                previewScale={previewZoom.scale}
               />
             </div>
           </div>

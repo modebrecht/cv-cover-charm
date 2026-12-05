@@ -113,7 +113,7 @@
   > :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
     [type="color"]
   ) {
-  margin-top: 0.375rem;
+  margin-top: 0;
 }
 
 [data-editor-panel] [data-editor-section-body] [class~="text-muted-foreground"] {
@@ -265,4 +265,14 @@
 }
 [data-editor-area-panel] [data-form-group-divider] {
   display: none;
+}
+
+/* Keep a stable available width regardless of how many pages are visible. */
+[data-editor-preview-viewport] {
+  scrollbar-gutter: stable both-edges;
+}
+
+/* The letter's rich-text entry is a labelled group rather than a native input. */
+[data-editor-panel] [data-letter-body-caption] {
+  margin-bottom: -0.5rem;
 }

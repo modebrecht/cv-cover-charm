@@ -46,6 +46,8 @@ import {
   EditorNextDocument,
 } from "@/components/dossier/EditorDocumentNavigation";
 import { EditorAreaTabs } from "@/components/dossier/EditorAreaTabs";
+import { EditorPreviewZoom } from "@/components/dossier/EditorPreviewZoom";
+import { useEditorPreviewZoom } from "@/components/dossier/useEditorPreviewZoom";
 import { ResizableEditorPanel } from "@/components/dossier/ResizableEditorPanel";
 import {
   coverPdfDocumentFromSaved,
@@ -149,7 +151,7 @@ import {
   parseDossierProject,
   readStoredDossierPart,
 } from "@/lib/dossier-project";
-import { DEFAULTS, PDF, PREVIEW, SHAPE } from "@/default-config";
+import { DEFAULTS, PDF, SHAPE } from "@/default-config";
 import {
   describe,
   formatWhen,
@@ -320,9 +322,8 @@ function Lebenslauf() {
   const [cover, setCover] = useState<CoverDraft | null>(null);
   const [storedCoverDocument, setStoredCoverDocument] = useState<CoverPdfDocument | null>(null);
   const [panelOpen, setPanelOpen] = useState(true);
-  const [zoom, setZoom] = useState<number>(PREVIEW.ZOOM_DEFAULT);
+  const previewZoom = useEditorPreviewZoom();
   const [downloading, setDownloading] = useState(false);
-  const [fitHeight, setFitHeight] = useState<number | undefined>(undefined);
   const [status, setStatus] = useState<{
     kind: "ok" | "error";
     text: string;
@@ -672,13 +673,6 @@ function Lebenslauf() {
     const t = setTimeout(() => setStatus(null), status.undo ? 9000 : 4000);
     return () => clearTimeout(t);
   }, [status]);
-
-  useEffect(() => {
-    const update = () => setFitHeight(window.innerHeight - 230);
-    update();
-    window.addEventListener("resize", update);
-    return () => window.removeEventListener("resize", update);
-  }, []);
 
   const [takeover, setTakeover] = useState({
     template: true,
@@ -1287,21 +1281,11 @@ function Lebenslauf() {
 
           <div className="flex shrink-0 items-center gap-2">
             <ThemeToggle />
-            <label className="hidden items-center gap-1 sm:inline-flex">
-              <span className="sr-only">Zoom der Vorschau</span>
-              <select
-                value={zoom}
-                onChange={(e) => setZoom(Number(e.target.value))}
-                title="Zoom der Vorschau"
-                className="rounded-md border border-input bg-background px-2 py-2 text-sm hover:bg-accent focus:outline-none focus:ring-2 focus:ring-ring"
-              >
-                {PREVIEW.ZOOM_STEPS.map((z) => (
-                  <option key={z} value={z}>
-                    {Math.round(z * 100)} %
-                  </option>
-                ))}
-              </select>
-            </label>
+            <EditorPreviewZoom
+              choice={previewZoom.choice}
+              automatic={previewZoom.automatic}
+              onChange={previewZoom.setChoice}
+            />
             <EditorDownloadMenu
               part="cv"
               ready={saveState !== "idle"}
@@ -2690,11 +2674,13 @@ function Lebenslauf() {
         )}
 
         <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
-          <div className="min-h-0 flex-1 overflow-auto px-2 pt-3 lg:px-6 lg:pt-4">
-            <div className="mx-auto w-full max-w-[900px]">
-              <ScaledPreview max={1} fitHeight={fitHeight} zoom={zoom}>
-                {canvas}
-              </ScaledPreview>
+          <div
+            ref={previewZoom.viewportRef}
+            data-editor-preview-viewport
+            className="min-h-0 flex-1 overflow-auto px-2 pt-3 lg:px-6 lg:pt-4"
+          >
+            <div className="w-full">
+              <ScaledPreview scale={previewZoom.scale}>{canvas}</ScaledPreview>
             </div>
           </div>
 

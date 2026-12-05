@@ -99,7 +99,7 @@ export function ResizableEditorPanel({ open, children }: { open: boolean; childr
       ref={panelRef}
       data-editor-panel
       style={style}
-      className={`absolute inset-y-0 left-0 z-20 w-full shrink-0 border-r bg-background transition-transform duration-300 ease-out md:static md:h-auto md:bg-muted md:transition-[width,transform] ${
+      className={`absolute inset-y-0 left-0 z-20 w-full shrink-0 border-r bg-background transition-transform duration-300 ease-out md:relative md:h-auto md:bg-muted md:transition-[width,transform] ${
         // Unter 768 px ist das Formular bewusst ein Overlay statt eines gequetschten Splits.
         // Ab Tablet/Desktop entscheidet der User selbst über das Verhältnis zur Vorschau.
         open ? `transform-none ${openWidthClass}` : "-translate-x-full md:w-0 md:border-r-0"
