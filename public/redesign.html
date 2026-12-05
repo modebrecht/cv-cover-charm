@@ -1,123 +1,448 @@
 <!doctype html>
 <html lang="de-CH">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#f5f3ee">
-<title>Bewerbungsdossier · Entwurf</title>
-<style>
-:root{color-scheme:light;--bg:#f5f3ee;--ink:#243431;--muted:#50645e;--line:#d6dbd3;--green:#315a50;--paper:#fdfcf8}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;text-rendering:optimizeLegibility}
-.shell{max-width:1160px;margin-inline:auto;padding:0 clamp(32px,6.3vw,96px)}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:clamp(28px,5.9vw,77px) 0 21px;border-bottom:1px solid var(--line)}
-h1{margin:0;font-size:clamp(29px,3.9vw,49px);line-height:1.03;font-weight:670;letter-spacing:-.064em;overflow-wrap:normal}
-button{font:inherit;color:inherit;appearance:none}
-button:disabled{opacity:1}
-.secondary{display:inline-flex;min-height:44px;align-items:center;justify-content:center;gap:8px;padding:6px 0;border:0;background:none;color:var(--muted);font-weight:560;text-align:left;white-space:nowrap}
-.secondary svg{width:17px;height:17px;flex:none}
-.gallery{isolation:isolate;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,3vw,42px);padding:clamp(24px,4vw,54px) 0 27px}
-.document{display:grid;grid-template-rows:auto 1fr;min-width:0;gap:13px}
-.stage{aspect-ratio:1.07;display:grid;place-items:center;min-width:0;background:radial-gradient(ellipse at 28% 20%,#f6f5ef 4%,var(--tone) 100%);border-radius:5px;overflow:hidden}
-.cover{--tone:#e3e3d7}.resume{--tone:#e3e8df}.letter{--tone:#eae7dd}
-.sheet{display:block;width:56%;height:auto;background:var(--paper);border-radius:1px;box-shadow:1px 2px 2px #34463817,5px 13px 22px -9px #293d2e5c;transform:translate(-1px,-1px)}
-.resume .sheet{transform:rotate(.9deg) translateY(-2px)}
-.letter .sheet{transform:rotate(-1.2deg) translateY(-2px)}
-.caption{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:0 1px}
-h2{font-size:clamp(14px,1.75vw,20px);line-height:1.18;font-weight:630;letter-spacing:-.024em;margin:0;hyphens:auto}
-.arrow{width:17px;height:17px;flex:none;color:var(--green);margin-top:2px}
-.actions{display:flex;align-items:center;gap:22px;border-top:1px solid var(--line);padding:22px 0 33px}
-.primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:45px;padding:10px 19px;border:0;border-radius:7px;background:var(--green);color:#fff;font-weight:625}
-.primary svg{width:17px;height:17px}
-.save{font-size:14px}
-.art-defs{position:absolute;width:0;height:0;overflow:hidden}
-@media (max-width:650px){
-  .shell{padding-inline:clamp(16px,5vw,28px)}
-  header{padding:18px 0 13px;gap:10px}
-  h1{font-size:clamp(18px,5.75vw,28px);letter-spacing:-.055em}
-  header .secondary{font-size:clamp(12px,3.45vw,14px);gap:5px}
-  header .secondary svg{width:14px;height:14px}
-  .gallery{display:block;padding:6px 0 0}
-  .document{grid-template-columns:99px minmax(0,1fr);grid-template-rows:auto;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--line)}
-  .stage{aspect-ratio:auto;height:79px}
-  .sheet{width:auto;height:65px;box-shadow:1px 2px 2px #34463816,3px 6px 8px -4px #293d2e5c}
-  h2{font-size:clamp(14px,4.25vw,18px)}
-  .caption{align-items:center;gap:5px}
-  .arrow{width:15px;height:15px;margin-top:0}
-  .actions{border-top:0;gap:13px;padding:17px 0 22px}
-  .primary{padding-inline:13px;font-size:14px}
-  .save{font-size:13px}
-}
-@media (max-width:340px){
-  header .secondary svg{display:none}
-  .document{grid-template-columns:82px minmax(0,1fr);gap:10px}
-  .stage{height:73px}
-  .sheet{height:60px}
-}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#f8f6f0">
+  <title>Bewerbungsdossier · Entwurf</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --canvas: #f8f6f0;
+      --paper: #fffdf8;
+      --ink: #252b25;
+      --muted: #4c584e;
+      --accent: #415747;
+      --edge: #e1ded3;
+      --serif: Georgia, "Times New Roman", serif;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      line-height: 1.4;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--canvas);
+      color: var(--ink);
+    }
+
+    .shell {
+      width: min(100%, 60rem);
+      margin-inline: auto;
+      padding: clamp(1.25rem, 5.3vw, 4.75rem) clamp(1rem, 5vw, 2rem) 1.5rem;
+    }
+
+    .masthead {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.35rem 0.65rem;
+      margin-bottom: clamp(1rem, 2.8vw, 2.125rem);
+    }
+
+    h1 {
+      min-width: 0;
+      margin: 0;
+      font: 400 clamp(1.4rem, 6.65vw, 3.125rem)/1.05 var(--serif);
+      letter-spacing: -0.055em;
+      overflow-wrap: anywhere;
+    }
+
+    button {
+      appearance: none;
+      color: inherit;
+      font: inherit;
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 4px;
+    }
+
+    .icon {
+      width: 1.125rem;
+      height: 1.125rem;
+      flex: none;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .icon-library {
+      position: absolute;
+      width: 0;
+      height: 0;
+      overflow: hidden;
+    }
+
+    .quiet {
+      display: inline-flex;
+      min-height: 2.75rem;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.25rem 0;
+      border: 0;
+      border-radius: 0.25rem;
+      background: none;
+      color: var(--muted);
+      font-size: 0.875rem;
+      font-weight: 550;
+      text-align: start;
+    }
+
+    .masthead button, .actions button { max-width: 100%; }
+    .action-label { min-width: 0; overflow-wrap: anywhere; }
+
+    .dossier {
+      border: 1px solid var(--edge);
+      border-radius: 0.875rem;
+      background: var(--paper);
+    }
+
+    .illustration {
+      container-type: size;
+      display: grid;
+      height: clamp(18.25rem, 39vw, 28rem);
+      place-items: center;
+      overflow: hidden;
+      border-radius: 0.8125rem 0.8125rem 0 0;
+      background:
+        radial-gradient(ellipse at 50% 30%, #f7f5ee 8%, transparent 76%),
+        linear-gradient(150deg, #f1eee5, #ece8db);
+    }
+
+    .folio {
+      container-type: inline-size;
+      position: relative;
+      isolation: isolate;
+      width: min(92cqw, 118cqh, 35rem);
+      aspect-ratio: 1.25;
+    }
+
+    .folder {
+      position: absolute;
+      inset: 31% 3% 9%;
+      border: 1px solid #bcc3b1;
+      border-radius: 0.65rem 0.65rem 0.18rem 0.18rem;
+      background: linear-gradient(155deg, #dce0d2, #c9d0bd);
+      box-shadow: 0 2.4cqw 3.1cqw -2cqw #454d3860;
+    }
+
+    .folder::before {
+      position: absolute;
+      inset: -17% auto auto -1px;
+      width: 31%;
+      height: 20%;
+      border: 1px solid #bcc3b1;
+      border-bottom: 0;
+      border-radius: 0.6rem 1.2rem 0 0;
+      background: #dce0d2;
+      content: "";
+    }
+
+    .sheet {
+      position: absolute;
+      width: 37%;
+      aspect-ratio: 1 / 1.414;
+      overflow: hidden;
+      border: 1px solid #e1ddd0;
+      border-radius: 2px;
+      background: linear-gradient(145deg, #fffefa 30%, #f8f6ee 100%);
+      box-shadow: 0 0.25cqw 0.7cqw #3f49331a, 0.55cqw 1.4cqw 2.5cqw #41453226;
+    }
+
+    .sheet-resume {
+      top: 16%;
+      left: 12%;
+      padding: 10% 0 0 3.6%;
+      transform: rotate(-10deg);
+    }
+
+    .sheet-letter {
+      top: 17%;
+      left: 51%;
+      padding: 7% 3.5% 0 8%;
+      transform: rotate(10deg);
+    }
+
+    .sheet-cover {
+      top: 7%;
+      left: 31.5%;
+      width: 38%;
+      transform: rotate(-1.75deg);
+    }
+
+    .cover-rule, .cover-title, .cover-details { position: absolute; left: 12%; }
+
+    .cover-rule {
+      inset-block-start: 9%;
+      width: 76%;
+      border-block-start: 1px solid #a5ac9c;
+    }
+
+    .cover-rule::after {
+      display: block;
+      width: 21%;
+      height: 0.65cqw;
+      background: #657761;
+      content: "";
+    }
+
+    .cover-title {
+      top: 40%;
+      color: #303d31;
+      font: 400 5.3cqw/1 var(--serif);
+      letter-spacing: -0.055em;
+    }
+
+    .cover-details {
+      top: 64%;
+      width: 34%;
+    }
+
+    .paper-title {
+      margin-bottom: 1.55cqw;
+      color: #3e5242;
+      font: 400 2.7cqw/1 var(--serif);
+    }
+
+    .paper-section {
+      display: block;
+      width: 29%;
+      height: 0.5cqw;
+      margin: 2.45cqw 0 1.2cqw;
+      background: #7a8876;
+    }
+
+    .paper-line {
+      display: block;
+      width: 100%;
+      height: max(1px, 0.19cqw);
+      margin-bottom: 1.02cqw;
+      background: #c0c3b7;
+    }
+
+    .paper-line:nth-of-type(2n) { width: 84%; }
+    .paper-line:nth-of-type(3n) { width: 69%; }
+    .paper-line:nth-of-type(5n) { width: 91%; }
+
+    .sheet-letter .letter-address {
+      width: 58%;
+      margin: 0 0 4.1cqw auto;
+    }
+
+    .sheet-letter .paper-section { width: 100%; }
+    .letter-paragraph + .letter-paragraph { margin-top: 2.2cqw; }
+
+    .pocket {
+      position: absolute;
+      inset: 73% 3% 9%;
+      border: 1px solid #b9c2ad;
+      border-radius: 0.16rem 0.16rem 0.54rem 0.54rem;
+      background: linear-gradient(175deg, #e1e5d8, #cdd5c3);
+      box-shadow: 0 -0.4cqw 1.05cqw #515c3d13;
+    }
+
+    .pocket::before {
+      position: absolute;
+      inset: 0.6cqw 1.1cqw auto;
+      border-top: 1px solid #9ca79255;
+      content: "";
+    }
+
+    .entries {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.4fr;
+      gap: 0.75rem;
+      padding: 0.55rem 1rem;
+      border-top: 1px solid var(--edge);
+    }
+
+    .entry {
+      display: grid;
+      min-width: 0;
+      min-height: 3.125rem;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.55rem 0.6rem;
+      border: 0;
+      border-radius: 0.35rem;
+      background: none;
+      font-size: 0.9375rem;
+      font-weight: 620;
+      text-align: start;
+    }
+
+    .entry span { overflow-wrap: anywhere; }
+    .entry .icon { color: var(--accent); }
+    .entry .direction { width: 0.9375rem; height: 0.9375rem; }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem clamp(1rem, 2.8vw, 1.65rem);
+      margin-top: clamp(1.05rem, 2.7vw, 1.65rem);
+    }
+
+    .primary {
+      display: inline-flex;
+      min-height: 2.875rem;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      padding: 0.45rem 1rem;
+      border: 1px solid transparent;
+      border-radius: 0.4rem;
+      background: var(--accent);
+      color: #fffdf8;
+      font-size: 0.9375rem;
+      font-weight: 630;
+      text-align: start;
+    }
+
+    @media (max-width: 40rem) {
+      .quiet { font-size: 0.8125rem; }
+      .quiet .icon { width: 1rem; height: 1rem; }
+
+      .illustration { height: clamp(17rem, 77vw, 22rem); }
+
+      .entries {
+        grid-template-columns: 0.9fr 0.95fr 1.65fr;
+        gap: 0.25rem;
+        padding: 0.35rem 0.48rem;
+      }
+
+      .entry {
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-content: start;
+        gap: 0.3rem;
+        padding: 0.5rem 0.3rem;
+        font-size: 0.8125rem;
+      }
+
+      .entry span { grid-area: 2 / 1 / 3 / 3; }
+      .entry .direction { width: 0.8125rem; height: 0.8125rem; }
+    }
+
+    @media (max-width: 20.625rem) {
+      .quiet { gap: 0.3rem; }
+      .masthead .icon, .actions .quiet .icon { display: none; }
+
+      .entries {
+        grid-template-columns: 1fr 1.13fr 1.45fr;
+        gap: 0.2rem;
+        padding-inline: 0.4rem;
+      }
+
+      .primary { padding-inline: 0.75rem; }
+      .actions { column-gap: 0.8rem; }
+    }
+
+    @media (max-width: 17rem) {
+      .entries { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .entry:last-child { grid-column: 1 / -1; }
+    }
+  </style>
 </head>
 <body>
-<svg class="art-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-<defs>
-  <symbol id="load" viewBox="0 0 24 24"><path d="M3 18V6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
-  <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h15m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="cover-sheet" viewBox="0 0 140 198">
-    <rect width="140" height="198" fill="#fdfcf8"/>
-    <path d="M100 17h23" stroke="#b8c1b4" stroke-width=".8"/>
-    <path d="M18 49h34v24H18z" fill="#aabeb1"/>
-    <path d="M21 69c16 0 18-13 28-16v16z" fill="#799386" opacity=".48"/>
-    <circle cx="43" cy="54" r="2.4" fill="#e9ebe1"/>
-    <text x="18" y="100" font-family="system-ui,sans-serif" font-size="13.7" font-weight="550" fill="#293d37">Bewerbung</text>
-    <path d="M18 110h59" stroke="#a9b5a9" stroke-width=".8"/>
-    <path d="M18 162h29m-29 6h23m-23 6h31" stroke="#899b91" stroke-width=".74" opacity=".8"/>
-  </symbol>
-  <symbol id="cv-sheet" viewBox="0 0 140 198">
-    <rect width="140" height="198" fill="#fdfcf8"/>
-    <path d="M0 0h39v198H0z" fill="#c7d2c5"/>
-    <text x="51" y="27" font-family="system-ui,sans-serif" font-size="9.1" font-weight="630" fill="#293d37">Lebenslauf</text>
-    <path d="M10 46h17m-17 10h22m-22 5h16m-16 5h19m-19 18h18m-18 8h15m-15 5h19m-19 18h18m-18 9h15m-15 5h11" fill="none" stroke="#6f897e" stroke-width=".8"/>
-    <path d="M51 47h37m-37 44h26m-26 44h39m-39 36h28" stroke="#42685a" stroke-width="1.65"/>
-    <path d="M51 54h75m-75 43h75m-75 44h75m-75 36h75" stroke="#ccd6ca" stroke-width=".72"/>
-    <path d="M51 61h16m-16 12h16m-16 31h16m-16 12h16m-16 33h16m-16 37h16" stroke="#72867e" stroke-width=".8"/>
-    <path d="M76 61h43m-43 5h38m-38 7h40m-40 5h31m-31 26h42m-42 5h36m-36 7h38m-38 5h46m-46 28h42m-42 5h28m-28 32h41" stroke="#81938a" stroke-width=".8"/>
-  </symbol>
-  <symbol id="letter-sheet" viewBox="0 0 140 198">
-    <rect width="140" height="198" fill="#fdfcf8"/>
-    <path d="M17 20h29m-29 5h23m-23 5h30m-30 5h18m68-20h20m-15 5h15m-20 5h20" stroke="#82948b" stroke-width=".72"/>
-    <text x="17" y="65" fill="#293d37" font-family="system-ui,sans-serif" font-size="4.8" font-weight="680">Bewerbung um eine Lehrstelle</text>
-    <path d="M17 73h106" stroke="#a0b0a4" stroke-width=".72"/>
-    <path d="M17 86h24m-24 11h103m-103 5h108m-108 5h98m-98 5h88m-88 10h106m-106 5h101m-101 5h110m-110 5h81m-81 12h34m-34 21h40" stroke="#71877c" stroke-width=".79"/>
-    <path d="M17 164q10-11 8-4t-2 6l10-7q-4 7 4 2t10-3" fill="none" stroke="#6b8277" stroke-width=".7" opacity=".7"/>
-  </symbol>
-</defs>
-</svg>
-<div class="shell">
-<header>
-<h1>Bewerbungsdossier</h1>
-<button class="secondary" type="button" disabled><svg aria-hidden="true"><use href="#load"/></svg>Dossier laden</button>
-</header>
-<main>
-<section class="gallery" aria-label="Dossierteile">
-  <article class="document cover">
-    <div class="stage"><svg class="sheet" viewBox="0 0 140 198" aria-hidden="true"><use href="#cover-sheet"/></svg></div>
-    <div class="caption"><h2>Titelblatt</h2><svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></div>
-  </article>
-  <article class="document resume">
-    <div class="stage"><svg class="sheet" viewBox="0 0 140 198" aria-hidden="true"><use href="#cv-sheet"/></svg></div>
-    <div class="caption"><h2>Lebenslauf</h2><svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></div>
-  </article>
-  <article class="document letter">
-    <div class="stage"><svg class="sheet" viewBox="0 0 140 198" aria-hidden="true"><use href="#letter-sheet"/></svg></div>
-    <div class="caption"><h2>Motivationsschreiben</h2><svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></div>
-  </article>
-</section>
-<div class="actions">
-  <button class="primary" type="button" disabled><svg aria-hidden="true"><use href="#download"/></svg>Herunterladen</button>
-  <button class="secondary save" type="button" disabled>Projekt sichern</button>
-</div>
-</main>
-</div>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="load" viewBox="0 0 24 24"><path d="M3 18V6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v2M3 18l2.1-7h16.2a.7.7 0 0 1 .7.9l-1.7 5.7A2 2 0 0 1 18.4 19H4a1 1 0 0 1-1-1Z"/></symbol>
+    <symbol id="cover" viewBox="0 0 24 24"><path d="M6 3.5h8l4 4v13H6zM14 3.5v4h4M9 12h6m-6 3h4"/></symbol>
+    <symbol id="resume" viewBox="0 0 24 24"><path d="M5 3.5h14v17H5zM9 7.5h6m-6 4h6m-6 3h6m-6 3h4"/></symbol>
+    <symbol id="letter" viewBox="0 0 24 24"><path d="M3.5 6h17v12h-17zM4 7l8 6 8-6"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h15m-5-5 5 5-5 5"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4.5 16v4h15v-4"/></symbol>
+    <symbol id="save" viewBox="0 0 24 24"><path d="M5 3.5h11l3 3v14H5zM9 3.5v5h6v-5M8.5 20.5v-7h7v7"/></symbol>
+  </svg>
+
+  <div class="shell">
+    <header class="masthead">
+      <h1>Bewerbungsdossier</h1>
+      <button class="quiet" type="button" aria-disabled="true">
+        <svg class="icon" aria-hidden="true"><use href="#load"/></svg>
+        <span class="action-label">Dossier laden</span>
+      </button>
+    </header>
+
+    <main>
+      <section class="dossier" aria-label="Dossierteile">
+        <div class="illustration" aria-hidden="true">
+          <div class="folio">
+            <div class="folder"></div>
+            <div class="sheet sheet-resume">
+              <div class="paper-title">Lebenslauf</div>
+              <i class="paper-section"></i>
+              <i class="paper-line"></i><i class="paper-line"></i><i class="paper-line"></i>
+              <i class="paper-section"></i>
+              <i class="paper-line"></i><i class="paper-line"></i><i class="paper-line"></i>
+              <i class="paper-section"></i>
+              <i class="paper-line"></i><i class="paper-line"></i>
+            </div>
+            <div class="sheet sheet-letter">
+              <div class="letter-address">
+                <i class="paper-line"></i><i class="paper-line"></i><i class="paper-line"></i>
+              </div>
+              <i class="paper-section"></i>
+              <div class="letter-paragraph">
+                <i class="paper-line"></i><i class="paper-line"></i><i class="paper-line"></i>
+                <i class="paper-line"></i>
+              </div>
+              <div class="letter-paragraph">
+                <i class="paper-line"></i><i class="paper-line"></i><i class="paper-line"></i>
+                <i class="paper-line"></i><i class="paper-line"></i>
+              </div>
+              <div class="letter-paragraph">
+                <i class="paper-line"></i><i class="paper-line"></i>
+              </div>
+            </div>
+            <div class="sheet sheet-cover">
+              <i class="cover-rule"></i>
+              <div class="cover-title">Bewerbung</div>
+              <div class="cover-details">
+                <i class="paper-line"></i><i class="paper-line"></i>
+              </div>
+            </div>
+            <div class="pocket"></div>
+          </div>
+        </div>
+
+        <div class="entries">
+          <button class="entry" type="button" aria-disabled="true">
+            <svg class="icon" aria-hidden="true"><use href="#cover"/></svg>
+            <span>Titelblatt</span>
+            <svg class="icon direction" aria-hidden="true"><use href="#arrow"/></svg>
+          </button>
+          <button class="entry" type="button" aria-disabled="true">
+            <svg class="icon" aria-hidden="true"><use href="#resume"/></svg>
+            <span>Lebenslauf</span>
+            <svg class="icon direction" aria-hidden="true"><use href="#arrow"/></svg>
+          </button>
+          <button class="entry" type="button" aria-label="Motivationsschreiben" aria-disabled="true">
+            <svg class="icon" aria-hidden="true"><use href="#letter"/></svg>
+            <span>Motivations&shy;schreiben</span>
+            <svg class="icon direction" aria-hidden="true"><use href="#arrow"/></svg>
+          </button>
+        </div>
+      </section>
+
+      <div class="actions">
+        <button class="primary" type="button" aria-disabled="true">
+          <svg class="icon" aria-hidden="true"><use href="#download"/></svg>
+          <span class="action-label">Herunterladen</span>
+        </button>
+        <button class="quiet" type="button" aria-disabled="true">
+          <svg class="icon" aria-hidden="true"><use href="#save"/></svg>
+          <span class="action-label">Projekt sichern</span>
+        </button>
+      </div>
+    </main>
+  </div>
 </body>
 </html>
