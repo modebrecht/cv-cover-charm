@@ -1,4 +1,4 @@
-import type { DocBlock, DocumentPart, Paragraph } from "./model";
+import type { DocBlock, DocumentPart, Paragraph, SectionBlock } from "./model";
 import { twips } from "./xml";
 
 export type CvDatedContinuationPitch = {
@@ -40,6 +40,26 @@ export function applyCvDatedContinuationPitch(
   )
     return;
 
+  const rows = nativeDatedPitch(section, measured);
+  if (!rows) return;
+  const { tails, differences } = rows;
+  if (differences.some((gap) => gap < 0.5 || gap > 1.3)) return;
+  if (Math.max(...differences) - Math.min(...differences) > 0.2) return;
+  // Writer can already devote a fraction of the measured discrepancy to
+  // rounding and sentence flow. Restore only three quarters of the gap.
+  const extra = 0.75 * Math.min(...differences);
+  if (
+    tails.length * extra >
+    Math.min(9, (part.page.heightMm - part.page.margins.bottom - inkBottomMm) / 2)
+  )
+    return;
+  for (const tail of tails) tail.afterMm += extra;
+}
+
+/** Derive the native pitch from the exact editable paragraph lines and
+ * table boundaries. Reject incomplete or transformed rows as a group. */
+export function nativeDatedPitch(section: SectionBlock, measured: CvDatedContinuationPitch) {
+  if (section.width !== "full" || section.blocks.length !== measured.rows.length) return;
   const tails: Paragraph[] = [];
   const differences: number[] = [];
   for (const [index, entry] of section.blocks.entries()) {
@@ -104,18 +124,9 @@ export function applyCvDatedContinuationPitch(
     if (tail.kind !== "paragraph" || tail.id !== entry.id + ".description") return;
     const nativeTwips = Math.max(...heights) + 1 + twips(table.afterMm ?? 0); // after-table boundary
     const difference = measured.stepMm - (nativeTwips * 25.4) / 1440;
-    if (!Number.isFinite(difference) || difference < 0.5 || difference > 1.3) return;
+    if (!Number.isFinite(difference)) return;
     tails.push(tail);
     differences.push(difference);
   }
-  if (Math.max(...differences) - Math.min(...differences) > 0.2) return;
-  // Writer can already devote a fraction of the measured discrepancy to
-  // rounding and sentence flow. Restore only three quarters of the gap.
-  const extra = 0.75 * Math.min(...differences);
-  if (
-    tails.length * extra >
-    Math.min(9, (part.page.heightMm - part.page.margins.bottom - inkBottomMm) / 2)
-  )
-    return;
-  for (const tail of tails) tail.afterMm += extra;
+  return { tails, differences };
 }

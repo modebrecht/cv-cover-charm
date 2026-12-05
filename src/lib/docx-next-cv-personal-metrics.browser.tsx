@@ -911,6 +911,15 @@ export async function captureClassicCvPageFlow(
         cvSectionLayout(source.cv.data, "erfahrung").width === "full" && pageInkMm[0] >= 270
         ? measureDatedOpeningRhythm(sheets[0])
         : undefined;
+      const datedCompactPitch =
+        defaultDatedFlow &&
+        pageInkMm[0] >= 270 &&
+        (["schule", "erfahrung"] as const).every((key) => {
+          const layout = cvSectionLayout(source.cv.data, key);
+          return layout.width === "full" && layout.positioning === "flow" && layout.packing === "rows";
+        })
+          ? measureDatedCompactPitch(sheets[0])
+          : undefined;
       const datedContinuationPitch = sheets.length === 2 && source.settings.cvLayout === "classic" &&
         source.settings.cvSectionGapMm == null && !source.cv.data.person.foto &&
         !Object.keys(source.settings.fieldStyles ?? {}).some((id) => id.startsWith("cv.")) &&
@@ -922,6 +931,7 @@ export async function captureClassicCvPageFlow(
         pages: sheets.length,
         fields,
         ...(datedContinuationPitch ? { datedContinuationPitch } : {}),
+        ...(datedCompactPitch ? { datedCompactPitch } : {}),
         ...(datedOpeningRhythm ? { datedOpeningRhythm } : {}),
         ...(source.settings.cvLayout === "classic" ? { pageInkBottomMm: pageInkMm } : {}),
         ...(Object.keys(datedRubricLeads).length ? { datedRubricLeads } : {}),
@@ -978,6 +988,44 @@ function measureDatedOpeningRhythm(
     rows.push({id, fields, pitchMm: (box.height + margin) * factor});
   }
   return { schoolLeadMm, experienceLeadMm, rows };
+}
+
+function measureDatedCompactPitch(
+  sheet: HTMLElement,
+): NonNullable<InteriorTextMetrics["cvPageFlow"]>["datedCompactPitch"] {
+  const frame = sheet.getBoundingClientRect();
+  const heading = sheet.querySelector('[data-dossier-field-id="cv.section.erfahrung.heading"]');
+  const schoolFields = [...sheet.querySelectorAll(
+    '[data-dossier-field-id^="cv.entry.schule:"]',
+  )];
+  const preceding = schoolFields.at(-1);
+  if (
+    !heading ||
+    !preceding?.getAttribute("data-dossier-field-id")?.endsWith(".description") ||
+    frame.height <= 0 ||
+    heading.closest("[data-cv-content-row]")?.previousElementSibling !==
+      preceding.closest("[data-cv-content-row]")
+  )
+    return;
+  const range = document.createRange();
+  for (const field of schoolFields) {
+    if (field.children.length || !field.textContent?.trim() || /[\r\n]/.test(field.textContent))
+      return;
+    range.selectNodeContents(field);
+    const lines = new Set(
+      [...range.getClientRects()].filter((row) => row.width > 0)
+        .map((row) => Math.round(2 * row.top)),
+    );
+    if (lines.size !== 1) return;
+  }
+  const run = measureDatedContinuationPitch(sheet);
+  if (!run) return;
+  return {
+    ...run,
+    experienceLeadMm:
+      ((heading.getBoundingClientRect().top - preceding.getBoundingClientRect().bottom) * 297) /
+      frame.height,
+  };
 }
 
 function measureDatedContinuationPitch(

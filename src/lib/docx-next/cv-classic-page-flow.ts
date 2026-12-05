@@ -1,3 +1,4 @@
+import { applyCvDatedCompactPitch, CV_COMPACT_DESCRIPTION_TRIM_MM } from "./cv-dated-compact-pitch";
 import { applyCvDatedOpeningRhythm } from "./cv-dated-dense-opening";
 import { applyCvDatedContinuationPitch } from "./cv-dated-continuation-pitch";
 import { fitMeasuredCvDateRail } from "./cv-dated-row-gaps";
@@ -328,7 +329,7 @@ export function applyMeasuredCvPageRhythm(
         (part.layout.mode === "sidebar" && block.role === "body")
       ) {
         const previous = block.afterMm;
-        block.afterMm = withReserve(previous, 0.52);
+        block.afterMm = withReserve(previous, CV_COMPACT_DESCRIPTION_TRIM_MM);
         compactReserveMm += Math.max(0, previous - block.afterMm);
       }
       if (/^cv\.entry\.(hobbys|staerken):/.test(block.id))
@@ -349,4 +350,6 @@ export function applyMeasuredCvPageRhythm(
     applyMeasuredCvDatedRowFootprints(
       part, flow.datedRowFootprints, flow.tightPages?.includes(1) ? compactReserveMm : undefined,
     );
+  if (flow.pages === 1 && flow.tightPages?.includes(1))
+    applyCvDatedCompactPitch(part, flow.pageInkBottomMm?.[0], flow.datedCompactPitch, compactReserveMm);
 }

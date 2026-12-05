@@ -1,3 +1,4 @@
+import { applyCvDatedCompactPitch } from "../../src/lib/docx-next/cv-dated-compact-pitch";
 import { expect, test } from "bun:test";
 import {
   applyCvDatedContinuationPitch,
@@ -89,6 +90,54 @@ test("do not partially modify a tight page or an unproved or incompatible row", 
     if (kind === "table") tables[3].compactReadingBoundaries = "half-point";
     if (kind === "missing") proof.rows.pop();
     applyCvDatedContinuationPitch(part, part.blocks, kind === "tight" ? 284 : 218, proof);
+    expect(tails).toEqual(old);
+  }
+});
+
+function compactFixture() {
+  const { part, proof, tails, tables } = fixture();
+  const [experience] = part.blocks as [SectionBlock];
+  experience.id = "cv.section.erfahrung";
+  experience.heading = {
+    ...structuredClone(tails[0]),
+    id: "cv.section.erfahrung.heading",
+    beforeMm: 0,
+  };
+  part.blocks.unshift({ ...experience, id: "cv.section.schule", blocks: [] });
+  return {
+    part,
+    proof: { ...proof, stepMm: mm(851), experienceLeadMm: 1.7 },
+    tails,
+    tables,
+    heading: experience.heading,
+  };
+}
+
+test("restore compact single-page spacing only on a proved one-line run", () => {
+  const { part, proof, tails, heading } = compactFixture();
+  const old = structuredClone(tails);
+  applyCvDatedCompactPitch(part, 287, proof, 7);
+  expect(heading.beforeMm).toBeCloseTo(mm(74), 4);
+  for (const [i, tail] of tails.entries()) {
+    expect(tail.afterMm - old[i].afterMm).toBeCloseTo(mm(31), 4);
+    expect(tail.runs).toEqual(old[i].runs);
+  }
+});
+
+test("do not restore compact pitch alongside a row floor or without measured room", () => {
+  for (const kind of ["floor", "stale", "budget", "clearance", "lead"] as const) {
+    const { part, proof, tails, heading, tables } = compactFixture();
+    const old = structuredClone(tails);
+    if (kind === "floor") tables[0].rows[0].minimumHeightMm = 18;
+    if (kind === "stale") proof.rows[0].fields[3].text += " länger";
+    if (kind === "lead") proof.experienceLeadMm = 0.4;
+    applyCvDatedCompactPitch(
+      part,
+      kind === "clearance" ? 291.5 : 287,
+      proof,
+      kind === "budget" ? 1 : 7,
+    );
+    expect(heading.beforeMm).toBe(0);
     expect(tails).toEqual(old);
   }
 });

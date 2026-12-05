@@ -1,3 +1,4 @@
+import type { CvDatedCompactPitch } from "./cv-dated-compact-pitch";
 import type { CvDateAdvance } from "./cv-date-advance.browser";
 import type { DatedRowGaps } from "./cv-dated-row-gaps";
 import type { CvDatedOpeningRhythm } from "./cv-dated-dense-opening";
@@ -33,6 +34,7 @@ export type InteriorTextMetrics = {
     /** Physical bottom of the last measured text box on each preview page. */
     pageInkBottomMm?: number[];
     datedContinuationPitch?: CvDatedContinuationPitch;
+    datedCompactPitch?: CvDatedCompactPitch;
     datedOpeningRhythm?: CvDatedOpeningRhythm;
     datedRowFootprints?: { inkBottomMm: number; rows: Record<string, CvDatedRowFootprint> };
     freeReference?: { page: number; xMm: number; yMm: number; widthMm: number; heightMm: number };
