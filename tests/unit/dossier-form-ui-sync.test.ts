@@ -34,7 +34,7 @@ const cvRoute = readFileSync(new URL("../../src/routes/lebenslauf.tsx", import.m
 describe("shared dossier form UI", () => {
   test("all three document editors use the same resizable left form panel", () => {
     for (const route of [coverRoute, letterRoute, cvRoute]) {
-      expect(route).toContain("<ResizableEditorPanel open={panelOpen}>");
+      expect(route).toMatch(/<ResizableEditorPanel\s+open=\{panelOpen\}/);
     }
     expect(panel).toContain("data-editor-form-scroll");
   });

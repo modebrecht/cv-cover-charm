@@ -113,7 +113,7 @@
   > :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
     [type="color"]
   ) {
-  margin-top: 0.375rem;
+  margin-top: 0;
 }
 
 [data-editor-panel] [data-editor-section-body] [class~="text-muted-foreground"] {
@@ -252,4 +252,34 @@
 
 [data-dossier-field-underline="false"] {
   text-decoration: none !important;
+}
+
+/* Two consistently sized tabs; no duplicate headings inside the panels. */
+[data-editor-area-tabs] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+[data-editor-area-tabs] [data-editor-area-tab] {
+  width: 100%;
+  text-align: center;
+}
+[data-editor-area-panel] [data-form-group-divider] {
+  display: none;
+}
+
+/* Keep a stable available width regardless of how many pages are visible. */
+[data-editor-preview-viewport] {
+  scrollbar-gutter: stable both-edges;
+}
+
+/* The letter's rich-text entry is a labelled group rather than a native input. */
+[data-editor-panel] [data-letter-body-caption] {
+  margin-bottom: -0.5rem;
+}
+
+/* Scroll the bottom of the paper above the open sheet without changing fit-to-page zoom. */
+main:has(> [data-editor-element-inspector="sheet"]) > [data-editor-preview-viewport]::after {
+  content: "";
+  display: block;
+  height: min(48dvh, 360px);
 }

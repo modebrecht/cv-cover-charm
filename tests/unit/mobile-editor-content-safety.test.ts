@@ -19,19 +19,13 @@ describe("mobile editor content safety", () => {
   });
 
   test("legacy letter/CV first-child hiding is neutralized after the app stylesheet", () => {
-    expect(appCss).toContain(
-      "body:has([data-letter-canvas]) [data-editor-panel] > aside > div > div:first-child",
-    );
-    expect(appCss).toContain(
-      "body:has([data-cv-page]) [data-editor-panel] > aside > div > div:first-child",
-    );
-
-    expect(guardCss).toContain(
-      "body:has([data-letter-canvas]) [data-editor-panel] > aside > div > div:first-child",
-    );
-    expect(guardCss).toContain(
-      "body:has([data-cv-page]) [data-editor-panel] > aside > div > div:first-child",
-    );
+    for (const css of [appCss, guardCss]) {
+      for (const document of ["data-letter-canvas", "data-cv-page"]) {
+        expect(css.replace(/\s+/g, " ")).toContain(
+          `body:has([${document}]) [data-editor-panel] > aside > div > div:first-child:not([data-editor-area-tabs])`,
+        );
+      }
+    }
     expect(guardCss).toContain("display: block !important");
     expect(guardCss).toContain("[data-cv-content-editor]");
     expect(guardCss).toContain("display: flex !important");

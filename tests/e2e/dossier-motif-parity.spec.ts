@@ -1,3 +1,4 @@
+import { openEditorArea } from "./support/editor-area";
 import { expect, test, type Page } from "@playwright/test";
 
 const BASE_URL = process.env.E2E_BASE_URL ?? process.env.BASE_URL ?? "http://127.0.0.1:5173";
@@ -8,6 +9,7 @@ async function resetStorage(page: Page) {
 }
 
 async function openSection(page: Page, name: string) {
+  await openEditorArea(page, "Gestalten");
   const section = page.locator(`[data-editor-section-title="${name}"]`);
   await expect(section).toHaveCount(1);
   const button = section.locator("[data-editor-section-toggle]");

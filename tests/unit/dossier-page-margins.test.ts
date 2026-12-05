@@ -245,7 +245,7 @@ describe("configurable CV and motivation-letter page margins", () => {
     expect(letterControls).toContain("const geometryContext = { chromeOptions }");
     expect(letterControls).not.toContain("currentLetterDefaultMargins");
     expect(letterControls).not.toContain("DEMO_LETTER");
-    expect(letterRoute).toContain("<LetterLayoutControls\n                data={data}");
+    expect(letterRoute).toMatch(/<LetterLayoutControls\s+data=\{data\}/);
   });
 
   test("both editors expose the same secondary collapsed control through their current owners", () => {

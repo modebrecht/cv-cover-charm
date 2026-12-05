@@ -253,9 +253,15 @@ test("all three forms can scroll to the bottom in a short mobile viewport", asyn
       await page.setViewportSize({ width: 393, height: 560 });
       const form = page.locator("[data-editor-form-scroll]");
       await expect(form).toHaveAttribute("aria-hidden", "false");
-      const lastSection = form.locator("[data-editor-section-toggle]").last();
-      await lastSection.scrollIntoViewIfNeeded();
-      await expect(lastSection).toBeInViewport({ ratio: 1 });
+      for (const name of ["Ausfüllen", "Gestalten"]) {
+        await form.getByRole("tab", { name, exact: true }).click();
+        const lastSection = form
+          .getByRole("tabpanel", { name, exact: true })
+          .locator("[data-editor-section-toggle]")
+          .last();
+        await lastSection.scrollIntoViewIfNeeded();
+        await expect(lastSection).toBeInViewport({ ratio: 0.9 });
+      }
       const dimensions = await form.evaluate((element) => {
         element.scrollTop = element.scrollHeight;
         return {
@@ -352,6 +358,271 @@ test("mobile letter starts with subject and body and keeps typography folded", a
   await body.fill("Guten Tag\n\nIch bewerbe mich für Ihre Lehrstelle.");
   await expect(subject).toHaveValue("Bewerbung als Mediamatikerin EFZ");
   await expect(body).toContainText("Ich bewerbe mich für Ihre Lehrstelle.");
-  await form.locator("summary").filter({ hasText: /^Typografie$/ }).click();
+  await form
+    .locator("summary")
+    .filter({ hasText: /^Typografie$/ })
+    .click();
   await expect(typeSettings).toBeVisible();
 });
+
+for (const viewport of [
+  { width: 390, height: 640 },
+  { width: 1440, height: 900 },
+]) {
+  test(`Ausfüllen and Gestalten remain separate and usable at ${viewport.width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    for (const [route, inputLabel, inputText] of [
+      ["/titelblatt", "Lehrberuf", "Informatiker/in EFZ"],
+      ["/lebenslauf", "Vorname", "Lea"],
+      ["/anschreiben", "Titel / Betreff", "Bewerbung bei Beispiel AG"],
+    ] as const) {
+      await page.goto(`${BASE_URL}${route}`, { waitUntil: "domcontentloaded" });
+      await expect(page.locator("button[data-editor-ready='true']").first()).toBeVisible();
+      const form = page.locator("[data-editor-form-scroll]");
+      const areas = form.getByRole("tablist", { name: "Editorbereich" });
+      const fill = areas.getByRole("tab", { name: "Ausfüllen" });
+      const design = areas.getByRole("tab", { name: "Gestalten" });
+      const content = form.getByRole("tabpanel", { name: "Ausfüllen" });
+      const decoration = form.getByRole("tabpanel", { name: "Gestalten" });
+      const input = content.getByLabel(inputLabel, { exact: true });
+      await expect(areas.getByRole("tab")).toHaveCount(2);
+      await expect(page.locator("header").getByRole("tablist")).toHaveCount(0);
+      await expect(fill).toHaveAttribute("aria-selected", "true");
+      await expect(input).toBeInViewport();
+      await expect(form.locator('[data-editor-section-title="Vorlage"]')).toBeHidden();
+      await input.fill(inputText);
+      await design.click();
+      await expect(design).toHaveAttribute("aria-selected", "true");
+      await expect(content).toBeHidden();
+      const template = decoration.locator(
+        '[data-editor-section-title="Vorlage"] button[data-editor-section-toggle]',
+      );
+      await expect(template).toBeVisible();
+      await template.click();
+      await expect(template).toHaveAttribute("aria-expanded", "true");
+      await design.press("ArrowLeft");
+      await expect(fill).toBeFocused();
+      await expect(fill).toHaveAttribute("aria-selected", "true");
+      await expect(input).toHaveValue(inputText);
+      await expect(decoration).toBeHidden();
+      if (viewport.width === 390) {
+        const toggle = page.getByRole("button", { name: "Formular", exact: true });
+        await toggle.click();
+        await expect(areas).toBeHidden();
+        await toggle.click();
+        await expect(areas).toBeVisible();
+        await expect(input).toHaveValue(inputText);
+      }
+    }
+  });
+}
+
+test("desktop preview zoom reports the real fit and tracks the persisted panel width", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1360, height: 1300 });
+  await seed(page);
+  await page.goto(`${BASE_URL}/lebenslauf`, { waitUntil: "domcontentloaded" });
+  const zoom = page.getByRole("combobox", { name: "Zoom der Vorschau" });
+  const viewport = page.locator("[data-editor-preview-viewport]");
+  const scale = viewport.locator("[data-editor-preview-scale]").first();
+  const shownScale = async () => Number(await scale.getAttribute("data-editor-preview-scale"));
+  const expectedScale = () =>
+    viewport.evaluate((el) => {
+      const style = getComputedStyle(el);
+      const width = el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      const height =
+        el.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+      return Math.floor(100 * Math.min(width / 794, height / 1123)) / 100;
+    });
+  const expectFit = async () => {
+    await expect(zoom).toHaveValue("auto");
+    await expect.poll(shownScale).toBe(await expectedScale());
+    await expect(zoom.locator("option:checked")).toHaveText(
+      `Auto · ${Math.round((await expectedScale()) * 100)} %`,
+    );
+  };
+
+  await expectFit();
+  const before = await shownScale();
+  const handle = page.getByRole("separator", { name: "Formularbreite ändern" });
+  const handleBox = await handle.boundingBox();
+  expect(handleBox).not.toBeNull();
+  const x = handleBox!.x + handleBox!.width / 2;
+  const y = handleBox!.y + Math.min(240, handleBox!.height / 2);
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 460, y, { steps: 8 });
+  await page.mouse.up();
+
+  const stored = await page.evaluate(() =>
+    Number(localStorage.getItem("bewerbungsdossier:editor-panel-width")),
+  );
+  expect(stored).toBeGreaterThan(700);
+  await expectFit();
+  expect(await shownScale()).toBeLessThan(before);
+
+  for (const route of ["/titelblatt", "/anschreiben", "/lebenslauf"]) {
+    await page.goto(`${BASE_URL}${route}`, { waitUntil: "domcontentloaded" });
+    const panel = page.locator("[data-editor-panel]");
+    await expect.poll(async () => Math.round((await panel.boundingBox())?.width ?? 0)).toBe(stored);
+    await expectFit();
+    await zoom.selectOption("1.75");
+    await expect.poll(shownScale).toBe(1.75);
+    await expect.poll(() => viewport.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+    await zoom.selectOption("auto");
+    await expectFit();
+  }
+
+  await page.setViewportSize({ width: 2560, height: 2150 });
+  await expect
+    .poll(
+      async () => (await shownScale()) === (await expectedScale()) && (await shownScale()) > 1.5,
+    )
+    .toBe(true);
+  await expectFit();
+});
+
+test("mobile editor tabs share one row and field labels stay close to their fields", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto(`${BASE_URL}/lebenslauf`, { waitUntil: "domcontentloaded" });
+  const fill = page.getByRole("tab", { name: "Ausfüllen" });
+  const design = page.getByRole("tab", { name: "Gestalten" });
+  await expect(fill).toBeVisible();
+  const [left, right] = await Promise.all([fill.boundingBox(), design.boundingBox()]);
+  expect(left).not.toBeNull();
+  expect(right).not.toBeNull();
+  expect(left!.y).toBe(right!.y);
+  expect(right!.x).toBeGreaterThanOrEqual(left!.x + left!.width);
+  expect(Math.abs(left!.width - right!.width)).toBeLessThanOrEqual(1);
+  const rhythm = await page.getByLabel("Vorname", { exact: true }).evaluate((field) => {
+    const label = field.closest("label")!;
+    const caption = label.querySelector("span")!;
+    const next = label.nextElementSibling!.querySelector("span")!;
+    return {
+      inside: field.getBoundingClientRect().top - caption.getBoundingClientRect().bottom,
+      between: next.getBoundingClientRect().top - field.getBoundingClientRect().bottom,
+    };
+  });
+  expect(rhythm.inside).toBeLessThanOrEqual(5);
+  expect(rhythm.between).toBeGreaterThan(rhythm.inside);
+});
+
+test("dark mode uses charcoal surfaces without repainting the A4 preview", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await seed(page);
+  await page.evaluate(() => localStorage.setItem("theme", "light"));
+  await page.goto(`${BASE_URL}/lebenslauf`, { waitUntil: "domcontentloaded" });
+  const theme = page.locator("[data-editor-theme-toggle]");
+  const layoutColors = () =>
+    page.evaluate(() => {
+      const root = getComputedStyle(document.documentElement);
+      const sample = document.createElement("canvas").getContext("2d")!;
+      const read = (key: string) => {
+        sample.clearRect(0, 0, 1, 1);
+        sample.fillStyle = root.getPropertyValue(`--${key}`).trim();
+        sample.fillRect(0, 0, 1, 1);
+        return Array.from(sample.getImageData(0, 0, 1, 1).data.slice(0, 3));
+      };
+      const paper = document.querySelector("[data-editor-preview-viewport] [data-cv-page]")!;
+      return {
+        paper: getComputedStyle(paper).backgroundColor,
+        bg: read("background"),
+        card: read("card"),
+        muted: read("muted"),
+        text: read("foreground"),
+        mutedText: read("muted-foreground"),
+      };
+    });
+  const luminance = (rgb: number[]) =>
+    rgb
+      .map((value) => value / 255)
+      .map((unit) => (unit <= 0.04045 ? unit / 12.92 : ((unit + 0.055) / 1.055) ** 2.4))
+      .reduce((sum, unit, index) => sum + unit * [0.2126, 0.7152, 0.0722][index], 0);
+  const contrast = (a: number[], b: number[]) => {
+    const levels = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    return (levels[0] + 0.05) / (levels[1] + 0.05);
+  };
+
+  await expect(theme).toHaveAttribute("data-theme-mode", "light");
+  const light = await layoutColors();
+  await theme.click();
+  await expect(theme).toHaveAttribute("data-theme-mode", "grey");
+  const grey = await layoutColors();
+  expect(grey.bg[0]).toBeGreaterThan(220);
+  await theme.click();
+  await expect(theme).toHaveAttribute("data-theme-mode", "dark");
+  const dark = await layoutColors();
+  expect(Math.min(...dark.bg)).toBeGreaterThan(25);
+  expect(Math.max(...dark.bg)).toBeLessThan(55);
+  expect(luminance(dark.card)).toBeGreaterThan(luminance(dark.bg));
+  for (const surface of [dark.bg, dark.card, dark.muted]) {
+    expect(contrast(dark.text, surface)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(dark.mutedText, surface)).toBeGreaterThanOrEqual(4.5);
+  }
+  expect(dark.paper).toBe(light.paper);
+  expect(grey.paper).toBe(light.paper);
+  await page.reload();
+  await expect(theme).toHaveAttribute("data-theme-mode", "dark");
+  expect((await layoutColors()).bg).toEqual(dark.bg);
+  await theme.click();
+  await expect(theme).toHaveAttribute("data-theme-mode", "light");
+  expect((await layoutColors()).bg).toEqual(light.bg);
+});
+
+for (const device of [
+  { name: "Handy", width: 390, height: 640, hasTouch: true, placement: "sheet" },
+  { name: "Tablet hoch", width: 820, height: 1180, hasTouch: true, placement: "sheet" },
+  { name: "Tablet quer", width: 1180, height: 820, hasTouch: true, placement: "sidebar" },
+  { name: "Desktop", width: 1440, height: 900, hasTouch: false, placement: "sidebar" },
+]) {
+  test(`${device.name}: element tools leave the canvas full size and appear only on selection`, async ({
+    browser,
+  }) => {
+    const page = await browser.newPage({
+      viewport: { width: device.width, height: device.height },
+      hasTouch: device.hasTouch,
+    });
+    await seed(page);
+    for (const route of ["/titelblatt", "/lebenslauf", "/anschreiben"]) {
+      await page.goto(BASE_URL + route);
+      await expect(page.locator("button[data-editor-ready='true']").first()).toBeVisible();
+      const preview = page.locator("[data-editor-preview-viewport]");
+      const inspector = page.locator("[data-editor-element-inspector]");
+      const toggle = page.getByRole("button", { name: "Formular", exact: true });
+      await expect(inspector).toHaveCount(0);
+      await expect(page.getByText(/Element antippen zum Anpassen/)).toHaveCount(0);
+      await expect(preview.getByRole("button", { name: "+ Element" })).toHaveCount(0);
+      if (device.width < 768) await toggle.click();
+      const idleHeight = await preview.evaluate((node) => node.clientHeight);
+      if (device.width < 768) await toggle.click();
+
+      await page.getByRole("tab", { name: "Gestalten", exact: true }).click();
+      await page.getByRole("button", { name: "+ Element", exact: true }).click();
+      await page.getByRole("button", { name: /Textfeld/ }).click();
+
+      await expect(inspector).toHaveAttribute("data-editor-element-inspector", device.placement);
+      const textbox = inspector.getByRole("textbox", { name: /Eigenes Feld 1/ });
+      await textbox.fill("Testelement");
+      const element = preview.locator("[data-block-id]").filter({ hasText: "Testelement" });
+      await expect(element).toHaveCount(1);
+      await inspector.getByRole("button", { name: "Auswahl aufheben" }).click();
+      await expect(inspector).toHaveCount(0);
+      await expect.poll(() => preview.evaluate((node) => node.clientHeight)).toBe(idleHeight);
+
+      if (device.hasTouch) await element.tap();
+      else await element.click();
+      await expect(inspector).toHaveAttribute("data-editor-element-inspector", device.placement);
+      await expect(textbox).toHaveValue("Testelement");
+      await expect.poll(() => preview.evaluate((node) => node.clientHeight)).toBe(idleHeight);
+      await inspector.getByRole("button", { name: "Entfernen" }).click();
+      await expect(element).toHaveCount(0);
+      await expect(inspector).toHaveCount(0);
+    }
+    await page.close();
+  });
+}

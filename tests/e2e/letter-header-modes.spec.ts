@@ -1,3 +1,4 @@
+import { openEditorArea } from "./support/editor-area";
 import { expect, test, type Page } from "@playwright/test";
 
 const BASE_URL = "http://127.0.0.1:4173";
@@ -44,6 +45,7 @@ function letterPayload() {
 }
 
 async function openSection(page: Page, name: RegExp) {
+  await openEditorArea(page, "Gestalten");
   const section = page
     .locator("[data-editor-section]")
     .filter({ has: page.getByRole("button", { name }) })

@@ -17,7 +17,7 @@ describe("CV reference columns", () => {
   test("places the control in the references section and explains the half-width fallback", () => {
     expect(route).toContain("data-cv-reference-columns-control");
     expect(route).toContain("Referenzen nebeneinander");
-    expect(route).toContain("Bei halber Breite");
+    expect(route).toMatch(/Bei\s+halber\s+Breite/);
   });
 
   test("renders pairs only when references have full section width", () => {

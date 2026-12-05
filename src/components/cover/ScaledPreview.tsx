@@ -1,65 +1,54 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { PAGE } from "@/default-config";
 
-/** Muss mit dem Blatt und dem Export übereinstimmen – siehe PAGE. */
-const A4_W = PAGE.WIDTH;
-const A4_H = PAGE.HEIGHT;
-
 /**
- * Skaliert das A4-Blatt so, dass es in die verfügbare Breite *und* Höhe passt.
- * `overlay` wird unskaliert über das Blatt gelegt (für Bedien-Elemente, die
- * nicht mitschrumpfen sollen) und bekommt den aktuellen Massstab übergeben.
+ * Scales the editor canvas without changing its layout coordinates. The CV
+ * can grow to several physical pages; the wrapper reserves their scaled height.
  */
 export function ScaledPreview({
   children,
-  max = 1,
-  fitHeight,
+  scale,
   overlay,
-  zoom = 1,
 }: {
   children: ReactNode;
-  max?: number;
-  fitHeight?: number;
+  scale: number;
   overlay?: (scale: number) => ReactNode;
-  /**
-   * Faktor auf die eingepasste Grösse. 1 heisst "füllt die Fläche"; darüber
-   * wird das Blatt grösser als der Ausschnitt und der Bereich scrollt.
-   */
-  zoom?: number;
 }) {
-  const boxRef = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(0);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const [sheetHeight, setSheetHeight] = useState<number>(PAGE.HEIGHT);
 
   useEffect(() => {
-    const el = boxRef.current;
-    if (!el) return;
-    const update = () => setWidth(el.clientWidth);
+    const sheet = sheetRef.current;
+    if (!sheet) return;
+    const update = () => setSheetHeight(sheet.offsetHeight);
     update();
-    const ro = new ResizeObserver(update);
-    ro.observe(el);
-    return () => ro.disconnect();
+    const observer = new ResizeObserver(update);
+    observer.observe(sheet);
+    return () => observer.disconnect();
   }, []);
 
-  const byWidth = width > 0 ? width / A4_W : 0.4;
-  const byHeight = fitHeight && fitHeight > 0 ? fitHeight / A4_H : Infinity;
-  const fit = Math.min(max, byWidth, byHeight);
-  const scale = Math.max(0.12, fit * zoom);
-
   return (
-    <div ref={boxRef} className="w-full">
-      <div className="relative mx-auto" style={{ width: A4_W * scale, height: A4_H * scale }}>
+    <div
+      data-editor-preview-scale={scale}
+      className="relative mx-auto"
+      style={{ width: PAGE.WIDTH * scale, height: sheetHeight * scale }}
+    >
+      {/* CSS transforms alone keep the unscaled overflow area scrollable. Clip
+          that phantom area without clipping the A4 edge or its small shadow. */}
+      <div className="absolute inset-0" style={{ overflow: "clip", overflowClipMargin: "8px" }}>
         <div
+          ref={sheetRef}
           style={{
-            width: A4_W,
-            height: A4_H,
+            width: PAGE.WIDTH,
+            minHeight: PAGE.HEIGHT,
             transform: `scale(${scale})`,
             transformOrigin: "top left",
           }}
         >
           {children}
         </div>
-        {overlay?.(scale)}
       </div>
+      {overlay?.(scale)}
     </div>
   );
 }

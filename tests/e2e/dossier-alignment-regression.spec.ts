@@ -1,3 +1,4 @@
+import { openEditorArea } from "./support/editor-area";
 import { expect, test, type Page } from "@playwright/test";
 import { readFile, stat } from "node:fs/promises";
 
@@ -156,6 +157,7 @@ async function expectAlignmentControlIsBodyOnly(page: Page) {
 }
 
 async function openCvAlignmentControl(page: Page) {
+  await openEditorArea(page, "Gestalten");
   const section = page.locator('[data-editor-section-title="Layout"]');
   await expect(section).toBeVisible();
   const toggle = section.locator("[data-editor-section-toggle]");

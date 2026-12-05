@@ -52,7 +52,7 @@ type Props = {
   onImageChange?: (id: string, patch: Partial<LetterFlowImage>) => void;
   onImageRemove?: (id: string) => void;
   /** Visible editor mode: each physical A4 page gets the established responsive scaler. */
-  scaledPreview?: boolean;
+  previewScale?: number;
   ariaLabel?: string;
   elementEditor?: {
     selected: string | null;
@@ -233,7 +233,7 @@ export function LetterDocument({
   onPaginationChange,
   onImageChange,
   onImageRemove,
-  scaledPreview = false,
+  previewScale,
   elementEditor,
   ariaLabel = "Vorschau Motivationsschreiben",
 }: Props) {
@@ -474,7 +474,7 @@ export function LetterDocument({
       <div
         key={marginsSnapshot}
         data-letter-document-pages
-        className={scaledPreview ? "grid w-full gap-6" : undefined}
+        className={previewScale !== undefined ? "grid w-full gap-6" : undefined}
       >
         {renderedPages.map((fragment) => {
           const page = (
@@ -517,8 +517,8 @@ export function LetterDocument({
               }
             />
           );
-          return scaledPreview ? (
-            <ScaledPreview key={`scaled-letter-page-${fragment.pageIndex}`} max={1}>
+          return previewScale !== undefined ? (
+            <ScaledPreview key={`scaled-letter-page-${fragment.pageIndex}`} scale={previewScale}>
               {page}
             </ScaledPreview>
           ) : (

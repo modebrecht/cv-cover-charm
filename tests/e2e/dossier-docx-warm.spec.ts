@@ -1,3 +1,4 @@
+import { openEditorArea } from "./support/editor-area";
 import { expect, test, type Page } from "@playwright/test";
 import { expectUnreviewedDocxBlocked } from "./support/native-docx-fixture";
 
@@ -157,6 +158,7 @@ test.describe("Warm DOCX reference download", () => {
 });
 
 async function openWarmSection(page: Page, title: string) {
+  await openEditorArea(page, "Gestalten");
   const section = page.locator(`[data-editor-section-title="${title}"]`);
   const toggle = section.locator("[data-editor-section-toggle]");
   await expect(toggle).toBeVisible();

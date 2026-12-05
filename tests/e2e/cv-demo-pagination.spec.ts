@@ -1,3 +1,4 @@
+import { openEditorArea } from "./support/editor-area";
 import { expect, test, type Page } from "@playwright/test";
 
 const BASE_URL = "http://127.0.0.1:4173";
@@ -137,6 +138,7 @@ test.describe("M9 demo CV pagination", () => {
     const pages = cv.locator("[data-cv-page]");
     await expect(cv).toContainText("Herr Thomas Weber");
 
+    await openEditorArea(page, "Gestalten");
     const templateSection = page
       .locator("[data-editor-section-toggle]")
       .filter({ hasText: "Vorlage" })

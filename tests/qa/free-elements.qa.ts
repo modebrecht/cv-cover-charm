@@ -45,7 +45,15 @@ async function expectImageAt(
 }
 
 async function add(page: Page, kind: RegExp) {
-  await page.getByRole("button", { name: "+ Element", exact: true }).click();
+  const addButton = page.getByRole("button", { name: "+ Element", exact: true });
+  if (!(await addButton.isVisible())) {
+    const tab = page.getByRole("tab", { name: "Gestalten", exact: true });
+    if (!(await tab.isVisible())) {
+      await page.getByRole("button", { name: "Formular", exact: true }).click();
+    }
+    await tab.click();
+  }
+  await addButton.click();
   await page.getByRole("button", { name: kind }).click();
 }
 
@@ -140,15 +148,13 @@ test("letter: real editor, fixed page, JSON round-trip and two PDF entry points"
   expect(await saved(page)).toEqual(expected);
   const body = page.getByRole("textbox", { name: "Brieftext", exact: true });
   await body.fill("Ein kurzer Brief ohne Folgeseite.");
+  await page.getByRole("tab", { name: "Gestalten", exact: true }).click();
+  const design = page.getByRole("tabpanel", { name: "Gestalten" });
   await expect(
-    toolbar(page).getByText("Diese Elemente sind gespeichert, aber ihre Seite fehlt:"),
+    design.getByText("Diese Elemente sind gespeichert, aber ihre Seite fehlt:"),
   ).toBeVisible();
-  await expect(
-    toolbar(page).getByRole("button", { name: /Eigenes Feld 1 .* auswählen/ }),
-  ).toBeVisible();
-  await toolbar(page)
-    .getByRole("button", { name: /Eigenes Feld 1 .* auswählen/ })
-    .click();
+  await expect(design.getByRole("button", { name: /Eigenes Feld 1 .* auswählen/ })).toBeVisible();
+  await design.getByRole("button", { name: /Eigenes Feld 1 .* auswählen/ }).click();
   await toolbar(page).getByRole("tab", { name: "Platzierung" }).click();
   await toolbar(page).getByLabel("Eigenes Feld 1: Seite").selectOption("1");
   await expect(visual(page).getByText("GESTALTUNGSFELD")).toBeVisible();
@@ -236,13 +242,8 @@ for (const target of ["lebenslauf", "anschreiben"] as const) {
     });
     const picker = page.getByRole("dialog", { name: "Freie Elemente vom Titelblatt" });
     await page.goto(base + "/" + target, { waitUntil: "networkidle" });
-    await trigger.click();
-    await expect(
-      picker.getByText("Auf dem Titelblatt sind noch keine freien Elemente gespeichert."),
-    ).toBeVisible();
-    await expect(picker.getByRole("button", { name: "Kopieren", exact: true })).toBeDisabled();
-    await picker.getByRole("button", { name: "Abbrechen" }).click();
-    await expect(picker).toBeHidden();
+    await expect(page.locator("button[data-editor-ready='true']")).toBeVisible();
+    await expect(trigger).toHaveCount(0);
 
     const tile = createCanvas(32, 32);
     const ink = tile.getContext("2d");
@@ -274,6 +275,8 @@ for (const target of ["lebenslauf", "anschreiben"] as const) {
     await expect(elements).toHaveCount(0);
     await add(page, /Textfeld/);
     await expect(elements).toHaveCount(1);
+    await page.getByRole("button", { name: "Auswahl aufheben" }).click();
+    await page.getByRole("tab", { name: "Ausfüllen", exact: true }).click();
     await trigger.click();
     await expect(picker.getByRole("checkbox")).toHaveCount(3);
     await picker.getByRole("checkbox", { name: "Randnotiz" }).check();

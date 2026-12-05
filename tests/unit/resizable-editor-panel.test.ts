@@ -6,7 +6,8 @@ const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta
 describe("Resizable editor panel", () => {
   test("keeps 640–767 px in overlay mode and starts split view at md", () => {
     const panel = read("src/components/dossier/ResizableEditorPanel.tsx");
-    expect(panel).toContain("md:static");
+    expect(panel).toContain("md:relative");
+    expect(panel).not.toContain("md:static");
     expect(panel).toContain("md:w-[var(--editor-panel-width)]");
     expect(panel).toContain("md:flex");
     expect(panel).not.toContain("sm:static");

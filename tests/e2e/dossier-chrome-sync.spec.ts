@@ -1,3 +1,4 @@
+import { openEditorArea } from "./support/editor-area";
 import { expect, test, type Page } from "@playwright/test";
 
 const BASE_URL = "http://127.0.0.1:4173";
@@ -86,6 +87,7 @@ const previewCv = (page: Page) =>
 
 async function openCvChrome(page: Page) {
   await page.locator('button[data-editor-ready="true"]').waitFor({ state: "visible" });
+  await openEditorArea(page, "Gestalten");
   const header = page
     .locator("[data-editor-section-toggle]")
     .filter({ hasText: "Header & Footer" })
@@ -101,6 +103,7 @@ async function openCvChrome(page: Page) {
 
 async function openLetterLayout(page: Page) {
   await page.locator('button[data-editor-ready="true"]').waitFor({ state: "visible" });
+  await openEditorArea(page, "Gestalten");
   const chrome = page
     .locator("[data-editor-section-toggle]")
     .filter({ hasText: "Header & Footer" })

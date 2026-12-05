@@ -26,7 +26,15 @@ function storeWidth(width: number | null) {
 }
 
 /** Gemeinsames, per Maus, Touch und Tastatur verstellbares Formularpanel. */
-export function ResizableEditorPanel({ open, children }: { open: boolean; children: ReactNode }) {
+export function ResizableEditorPanel({
+  open,
+  children,
+  inspector,
+}: {
+  open: boolean;
+  children: ReactNode;
+  inspector?: ReactNode;
+}) {
   const panelRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<{ pointerId: number; startX: number; startWidth: number } | null>(null);
   const widthRef = useRef<number | null>(null);
@@ -99,7 +107,7 @@ export function ResizableEditorPanel({ open, children }: { open: boolean; childr
       ref={panelRef}
       data-editor-panel
       style={style}
-      className={`absolute inset-y-0 left-0 z-20 w-full shrink-0 border-r bg-background transition-transform duration-300 ease-out md:static md:h-auto md:bg-muted md:transition-[width,transform] ${
+      className={`absolute inset-y-0 left-0 z-20 w-full shrink-0 border-r bg-background transition-transform duration-300 ease-out md:relative md:h-auto md:bg-muted md:transition-[width,transform] ${
         // Unter 768 px ist das Formular bewusst ein Overlay statt eines gequetschten Splits.
         // Ab Tablet/Desktop entscheidet der User selbst über das Verhältnis zur Vorschau.
         open ? `transform-none ${openWidthClass}` : "-translate-x-full md:w-0 md:border-r-0"
@@ -107,12 +115,15 @@ export function ResizableEditorPanel({ open, children }: { open: boolean; childr
     >
       <aside
         data-editor-form-scroll
-        className={`h-full overscroll-contain overflow-y-auto overflow-x-hidden ${open ? "" : "md:overflow-hidden"}`}
-        aria-hidden={!open}
-        inert={!open}
+        className={`h-full overscroll-contain overflow-y-auto overflow-x-hidden ${open ? "" : "md:overflow-hidden"} ${inspector ? "invisible" : ""}`}
+        aria-hidden={!open || Boolean(inspector)}
+        inert={!open || Boolean(inspector)}
       >
         {children}
       </aside>
+      {inspector ? (
+        <aside className="absolute inset-0 overflow-auto overscroll-contain">{inspector}</aside>
+      ) : null}
 
       {/*
         Scope detection inside the contextual typography helper needs the browser URL.
