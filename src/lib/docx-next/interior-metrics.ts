@@ -25,6 +25,7 @@ export type InteriorTextMetrics = {
   cvFlowScale?: number;
   cvPageFlow?: {
     pages: number;
+    datedRubricLeads?: Record<string, { previousId: string; previousText: string; leadMm: number }>;
     tightPages?: number[];
     freeReference?: { page: number; xMm: number; yMm: number; widthMm: number; heightMm: number };
     fields: Record<

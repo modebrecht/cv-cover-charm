@@ -1,4 +1,5 @@
 import { fitMeasuredCvDateRail } from "./cv-dated-row-gaps";
+import { applyMeasuredCvDatedRubricLead } from "./cv-dated-rubric-lead";
 import { DocxDownloadError } from "./download-error";
 import type { InteriorTextMetrics } from "./interior-metrics";
 import { walkBlocks, type DocBlock, type DocumentPart } from "./model";
@@ -190,6 +191,8 @@ export function applyMeasuredCvPageRhythm(
   flow: PageFlow,
   splitMetrics: PageFlow["fields"] = {},
 ) {
+  if (part.layout.mode === "classic" && flow.pages === 1 && !flow.tightPages?.includes(1))
+    applyMeasuredCvDatedRubricLead(part.blocks, flow.datedRubricLeads);
   for (const block of walkBlocks(part.blocks)) {
     if (block.kind === "table" && !block.position) {
       if (

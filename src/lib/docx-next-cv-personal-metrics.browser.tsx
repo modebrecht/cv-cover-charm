@@ -674,6 +674,16 @@ export async function captureClassicCvPageFlow(
           sheets.length !== 1 && !(allowTwoPageSidebar && sheets.length === 2)) return;
       const fields: NonNullable<InteriorTextMetrics["cvPageFlow"]>["fields"] = {};
       const pageInkMm: number[] = [];
+      const datedRubricLeads: NonNullable<NonNullable<InteriorTextMetrics["cvPageFlow"]>["datedRubricLeads"]> = {};
+      const simpleDatedFlow =
+        sheets.length === 1 && source.settings.cvLayout === "classic" &&
+        source.settings.cvSectionGapMm == null &&
+        !Object.keys(source.settings.fieldStyles ?? {}).some((key) => key.startsWith("cv.")) &&
+        !Object.keys(source.cv.elementStyles ?? {}).length &&
+        cvSectionOrder(source.cv.data).every((key) => {
+          const layout = cvSectionLayout(source.cv.data, key);
+          return layout.width === "full" && layout.positioning === "flow" && layout.packing === "rows";
+        });
       let freeReference: NonNullable<InteriorTextMetrics["cvPageFlow"]>["freeReference"];
       const canvas = document.createElement("canvas").getContext("2d");
       for (const [index, sheet] of sheets.entries()) {
@@ -706,6 +716,29 @@ export async function captureClassicCvPageFlow(
           const box = node.getBoundingClientRect();
           if (!box.width || !box.height || !frame.height) continue;
           const css = getComputedStyle(node);
+          if (simpleDatedFlow && node.hasAttribute("data-cv-section-title") &&
+              /^cv\.section\.(erfahrung|sprachen)\.heading$/.test(id)) {
+            const row = node.closest<HTMLElement>("[data-cv-content-row]");
+            const heading = node.closest<HTMLElement>("[data-cv-section]");
+            const previous = row?.previousElementSibling;
+            const peer = previous?.querySelector<HTMLElement>(
+              "[data-cv-entry] [data-dossier-field-id$='.description']",
+            );
+            const range = document.createRange();
+            if (peer) range.selectNodeContents(peer);
+            if (row && heading?.parentElement === row && peer?.dataset.dossierFieldId &&
+                [...range.getClientRects()].filter((r) => r.width > 0).length === 1) {
+              const leadMm =
+                ((heading.getBoundingClientRect().top - row.getBoundingClientRect().top) * 297) /
+                frame.height;
+              if (Number.isFinite(leadMm) && leadMm >= 0 && leadMm <= 10)
+                datedRubricLeads[id] = {
+                  previousId: peer.dataset.dossierFieldId,
+                  previousText: peer.textContent?.trim() ?? "",
+                  leadMm,
+                };
+            }
+          }
           let linePt = parseFloat(css.lineHeight) * 0.75 * cvDocumentZoom(node);
           // A repeated heading can be drawn on a continuation sheet. Keep
           // its first owner; a fragmented text field has no single owner.
@@ -801,6 +834,7 @@ export async function captureClassicCvPageFlow(
       return {
         pages: sheets.length,
         fields,
+        ...(Object.keys(datedRubricLeads).length ? { datedRubricLeads } : {}),
         ...(source.settings.cvSectionGapMm == null
           ? { tightPages: pageInkMm.flatMap((bottom, i) => (bottom >= 270 ? [i + 1] : [])) }
           : {}),
