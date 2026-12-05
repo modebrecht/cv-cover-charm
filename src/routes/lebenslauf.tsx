@@ -45,6 +45,7 @@ import {
   EditorFormToggle,
   EditorNextDocument,
 } from "@/components/dossier/EditorDocumentNavigation";
+import { EditorAreaTabs } from "@/components/dossier/EditorAreaTabs";
 import { ResizableEditorPanel } from "@/components/dossier/ResizableEditorPanel";
 import {
   coverPdfDocumentFromSaved,
@@ -1495,85 +1496,846 @@ function Lebenslauf() {
       <div className="relative flex min-h-0 flex-1">
         <ResizableEditorPanel open={panelOpen}>
           <div className="flex w-[min(92vw,420px)] max-w-full flex-col gap-3 p-3 sm:w-full">
-            {layoutWarnings.length ? (
-              <div
-                aria-live="polite"
-                className="rounded-lg border border-amber-300/80 bg-amber-50 p-3 text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"
-              >
-                <div className="text-xs font-semibold">Layout prüfen</div>
-                <ul className="mt-1.5 list-disc space-y-1 pl-4 text-[11px] leading-relaxed">
-                  {layoutWarnings.map((warning) => (
-                    <li key={warning.id}>{warning.message}</li>
-                  ))}
-                </ul>
-                <p className="mt-2 text-[10px] opacity-70">
-                  Diese Hinweise erscheinen nicht im PDF.
-                </p>
-              </div>
-            ) : null}
+            <EditorAreaTabs
+              fill={
+                <>
+                  {layoutWarnings.length ? (
+                    <div
+                      aria-live="polite"
+                      className="rounded-lg border border-amber-300/80 bg-amber-50 p-3 text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"
+                    >
+                      <div className="text-xs font-semibold">Layout prüfen</div>
+                      <ul className="mt-1.5 list-disc space-y-1 pl-4 text-[11px] leading-relaxed">
+                        {layoutWarnings.map((warning) => (
+                          <li key={warning.id}>{warning.message}</li>
+                        ))}
+                      </ul>
+                      <p className="mt-2 text-[10px] opacity-70">
+                        Diese Hinweise erscheinen nicht im PDF.
+                      </p>
+                    </div>
+                  ) : null}
 
-            <div data-cv-content-editor className="flex flex-col gap-3">
-              <Section
-                title="Persönliche Angaben"
-                open={open.person}
-                onToggle={() => toggle("person")}
-                order={editorSectionOrder("person")}
-                rubricTone={editorSectionOrder("person")}
-                hint={data.person.vorname || data.person.nachname ? "gesetzt" : "leer"}
-              >
-                <div className="flex flex-col gap-3">
-                  <FormCvPerson
-                    designControls={
-                      <>
-                        <SectionLayoutControls
-                          section="person"
-                          layout={cvSectionLayout(data, "person")}
-                          onLayout={(patch) => setSectionLayout("person", patch)}
+                  <div data-cv-content-editor className="flex flex-col gap-3">
+                    <Section
+                      title="Persönliche Angaben"
+                      open={open.person}
+                      onToggle={() => toggle("person")}
+                      order={editorSectionOrder("person")}
+                      rubricTone={editorSectionOrder("person")}
+                      hint={data.person.vorname || data.person.nachname ? "gesetzt" : "leer"}
+                    >
+                      <div className="flex flex-col gap-3">
+                        <FormCvPerson
+                          designControls={
+                            <>
+                              <SectionLayoutControls
+                                section="person"
+                                layout={cvSectionLayout(data, "person")}
+                                onLayout={(patch) => setSectionLayout("person", patch)}
+                              />
+
+                              <label className="flex flex-col gap-1 text-xs">
+                                <span className="text-muted-foreground">Titel des Dokuments</span>
+                                <input
+                                  type="text"
+                                  data-dossier-field-id="cv.documentTitle"
+                                  value={data.titel ?? ""}
+                                  placeholder={DEFAULT_CV_TITLE}
+                                  onChange={(e) => patchData({ titel: e.target.value })}
+                                  className="rounded-md border border-input bg-background px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                                />
+                                <span className="text-muted-foreground/80">
+                                  Steht über dem Namen. Die Sichtbarkeit lässt sich separat
+                                  schalten.
+                                </span>
+                              </label>
+
+                              <label className="flex items-center gap-2 text-xs">
+                                <input
+                                  type="checkbox"
+                                  checked={design.showDocumentTitle !== false}
+                                  onChange={(event) =>
+                                    setDesign((current) => ({
+                                      ...current,
+                                      showDocumentTitle: event.target.checked,
+                                    }))
+                                  }
+                                />
+                                Dokumenttitel im Lebenslauf anzeigen
+                              </label>
+
+                              <div className="grid gap-3 rounded-md border bg-muted/20 p-2.5">
+                                <div className="flex items-center justify-between gap-2">
+                                  <div className="text-xs font-semibold">
+                                    Dokumenttitel gestalten
+                                  </div>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setDesign((current) => ({
+                                        ...current,
+                                        docTitleFontSizePx: undefined,
+                                        docTitleColor: undefined,
+                                        docTitleBold: undefined,
+                                        docTitleItalic: undefined,
+                                        docTitleUnderline: undefined,
+                                        docTitleMarginBottomPx: undefined,
+                                      }))
+                                    }
+                                    className="text-xs text-muted-foreground underline hover:text-foreground"
+                                  >
+                                    Vorlage
+                                  </button>
+                                </div>
+                                <label className="flex flex-col gap-1 text-xs">
+                                  <span className="text-muted-foreground">
+                                    Schriftgrösse{" "}
+                                    {design.docTitleFontSizePx ?? CV_DOC_TITLE_DEFAULTS.fontSizePx}{" "}
+                                    px
+                                  </span>
+                                  <input
+                                    type="range"
+                                    min={CV_DOC_TITLE_FONT_SIZE_MIN}
+                                    max={CV_DOC_TITLE_FONT_SIZE_MAX}
+                                    step={1}
+                                    value={
+                                      design.docTitleFontSizePx ?? CV_DOC_TITLE_DEFAULTS.fontSizePx
+                                    }
+                                    onChange={(event) =>
+                                      setDesign((current) => ({
+                                        ...current,
+                                        docTitleFontSizePx: Number(event.target.value),
+                                      }))
+                                    }
+                                    className="w-full accent-primary"
+                                    aria-label="Schriftgrösse Dokumenttitel"
+                                  />
+                                </label>
+
+                                <div className="flex flex-wrap items-center gap-2 text-xs">
+                                  <span className="text-muted-foreground">Schriftfarbe</span>
+                                  <input
+                                    type="color"
+                                    value={design.docTitleColor ?? "#6b7280"}
+                                    onChange={(event) =>
+                                      setDesign((current) => ({
+                                        ...current,
+                                        docTitleColor: event.target.value,
+                                      }))
+                                    }
+                                    className="h-7 w-10 cursor-pointer rounded border border-input bg-background"
+                                    aria-label="Schriftfarbe Dokumenttitel"
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setDesign((current) => ({
+                                        ...current,
+                                        docTitleColor: undefined,
+                                      }))
+                                    }
+                                    className="text-muted-foreground underline hover:text-foreground"
+                                  >
+                                    Standardfarbe
+                                  </button>
+                                </div>
+
+                                <div className="grid grid-cols-3 gap-1">
+                                  {(
+                                    [
+                                      [
+                                        "docTitleBold",
+                                        "Fett",
+                                        CV_DOC_TITLE_DEFAULTS.bold,
+                                        "font-bold",
+                                      ],
+                                      [
+                                        "docTitleItalic",
+                                        "Kursiv",
+                                        CV_DOC_TITLE_DEFAULTS.italic,
+                                        "italic",
+                                      ],
+                                      [
+                                        "docTitleUnderline",
+                                        "Unterstrichen",
+                                        CV_DOC_TITLE_DEFAULTS.underline,
+                                        "underline",
+                                      ],
+                                    ] as const
+                                  ).map(([key, label, fallback, textClass]) => {
+                                    const active = design[key] ?? fallback;
+                                    return (
+                                      <button
+                                        key={key}
+                                        type="button"
+                                        aria-pressed={active}
+                                        onClick={() =>
+                                          setDesign((current) => ({
+                                            ...current,
+                                            [key]: !(current[key] ?? fallback),
+                                          }))
+                                        }
+                                        className={`rounded-md border px-2 py-1.5 text-xs ${textClass} ${
+                                          active
+                                            ? "border-foreground bg-accent"
+                                            : "border-input hover:border-foreground/40"
+                                        }`}
+                                      >
+                                        {label}
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+
+                                <label className="flex flex-col gap-1 text-xs">
+                                  <span className="text-muted-foreground">
+                                    Abstand nach unten{" "}
+                                    {design.docTitleMarginBottomPx ??
+                                      CV_DOC_TITLE_DEFAULTS.marginBottomPx}{" "}
+                                    px
+                                  </span>
+                                  <input
+                                    type="range"
+                                    min={0}
+                                    max={CV_DOC_TITLE_MARGIN_BOTTOM_MAX}
+                                    step={1}
+                                    value={
+                                      design.docTitleMarginBottomPx ??
+                                      CV_DOC_TITLE_DEFAULTS.marginBottomPx
+                                    }
+                                    onChange={(event) =>
+                                      setDesign((current) => ({
+                                        ...current,
+                                        docTitleMarginBottomPx: Number(event.target.value),
+                                      }))
+                                    }
+                                    className="w-full accent-primary"
+                                    aria-label="Abstand unter Dokumenttitel"
+                                  />
+                                </label>
+                              </div>
+                            </>
+                          }
+                          person={data.person}
+                          onChange={patchPerson}
+                          contactLabel={data.labels.kontakt ?? ""}
+                          onContactLabel={(v) => setLabel("kontakt", v)}
+                          personalInfoColons={design.personalInfoColons !== false}
+                          onPersonalInfoColons={(personalInfoColons) =>
+                            setDesign((current) => ({ ...current, personalInfoColons }))
+                          }
+                          personalInfoAligned={design.personalInfoAligned !== false}
+                          onPersonalInfoAligned={(personalInfoAligned) =>
+                            setDesign((current) => ({ ...current, personalInfoAligned }))
+                          }
                         />
+                      </div>
+                    </Section>
 
-                        <label className="flex flex-col gap-1 text-xs">
-                          <span className="text-muted-foreground">Titel des Dokuments</span>
+                    {(canTakeCoverData || hasCoverElements) && (
+                      <Section
+                        title="Vom Dossier übernehmen"
+                        open={open.uebernehmen}
+                        onToggle={() => toggle("uebernehmen")}
+                        order={0}
+                      >
+                        <div className="flex flex-col gap-3 rounded-md border border-dashed p-2.5">
+                          {canTakeCoverData && (
+                            <>
+                              <p className="text-xs leading-relaxed text-muted-foreground">
+                                Gemeinsame Angaben und Design kommen im Lebenslauf aus dem
+                                Titelblatt. Deine CV-eigenen Inhalte wie Schule und Erfahrung
+                                bleiben erhalten.
+                              </p>
+
+                              <button
+                                type="button"
+                                onClick={syncAllFromCover}
+                                disabled={!cover}
+                                className="w-full rounded-md bg-primary px-3 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-45"
+                              >
+                                Alles übernehmen
+                              </button>
+                            </>
+                          )}
+                          {hasCoverElements && (
+                            <CoverElementImport
+                              target="Lebenslauf"
+                              willRevealExisting={!design.useElements && elements.length > 0}
+                              onImport={(source, ids) => {
+                                const copies = copyCoverElements(source, ids, elements);
+                                if (!copies.length) return;
+                                setElements((current) => [
+                                  ...current,
+                                  ...copies.map(({ field }) => field),
+                                ]);
+                                setElementStyles((current) => ({
+                                  ...current,
+                                  ...Object.fromEntries(
+                                    copies.map(({ field, style }) => [field.id, style]),
+                                  ),
+                                }));
+                                setDesign((current) => ({ ...current, useElements: true }));
+                                setSelectedSection(null);
+                                setSelected(copies[0].field.id);
+                                setStatus({
+                                  kind: "ok",
+                                  text: `${copies.length} vom Titelblatt kopiert`,
+                                });
+                              }}
+                            />
+                          )}
+                          {canTakeCoverData && (
+                            <>
+                              {coverChanged ? (
+                                <div
+                                  role="status"
+                                  className="rounded-md border border-sky-300/70 bg-sky-50 p-2.5 text-sky-950 dark:border-sky-800 dark:bg-sky-950/40 dark:text-sky-100"
+                                >
+                                  <div className="text-xs font-semibold">
+                                    Titelblatt wurde geändert
+                                  </div>
+                                  <p className="mt-1 text-[11px] leading-relaxed opacity-80">
+                                    Du kannst alles neu übernehmen oder unten nur die gewünschte
+                                    Auswahl.
+                                  </p>
+                                </div>
+                              ) : null}
+
+                              <details className="rounded-md border bg-background">
+                                <summary className="cursor-pointer select-none px-3 py-2 text-xs font-medium">
+                                  Auswahl anpassen
+                                </summary>
+                                <div className="grid gap-2 border-t p-3">
+                                  {TAKEOVER_LABELS.map(({ key, label, hint }) => (
+                                    <label key={key} className="flex items-start gap-2 text-xs">
+                                      <input
+                                        type="checkbox"
+                                        className="mt-0.5"
+                                        checked={takeover[key]}
+                                        disabled={!cover}
+                                        onChange={(e) =>
+                                          setTakeover((t) => ({ ...t, [key]: e.target.checked }))
+                                        }
+                                      />
+                                      <span>
+                                        <span className="block font-medium">{label}</span>
+                                        <span className="block text-muted-foreground">{hint}</span>
+                                      </span>
+                                    </label>
+                                  ))}
+
+                                  <button
+                                    type="button"
+                                    onClick={syncFromCover}
+                                    disabled={!cover}
+                                    className="mt-1 self-start rounded-md border border-input px-3 py-1.5 text-xs font-medium hover:bg-accent disabled:opacity-50"
+                                  >
+                                    Auswahl übernehmen
+                                  </button>
+                                </div>
+                              </details>
+                            </>
+                          )}
+                        </div>
+                      </Section>
+                    )}
+
+                    <Section
+                      title={sectionLabel("schule")}
+                      open={open.schule}
+                      onToggle={() => toggle("schule")}
+                      order={editorSectionOrder("schule")}
+                      rubricTone={editorSectionOrder("schule")}
+                      hint={`${data.schule.length}`}
+                    >
+                      {opts("schule")}
+                      <FormCvEntries
+                        sectionId="schule"
+                        entries={data.schule}
+                        onChange={(schule) => patchData({ schule })}
+                        titelLabel="Schule / Stufe"
+                        ortLabel="Schulhaus, Ort"
+                      />
+                    </Section>
+
+                    <Section
+                      title={sectionLabel("erfahrung")}
+                      open={open.erfahrung}
+                      onToggle={() => toggle("erfahrung")}
+                      order={editorSectionOrder("erfahrung")}
+                      rubricTone={editorSectionOrder("erfahrung")}
+                      hint={`${data.erfahrung.length}`}
+                    >
+                      {opts("erfahrung")}
+                      <FormCvEntries
+                        sectionId="erfahrung"
+                        entries={data.erfahrung}
+                        onChange={(erfahrung) => patchData({ erfahrung })}
+                        titelLabel="Was hast du gemacht?"
+                        ortLabel="Betrieb, Ort"
+                      />
+                    </Section>
+
+                    <Section
+                      title={sectionLabel("sprachen")}
+                      open={open.sprachen}
+                      onToggle={() => toggle("sprachen")}
+                      order={editorSectionOrder("sprachen")}
+                      rubricTone={editorSectionOrder("sprachen")}
+                      hint={`${data.sprachen.length}`}
+                    >
+                      {opts("sprachen")}
+                      <FormCvSprachen
+                        list={data.sprachen}
+                        onChange={(sprachen) => patchData({ sprachen })}
+                      />
+                    </Section>
+
+                    <Section
+                      title={sectionLabel("staerken")}
+                      open={open.staerken}
+                      onToggle={() => toggle("staerken")}
+                      order={editorSectionOrder("staerken")}
+                      rubricTone={editorSectionOrder("staerken")}
+                      hint={`${data.staerken.length}`}
+                    >
+                      {opts("staerken")}
+                      <FormCvLines
+                        sectionId="staerken"
+                        ids={data.lineIds?.staerken}
+                        list={data.staerken}
+                        onChange={(staerken, ids) =>
+                          patchData({ staerken, lineIds: { ...data.lineIds, staerken: ids } })
+                        }
+                        placeholder="z. B. Zuverlässig und pünktlich"
+                        addLabel="+ Stärke"
+                      />
+                    </Section>
+
+                    <Section
+                      title={sectionLabel("hobbys")}
+                      open={open.hobbys}
+                      onToggle={() => toggle("hobbys")}
+                      order={editorSectionOrder("hobbys")}
+                      rubricTone={editorSectionOrder("hobbys")}
+                      hint={`${data.hobbys.length}`}
+                    >
+                      {opts("hobbys")}
+                      <FormCvLines
+                        sectionId="hobbys"
+                        ids={data.lineIds?.hobbys}
+                        list={data.hobbys}
+                        onChange={(hobbys, ids) =>
+                          patchData({ hobbys, lineIds: { ...data.lineIds, hobbys: ids } })
+                        }
+                        placeholder="z. B. Volleyball im Verein"
+                        addLabel="+ Hobby"
+                      />
+                    </Section>
+
+                    <Section
+                      title={sectionLabel("referenzen")}
+                      open={open.referenzen}
+                      onToggle={() => toggle("referenzen")}
+                      order={editorSectionOrder("referenzen")}
+                      rubricTone={editorSectionOrder("referenzen")}
+                      hint={`${data.referenzen.length}`}
+                    >
+                      {opts("referenzen")}
+                      <label
+                        data-cv-reference-columns-control
+                        className="mb-3 flex items-start gap-2 rounded-md border bg-muted/20 px-2.5 py-2 text-xs"
+                      >
+                        <input
+                          type="checkbox"
+                          className="mt-0.5"
+                          checked={data.referencesSideBySide !== false}
+                          onChange={(event) =>
+                            patchData({ referencesSideBySide: event.target.checked })
+                          }
+                        />
+                        <span>
+                          <span className="block font-medium">Referenzen nebeneinander</span>
+                          <span className="mt-0.5 block leading-relaxed text-muted-foreground">
+                            Bei voller Breite stehen jeweils 2 Referenzen nebeneinander. Bei halber
+                            Breite werden sie automatisch untereinander dargestellt.
+                          </span>
+                        </span>
+                      </label>
+                      <FormCvReferenzen
+                        list={data.referenzen}
+                        onChange={(referenzen) => patchData({ referenzen })}
+                      />
+                    </Section>
+
+                    {(data.customSections ?? []).map((section) => {
+                      const key = customSectionKey(section.id);
+                      return (
+                        <Section
+                          key={section.id}
+                          title={section.title.trim() || "Eigene Rubrik"}
+                          open={!!open[key]}
+                          onToggle={() => toggle(key)}
+                          order={editorSectionOrder(key)}
+                          rubricTone={editorSectionOrder(key)}
+                          hint={`${section.entries.length}`}
+                          action={
+                            section.preset === "familie" ? undefined : (
+                              <button
+                                type="button"
+                                onClick={() => removeCustomSection(section.id)}
+                                className="rounded px-2 py-1 text-xs text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                                aria-label={`${section.title || "Eigene Rubrik"} löschen`}
+                                title="Rubrik löschen"
+                              >
+                                Löschen
+                              </button>
+                            )
+                          }
+                        >
+                          <div className="mb-2 flex flex-col gap-2 border-b pb-2">
+                            <label className="flex flex-col gap-1 text-xs">
+                              <span className="text-muted-foreground">Rubriktitel</span>
+                              <input
+                                data-dossier-field-id={`cv.section.${key}.heading`}
+                                value={section.title}
+                                onChange={(event) =>
+                                  patchCustomSection(section.id, { title: event.target.value })
+                                }
+                                placeholder="z. B. Projekte oder Kurse"
+                                className="rounded-md border border-input bg-background px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                              />
+                            </label>
+                            <SectionLayoutControls
+                              section={key}
+                              layout={cvSectionLayout(data, key)}
+                              onLayout={(patch) => setSectionLayout(key, patch)}
+                            />
+                          </div>
+                          {section.preset === "familie" ? (
+                            <div className="mb-2 grid gap-2">
+                              <p className="rounded-md bg-muted/40 px-2.5 py-2 text-xs leading-relaxed text-muted-foreground">
+                                Optionaler Bereich. Sinnvolle Aufteilung: „Eltern“ mit Namen und
+                                Berufen sowie „Geschwister“ mit Jahrgang und Tätigkeit. Die Angaben
+                                erscheinen erst im CV, wenn du sie einträgst.
+                              </p>
+                              <StructuredRowLayoutControls
+                                value={normalizeCvStructuredRowLayout(section.rowLayout)}
+                                onChange={(patch) =>
+                                  patchCustomSection(section.id, {
+                                    rowLayout: normalizeCvStructuredRowLayout({
+                                      ...section.rowLayout,
+                                      ...patch,
+                                    }),
+                                  })
+                                }
+                              />
+                            </div>
+                          ) : section.preset === "digitale-kenntnisse" ? (
+                            <p className="mb-2 rounded-md bg-muted/40 px-2.5 py-2 text-xs leading-relaxed text-muted-foreground">
+                              Programme und Technologien mit Niveau oder konkreter Anwendung
+                              angeben, z. B. „Excel – Grundkenntnisse, einfache Formeln“. Allgemeine
+                              PC-Nutzung musst du nicht aufführen.
+                            </p>
+                          ) : null}
+                          <FormCvEntries
+                            sectionId={key}
+                            entries={section.entries}
+                            onChange={(entries) => patchCustomSection(section.id, { entries })}
+                            titelLabel={
+                              section.preset === "familie"
+                                ? "Bezug"
+                                : section.preset === "digitale-kenntnisse"
+                                  ? "Programm / Technologie"
+                                  : "Titel"
+                            }
+                            ortLabel={
+                              section.preset === "familie"
+                                ? "Name / Beruf"
+                                : section.preset === "digitale-kenntnisse"
+                                  ? "Niveau / Anwendung"
+                                  : "Ort / Organisation"
+                            }
+                            placement={null}
+                          />
+                        </Section>
+                      );
+                    })}
+                  </div>
+                </>
+              }
+              design={
+                <>
+                  <div className="flex flex-col gap-3">
+                    <Section
+                      title="Vorlage"
+                      open={open.vorlage}
+                      onToggle={() => toggle("vorlage")}
+                      hint={activeTemplate.name}
+                    >
+                      <div className="flex flex-col gap-4">
+                        <label className="flex flex-col gap-2 text-xs">
+                          <span className="flex items-center justify-between">
+                            <span className="text-muted-foreground">
+                              Hintergrund-Motiv {Math.round(design.bgOpacity * 100)} % sichtbar
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setDesign((d) => ({ ...d, bgOpacity: DEFAULT_BG_OPACITY }))
+                              }
+                              className="text-muted-foreground underline hover:text-foreground"
+                            >
+                              {Math.round(DEFAULT_BG_OPACITY * 100)} %
+                            </button>
+                          </span>
                           <input
-                            type="text"
-                            data-dossier-field-id="cv.documentTitle"
-                            value={data.titel ?? ""}
-                            placeholder={DEFAULT_CV_TITLE}
-                            onChange={(e) => patchData({ titel: e.target.value })}
-                            className="rounded-md border border-input bg-background px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                            type="range"
+                            min={0}
+                            max={100}
+                            step={1}
+                            value={Math.round(design.bgOpacity * 100)}
+                            onChange={(e) =>
+                              setDesign((d) => ({ ...d, bgOpacity: Number(e.target.value) / 100 }))
+                            }
+                            className="w-full accent-primary"
                           />
                           <span className="text-muted-foreground/80">
-                            Steht über dem Namen. Die Sichtbarkeit lässt sich separat schalten.
+                            Gilt für die Zierde – Kreise, Verläufe, Formen. Was die Vorlage ausmacht
+                            (Spalte, Farbband, Karte), bleibt immer sichtbar, sonst wäre sie nicht
+                            wiederzuerkennen.
                           </span>
                         </label>
 
-                        <label className="flex items-center gap-2 text-xs">
-                          <input
-                            type="checkbox"
-                            checked={design.showDocumentTitle !== false}
-                            onChange={(event) =>
-                              setDesign((current) => ({
-                                ...current,
-                                showDocumentTitle: event.target.checked,
+                        <div>
+                          <TemplatePicker
+                            value={design.template}
+                            onChange={(template) =>
+                              setDesign((d) => ({
+                                ...d,
+                                template,
+                                colors: defaultColors(template),
                               }))
                             }
                           />
-                          Dokumenttitel im Lebenslauf anzeigen
+                        </div>
+                      </div>
+                    </Section>
+
+                    <Section
+                      title="Header & Footer"
+                      open={open.chrome}
+                      onToggle={() => toggle("chrome")}
+                    >
+                      <DossierChromeControls scope="cv" />
+                      <DossierChromeDocumentContentControls
+                        scope="cv"
+                        value={design.chromeContent}
+                        defaultTitle={data.titel?.trim() || DEFAULT_CV_TITLE}
+                        onChange={(chromeContent) =>
+                          setDesign((current) => ({ ...current, chromeContent }))
+                        }
+                      />
+                    </Section>
+
+                    <Section title="Layout" open={open.layout} onToggle={() => toggle("layout")}>
+                      <div className="flex flex-col gap-3">
+                        {elements.length > 0 && (
+                          <label className="flex items-center gap-2 text-sm">
+                            <input
+                              type="checkbox"
+                              checked={design.useElements}
+                              onChange={(event) =>
+                                setDesign((current) => ({
+                                  ...current,
+                                  useElements: event.target.checked,
+                                }))
+                              }
+                            />
+                            Freie Elemente anzeigen
+                          </label>
+                        )}
+                        <CvPageMarginsControl design={design} chromeOptions={chromeOptions} />
+
+                        <label className="flex flex-col gap-1 text-xs">
+                          <span className="text-muted-foreground">
+                            Seitenspalte{" "}
+                            {Math.round((design.sidebarPct ?? CV_TYPE_DEFAULTS.sidebarPct) * 100)}
+                            {" / "}
+                            {100 -
+                              Math.round((design.sidebarPct ?? CV_TYPE_DEFAULTS.sidebarPct) * 100)}
+                          </span>
+                          <input
+                            type="range"
+                            min={Math.round(SIDEBAR_PCT_MIN * 100)}
+                            max={Math.round(SIDEBAR_PCT_MAX * 100)}
+                            step={1}
+                            value={Math.round(
+                              (design.sidebarPct ?? CV_TYPE_DEFAULTS.sidebarPct) * 100,
+                            )}
+                            onChange={(e) =>
+                              setDesign((d) => ({ ...d, sidebarPct: Number(e.target.value) / 100 }))
+                            }
+                            className="w-full accent-primary"
+                          />
+                          <span className="text-muted-foreground/80">
+                            Gilt für den Aufbau „Sidebar". Vorlagen mit eigener Farbspalte behalten
+                            deren Breite vom Titelblatt.
+                          </span>
+                        </label>
+                      </div>
+                    </Section>
+
+                    <Section
+                      title="Farben"
+                      open={open.farben}
+                      onToggle={() => toggle("farben")}
+                      hint={`${activeTemplate.slots.length}`}
+                    >
+                      <div className="grid gap-4">
+                        <div
+                          data-cv-paper-color-control
+                          className="grid gap-2 rounded-md border border-input p-3"
+                        >
+                          <div className="flex items-center justify-between gap-3">
+                            <label className="flex min-w-0 items-center gap-2 text-xs font-medium">
+                              <input
+                                type="color"
+                                aria-label="Seitenhintergrund des Lebenslaufs"
+                                value={resolveCvPaperColor(design)}
+                                onChange={(event) =>
+                                  setDesign((current) => ({
+                                    ...current,
+                                    paperColor: event.target.value,
+                                  }))
+                                }
+                                className="h-8 w-10 shrink-0 cursor-pointer rounded border-0 bg-transparent p-0"
+                              />
+                              <span>Seitenhintergrund</span>
+                            </label>
+                            <button
+                              type="button"
+                              disabled={!design.paperColor}
+                              onClick={() =>
+                                setDesign((current) => ({ ...current, paperColor: null }))
+                              }
+                              className="text-xs text-muted-foreground underline hover:text-foreground disabled:cursor-default disabled:no-underline disabled:opacity-45"
+                            >
+                              Automatisch
+                            </button>
+                          </div>
+                          <span className="text-[11px] leading-snug text-muted-foreground">
+                            Gilt bei jeder Vorlage für das Papier des Lebenslaufs. Ohne eigene
+                            Textfarbe passt sich die Schrift automatisch an.
+                          </span>
+                        </div>
+
+                        <DocumentTextColorControl
+                          ariaLabel="Textfarbe des Lebenslaufs"
+                          value={resolveCvPalette(design).ink}
+                          customValue={design.colors.cvInk}
+                          paperColor={resolveCvPaperColor(design)}
+                          description="Gilt für den normalen CV-Text. Sekundärtext und Rubriktitel können darunter separat angepasst werden."
+                          onChange={(cvInk) =>
+                            setDesign((current) => ({
+                              ...current,
+                              colors: { ...current.colors, cvInk },
+                            }))
+                          }
+                          onAuto={() =>
+                            setDesign((current) => ({
+                              ...current,
+                              colors: { ...current.colors, cvInk: "" },
+                            }))
+                          }
+                        />
+
+                        <div className="border-t pt-4">
+                          <ColorChooser
+                            slots={activeTemplate.slots}
+                            colors={design.colors}
+                            onChange={(key, value) =>
+                              setDesign((d) => ({ ...d, colors: { ...d.colors, [key]: value } }))
+                            }
+                            onApplyPalette={(next) => setDesign((d) => ({ ...d, colors: next }))}
+                            onReset={() =>
+                              setDesign((d) => ({ ...d, colors: defaultColors(d.template) }))
+                            }
+                            cvSectionTitleColor={{
+                              value:
+                                design.sectionTitleColor ??
+                                design.colors.cvHeading ??
+                                resolveCvPalette(design).accent,
+                              onChange: (sectionTitleColor) =>
+                                setDesign((current) => ({ ...current, sectionTitleColor })),
+                              onAuto: () =>
+                                setDesign((current) => ({
+                                  ...current,
+                                  sectionTitleColor: undefined,
+                                })),
+                            }}
+                          />
+                        </div>
+                      </div>
+                    </Section>
+
+                    <Section
+                      title="Schrift"
+                      open={open.typo}
+                      onToggle={() => toggle("typo")}
+                      hint={`${Math.round((design.bodyScale ?? CV_TYPE_DEFAULTS.bodyScale) * 100)} %`}
+                    >
+                      <div className="flex flex-col gap-3">
+                        <DossierHyphenationControl />
+
+                        <label className="flex flex-col gap-1 text-xs">
+                          <span className="text-muted-foreground">Schriftart gesamtes Dossier</span>
+                          <select
+                            value={design.font ?? "template"}
+                            onChange={(event) => {
+                              const value = event.target.value;
+                              setDesign((current) => ({
+                                ...current,
+                                font:
+                                  value !== "template" && value in FONT_LABELS
+                                    ? (value as FontKey)
+                                    : undefined,
+                              }));
+                            }}
+                            className="rounded-md border border-input bg-background px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                          >
+                            <option value="template">Passend zur Vorlage</option>
+                            {(Object.entries(FONT_LABELS) as Array<[FontKey, string]>).map(
+                              ([font, label]) => (
+                                <option key={font} value={font}>
+                                  {label}
+                                </option>
+                              ),
+                            )}
+                          </select>
+                          <span className="text-muted-foreground/80">
+                            Dieselbe Auswahl wie im Titelblatt. Freie Textfelder können einzeln
+                            abweichen.
+                          </span>
                         </label>
 
                         <div className="grid gap-3 rounded-md border bg-muted/20 p-2.5">
                           <div className="flex items-center justify-between gap-2">
-                            <div className="text-xs font-semibold">Dokumenttitel gestalten</div>
+                            <div className="text-xs font-semibold">Rubriktitel gestalten</div>
                             <button
                               type="button"
                               onClick={() =>
                                 setDesign((current) => ({
                                   ...current,
-                                  docTitleFontSizePx: undefined,
-                                  docTitleColor: undefined,
-                                  docTitleBold: undefined,
-                                  docTitleItalic: undefined,
-                                  docTitleUnderline: undefined,
-                                  docTitleMarginBottomPx: undefined,
+                                  sectionTitleFontSizePx: undefined,
+                                  sectionTitleColor: undefined,
+                                  sectionTitleBold: undefined,
+                                  sectionTitleItalic: undefined,
+                                  sectionTitleUnderline: undefined,
+                                  sectionTitleMarginBottomPx: undefined,
+                                  headingRule: CV_TYPE_DEFAULTS.headingRule,
                                 }))
                               }
                               className="text-xs text-muted-foreground underline hover:text-foreground"
@@ -1581,25 +2343,25 @@ function Lebenslauf() {
                               Vorlage
                             </button>
                           </div>
+
                           <label className="flex flex-col gap-1 text-xs">
                             <span className="text-muted-foreground">
-                              Schriftgrösse{" "}
-                              {design.docTitleFontSizePx ?? CV_DOC_TITLE_DEFAULTS.fontSizePx} px
+                              Schriftgrösse {design.sectionTitleFontSizePx ?? rubricDefaultPx} px
                             </span>
                             <input
                               type="range"
-                              min={CV_DOC_TITLE_FONT_SIZE_MIN}
-                              max={CV_DOC_TITLE_FONT_SIZE_MAX}
+                              min={CV_SECTION_TITLE_FONT_SIZE_MIN}
+                              max={CV_SECTION_TITLE_FONT_SIZE_MAX}
                               step={1}
-                              value={design.docTitleFontSizePx ?? CV_DOC_TITLE_DEFAULTS.fontSizePx}
+                              value={design.sectionTitleFontSizePx ?? rubricDefaultPx}
                               onChange={(event) =>
                                 setDesign((current) => ({
                                   ...current,
-                                  docTitleFontSizePx: Number(event.target.value),
+                                  sectionTitleFontSizePx: Number(event.target.value),
                                 }))
                               }
                               className="w-full accent-primary"
-                              aria-label="Schriftgrösse Dokumenttitel"
+                              aria-label="Schriftgrösse Rubriktitel"
                             />
                           </label>
 
@@ -1607,20 +2369,28 @@ function Lebenslauf() {
                             <span className="text-muted-foreground">Schriftfarbe</span>
                             <input
                               type="color"
-                              value={design.docTitleColor ?? "#6b7280"}
+                              value={
+                                design.sectionTitleColor ??
+                                design.colors.accent ??
+                                design.colors.primary ??
+                                "#6b7280"
+                              }
                               onChange={(event) =>
                                 setDesign((current) => ({
                                   ...current,
-                                  docTitleColor: event.target.value,
+                                  sectionTitleColor: event.target.value,
                                 }))
                               }
                               className="h-7 w-10 cursor-pointer rounded border border-input bg-background"
-                              aria-label="Schriftfarbe Dokumenttitel"
+                              aria-label="Schriftfarbe Rubriktitel"
                             />
                             <button
                               type="button"
                               onClick={() =>
-                                setDesign((current) => ({ ...current, docTitleColor: undefined }))
+                                setDesign((current) => ({
+                                  ...current,
+                                  sectionTitleColor: undefined,
+                                }))
                               }
                               className="text-muted-foreground underline hover:text-foreground"
                             >
@@ -1631,17 +2401,22 @@ function Lebenslauf() {
                           <div className="grid grid-cols-3 gap-1">
                             {(
                               [
-                                ["docTitleBold", "Fett", CV_DOC_TITLE_DEFAULTS.bold, "font-bold"],
                                 [
-                                  "docTitleItalic",
+                                  "sectionTitleBold",
+                                  "Fett",
+                                  CV_SECTION_TITLE_DEFAULTS.bold,
+                                  "font-bold",
+                                ],
+                                [
+                                  "sectionTitleItalic",
                                   "Kursiv",
-                                  CV_DOC_TITLE_DEFAULTS.italic,
+                                  CV_SECTION_TITLE_DEFAULTS.italic,
                                   "italic",
                                 ],
                                 [
-                                  "docTitleUnderline",
+                                  "sectionTitleUnderline",
                                   "Unterstrichen",
-                                  CV_DOC_TITLE_DEFAULTS.underline,
+                                  CV_SECTION_TITLE_DEFAULTS.underline,
                                   "underline",
                                 ],
                               ] as const
@@ -1673,949 +2448,235 @@ function Lebenslauf() {
                           <label className="flex flex-col gap-1 text-xs">
                             <span className="text-muted-foreground">
                               Abstand nach unten{" "}
-                              {design.docTitleMarginBottomPx ??
-                                CV_DOC_TITLE_DEFAULTS.marginBottomPx}{" "}
+                              {design.sectionTitleMarginBottomPx ??
+                                CV_SECTION_TITLE_DEFAULTS.marginBottomPx}{" "}
                               px
                             </span>
                             <input
                               type="range"
                               min={0}
-                              max={CV_DOC_TITLE_MARGIN_BOTTOM_MAX}
+                              max={CV_SECTION_TITLE_MARGIN_BOTTOM_MAX}
                               step={1}
                               value={
-                                design.docTitleMarginBottomPx ??
-                                CV_DOC_TITLE_DEFAULTS.marginBottomPx
+                                design.sectionTitleMarginBottomPx ??
+                                CV_SECTION_TITLE_DEFAULTS.marginBottomPx
                               }
                               onChange={(event) =>
                                 setDesign((current) => ({
                                   ...current,
-                                  docTitleMarginBottomPx: Number(event.target.value),
+                                  sectionTitleMarginBottomPx: Number(event.target.value),
                                 }))
                               }
                               className="w-full accent-primary"
-                              aria-label="Abstand unter Dokumenttitel"
+                              aria-label="Abstand unter Rubriktiteln"
                             />
                           </label>
-                        </div>
-                      </>
-                    }
-                    person={data.person}
-                    onChange={patchPerson}
-                    contactLabel={data.labels.kontakt ?? ""}
-                    onContactLabel={(v) => setLabel("kontakt", v)}
-                    personalInfoColons={design.personalInfoColons !== false}
-                    onPersonalInfoColons={(personalInfoColons) =>
-                      setDesign((current) => ({ ...current, personalInfoColons }))
-                    }
-                    personalInfoAligned={design.personalInfoAligned !== false}
-                    onPersonalInfoAligned={(personalInfoAligned) =>
-                      setDesign((current) => ({ ...current, personalInfoAligned }))
-                    }
-                  />
-                </div>
-              </Section>
 
-              {(canTakeCoverData || hasCoverElements) && (
-                <Section
-                  title="Vom Dossier übernehmen"
-                  open={open.uebernehmen}
-                  onToggle={() => toggle("uebernehmen")}
-                  order={0}
-                >
-                  <div className="flex flex-col gap-3 rounded-md border border-dashed p-2.5">
-                    {canTakeCoverData && (
-                      <>
-                        <p className="text-xs leading-relaxed text-muted-foreground">
-                          Gemeinsame Angaben und Design kommen im Lebenslauf aus dem Titelblatt.
-                          Deine CV-eigenen Inhalte wie Schule und Erfahrung bleiben erhalten.
-                        </p>
-
-                        <button
-                          type="button"
-                          onClick={syncAllFromCover}
-                          disabled={!cover}
-                          className="w-full rounded-md bg-primary px-3 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-45"
-                        >
-                          Alles übernehmen
-                        </button>
-                      </>
-                    )}
-                    {hasCoverElements && (
-                      <CoverElementImport
-                        target="Lebenslauf"
-                        willRevealExisting={!design.useElements && elements.length > 0}
-                        onImport={(source, ids) => {
-                          const copies = copyCoverElements(source, ids, elements);
-                          if (!copies.length) return;
-                          setElements((current) => [
-                            ...current,
-                            ...copies.map(({ field }) => field),
-                          ]);
-                          setElementStyles((current) => ({
-                            ...current,
-                            ...Object.fromEntries(
-                              copies.map(({ field, style }) => [field.id, style]),
-                            ),
-                          }));
-                          setDesign((current) => ({ ...current, useElements: true }));
-                          setSelectedSection(null);
-                          setSelected(copies[0].field.id);
-                          setStatus({
-                            kind: "ok",
-                            text: `${copies.length} vom Titelblatt kopiert`,
-                          });
-                        }}
-                      />
-                    )}
-                    {canTakeCoverData && (
-                      <>
-                        {coverChanged ? (
-                          <div
-                            role="status"
-                            className="rounded-md border border-sky-300/70 bg-sky-50 p-2.5 text-sky-950 dark:border-sky-800 dark:bg-sky-950/40 dark:text-sky-100"
-                          >
-                            <div className="text-xs font-semibold">Titelblatt wurde geändert</div>
-                            <p className="mt-1 text-[11px] leading-relaxed opacity-80">
-                              Du kannst alles neu übernehmen oder unten nur die gewünschte Auswahl.
-                            </p>
-                          </div>
-                        ) : null}
-
-                        <details className="rounded-md border bg-background">
-                          <summary className="cursor-pointer select-none px-3 py-2 text-xs font-medium">
-                            Auswahl anpassen
-                          </summary>
-                          <div className="grid gap-2 border-t p-3">
-                            {TAKEOVER_LABELS.map(({ key, label, hint }) => (
-                              <label key={key} className="flex items-start gap-2 text-xs">
-                                <input
-                                  type="checkbox"
-                                  className="mt-0.5"
-                                  checked={takeover[key]}
-                                  disabled={!cover}
-                                  onChange={(e) =>
-                                    setTakeover((t) => ({ ...t, [key]: e.target.checked }))
+                          <div className="flex flex-col gap-1 text-xs">
+                            <span className="text-muted-foreground">
+                              Trennlinie nach Rubriktitel
+                            </span>
+                            <div className="flex gap-1">
+                              {(
+                                [
+                                  ["full", "Ganze Breite"],
+                                  ["none", "Keine"],
+                                ] as const
+                              ).map(([id, label]) => (
+                                <button
+                                  key={id}
+                                  type="button"
+                                  aria-pressed={
+                                    (design.headingRule === "none" ? "none" : "full") === id
                                   }
-                                />
-                                <span>
-                                  <span className="block font-medium">{label}</span>
-                                  <span className="block text-muted-foreground">{hint}</span>
-                                </span>
-                              </label>
-                            ))}
-
-                            <button
-                              type="button"
-                              onClick={syncFromCover}
-                              disabled={!cover}
-                              className="mt-1 self-start rounded-md border border-input px-3 py-1.5 text-xs font-medium hover:bg-accent disabled:opacity-50"
-                            >
-                              Auswahl übernehmen
-                            </button>
+                                  onClick={() => setDesign((d) => ({ ...d, headingRule: id }))}
+                                  className={`flex-1 rounded-md border px-2 py-1.5 text-xs transition ${
+                                    (design.headingRule === "none" ? "none" : "full") === id
+                                      ? "border-foreground bg-accent"
+                                      : "border-input hover:border-foreground/40"
+                                  }`}
+                                >
+                                  {label}
+                                </button>
+                              ))}
+                            </div>
                           </div>
-                        </details>
-                      </>
-                    )}
-                  </div>
-                </Section>
-              )}
 
-              <Section
-                title={sectionLabel("schule")}
-                open={open.schule}
-                onToggle={() => toggle("schule")}
-                order={editorSectionOrder("schule")}
-                rubricTone={editorSectionOrder("schule")}
-                hint={`${data.schule.length}`}
-              >
-                {opts("schule")}
-                <FormCvEntries
-                  sectionId="schule"
-                  entries={data.schule}
-                  onChange={(schule) => patchData({ schule })}
-                  titelLabel="Schule / Stufe"
-                  ortLabel="Schulhaus, Ort"
-                />
-              </Section>
+                          <CitrusRubricControls
+                            design={design}
+                            onChange={(patch) => setDesign((current) => ({ ...current, ...patch }))}
+                          />
 
-              <Section
-                title={sectionLabel("erfahrung")}
-                open={open.erfahrung}
-                onToggle={() => toggle("erfahrung")}
-                order={editorSectionOrder("erfahrung")}
-                rubricTone={editorSectionOrder("erfahrung")}
-                hint={`${data.erfahrung.length}`}
-              >
-                {opts("erfahrung")}
-                <FormCvEntries
-                  sectionId="erfahrung"
-                  entries={data.erfahrung}
-                  onChange={(erfahrung) => patchData({ erfahrung })}
-                  titelLabel="Was hast du gemacht?"
-                  ortLabel="Betrieb, Ort"
-                />
-              </Section>
+                          <span className="text-[11px] leading-relaxed text-muted-foreground/80">
+                            Gilt gemeinsam für Schulbildung, Praktika, Sprachen, Stärken, Hobbys,
+                            Referenzen und eigene Rubriken.
+                          </span>
+                        </div>
 
-              <Section
-                title={sectionLabel("sprachen")}
-                open={open.sprachen}
-                onToggle={() => toggle("sprachen")}
-                order={editorSectionOrder("sprachen")}
-                rubricTone={editorSectionOrder("sprachen")}
-                hint={`${data.sprachen.length}`}
-              >
-                {opts("sprachen")}
-                <FormCvSprachen
-                  list={data.sprachen}
-                  onChange={(sprachen) => patchData({ sprachen })}
-                />
-              </Section>
-
-              <Section
-                title={sectionLabel("staerken")}
-                open={open.staerken}
-                onToggle={() => toggle("staerken")}
-                order={editorSectionOrder("staerken")}
-                rubricTone={editorSectionOrder("staerken")}
-                hint={`${data.staerken.length}`}
-              >
-                {opts("staerken")}
-                <FormCvLines
-                  sectionId="staerken"
-                  ids={data.lineIds?.staerken}
-                  list={data.staerken}
-                  onChange={(staerken, ids) =>
-                    patchData({ staerken, lineIds: { ...data.lineIds, staerken: ids } })
-                  }
-                  placeholder="z. B. Zuverlässig und pünktlich"
-                  addLabel="+ Stärke"
-                />
-              </Section>
-
-              <Section
-                title={sectionLabel("hobbys")}
-                open={open.hobbys}
-                onToggle={() => toggle("hobbys")}
-                order={editorSectionOrder("hobbys")}
-                rubricTone={editorSectionOrder("hobbys")}
-                hint={`${data.hobbys.length}`}
-              >
-                {opts("hobbys")}
-                <FormCvLines
-                  sectionId="hobbys"
-                  ids={data.lineIds?.hobbys}
-                  list={data.hobbys}
-                  onChange={(hobbys, ids) =>
-                    patchData({ hobbys, lineIds: { ...data.lineIds, hobbys: ids } })
-                  }
-                  placeholder="z. B. Volleyball im Verein"
-                  addLabel="+ Hobby"
-                />
-              </Section>
-
-              <Section
-                title={sectionLabel("referenzen")}
-                open={open.referenzen}
-                onToggle={() => toggle("referenzen")}
-                order={editorSectionOrder("referenzen")}
-                rubricTone={editorSectionOrder("referenzen")}
-                hint={`${data.referenzen.length}`}
-              >
-                {opts("referenzen")}
-                <label
-                  data-cv-reference-columns-control
-                  className="mb-3 flex items-start gap-2 rounded-md border bg-muted/20 px-2.5 py-2 text-xs"
-                >
-                  <input
-                    type="checkbox"
-                    className="mt-0.5"
-                    checked={data.referencesSideBySide !== false}
-                    onChange={(event) => patchData({ referencesSideBySide: event.target.checked })}
-                  />
-                  <span>
-                    <span className="block font-medium">Referenzen nebeneinander</span>
-                    <span className="mt-0.5 block leading-relaxed text-muted-foreground">
-                      Bei voller Breite stehen jeweils 2 Referenzen nebeneinander. Bei halber Breite
-                      werden sie automatisch untereinander dargestellt.
-                    </span>
-                  </span>
-                </label>
-                <FormCvReferenzen
-                  list={data.referenzen}
-                  onChange={(referenzen) => patchData({ referenzen })}
-                />
-              </Section>
-
-              {(data.customSections ?? []).map((section) => {
-                const key = customSectionKey(section.id);
-                return (
-                  <Section
-                    key={section.id}
-                    title={section.title.trim() || "Eigene Rubrik"}
-                    open={!!open[key]}
-                    onToggle={() => toggle(key)}
-                    order={editorSectionOrder(key)}
-                    rubricTone={editorSectionOrder(key)}
-                    hint={`${section.entries.length}`}
-                    action={
-                      section.preset === "familie" ? undefined : (
-                        <button
-                          type="button"
-                          onClick={() => removeCustomSection(section.id)}
-                          className="rounded px-2 py-1 text-xs text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                          aria-label={`${section.title || "Eigene Rubrik"} löschen`}
-                          title="Rubrik löschen"
-                        >
-                          Löschen
-                        </button>
-                      )
-                    }
-                  >
-                    <div className="mb-2 flex flex-col gap-2 border-b pb-2">
-                      <label className="flex flex-col gap-1 text-xs">
-                        <span className="text-muted-foreground">Rubriktitel</span>
-                        <input
-                          data-dossier-field-id={`cv.section.${key}.heading`}
-                          value={section.title}
-                          onChange={(event) =>
-                            patchCustomSection(section.id, { title: event.target.value })
-                          }
-                          placeholder="z. B. Projekte oder Kurse"
-                          className="rounded-md border border-input bg-background px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-                        />
-                      </label>
-                      <SectionLayoutControls
-                        section={key}
-                        layout={cvSectionLayout(data, key)}
-                        onLayout={(patch) => setSectionLayout(key, patch)}
-                      />
-                    </div>
-                    {section.preset === "familie" ? (
-                      <div className="mb-2 grid gap-2">
-                        <p className="rounded-md bg-muted/40 px-2.5 py-2 text-xs leading-relaxed text-muted-foreground">
-                          Optionaler Bereich. Sinnvolle Aufteilung: „Eltern“ mit Namen und Berufen
-                          sowie „Geschwister“ mit Jahrgang und Tätigkeit. Die Angaben erscheinen
-                          erst im CV, wenn du sie einträgst.
-                        </p>
-                        <StructuredRowLayoutControls
-                          value={normalizeCvStructuredRowLayout(section.rowLayout)}
-                          onChange={(patch) =>
-                            patchCustomSection(section.id, {
-                              rowLayout: normalizeCvStructuredRowLayout({
-                                ...section.rowLayout,
-                                ...patch,
-                              }),
-                            })
-                          }
-                        />
-                      </div>
-                    ) : section.preset === "digitale-kenntnisse" ? (
-                      <p className="mb-2 rounded-md bg-muted/40 px-2.5 py-2 text-xs leading-relaxed text-muted-foreground">
-                        Programme und Technologien mit Niveau oder konkreter Anwendung angeben, z.
-                        B. „Excel – Grundkenntnisse, einfache Formeln“. Allgemeine PC-Nutzung musst
-                        du nicht aufführen.
-                      </p>
-                    ) : null}
-                    <FormCvEntries
-                      sectionId={key}
-                      entries={section.entries}
-                      onChange={(entries) => patchCustomSection(section.id, { entries })}
-                      titelLabel={
-                        section.preset === "familie"
-                          ? "Bezug"
-                          : section.preset === "digitale-kenntnisse"
-                            ? "Programm / Technologie"
-                            : "Titel"
-                      }
-                      ortLabel={
-                        section.preset === "familie"
-                          ? "Name / Beruf"
-                          : section.preset === "digitale-kenntnisse"
-                            ? "Niveau / Anwendung"
-                            : "Ort / Organisation"
-                      }
-                      placement={null}
-                    />
-                  </Section>
-                );
-              })}
-            </div>
-
-            <Section
-              title="Rubriken anordnen"
-              open={open.rubriken}
-              onToggle={() => toggle("rubriken")}
-              hint={`${cvSectionOrder(data).length}`}
-            >
-              <div className="flex flex-col gap-3">
-                <p className="text-xs leading-relaxed text-muted-foreground">
-                  Ziehe ganze Rubriken in die gewünschte Reihenfolge oder verschiebe sie auf die
-                  andere Seite.
-                </p>
-                {([1, 2] as const).map((page) => {
-                  const pageKeys = cvSectionOrder(data).filter(
-                    (key) => cvSectionLayout(data, key).page === page,
-                  );
-                  return (
-                    <div key={page} className="rounded-md border bg-muted/20 p-2">
-                      <div className="mb-2 text-xs font-semibold">Seite {page}</div>
-                      <div
-                        className="flex min-h-10 flex-col gap-1"
-                        onDragOver={(event) => event.preventDefault()}
-                        onDrop={(event) => {
-                          event.preventDefault();
-                          const key =
-                            draggedSection ||
-                            (event.dataTransfer.getData("text/plain") as CvLayoutSectionKey);
-                          if (cvSectionOrder(data).includes(key)) dropSection(key, page, null);
-                        }}
-                      >
-                        {pageKeys.map((key, index) => (
-                          <div
-                            key={key}
-                            onDragOver={(event) => event.preventDefault()}
-                            onDrop={(event) => {
-                              event.preventDefault();
-                              event.stopPropagation();
-                              const dropped =
-                                draggedSection ||
-                                (event.dataTransfer.getData("text/plain") as CvLayoutSectionKey);
-                              if (cvSectionOrder(data).includes(dropped) && dropped !== key) {
-                                dropSection(dropped, page, key);
-                              }
-                            }}
-                            className={`flex items-center gap-1.5 rounded border bg-background px-2 py-1.5 text-xs ${
-                              draggedSection === key ? "opacity-50" : ""
-                            }`}
-                          >
-                            <span
-                              draggable
-                              onDragStart={(event) => {
-                                setDraggedSection(key);
-                                event.dataTransfer.effectAllowed = "move";
-                                event.dataTransfer.setData("text/plain", key);
-                              }}
-                              onDragEnd={() => setDraggedSection(null)}
-                              aria-hidden="true"
-                              className="cursor-grab select-none text-base leading-none text-muted-foreground"
-                              title="Rubrik ziehen"
-                            >
-                              ⋮⋮
-                            </span>
-                            <span className="min-w-0 flex-1 truncate font-medium">
-                              {sectionDisplayLabel(key)}
-                            </span>
-                            <button
-                              type="button"
-                              disabled={index === 0}
-                              onClick={() => reorderSection(key, -1)}
-                              className="rounded px-1.5 py-1 hover:bg-accent disabled:opacity-30"
-                              aria-label={`${sectionDisplayLabel(key)} nach oben`}
-                            >
-                              ↑
-                            </button>
-                            <button
-                              type="button"
-                              disabled={index === pageKeys.length - 1}
-                              onClick={() => reorderSection(key, 1)}
-                              className="rounded px-1.5 py-1 hover:bg-accent disabled:opacity-30"
-                              aria-label={`${sectionDisplayLabel(key)} nach unten`}
-                            >
-                              ↓
-                            </button>
-                            <CompactPageSelect
-                              page={page}
-                              label={sectionDisplayLabel(key)}
-                              onChange={(nextPage) => setSectionLayout(key, { page: nextPage })}
-                            />
-                          </div>
-                        ))}
-                        {!pageKeys.length && (
-                          <div className="rounded border border-dashed px-2 py-3 text-center text-[11px] text-muted-foreground">
-                            Rubrik hier ablegen
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
-                <select
-                  defaultValue=""
-                  onChange={(event) => {
-                    const preset = event.target.value as CvCustomSectionPresetKey;
-                    if (preset) addCustomSection(preset);
-                    event.target.value = "";
-                  }}
-                  className="rounded-md border border-input bg-background px-3 py-2 text-xs font-medium hover:bg-accent focus:outline-none focus:ring-2 focus:ring-ring"
-                  aria-label="Rubrik hinzufügen"
-                >
-                  <option value="" disabled>
-                    + Rubrik hinzufügen …
-                  </option>
-                  {CV_CUSTOM_SECTION_PRESETS.map((preset) => (
-                    <option key={preset.key} value={preset.key}>
-                      {preset.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </Section>
-
-            <div className="flex flex-col gap-3">
-              <div className="mt-2 h-px bg-border" />
-
-              <Section
-                title="Vorlage"
-                open={open.vorlage}
-                onToggle={() => toggle("vorlage")}
-                hint={activeTemplate.name}
-              >
-                <div className="flex flex-col gap-4">
-                  <label className="flex flex-col gap-2 text-xs">
-                    <span className="flex items-center justify-between">
-                      <span className="text-muted-foreground">
-                        Hintergrund-Motiv {Math.round(design.bgOpacity * 100)} % sichtbar
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setDesign((d) => ({ ...d, bgOpacity: DEFAULT_BG_OPACITY }))}
-                        className="text-muted-foreground underline hover:text-foreground"
-                      >
-                        {Math.round(DEFAULT_BG_OPACITY * 100)} %
-                      </button>
-                    </span>
-                    <input
-                      type="range"
-                      min={0}
-                      max={100}
-                      step={1}
-                      value={Math.round(design.bgOpacity * 100)}
-                      onChange={(e) =>
-                        setDesign((d) => ({ ...d, bgOpacity: Number(e.target.value) / 100 }))
-                      }
-                      className="w-full accent-primary"
-                    />
-                    <span className="text-muted-foreground/80">
-                      Gilt für die Zierde – Kreise, Verläufe, Formen. Was die Vorlage ausmacht
-                      (Spalte, Farbband, Karte), bleibt immer sichtbar, sonst wäre sie nicht
-                      wiederzuerkennen.
-                    </span>
-                  </label>
-
-                  <div>
-                    <TemplatePicker
-                      value={design.template}
-                      onChange={(template) =>
-                        setDesign((d) => ({ ...d, template, colors: defaultColors(template) }))
-                      }
-                    />
-                  </div>
-                </div>
-              </Section>
-
-              <Section title="Header & Footer" open={open.chrome} onToggle={() => toggle("chrome")}>
-                <DossierChromeControls scope="cv" />
-                <DossierChromeDocumentContentControls
-                  scope="cv"
-                  value={design.chromeContent}
-                  defaultTitle={data.titel?.trim() || DEFAULT_CV_TITLE}
-                  onChange={(chromeContent) =>
-                    setDesign((current) => ({ ...current, chromeContent }))
-                  }
-                />
-              </Section>
-
-              <Section title="Layout" open={open.layout} onToggle={() => toggle("layout")}>
-                <div className="flex flex-col gap-3">
-                  {elements.length > 0 && (
-                    <label className="flex items-center gap-2 text-sm">
-                      <input
-                        type="checkbox"
-                        checked={design.useElements}
-                        onChange={(event) =>
-                          setDesign((current) => ({
-                            ...current,
-                            useElements: event.target.checked,
-                          }))
-                        }
-                      />
-                      Freie Elemente anzeigen
-                    </label>
-                  )}
-                  <CvPageMarginsControl design={design} chromeOptions={chromeOptions} />
-
-                  <label className="flex flex-col gap-1 text-xs">
-                    <span className="text-muted-foreground">
-                      Seitenspalte{" "}
-                      {Math.round((design.sidebarPct ?? CV_TYPE_DEFAULTS.sidebarPct) * 100)}
-                      {" / "}
-                      {100 - Math.round((design.sidebarPct ?? CV_TYPE_DEFAULTS.sidebarPct) * 100)}
-                    </span>
-                    <input
-                      type="range"
-                      min={Math.round(SIDEBAR_PCT_MIN * 100)}
-                      max={Math.round(SIDEBAR_PCT_MAX * 100)}
-                      step={1}
-                      value={Math.round((design.sidebarPct ?? CV_TYPE_DEFAULTS.sidebarPct) * 100)}
-                      onChange={(e) =>
-                        setDesign((d) => ({ ...d, sidebarPct: Number(e.target.value) / 100 }))
-                      }
-                      className="w-full accent-primary"
-                    />
-                    <span className="text-muted-foreground/80">
-                      Gilt für den Aufbau „Sidebar". Vorlagen mit eigener Farbspalte behalten deren
-                      Breite vom Titelblatt.
-                    </span>
-                  </label>
-                </div>
-              </Section>
-
-              <Section
-                title="Farben"
-                open={open.farben}
-                onToggle={() => toggle("farben")}
-                hint={`${activeTemplate.slots.length}`}
-              >
-                <div className="grid gap-4">
-                  <div
-                    data-cv-paper-color-control
-                    className="grid gap-2 rounded-md border border-input p-3"
-                  >
-                    <div className="flex items-center justify-between gap-3">
-                      <label className="flex min-w-0 items-center gap-2 text-xs font-medium">
-                        <input
-                          type="color"
-                          aria-label="Seitenhintergrund des Lebenslaufs"
-                          value={resolveCvPaperColor(design)}
-                          onChange={(event) =>
-                            setDesign((current) => ({
-                              ...current,
-                              paperColor: event.target.value,
-                            }))
-                          }
-                          className="h-8 w-10 shrink-0 cursor-pointer rounded border-0 bg-transparent p-0"
-                        />
-                        <span>Seitenhintergrund</span>
-                      </label>
-                      <button
-                        type="button"
-                        disabled={!design.paperColor}
-                        onClick={() => setDesign((current) => ({ ...current, paperColor: null }))}
-                        className="text-xs text-muted-foreground underline hover:text-foreground disabled:cursor-default disabled:no-underline disabled:opacity-45"
-                      >
-                        Automatisch
-                      </button>
-                    </div>
-                    <span className="text-[11px] leading-snug text-muted-foreground">
-                      Gilt bei jeder Vorlage für das Papier des Lebenslaufs. Ohne eigene Textfarbe
-                      passt sich die Schrift automatisch an.
-                    </span>
-                  </div>
-
-                  <DocumentTextColorControl
-                    ariaLabel="Textfarbe des Lebenslaufs"
-                    value={resolveCvPalette(design).ink}
-                    customValue={design.colors.cvInk}
-                    paperColor={resolveCvPaperColor(design)}
-                    description="Gilt für den normalen CV-Text. Sekundärtext und Rubriktitel können darunter separat angepasst werden."
-                    onChange={(cvInk) =>
-                      setDesign((current) => ({
-                        ...current,
-                        colors: { ...current.colors, cvInk },
-                      }))
-                    }
-                    onAuto={() =>
-                      setDesign((current) => ({
-                        ...current,
-                        colors: { ...current.colors, cvInk: "" },
-                      }))
-                    }
-                  />
-
-                  <div className="border-t pt-4">
-                    <ColorChooser
-                      slots={activeTemplate.slots}
-                      colors={design.colors}
-                      onChange={(key, value) =>
-                        setDesign((d) => ({ ...d, colors: { ...d.colors, [key]: value } }))
-                      }
-                      onApplyPalette={(next) => setDesign((d) => ({ ...d, colors: next }))}
-                      onReset={() =>
-                        setDesign((d) => ({ ...d, colors: defaultColors(d.template) }))
-                      }
-                      cvSectionTitleColor={{
-                        value:
-                          design.sectionTitleColor ??
-                          design.colors.cvHeading ??
-                          resolveCvPalette(design).accent,
-                        onChange: (sectionTitleColor) =>
-                          setDesign((current) => ({ ...current, sectionTitleColor })),
-                        onAuto: () =>
-                          setDesign((current) => ({
-                            ...current,
-                            sectionTitleColor: undefined,
-                          })),
-                      }}
-                    />
-                  </div>
-                </div>
-              </Section>
-
-              <Section
-                title="Schrift"
-                open={open.typo}
-                onToggle={() => toggle("typo")}
-                hint={`${Math.round((design.bodyScale ?? CV_TYPE_DEFAULTS.bodyScale) * 100)} %`}
-              >
-                <div className="flex flex-col gap-3">
-                  <DossierHyphenationControl />
-
-                  <label className="flex flex-col gap-1 text-xs">
-                    <span className="text-muted-foreground">Schriftart gesamtes Dossier</span>
-                    <select
-                      value={design.font ?? "template"}
-                      onChange={(event) => {
-                        const value = event.target.value;
-                        setDesign((current) => ({
-                          ...current,
-                          font:
-                            value !== "template" && value in FONT_LABELS
-                              ? (value as FontKey)
-                              : undefined,
-                        }));
-                      }}
-                      className="rounded-md border border-input bg-background px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-                    >
-                      <option value="template">Passend zur Vorlage</option>
-                      {(Object.entries(FONT_LABELS) as Array<[FontKey, string]>).map(
-                        ([font, label]) => (
-                          <option key={font} value={font}>
-                            {label}
-                          </option>
-                        ),
-                      )}
-                    </select>
-                    <span className="text-muted-foreground/80">
-                      Dieselbe Auswahl wie im Titelblatt. Freie Textfelder können einzeln abweichen.
-                    </span>
-                  </label>
-
-                  <div className="grid gap-3 rounded-md border bg-muted/20 p-2.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="text-xs font-semibold">Rubriktitel gestalten</div>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setDesign((current) => ({
-                            ...current,
-                            sectionTitleFontSizePx: undefined,
-                            sectionTitleColor: undefined,
-                            sectionTitleBold: undefined,
-                            sectionTitleItalic: undefined,
-                            sectionTitleUnderline: undefined,
-                            sectionTitleMarginBottomPx: undefined,
-                            headingRule: CV_TYPE_DEFAULTS.headingRule,
-                          }))
-                        }
-                        className="text-xs text-muted-foreground underline hover:text-foreground"
-                      >
-                        Vorlage
-                      </button>
-                    </div>
-
-                    <label className="flex flex-col gap-1 text-xs">
-                      <span className="text-muted-foreground">
-                        Schriftgrösse {design.sectionTitleFontSizePx ?? rubricDefaultPx} px
-                      </span>
-                      <input
-                        type="range"
-                        min={CV_SECTION_TITLE_FONT_SIZE_MIN}
-                        max={CV_SECTION_TITLE_FONT_SIZE_MAX}
-                        step={1}
-                        value={design.sectionTitleFontSizePx ?? rubricDefaultPx}
-                        onChange={(event) =>
-                          setDesign((current) => ({
-                            ...current,
-                            sectionTitleFontSizePx: Number(event.target.value),
-                          }))
-                        }
-                        className="w-full accent-primary"
-                        aria-label="Schriftgrösse Rubriktitel"
-                      />
-                    </label>
-
-                    <div className="flex flex-wrap items-center gap-2 text-xs">
-                      <span className="text-muted-foreground">Schriftfarbe</span>
-                      <input
-                        type="color"
-                        value={
-                          design.sectionTitleColor ??
-                          design.colors.accent ??
-                          design.colors.primary ??
-                          "#6b7280"
-                        }
-                        onChange={(event) =>
-                          setDesign((current) => ({
-                            ...current,
-                            sectionTitleColor: event.target.value,
-                          }))
-                        }
-                        className="h-7 w-10 cursor-pointer rounded border border-input bg-background"
-                        aria-label="Schriftfarbe Rubriktitel"
-                      />
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setDesign((current) => ({ ...current, sectionTitleColor: undefined }))
-                        }
-                        className="text-muted-foreground underline hover:text-foreground"
-                      >
-                        Standardfarbe
-                      </button>
-                    </div>
-
-                    <div className="grid grid-cols-3 gap-1">
-                      {(
-                        [
-                          ["sectionTitleBold", "Fett", CV_SECTION_TITLE_DEFAULTS.bold, "font-bold"],
-                          [
-                            "sectionTitleItalic",
-                            "Kursiv",
-                            CV_SECTION_TITLE_DEFAULTS.italic,
-                            "italic",
-                          ],
-                          [
-                            "sectionTitleUnderline",
-                            "Unterstrichen",
-                            CV_SECTION_TITLE_DEFAULTS.underline,
-                            "underline",
-                          ],
-                        ] as const
-                      ).map(([key, label, fallback, textClass]) => {
-                        const active = design[key] ?? fallback;
-                        return (
-                          <button
-                            key={key}
-                            type="button"
-                            aria-pressed={active}
-                            onClick={() =>
-                              setDesign((current) => ({
-                                ...current,
-                                [key]: !(current[key] ?? fallback),
-                              }))
-                            }
-                            className={`rounded-md border px-2 py-1.5 text-xs ${textClass} ${
-                              active
-                                ? "border-foreground bg-accent"
-                                : "border-input hover:border-foreground/40"
-                            }`}
-                          >
-                            {label}
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    <label className="flex flex-col gap-1 text-xs">
-                      <span className="text-muted-foreground">
-                        Abstand nach unten{" "}
-                        {design.sectionTitleMarginBottomPx ??
-                          CV_SECTION_TITLE_DEFAULTS.marginBottomPx}{" "}
-                        px
-                      </span>
-                      <input
-                        type="range"
-                        min={0}
-                        max={CV_SECTION_TITLE_MARGIN_BOTTOM_MAX}
-                        step={1}
-                        value={
-                          design.sectionTitleMarginBottomPx ??
-                          CV_SECTION_TITLE_DEFAULTS.marginBottomPx
-                        }
-                        onChange={(event) =>
-                          setDesign((current) => ({
-                            ...current,
-                            sectionTitleMarginBottomPx: Number(event.target.value),
-                          }))
-                        }
-                        className="w-full accent-primary"
-                        aria-label="Abstand unter Rubriktiteln"
-                      />
-                    </label>
-
-                    <div className="flex flex-col gap-1 text-xs">
-                      <span className="text-muted-foreground">Trennlinie nach Rubriktitel</span>
-                      <div className="flex gap-1">
                         {(
                           [
-                            ["full", "Ganze Breite"],
-                            ["none", "Keine"],
+                            ["titleScale", "Name", "Der Name oben."],
+                            [
+                              "headingScale",
+                              "Untertitel / Rubriken-Basis",
+                              "Untertitel sowie die Vorlagen-Grösse der Rubriken. Eine eigene Rubriktitel-Grösse überschreibt sie.",
+                            ],
+                            [
+                              "bodyScale",
+                              "Fliesstext",
+                              "Alles Übrige. Mehr Text passt bei kleinerer Schrift auf eine Seite.",
+                            ],
                           ] as const
-                        ).map(([id, label]) => (
-                          <button
-                            key={id}
-                            type="button"
-                            aria-pressed={(design.headingRule === "none" ? "none" : "full") === id}
-                            onClick={() => setDesign((d) => ({ ...d, headingRule: id }))}
-                            className={`flex-1 rounded-md border px-2 py-1.5 text-xs transition ${
-                              (design.headingRule === "none" ? "none" : "full") === id
-                                ? "border-foreground bg-accent"
-                                : "border-input hover:border-foreground/40"
-                            }`}
-                          >
-                            {label}
-                          </button>
+                        ).map(([key, label, hint]) => (
+                          <label key={key} className="flex flex-col gap-1 text-xs">
+                            <span className="text-muted-foreground">
+                              {label} {Math.round((design[key] ?? CV_TYPE_DEFAULTS[key]) * 100)} %
+                            </span>
+                            <input
+                              type="range"
+                              min={Math.round(CV_SCALE_MIN * 100)}
+                              max={Math.round(CV_SCALE_MAX * 100)}
+                              step={5}
+                              value={Math.round((design[key] ?? CV_TYPE_DEFAULTS[key]) * 100)}
+                              onChange={(e) =>
+                                setDesign((d) => ({ ...d, [key]: Number(e.target.value) / 100 }))
+                              }
+                              className="w-full accent-primary"
+                            />
+                            <span className="text-muted-foreground/80">{hint}</span>
+                          </label>
                         ))}
                       </div>
-                    </div>
-
-                    <CitrusRubricControls
-                      design={design}
-                      onChange={(patch) => setDesign((current) => ({ ...current, ...patch }))}
-                    />
-
-                    <span className="text-[11px] leading-relaxed text-muted-foreground/80">
-                      Gilt gemeinsam für Schulbildung, Praktika, Sprachen, Stärken, Hobbys,
-                      Referenzen und eigene Rubriken.
-                    </span>
+                    </Section>
                   </div>
 
-                  {(
-                    [
-                      ["titleScale", "Name", "Der Name oben."],
-                      [
-                        "headingScale",
-                        "Untertitel / Rubriken-Basis",
-                        "Untertitel sowie die Vorlagen-Grösse der Rubriken. Eine eigene Rubriktitel-Grösse überschreibt sie.",
-                      ],
-                      [
-                        "bodyScale",
-                        "Fliesstext",
-                        "Alles Übrige. Mehr Text passt bei kleinerer Schrift auf eine Seite.",
-                      ],
-                    ] as const
-                  ).map(([key, label, hint]) => (
-                    <label key={key} className="flex flex-col gap-1 text-xs">
-                      <span className="text-muted-foreground">
-                        {label} {Math.round((design[key] ?? CV_TYPE_DEFAULTS[key]) * 100)} %
-                      </span>
-                      <input
-                        type="range"
-                        min={Math.round(CV_SCALE_MIN * 100)}
-                        max={Math.round(CV_SCALE_MAX * 100)}
-                        step={5}
-                        value={Math.round((design[key] ?? CV_TYPE_DEFAULTS[key]) * 100)}
-                        onChange={(e) =>
-                          setDesign((d) => ({ ...d, [key]: Number(e.target.value) / 100 }))
-                        }
-                        className="w-full accent-primary"
-                      />
-                      <span className="text-muted-foreground/80">{hint}</span>
-                    </label>
-                  ))}
-                </div>
-              </Section>
-            </div>
+                  <Section
+                    title="Rubriken anordnen"
+                    open={open.rubriken}
+                    onToggle={() => toggle("rubriken")}
+                    hint={`${cvSectionOrder(data).length}`}
+                  >
+                    <div className="flex flex-col gap-3">
+                      <p className="text-xs leading-relaxed text-muted-foreground">
+                        Ziehe ganze Rubriken in die gewünschte Reihenfolge oder verschiebe sie auf
+                        die andere Seite.
+                      </p>
+                      {([1, 2] as const).map((page) => {
+                        const pageKeys = cvSectionOrder(data).filter(
+                          (key) => cvSectionLayout(data, key).page === page,
+                        );
+                        return (
+                          <div key={page} className="rounded-md border bg-muted/20 p-2">
+                            <div className="mb-2 text-xs font-semibold">Seite {page}</div>
+                            <div
+                              className="flex min-h-10 flex-col gap-1"
+                              onDragOver={(event) => event.preventDefault()}
+                              onDrop={(event) => {
+                                event.preventDefault();
+                                const key =
+                                  draggedSection ||
+                                  (event.dataTransfer.getData("text/plain") as CvLayoutSectionKey);
+                                if (cvSectionOrder(data).includes(key))
+                                  dropSection(key, page, null);
+                              }}
+                            >
+                              {pageKeys.map((key, index) => (
+                                <div
+                                  key={key}
+                                  onDragOver={(event) => event.preventDefault()}
+                                  onDrop={(event) => {
+                                    event.preventDefault();
+                                    event.stopPropagation();
+                                    const dropped =
+                                      draggedSection ||
+                                      (event.dataTransfer.getData(
+                                        "text/plain",
+                                      ) as CvLayoutSectionKey);
+                                    if (cvSectionOrder(data).includes(dropped) && dropped !== key) {
+                                      dropSection(dropped, page, key);
+                                    }
+                                  }}
+                                  className={`flex items-center gap-1.5 rounded border bg-background px-2 py-1.5 text-xs ${
+                                    draggedSection === key ? "opacity-50" : ""
+                                  }`}
+                                >
+                                  <span
+                                    draggable
+                                    onDragStart={(event) => {
+                                      setDraggedSection(key);
+                                      event.dataTransfer.effectAllowed = "move";
+                                      event.dataTransfer.setData("text/plain", key);
+                                    }}
+                                    onDragEnd={() => setDraggedSection(null)}
+                                    aria-hidden="true"
+                                    className="cursor-grab select-none text-base leading-none text-muted-foreground"
+                                    title="Rubrik ziehen"
+                                  >
+                                    ⋮⋮
+                                  </span>
+                                  <span className="min-w-0 flex-1 truncate font-medium">
+                                    {sectionDisplayLabel(key)}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    disabled={index === 0}
+                                    onClick={() => reorderSection(key, -1)}
+                                    className="rounded px-1.5 py-1 hover:bg-accent disabled:opacity-30"
+                                    aria-label={`${sectionDisplayLabel(key)} nach oben`}
+                                  >
+                                    ↑
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={index === pageKeys.length - 1}
+                                    onClick={() => reorderSection(key, 1)}
+                                    className="rounded px-1.5 py-1 hover:bg-accent disabled:opacity-30"
+                                    aria-label={`${sectionDisplayLabel(key)} nach unten`}
+                                  >
+                                    ↓
+                                  </button>
+                                  <CompactPageSelect
+                                    page={page}
+                                    label={sectionDisplayLabel(key)}
+                                    onChange={(nextPage) =>
+                                      setSectionLayout(key, { page: nextPage })
+                                    }
+                                  />
+                                </div>
+                              ))}
+                              {!pageKeys.length && (
+                                <div className="rounded border border-dashed px-2 py-3 text-center text-[11px] text-muted-foreground">
+                                  Rubrik hier ablegen
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                      <select
+                        defaultValue=""
+                        onChange={(event) => {
+                          const preset = event.target.value as CvCustomSectionPresetKey;
+                          if (preset) addCustomSection(preset);
+                          event.target.value = "";
+                        }}
+                        className="rounded-md border border-input bg-background px-3 py-2 text-xs font-medium hover:bg-accent focus:outline-none focus:ring-2 focus:ring-ring"
+                        aria-label="Rubrik hinzufügen"
+                      >
+                        <option value="" disabled>
+                          + Rubrik hinzufügen …
+                        </option>
+                        {CV_CUSTOM_SECTION_PRESETS.map((preset) => (
+                          <option key={preset.key} value={preset.key}>
+                            {preset.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </Section>
+                </>
+              }
+            />
             <EditorNextDocument part="cv" onSave={saveDraftNow} />
           </div>
         </ResizableEditorPanel>

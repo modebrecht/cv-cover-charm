@@ -41,6 +41,7 @@ import {
   EditorFormToggle,
   EditorNextDocument,
 } from "@/components/dossier/EditorDocumentNavigation";
+import { EditorAreaTabs } from "@/components/dossier/EditorAreaTabs";
 import { ResizableEditorPanel } from "@/components/dossier/ResizableEditorPanel";
 import { AttachmentListEditor } from "@/components/dossier/AttachmentListEditor";
 import { SaveStatus, type SaveState } from "@/components/dossier/SaveStatus";
@@ -1093,169 +1094,522 @@ function Anschreiben() {
       <div className="relative flex min-h-0 flex-1 overflow-hidden">
         <ResizableEditorPanel open={panelOpen}>
           <div className="flex flex-col gap-3 p-3 pb-12 sm:p-4">
-            {letterPagination.issue ? (
-              <div
-                role="alert"
-                data-letter-pagination-issue={letterPagination.issue.code}
-                className="rounded-lg border border-amber-300/80 bg-amber-50 px-3 py-2.5 text-xs leading-relaxed text-amber-950 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-100"
-              >
-                <div className="font-semibold">Inhalt kann nicht sicher umbrochen werden</div>
-                <div>{letterPagination.issue.message}</div>
-              </div>
-            ) : null}
+            <EditorAreaTabs
+              fill={
+                <>
+                  {letterPagination.issue ? (
+                    <div
+                      role="alert"
+                      data-letter-pagination-issue={letterPagination.issue.code}
+                      className="rounded-lg border border-amber-300/80 bg-amber-50 px-3 py-2.5 text-xs leading-relaxed text-amber-950 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-100"
+                    >
+                      <div className="font-semibold">Inhalt kann nicht sicher umbrochen werden</div>
+                      <div>{letterPagination.issue.message}</div>
+                    </div>
+                  ) : null}
 
-            {pdfError ? (
-              <div
-                role="status"
-                className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs text-destructive"
-              >
-                {pdfError}
-              </div>
-            ) : null}
+                  {pdfError ? (
+                    <div
+                      role="status"
+                      className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs text-destructive"
+                    >
+                      {pdfError}
+                    </div>
+                  ) : null}
 
-            <Section title="Briefinhalt" open={open.brief} onToggle={() => toggle("brief")}>
-              <div className="grid gap-3">
-                <Field
-                  label="Titel / Betreff"
-                  fieldId={LETTER_FIELD_IDS.betreff}
-                  value={data.betreff}
-                  onChange={(value) => patch({ betreff: value })}
-                  placeholder="Bewerbung um eine Lehrstelle als …"
-                />
-                {data.bodyMode === "legacy-import-v1" && (
-                  <p className="text-sm text-muted-foreground" role="status">
-                    Dieser importierte Brief bleibt wegen individueller Formatierung, Abstände oder
-                    platzierter Bilder im bisherigen Modus. So bleibt sein Layout erhalten.
-                  </p>
-                )}
-                {completeBody ? (
-                  <p className="text-sm font-medium">Brieftext (inkl. Anrede und Gruss)</p>
-                ) : (
-                  <Field
-                    label="Anrede"
-                    fieldId={LETTER_FIELD_IDS.anrede}
-                    value={data.anrede}
-                    onChange={(value) => patch({ anrede: value })}
-                  />
-                )}
-                <LetterRichTextEditor
-                  {...editorBody}
-                  completeBody={completeBody}
-                  onChange={({ text, richTextHtml }) => {
-                    if (
-                      text === editorBody.text &&
-                      richTextHtml === (editorBody.richTextHtml ?? "")
-                    )
-                      return;
-                    patch({
-                      text,
-                      richTextHtml,
-                      ...(completeBody
-                        ? {
-                            bodyMode: "unified-v1",
-                            importedBody: undefined,
-                            anrede: "",
-                            gruss: "",
-                            unterschrift: "",
-                          }
-                        : {}),
-                    });
-                  }}
-                />
-                <div className="grid grid-cols-2 gap-2">
-                  <Field
-                    label="Ort"
-                    fieldId={LETTER_FIELD_IDS.ort}
-                    value={data.ort}
-                    onChange={(value) => patch({ ort: value })}
-                  />
-                  <Field
-                    label="Datum"
-                    fieldId={LETTER_FIELD_IDS.datum}
-                    value={data.datum}
-                    onChange={(value) => patch({ datum: value })}
-                    placeholder="25.08.2026"
-                  />
-                </div>
-                <div className="flex flex-wrap items-center gap-2 rounded-md border border-dashed p-2.5">
-                  <label className="cursor-pointer rounded-md border border-input bg-background px-3 py-2 text-xs font-medium hover:bg-accent">
-                    + Foto
-                    <input
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={(event) => {
-                        void addLetterImage(event.target.files?.[0]);
-                        event.target.value = "";
-                      }}
-                    />
-                  </label>
-                  <span className="text-[11px] leading-relaxed text-muted-foreground">
-                    Bild frei verschieben und proportional skalieren. Der Text weicht automatisch
-                    aus.
-                  </span>
-                </div>
-                {!completeBody && (
-                  <>
-                    <Field
-                      label="Grussformel"
-                      fieldId={LETTER_FIELD_IDS.gruss}
-                      value={data.gruss}
-                      onChange={(value) => patch({ gruss: value })}
-                    />
-                    <Field
-                      label="Name unter der Unterschrift"
-                      fieldId={LETTER_FIELD_IDS.unterschrift}
-                      value={data.unterschrift}
-                      onChange={(value) => patch({ unterschrift: value })}
-                    />
-                    <div className="grid gap-3 sm:grid-cols-2">
-                      <MillimeterField
-                        label="Abstand vor Gruss"
-                        value={data.grussAbstandMm}
-                        fallback={DEFAULT_LETTER_CLOSING_GAP_MM}
-                        onChange={(value) => patch({ grussAbstandMm: value })}
+                  <Section title="Briefinhalt" open={open.brief} onToggle={() => toggle("brief")}>
+                    <div className="grid gap-3">
+                      <Field
+                        label="Titel / Betreff"
+                        fieldId={LETTER_FIELD_IDS.betreff}
+                        value={data.betreff}
+                        onChange={(value) => patch({ betreff: value })}
+                        placeholder="Bewerbung um eine Lehrstelle als …"
                       />
-                      <MillimeterField
-                        label="Platz für Unterschrift"
-                        value={data.unterschriftAbstandMm}
-                        fallback={DEFAULT_LETTER_SIGNATURE_GAP_MM}
-                        onChange={(value) => patch({ unterschriftAbstandMm: value })}
+                      {data.bodyMode === "legacy-import-v1" && (
+                        <p className="text-sm text-muted-foreground" role="status">
+                          Dieser importierte Brief bleibt wegen individueller Formatierung, Abstände
+                          oder platzierter Bilder im bisherigen Modus. So bleibt sein Layout
+                          erhalten.
+                        </p>
+                      )}
+                      {completeBody ? (
+                        <p className="text-sm font-medium">Brieftext (inkl. Anrede und Gruss)</p>
+                      ) : (
+                        <Field
+                          label="Anrede"
+                          fieldId={LETTER_FIELD_IDS.anrede}
+                          value={data.anrede}
+                          onChange={(value) => patch({ anrede: value })}
+                        />
+                      )}
+                      <LetterRichTextEditor
+                        {...editorBody}
+                        completeBody={completeBody}
+                        onChange={({ text, richTextHtml }) => {
+                          if (
+                            text === editorBody.text &&
+                            richTextHtml === (editorBody.richTextHtml ?? "")
+                          )
+                            return;
+                          patch({
+                            text,
+                            richTextHtml,
+                            ...(completeBody
+                              ? {
+                                  bodyMode: "unified-v1",
+                                  importedBody: undefined,
+                                  anrede: "",
+                                  gruss: "",
+                                  unterschrift: "",
+                                }
+                              : {}),
+                          });
+                        }}
+                      />
+                      <div className="grid grid-cols-2 gap-2">
+                        <Field
+                          label="Ort"
+                          fieldId={LETTER_FIELD_IDS.ort}
+                          value={data.ort}
+                          onChange={(value) => patch({ ort: value })}
+                        />
+                        <Field
+                          label="Datum"
+                          fieldId={LETTER_FIELD_IDS.datum}
+                          value={data.datum}
+                          onChange={(value) => patch({ datum: value })}
+                          placeholder="25.08.2026"
+                        />
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2 rounded-md border border-dashed p-2.5">
+                        <label className="cursor-pointer rounded-md border border-input bg-background px-3 py-2 text-xs font-medium hover:bg-accent">
+                          + Foto
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={(event) => {
+                              void addLetterImage(event.target.files?.[0]);
+                              event.target.value = "";
+                            }}
+                          />
+                        </label>
+                        <span className="text-[11px] leading-relaxed text-muted-foreground">
+                          Bild frei verschieben und proportional skalieren. Der Text weicht
+                          automatisch aus.
+                        </span>
+                      </div>
+                      {!completeBody && (
+                        <>
+                          <Field
+                            label="Grussformel"
+                            fieldId={LETTER_FIELD_IDS.gruss}
+                            value={data.gruss}
+                            onChange={(value) => patch({ gruss: value })}
+                          />
+                          <Field
+                            label="Name unter der Unterschrift"
+                            fieldId={LETTER_FIELD_IDS.unterschrift}
+                            value={data.unterschrift}
+                            onChange={(value) => patch({ unterschrift: value })}
+                          />
+                          <div className="grid gap-3 sm:grid-cols-2">
+                            <MillimeterField
+                              label="Abstand vor Gruss"
+                              value={data.grussAbstandMm}
+                              fallback={DEFAULT_LETTER_CLOSING_GAP_MM}
+                              onChange={(value) => patch({ grussAbstandMm: value })}
+                            />
+                            <MillimeterField
+                              label="Platz für Unterschrift"
+                              value={data.unterschriftAbstandMm}
+                              fallback={DEFAULT_LETTER_SIGNATURE_GAP_MM}
+                              onChange={(value) => patch({ unterschriftAbstandMm: value })}
+                            />
+                          </div>
+                        </>
+                      )}
+                      <details className="rounded-md border border-input bg-background">
+                        <summary className="cursor-pointer rounded-md px-2.5 py-2 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                          Typografie
+                        </summary>
+                        <div className="grid gap-3 px-2.5 pb-2.5">
+                          <div
+                            data-letter-context-font-sizes="brief"
+                            className="grid gap-2 rounded-md border bg-muted/20 p-2.5"
+                          >
+                            <LetterFontSizeControl
+                              label="Ort & Datum"
+                              value={design.dateFontSizePt}
+                              font={design.dateFont}
+                              fallbackSize={9.5}
+                              onChange={(dateFontSizePt) =>
+                                setDesign((current) => ({ ...current, dateFontSizePt }))
+                              }
+                              onFontChange={(dateFont) =>
+                                setDesign((current) => ({ ...current, dateFont }))
+                              }
+                            />
+                            <LetterFontSizeControl
+                              label="Titel / Betreff"
+                              value={design.subjectTypography?.fontSizePt}
+                              font={design.subjectTypography?.font}
+                              fallbackSize={12}
+                              onChange={(fontSizePt) =>
+                                setDesign((current) => ({
+                                  ...current,
+                                  subjectTypography: withLetterRoleFontSize(
+                                    current.subjectTypography,
+                                    fontSizePt,
+                                  ),
+                                }))
+                              }
+                              onFontChange={(font) =>
+                                setDesign((current) => ({
+                                  ...current,
+                                  subjectTypography: withLetterRoleFont(
+                                    current.subjectTypography,
+                                    font,
+                                  ),
+                                }))
+                              }
+                            />
+                            {!completeBody && (
+                              <>
+                                <LetterFontSizeControl
+                                  label="Anrede"
+                                  value={design.salutationFontSizePt}
+                                  font={design.salutationFont}
+                                  fallbackSize={10.5}
+                                  onChange={(salutationFontSizePt) =>
+                                    setDesign((current) => ({ ...current, salutationFontSizePt }))
+                                  }
+                                  onFontChange={(salutationFont) =>
+                                    setDesign((current) => ({ ...current, salutationFont }))
+                                  }
+                                />
+                              </>
+                            )}
+                            <LetterFontSizeControl
+                              label="Fliesstext"
+                              value={design.bodyFontSizePt}
+                              font={design.bodyFont}
+                              fallbackSize={10.5}
+                              onChange={(bodyFontSizePt) =>
+                                setDesign((current) => ({ ...current, bodyFontSizePt }))
+                              }
+                              onFontChange={(bodyFont) =>
+                                setDesign((current) => ({ ...current, bodyFont }))
+                              }
+                            />
+                            {!completeBody && (
+                              <>
+                                <LetterFontSizeControl
+                                  label="Grussformel"
+                                  value={design.closingFontSizePt}
+                                  font={design.closingFont}
+                                  fallbackSize={10.5}
+                                  onChange={(closingFontSizePt) =>
+                                    setDesign((current) => ({ ...current, closingFontSizePt }))
+                                  }
+                                  onFontChange={(closingFont) =>
+                                    setDesign((current) => ({ ...current, closingFont }))
+                                  }
+                                />
+                                <LetterFontSizeControl
+                                  label="Unterschrift / Name"
+                                  value={design.signatureFontSizePt}
+                                  font={design.signatureFont}
+                                  fallbackSize={10.5}
+                                  onChange={(signatureFontSizePt) =>
+                                    setDesign((current) => ({ ...current, signatureFontSizePt }))
+                                  }
+                                  onFontChange={(signatureFont) =>
+                                    setDesign((current) => ({ ...current, signatureFont }))
+                                  }
+                                />
+                              </>
+                            )}
+                          </div>
+                        </div>
+                      </details>
+                    </div>
+                  </Section>
+
+                  {(anySource || hasCoverElements) && (
+                    <Section
+                      title="Vom Dossier übernehmen"
+                      open={open.uebernehmen}
+                      onToggle={() => toggle("uebernehmen")}
+                    >
+                      <div className="grid gap-3 rounded-md border border-dashed p-2.5">
+                        {anySource && (
+                          <>
+                            <p className="text-xs leading-relaxed text-muted-foreground">
+                              Das Dossier nimmt persönliche Angaben bevorzugt vom Titelblatt, sonst
+                              aus dem Lebenslauf. Betriebsdaten kommen vom Titelblatt; Design vom
+                              Titelblatt, sonst aus dem Lebenslauf. Dein Brieftext wird nie
+                              überschrieben.
+                            </p>
+
+                            <button
+                              type="button"
+                              onClick={syncAllFromDossier}
+                              disabled={!anySource}
+                              className="w-full rounded-md bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-40"
+                            >
+                              Alles übernehmen
+                            </button>
+                          </>
+                        )}
+                        {hasCoverElements && (
+                          <CoverElementImport
+                            target="Anschreiben"
+                            onImport={(source, ids) => {
+                              const copies = copyCoverElements(
+                                source,
+                                ids,
+                                design.freeElements?.items ?? [],
+                              );
+                              if (!copies.length) return;
+                              setDesign((current) => ({
+                                ...current,
+                                freeElements: {
+                                  items: [
+                                    ...(current.freeElements?.items ?? []),
+                                    ...copies.map(({ field }) => ({ ...field, page: 1 })),
+                                  ],
+                                  styles: {
+                                    ...current.freeElements?.styles,
+                                    ...Object.fromEntries(
+                                      copies.map(({ field, style }) => [field.id, style]),
+                                    ),
+                                  },
+                                },
+                              }));
+                              letterElements.editor.onSelect(copies[0].field.id);
+                              setTransferNote({
+                                kind: "ok",
+                                text: `${copies.length} vom Titelblatt kopiert`,
+                              });
+                            }}
+                          />
+                        )}
+                        {anySource && (
+                          <>
+                            <div className="grid gap-1 text-[11px] text-muted-foreground">
+                              <span>
+                                Persönliche Angaben:{" "}
+                                {source?.personalSource ?? "noch nicht verfügbar"}
+                              </span>
+                              <span>
+                                Betrieb und Bewerbung:{" "}
+                                {source?.applicationSource ?? "noch nicht verfügbar"}
+                              </span>
+                              <span>Design: {source?.designSource ?? "noch nicht verfügbar"}</span>
+                            </div>
+
+                            <details className="rounded-md border bg-background">
+                              <summary className="cursor-pointer select-none px-3 py-2 text-xs font-medium">
+                                Auswahl anpassen
+                              </summary>
+                              <div className="grid gap-2.5 border-t p-3">
+                                <label className="flex items-start gap-2 rounded-md border p-2.5 text-xs">
+                                  <input
+                                    type="checkbox"
+                                    className="mt-0.5"
+                                    checked={takeover.personal}
+                                    disabled={!source?.hasPersonal}
+                                    onChange={(event) =>
+                                      setTakeover((current) => ({
+                                        ...current,
+                                        personal: event.target.checked,
+                                      }))
+                                    }
+                                  />
+                                  <span>
+                                    <span className="block font-medium">Persönliche Angaben</span>
+                                    <span className="text-muted-foreground">
+                                      Name, Adresse und Kontakt
+                                      {source?.personalSource
+                                        ? ` · aus ${source.personalSource}`
+                                        : " · noch leer"}
+                                    </span>
+                                  </span>
+                                </label>
+
+                                <label className="flex items-start gap-2 rounded-md border p-2.5 text-xs">
+                                  <input
+                                    type="checkbox"
+                                    className="mt-0.5"
+                                    checked={takeover.application}
+                                    disabled={!source?.hasApplication}
+                                    onChange={(event) =>
+                                      setTakeover((current) => ({
+                                        ...current,
+                                        application: event.target.checked,
+                                      }))
+                                    }
+                                  />
+                                  <span>
+                                    <span className="block font-medium">Betrieb und Bewerbung</span>
+                                    <span className="text-muted-foreground">
+                                      Empfänger, Ort, Datum und Betreff
+                                      {source?.applicationSource
+                                        ? ` · aus ${source.applicationSource}`
+                                        : " · noch leer"}
+                                    </span>
+                                  </span>
+                                </label>
+
+                                <label className="flex items-start gap-2 rounded-md border p-2.5 text-xs">
+                                  <input
+                                    type="checkbox"
+                                    className="mt-0.5"
+                                    checked={takeover.design}
+                                    disabled={!source?.hasDesign}
+                                    onChange={(event) =>
+                                      setTakeover((current) => ({
+                                        ...current,
+                                        design: event.target.checked,
+                                      }))
+                                    }
+                                  />
+                                  <span>
+                                    <span className="block font-medium">Design</span>
+                                    <span className="text-muted-foreground">
+                                      Vorlage, Farben und Schrift
+                                      {source?.designSource
+                                        ? ` · aus ${source.designSource}`
+                                        : " · noch leer"}
+                                    </span>
+                                  </span>
+                                </label>
+
+                                <button
+                                  type="button"
+                                  onClick={syncFromDossier}
+                                  disabled={!anySource}
+                                  className="mt-1 rounded-md border border-input px-3 py-2 text-xs font-semibold hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40"
+                                >
+                                  Auswahl übernehmen
+                                </button>
+                              </div>
+                            </details>
+                          </>
+                        )}
+                        {transferNote && (
+                          <div
+                            role="status"
+                            className={`rounded-md border px-3 py-2 text-xs ${
+                              transferNote.kind === "error"
+                                ? "border-destructive/40 text-destructive"
+                                : "border-border bg-muted/40 text-muted-foreground"
+                            }`}
+                          >
+                            {transferNote.text}
+                          </div>
+                        )}
+                      </div>
+                    </Section>
+                  )}
+
+                  <Section
+                    title="Meine Kontaktdaten"
+                    open={open.absender}
+                    onToggle={() => toggle("absender")}
+                  >
+                    <div className="grid gap-3">
+                      <LetterFontSizeControl
+                        label="Kontaktdaten"
+                        value={
+                          chromeOptions.headerMode === "contact"
+                            ? (chromeOptions.headerFontSizePt ?? undefined)
+                            : design.senderTypography?.fontSizePt
+                        }
+                        font={design.senderTypography?.font}
+                        fallbackSize={chromeOptions.headerMode === "contact" ? 14 : 9.5}
+                        min={chromeOptions.headerMode === "contact" ? 6 : undefined}
+                        max={chromeOptions.headerMode === "contact" ? 30 : undefined}
+                        hint={
+                          chromeOptions.headerMode === "contact"
+                            ? chromeState.sync
+                              ? "Kontakt-Header · mit CV synchron"
+                              : "Kontakt-Header"
+                            : undefined
+                        }
+                        onChange={(fontSizePt) => {
+                          if (chromeOptions.headerMode === "contact") {
+                            patchDossierChrome("letter", { headerFontSizePt: fontSizePt ?? null });
+                            return;
+                          }
+                          setDesign((current) => ({
+                            ...current,
+                            senderTypography: withLetterRoleFontSize(
+                              current.senderTypography,
+                              fontSizePt,
+                            ),
+                          }));
+                        }}
+                        onFontChange={(font) =>
+                          setDesign((current) => ({
+                            ...current,
+                            senderTypography: withLetterRoleFont(current.senderTypography, font),
+                          }))
+                        }
+                      />
+                      <Field
+                        label="Vorname und Nachname"
+                        fieldId={LETTER_FIELD_IDS.absenderName}
+                        value={data.absenderName}
+                        onChange={(value) => patch({ absenderName: value })}
+                      />
+                      <Field
+                        label="Adresse"
+                        fieldId={LETTER_FIELD_IDS.absenderAdresse}
+                        value={data.absenderAdresse}
+                        onChange={(value) => patch({ absenderAdresse: value })}
+                      />
+                      <Field
+                        label="PLZ und Ort"
+                        fieldId={LETTER_FIELD_IDS.absenderPlzOrt}
+                        value={data.absenderPlzOrt}
+                        onChange={(value) => patch({ absenderPlzOrt: value })}
+                      />
+                      <Field
+                        label="Telefon"
+                        fieldId={LETTER_FIELD_IDS.absenderTelefon}
+                        value={data.absenderTelefon}
+                        onChange={(value) => patch({ absenderTelefon: value })}
+                        type="tel"
+                      />
+                      <Field
+                        label="E-Mail"
+                        fieldId={LETTER_FIELD_IDS.absenderEmail}
+                        value={data.absenderEmail}
+                        onChange={(value) => patch({ absenderEmail: value })}
+                        type="email"
                       />
                     </div>
-                  </>
-                )}
-                <details className="rounded-md border border-input bg-background">
-                  <summary className="cursor-pointer rounded-md px-2.5 py-2 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                    Typografie
-                  </summary>
-                  <div className="grid gap-3 px-2.5 pb-2.5">
-                    <div
-                      data-letter-context-font-sizes="brief"
-                      className="grid gap-2 rounded-md border bg-muted/20 p-2.5"
-                    >
+                  </Section>
+
+                  <Section
+                    title="Firma / Lehrbetrieb"
+                    open={open.empfaenger}
+                    onToggle={() => toggle("empfaenger")}
+                  >
+                    <div className="grid gap-3">
                       <LetterFontSizeControl
-                        label="Ort & Datum"
-                        value={design.dateFontSizePt}
-                        font={design.dateFont}
-                        fallbackSize={9.5}
-                        onChange={(dateFontSizePt) =>
-                          setDesign((current) => ({ ...current, dateFontSizePt }))
-                        }
-                        onFontChange={(dateFont) =>
-                          setDesign((current) => ({ ...current, dateFont }))
-                        }
-                      />
-                      <LetterFontSizeControl
-                        label="Titel / Betreff"
-                        value={design.subjectTypography?.fontSizePt}
-                        font={design.subjectTypography?.font}
-                        fallbackSize={12}
+                        label="Empfängeranschrift"
+                        value={design.recipientTypography?.fontSizePt}
+                        font={design.recipientTypography?.font}
+                        fallbackSize={10}
                         onChange={(fontSizePt) =>
                           setDesign((current) => ({
                             ...current,
-                            subjectTypography: withLetterRoleFontSize(
-                              current.subjectTypography,
+                            recipientTypography: withLetterRoleFontSize(
+                              current.recipientTypography,
                               fontSizePt,
                             ),
                           }))
@@ -1263,539 +1617,217 @@ function Anschreiben() {
                         onFontChange={(font) =>
                           setDesign((current) => ({
                             ...current,
-                            subjectTypography: withLetterRoleFont(current.subjectTypography, font),
+                            recipientTypography: withLetterRoleFont(
+                              current.recipientTypography,
+                              font,
+                            ),
                           }))
                         }
                       />
-                      {!completeBody && (
-                        <>
-                          <LetterFontSizeControl
-                            label="Anrede"
-                            value={design.salutationFontSizePt}
-                            font={design.salutationFont}
-                            fallbackSize={10.5}
-                            onChange={(salutationFontSizePt) =>
-                              setDesign((current) => ({ ...current, salutationFontSizePt }))
-                            }
-                            onFontChange={(salutationFont) =>
-                              setDesign((current) => ({ ...current, salutationFont }))
-                            }
-                          />
-                        </>
-                      )}
-                      <LetterFontSizeControl
-                        label="Fliesstext"
-                        value={design.bodyFontSizePt}
-                        font={design.bodyFont}
-                        fallbackSize={10.5}
-                        onChange={(bodyFontSizePt) =>
-                          setDesign((current) => ({ ...current, bodyFontSizePt }))
-                        }
-                        onFontChange={(bodyFont) =>
-                          setDesign((current) => ({ ...current, bodyFont }))
-                        }
+                      <Field
+                        label="Lehrbetrieb"
+                        fieldId={LETTER_FIELD_IDS.empfaengerFirma}
+                        value={data.empfaengerFirma}
+                        onChange={(value) => patch({ empfaengerFirma: value })}
                       />
-                      {!completeBody && (
-                        <>
-                          <LetterFontSizeControl
-                            label="Grussformel"
-                            value={design.closingFontSizePt}
-                            font={design.closingFont}
-                            fallbackSize={10.5}
-                            onChange={(closingFontSizePt) =>
-                              setDesign((current) => ({ ...current, closingFontSizePt }))
-                            }
-                            onFontChange={(closingFont) =>
-                              setDesign((current) => ({ ...current, closingFont }))
-                            }
-                          />
-                          <LetterFontSizeControl
-                            label="Unterschrift / Name"
-                            value={design.signatureFontSizePt}
-                            font={design.signatureFont}
-                            fallbackSize={10.5}
-                            onChange={(signatureFontSizePt) =>
-                              setDesign((current) => ({ ...current, signatureFontSizePt }))
-                            }
-                            onFontChange={(signatureFont) =>
-                              setDesign((current) => ({ ...current, signatureFont }))
-                            }
-                          />
-                        </>
-                      )}
+                      <Field
+                        label="Ansprechperson"
+                        fieldId={LETTER_FIELD_IDS.empfaengerName}
+                        value={data.empfaengerName}
+                        onChange={(value) => patch({ empfaengerName: value })}
+                        placeholder="z. B. Frau Anna Muster"
+                      />
+                      <Field
+                        label="Adresse"
+                        fieldId={LETTER_FIELD_IDS.empfaengerAdresse}
+                        value={data.empfaengerAdresse}
+                        onChange={(value) => patch({ empfaengerAdresse: value })}
+                      />
+                      <Field
+                        label="PLZ und Ort"
+                        fieldId={LETTER_FIELD_IDS.empfaengerPlzOrt}
+                        value={data.empfaengerPlzOrt}
+                        onChange={(value) => patch({ empfaengerPlzOrt: value })}
+                      />
                     </div>
-                  </div>
-                </details>
-              </div>
-            </Section>
+                  </Section>
 
-            {(anySource || hasCoverElements) && (
-              <Section
-                title="Vom Dossier übernehmen"
-                open={open.uebernehmen}
-                onToggle={() => toggle("uebernehmen")}
-              >
-                <div className="grid gap-3 rounded-md border border-dashed p-2.5">
-                  {anySource && (
-                    <>
-                      <p className="text-xs leading-relaxed text-muted-foreground">
-                        Das Dossier nimmt persönliche Angaben bevorzugt vom Titelblatt, sonst aus
-                        dem Lebenslauf. Betriebsdaten kommen vom Titelblatt; Design vom Titelblatt,
-                        sonst aus dem Lebenslauf. Dein Brieftext wird nie überschrieben.
-                      </p>
-
-                      <button
-                        type="button"
-                        onClick={syncAllFromDossier}
-                        disabled={!anySource}
-                        className="w-full rounded-md bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-40"
-                      >
-                        Alles übernehmen
-                      </button>
-                    </>
-                  )}
-                  {hasCoverElements && (
-                    <CoverElementImport
-                      target="Anschreiben"
-                      onImport={(source, ids) => {
-                        const copies = copyCoverElements(
-                          source,
-                          ids,
-                          design.freeElements?.items ?? [],
-                        );
-                        if (!copies.length) return;
-                        setDesign((current) => ({
-                          ...current,
-                          freeElements: {
-                            items: [
-                              ...(current.freeElements?.items ?? []),
-                              ...copies.map(({ field }) => ({ ...field, page: 1 })),
-                            ],
-                            styles: {
-                              ...current.freeElements?.styles,
-                              ...Object.fromEntries(
-                                copies.map(({ field, style }) => [field.id, style]),
-                              ),
-                            },
-                          },
-                        }));
-                        letterElements.editor.onSelect(copies[0].field.id);
-                        setTransferNote({
-                          kind: "ok",
-                          text: `${copies.length} vom Titelblatt kopiert`,
-                        });
-                      }}
-                    />
-                  )}
-                  {anySource && (
-                    <>
-                      <div className="grid gap-1 text-[11px] text-muted-foreground">
-                        <span>
-                          Persönliche Angaben: {source?.personalSource ?? "noch nicht verfügbar"}
-                        </span>
-                        <span>
-                          Betrieb und Bewerbung:{" "}
-                          {source?.applicationSource ?? "noch nicht verfügbar"}
-                        </span>
-                        <span>Design: {source?.designSource ?? "noch nicht verfügbar"}</span>
-                      </div>
-
-                      <details className="rounded-md border bg-background">
-                        <summary className="cursor-pointer select-none px-3 py-2 text-xs font-medium">
-                          Auswahl anpassen
-                        </summary>
-                        <div className="grid gap-2.5 border-t p-3">
-                          <label className="flex items-start gap-2 rounded-md border p-2.5 text-xs">
-                            <input
-                              type="checkbox"
-                              className="mt-0.5"
-                              checked={takeover.personal}
-                              disabled={!source?.hasPersonal}
-                              onChange={(event) =>
-                                setTakeover((current) => ({
-                                  ...current,
-                                  personal: event.target.checked,
-                                }))
-                              }
-                            />
-                            <span>
-                              <span className="block font-medium">Persönliche Angaben</span>
-                              <span className="text-muted-foreground">
-                                Name, Adresse und Kontakt
-                                {source?.personalSource
-                                  ? ` · aus ${source.personalSource}`
-                                  : " · noch leer"}
-                              </span>
-                            </span>
-                          </label>
-
-                          <label className="flex items-start gap-2 rounded-md border p-2.5 text-xs">
-                            <input
-                              type="checkbox"
-                              className="mt-0.5"
-                              checked={takeover.application}
-                              disabled={!source?.hasApplication}
-                              onChange={(event) =>
-                                setTakeover((current) => ({
-                                  ...current,
-                                  application: event.target.checked,
-                                }))
-                              }
-                            />
-                            <span>
-                              <span className="block font-medium">Betrieb und Bewerbung</span>
-                              <span className="text-muted-foreground">
-                                Empfänger, Ort, Datum und Betreff
-                                {source?.applicationSource
-                                  ? ` · aus ${source.applicationSource}`
-                                  : " · noch leer"}
-                              </span>
-                            </span>
-                          </label>
-
-                          <label className="flex items-start gap-2 rounded-md border p-2.5 text-xs">
-                            <input
-                              type="checkbox"
-                              className="mt-0.5"
-                              checked={takeover.design}
-                              disabled={!source?.hasDesign}
-                              onChange={(event) =>
-                                setTakeover((current) => ({
-                                  ...current,
-                                  design: event.target.checked,
-                                }))
-                              }
-                            />
-                            <span>
-                              <span className="block font-medium">Design</span>
-                              <span className="text-muted-foreground">
-                                Vorlage, Farben und Schrift
-                                {source?.designSource
-                                  ? ` · aus ${source.designSource}`
-                                  : " · noch leer"}
-                              </span>
-                            </span>
-                          </label>
-
-                          <button
-                            type="button"
-                            onClick={syncFromDossier}
-                            disabled={!anySource}
-                            className="mt-1 rounded-md border border-input px-3 py-2 text-xs font-semibold hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40"
-                          >
-                            Auswahl übernehmen
-                          </button>
-                        </div>
-                      </details>
-                    </>
-                  )}
-                  {transferNote && (
-                    <div
-                      role="status"
-                      className={`rounded-md border px-3 py-2 text-xs ${
-                        transferNote.kind === "error"
-                          ? "border-destructive/40 text-destructive"
-                          : "border-border bg-muted/40 text-muted-foreground"
-                      }`}
-                    >
-                      {transferNote.text}
-                    </div>
-                  )}
-                </div>
-              </Section>
-            )}
-
-            <Section
-              title="Meine Kontaktdaten"
-              open={open.absender}
-              onToggle={() => toggle("absender")}
-            >
-              <div className="grid gap-3">
-                <LetterFontSizeControl
-                  label="Kontaktdaten"
-                  value={
-                    chromeOptions.headerMode === "contact"
-                      ? (chromeOptions.headerFontSizePt ?? undefined)
-                      : design.senderTypography?.fontSizePt
-                  }
-                  font={design.senderTypography?.font}
-                  fallbackSize={chromeOptions.headerMode === "contact" ? 14 : 9.5}
-                  min={chromeOptions.headerMode === "contact" ? 6 : undefined}
-                  max={chromeOptions.headerMode === "contact" ? 30 : undefined}
-                  hint={
-                    chromeOptions.headerMode === "contact"
-                      ? chromeState.sync
-                        ? "Kontakt-Header · mit CV synchron"
-                        : "Kontakt-Header"
-                      : undefined
-                  }
-                  onChange={(fontSizePt) => {
-                    if (chromeOptions.headerMode === "contact") {
-                      patchDossierChrome("letter", { headerFontSizePt: fontSizePt ?? null });
-                      return;
-                    }
-                    setDesign((current) => ({
-                      ...current,
-                      senderTypography: withLetterRoleFontSize(
-                        current.senderTypography,
-                        fontSizePt,
-                      ),
-                    }));
-                  }}
-                  onFontChange={(font) =>
-                    setDesign((current) => ({
-                      ...current,
-                      senderTypography: withLetterRoleFont(current.senderTypography, font),
-                    }))
-                  }
-                />
-                <Field
-                  label="Vorname und Nachname"
-                  fieldId={LETTER_FIELD_IDS.absenderName}
-                  value={data.absenderName}
-                  onChange={(value) => patch({ absenderName: value })}
-                />
-                <Field
-                  label="Adresse"
-                  fieldId={LETTER_FIELD_IDS.absenderAdresse}
-                  value={data.absenderAdresse}
-                  onChange={(value) => patch({ absenderAdresse: value })}
-                />
-                <Field
-                  label="PLZ und Ort"
-                  fieldId={LETTER_FIELD_IDS.absenderPlzOrt}
-                  value={data.absenderPlzOrt}
-                  onChange={(value) => patch({ absenderPlzOrt: value })}
-                />
-                <Field
-                  label="Telefon"
-                  fieldId={LETTER_FIELD_IDS.absenderTelefon}
-                  value={data.absenderTelefon}
-                  onChange={(value) => patch({ absenderTelefon: value })}
-                  type="tel"
-                />
-                <Field
-                  label="E-Mail"
-                  fieldId={LETTER_FIELD_IDS.absenderEmail}
-                  value={data.absenderEmail}
-                  onChange={(value) => patch({ absenderEmail: value })}
-                  type="email"
-                />
-              </div>
-            </Section>
-
-            <Section
-              title="Firma / Lehrbetrieb"
-              open={open.empfaenger}
-              onToggle={() => toggle("empfaenger")}
-            >
-              <div className="grid gap-3">
-                <LetterFontSizeControl
-                  label="Empfängeranschrift"
-                  value={design.recipientTypography?.fontSizePt}
-                  font={design.recipientTypography?.font}
-                  fallbackSize={10}
-                  onChange={(fontSizePt) =>
-                    setDesign((current) => ({
-                      ...current,
-                      recipientTypography: withLetterRoleFontSize(
-                        current.recipientTypography,
-                        fontSizePt,
-                      ),
-                    }))
-                  }
-                  onFontChange={(font) =>
-                    setDesign((current) => ({
-                      ...current,
-                      recipientTypography: withLetterRoleFont(current.recipientTypography, font),
-                    }))
-                  }
-                />
-                <Field
-                  label="Lehrbetrieb"
-                  fieldId={LETTER_FIELD_IDS.empfaengerFirma}
-                  value={data.empfaengerFirma}
-                  onChange={(value) => patch({ empfaengerFirma: value })}
-                />
-                <Field
-                  label="Ansprechperson"
-                  fieldId={LETTER_FIELD_IDS.empfaengerName}
-                  value={data.empfaengerName}
-                  onChange={(value) => patch({ empfaengerName: value })}
-                  placeholder="z. B. Frau Anna Muster"
-                />
-                <Field
-                  label="Adresse"
-                  fieldId={LETTER_FIELD_IDS.empfaengerAdresse}
-                  value={data.empfaengerAdresse}
-                  onChange={(value) => patch({ empfaengerAdresse: value })}
-                />
-                <Field
-                  label="PLZ und Ort"
-                  fieldId={LETTER_FIELD_IDS.empfaengerPlzOrt}
-                  value={data.empfaengerPlzOrt}
-                  onChange={(value) => patch({ empfaengerPlzOrt: value })}
-                />
-              </div>
-            </Section>
-
-            <Section
-              title="Beilagen"
-              open={open.beilagen}
-              onToggle={() => toggle("beilagen")}
-              hint={data.showBeilagen !== false ? "angezeigt" : "ausgeblendet"}
-            >
-              <div className="flex flex-col gap-3">
-                <LetterFontSizeControl
-                  label="Beilagen"
-                  value={
-                    chromeOptions.footerMode === "details"
-                      ? (chromeOptions.footerFontSizePt ?? undefined)
-                      : design.attachmentsFontSizePt
-                  }
-                  font={design.attachmentsFont}
-                  fallbackSize={chromeOptions.footerMode === "details" ? 8.5 : 10}
-                  min={chromeOptions.footerMode === "details" ? 6 : undefined}
-                  max={chromeOptions.footerMode === "details" ? 30 : undefined}
-                  hint={
-                    chromeOptions.footerMode === "details"
-                      ? chromeState.sync
-                        ? "Beilagen im Footer · mit CV synchron"
-                        : "Beilagen im Footer"
-                      : undefined
-                  }
-                  onChange={(fontSizePt) => {
-                    if (chromeOptions.footerMode === "details") {
-                      patchDossierChrome("letter", { footerFontSizePt: fontSizePt ?? null });
-                      return;
-                    }
-                    setDesign((current) => ({
-                      ...current,
-                      attachmentsFontSizePt: fontSizePt,
-                    }));
-                  }}
-                  onFontChange={(attachmentsFont) =>
-                    setDesign((current) => ({ ...current, attachmentsFont }))
-                  }
-                />
-                <label className="flex items-center gap-2 text-sm">
-                  <input
-                    type="checkbox"
-                    checked={data.showBeilagen !== false}
-                    onChange={(event) => patch({ showBeilagen: event.target.checked })}
-                  />
-                  <span>Im Motivationsschreiben anzeigen</span>
-                </label>
-                <AttachmentListEditor
-                  fieldIdPrefix="letter.attachment"
-                  ids={data.attachmentIds}
-                  values={letterAttachmentValues(data)}
-                  onChange={(beilagen, attachmentIds) => patch({ beilagen, attachmentIds })}
-                />
-              </div>
-            </Section>
-
-            <Section title="Vorlage" open={open.vorlage} onToggle={() => toggle("vorlage")}>
-              <LetterTemplatePicker
-                value={design.template}
-                onChange={changeTemplate}
-                motifOpacity={design.bgOpacity}
-                onMotifOpacityChange={(bgOpacity) =>
-                  setDesign((current) => ({ ...current, bgOpacity }))
-                }
-              />
-            </Section>
-
-            <Section title="Header & Footer" open={open.chrome} onToggle={() => toggle("chrome")}>
-              <DossierChromeControls scope="letter" onOptionsChange={syncLegacyChromeDesign} />
-              <DossierChromeDocumentContentControls
-                scope="letter"
-                value={design.chromeContent}
-                defaultTitle="Motivationsschreiben"
-                onChange={(chromeContent) =>
-                  setDesign((current) => ({ ...current, chromeContent }))
-                }
-              />
-            </Section>
-
-            <Section title="Layout" open={open.layout} onToggle={() => toggle("layout")}>
-              <LetterLayoutControls
-                data={data}
-                design={design}
-                onChange={(value) => setDesign((current) => ({ ...current, ...value }))}
-              />
-            </Section>
-
-            <Section title="Farben" open={open.farben} onToggle={() => toggle("farben")}>
-              <div className="grid gap-4">
-                <div
-                  data-letter-paper-color-control
-                  className="grid gap-2 rounded-md border border-input p-3"
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <label className="flex min-w-0 items-center gap-2 text-xs font-medium">
-                      <input
-                        type="color"
-                        aria-label="Seitenhintergrund des Anschreibens"
-                        value={resolveLetterPaperColor(design)}
-                        onChange={(event) =>
+                  <Section
+                    title="Beilagen"
+                    open={open.beilagen}
+                    onToggle={() => toggle("beilagen")}
+                    hint={data.showBeilagen !== false ? "angezeigt" : "ausgeblendet"}
+                  >
+                    <div className="flex flex-col gap-3">
+                      <LetterFontSizeControl
+                        label="Beilagen"
+                        value={
+                          chromeOptions.footerMode === "details"
+                            ? (chromeOptions.footerFontSizePt ?? undefined)
+                            : design.attachmentsFontSizePt
+                        }
+                        font={design.attachmentsFont}
+                        fallbackSize={chromeOptions.footerMode === "details" ? 8.5 : 10}
+                        min={chromeOptions.footerMode === "details" ? 6 : undefined}
+                        max={chromeOptions.footerMode === "details" ? 30 : undefined}
+                        hint={
+                          chromeOptions.footerMode === "details"
+                            ? chromeState.sync
+                              ? "Beilagen im Footer · mit CV synchron"
+                              : "Beilagen im Footer"
+                            : undefined
+                        }
+                        onChange={(fontSizePt) => {
+                          if (chromeOptions.footerMode === "details") {
+                            patchDossierChrome("letter", { footerFontSizePt: fontSizePt ?? null });
+                            return;
+                          }
                           setDesign((current) => ({
                             ...current,
-                            paperColor: event.target.value,
-                          }))
+                            attachmentsFontSizePt: fontSizePt,
+                          }));
+                        }}
+                        onFontChange={(attachmentsFont) =>
+                          setDesign((current) => ({ ...current, attachmentsFont }))
                         }
-                        className="h-8 w-10 shrink-0 cursor-pointer rounded border-0 bg-transparent p-0"
                       />
-                      <span>Seitenhintergrund</span>
-                    </label>
-                    <button
-                      type="button"
-                      disabled={!design.paperColor}
-                      onClick={() => setDesign((current) => ({ ...current, paperColor: null }))}
-                      className="text-xs text-muted-foreground underline hover:text-foreground disabled:cursor-default disabled:no-underline disabled:opacity-45"
-                    >
-                      Automatisch
-                    </button>
-                  </div>
-                  <span className="text-[11px] leading-snug text-muted-foreground">
-                    Gilt bei jeder Vorlage für das Papier des Anschreibens. Ohne eigene Textfarbe
-                    passt sich die Schrift automatisch an.
-                  </span>
-                </div>
-
-                <DocumentTextColorControl
-                  ariaLabel="Textfarbe des Anschreibens"
-                  value={resolveLetterPalette(design).ink}
-                  customValue={design.textColor}
-                  paperColor={resolveLetterPaperColor(design)}
-                  description="Gilt für den normalen Text im Anschreiben. Datum und Gestaltungselemente behalten ihre eigene Farbe."
-                  onChange={(textColor) => setDesign((current) => ({ ...current, textColor }))}
-                  onAuto={() => setDesign((current) => ({ ...current, textColor: null }))}
-                />
-
-                {design.template !== "brief" && template ? (
-                  <div className="border-t pt-4">
-                    <ColorChooser
-                      slots={template.slots}
-                      colors={design.colors}
-                      onChange={(key, value) =>
-                        setDesign((current) => ({
-                          ...current,
-                          colors: { ...current.colors, [key]: value },
-                        }))
-                      }
-                      onApplyPalette={(colors) => setDesign((current) => ({ ...current, colors }))}
-                      onReset={() =>
-                        setDesign((current) => ({
-                          ...current,
-                          colors: defaultLetterColors(current.template),
-                        }))
+                      <label className="flex items-center gap-2 text-sm">
+                        <input
+                          type="checkbox"
+                          checked={data.showBeilagen !== false}
+                          onChange={(event) => patch({ showBeilagen: event.target.checked })}
+                        />
+                        <span>Im Motivationsschreiben anzeigen</span>
+                      </label>
+                      <AttachmentListEditor
+                        fieldIdPrefix="letter.attachment"
+                        ids={data.attachmentIds}
+                        values={letterAttachmentValues(data)}
+                        onChange={(beilagen, attachmentIds) => patch({ beilagen, attachmentIds })}
+                      />
+                    </div>
+                  </Section>
+                </>
+              }
+              design={
+                <>
+                  <Section title="Vorlage" open={open.vorlage} onToggle={() => toggle("vorlage")}>
+                    <LetterTemplatePicker
+                      value={design.template}
+                      onChange={changeTemplate}
+                      motifOpacity={design.bgOpacity}
+                      onMotifOpacityChange={(bgOpacity) =>
+                        setDesign((current) => ({ ...current, bgOpacity }))
                       }
                     />
-                  </div>
-                ) : null}
-              </div>
-            </Section>
+                  </Section>
+
+                  <Section
+                    title="Header & Footer"
+                    open={open.chrome}
+                    onToggle={() => toggle("chrome")}
+                  >
+                    <DossierChromeControls
+                      scope="letter"
+                      onOptionsChange={syncLegacyChromeDesign}
+                    />
+                    <DossierChromeDocumentContentControls
+                      scope="letter"
+                      value={design.chromeContent}
+                      defaultTitle="Motivationsschreiben"
+                      onChange={(chromeContent) =>
+                        setDesign((current) => ({ ...current, chromeContent }))
+                      }
+                    />
+                  </Section>
+
+                  <Section title="Layout" open={open.layout} onToggle={() => toggle("layout")}>
+                    <LetterLayoutControls
+                      data={data}
+                      design={design}
+                      onChange={(value) => setDesign((current) => ({ ...current, ...value }))}
+                    />
+                  </Section>
+
+                  <Section title="Farben" open={open.farben} onToggle={() => toggle("farben")}>
+                    <div className="grid gap-4">
+                      <div
+                        data-letter-paper-color-control
+                        className="grid gap-2 rounded-md border border-input p-3"
+                      >
+                        <div className="flex items-center justify-between gap-3">
+                          <label className="flex min-w-0 items-center gap-2 text-xs font-medium">
+                            <input
+                              type="color"
+                              aria-label="Seitenhintergrund des Anschreibens"
+                              value={resolveLetterPaperColor(design)}
+                              onChange={(event) =>
+                                setDesign((current) => ({
+                                  ...current,
+                                  paperColor: event.target.value,
+                                }))
+                              }
+                              className="h-8 w-10 shrink-0 cursor-pointer rounded border-0 bg-transparent p-0"
+                            />
+                            <span>Seitenhintergrund</span>
+                          </label>
+                          <button
+                            type="button"
+                            disabled={!design.paperColor}
+                            onClick={() =>
+                              setDesign((current) => ({ ...current, paperColor: null }))
+                            }
+                            className="text-xs text-muted-foreground underline hover:text-foreground disabled:cursor-default disabled:no-underline disabled:opacity-45"
+                          >
+                            Automatisch
+                          </button>
+                        </div>
+                        <span className="text-[11px] leading-snug text-muted-foreground">
+                          Gilt bei jeder Vorlage für das Papier des Anschreibens. Ohne eigene
+                          Textfarbe passt sich die Schrift automatisch an.
+                        </span>
+                      </div>
+
+                      <DocumentTextColorControl
+                        ariaLabel="Textfarbe des Anschreibens"
+                        value={resolveLetterPalette(design).ink}
+                        customValue={design.textColor}
+                        paperColor={resolveLetterPaperColor(design)}
+                        description="Gilt für den normalen Text im Anschreiben. Datum und Gestaltungselemente behalten ihre eigene Farbe."
+                        onChange={(textColor) =>
+                          setDesign((current) => ({ ...current, textColor }))
+                        }
+                        onAuto={() => setDesign((current) => ({ ...current, textColor: null }))}
+                      />
+
+                      {design.template !== "brief" && template ? (
+                        <div className="border-t pt-4">
+                          <ColorChooser
+                            slots={template.slots}
+                            colors={design.colors}
+                            onChange={(key, value) =>
+                              setDesign((current) => ({
+                                ...current,
+                                colors: { ...current.colors, [key]: value },
+                              }))
+                            }
+                            onApplyPalette={(colors) =>
+                              setDesign((current) => ({ ...current, colors }))
+                            }
+                            onReset={() =>
+                              setDesign((current) => ({
+                                ...current,
+                                colors: defaultLetterColors(current.template),
+                              }))
+                            }
+                          />
+                        </div>
+                      ) : null}
+                    </div>
+                  </Section>
+                </>
+              }
+            />
             <EditorNextDocument part="letter" onSave={saveDraftNow} />
           </div>
         </ResizableEditorPanel>

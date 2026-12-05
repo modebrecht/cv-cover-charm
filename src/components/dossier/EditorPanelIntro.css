@@ -253,3 +253,16 @@
 [data-dossier-field-underline="false"] {
   text-decoration: none !important;
 }
+
+/* Two consistently sized tabs; no duplicate headings inside the panels. */
+[data-editor-area-tabs] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+[data-editor-area-tabs] [data-editor-area-tab] {
+  width: 100%;
+  text-align: center;
+}
+[data-editor-area-panel] [data-form-group-divider] {
+  display: none;
+}

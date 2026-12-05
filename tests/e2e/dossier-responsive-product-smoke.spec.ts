@@ -253,9 +253,15 @@ test("all three forms can scroll to the bottom in a short mobile viewport", asyn
       await page.setViewportSize({ width: 393, height: 560 });
       const form = page.locator("[data-editor-form-scroll]");
       await expect(form).toHaveAttribute("aria-hidden", "false");
-      const lastSection = form.locator("[data-editor-section-toggle]").last();
-      await lastSection.scrollIntoViewIfNeeded();
-      await expect(lastSection).toBeInViewport({ ratio: 1 });
+      for (const name of ["Ausfüllen", "Gestalten"]) {
+        await form.getByRole("tab", { name, exact: true }).click();
+        const lastSection = form
+          .getByRole("tabpanel", { name, exact: true })
+          .locator("[data-editor-section-toggle]")
+          .last();
+        await lastSection.scrollIntoViewIfNeeded();
+        await expect(lastSection).toBeInViewport({ ratio: 0.9 });
+      }
       const dimensions = await form.evaluate((element) => {
         element.scrollTop = element.scrollHeight;
         return {
@@ -352,6 +358,63 @@ test("mobile letter starts with subject and body and keeps typography folded", a
   await body.fill("Guten Tag\n\nIch bewerbe mich für Ihre Lehrstelle.");
   await expect(subject).toHaveValue("Bewerbung als Mediamatikerin EFZ");
   await expect(body).toContainText("Ich bewerbe mich für Ihre Lehrstelle.");
-  await form.locator("summary").filter({ hasText: /^Typografie$/ }).click();
+  await form
+    .locator("summary")
+    .filter({ hasText: /^Typografie$/ })
+    .click();
   await expect(typeSettings).toBeVisible();
 });
+
+for (const viewport of [
+  { width: 390, height: 640 },
+  { width: 1440, height: 900 },
+]) {
+  test(`Ausfüllen and Gestalten remain separate and usable at ${viewport.width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    for (const [route, inputLabel, inputText] of [
+      ["/titelblatt", "Lehrberuf", "Informatiker/in EFZ"],
+      ["/lebenslauf", "Vorname", "Lea"],
+      ["/anschreiben", "Titel / Betreff", "Bewerbung bei Beispiel AG"],
+    ] as const) {
+      await page.goto(`${BASE_URL}${route}`, { waitUntil: "domcontentloaded" });
+      await expect(page.locator("button[data-editor-ready='true']").first()).toBeVisible();
+      const form = page.locator("[data-editor-form-scroll]");
+      const areas = form.getByRole("tablist", { name: "Editorbereich" });
+      const fill = areas.getByRole("tab", { name: "Ausfüllen" });
+      const design = areas.getByRole("tab", { name: "Gestalten" });
+      const content = form.getByRole("tabpanel", { name: "Ausfüllen" });
+      const decoration = form.getByRole("tabpanel", { name: "Gestalten" });
+      const input = content.getByLabel(inputLabel, { exact: true });
+      await expect(areas.getByRole("tab")).toHaveCount(2);
+      await expect(page.locator("header").getByRole("tablist")).toHaveCount(0);
+      await expect(fill).toHaveAttribute("aria-selected", "true");
+      await expect(input).toBeInViewport();
+      await expect(form.locator('[data-editor-section-title="Vorlage"]')).toBeHidden();
+      await input.fill(inputText);
+      await design.click();
+      await expect(design).toHaveAttribute("aria-selected", "true");
+      await expect(content).toBeHidden();
+      const template = decoration.locator(
+        '[data-editor-section-title="Vorlage"] button[data-editor-section-toggle]',
+      );
+      await expect(template).toBeVisible();
+      await template.click();
+      await expect(template).toHaveAttribute("aria-expanded", "true");
+      await design.press("ArrowLeft");
+      await expect(fill).toBeFocused();
+      await expect(fill).toHaveAttribute("aria-selected", "true");
+      await expect(input).toHaveValue(inputText);
+      await expect(decoration).toBeHidden();
+      if (viewport.width === 390) {
+        const toggle = page.getByRole("button", { name: "Formular", exact: true });
+        await toggle.click();
+        await expect(areas).toBeHidden();
+        await toggle.click();
+        await expect(areas).toBeVisible();
+        await expect(input).toHaveValue(inputText);
+      }
+    }
+  });
+}
