@@ -571,7 +571,7 @@ export async function captureClassicCvPageFlow(
 ): Promise<InteriorTextMetrics["cvPageFlow"]> {
   if (
     !source.settings.chrome ||
-    source.cv.design.template !== "modern" ||
+    !["modern", "brief"].includes(source.cv.design.template) ||
     source.settings.cvLayout !== "classic" ||
     source.cv.design.useElements
   )
@@ -588,18 +588,40 @@ export async function captureClassicCvPageFlow(
     (host) => {
       const sheets = [...host.querySelectorAll<HTMLElement>("[data-cv-page]")];
       const fields: NonNullable<InteriorTextMetrics["cvPageFlow"]>["fields"] = {};
-      let lastInkMm = 0;
+      const pageInkMm: number[] = [];
+      let freeReference: NonNullable<InteriorTextMetrics["cvPageFlow"]>["freeReference"];
       const canvas = document.createElement("canvas").getContext("2d");
       for (const [index, sheet] of sheets.entries()) {
         const frame = sheet.getBoundingClientRect();
-        for (const node of sheet.querySelectorAll<HTMLElement>("[data-dossier-field-id]")) {
+        const nodes = [...sheet.querySelectorAll<HTMLElement>("[data-dossier-field-id]")];
+        const inkMm = frame.height
+          ? nodes.reduce((bottom, node) => {
+              if (!node.dataset.dossierFieldId?.startsWith("cv.") || !node.textContent?.trim())
+                return bottom;
+              const box = node.getBoundingClientRect();
+              return box.width && box.height
+                ? Math.max(bottom, ((box.bottom - frame.top) * 297) / frame.height)
+                : bottom;
+            }, 0)
+          : 0;
+        const free = sheet.querySelector<HTMLElement>('[data-cv-free-section="referenzen"]');
+        if (free && frame.width && frame.height) {
+          const box = free.getBoundingClientRect();
+          freeReference = {
+            page: index + 1,
+            xMm: ((box.left - frame.left) / frame.width) * 210,
+            yMm: ((box.top - frame.top) / frame.height) * 297,
+            widthMm: (box.width / frame.width) * 210,
+            heightMm: (box.height / frame.height) * 297,
+          };
+        }
+        for (const node of nodes) {
           const id = node.dataset.dossierFieldId!;
           if (!id.startsWith("cv.") || !node.textContent?.trim()) continue;
           const box = node.getBoundingClientRect();
           if (!box.width || !box.height || !frame.height) continue;
-          lastInkMm = Math.max(lastInkMm, ((box.bottom - frame.top) * 297) / frame.height);
           const css = getComputedStyle(node);
-          const linePt = parseFloat(css.lineHeight) * 0.75 * cvDocumentZoom(node);
+          let linePt = parseFloat(css.lineHeight) * 0.75 * cvDocumentZoom(node);
           // A repeated heading can be drawn on a continuation sheet. Keep
           // its first owner; a fragmented text field has no single owner.
           if (fields[id]) {
@@ -628,31 +650,66 @@ export async function captureClassicCvPageFlow(
             const sizePt = parseFloat(css.fontSize) * 0.75 * cvDocumentZoom(node);
             const widthPt = ((box.width / frame.width) * 210 * 72) / 25.4 - 1;
             const text = node.textContent.trim();
-            if (lines.size > 1 && Number.isFinite(sizePt) && widthPt > 0)
-              horizontalScalePct = fitClassicProseAdvance(
-                canvas,
-                text,
-                sizePt,
-                widthPt,
-                lines.size,
-              );
+            if (lines.size > 0 && Number.isFinite(sizePt) && widthPt > 0) {
+              const fit = fitClassicProseAdvance(canvas, text, sizePt, widthPt, lines.size);
+              if (fit && (!fit.extraLines || (inkMm >= 270 && lines.size > 1))) {
+                horizontalScalePct = fit.pct;
+                // If a long, editable paragraph still needs extra lines at
+                // the minimum glyph scale, use its remaining leading budget.
+                // This is local to an already tight sheet, not a smaller font.
+                if (fit.extraLines && lines.size >= 20)
+                  linePt *= Math.max(0.94, lines.size / (lines.size + fit.extraLines + 0.5));
+              }
+            }
+          }
+          let labelWidthMm: number | undefined;
+          if (canvas && id.startsWith("cv.entry.sprachen:") && id.endsWith(".name")) {
+            const sizePt = parseFloat(css.fontSize) * 0.75 * cvDocumentZoom(node);
+            const size = Math.round(sizePt * 2) / 2;
+            if (Number.isFinite(size) && size > 0) {
+              const text = node.textContent.trim();
+              const widths = CLASSIC_WORD_MEASUREMENT_FACES.map((faces) => {
+                canvas.font = `bold ${size}pt ${faces}`;
+                return (canvas.measureText(text).width * 25.4) / 96;
+              });
+              // A fixed track must also cover native rounding and its bold fallback face.
+              labelWidthMm = Math.max(...widths) + 1;
+            }
           }
           fields[id] = {
             page: index + 1,
             ...(Number.isFinite(linePt) && linePt > 0 ? { linePt } : {}),
             ...(horizontalScalePct ? { horizontalScalePct } : {}),
+            ...(labelWidthMm ? { labelWidthMm } : {}),
           };
         }
+        pageInkMm[index] = inkMm;
       }
       // Native line and table spacing starts to matter before the last rubric
       // reaches the footer. Activate calibration while there is still room
       // for a complete reference block, not just at the very bottom.
-      if (sheets.length > 1 || (sheets.length === 1 && lastInkMm >= 235))
-        return { pages: sheets.length, fields };
+      if (
+        freeReference ||
+        sheets.length > 1 ||
+        (source.cv.design.template === "modern" && sheets.length === 1 && pageInkMm[0] >= 235)
+      )
+        return {
+          pages: sheets.length,
+          fields,
+          ...(source.cv.design.template === "modern" && source.settings.cvSectionGapMm == null
+            ? { tightPages: pageInkMm.flatMap((bottom, i) => (bottom >= 270 ? [i + 1] : [])) }
+            : {}),
+          ...(freeReference ? { freeReference } : {}),
+        };
     },
     { isolateZoom: true },
   );
 }
+
+const CLASSIC_WORD_MEASUREMENT_FACES = [
+  '"Trebuchet MS", "Noto Sans", Arial, sans-serif',
+  '"Noto Sans", Arial, sans-serif',
+];
 
 function fitClassicProseAdvance(
   canvas: CanvasRenderingContext2D,
@@ -660,40 +717,40 @@ function fitClassicProseAdvance(
   sizePt: number,
   widthPt: number,
   lines: number,
-): number | undefined {
+): { pct: number; extraLines: number } | undefined {
   const words = text.match(/\S+/g);
   if (!words?.length || words.length > 4000) return;
   // Font sizes are written as half-points. Measure in a deliberately
   // available fallback stack when the Microsoft face is not installed.
   const roundedSize = Math.round(sizePt * 2) / 2;
-  const widths = [
-    '"Trebuchet MS", "Noto Sans", Arial, sans-serif',
-    '"Noto Sans", Arial, sans-serif',
-  ].map((family) => {
+  const widths = CLASSIC_WORD_MEASUREMENT_FACES.map((family) => {
     canvas.font = `${roundedSize}pt ${family}`;
     return {
       space: canvas.measureText(" ").width * 0.75,
       words: words.map((word) => canvas.measureText(word).width * 0.75),
     };
   });
-  for (let pct = 100; pct >= 90; pct--)
-    if (
-      widths.every(({ words: advances, space }) => {
-        // A Word run and the browser canvas can round word advances
-        // differently. Leave part of one glyph in reserve at a tight wrap.
-        const limit = ((widthPt - roundedSize * 0.6) * 100) / pct;
-        let rows = 1,
-          row = 0;
-        for (const advance of advances) {
-          if (advance > limit) return false;
-          const next = row ? row + space + advance : advance;
-          if (next > limit) {
-            rows++;
-            row = advance;
-          } else row = next;
-        }
-        return rows <= lines;
-      })
-    )
-      return pct === 100 ? undefined : pct;
+  const minimum = 90;
+  let extraLines = 0;
+  for (let pct = 100; pct >= minimum; pct--) {
+    const measured = widths.map(({ words: advances, space }) => {
+      // A Word run and the browser canvas can round word advances
+      // differently. Leave part of one glyph in reserve at a tight wrap.
+      const limit = ((widthPt - roundedSize * 0.6) * 100) / pct;
+      let rows = 1,
+        row = 0;
+      for (const advance of advances) {
+        if (advance > limit) return Infinity;
+        const next = row ? row + space + advance : advance;
+        if (next > limit) {
+          rows++;
+          row = advance;
+        } else row = next;
+      }
+      return rows;
+    });
+    extraLines = Math.max(...measured) - lines;
+    if (extraLines <= 0) return pct === 100 ? undefined : { pct, extraLines: 0 };
+  }
+  if (Number.isFinite(extraLines)) return { pct: minimum, extraLines };
 }

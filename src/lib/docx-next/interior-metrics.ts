@@ -24,7 +24,17 @@ export type InteriorTextMetrics = {
   cvFlowScale?: number;
   cvPageFlow?: {
     pages: number;
-    fields: Record<string, { page: number; linePt?: number; horizontalScalePct?: number }>;
+    tightPages?: number[];
+    freeReference?: { page: number; xMm: number; yMm: number; widthMm: number; heightMm: number };
+    fields: Record<
+      string,
+      {
+        page: number;
+        linePt?: number;
+        horizontalScalePct?: number;
+        labelWidthMm?: number;
+      }
+    >;
   };
   /** Left and right section IDs from each unfragmented classic CV Masonry group. */
   cvMasonryColumns?: [string[], string[]][];

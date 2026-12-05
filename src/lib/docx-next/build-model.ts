@@ -1694,13 +1694,18 @@ export function buildDossierDocModel(
                       ? { compactReadingBoundaries: "one-twip" as const }
                       : {}),
                     widths: [1, 1],
-                    // A narrow half-rubric rail must still carry typical labels
-                    // such as Französisch on one line. Match the regular rail
-                    // in the measured one-page export before applying its scale.
+                    // Derive the measured half-rubric label width from the
+                    // native face; keep a useful track for the skill level.
                     columnWidthsMm: [
-                      cvSectionLayout(data, key).width === "half" &&
-                      !(cv.design.template === "modern" && cvVariant === "classic" &&
-                        capturedInteriorMetrics?.cvPageFlow?.pages === 1) ? 24 : 27,
+                      cvSectionLayout(data, key).width !== "half"
+                        ? 27
+                        : cv.design.template === "modern" &&
+                            capturedInteriorMetrics?.cvPageFlow?.pages === 1
+                          ? Math.max(27, Math.min(43,
+                              (capturedInteriorMetrics.cvPageFlow.fields[language.id]?.labelWidthMm ?? 0) /
+                                (capturedInteriorMetrics.cvFlowScale ?? 1),
+                            ))
+                          : 24,
                       null,
                     ],
                     rows: [
@@ -1772,7 +1777,12 @@ export function buildDossierDocModel(
           const pair = blocks.slice(index * 2, index * 2 + 2);
           // A single reference is a normal full-width flow item on the Web.
           // A one-cell native table can move an otherwise fitting closing section.
-          if (pair.length === 1 && appCvProfile?.singleReferenceFlow) return pair[0];
+          if (
+            pair.length === 1 &&
+            (appCvProfile?.singleReferenceFlow ||
+              (cd.template === "modern" && capturedInteriorMetrics?.cvPageFlow?.tightPages?.includes(1) &&
+                capturedInteriorMetrics.cvPageFlow.pages === 1))
+          ) return pair[0];
           return {
             kind: "table",
             id: `cv.section.referenzen.pair:${pair.map((entry) => entry.id).join("|")}`,
@@ -1789,7 +1799,8 @@ export function buildDossierDocModel(
           };
         });
       }
-      if (layout.positioning === "free")
+      if (layout.positioning === "free" &&
+        !(key === "referenzen" && capturedInteriorMetrics?.cvPageFlow?.freeReference))
         issues.push({
           code: "free-section-converted-to-flow",
           fieldId: `cv.section.${key}`,

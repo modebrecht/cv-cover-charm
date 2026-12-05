@@ -199,7 +199,7 @@ export function buildAppDocxNextModel(
         }
       : {}),
   });
-  if (classicCv && source.cv.design.template === "modern" && measured.interior?.cvPageFlow)
+  if (classicCv && measured.interior?.cvPageFlow)
     composeMeasuredClassicCvPages(model.cv, measured.interior.cvPageFlow);
   if (briefCv && source.cv.data.person.foto && classicCvPhotoPosition(source) === "right") {
     const photo = model.cv.blocks.find((block) => block.id === "cv.person.photo");
@@ -237,7 +237,10 @@ export function buildAppDocxNextModel(
       walkBlocks(part.blocks).some(
         (block) =>
           block.kind === "parallel-flow" ||
-          (block.kind === "table" && block.position !== undefined) ||
+          (block.kind === "table" &&
+            block.position !== undefined &&
+            !(part.id === "cv" && block.id === "cv.positioned.references" &&
+              measured.interior?.cvPageFlow?.freeReference)) ||
           (block.kind === "image" &&
             block.nativeOwner !== undefined &&
             (part.id !== "cv" ||
@@ -740,7 +743,7 @@ async function createDossierDocxNextFromSnapshot(
           classicCvPhotoPosition(source) !== "free"))
         ? await captureClassicCvAutoPhotoWidth(source)
         : undefined;
-    if (interior && classicCv && source.cv.design.template === "modern")
+    if (interior && classicCv && (source.cv.design.template === "modern" || briefCv))
       interior.cvPageFlow = await captureClassicCvPageFlow(source);
     const classicCvBody = profileCv?.measureClassicBody
       ? await captureClassicCvBody(source)

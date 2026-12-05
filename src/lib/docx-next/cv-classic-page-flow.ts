@@ -1,3 +1,4 @@
+import { DocxDownloadError } from "./download-error";
 import type { InteriorTextMetrics } from "./interior-metrics";
 import { walkBlocks, type DocBlock, type DocumentPart } from "./model";
 
@@ -71,6 +72,38 @@ export function composeMeasuredClassicCvPages(part: DocumentPart, flow: PageFlow
       good = false;
     }
   }
+  if (flow.freeReference) {
+    const { page, widthMm, heightMm, xMm, yMm } = flow.freeReference;
+    const blocks = buckets[page - 1];
+    const reference = blocks?.find((block) => block.id === "cv.section.referenzen");
+    if (
+      !good ||
+      !buckets.every((bucket) => bucket.length) ||
+      reference?.kind !== "section" ||
+      page !== 2 ||
+      xMm < 0 ||
+      yMm < 0 ||
+      xMm + widthMm > part.page.widthMm + 0.1 ||
+      yMm + heightMm > part.page.heightMm + 0.1
+    ) {
+      throw new DocxDownloadError(
+        "Die frei platzierten Referenzen passen nicht in den Word-Export.",
+      );
+    }
+    blocks.splice(blocks.indexOf(reference), 1);
+    // A real editable native table, anchored to the same physical sheet.
+    // Emit it on that page before the body so it never attaches to the prior page.
+    if (reference.heading) reference.heading.beforeMm = 0;
+    blocks.unshift({
+      kind: "table",
+      id: "cv.positioned.references",
+      widthMm,
+      position: { xMm, yMm, leadingBoundary: "paragraph" },
+      widths: [1],
+      rows: [{ cells: [[reference]], keepTogether: true }],
+      decoration: { borderColor: "FFFFFF", borderWidthMm: 0, paddingXMm: 0, paddingYMm: 0 },
+    });
+  }
   if (flow.pages > 1 && good && buckets.every((b) => b.length))
     part.blocks = buckets.flatMap((blocks, index) =>
       index
@@ -86,11 +119,12 @@ export function composeMeasuredClassicCvPages(part: DocumentPart, flow: PageFlow
     );
 
   for (const block of walkBlocks(part.blocks)) {
-    if (block.kind === "table" && block.id.startsWith("cv.entry.") && !block.position) {
-      if (block.id.endsWith(".dateRail")) block.compactReadingBoundaries = "one-twip";
+    if (block.kind === "table" && !block.position) {
+      if (block.id.startsWith("cv.entry.") && block.id.endsWith(".dateRail"))
+        block.compactReadingBoundaries = "one-twip";
       // Word requires a paragraph after each language table. It is structure,
       // not another blank line between levels, so give it the minimum height.
-      if (flow.pages === 1 && block.id.endsWith(".languageRow")) {
+      if (block.id.startsWith("cv.entry.") && block.id.endsWith(".languageRow")) {
         block.compactReadingBoundaries = "one-twip";
       }
     }
@@ -106,6 +140,14 @@ export function composeMeasuredClassicCvPages(part: DocumentPart, flow: PageFlow
         ...block.runs[0].style,
         horizontalScalePct: metric.horizontalScalePct,
       };
+    const tight = flow.tightPages?.includes(metric?.page ?? 0);
+    if (tight && block.id.startsWith("cv.section.") && block.id.endsWith(".heading"))
+      block.beforeMm = Math.max(0, block.beforeMm - 1.2);
+    if (tight && block.id.endsWith(".description") && block.id.startsWith("cv.entry."))
+      block.afterMm = Math.max(0, block.afterMm - 0.35);
+    if (flow.tightPages?.includes(1) && block.id === "cv.person.name")
+      block.afterMm = Math.max(0, block.afterMm - 2);
+
     const linePt = metric?.linePt;
     const nativeSizePt = Math.max(...block.runs.map((r) => Math.round(r.style.sizePt * 2) / 2));
     // The measured line can be fractionally shorter than Word's rounded font
