@@ -1,3 +1,4 @@
+import { openEditorArea } from "./support/editor-area";
 import { expect, test, type Page } from "@playwright/test";
 import { mkdir, readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
@@ -140,6 +141,7 @@ test.describe("complete dossier end-to-end", () => {
     const downloadMenuButton = page.getByRole("button", { name: "Download", exact: true });
     await expect(downloadMenuButton).toHaveAttribute("data-editor-ready", "true");
 
+    await openEditorArea(page, "Gestalten");
     const header = templateSectionToggle(page);
     await expect(header).toBeVisible();
     if ((await header.getAttribute("aria-expanded")) !== "true") await header.click();
@@ -192,6 +194,7 @@ test.describe("complete dossier end-to-end", () => {
     await page.reload({ waitUntil: "domcontentloaded" });
     const freshDownloadMenuButton = page.getByRole("button", { name: "Download", exact: true });
     await expect(freshDownloadMenuButton).toHaveAttribute("data-editor-ready", "true");
+    await openEditorArea(page, "Gestalten");
     const headerAfterReload = templateSectionToggle(page);
     await expect(headerAfterReload).toBeVisible();
     if ((await headerAfterReload.getAttribute("aria-expanded")) !== "true") {

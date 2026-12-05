@@ -1,3 +1,4 @@
+import { openEditorArea } from "./support/editor-area";
 import { expect, test, type Page } from "@playwright/test";
 import { readFile, stat } from "node:fs/promises";
 
@@ -803,6 +804,7 @@ test.describe("M5.8 dossier regression", () => {
     const preview = page.getByLabel("Vorschau Motivationsschreiben");
     await expect(preview).toBeVisible();
     await expect(preview).toHaveAttribute("data-letter-template", "modern");
+    await openEditorArea(page, "Gestalten");
     await expect(page.getByRole("button", { name: "Farben", exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Alles übernehmen", exact: true })).toBeVisible();
     await expect
@@ -971,6 +973,7 @@ test.describe("M5.8 dossier regression", () => {
       "data-editor-ready",
       "true",
     );
+    await openEditorArea(page, "Gestalten");
     await page.getByRole("button", { name: "Header & Footer", exact: true }).click();
     await page
       .locator('[data-dossier-chrome-controls="letter"] [data-dossier-header-mode-control]')
@@ -997,8 +1000,10 @@ test.describe("M5.8 dossier regression", () => {
     await expect(preview.locator('[data-letter-pdf-rule="sender"]')).toBeVisible();
     await expect(preview.locator('[data-letter-pdf-rule="recipient"]')).toBeVisible();
     await expect(preview.locator('[data-letter-pdf-rule="subject"]')).toBeVisible();
+    await openEditorArea(page, "Ausfüllen");
     await expect(page.getByRole("textbox", { name: "Titel / Betreff", exact: true })).toBeVisible();
 
+    await openEditorArea(page, "Gestalten");
     await page.getByRole("button", { name: "Vorlage", exact: true }).click();
     await expect(page.getByRole("button", { name: "Modern", exact: true })).toHaveAttribute(
       "aria-pressed",
@@ -1006,11 +1011,14 @@ test.describe("M5.8 dossier regression", () => {
     );
     await page.getByRole("button", { name: "Brief", exact: true }).click();
     await expect(preview).toHaveAttribute("data-letter-template", "brief");
+    await openEditorArea(page, "Gestalten");
     await expect(page.getByRole("button", { name: "Farben", exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Editorial", exact: true }).click();
     await expect(preview).toHaveAttribute("data-letter-template", "klassisch");
+    await openEditorArea(page, "Gestalten");
     await expect(page.getByRole("button", { name: "Farben", exact: true })).toBeVisible();
 
+    await openEditorArea(page, "Ausfüllen");
     const body = page.getByRole("textbox", { name: "Brieftext" });
     await body.evaluate((element) => {
       element.innerHTML = "<div>Absatz eins formatiert</div><div>Absatz zwei bleibt separat</div>";
@@ -1576,6 +1584,7 @@ test.describe("M5.8 dossier regression", () => {
     await page.reload({ waitUntil: "domcontentloaded" });
     const coverDownload = page.getByRole("button", { name: "Download", exact: true });
     await expect(coverDownload).toHaveAttribute("data-editor-ready", "true");
+    await openEditorArea(page, "Gestalten");
     const coverTemplateHeader = page.getByRole("button", { name: /^Vorlage/ });
     if ((await coverTemplateHeader.getAttribute("aria-expanded")) !== "true")
       await coverTemplateHeader.click();
@@ -1593,6 +1602,7 @@ test.describe("M5.8 dossier regression", () => {
     await page.goto(`${BASE_URL}/lebenslauf`, { waitUntil: "domcontentloaded" });
     const cvDownload = page.getByRole("button", { name: "Download", exact: true });
     await expect(cvDownload).toHaveAttribute("data-editor-ready", "true");
+    await openEditorArea(page, "Gestalten");
     const cvTemplateHeader = page
       .locator("button[data-editor-section-toggle]")
       .filter({ hasText: "Vorlage" })
@@ -1614,6 +1624,7 @@ test.describe("M5.8 dossier regression", () => {
     await page.goto(`${BASE_URL}/anschreiben`, { waitUntil: "domcontentloaded" });
     const letterDownload = page.getByRole("button", { name: "Download", exact: true });
     await expect(letterDownload).toHaveAttribute("data-editor-ready", "true");
+    await openEditorArea(page, "Gestalten");
     const letterTemplateHeader = page.getByRole("button", { name: /^Vorlage/ });
     if ((await letterTemplateHeader.getAttribute("aria-expanded")) !== "true")
       await letterTemplateHeader.click();

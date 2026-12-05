@@ -1,3 +1,4 @@
+import { openEditorArea } from "./support/editor-area";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const BASE_URL = process.env.E2E_BASE_URL ?? process.env.BASE_URL ?? "http://127.0.0.1:5173";
@@ -19,6 +20,7 @@ async function section(page: Page, title: string): Promise<Locator> {
 }
 
 async function openSection(page: Page, title: string): Promise<Locator> {
+  await openEditorArea(page, title === "Briefinhalt" ? "Ausfüllen" : "Gestalten");
   const target = await section(page, title);
   const toggle = target.locator("[data-editor-section-toggle]");
   if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();

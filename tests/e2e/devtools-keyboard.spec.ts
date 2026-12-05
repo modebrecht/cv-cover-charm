@@ -1,3 +1,4 @@
+import { openEditorArea } from "./support/editor-area";
 import { expect, test, type Page } from "@playwright/test";
 
 const BASE_URL = "http://127.0.0.1:4173";
@@ -23,6 +24,7 @@ function compactChromeState() {
 
 async function openChromeControls(page: Page) {
   await page.locator('button[data-editor-ready="true"]').waitFor({ state: "visible" });
+  await openEditorArea(page, "Gestalten");
   const section = page
     .locator("[data-editor-section-toggle]")
     .filter({ hasText: "Header & Footer" })

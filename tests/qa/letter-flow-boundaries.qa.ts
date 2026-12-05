@@ -1,3 +1,4 @@
+import { openEditorArea } from "../e2e/support/editor-area";
 import { expect, test } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -125,6 +126,7 @@ test("flow live margins: short long restore updates physical pages and probes wi
 }) => {
   const fixture = paginationFixture("brief", { paragraphs: 10, custom: true });
   await loadFixture(page, fixture, "letter");
+  await openEditorArea(page, "Gestalten");
   const layout = page.locator('[data-editor-section-title="Layout"]');
   const toggle = layout.locator("[data-editor-section-toggle]");
   if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();

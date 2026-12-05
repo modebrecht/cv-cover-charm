@@ -1,3 +1,4 @@
+import { openEditorArea } from "./support/editor-area";
 import { expect, test } from "@playwright/test";
 
 const BASE_URL = "http://127.0.0.1:4173";
@@ -66,6 +67,7 @@ test.describe("shared CV and motivation-letter font", () => {
       await page.goto(`${BASE_URL}/lebenslauf`, { waitUntil: "domcontentloaded" });
       await page.locator('button[data-editor-ready="true"]').waitFor({ state: "visible" });
 
+      await openEditorArea(page, "Gestalten");
       const cvTypographySection = page.locator(
         '[data-editor-section-title="Schrift"] [data-editor-section-toggle]',
       );

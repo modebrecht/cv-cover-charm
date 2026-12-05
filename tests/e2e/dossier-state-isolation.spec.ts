@@ -1,3 +1,4 @@
+import { openEditorArea } from "./support/editor-area";
 import { expect, test, type Page } from "@playwright/test";
 
 const BASE_URL = "http://127.0.0.1:4173";
@@ -166,6 +167,7 @@ test.describe("M7 dossier state isolation", () => {
     });
     expect(before?.betreff).toBe("M7 unverwechselbarer Betreff");
 
+    await openEditorArea(page, "Gestalten");
     const header = page.getByRole("button", { name: /^Vorlage/ });
     if ((await header.getAttribute("aria-expanded")) !== "true") await header.click();
     const panelId = await header.getAttribute("aria-controls");

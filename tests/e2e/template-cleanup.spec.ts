@@ -1,3 +1,4 @@
+import { openEditorArea } from "./support/editor-area";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const BASE_URL = "http://127.0.0.1:4173";
@@ -166,6 +167,7 @@ async function storedMotifOpacity(page: Page) {
 
 async function openCvChrome(page: Page) {
   await page.locator('button[data-editor-ready="true"]').waitFor({ state: "visible" });
+  await openEditorArea(page, "Gestalten");
   const header = page
     .locator("[data-editor-section-toggle]")
     .filter({ hasText: "Header & Footer" })
@@ -201,6 +203,7 @@ test.describe("template cleanup", () => {
     await seedCv(page, "colorful");
 
     await expect(page.locator("html")).toHaveAttribute("data-dossier-template", "colorful");
+    await openEditorArea(page, "Gestalten");
     await page.getByRole("button", { name: /Vorlage\s+Colorful/ }).click();
     await expect(page.getByRole("button", { name: "Colorful", exact: true })).toHaveAttribute(
       "aria-pressed",

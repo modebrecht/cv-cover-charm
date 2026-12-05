@@ -1,3 +1,4 @@
+import { openEditorArea } from "./support/editor-area";
 import { expect, test, type Page } from "@playwright/test";
 
 const BASE_URL = "http://127.0.0.1:4173";
@@ -10,6 +11,7 @@ async function openFresh(page: Page, path: string) {
 }
 
 async function openChrome(page: Page) {
+  await openEditorArea(page, "Gestalten");
   const toggle = page
     .locator("[data-editor-section-toggle]")
     .filter({ hasText: "Header & Footer" })
