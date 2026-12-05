@@ -156,7 +156,10 @@ export function classicCvPhotoPosition(source: DossierAppSnapshot) {
   });
 }
 
-function supportsClassicFullRows(source: DossierAppSnapshot) {
+const REVIEWED_STANDALONE_SIDEBARS = new Set<string>(["studio3", "neon", "serioes"]);
+const REVIEWED_STANDALONE_MASONRY = new Set<string>(["brief", "ledger", "neon", "serioes"]);
+
+function supportsClassicFullRows(source: DossierAppSnapshot, standalone: boolean) {
   const { data, design } = source.cv;
   const order = cvSectionOrder(data);
   return (
@@ -170,7 +173,9 @@ function supportsClassicFullRows(source: DossierAppSnapshot) {
       .every((key) => {
         const { page, width, positioning, packing } = cvSectionLayout(data, key);
         return (
-          (page === 1 || (key !== "person" && ["modern", "brief", "serioes", "neon"].includes(design.template))) &&
+          (page === 1 || (key !== "person" && page === 2 &&
+            (["modern", "brief", "serioes", "neon"].includes(design.template) ||
+              (standalone && ["studio3", "ledger"].includes(design.template))))) &&
           width === "full" &&
           (positioning === "flow" ||
             (design.template === "modern" && key === "referenzen" && page === 2)) &&
@@ -245,12 +250,17 @@ export function assertAppDocxNextSource(
       !profileLetter) ||
     (includes("cv") &&
       (briefCv || serioesCv || profileCv
-        ? !supportsClassicFullRows(source) &&
-          (profileCv?.owner !== "studio3" || !supportsClassicMasonry(source))
+        ? !supportsClassicFullRows(source, part === "cv") &&
+          !((profileCv?.owner === "studio3" ||
+            (part === "cv" && REVIEWED_STANDALONE_MASONRY.has(source.cv.design.template))) &&
+            supportsClassicMasonry(source)) &&
+          !(part === "cv" &&
+            REVIEWED_STANDALONE_SIDEBARS.has(source.cv.design.template) &&
+            source.settings.cvLayout === "sidebar" && !source.cv.design.useElements)
         : source.cv.design.template !== "modern" ||
           (source.settings.cvLayout !== "sidebar" &&
             !supportsClassicMasonry(source) &&
-            !supportsClassicFullRows(source))))
+            !supportsClassicFullRows(source, part === "cv"))))
   )
     throw new DocxDownloadError(
       part === "cover"

@@ -1,4 +1,4 @@
-import { composeMeasuredClassicCvPages } from "./docx-next/cv-classic-page-flow";
+import { applyMeasuredCvPageRhythm, composeMeasuredClassicCvPages } from "./docx-next/cv-classic-page-flow";
 import { interiorMetricsKey } from "./docx-next/interior-metrics";
 import { coverInlinePrefixMetrics, measuredInlineCoverLines } from "./docx-next/cover-inline-wrap";
 import { resolveDossierChromeSnapshot } from "./dossier-resolved-chrome";
@@ -37,6 +37,7 @@ import {
 } from "./docx-next/cover-badges.browser";
 import {
   captureClassicCvAutoPhotoWidth,
+  captureClassicCvMasonryColumns,
   captureClassicCvPageFlow,
   captureClassicCvBody,
   capturePlainClassicTextMetrics,
@@ -179,7 +180,9 @@ export function buildAppDocxNextModel(
         }
       : {}),
     ...(includeLetter || includeCv ? { interiorTextMetrics: measured.interior } : {}),
-    ...(compactChrome ? { compactChromeComposition: "source-bands" } : {}),
+    ...(compactChrome && (!sidebarCv || source.cv.design.template === "modern")
+      ? { compactChromeComposition: "source-bands" }
+      : {}),
     chromeFirstPageIdentity: "distinct-stories",
     ...(includeLetter
       ? {
@@ -200,9 +203,11 @@ export function buildAppDocxNextModel(
         }
       : {}),
   });
-  if (includeCv && measured.interior?.cvPageFlow)
-    composeMeasuredClassicCvPages(model.cv, measured.interior.cvPageFlow);
-  if (briefCv && source.cv.data.person.foto && classicCvPhotoPosition(source) === "right") {
+  if (includeCv && measured.interior?.cvPageFlow) {
+    if (twoPageCv) applyMeasuredCvPageRhythm(model.cv, measured.interior.cvPageFlow);
+    else composeMeasuredClassicCvPages(model.cv, measured.interior.cvPageFlow);
+  }
+  if (briefCv && classicCv && source.cv.data.person.foto && classicCvPhotoPosition(source) === "right") {
     const photo = model.cv.blocks.find((block) => block.id === "cv.person.photo");
     const width = measured.classicAutoPhotoWidth;
     if (photo?.kind !== "image" || !width || !Number.isFinite(width) || width < 15 || width > 60)
@@ -225,7 +230,8 @@ export function buildAppDocxNextModel(
   if (compactChrome && !options?.devCompactChromeInHeader) {
     if (includeLetter && !profileLetter?.senderMasthead && !profileLetter?.chrome?.geometryOnly)
       model.letter.firstPageChromePaintOwner = "body";
-    if (sidebarCv && !twoPageCv) model.cv.firstPageChromePaintOwner = "body";
+    if (sidebarCv && !twoPageCv && source.cv.design.template === "modern")
+      model.cv.firstPageChromePaintOwner = "body";
   }
   // The renderer's diagnostic switch also covers unrelated experiments. This
   // application entry admits exactly the composition above, never all issues.
@@ -550,9 +556,9 @@ async function createDossierDocxNextFromSnapshot(
         measured.lines = safe.lines;
       }
     }
-    let interior = briefCv
+    let interior = briefCv && classicCv
       ? await capturePlainClassicTextMetrics(source, briefCvMetricsProfile)
-      : profileCv?.measureRubricPaint
+      : classicCv && profileCv?.measureRubricPaint
         ? await captureInteriorTextMetrics(source, fonts.profile, {
             scope: "cv",
             cvAuthoredRubrics: true,
@@ -570,11 +576,23 @@ async function createDossierDocxNextFromSnapshot(
               ...(part === "cv" || part === "letter" ? { scope: part } : {}),
             })
           : undefined;
+    const needsMeasuredColumns =
+      classicCv && cvSectionOrder(source.cv.data).some((key) => {
+        const layout = cvSectionLayout(source.cv.data, key);
+        return layout.width === "half" && layout.packing === "masonry";
+      });
+    if (needsMeasuredColumns && !interior?.cvMasonryColumns) {
+      const columns = await captureClassicCvMasonryColumns(source);
+      interior = {
+        ...(interior ?? { version: 1, sourceKey: interiorMetricsKey(source), profile: fonts.profile, headers: {} }),
+        cvMasonryColumns: columns,
+      };
+    }
     const classicChrome = source.settings.chrome
       ? resolveDossierChromeSnapshot(source, source.settings.chrome).cv.options
       : undefined;
     const appPlainText =
-      profileCv?.measureClassicBody &&
+      classicCv && profileCv?.measureClassicBody &&
       (profileCv.measurePlainClassicFlow || profileCv.measureClassicEntriesOnly) &&
       (!profileCv.measureClassicEntriesDefaultPaletteOnly ||
         (!source.cv.design.paperColor && !Object.keys(source.cv.design.colors).length)) &&
@@ -739,20 +757,20 @@ async function createDossierDocxNextFromSnapshot(
         : await captureCvPersonalHeaderMetrics(source, fonts.profile)
       : undefined;
     const classicAutoPhotoWidth =
-      source.cv.data.person.foto &&
+      classicCv && source.cv.data.person.foto &&
       ((briefCv && classicCvPhotoPosition(source) === "right") ||
         ((serioesCv || profileCv || (classicCv && source.cv.design.template === "modern")) &&
           classicCvPhotoPosition(source) !== "free"))
         ? await captureClassicCvAutoPhotoWidth(source)
         : undefined;
-    if (classicCv || (sidebarCv && !twoPageCv)) {
-      const pageFlow = await captureClassicCvPageFlow(source);
+    if (includeCv) {
+      const pageFlow = await captureClassicCvPageFlow(source, twoPageCv);
       if (pageFlow) {
         interior ??= { version: 1, sourceKey: interiorMetricsKey(source), profile: fonts.profile, headers: {} };
         interior.cvPageFlow = pageFlow;
       }
     }
-    const classicCvBody = profileCv?.measureClassicBody
+    const classicCvBody = classicCv && profileCv?.measureClassicBody
       ? await captureClassicCvBody(source)
       : modernBody ?? (classicCv && source.cv.design.template === "modern" && interior?.cvPageFlow
         ? await captureClassicCvBody({
@@ -776,16 +794,16 @@ async function createDossierDocxNextFromSnapshot(
       // A cropped rounded picture saved as a Writer stretch-fill can lose
       // its source pixels and distort on re-open. Word keeps the native picture;
       // Writer uses the bounded original-pixel tile fallback.
-      ...(briefCv
-        ? { cvPhotoCropFallback: "brief-classic" as const }
-        : serioesCv
-          ? { cvPhotoCropFallback: "serioes-classic" as const }
-          : profileCv
-            ? { cvPhotoCropFallback: "template-app-classic" as const }
-            : classicCv
-              ? { cvPhotoCropFallback: "modern-classic" as const }
-              : sidebarCv
-                ? { cvPhotoCropFallback: true }
+      ...(sidebarCv
+        ? { cvPhotoCropFallback: true }
+        : briefCv
+          ? { cvPhotoCropFallback: "brief-classic" as const }
+          : serioesCv
+            ? { cvPhotoCropFallback: "serioes-classic" as const }
+            : profileCv
+              ? { cvPhotoCropFallback: "template-app-classic" as const }
+              : classicCv
+                ? { cvPhotoCropFallback: "modern-classic" as const }
                 : {}),
       ...(includeCover ? { appCoverPhotoCropFallback: true } : {}),
       ...(sidebarCv ? { sidebarFreePhotoMarginAnchor: true } : {}),

@@ -182,11 +182,9 @@ export function composeSourceCompactBands(
       },
     ];
   };
-  if (stationery) {
-    if (headerHeight < 2 || footerHeight < 2 || border)
-      return incompatible(
-        "Das kompakte Rahmendekor braucht mindestens 2 mm und keine zusätzliche Trennlinie.",
-      );
+  // A thin or ruled band uses the general editable-document paint below.
+  // The unsupported decoration must not prevent exporting the CV body.
+  if (stationery && headerHeight >= 2 && footerHeight >= 2 && !border) {
     const accent = color(stationery.accent, "8D6B2D");
     const paper = color(stationery.paper, "FCFBF8");
     for (const [zone, height, picked] of [

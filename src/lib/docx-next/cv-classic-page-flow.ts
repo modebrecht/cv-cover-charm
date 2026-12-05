@@ -180,6 +180,15 @@ export function composeMeasuredClassicCvPages(part: DocumentPart, flow: PageFlow
         : blocks,
     );
 
+  applyMeasuredCvPageRhythm(part, flow, splitMetrics);
+}
+
+/** Use native line settings without altering a separately composed Sidebar page split. */
+export function applyMeasuredCvPageRhythm(
+  part: DocumentPart,
+  flow: PageFlow,
+  splitMetrics: PageFlow["fields"] = {},
+) {
   for (const block of walkBlocks(part.blocks)) {
     if (block.kind === "table" && !block.position) {
       if (

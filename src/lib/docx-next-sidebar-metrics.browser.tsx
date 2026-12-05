@@ -28,15 +28,34 @@ import type { DossierAppSnapshot } from "./docx-next/source";
 
 const mm = (px: number) => (px * 25.4) / 96;
 const number = (value: string) => (Number.isFinite(parseFloat(value)) ? parseFloat(value) : 0);
+/** Chrome serialises CSS colour mixing as color(srgb ...) rather than rgb().
+ * Retain the alpha separately so the Word paint blends it exactly once. */
+let cssColorSampler: CanvasRenderingContext2D | null = null;
+function sidebarPaint(value: string) {
+  const normalized = value.startsWith("color(srgb ");
+  const body = value.match(/^(?:rgba?\(|color\(srgb )([\d., /+-]+)\)$/)?.[1];
+  const parts = body?.match(/-?[\d.]+/g)?.map(Number);
+  if (!parts || (parts.length !== 3 && parts.length !== 4) || !parts.every(Number.isFinite)) {
+    // CSS Color 4 values (e.g. oklab/color-mix) are resolved by the same
+    // browser colour conversion as the PDF, not parsed as numeric RGB.
+    if (!CSS.supports("color", value))
+      throw Error("DOCX Next: Nicht unterstützte Sidebar-Farbe.");
+    cssColorSampler ??= document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+    if (!cssColorSampler) throw Error("DOCX Next: Sidebar-Farbmessung fehlt.");
+    cssColorSampler.clearRect(0, 0, 1, 1);
+    cssColorSampler.fillStyle = value;
+    cssColorSampler.fillRect(0, 0, 1, 1);
+    const [r, g, b, alpha] = cssColorSampler.getImageData(0, 0, 1, 1).data;
+    return { color: [r, g, b].map((n) => n.toString(16).padStart(2, "0")).join("").toUpperCase(), alpha: alpha / 255 };
+  }
+  const byte = (v: number) => Math.round(Math.min(255, Math.max(0, v)));
+  return {
+    color: parts.slice(0, 3).map((n) => byte(n * (normalized ? 255 : 1)).toString(16).padStart(2, "0")).join("").toUpperCase(),
+    alpha: Math.min(1, Math.max(0, parts[3] ?? 1)),
+  };
+}
 function rgb(value: string): string {
-  const parts = value.match(/[\d.]+/g)?.map(Number);
-  if (!parts || parts.length < 3 || (parts[3] !== undefined && parts[3] !== 1))
-    throw Error("DOCX Next: Nicht unterstützte Sidebar-Farbe.");
-  return parts
-    .slice(0, 3)
-    .map((n) => Math.round(n).toString(16).padStart(2, "0"))
-    .join("")
-    .toUpperCase();
+  return sidebarPaint(value).color;
 }
 
 function solidSurface(el: HTMLElement) {
@@ -44,7 +63,8 @@ function solidSurface(el: HTMLElement) {
   if (css.backgroundImage !== "none" || css.mixBlendMode !== "normal" || css.filter !== "none")
     throw Error("DOCX Next: Sidebar-Fläche benötigt eine geprüfte Vollfarbe.");
   if (css.backgroundColor === "rgba(0, 0, 0, 0)") return { color: "FFFFFF", opacity: 0 };
-  return { color: rgb(css.backgroundColor), opacity: Number(css.opacity) };
+  const paint = sidebarPaint(css.backgroundColor);
+  return { color: paint.color, opacity: paint.alpha * Number(css.opacity) };
 }
 
 function sidebarColor(el: HTMLElement): string {
@@ -62,14 +82,8 @@ function sidebarColor(el: HTMLElement): string {
   const s = getComputedStyle(tint);
   if (s.backgroundImage !== "none" || s.mixBlendMode !== "normal" || s.filter !== "none")
     throw Error("DOCX Next: Sidebar-Tönung ist nicht geprüft.");
-  const rgba = s.backgroundColor.match(/[\d.]+/g)?.map(Number);
-  if (!rgba || rgba.length < 3) throw Error("DOCX Next: Sidebar-Tönung fehlt.");
-  const color = rgba
-    .slice(0, 3)
-    .map((n) => Math.round(n).toString(16).padStart(2, "0"))
-    .join("")
-    .toUpperCase();
-  return compositeTextColor(color, base.color, (rgba[3] ?? 1) * Number(s.opacity));
+  const tintPaint = sidebarPaint(s.backgroundColor);
+  return compositeTextColor(tintPaint.color, base.color, tintPaint.alpha * Number(s.opacity));
 }
 
 /** Measure authored styles and, on request, the page containing each semantic field. */
@@ -261,10 +275,11 @@ export async function captureCvSidebarTextMetrics(
         node = node.parentElement
       )
         opacity *= Number(getComputedStyle(node).opacity);
+      const textPaint = sidebarPaint(css.color);
       const style = {
         font: useCabin ? "Cabin" : "Arial",
         sizePt: sizePx * 0.75 * zoom,
-        color: compositeTextColor(rgb(css.color), paper, opacity),
+        color: compositeTextColor(textPaint.color, paper, opacity * textPaint.alpha),
         bold: weight >= 600,
         italic: css.fontStyle === "italic",
         underline: css.textDecorationLine.includes("underline"),
@@ -305,7 +320,7 @@ export async function captureCvSidebarTextMetrics(
               number(getComputedStyle(marker.parentElement!).columnGap),
           ) * zoom;
         result.fields[id].listMarkerStyle = {
-          color: rgb(s.color),
+          color: compositeTextColor(rgb(s.color), paper, sidebarPaint(s.color).alpha),
           bold: Number(s.fontWeight) >= 600,
         };
       }
@@ -333,7 +348,7 @@ export async function captureCvSidebarTextMetrics(
                   gapMm: mm(number(below ? rowCss.rowGap : rowCss.columnGap)) * zoom,
                   heightMm: mm(number(ruleCss.height)) * zoom,
                   color: rgb(ruleCss.backgroundColor),
-                  opacity: Number(ruleCss.opacity),
+                  opacity: Number(ruleCss.opacity) * sidebarPaint(ruleCss.backgroundColor).alpha,
                 },
               }
             : {}),

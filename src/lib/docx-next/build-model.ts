@@ -254,8 +254,8 @@ export function buildDossierDocModel(
     Object.entries(capturedInteriorMetrics.textRoles).every(([id,role]) =>
       /^(cv\.(entry|section)\.|cv\.documentTitle$|cv\.person\.name$)/.test(id) &&
       role.style.font === "Times New Roman");
-  // This packet adjusts only the horizontal advance of editable serif body
-  // text. It never grants permission to supply layout or chrome measurements.
+  // Serif advance measurements can travel with the same measured CV page
+  // flow. Neither packet grants permission to add separate chrome measurements.
   const serifEntryAdvancePacket =
     capturedInteriorMetrics?.profile.startsWith("brief-times-v1;") &&
     includeCv && settings.cvLayout === "classic" &&
@@ -264,7 +264,7 @@ export function buildDossierDocModel(
     registeredAppCvProfile(cv.design.template)?.measureDefaultEntryAdvance &&
     Object.keys(capturedInteriorMetrics.headers).length === 0 &&
     Object.keys(capturedInteriorMetrics).every((key) =>
-      ["version", "sourceKey", "profile", "headers", "cvEntryAdvances"].includes(key)) &&
+      ["version", "sourceKey", "profile", "headers", "cvEntryAdvances", "cvPageFlow"].includes(key)) &&
     !!Object.keys(capturedInteriorMetrics.cvEntryAdvances ?? {}).length &&
     Object.entries(capturedInteriorMetrics.cvEntryAdvances ?? {}).every(([id, v]) =>
       id.startsWith("cv.entry.") &&

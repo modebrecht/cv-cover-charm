@@ -36,6 +36,46 @@ const rgb = (value: string) => {
     .toUpperCase();
 };
 
+
+/** Read measured tracks from the actual CV canvas, without font/chrome assumptions. */
+export function readCvMasonryColumns(host: HTMLElement): NonNullable<InteriorTextMetrics["cvMasonryColumns"]> {
+  const columns = (group: Element): [string[], string[]] => {
+    if (group.getAttribute("data-cv-masonry-measured") !== "true")
+      throw Error("DOCX Next: Die Masonry-Spalten sind noch nicht gemessen.");
+    const sections = (column: number) =>
+      Array.from(
+        group.querySelectorAll<HTMLElement>(
+          `[data-cv-masonry-column="${column}"] [data-cv-rubric]`,
+        ),
+        (rubric) => `cv.section.${rubric.dataset.cvRubric}`,
+      );
+    return [sections(1), sections(2)];
+  };
+  const measured = Array.from(
+    host.querySelectorAll("[data-cv-measure-page] [data-cv-section-masonry]"),
+    columns,
+  );
+  // Simple language and list rubrics can be sliced into native tracks.
+  // A complex column split across pages can hold nested dated rows and
+  // still needs its separate Word acceptance check.
+  const complexPages = new Map<string, Set<Element>>();
+  for (const group of host.querySelectorAll("[data-cv-page] [data-cv-section-masonry]")) {
+    const page = group.closest("[data-cv-page]");
+    if (!page) continue;
+    for (const id of columns(group).flat()) {
+      if (!/^cv\.section\.(custom:|schule$|erfahrung$)/.test(id)) continue;
+      const pages = complexPages.get(id) ?? new Set<Element>();
+      pages.add(page);
+      complexPages.set(id, pages);
+    }
+  }
+  if ([...complexPages.values()].some((pages) => pages.size > 1))
+    throw new DocxDownloadError(
+      "Komplexe Masonry-Rubriken verteilen sich über mehrere Seiten. Bitte verwende für dieses Layout den PDF-Download.",
+    );
+  return measured;
+}
+
 /** Render the actual Web chrome from the captured saved inputs. No PDF canvas,
  * screenshot text, cached rectangles, synthetic font substitution or model XML. */
 export async function captureInteriorTextMetrics(
@@ -427,40 +467,7 @@ export async function captureInteriorTextMetrics(
       );
       result.cvFlowScale = cvReadingFlowZoom(host);
       if (capture.cvMasonry) {
-        const columns = (group: Element): [string[], string[]] => {
-          if (group.getAttribute("data-cv-masonry-measured") !== "true")
-            throw Error("DOCX Next: Die Masonry-Spalten sind noch nicht gemessen.");
-          const sections = (column: number) =>
-            Array.from(
-              group.querySelectorAll<HTMLElement>(
-                `[data-cv-masonry-column="${column}"] [data-cv-rubric]`,
-              ),
-              (rubric) => `cv.section.${rubric.dataset.cvRubric}`,
-            );
-          return [sections(1), sections(2)];
-        };
-        result.cvMasonryColumns = Array.from(
-          host.querySelectorAll("[data-cv-measure-page] [data-cv-section-masonry]"),
-          columns,
-        );
-        // Simple language and list rubrics can be sliced into native tracks.
-        // A complex column split across pages can hold nested dated rows and
-        // still needs its separate Word acceptance check.
-        const complexPages = new Map<string, Set<Element>>();
-        for (const group of host.querySelectorAll("[data-cv-page] [data-cv-section-masonry]")) {
-          const page = group.closest("[data-cv-page]");
-          if (!page) continue;
-          for (const id of columns(group).flat()) {
-            if (!/^cv\.section\.(custom:|schule$|erfahrung$)/.test(id)) continue;
-            const pages = complexPages.get(id) ?? new Set<Element>();
-            pages.add(page);
-            complexPages.set(id, pages);
-          }
-        }
-        if ([...complexPages.values()].some((pages) => pages.size > 1))
-          throw new DocxDownloadError(
-            "Komplexe Masonry-Rubriken verteilen sich über mehrere Seiten. Bitte verwende für dieses Layout den PDF-Download.",
-          );
+        result.cvMasonryColumns = readCvMasonryColumns(host);
       }
       if (hasPills) result.rubrics = {};
       for (const el of hasPills

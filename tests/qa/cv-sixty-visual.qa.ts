@@ -1,0 +1,357 @@
+import { expect, test, type Page } from "@playwright/test";
+import { writeFile } from "node:fs/promises";
+import { createCanvas } from "@napi-rs/canvas";
+import { LEGACY_DEMO_CV } from "../fixtures/legacy-demo-dossier";
+import { cvSectionOrder, type CvData, type CvDesign } from "../../src/components/cv/types";
+import { BASE_URL, GALLERY_CASES, waitEditorReady } from "../e2e/support/dossier-gallery-shared";
+import { defaultCvLayoutForTemplate } from "../../src/components/cv/layout";
+import { documentRoots } from "./pagination-browser";
+import { readDocxDocument, writer } from "./docx-writer";
+
+function splitFixture() {
+  const data = structuredClone(LEGACY_DEMO_CV);
+  data.person.foto = "";
+  data.sectionLayouts = Object.fromEntries(
+    cvSectionOrder(data).map((key) => [
+      key,
+      { page: 1, width: "full", packing: "rows", positioning: "flow" },
+    ]),
+  );
+  return data;
+}
+
+async function load(
+  page: Page,
+  data: CvData,
+  layout = "modern",
+  side = "left",
+  extraStorage: Record<string, string> = {},
+  design: Partial<CvDesign> = {},
+) {
+  await page.goto(`${BASE_URL}/fonts/Cabin-OFL.txt`);
+  await page.evaluate(
+    ({ data, layout, side, extraStorage, design }) => {
+      localStorage.clear();
+      localStorage.setItem(
+        "lebenslauf:v1",
+        JSON.stringify({
+          version: 2,
+          data,
+          design: {
+            template: "modern",
+            colors: {},
+            bgOpacity: 0.06,
+            useElements: false,
+            ...design,
+          },
+          elements: [],
+        }),
+      );
+      localStorage.setItem("lebenslauf:layout:v1", layout);
+      localStorage.setItem("lebenslauf:photo-place:v1", JSON.stringify({ mode: "auto" }));
+      localStorage.setItem(
+        "lebenslauf:info-position:v1",
+        side === "right" ? "mirrored" : "standard",
+      );
+      for (const [key, value] of Object.entries(extraStorage)) localStorage.setItem(key, value);
+    },
+    { data, layout, side, extraStorage, design },
+  );
+  await page.goto(`${BASE_URL}/lebenslauf`);
+  await waitEditorReady(page);
+  await page.evaluate(() => document.fonts.ready);
+  const root = page.locator(documentRoots("cv").web).first();
+  await expect(root.locator("[data-cv-page]").first()).toBeVisible();
+  // The editor normalizes legacy presentation defaults before its first
+  // autosave. Compare fitting with that settled state, not the raw import.
+  await expect.poll(async () => (await saved(page)).version).toBe(6);
+  return root;
+}
+
+async function saved(page: Page) {
+  return page.evaluate(() => JSON.parse(localStorage.getItem("lebenslauf:v1")!));
+}
+
+const training = [
+  ["Medienatelier", "Bilddaten für einen Anlass vorbereitet und die Dateinamen vereinheitlicht."],
+  [
+    "Velowerkstatt",
+    "Mit einer Lernenden Reifen geprüft, Licht eingestellt und Werkzeuge sortiert.",
+  ],
+  ["Blumenladen", "Schnittblumen vorbereitet und bei der Gestaltung der Auslage mitgeholfen."],
+  [
+    "Gemeindeverwaltung",
+    "Unterlagen nach Ablageplan geordnet und den Schalterdienst kennengelernt.",
+  ],
+  ["Bäckerei", "Zutaten abgewogen und bei der Vorbereitung für den Morgenverkauf geholfen."],
+  ["Lernwerkstatt", "Ein Modell gebaut, die Arbeitsschritte dokumentiert und im Team vorgestellt."],
+  ["Tierpraxis", "Material vorbereitet und beobachtet, wie die Tiere untersucht werden."],
+  ["Hotelrezeption", "Anfragen erfasst und eine Übersicht der Ankünfte für das Team erstellt."],
+  [
+    "Schulbibliothek",
+    "Bücher erfasst, neue Medien etikettiert und einen Büchertisch eingerichtet.",
+  ],
+  ["Gärtnerei", "Jungpflanzen umgetopft und die Bewässerung der Beete kontrolliert."],
+  ["Elektrofachgeschäft", "Geräte gekennzeichnet und bei einer Warenlieferung mitgearbeitet."],
+  ["Kinderhort", "Ein Bewegungsangebot vorbereitet und die Gruppe beim Spielen begleitet."],
+  ["Sportgeschäft", "Rückgaben sortiert und verschiedene Grössen mit dem Bestand abgeglichen."],
+  [
+    "Apotheke",
+    "Beim Einräumen einer Lieferung zugeschaut und die Bestandskontrolle kennengelernt.",
+  ],
+  ["Möbelatelier", "Oberflächen geschliffen, Muster verglichen und Material für das Team geholt."],
+] as const;
+const photo = createCanvas(120, 160);
+const context = photo.getContext("2d");
+context.fillStyle = "#b8d2d8";
+context.fillRect(0, 0, 120, 160);
+context.fillStyle = "#35536d";
+context.beginPath();
+context.ellipse(60, 147, 48, 44, 0, 0, 2 * Math.PI);
+context.fill();
+context.fillStyle = "#c58f73";
+context.beginPath();
+context.ellipse(60, 69, 28, 35, 0, 0, 2 * Math.PI);
+context.fill();
+const templates = ["modern", "studio3", "modern", "neon", "serioes", "brief", "ledger"];
+const cases = [
+  ...GALLERY_CASES.map((item, i) => ({
+    template: item.id,
+    name: item.label,
+    size: 2 + (i % 4),
+    mode: "default",
+    feature: ["porträt", "kurzkontakt", "sprachen", "ausbildung", "vereinsarbeit", "schulprojekt"][
+      i % 6
+    ],
+  })),
+  ...["one", "two", "auto"].flatMap((mode, m) =>
+    templates.map((_, i) => ({
+      template: templates[(i + m) % 7],
+      name: "",
+      size: (mode === "two" ? 8 : 4) + i,
+      mode,
+      feature: [
+        "kompakt",
+        "foto-links",
+        "foto-rechts",
+        "masonry",
+        "rubrik",
+        "dichte",
+        "lange-absätze",
+      ][i],
+    })),
+  ),
+];
+const norm = (s: string) =>
+  s
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/[\s\u00ad\u200b]+/g, "");
+for (const [i, entry] of cases.entries()) {
+  const n = i + 1;
+  test(`Visual60 ${String(n).padStart(2, "0")} ${entry.template} ${entry.mode} ${entry.feature}`, async ({
+    page,
+  }, info) => {
+    test.setTimeout(180_000);
+    await page.setViewportSize(n % 5 ? { width: 1440, height: 1040 } : { width: 390, height: 844 });
+    const feature = entry.feature,
+      isStress = entry.mode !== "default";
+    const data = splitFixture();
+    data.person = {
+      ...data.person,
+      vorname: ["Samira", "Noah", "Alina", "Yanik", "Selin", "Mika"][i % 6],
+      nachname: [
+        "Steiner",
+        "Jost",
+        "Gasser",
+        "Bucher",
+        "Wyss",
+        "Meyer",
+        "Roth",
+        "Gloor",
+        "Bär",
+        "Kunz",
+      ][i % 10],
+      adresse: "Rosenweg 18",
+      plzOrt: "4500 Solothurn",
+      telefon: feature === "kurzkontakt" ? "" : "079 555 18 23",
+      email:
+        feature === "dichte"
+          ? "bewerbung.schuelerprofil@beispiel-schulprojekt.ch"
+          : "kontakt@beispiel.ch",
+      geburtsdatum: "24.03.2011",
+      foto: ["porträt", "foto-links", "foto-rechts"].includes(feature)
+        ? photo.toDataURL("image/png")
+        : "",
+    };
+    data.schule = [
+      {
+        id: "sek",
+        zeit: "2024–2027",
+        titel: "Sekundarschule Schützenmatt",
+        ort: "Solothurn",
+        beschreibung: "Wahlfach Technik und Gestaltung.",
+      },
+    ];
+    if (feature === "ausbildung")
+      data.schule.push({
+        id: "prim",
+        zeit: "2018–2024",
+        titel: "Primarschule Eichrain",
+        ort: "Zuchwil",
+        beschreibung: "Mitwirkung im Klassenrat.",
+      });
+    data.erfahrung = Array.from({ length: entry.size }, (_, j) => {
+      const [work, description] = training[(j + i * 3) % training.length];
+      return {
+        id: "arbeit-" + j,
+        titel: (j % 3 === 1 ? "Praxistag: " : "Einblick: ") + work,
+        zeit: `${["April", "Juni", "September", "Oktober"][j % 4]} ${2026 - Math.floor(j / 4)}`,
+        ort: ["Solothurn", "Biberist", "Zuchwil", "Grenchen"][j % 4],
+        beschreibung:
+          feature === "lange-absätze" && j % 3 === 2
+            ? [description, ...training.slice(0, 3).map((t) => t[1])].join(" ")
+            : description,
+      };
+    });
+    data.sprachen = [
+      { id: "de", name: "Deutsch", niveau: "Muttersprache" },
+      { id: "en", name: "Englisch", niveau: "Gut in Wort und Schrift" },
+    ];
+    if (["sprachen", "masonry", "dichte"].includes(feature))
+      data.sprachen.push(
+        { id: "it", name: "Italienisch", niveau: "Grundkenntnisse" },
+        { id: "fr", name: "Französisch", niveau: "Einfache Gespräche im Alltag" },
+      );
+    data.hobbys =
+      feature === "vereinsarbeit"
+        ? ["Jugendriege", "Gitarre im Musikverein", "Mithilfe beim Dorfturnier"]
+        : ["Schwimmen", "Zeichnen"];
+    data.staerken = ["Pünktlich und zuverlässig", "Arbeite gern im Team"];
+    data.referenzen =
+      feature === "kompakt"
+        ? []
+        : [
+            {
+              id: "ref",
+              name: "Robin Huber",
+              funktion: "Lehrperson Berufswahl",
+              kontakt: "Auf Anfrage",
+            },
+          ];
+    data.customSections = [];
+    if (["schulprojekt", "rubrik"].includes(feature)) {
+      data.customSections = [
+        {
+          id: "umwelt",
+          title: "Projekte",
+          entries: [
+            {
+              id: "bach",
+              zeit: "Mai 2026",
+              titel: "Messprojekt am Bach",
+              ort: "Solothurn",
+              beschreibung: "Messwerte im Team gesammelt und in einer Grafik ausgewertet.",
+            },
+          ],
+        },
+      ];
+      data.sectionOrder = cvSectionOrder(data);
+    }
+    if (feature === "masonry")
+      for (const key of ["sprachen", "staerken", "hobbys"] as const)
+        data.sectionLayouts![key] = {
+          page: 1,
+          width: "half",
+          packing: "masonry",
+          positioning: "flow",
+        };
+    const layout = feature.startsWith("foto-")
+      ? "modern"
+      : isStress
+        ? "classic"
+        : defaultCvLayoutForTemplate(
+            entry.template as Parameters<typeof defaultCvLayoutForTemplate>[0],
+          );
+    const root = await load(page, data, layout, feature === "foto-rechts" ? "right" : "left", {}, {
+      template: entry.template,
+    } as Partial<CvDesign>);
+    if (isStress) {
+      await page.getByRole("button", { name: "Menü", exact: true }).click();
+      await page.locator(`[data-cv-page-fit-mode-control="${entry.mode}"]`).click();
+      await page.keyboard.press("Escape");
+      await expect(page.locator(`[data-cv-page-fit-mode="${entry.mode}"]`)).toHaveCount(0, {
+        timeout: 85000,
+      });
+    }
+    await page.waitForTimeout(450);
+    const before = await saved(page);
+    expect(before.design.template).toBe(entry.template);
+    const preview = await root.locator("[data-cv-page]").allTextContents();
+    const anchors = [
+      data.person.vorname + " " + data.person.nachname,
+      ...data.schule.map((a) => a.titel),
+      ...data.erfahrung.map((a) => a.titel),
+      ...data.sprachen.map((a) => a.name),
+      ...data.hobbys,
+      ...data.staerken,
+      ...data.referenzen.map((a) => a.name),
+      ...data.customSections.flatMap((a) => a.entries.map((t) => t.titel)),
+    ];
+    await writeFile(
+      info.outputPath("case.json"),
+      JSON.stringify({
+        n,
+        ...entry,
+        layout,
+        preview: preview.length,
+        anchors,
+        expected: anchors.map((a) => preview.map((p) => norm(p).includes(norm(a)))),
+      }),
+    );
+    const download = async (format: string, path: string) => {
+      await page.getByRole("button", { name: "Download", exact: true }).click();
+      const item = page.getByRole("menuitem", { name: format, exact: true });
+      if (await item.isDisabled())
+        throw Error(format + " disabled: " + (await item.getAttribute("title")));
+      const pending = page.waitForEvent("download", { timeout: 55000 }).catch(() => null);
+      await item.click();
+      const file = await pending;
+      if (!file)
+        throw Error(
+          format + " failed: " + (await page.locator("[role=alert]").allTextContents()).join(" "),
+        );
+      await file.saveAs(path);
+    };
+    const pdf = info.outputPath("app.pdf"),
+      docx = info.outputPath("cv.docx");
+    await download("PDF", pdf);
+    try {
+      await download("DOCX", docx);
+    } catch (error) {
+      const diagnostic = await page.evaluate(async () => {
+        try {
+          const module = "/src/lib/dossier-docx-next-export.ts";
+          await (await import(/* @vite-ignore */ module)).createSavedDossierDocxNext("cv");
+          return "direct export succeeded";
+        } catch (e) {
+          return String(e);
+        }
+      });
+      await writeFile(
+        info.outputPath("failure.json"),
+        JSON.stringify({
+          error: String(error),
+          diagnostic,
+          before: { design: before.design, layouts: before.data.sectionLayouts },
+        }),
+      );
+      throw Error(`${error} (${diagnostic})`);
+    }
+    await writer(docx, info.outputPath("writer.pdf"), "pdf");
+    const xml = await readDocxDocument(docx);
+    expect(xml).toContain('w:ascii="Trebuchet MS"');
+    expect(xml).toContain("<w:t");
+    expect((await saved(page)).data).toEqual(before.data);
+  });
+}

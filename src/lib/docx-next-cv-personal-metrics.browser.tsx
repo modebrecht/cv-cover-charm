@@ -1,3 +1,4 @@
+import { readCvMasonryColumns } from "./docx-next-interior-metrics.browser";
 import { hasReviewedDefaultOnlyStraightRubrics, registeredAppCvProfile } from "./docx-next/templates";
 import { createRoot } from "react-dom/client";
 import { flushSync } from "react-dom";
@@ -564,10 +565,19 @@ async function withMeasuredClassicCv<T>(
   }
 }
 
+/** Use the saved Web typeface/layout for the track assignment. */
+export function captureClassicCvMasonryColumns(source: DossierAppSnapshot) {
+  const preview = {...source, cv: {...source.cv,
+    design: {...source.cv.design, font: source.settings.cvPreviewFont ?? source.cv.design.font},
+  }};
+  return withMeasuredClassicCv(preview, readCvMasonryColumns, { isolateZoom: true });
+}
+
 /** Capture page ownership from the same authored font as the PDF, not the
  * normalised compatibility font used to construct the native Word model. */
 export async function captureClassicCvPageFlow(
   source: DossierAppSnapshot,
+  allowTwoPageSidebar = false,
 ): Promise<InteriorTextMetrics["cvPageFlow"]> {
   if (
     !source.settings.chrome ||
@@ -585,7 +595,8 @@ export async function captureClassicCvPageFlow(
     preview,
     (host) => {
       const sheets = [...host.querySelectorAll<HTMLElement>("[data-cv-page]")];
-      if (source.settings.cvLayout !== "classic" && sheets.length !== 1) return;
+      if (source.settings.cvLayout !== "classic" &&
+          sheets.length !== 1 && !(allowTwoPageSidebar && sheets.length === 2)) return;
       const fields: NonNullable<InteriorTextMetrics["cvPageFlow"]>["fields"] = {};
       const pageInkMm: number[] = [];
       let freeReference: NonNullable<InteriorTextMetrics["cvPageFlow"]>["freeReference"];
@@ -695,22 +706,14 @@ export async function captureClassicCvPageFlow(
         }
         pageInkMm[index] = inkMm;
       }
-      // Native line and table spacing starts to matter before the last rubric
-      // reaches the footer. Activate calibration while there is still room
-      // for a complete reference block, not just at the very bottom.
-      if (
-        freeReference ||
-        sheets.length > 1 ||
-        (sheets.length === 1 && pageInkMm[0] >= (source.cv.design.template === "modern" ? 235 : 260))
-      )
-        return {
-          pages: sheets.length,
-          fields,
-          ...(source.settings.cvSectionGapMm == null
-            ? { tightPages: pageInkMm.flatMap((bottom, i) => (bottom >= 270 ? [i + 1] : [])) }
-            : {}),
-          ...(freeReference ? { freeReference } : {}),
-        };
+      return {
+        pages: sheets.length,
+        fields,
+        ...(source.settings.cvSectionGapMm == null
+          ? { tightPages: pageInkMm.flatMap((bottom, i) => (bottom >= 270 ? [i + 1] : [])) }
+          : {}),
+        ...(freeReference ? { freeReference } : {}),
+      };
     },
     { isolateZoom: true },
   );
