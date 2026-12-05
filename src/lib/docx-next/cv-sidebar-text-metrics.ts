@@ -1,4 +1,5 @@
-import type { TextStyle } from "./model";
+import type { CvSidebarGeometry } from "@/components/cv/sidebar-geometry";
+import type { DecorativeShape, TextStyle } from "./model";
 import type { DossierAppSnapshot } from "./source";
 
 export function canMeasureCabinSidebar(source: DossierAppSnapshot) {
@@ -22,6 +23,16 @@ export type CvSidebarTextMetrics = {
   sourceKey: string;
   profile: string;
   opening?: CvSidebarOpeningMetrics;
+  /** Measured single-sheet template geometry; never substitutes semantic content. */
+  physical?: {
+    geometry: CvSidebarGeometry;
+    headerReserveMm: number;
+    sidePhoto?: { xMm: number; yMm: number; widthMm: number; heightMm: number };
+    transparentRail: boolean;
+    paper?: string;
+    motifs: DecorativeShape[];
+    plane: { xMm: number; yMm: number; widthMm: number; heightMm: number };
+  };
   /** Explicit mirrored-CV trial with the bundled Cabin faces. */
   cabin?: true;
   /** A field on both sheets is ambiguous and cannot be used to split native rows. */

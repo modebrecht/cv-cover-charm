@@ -156,7 +156,7 @@ export function classicCvPhotoPosition(source: DossierAppSnapshot) {
   });
 }
 
-const REVIEWED_STANDALONE_SIDEBARS = new Set<string>(["studio3", "neon", "serioes"]);
+const REVIEWED_STANDALONE_SIDEBARS = new Set<string>(["studio3", "neon", "serioes", "terracotta"]);
 const REVIEWED_STANDALONE_MASONRY = new Set<string>(["brief", "ledger", "neon", "serioes"]);
 
 function supportsClassicFullRows(source: DossierAppSnapshot, standalone: boolean) {
@@ -526,10 +526,10 @@ function prepareAppWordLayout(source: DossierAppSnapshot, part?: DocumentPart["i
         ? "freundlich"
         : (registeredAppCvProfile(design.template)?.font ?? "sans");
   }
-  // Kolumne starts in the on-screen sidebar, whose gradient frame is not an
-  // editable Word surface. Use its native full-row stationery in Word only.
+  // Full dossiers still use the reviewed classic Kolumne composition.
+  // Standalone CVs measure the sidebar when the physical geometry is supported.
   if (
-    includes("cv") &&
+    includes("cv") && part !== "cv" &&
     source.cv.design.template === "terracotta" &&
     source.settings.cvLayout === "sidebar" &&
     !source.cv.design.useElements

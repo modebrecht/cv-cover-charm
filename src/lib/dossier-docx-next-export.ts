@@ -738,9 +738,23 @@ async function createDossierDocxNextFromSnapshot(
         cvEntryAdvances: entryAdvances,
       };
     }
+    const standaloneColumn = part === "cv" && sidebarCv && source.cv.design.template === "terracotta";
     const sidebar = sidebarCv
-      ? await captureCvSidebarTextMetrics(source, fonts.profile, twoPageCv)
+      ? await captureCvSidebarTextMetrics(source, fonts.profile, twoPageCv).catch((error: unknown) => {
+          if (!standaloneColumn) throw error;
+          return undefined;
+        })
       : undefined;
+    // Complex Kolumne arrangements keep their earlier native classic export.
+    // Only the reviewed single-page geometry opts in to the measured sidebar.
+    if (standaloneColumn && !sidebar?.physical) {
+      const fallback = { ...source, settings: {
+        ...source.settings, cvLayout: "classic" as const,
+        flowPageTops: { ...source.settings.flowPageTops, cv: undefined },
+      }};
+      assertAppDocxNextSource(fallback, part);
+      return createDossierDocxNextFromSnapshot(fallback, unchanged, part, options);
+    }
     const reviewedPortraitContact =
       (profileCv?.measureClassicContactWithPortrait ||
         (profileCv?.reviewedDefaultPortraitContact && !source.cv.design.paperColor &&

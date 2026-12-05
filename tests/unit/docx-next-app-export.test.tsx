@@ -695,7 +695,7 @@ test("acceptance matrix: a non-Modern part cannot enter regular DOCX via a mixed
       }
       if (part === "cv") {
         source.cv.design.template = template;
-        if (["studio3", "neon", "serioes"].includes(id)) {
+        if (["studio3", "neon", "serioes", "terracotta"].includes(id)) {
           source.settings.chrome!.sync = false;
           source.settings.chrome!.cv.headerMode = "compact";
           source.settings.chrome!.cv.headerDifferentFirstPage = false;
@@ -716,7 +716,7 @@ test("acceptance matrix: a non-Modern part cannot enter regular DOCX via a mixed
         expect(dossier).not.toThrow();
       } else {
         if (
-          (["studio3", "neon", "serioes"].includes(id) && part === "cv") ||
+          (["studio3", "neon", "serioes", "terracotta"].includes(id) && part === "cv") ||
           (["brief", "serioes"].includes(id) && part !== "cv") ||
           (id === "human" && part !== "cv") ||
           (id === "freundlich" && part !== "cv") ||
@@ -809,7 +809,7 @@ test.each(["aurora", "horizon", "sunrise", "violetPulse", "studio2", "warm2", "w
   expect(() => assertAppDocxNextSource(source, "cv")).toThrow(/klassischen Layout/);
 });
 
-test.each(["studio3", "neon", "serioes"] as const)(
+test.each(["studio3", "neon", "serioes", "terracotta"] as const)(
   "%s standalone CV accepts the measured Sidebar without enabling mixed dossiers",
   (template) => {
     const { source } = setup();

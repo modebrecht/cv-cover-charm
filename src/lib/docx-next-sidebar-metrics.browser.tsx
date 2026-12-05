@@ -67,9 +67,10 @@ function solidSurface(el: HTMLElement) {
   return { color: paint.color, opacity: paint.alpha * Number(css.opacity) };
 }
 
-function sidebarColor(el: HTMLElement): string {
+function sidebarColor(el: HTMLElement, transparentRail = false): string {
   const base = solidSurface(el),
     css = getComputedStyle(el);
+  if (transparentRail && base.opacity === 0) return base.color;
   if (
     base.opacity !== 1 ||
     [css.borderLeftWidth, css.borderRightWidth, css.borderTopWidth, css.borderBottomWidth].some(
@@ -84,6 +85,64 @@ function sidebarColor(el: HTMLElement): string {
     throw Error("DOCX Next: Sidebar-Tönung ist nicht geprüft.");
   const tintPaint = sidebarPaint(s.backgroundColor);
   return compositeTextColor(tintPaint.color, base.color, tintPaint.alpha * Number(s.opacity));
+}
+
+function sidebarDecorations(
+  sheet: HTMLElement,
+  rect: (el: Element) => {xMm: number; yMm: number; widthMm: number; heightMm: number},
+): {paper?: string; motifs: NonNullable<CvSidebarTextMetrics["physical"]>["motifs"]} {
+  const paper = sheet.querySelector<HTMLElement>('[data-dossier-sheet-background][aria-hidden="true"]');
+  if (!paper) return { motifs: [] };
+  const motifs: NonNullable<CvSidebarTextMetrics["physical"]>["motifs"] = [];
+  // Only the dedicated nonsemantic template layer, never CV text or photos.
+  for (const box of paper.querySelectorAll<HTMLElement>("div")) {
+    if (box.textContent?.trim() || box.querySelector("img, svg, canvas")) continue;
+    const css = getComputedStyle(box);
+    if (css.visibility === "hidden" || css.display === "none") continue;
+    const bounds = rect(box);
+    const xMm = Math.max(0,bounds.xMm), yMm = Math.max(0,bounds.yMm);
+    const widthMm = Math.min(210,bounds.xMm+bounds.widthMm)-xMm;
+    const heightMm = Math.min(297,bounds.yMm+bounds.heightMm)-yMm;
+    if (widthMm < .03 || heightMm < .03) continue;
+    let opacity = 1;
+    for (let el: HTMLElement | null = box; el && el !== paper; el = el.parentElement) {
+      const style = getComputedStyle(el);
+      opacity *= style.display === "none" ? 0 : Number(style.opacity);
+    }
+    if (!opacity) continue;
+    const ink = sidebarPaint(css.backgroundColor);
+    const border = sidebarPaint(css.borderTopColor);
+    const width = mm(parseFloat(css.borderTopWidth) || 0);
+    const stops = css.backgroundImage.match(
+      /^linear-gradient\((-?[\d.]+)deg, ((?:rgba?|color)\([^)]*\))(?: ([\d.]+)%)?, ((?:rgba?|color)\([^)]*\))(?: ([\d.]+)%)?\)$/,
+    );
+    const gradient = stops ? [sidebarPaint(stops[2]), sidebarPaint(stops[4])] : undefined;
+    const gradientFill = stops && gradient ? {
+      color: compositeTextColor(gradient[0].color, ink.color, gradient[0].alpha),
+      endColor: compositeTextColor(gradient[1].color, ink.color, gradient[1].alpha),
+      angleDeg: Number(stops[1]),
+      startPct: Number(stops[3] ?? 0),
+      endPct: Number(stops[5] ?? 100),
+    } : undefined;
+    const hasStroke = css.borderTopStyle === "solid" && width > 0 && border.alpha > 0;
+    if ((!ink.alpha && !hasStroke) || (css.backgroundImage !== "none" && !gradientFill))
+      continue;
+    const round = (v: string) => v.endsWith("%")
+      ? Math.min(widthMm,heightMm) * (parseFloat(v)||0) / 100
+      : mm(parseFloat(v)||0);
+    const cornerRadiiMm = [
+      css.borderTopLeftRadius, css.borderTopRightRadius, css.borderBottomRightRadius, css.borderBottomLeftRadius,
+    ].map(round) as [number, number, number, number];
+    motifs.push({
+      kind: "decorative-shape", id: `cv.measured.backdrop.${motifs.length}`,
+      semanticText: false, shape: "rect", xMm, yMm, widthMm, heightMm, radiusMm: 0,
+      cornerRadiiMm, paintLayer: 10 + motifs.length,
+      opacity: opacity * (ink.alpha || border.alpha),
+      ...(gradientFill ? {fill: gradientFill} : ink.alpha ? {fill: {color: ink.color}} : {}),
+      stroke: {color: border.color, widthMm: hasStroke ? width : 0},
+    });
+  }
+  return {paper: sidebarPaint(getComputedStyle(paper).backgroundColor).color, motifs};
 }
 
 /** Measure authored styles and, on request, the page containing each semantic field. */
@@ -388,6 +447,51 @@ export async function captureCvSidebarTextMetrics(
       result.referenceGapMm =
         mm(number(getComputedStyle(references).columnGap)) * cvDocumentZoom(references);
     const pages = host.querySelectorAll<HTMLElement>("[data-cv-page]");
+    if (
+      pages.length === 1 && !captureOpening &&
+      ["terracotta", "studio3"].includes(source.cv.design.template)
+    ) {
+      const sheet = pages[0];
+      const frame = sheet.getBoundingClientRect();
+      const rect = (node: Element) => {
+        const b = node.getBoundingClientRect();
+        return {xMm: (b.left - frame.left) * 210/frame.width,
+          yMm: (b.top - frame.top) * 297/frame.height,
+          widthMm: b.width * 210/frame.width, heightMm: b.height * 297/frame.height};
+      };
+      const rail = sheet.querySelector<HTMLElement>("[data-cv-sidebar]");
+      const side = rail?.querySelector<HTMLElement>("[data-cv-sidebar-content]");
+      const main = sheet.querySelector<HTMLElement>("[data-cv-main]");
+      const head = main?.querySelector<HTMLElement>("[data-cv-header]");
+      const name = head?.querySelector("[data-cv-subtitle]") ?? head?.querySelector("[data-cv-name]");
+      const surface = sheet.querySelector<HTMLElement>("[data-cv-surface]");
+      if (frame.width > 0 && frame.height > 0 && rail && side && main && head && name && surface) {
+        const rr = rect(rail), sr = rect(side), mr = rect(main), hr = rect(head), nr = rect(name);
+        const info = source.settings.sidebarSide === "right" ? "right" : "left";
+        const photo = side.querySelector<HTMLElement>(":scope > [data-cv-photo]");
+        const bottom = (n: number) => Math.max(0, 297 - n);
+        const positive = (n: number) => Math.max(0, n);
+        const edge = (n: number) => Math.abs(n) < .06 ? 0 : n;
+        result.physical = {
+          geometry: {
+            side: info,
+            rail: {leftMm: edge(rr.xMm), topMm: positive(rr.yMm), widthMm: rr.widthMm,
+              bottomMm: bottom(rr.yMm + rr.heightMm), insetMm: 0,
+              padding: {left:positive(sr.xMm-rr.xMm),
+                right:positive(rr.xMm+rr.widthMm-sr.xMm-sr.widthMm),
+                top:positive(sr.yMm-rr.yMm), bottom: 0}},
+            sideText: {leftMm: sr.xMm, widthMm: sr.widthMm, topMm: sr.yMm},
+            mainText: {leftMm: mr.xMm, widthMm: mr.widthMm, topMm: Math.max(mr.yMm,hr.yMm),
+              bottomMm: bottom(mr.yMm+mr.heightMm)},
+          },
+          headerReserveMm: positive(hr.yMm+hr.heightMm-nr.yMm-nr.heightMm),
+          ...(photo && photo.getBoundingClientRect().height ? {sidePhoto: rect(photo)} : {}),
+          ...sidebarDecorations(sheet, rect),
+          transparentRail: sidebarPaint(getComputedStyle(rail).backgroundColor).alpha === 0,
+          plane: rect(surface),
+        };
+      }
+    }
     if (captureOpening) {
       const page = pages[0];
       const main = page?.querySelector("[data-cv-main]")?.getBoundingClientRect();
@@ -450,7 +554,7 @@ export async function captureCvSidebarTextMetrics(
       const plane = page?.querySelector<HTMLElement>("[data-cv-surface]");
       if (!rail || !plane) throw Error("DOCX Next: Sidebar-Flächen fehlen.");
       result.surfaces[repeat as "first" | "continuation"] = {
-        sidebarColor: sidebarColor(rail),
+        sidebarColor: sidebarColor(rail, result.physical?.transparentRail),
         readingPlane: solidSurface(plane),
       };
     }
@@ -466,7 +570,8 @@ export async function captureCvSidebarTextMetrics(
       const css = getComputedStyle(el);
       const borderMm = mm(number(zone === "header" ? css.borderBottomWidth : css.borderTopWidth));
       if (
-        css.opacity === "0" ||
+        css.display === "none" || css.visibility === "hidden" || css.opacity === "0" ||
+        (result.physical && sidebarPaint(css.backgroundColor).alpha === 0) ||
         (css.backgroundColor === "rgba(0, 0, 0, 0)" &&
           css.backgroundImage === "none" &&
           borderMm === 0)

@@ -485,6 +485,16 @@ export function applyCvSidebarTypography(
     }
     return { ...shape, paintLayer: shape.id.startsWith("cv.measured.") ? 40 : 10 };
   });
+  if (metrics.physical?.paper && metrics.physical.motifs.length) {
+    const paper = metrics.physical.paper;
+    part.artwork = part.artwork.filter(a => !a.id.startsWith("cv.artwork."));
+    part.artwork.unshift({
+      kind: "decorative-artwork", id: "cv.artwork.paper", semanticText: false,
+      fill: { color: paper }, xMm: 0, yMm: 0,
+      widthMm: part.page.widthMm, heightMm: part.page.heightMm, paintLayer: 0,
+    });
+    part.headerShapes = [...metrics.physical.motifs];
+  }
   for (const [pageIndex, repeat] of (["first", "continuation"] as const).entries()) {
     const paint = metrics.surfaces[repeat];
     if (
@@ -505,24 +515,28 @@ export function applyCvSidebarTypography(
     );
     const left = part.layout.side === "right" ? box.right : box.left;
     const right = part.layout.side === "right" ? box.left : box.right;
+    const physical = metrics.physical;
+    const railBox = physical?.geometry.rail;
     part.headerShapes.push({
       kind: "decorative-shape",
       id: `cv.artwork.reading-plane.${repeat}`,
       semanticText: false,
       shape: "rect",
       repeat,
-      xMm: left,
-      yMm: box.top,
-      widthMm: part.page.widthMm - left - right,
-      heightMm: part.page.heightMm - box.top - box.bottom,
+      xMm: physical?.plane.xMm ?? left,
+      yMm: physical?.plane.yMm ?? box.top,
+      widthMm: physical?.plane.widthMm ?? part.page.widthMm - left - right,
+      heightMm: physical?.plane.heightMm ?? part.page.heightMm - box.top - box.bottom,
       radiusMm: 0,
       opacity: paint.readingPlane.opacity,
       fill: { color: paint.readingPlane.color },
       stroke: { color: paint.readingPlane.color, widthMm: 0 },
       paintLayer: 20,
     });
-    part.artwork.push({
+    if (!physical?.transparentRail) part.artwork.push({
       ...rail,
+      ...(railBox ? { xMm: railBox.leftMm, yMm: railBox.topMm, widthMm: railBox.widthMm,
+        heightMm: part.page.heightMm - railBox.topMm - railBox.bottomMm } : {}),
       id: repeat === "first" ? rail.id : `${rail.id}.${repeat}`,
       fill: { color: paint.sidebarColor },
       repeat,
@@ -584,6 +598,25 @@ export function applyCvSidebarTypography(
   part.chrome.borderColor = undefined;
   part.pagePaintComposition = "single-asset";
   part.pagePaintCoverage = "native-grid";
+  if (metrics.physical) {
+    header.afterMm += metrics.physical.headerReserveMm;
+    const measured = metrics.physical.sidePhoto;
+    const photo = part.blocks.find((block) => block.kind === "image" && block.id === "cv.person.photo");
+    if (measured && photo?.kind === "image" && photo.nativeOwner === "page-picture" && photo.sourceLayout) {
+      const old = imageZoneExtent(photo);
+      const inside = part.layout.side === "right" ? 2 : 0;
+      body.bodyBoundaryLeadByCellMm[inside] +=
+        measured.heightMm - old.heightMm - 2 * old.borderOutsetMm;
+      photo.xMm = measured.xMm;
+      photo.yMm = measured.yMm;
+      photo.widthMm = measured.widthMm;
+      photo.verticalOrigin = "margin";
+      photo.wrapMode = "none";
+      photo.measuredPageAnchor = true;
+      photo.sourceLayout = { xMm: measured.xMm, yMm: measured.yMm,
+        widthMm: measured.widthMm, minimumHeightMm: measured.heightMm };
+    }
+  }
   if (metrics.opening) applySidebarOpening(part, body, header, metrics.opening);
 }
 

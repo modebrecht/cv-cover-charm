@@ -6,7 +6,7 @@ import { cvSectionOrder, type CvData, type CvDesign } from "../../src/components
 import { BASE_URL, GALLERY_CASES, waitEditorReady } from "../e2e/support/dossier-gallery-shared";
 import { defaultCvLayoutForTemplate } from "../../src/components/cv/layout";
 import { documentRoots } from "./pagination-browser";
-import { readDocxDocument, writer } from "./docx-writer";
+import { readDocxDocument, readTextPages, writer } from "./docx-writer";
 
 function splitFixture() {
   const data = structuredClone(LEGACY_DEMO_CV);
@@ -348,7 +348,24 @@ for (const [i, entry] of cases.entries()) {
       );
       throw Error(`${error} (${diagnostic})`);
     }
-    await writer(docx, info.outputPath("writer.pdf"), "pdf");
+    const writerPdf = info.outputPath("writer.pdf");
+    await writer(docx, writerPdf, "pdf");
+    // Check the two independent text tracks, not a flattened screenshot. The
+    // separate visual acceptance script still applies the full-page 99% gate.
+    if (n === 11 || n === 41) {
+      const [app, word] = await Promise.all([readTextPages(pdf), readTextPages(writerPdf)]);
+      expect([app.length, word.length]).toEqual([1, 1]);
+      for (const label of ["Deutsch", data.person.vorname]) {
+        const loc = (sheet: (typeof app)[0]) =>
+          sheet.find((item) => item.str.trim().startsWith(label))?.transform;
+        const a = loc(app[0]);
+        const b = loc(word[0]);
+        expect(a, label).toBeDefined();
+        expect(b, label).toBeDefined();
+        expect((Math.abs(a![4] - b![4]) * 25.4) / 72, label).toBeLessThan(1);
+        expect((Math.abs(a![5] - b![5]) * 25.4) / 72, label).toBeLessThan(2.7);
+      }
+    }
     const xml = await readDocxDocument(docx);
     expect(xml).toContain('w:ascii="Trebuchet MS"');
     expect(xml).toContain("<w:t");

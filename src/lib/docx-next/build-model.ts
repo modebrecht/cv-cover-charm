@@ -2639,8 +2639,8 @@ export function buildDossierDocModel(
         );
       composeSharedCvSidebar(
         cvPart,
-        geometry(0),
-        geometry(1),
+        capturedSidebarMetrics?.physical?.geometry ?? geometry(0),
+        capturedSidebarMetrics?.physical?.geometry ?? geometry(1),
         cvAccent,
         color(cv.design.paperColor, color(cvPalette?.paper, theme.paper)),
         cv.design.bgOpacity,
