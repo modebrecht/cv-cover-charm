@@ -1,3 +1,4 @@
+import { composeMeasuredClassicCvPages } from "./docx-next/cv-classic-page-flow";
 import { interiorMetricsKey } from "./docx-next/interior-metrics";
 import { coverInlinePrefixMetrics, measuredInlineCoverLines } from "./docx-next/cover-inline-wrap";
 import { resolveDossierChromeSnapshot } from "./dossier-resolved-chrome";
@@ -36,6 +37,7 @@ import {
 } from "./docx-next/cover-badges.browser";
 import {
   captureClassicCvAutoPhotoWidth,
+  captureClassicCvPageFlow,
   captureClassicCvBody,
   capturePlainClassicTextMetrics,
   captureClassicDatedEntryGaps,
@@ -142,6 +144,11 @@ export function buildAppDocxNextModel(
     ...(classicCv
       ? {
           cvContentComposition: "reading-rows",
+          // A text-free compact stripe already lives at the paper edge in
+          // PDF. Its Word footer story must not reserve a second text zone.
+          ...(source.cv.design.template === "modern" && measured.interior?.cvPageFlow
+            ? { cvFooterComposition: "painted-compact" as const }
+            : {}),
           ...(COMPACT_CV_TABLE_BOUNDARIES.has(source.cv.design.template) &&
              cvSectionOrder(source.cv.data).every((key) => {
                const layout = cvSectionLayout(source.cv.data, key);
@@ -192,6 +199,8 @@ export function buildAppDocxNextModel(
         }
       : {}),
   });
+  if (classicCv && source.cv.design.template === "modern" && measured.interior?.cvPageFlow)
+    composeMeasuredClassicCvPages(model.cv, measured.interior.cvPageFlow);
   if (briefCv && source.cv.data.person.foto && classicCvPhotoPosition(source) === "right") {
     const photo = model.cv.blocks.find((block) => block.id === "cv.person.photo");
     const width = measured.classicAutoPhotoWidth;
@@ -731,9 +740,17 @@ async function createDossierDocxNextFromSnapshot(
           classicCvPhotoPosition(source) !== "free"))
         ? await captureClassicCvAutoPhotoWidth(source)
         : undefined;
+    if (interior && classicCv && source.cv.design.template === "modern")
+      interior.cvPageFlow = await captureClassicCvPageFlow(source);
     const classicCvBody = profileCv?.measureClassicBody
       ? await captureClassicCvBody(source)
-      : modernBody;
+      : modernBody ?? (interior?.cvPageFlow
+        ? await captureClassicCvBody({
+          ...source,
+          cv: { ...source.cv, design: { ...source.cv.design,
+            font: source.settings.cvPreviewFont ?? source.cv.design.font } },
+        }).catch(() => undefined)
+        : undefined);
     unchanged();
     fonts.verify();
     const model = buildAppDocxNextModel(

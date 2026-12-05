@@ -37,6 +37,8 @@ export type DossierAppSnapshot = {
     chrome?: DossierChromeState;
     margins?: Partial<Record<"letter" | "cv", PageMargins>>;
     cvLayout?: CvLayoutInput;
+    /** The canonical preview uses the authored face, independently of Word. */
+    cvPreviewFont?: CvDesign["font"];
     sidebarSide?: "left" | "right";
     placements?: Partial<CvPlacements>;
     cvAlignment?: Alignment;

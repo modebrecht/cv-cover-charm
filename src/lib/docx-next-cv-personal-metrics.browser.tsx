@@ -563,3 +563,132 @@ async function withMeasuredClassicCv<T>(
     host.remove();
   }
 }
+
+/** Capture page ownership from the same authored font as the PDF, not the
+ * normalised compatibility font used to construct the native Word model. */
+export async function captureClassicCvPageFlow(
+  source: DossierAppSnapshot,
+): Promise<InteriorTextMetrics["cvPageFlow"]> {
+  if (
+    !source.settings.chrome ||
+    source.cv.design.template !== "modern" ||
+    source.settings.cvLayout !== "classic" ||
+    source.cv.design.useElements
+  )
+    return;
+  const preview = {
+    ...source,
+    cv: {
+      ...source.cv,
+      design: { ...source.cv.design, font: source.settings.cvPreviewFont ?? source.cv.design.font },
+    },
+  };
+  return withMeasuredClassicCv(
+    preview,
+    (host) => {
+      const sheets = [...host.querySelectorAll<HTMLElement>("[data-cv-page]")];
+      const fields: NonNullable<InteriorTextMetrics["cvPageFlow"]>["fields"] = {};
+      let lastInkMm = 0;
+      const canvas = document.createElement("canvas").getContext("2d");
+      for (const [index, sheet] of sheets.entries()) {
+        const frame = sheet.getBoundingClientRect();
+        for (const node of sheet.querySelectorAll<HTMLElement>("[data-dossier-field-id]")) {
+          const id = node.dataset.dossierFieldId!;
+          if (!id.startsWith("cv.") || !node.textContent?.trim()) continue;
+          const box = node.getBoundingClientRect();
+          if (!box.width || !box.height || !frame.height) continue;
+          lastInkMm = Math.max(lastInkMm, ((box.bottom - frame.top) * 297) / frame.height);
+          const css = getComputedStyle(node);
+          const linePt = parseFloat(css.lineHeight) * 0.75 * cvDocumentZoom(node);
+          // A repeated heading can be drawn on a continuation sheet. Keep
+          // its first owner; a fragmented text field has no single owner.
+          if (fields[id]) {
+            if (fields[id].page !== index + 1 && !node.hasAttribute("data-cv-section-title"))
+              fields[id].page = 0;
+            continue;
+          }
+          let horizontalScalePct: number | undefined;
+          if (
+            canvas &&
+            id.endsWith(".description") &&
+            css.fontStyle === "normal" &&
+            css.fontWeight === "400" &&
+            !node.querySelector("[data-dossier-field-id]")
+          ) {
+            const range = document.createRange();
+            range.selectNodeContents(node);
+            const lines = new Set(
+              [...range.getClientRects()]
+                .filter((line) => line.width > 0)
+                .map((line) => Math.round(line.top * 2)),
+            );
+            // Match the source line count without inserting soft breaks into
+            // editable prose. Use a bounded native glyph advance correction for
+            // the Word face and the installed/common Writer fallback.
+            const sizePt = parseFloat(css.fontSize) * 0.75 * cvDocumentZoom(node);
+            const widthPt = ((box.width / frame.width) * 210 * 72) / 25.4 - 1;
+            const text = node.textContent.trim();
+            if (lines.size > 1 && Number.isFinite(sizePt) && widthPt > 0)
+              horizontalScalePct = fitClassicProseAdvance(
+                canvas,
+                text,
+                sizePt,
+                widthPt,
+                lines.size,
+              );
+          }
+          fields[id] = {
+            page: index + 1,
+            ...(Number.isFinite(linePt) && linePt > 0 ? { linePt } : {}),
+            ...(horizontalScalePct ? { horizontalScalePct } : {}),
+          };
+        }
+      }
+      if (sheets.length > 1 || (sheets.length === 1 && lastInkMm >= 260))
+        return { pages: sheets.length, fields };
+    },
+    { isolateZoom: true },
+  );
+}
+
+function fitClassicProseAdvance(
+  canvas: CanvasRenderingContext2D,
+  text: string,
+  sizePt: number,
+  widthPt: number,
+  lines: number,
+): number | undefined {
+  const words = text.match(/\S+/g);
+  if (!words?.length || words.length > 4000) return;
+  // Font sizes are written as half-points. Measure in a deliberately
+  // available fallback stack when the Microsoft face is not installed.
+  const roundedSize = Math.round(sizePt * 2) / 2;
+  const widths = [
+    '"Trebuchet MS", "Noto Sans", Arial, sans-serif',
+    '"Noto Sans", Arial, sans-serif',
+  ].map((family) => {
+    canvas.font = `${roundedSize}pt ${family}`;
+    return {
+      space: canvas.measureText(" ").width * 0.75,
+      words: words.map((word) => canvas.measureText(word).width * 0.75),
+    };
+  });
+  for (let pct = 100; pct >= 90; pct--)
+    if (
+      widths.every(({ words: advances, space }) => {
+        const limit = (widthPt * 100) / pct;
+        let rows = 1,
+          row = 0;
+        for (const advance of advances) {
+          if (advance > limit) return false;
+          const next = row ? row + space + advance : advance;
+          if (next > limit) {
+            rows++;
+            row = advance;
+          } else row = next;
+        }
+        return rows <= lines;
+      })
+    )
+      return pct === 100 ? undefined : pct;
+}

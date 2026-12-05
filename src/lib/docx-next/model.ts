@@ -34,6 +34,8 @@ export type Paragraph = {
   fontLineHeightFactor?: number;
   /** Absolute minimum leading in points; content may grow to avoid clipping. */
   minimumLineHeightPt?: number;
+  /** Measured page-flow leading. Keeps editable lines independent of font metrics. */
+  exactLineHeightPt?: number;
   keepNext: boolean;
   keepLines: boolean;
   list?: (typeof SEMANTIC_LIST_KINDS)[number];

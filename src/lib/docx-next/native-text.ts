@@ -70,7 +70,9 @@ export function paragraph(
     ? `<w:framePr w:w="${twips(frame.widthMm)}" w:hRule="auto" w:hSpace="0" w:vSpace="0" w:wrap="${frame.wrapMode === "none" ? "none" : "around"}" w:vAnchor="page" w:hAnchor="page" w:x="${twips(frame.xMm)}" w:y="${twips(frame.yMm)}"/>`
     : "";
   const lineSpacing =
-    value.minimumLineHeightPt === undefined
+    value.exactLineHeightPt !== undefined
+      ? `w:line="${Math.max(1, Math.round(value.exactLineHeightPt * 20))}" w:lineRule="exact"`
+      : value.minimumLineHeightPt === undefined
       ? `w:line="${Math.round(240 * value.lineHeight)}" w:lineRule="auto"`
       : `w:line="${Math.max(1, Math.round(value.minimumLineHeightPt * 20))}" w:lineRule="atLeast"`;
   // Follow schema ordering (numPr, borders/shading, spacing, alignment) for Word compatibility.

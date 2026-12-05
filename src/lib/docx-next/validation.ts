@@ -411,6 +411,8 @@ export function validateDossierDocModel(model: DossierDocModel): void {
               block.minimumLineHeightPt !== undefined)) ||
           (block.minimumLineHeightPt !== undefined &&
             (!Number.isFinite(block.minimumLineHeightPt) || block.minimumLineHeightPt <= 0)) ||
+          (block.exactLineHeightPt !== undefined &&
+            (!Number.isFinite(block.exactLineHeightPt) || block.exactLineHeightPt <= 0)) ||
           (block.indentMm !== undefined &&
             (!Number.isFinite(block.indentMm) ||
               block.indentMm < -margins.left ||

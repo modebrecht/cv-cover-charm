@@ -164,7 +164,12 @@ function supportsClassicFullRows(source: DossierAppSnapshot) {
       .filter((key) => key === "person" || hasCvSectionContent(data, key))
       .every((key) => {
         const { page, width, positioning, packing } = cvSectionLayout(data, key);
-        return page === 1 && width === "full" && positioning === "flow" && packing === "rows";
+        return (
+          (page === 1 || (key !== "person" && design.template === "modern")) &&
+          width === "full" &&
+          positioning === "flow" &&
+          packing === "rows"
+        );
       })
   );
 }
@@ -497,6 +502,8 @@ function prepareAppWordLayout(source: DossierAppSnapshot, part?: DocumentPart["i
   }
   if (includes("cv")) {
     const design = source.cv.design;
+    if (design.template === "modern" && source.settings.cvLayout === "classic")
+      source.settings.cvPreviewFont = design.font;
     design.font =
       design.template === "brief" && design.font === "freundlich"
         ? "freundlich"

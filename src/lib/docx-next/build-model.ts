@@ -434,7 +434,9 @@ export function buildDossierDocModel(
     options.cvReadingRhythm === "brief-preview" ||
     (!!appCvProfile?.measurePlainClassicFlow && !!capturedInteriorMetrics?.plainCvRules);
   if (
-    Boolean(appCvProfile?.measureClassicBody || measuredModernClassic) !== Boolean(cvClassicBody) ||
+    (Boolean(appCvProfile?.measureClassicBody || measuredModernClassic) !== Boolean(cvClassicBody) &&
+      !(cvClassicBody && cv.design.template === "modern" && readingRows &&
+        capturedInteriorMetrics?.cvPageFlow)) ||
     (cvClassicBody &&
       (Object.values(cvClassicBody).some((value) => !Number.isFinite(value) || value < 0 || value > 120) ||
         cvClassicBody.leftMm + cvClassicBody.rightMm > 100))

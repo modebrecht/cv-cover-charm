@@ -1205,3 +1205,130 @@ test("smart fit preserves the complete Word dossier after compacting a borderlin
   for (const fragment of ["Lea", "Beispiel AG", "Praxiserfahrung 6", "Volleyball im Verein"])
     expect(xml).toContain(fragment);
 });
+
+for (const [count, one, two] of [
+  [1, 1, 2],
+  [4, 1, 2],
+  [6, 1, 2],
+  [12, 2, 2],
+  [24, 3, 3],
+]) {
+  for (const [mode, expected] of [
+    ["one", one],
+    ["two", two],
+  ] as const) {
+    test(`Modern Standard: ${count} dated rows, ${mode} fit exports editable PDF-aligned Word`, async ({
+      page,
+    }, info) => {
+      test.setTimeout(120_000);
+      const data = denseFixture(count);
+      for (const [i, entry] of data.erfahrung.entries()) {
+        const number = String(i + 1).padStart(3, "0");
+        entry.titel += ` QATIT${number}`;
+        entry.beschreibung += `QATXT${number}`;
+      }
+      const root = await load(page, data, "classic");
+      await expect.poll(async () => (await saved(page)).version).toBe(6);
+      await page.getByRole("button", { name: "Menü", exact: true }).click();
+      await page.locator(`[data-cv-page-fit-mode-control="${mode}"]`).click();
+      await page.keyboard.press("Escape");
+      await expect(page.locator(`[data-cv-page-fit-mode="${mode}"]`)).toHaveCount(0);
+      await expect(root.locator("[data-cv-page]")).toHaveCount(expected);
+      const paths = { PDF: info.outputPath("cv.pdf"), DOCX: info.outputPath("cv.docx") };
+      for (const format of ["PDF", "DOCX"] as const) {
+        await page.getByRole("button", { name: "Download", exact: true }).click();
+        const item = page.getByRole("menuitem", { name: format, exact: true });
+        await expect(item).toBeEnabled();
+        const [download] = await Promise.all([page.waitForEvent("download"), item.click()]);
+        await download.saveAs(paths[format]);
+      }
+      const { readPages, writer } = await import("./docx-writer");
+      const pdf = await readPages(paths.PDF);
+      const xml = readZipEntries(await readFile(paths.DOCX))
+        .filter(({ name }) => name === "word/document.xml")
+        .map(({ bytes }) => new TextDecoder().decode(bytes))
+        .join("");
+      const marks = (text: string) => text.match(/QA(?:TIT|TXT)\d{3}/g)?.sort() ?? [];
+      expect(pdf).toHaveLength(expected);
+      expect(marks(xml)).toHaveLength(count * 2);
+      expect(marks(pdf.join(" "))).toEqual(marks(xml));
+      expect(xml.match(/<w:pageBreakBefore\s*\/>/g)?.length ?? 0).toBe(expected - 1);
+      expect(xml).toContain('w:ascii="Trebuchet MS"');
+      if (process.env.CV_QA_LO_KIT || process.env.CLASSIC_CV_QA_LO_KIT) {
+        const target = info.outputPath("writer.pdf");
+        await writer(paths.DOCX, target, "pdf");
+        const membership = (pages: string[]) =>
+          pages.map((text) =>
+            (
+              text
+                .replace(/\s+/g, "")
+                .toUpperCase()
+                .match(/QA(?:TIT|TXT)\d{3}|SPRACHEN|HOBBYS|STÄRKEN|REFERENZEN/g) ?? []
+            ).sort(),
+          );
+        expect(membership(await readPages(target))).toEqual(membership(pdf));
+      }
+    });
+  }
+}
+
+test("Modern Standard exports a complete Word dossier after an explicit two-page fit", async ({
+  page,
+}, info) => {
+  test.setTimeout(120_000);
+  await load(
+    page,
+    denseFixture(4),
+    "classic",
+    "left",
+    {
+      "titelblatt:v3": JSON.stringify({ ...approvedProject.cover, font: "freundlich" }),
+      "anschreiben:v1": JSON.stringify(approvedProject.letter),
+    },
+    { font: "freundlich" },
+  );
+  await expect.poll(async () => (await saved(page)).version).toBe(6);
+  await page.getByRole("button", { name: "Menü", exact: true }).click();
+  await page.locator('[data-cv-page-fit-mode-control="two"]').click();
+  await page.keyboard.press("Escape");
+  await expect(page.locator('[data-cv-page-fit-mode="two"]')).toHaveCount(0);
+  await expect(page.locator(`${documentRoots("cv").web} [data-cv-page]`)).toHaveCount(2);
+  await expect
+    .poll(async () =>
+      Object.values(
+        ((await saved(page)).data.sectionLayouts as CvData["sectionLayouts"]) ?? {},
+      ).some((layout) => layout?.page === 2),
+    )
+    .toBe(true);
+
+  await page.goto(BASE_URL, { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: "Gesamtdossier herunterladen", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Dossier herunterladen" });
+  await dialog.getByRole("radio", { name: "Bearbeitbares Dossier (DOCX)" }).click();
+  const [download] = await Promise.all([
+    page.waitForEvent("download", { timeout: 45_000 }),
+    dialog.getByRole("button", { name: "DOCX herunterladen", exact: true }).click(),
+  ]);
+  const path = info.outputPath("dossier.docx");
+  await download.saveAs(path);
+  const xml = readZipEntries(await readFile(path))
+    .filter(({ name }) => name === "word/document.xml")
+    .map(({ bytes }) => new TextDecoder().decode(bytes))
+    .join("");
+  expect(xml).toContain("Praxiserfahrung 4");
+  expect(xml).toContain("Volleyball im Verein");
+  expect(xml).toContain("<w:pageBreakBefore/>");
+  if (process.env.CV_QA_LO_KIT || process.env.CLASSIC_CV_QA_LO_KIT) {
+    const { readPages, writer } = await import("./docx-writer");
+    // Use the same native editor to save, then reopen the file and verify its split.
+    const roundTrip = info.outputPath("dossier-save.docx");
+    const rendered = info.outputPath("dossier-reopen.pdf");
+    await writer(path, roundTrip, "docx");
+    await writer(roundTrip, rendered, "pdf");
+    const pages = await readPages(rendered);
+    expect(pages).toHaveLength(4);
+    expect(pages[2]).toContain("Praxiserfahrung 4");
+    expect(pages[2]).not.toContain("Volleyball im Verein");
+    expect(pages[3]).toContain("Volleyball im Verein");
+  }
+});
