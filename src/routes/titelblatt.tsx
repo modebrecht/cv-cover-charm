@@ -33,6 +33,11 @@ import {
   EditorFormToggle,
   EditorNextDocument,
 } from "@/components/dossier/EditorDocumentNavigation";
+import { EditorElementInspector } from "@/components/dossier/EditorElementWorkspace";
+import { useEditorElementWorkspace } from "@/components/dossier/useEditorElementWorkspace";
+import { EditorAreaTabs } from "@/components/dossier/EditorAreaTabs";
+import { EditorPreviewZoom } from "@/components/dossier/EditorPreviewZoom";
+import { useEditorPreviewZoom } from "@/components/dossier/useEditorPreviewZoom";
 import { ResizableEditorPanel } from "@/components/dossier/ResizableEditorPanel";
 import {
   coverPdfHasContent,
@@ -82,7 +87,7 @@ import {
   readHistory,
   type Snapshot,
 } from "@/lib/history";
-import { DEFAULTS, FONT, PAGE, PDF, PREVIEW, SHAPE } from "@/default-config";
+import { DEFAULTS, FONT, PAGE, PDF, SHAPE } from "@/default-config";
 import {
   DEFAULT_DOSSIER_CHROME_STATE,
   getDossierChromeState,
@@ -293,6 +298,7 @@ function Titelblatt() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [downloadMenuOpen, setDownloadMenuOpen] = useState(false);
   const [panelOpen, setPanelOpen] = useState(true);
+  const elementWorkspace = useEditorElementWorkspace(panelOpen, () => setPanelOpen(false));
   const [drawing, setDrawing] = useState(false);
   /** Zweiter Klick bestätigt "Alles zurücksetzen" im Menü oben rechts. */
   const [confirmWipe, setConfirmWipe] = useState(false);
@@ -300,7 +306,7 @@ function Titelblatt() {
   const [confirmDemo, setConfirmDemo] = useState(false);
   /** Die Liste der früheren Stände ist zugeklappt, bis man sie aufruft. */
   const [historyOpen, setHistoryOpen] = useState(false);
-  const [zoom, setZoom] = useState<number>(PREVIEW.ZOOM_DEFAULT);
+  const previewZoom = useEditorPreviewZoom();
   const [history, setHistory] = useState<Snapshot[]>([]);
   const [storedCvDocument, setStoredCvDocument] = useState<CvPdfDocument | null>(null);
   const [dossierReviewOpen, setDossierReviewOpen] = useState(false);
@@ -324,7 +330,6 @@ function Titelblatt() {
     beilagen: false,
     meta: false,
   });
-  const [fitHeight, setFitHeight] = useState<number | undefined>(undefined);
 
   const visible = usePageVisible();
   const { markWritten, changedElsewhere } = useForeignWrite(STORAGE_KEY);
@@ -411,6 +416,7 @@ function Titelblatt() {
     setCustoms((c) => [...c, field]);
     if (style) patchStyle(field.id, style);
     setSelected(field.id);
+    elementWorkspace.noteAdded(field.id);
     return field.id;
   };
 
@@ -422,7 +428,6 @@ function Titelblatt() {
     if (shape === "path") {
       setDrawing(true);
       setSelected(null);
-      setStatus({ kind: "ok", text: "Form aufs Blatt zeichnen – Esc bricht ab." });
       return;
     }
     place(
@@ -443,7 +448,7 @@ function Titelblatt() {
    */
   const addImage = () => {
     place(newImageElement(customs));
-    setStatus({ kind: "ok", text: "Bild-Element eingefügt – unten „Bild wählen“." });
+    setStatus({ kind: "ok", text: "Bild-Element eingefügt. Wähle jetzt ein Bild." });
   };
 
   /** Datei in ein Bild-Element laden (null leert es wieder). */
@@ -596,14 +601,6 @@ function Titelblatt() {
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, []);
-
-  // Vorschau soll ohne Scrollen ganz sichtbar sein.
-  useEffect(() => {
-    const update = () => setFitHeight(window.innerHeight - 230);
-    update();
-    window.addEventListener("resize", update);
-    return () => window.removeEventListener("resize", update);
   }, []);
 
   /** Gespeicherten Entwurf in den Zustand holen. Gibt zurück, ob es einen gab. */
@@ -963,6 +960,55 @@ function Titelblatt() {
     data.email,
   ]);
 
+  const addElementMenu = (placement: "down" | "inline") => (
+    <AddElementMenu
+      placement={placement}
+      onChoose={elementWorkspace.revealPreview}
+      onText={() => addCustom()}
+      onPill={() => addCustom(undefined, true)}
+      onImage={addImage}
+      onRule={addRule}
+      onShape={addCustom}
+    />
+  );
+
+  const selectionTools = selectedBlock ? (
+    <ElementBar
+      block={selectedBlock}
+      slots={activeTemplate.slots}
+      colors={colors}
+      onChange={(p) => patchStyle(selectedBlock.id, p)}
+      onReset={() => resetBlock(selectedBlock.id)}
+      onClose={() => setSelected(null)}
+      addMenu={addElementMenu("inline")}
+      custom={selectedCustom ?? undefined}
+      onCustomChange={selectedCustom ? (p) => patchCustom(selectedCustom.id, p) : undefined}
+      onDelete={() => removeBlock(selectedBlock)}
+      hasPhoto={!!data.foto}
+      // eigene Elemente dürfen ein Bild tragen – beim Textfeld
+      // liegt es hinter dem Text, beim Bild-Element ist es das
+      // Element selbst
+      onPickImage={
+        selectedCustom && customKind(selectedCustom) !== "shape"
+          ? (file) => pickImage(selectedCustom.id, file)
+          : undefined
+      }
+      onAddImage={addImage}
+      title={titleField ? data[titleField] : undefined}
+      titlePlaceholder={titleField ? templateTitle(selectedBlock) : undefined}
+      onTitleChange={titleField ? (v) => patch({ [titleField]: v }) : undefined}
+    />
+  ) : null;
+  const elementInspector = (placement: "sidebar" | "sheet") =>
+    !drawing && selectionTools ? (
+      <EditorElementInspector
+        placement={placement}
+        hint={Boolean(selected && selected === elementWorkspace.addedId)}
+      >
+        {selectionTools}
+      </EditorElementInspector>
+    ) : null;
+
   return (
     <div className="dossier-editor-viewport flex h-screen flex-col overflow-hidden bg-muted/30">
       <header className="z-30 shrink-0 border-b bg-background/95 backdrop-blur">
@@ -1020,21 +1066,11 @@ function Titelblatt() {
 
           <div className="flex shrink-0 items-center gap-2">
             <ThemeToggle />
-            <label className="hidden items-center gap-1 sm:inline-flex">
-              <span className="sr-only">Zoom der Vorschau</span>
-              <select
-                value={zoom}
-                onChange={(e) => setZoom(Number(e.target.value))}
-                className="rounded-md border border-input bg-background px-2 py-2 text-sm hover:bg-accent focus:outline-none focus:ring-2 focus:ring-ring"
-                title="Zoom der Vorschau"
-              >
-                {PREVIEW.ZOOM_STEPS.map((z) => (
-                  <option key={z} value={z}>
-                    {Math.round(z * 100)} %
-                  </option>
-                ))}
-              </select>
-            </label>
+            <EditorPreviewZoom
+              choice={previewZoom.choice}
+              automatic={previewZoom.automatic}
+              onChange={previewZoom.setChoice}
+            />
             <EditorDownloadMenu
               part="cover"
               ready={saveState !== "idle"}
@@ -1238,197 +1274,212 @@ function Titelblatt() {
 
       <div className="relative flex min-h-0 flex-1">
         {/* Formular-Panel: schiebt sich nach links raus, die Vorschau wächst nach */}
-        <ResizableEditorPanel open={panelOpen}>
+        <ResizableEditorPanel
+          open={panelOpen}
+          inspector={elementWorkspace.inSidebar ? elementInspector("sidebar") : null}
+        >
           <div className="flex w-[min(92vw,420px)] max-w-full flex-col gap-3 p-3 sm:w-full">
-            <Section
-              title="Bewerbung"
-              open={open.bewerbung}
-              onToggle={() => toggleSection("bewerbung")}
-              hint={`${filled([data.beruf, data.lehrbeginn])} / 2`}
-            >
-              <FormBewerbung data={data} onChange={patch} />
-            </Section>
-
-            <Section
-              title="Firma / Lehrbetrieb"
-              open={open.betrieb}
-              onToggle={() => toggleSection("betrieb")}
-              hint={
-                data.showBetriebOnCover === true
-                  ? `${filled([data.lehrbetrieb, data.ansprechperson, data.betriebAdresse])} / 3 · angezeigt`
-                  : "ausgeblendet"
-              }
-            >
-              <FormBetrieb data={data} onChange={patch} />
-            </Section>
-
-            <Section
-              title="Persönliche Angaben"
-              open={open.person}
-              onToggle={() => toggleSection("person")}
-              hint={`${personCount} / 7`}
-            >
-              <FormPerson data={data} onChange={patch} />
-            </Section>
-
-            <Section
-              title="Foto"
-              open={open.foto}
-              onToggle={() => toggleSection("foto")}
-              hint={data.foto ? "gesetzt" : "optional"}
-            >
-              <FormFoto
-                data={data}
-                onChange={(p) => {
-                  patch(p);
-                  // Wer ein Foto hochlädt, will es auch sehen – ein zuvor
-                  // ausgeblendeter Fotorahmen kommt dafür zurück.
-                  if (p.foto && photoBlock?.style.hidden) {
-                    patchStyle(photoBlock.id, { hidden: false });
-                  }
-                }}
-                onError={(text) => setStatus({ kind: "error", text })}
-                photoStyle={photoBlock?.style}
-                onPhotoStyle={photoBlock ? (p) => patchStyle(photoBlock.id, p) : undefined}
-                onAddImage={addImage}
-              />
-            </Section>
-
-            <Section
-              title="Beilagen"
-              open={open.beilagen}
-              onToggle={() => toggleSection("beilagen")}
-              hint={data.showBeilagenOnCover !== false ? "angezeigt" : "ausgeblendet"}
-            >
-              <FormBeilagen
-                data={data}
-                onChange={patch}
-                onRealignFooter={realignContactAndAttachments}
-              />
-            </Section>
-
-            <div className="mt-2 h-px bg-border" />
-
-            <Section
-              title="Vorlage"
-              open={open.vorlage}
-              onToggle={() => toggleSection("vorlage")}
-              hint={activeTemplate.name}
-            >
-              <TemplatePicker value={template} onChange={setTemplate} />
-            </Section>
-
-            <Section
-              title="Farben"
-              open={open.farben}
-              onToggle={() => toggleSection("farben")}
-              hint={`${activeTemplate.slots.length}`}
-            >
-              <ColorChooser
-                slots={activeTemplate.slots}
-                colors={colors}
-                onChange={setColor}
-                onApplyPalette={(next) => setColorsByTemplate((c) => ({ ...c, [template]: next }))}
-                onReset={resetColors}
-              />
-            </Section>
-
-            <Section
-              title="Schrift und Layout"
-              open={open.typo}
-              onToggle={() => toggleSection("typo")}
-              hint={`${fontScalePercent} %`}
-            >
-              <div className="flex flex-col gap-4">
-                <label className="flex flex-col gap-1.5 text-xs">
-                  <span className="text-muted-foreground">Schriftart gesamtes Dossier</span>
-                  <select
-                    value={documentFont ?? "template"}
-                    onChange={(event) => setDocumentFont(validFont(event.target.value))}
-                    className="rounded-md border border-input bg-background px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+            <EditorAreaTabs
+              fill={
+                <>
+                  <Section
+                    title="Bewerbung"
+                    open={open.bewerbung}
+                    onToggle={() => toggleSection("bewerbung")}
+                    hint={`${filled([data.beruf, data.lehrbeginn])} / 2`}
                   >
-                    <option value="template">Passend zur Vorlage</option>
-                    {(Object.entries(FONT_LABELS) as Array<[FontKey, string]>).map(
-                      ([font, label]) => (
-                        <option key={font} value={font}>
-                          {label}
-                        </option>
-                      ),
-                    )}
-                  </select>
-                  <span className="text-muted-foreground/80">
-                    Wird beim Übernehmen auch im Lebenslauf verwendet. Einzelne freie Textfelder
-                    dürfen weiterhin abweichen.
-                  </span>
-                </label>
+                    <FormBewerbung data={data} onChange={patch} />
+                  </Section>
 
-                <label className="flex flex-col gap-2 text-xs">
-                  <span className="flex items-center justify-between">
-                    <span className="text-muted-foreground">
-                      Schriftgrösse gesamt {fontScalePercent} %
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setFontScale(FONT.DEFAULT_SCALE)}
-                      className="text-muted-foreground underline hover:text-foreground"
-                    >
-                      100 %
-                    </button>
-                  </span>
-                  <input
-                    type="range"
-                    min={Math.min(FONT.SCALE_MIN, fontScaleUi)}
-                    max={Math.max(FONT.SCALE_MAX, fontScaleUi)}
-                    step={0.05}
-                    value={fontScaleUi}
-                    onChange={(e) => setFontScale(Number(e.target.value) * FONT.DEFAULT_SCALE)}
-                    className="w-full accent-primary"
-                  />
-                  <span className="text-muted-foreground/80">
-                    Skaliert alle Texte. Einzelne Elemente stellst du direkt in der Vorschau ein.
-                  </span>
-                </label>
+                  <Section
+                    title="Firma / Lehrbetrieb"
+                    open={open.betrieb}
+                    onToggle={() => toggleSection("betrieb")}
+                    hint={
+                      data.showBetriebOnCover === true
+                        ? `${filled([data.lehrbetrieb, data.ansprechperson, data.betriebAdresse])} / 3 · angezeigt`
+                        : "ausgeblendet"
+                    }
+                  >
+                    <FormBetrieb data={data} onChange={patch} />
+                  </Section>
 
-                <button
-                  type="button"
-                  onClick={resetLayout}
-                  className="self-start text-xs text-muted-foreground underline hover:text-foreground"
-                >
-                  Layout zurücksetzen
-                </button>
+                  <Section
+                    title="Persönliche Angaben"
+                    open={open.person}
+                    onToggle={() => toggleSection("person")}
+                    hint={`${personCount} / 7`}
+                  >
+                    <FormPerson data={data} onChange={patch} />
+                  </Section>
 
-                {hiddenBlocks.length > 0 && (
-                  <div className="flex flex-col gap-2 rounded-md border border-dashed p-2">
-                    <span className="text-xs text-muted-foreground">Ausgeblendet</span>
-                    <div className="flex flex-wrap gap-1">
-                      {hiddenBlocks.map((b) => (
-                        <button
-                          key={b.id}
-                          type="button"
-                          onClick={() => patchStyle(b.id, { hidden: false })}
-                          className="rounded-md border border-input px-2 py-1 text-xs hover:bg-accent"
-                        >
-                          {b.label} einblenden
-                        </button>
-                      ))}
+                  <Section
+                    title="Foto"
+                    open={open.foto}
+                    onToggle={() => toggleSection("foto")}
+                    hint={data.foto ? "gesetzt" : "optional"}
+                  >
+                    <FormFoto
+                      data={data}
+                      onChange={(p) => {
+                        patch(p);
+                        // Wer ein Foto hochlädt, will es auch sehen – ein zuvor
+                        // ausgeblendeter Fotorahmen kommt dafür zurück.
+                        if (p.foto && photoBlock?.style.hidden) {
+                          patchStyle(photoBlock.id, { hidden: false });
+                        }
+                      }}
+                      onError={(text) => setStatus({ kind: "error", text })}
+                      photoStyle={photoBlock?.style}
+                      onPhotoStyle={photoBlock ? (p) => patchStyle(photoBlock.id, p) : undefined}
+                      onAddImage={addImage}
+                    />
+                  </Section>
+
+                  <Section
+                    title="Beilagen"
+                    open={open.beilagen}
+                    onToggle={() => toggleSection("beilagen")}
+                    hint={data.showBeilagenOnCover !== false ? "angezeigt" : "ausgeblendet"}
+                  >
+                    <FormBeilagen
+                      data={data}
+                      onChange={patch}
+                      onRealignFooter={realignContactAndAttachments}
+                    />
+                  </Section>
+                </>
+              }
+              design={
+                <>
+                  {addElementMenu("down")}
+                  {hiddenBlocks.length > 0 && (
+                    <div className="flex flex-col gap-2 rounded-md border border-dashed p-2">
+                      <span className="text-xs text-muted-foreground">Ausgeblendet</span>
+                      <div className="flex flex-wrap gap-1">
+                        {hiddenBlocks.map((b) => (
+                          <button
+                            key={b.id}
+                            type="button"
+                            onClick={() => patchStyle(b.id, { hidden: false })}
+                            className="rounded-md border border-input px-2 py-1 text-xs hover:bg-accent"
+                          >
+                            {b.label} einblenden
+                          </button>
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                )}
-              </div>
-            </Section>
+                  )}
+                  <Section
+                    title="Vorlage"
+                    open={open.vorlage}
+                    onToggle={() => toggleSection("vorlage")}
+                    hint={activeTemplate.name}
+                  >
+                    <TemplatePicker value={template} onChange={setTemplate} />
+                  </Section>
 
-            <Section
-              title="PDF-Angaben"
-              open={open.meta}
-              onToggle={() => toggleSection("meta")}
-              hint={filled(Object.values(data.meta)) ? "angepasst" : "automatisch"}
-            >
-              <FormMeta
-                meta={data.meta}
-                auto={autoMeta}
-                onChange={(p) => patch({ meta: { ...data.meta, ...p } })}
-              />
-            </Section>
+                  <Section
+                    title="Farben"
+                    open={open.farben}
+                    onToggle={() => toggleSection("farben")}
+                    hint={`${activeTemplate.slots.length}`}
+                  >
+                    <ColorChooser
+                      slots={activeTemplate.slots}
+                      colors={colors}
+                      onChange={setColor}
+                      onApplyPalette={(next) =>
+                        setColorsByTemplate((c) => ({ ...c, [template]: next }))
+                      }
+                      onReset={resetColors}
+                    />
+                  </Section>
+
+                  <Section
+                    title="Schrift und Layout"
+                    open={open.typo}
+                    onToggle={() => toggleSection("typo")}
+                    hint={`${fontScalePercent} %`}
+                  >
+                    <div className="flex flex-col gap-4">
+                      <label className="flex flex-col gap-1.5 text-xs">
+                        <span className="text-muted-foreground">Schriftart gesamtes Dossier</span>
+                        <select
+                          value={documentFont ?? "template"}
+                          onChange={(event) => setDocumentFont(validFont(event.target.value))}
+                          className="rounded-md border border-input bg-background px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                        >
+                          <option value="template">Passend zur Vorlage</option>
+                          {(Object.entries(FONT_LABELS) as Array<[FontKey, string]>).map(
+                            ([font, label]) => (
+                              <option key={font} value={font}>
+                                {label}
+                              </option>
+                            ),
+                          )}
+                        </select>
+                        <span className="text-muted-foreground/80">
+                          Wird beim Übernehmen auch im Lebenslauf verwendet. Einzelne freie
+                          Textfelder dürfen weiterhin abweichen.
+                        </span>
+                      </label>
+
+                      <label className="flex flex-col gap-2 text-xs">
+                        <span className="flex items-center justify-between">
+                          <span className="text-muted-foreground">
+                            Schriftgrösse gesamt {fontScalePercent} %
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setFontScale(FONT.DEFAULT_SCALE)}
+                            className="text-muted-foreground underline hover:text-foreground"
+                          >
+                            100 %
+                          </button>
+                        </span>
+                        <input
+                          type="range"
+                          min={Math.min(FONT.SCALE_MIN, fontScaleUi)}
+                          max={Math.max(FONT.SCALE_MAX, fontScaleUi)}
+                          step={0.05}
+                          value={fontScaleUi}
+                          onChange={(e) =>
+                            setFontScale(Number(e.target.value) * FONT.DEFAULT_SCALE)
+                          }
+                          className="w-full accent-primary"
+                        />
+                        <span className="text-muted-foreground/80">
+                          Skaliert alle Texte. Einzelne Elemente stellst du direkt in der Vorschau
+                          ein.
+                        </span>
+                      </label>
+
+                      <button
+                        type="button"
+                        onClick={resetLayout}
+                        className="self-start text-xs text-muted-foreground underline hover:text-foreground"
+                      >
+                        Layout zurücksetzen
+                      </button>
+                    </div>
+                  </Section>
+
+                  <Section
+                    title="PDF-Angaben"
+                    open={open.meta}
+                    onToggle={() => toggleSection("meta")}
+                    hint={filled(Object.values(data.meta)) ? "angepasst" : "automatisch"}
+                  >
+                    <FormMeta
+                      meta={data.meta}
+                      auto={autoMeta}
+                      onChange={(p) => patch({ meta: { ...data.meta, ...p } })}
+                    />
+                  </Section>
+                </>
+              }
+            />
             <EditorNextDocument part="cover" onSave={saveDraftNow} />
           </div>
         </ResizableEditorPanel>
@@ -1442,10 +1493,14 @@ function Titelblatt() {
           />
         )}
 
-        <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
-          <div className="min-h-0 flex-1 overflow-auto px-2 pt-3 lg:px-6 lg:pt-4">
-            <div className="mx-auto w-full max-w-[900px]">
-              <ScaledPreview max={1} fitHeight={fitHeight} zoom={zoom}>
+        <main className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
+          <div
+            ref={previewZoom.viewportRef}
+            data-editor-preview-viewport
+            className="min-h-0 flex-1 overflow-auto px-2 pt-3 lg:px-6 lg:pt-4"
+          >
+            <div className="w-full">
+              <ScaledPreview scale={previewZoom.scale}>
                 <CoverCanvas
                   template={template}
                   data={data}
@@ -1462,106 +1517,44 @@ function Titelblatt() {
             </div>
           </div>
 
-          {/* Werkzeugleiste unter dem Blatt – verdeckt nie das Element selbst */}
-          <div className="shrink-0 px-2 pb-3 pt-2 lg:px-6">
-            <div className="mx-auto w-full max-w-[900px]">
-              {drawing ? (
-                <div className="flex flex-wrap items-center gap-3 rounded-xl border border-dashed bg-background px-4 py-3 text-sm">
-                  <span className="font-medium">Freihand zeichnen</span>
-                  <span className="text-muted-foreground">
-                    Mit gedrückter Maustaste eine Form aufs Blatt ziehen.
-                  </span>
+          {drawing ? (
+            <EditorElementInspector placement="drawing">
+              <div className="flex flex-wrap items-center gap-3 rounded-xl border border-dashed bg-background px-4 py-3 text-sm">
+                <span className="font-medium">Freihand zeichnen</span>
+                <span className="text-muted-foreground">Zieh eine Form direkt auf dem Blatt.</span>
+                <button
+                  type="button"
+                  onClick={() => setDrawing(false)}
+                  className="ml-auto rounded-md border border-input px-3 py-1.5 text-xs hover:bg-accent"
+                >
+                  Abbrechen
+                </button>
+              </div>
+            </EditorElementInspector>
+          ) : !elementWorkspace.inSidebar ? (
+            elementInspector("sheet")
+          ) : null}
+          {!drawing && status && (
+            <div className="pointer-events-none absolute inset-x-2 top-2 z-[9] flex justify-center md:hidden">
+              <p
+                role="status"
+                className={`pointer-events-auto flex flex-wrap items-center justify-center gap-2 rounded-lg border bg-background px-3 py-2 text-center text-xs shadow ${
+                  status.kind === "error" ? "text-destructive" : "text-primary"
+                }`}
+              >
+                {status.text}
+                {status.undo && (
                   <button
                     type="button"
-                    onClick={() => setDrawing(false)}
-                    className="ml-auto rounded-md border border-input px-3 py-1.5 text-xs hover:bg-accent"
+                    onClick={status.undo}
+                    className="font-medium underline underline-offset-2"
                   >
-                    Abbrechen
+                    Rückgängig
                   </button>
-                </div>
-              ) : selectedBlock ? (
-                <ElementBar
-                  block={selectedBlock}
-                  slots={activeTemplate.slots}
-                  colors={colors}
-                  onChange={(p) => patchStyle(selectedBlock.id, p)}
-                  onReset={() => resetBlock(selectedBlock.id)}
-                  onClose={() => setSelected(null)}
-                  custom={selectedCustom ?? undefined}
-                  onCustomChange={
-                    selectedCustom ? (p) => patchCustom(selectedCustom.id, p) : undefined
-                  }
-                  onDelete={() => removeBlock(selectedBlock)}
-                  hasPhoto={!!data.foto}
-                  // eigene Elemente dürfen ein Bild tragen – beim Textfeld
-                  // liegt es hinter dem Text, beim Bild-Element ist es das
-                  // Element selbst
-                  onPickImage={
-                    selectedCustom && customKind(selectedCustom) !== "shape"
-                      ? (file) => pickImage(selectedCustom.id, file)
-                      : undefined
-                  }
-                  onAddImage={addImage}
-                  title={titleField ? data[titleField] : undefined}
-                  titlePlaceholder={titleField ? templateTitle(selectedBlock) : undefined}
-                  onTitleChange={titleField ? (v) => patch({ [titleField]: v }) : undefined}
-                />
-              ) : (
-                <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-background px-4 py-2.5">
-                  <span className="text-sm text-muted-foreground">
-                    Element antippen zum Anpassen, ziehen zum Verschieben.
-                  </span>
-
-                  {/*
-                    Ausgeblendetes direkt hier anbieten und nicht nur tief im
-                    Formular: Wer ein Element entfernt, sucht den Weg zurück
-                    genau an dieser Stelle.
-                  */}
-                  {hiddenBlocks.length > 0 && (
-                    <div className="flex flex-wrap items-center gap-1">
-                      {hiddenBlocks.map((b) => (
-                        <button
-                          key={b.id}
-                          type="button"
-                          onClick={() => patchStyle(b.id, { hidden: false })}
-                          className="rounded-full border border-dashed border-input px-2.5 py-1 text-xs text-muted-foreground hover:bg-accent hover:text-foreground"
-                          title={`${b.label} wieder einblenden`}
-                        >
-                          + {b.label}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                  <AddElementMenu
-                    onText={() => addCustom()}
-                    onPill={() => addCustom(undefined, true)}
-                    onImage={addImage}
-                    onRule={addRule}
-                    onShape={(sh) => addCustom(sh)}
-                  />
-                </div>
-              )}
-              {status && (
-                <p
-                  role="status"
-                  className={`mt-2 flex flex-wrap items-center justify-center gap-2 text-center text-xs md:hidden ${
-                    status.kind === "error" ? "text-destructive" : "text-primary"
-                  }`}
-                >
-                  {status.text}
-                  {status.undo && (
-                    <button
-                      type="button"
-                      onClick={status.undo}
-                      className="font-medium underline underline-offset-2"
-                    >
-                      Rückgängig
-                    </button>
-                  )}
-                </p>
-              )}
+                )}
+              </p>
             </div>
-          </div>
+          )}
         </main>
       </div>
 

@@ -1,3 +1,4 @@
+import { openEditorArea } from "./support/editor-area";
 import { createHash } from "node:crypto";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
@@ -114,13 +115,14 @@ async function seed(page: Page, template: SeedTemplate) {
 }
 
 async function motifSlider(page: Page) {
+  await openEditorArea(page, "Gestalten");
   const slider = page
     .locator("label")
     .filter({ hasText: "Hintergrund-Motiv" })
     .locator('input[type="range"]');
 
   if ((await slider.count()) === 0) {
-    const toggles = page.locator('[data-editor-section-toggle][aria-expanded="false"]');
+    const toggles = page.locator('[data-editor-section-toggle][aria-expanded="false"]:visible');
     for (let index = 0; index < (await toggles.count()); index += 1) {
       await toggles.nth(index).click();
       if ((await slider.count()) > 0) break;
@@ -358,6 +360,7 @@ test.describe("Neon / Verlauf / Citrus CV refresh", () => {
     expect(defaultExport.contentIndentMm).toBeCloseTo(defaultPreview.contentIndentMm, 1);
     expect(defaultExport.ruleRightMm).toBeCloseTo(defaultPreview.ruleRightMm, 1);
 
+    await openEditorArea(page, "Gestalten");
     const typographySection = page.locator('[data-editor-section-title="Schrift"]');
     await expect(typographySection).toHaveCount(1);
     const typographyToggle = typographySection.locator("[data-editor-section-toggle]");

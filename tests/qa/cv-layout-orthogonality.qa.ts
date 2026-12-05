@@ -1,3 +1,4 @@
+import { openEditorArea } from "../e2e/support/editor-area";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -17,6 +18,7 @@ const mark = ["schule", "erfahrung", "sprachen"] as const;
 const web = (page: Page) => page.locator(documentRoots("cv").web).first();
 const useWriter = Boolean(process.env.CV_QA_LO_KIT ?? process.env.CLASSIC_CV_QA_LO_KIT);
 const openPicker = async (page: Page) => {
+  await openEditorArea(page, "Gestalten");
   const button = page.locator('[data-editor-section-title="Vorlage"] [data-editor-section-toggle]');
   await expect(button).toBeVisible();
   if ((await button.getAttribute("aria-expanded")) !== "true")

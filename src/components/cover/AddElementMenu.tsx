@@ -5,6 +5,8 @@ import { SHAPE_LABEL } from "./new-element";
 const ICON: Record<ShapeKind, string> = { circle: "○", rect: "▭", line: "—", path: "✎" };
 
 type Props = {
+  placement?: "up" | "down" | "inline";
+  onChoose?: () => void;
   onText: () => void;
   onPill: () => void;
   onImage: () => void;
@@ -13,12 +15,20 @@ type Props = {
 };
 
 /**
- * „+ Element" unter dem Blatt – dieselbe Auswahl auf Titelblatt und Lebenslauf.
+ * Dieselbe Auswahl freier Elemente in allen Dokumenten.
  *
  * Der Aufklapper schliesst beim Klick daneben und mit Esc; das musste man sonst
  * über den Knopf selbst wieder loswerden.
  */
-export function AddElementMenu({ onText, onPill, onImage, onRule, onShape }: Props) {
+export function AddElementMenu({
+  placement = "up",
+  onChoose,
+  onText,
+  onPill,
+  onImage,
+  onRule,
+  onShape,
+}: Props) {
   const [open, setOpen] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
 
@@ -41,11 +51,12 @@ export function AddElementMenu({ onText, onPill, onImage, onRule, onShape }: Pro
   const item = "flex w-full items-center gap-3 px-3 py-2 text-left text-sm hover:bg-accent";
   const pick = (run: () => void) => () => {
     setOpen(false);
+    onChoose?.();
     run();
   };
 
   return (
-    <div className="relative ml-auto" ref={boxRef}>
+    <div className={placement === "down" ? "relative self-start" : "relative ml-auto"} ref={boxRef}>
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
@@ -65,7 +76,15 @@ export function AddElementMenu({ onText, onPill, onImage, onRule, onShape }: Pro
         </svg>
       </button>
       {open && (
-        <div className="absolute bottom-full right-0 z-20 mb-2 w-52 overflow-hidden rounded-md border bg-popover shadow-lg">
+        <div
+          className={`z-20 w-52 max-w-full overflow-hidden rounded-md border bg-popover shadow-lg ${
+            placement === "inline"
+              ? "mt-2"
+              : placement === "down"
+                ? "absolute left-0 top-full mt-2 max-w-none"
+                : "absolute bottom-full right-0 mb-2 max-w-none"
+          }`}
+        >
           <button type="button" onClick={pick(onText)} className={item}>
             <span className="w-4 text-center">T</span> Textfeld
           </button>

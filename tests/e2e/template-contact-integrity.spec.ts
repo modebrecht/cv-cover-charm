@@ -1,3 +1,4 @@
+import { openEditorArea } from "./support/editor-area";
 import { createHash, randomBytes } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 
@@ -264,6 +265,7 @@ test.describe("template contact integrity", () => {
     await fillLiveContact(page, contact);
     await expectCurrentContact(page, contact, "initial render");
 
+    await openEditorArea(page, "Gestalten");
     const templateSection = page.locator('[data-editor-section-title="Vorlage"]');
     const toggle = templateSection.locator("[data-editor-section-toggle]");
     await toggle.click();

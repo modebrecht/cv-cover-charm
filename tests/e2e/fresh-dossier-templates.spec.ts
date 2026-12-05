@@ -1,3 +1,4 @@
+import { openEditorArea } from "./support/editor-area";
 import { createHash } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 
@@ -301,6 +302,7 @@ test.describe("Fresh dossier templates", () => {
   test("all live Fresh templates are selectable", async ({ page }) => {
     await page.goto(`${BASE_URL}/titelblatt`, { waitUntil: "domcontentloaded" });
     await expect(page.locator('[data-editor-ready="true"]')).toBeVisible();
+    await openEditorArea(page, "Gestalten");
     const templateSection = page
       .locator("[data-editor-section-toggle]")
       .filter({ hasText: "Vorlage" })

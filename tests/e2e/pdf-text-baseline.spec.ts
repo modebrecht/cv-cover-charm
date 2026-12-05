@@ -1,3 +1,4 @@
+import { openEditorArea } from "./support/editor-area";
 import { expect, test } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
 import {
@@ -304,6 +305,7 @@ for (const font of ["maschine", "freundlich"] as const) {
     ] as const) {
       await page.goto(`${BASE_URL}/${route}`, { waitUntil: "networkidle" });
       await waitEditorReady(page);
+      await openEditorArea(page, "Gestalten");
       const toggle = page.locator(
         `[data-editor-section-title="${section}"] [data-editor-section-toggle]`,
       );
