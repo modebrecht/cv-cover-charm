@@ -288,7 +288,7 @@ test("mixed JSON roundtrip preserves its template and keeps the PDF fallback usa
     const reopened = await clean.newPage();
     await reopened.goto("http://127.0.0.1:4173/", { waitUntil: "domcontentloaded" });
     await expect(
-      reopened.getByRole("button", { name: "Zwischenstand", exact: true }),
+      reopened.getByRole("button", { name: "Dossier laden", exact: true }),
     ).toBeVisible();
     reopened.once("dialog", (dialog) => void dialog.accept());
     const ready = reopened.waitForEvent("domcontentloaded", { timeout: 20_000 });
@@ -9087,7 +9087,7 @@ for (const template of [
     }
     await open();
     const jsonRequest = page.waitForEvent("download", { timeout: 20_000 });
-    await item("Dossier JSON").click();
+    await item("Zwischenstand speichern").click();
     const json = info.outputPath("saved-dossier.json");
     await (await jsonRequest).saveAs(json);
     const raw = JSON.parse(await readFile(json, "utf8"));
@@ -9095,7 +9095,7 @@ for (const template of [
     expect(raw.cv.data.person.vorname).toBe("Lea");
     expect(raw.cv.portableState.layout).toBe("classic");
     await page.goto("http://127.0.0.1:4173/", { waitUntil: "domcontentloaded" });
-    await expect(page.getByRole("button", { name: "Zwischenstand", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Dossier laden", exact: true })).toBeVisible();
     page.once("dialog", (dialog) => void dialog.accept());
     const reloaded = page.waitForEvent("domcontentloaded", { timeout: 20_000 });
     await page.locator('input[type="file"][accept*="json"]').setInputFiles(json);

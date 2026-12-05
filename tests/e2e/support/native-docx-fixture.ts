@@ -24,7 +24,7 @@ export async function importNativeDossier(
   configure?.(project);
   await page.goto("http://127.0.0.1:4173/", { waitUntil: "domcontentloaded" });
   // Initial IndexedDB recovery and lazy route hydration complete before import.
-  await expect(page.getByRole("button", { name: "Zwischenstand", exact: true })).toBeVisible({
+  await expect(page.getByRole("button", { name: "Dossier laden", exact: true })).toBeVisible({
     timeout: 20_000,
   });
   page.once("dialog", (dialog) => void dialog.accept());

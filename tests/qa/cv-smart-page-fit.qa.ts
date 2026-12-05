@@ -810,7 +810,7 @@ for (const side of ["left", "right"]) {
     input.cv.portableState.infoPosition = side === "right" ? "mirrored" : "standard";
     input.cv.portableState.mirrored = side === "right";
     await page.goto(BASE_URL);
-    await expect(page.getByRole("button", { name: "Zwischenstand", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Dossier laden", exact: true })).toBeVisible();
     const reloaded = page.waitForEvent("domcontentloaded", { timeout: 20_000 });
     await page.locator('input[type="file"][accept*="json"]').setInputFiles({
       name: `smart-fit-${side}.json`,

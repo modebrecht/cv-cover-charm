@@ -212,7 +212,7 @@ test.describe("M7 dossier state roundtrip", () => {
 
     const [projectDownload] = await Promise.all([
       page.waitForEvent("download"),
-      titleMenu.getByRole("menuitem", { name: "Dossier JSON", exact: true }).click(),
+      titleMenu.getByRole("menuitem", { name: "Zwischenstand speichern", exact: true }).click(),
     ]);
     const projectPath = await projectDownload.path();
     expect(projectPath).not.toBeNull();

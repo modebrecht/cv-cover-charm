@@ -17,7 +17,7 @@ import {
 import { DossierPdfCanvas } from "@/components/dossier/DossierPdfCanvas";
 import { DossierNativePrintRoot } from "@/components/dossier/DossierNativePrintRoot";
 import { useDossierNativePrint } from "@/components/dossier/useDossierNativePrint";
-import { ProjectFileMenu } from "@/components/dossier/ProjectFileControls";
+import { ProjectLoadButton } from "@/components/dossier/ProjectFileControls";
 import { letterReadiness } from "@/components/letter/preflight";
 import type { CvLayoutWarning } from "@/components/cv/CvCanvas";
 import {
@@ -32,7 +32,6 @@ import {
 } from "@/lib/dossier-pdf-document";
 import { downloadCombinedDossierPdf } from "@/lib/dossier-pdf";
 import type { PdfAdvisoryConsent } from "@/lib/pdf-preflight";
-import { downloadDossierProjectFromBrowser } from "@/lib/dossier-project-file";
 import { docxDownloadErrorMessage } from "@/lib/docx-next/app-source";
 import {
   COVER_STORAGE_KEY,
@@ -356,7 +355,6 @@ function Start() {
   const missingLetterFields = readiness.missingLetterFields.length
     ? formatMissingItems.format(readiness.missingLetterFields)
     : undefined;
-  const projectAvailable = !!(documents.cover || documents.letter || documents.cv);
 
   const openDossierReview = () => {
     const freshDocuments = readDossierDocuments();
@@ -423,17 +421,6 @@ function Start() {
     }
   };
 
-  const downloadProject = () => {
-    const freshDocuments = readDossierDocuments();
-    if (!freshDocuments.cover && !freshDocuments.letter && !freshDocuments.cv) {
-      setDossierNote("Noch kein Zwischenstand zum Speichern.");
-      return;
-    }
-    downloadDossierProjectFromBrowser();
-    setReviewOpen(false);
-    setDossierNote("Zwischenstand gespeichert.");
-  };
-
   const downloadDocx = async () => {
     if (downloading) return;
     setDownloading(true);
@@ -450,10 +437,7 @@ function Start() {
   };
 
   const downloadExport = async (format: DossierExportFormat, consent?: PdfAdvisoryConsent) => {
-    if (format === "json") {
-      downloadProject();
-      return;
-    }
+    if (format === "json") return;
     if (format === "docx") {
       await downloadDocx();
       return;
@@ -470,7 +454,7 @@ function Start() {
             Für die Lehrstellenbewerbung in der Schweiz
           </p>
         </div>
-        <ProjectFileMenu canSave={projectAvailable && !downloading} onSave={downloadProject} />
+        <ProjectLoadButton />
         <ThemeToggle />
       </header>
 
@@ -490,13 +474,25 @@ function Start() {
           <button
             type="button"
             disabled={!readiness.complete}
-            aria-describedby={readiness.complete ? undefined : "dossier-download-hint"}
+            aria-describedby={
+              readiness.complete
+                ? "dossier-download-formats"
+                : "dossier-download-formats dossier-download-hint"
+            }
             onClick={openDossierReview}
-            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground sm:w-auto"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2.5 rounded-md bg-primary px-3 py-2 text-left text-sm font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground sm:w-auto"
           >
             <Download aria-hidden="true" className="h-4 w-4" />
-            Gesamtdossier herunterladen
+            <span className="flex min-w-0 flex-col items-start gap-0.5">
+              <span>Gesamtdossier herunterladen</span>
+              <span aria-hidden="true" className="text-xs opacity-90">
+                PDF oder Word
+              </span>
+            </span>
           </button>
+          <span id="dossier-download-formats" className="sr-only">
+            Als PDF oder Word.
+          </span>
           {!readiness.complete && (
             <p id="dossier-download-hint" className="text-xs text-muted-foreground">
               Zum Herunterladen alle drei Dokumente ausfüllen.

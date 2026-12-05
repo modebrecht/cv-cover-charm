@@ -203,7 +203,7 @@ test.describe("M9 responsive product smoke", () => {
         await expect(menu.getByRole("menuitem")).toHaveText([
           "PDF",
           "DOCX",
-          "Dossier JSON",
+          "Zwischenstand speichern",
           "Dossier PDF",
           "Dossier DOCX",
         ]);

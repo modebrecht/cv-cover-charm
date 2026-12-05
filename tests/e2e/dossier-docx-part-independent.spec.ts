@@ -195,6 +195,6 @@ for (const route of ["titelblatt", "anschreiben", "lebenslauf"]) {
     await expect(menu).not.toContainText("Dossier DOCX:");
     await expect(menu.getByRole("menuitem", { name: "PDF", exact: true })).toBeEnabled();
     await expect(menu.getByRole("menuitem", { name: "DOCX", exact: true })).toBeEnabled();
-    await expect(menu.getByRole("menuitem", { name: "Dossier JSON", exact: true })).toBeEnabled();
+    await expect(menu.getByRole("menuitem", { name: "Zwischenstand speichern", exact: true })).toBeEnabled();
   });
 }

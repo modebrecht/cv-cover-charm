@@ -48,8 +48,8 @@ function joinParts(parts: string[]) {
   return `${parts.slice(0, -1).join(", ")} und ${parts.at(-1)}`;
 }
 
-function FileFormatIcon({ label }: { label: "JSON" | "PDF" | "DOCX" }) {
-  const labelSize = label === "DOCX" ? 7.2 : 8.5;
+function FileFormatIcon({ label }: { label: "JSON" | "PDF" | "Word" }) {
+  const labelSize = label === "Word" ? 7.2 : 8.5;
   return (
     <svg
       viewBox="0 0 40 48"
@@ -375,13 +375,14 @@ export function DossierExportDialog({
               type="button"
               role="radio"
               aria-label="Bearbeitbares Dossier (DOCX)"
+              aria-description="Word-Datei"
               aria-checked={format === "docx"}
               disabled={docxBlocked}
               onClick={() => setFormat("docx")}
               className={optionClass(format === "docx", docxBlocked)}
             >
               <span className="flex items-center gap-3">
-                <FileFormatIcon label="DOCX" />
+                <FileFormatIcon label="Word" />
                 <span className="min-w-0">
                   <span className="block text-sm font-semibold">Bearbeitbares Dossier (DOCX)</span>
                   <span className="mt-1 block text-xs text-muted-foreground">

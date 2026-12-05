@@ -417,7 +417,7 @@ test("one-page imported dossier: native DOCX keeps all fields and the original p
     ]),
   );
   await page.goto(BASE_URL);
-  await expect(page.getByRole("button", { name: "Zwischenstand", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Dossier laden", exact: true })).toBeVisible();
   const reloaded = page.waitForEvent("domcontentloaded", { timeout: 20_000 });
   await page.locator('input[type="file"][accept*="json"]').setInputFiles({
     name: "one-page.json",

@@ -1,4 +1,4 @@
-import { showProjectSave, saveProjectFile } from "./support/project-file-menu";
+import { saveProjectFile } from "./support/project-file-menu";
 import { openEditorArea } from "./support/editor-area";
 import { expect, test, type Page } from "@playwright/test";
 import { readFile, stat } from "node:fs/promises";
@@ -1246,7 +1246,6 @@ test.describe("M5.8 dossier regression", () => {
     await page.setViewportSize({ width: 360, height: 640 });
     await page.goto(BASE_URL, { waitUntil: "networkidle" });
     const download = page.getByRole("button", { name: "Gesamtdossier herunterladen" });
-    const save = () => showProjectSave(page);
     const cards = page.getByRole("navigation", { name: "Dossierteile", exact: true });
     await expect(cards.getByRole("link")).toHaveCount(3);
     await expect(cards.getByRole("link")).toHaveText([
@@ -1260,9 +1259,11 @@ test.describe("M5.8 dossier regression", () => {
     await expect(download).toHaveAccessibleDescription(/alle drei Dokumente ausfüllen/);
     await expect(page.getByRole("main").getByRole("button")).toHaveCount(1);
     await expect(page.getByText(/Projektdateien und Exporte/)).toHaveCount(0);
-    await expect(await save()).toBeDisabled();
+    await expect(download).toContainText("PDF oder Word");
+    await expect(download).toHaveAccessibleDescription(/PDF oder Word/);
+    await expect(page.getByRole("button", { name: /Zwischenstand/ })).toHaveCount(0);
     const chooser = page.waitForEvent("filechooser");
-    await page.getByRole("menuitem", { name: "Datei öffnen…" }).click();
+    await page.getByRole("button", { name: "Dossier laden", exact: true }).click();
     expect((await chooser).isMultiple()).toBe(false);
     await expect(page.getByRole("menuitem")).toHaveCount(0);
     await expect(page.getByText(/Designsprache/)).toHaveCount(0);
@@ -1272,7 +1273,7 @@ test.describe("M5.8 dossier regression", () => {
     await expect(page).toHaveURL(/\/lebenslauf$/);
   });
 
-  test("start screen saves incomplete projects and unlocks PDF and Word when complete", async ({
+  test("editors save incomplete projects and the overview unlocks PDF and Word when complete", async ({
     page,
   }) => {
     await seedCoreDossier(page);
@@ -1373,7 +1374,7 @@ test.describe("M5.8 dossier regression", () => {
       await expect(downloadMenu.getByRole("menuitem")).toHaveText([
         "PDF",
         "DOCX",
-        "Dossier JSON",
+        "Zwischenstand speichern",
         "Dossier PDF",
         "Dossier DOCX",
       ]);

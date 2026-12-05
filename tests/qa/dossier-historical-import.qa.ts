@@ -24,7 +24,7 @@ const provenance = () => ({
 
 async function boot(page: Page) {
   await page.goto(BASE, { waitUntil: "domcontentloaded" });
-  await expect(page.getByRole("button", { name: "Zwischenstand", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Dossier laden", exact: true })).toBeVisible();
   await page.waitForLoadState("networkidle");
 }
 
@@ -34,7 +34,7 @@ async function loadFile(page: Page, input: Buffer, name: string) {
     .locator('input[type="file"][accept*="json"]')
     .setInputFiles({ name, mimeType: "application/json", buffer: input });
   await reload;
-  await expect(page.getByRole("button", { name: "Zwischenstand", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Dossier laden", exact: true })).toBeVisible();
   await page.waitForLoadState("networkidle");
 }
 

@@ -70,7 +70,7 @@ const oldEntries: Record<string, string> = {
 
 async function boot(page: Page) {
   await page.goto(BASE, { waitUntil: "domcontentloaded" });
-  await expect(page.getByRole("button", { name: "Zwischenstand", exact: true })).toBeVisible({
+  await expect(page.getByRole("button", { name: "Dossier laden", exact: true })).toBeVisible({
     timeout: 60_000,
   });
 }
@@ -108,7 +108,7 @@ test("successful full replacement retains every imported photo and commits befor
   expect(chrome.shared.footerMode).toBe("details");
   expect(chrome.shared.headerInlineSeparator).toBe("dot");
   await page.reload();
-  await expect(page.getByRole("button", { name: "Zwischenstand", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Dossier laden", exact: true })).toBeVisible();
   expect(
     await page.evaluate(() => JSON.parse(localStorage.getItem("titelblatt:v3")!).data.vorname),
   ).toBe("Neue");
@@ -681,7 +681,7 @@ test("confirmed project settings survive reload, both editors, a real JSON downl
     buffer: Buffer.from(JSON.stringify(value)),
   });
   await firstReload;
-  await expect(page.getByRole("button", { name: "Zwischenstand", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Dossier laden", exact: true })).toBeVisible();
   await page.goto(`${BASE}/anschreiben`);
   await expect(page.getByRole("button", { name: "Download", exact: true })).toHaveAttribute(
     "data-editor-ready",
@@ -736,7 +736,7 @@ test("confirmed project settings survive reload, both editors, a real JSON downl
   await button.click();
   const [download] = await Promise.all([
     page.waitForEvent("download"),
-    page.getByRole("menuitem", { name: "Dossier JSON", exact: true }).click(),
+    page.getByRole("menuitem", { name: "Zwischenstand speichern", exact: true }).click(),
   ]);
   const bytes = await readFile((await download.path())!);
   const exported = JSON.parse(bytes.toString("utf8"));
@@ -767,7 +767,7 @@ test("confirmed project settings survive reload, both editors, a real JSON downl
     buffer: bytes,
   });
   await secondReload;
-  await expect(page.getByRole("button", { name: "Zwischenstand", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Dossier laden", exact: true })).toBeVisible();
   const stored = await page.evaluate(() => ({ ...localStorage }));
   expect(JSON.parse(stored["bewerbungsdossier:chrome:v1"])).toEqual(exported.chrome);
   expect(JSON.parse(stored["bewerbungsdossier:page-margins:v1"]).letter).toEqual(
@@ -946,7 +946,7 @@ async function confirmProjectFile(page: Page, name: string, buffer: Buffer) {
   expect(type).toBe("confirm");
   expect(message).toContain("Titelblatt, Motivationsschreiben, Lebenslauf");
   await reload;
-  await expect(page.getByRole("button", { name: "Zwischenstand", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Dossier laden", exact: true })).toBeVisible();
 }
 
 test("free element geometry and the CV page survive a real JSON roundtrip", async ({ page }) => {
@@ -1017,7 +1017,7 @@ test("free element geometry and the CV page survive a real JSON roundtrip", asyn
   await button.click();
   const [download] = await Promise.all([
     page.waitForEvent("download"),
-    page.getByRole("menuitem", { name: "Dossier JSON", exact: true }).click(),
+    page.getByRole("menuitem", { name: "Zwischenstand speichern", exact: true }).click(),
   ]);
   const bytes = await readFile((await download.path())!);
   const restored = JSON.parse(bytes.toString("utf8"));
@@ -1525,7 +1525,7 @@ test("failed rollback keeps the backup and blocks editors until recovery succeed
     page.getByRole("button", { name: "Wiederherstellung erneut versuchen" }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Wiederherstellung erneut versuchen" }).click();
-  await expect(page.getByRole("button", { name: "Zwischenstand", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Dossier laden", exact: true })).toBeVisible();
   expect(await page.evaluate(() => ({ ...localStorage }))).toEqual(result.before);
 });
 
@@ -1675,7 +1675,7 @@ test("home file input uses full replacement and removes absent documents", async
     buffer: Buffer.from(JSON.stringify({ ...project, letter: undefined, cv: undefined })),
   });
   await reloaded;
-  await expect(page.getByRole("button", { name: "Zwischenstand", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Dossier laden", exact: true })).toBeVisible();
   const stored = await page.evaluate(() => ({ ...localStorage }));
   expect(stored["lebenslauf:v1"]).toBeUndefined();
   expect(stored["anschreiben:v1"]).toBeUndefined();
