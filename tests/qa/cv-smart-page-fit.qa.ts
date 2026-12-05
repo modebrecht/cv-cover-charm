@@ -1109,3 +1109,99 @@ test("smart fit compact classic keeps a freely placed second-page reference", as
   );
   expect((await saved(page)).design).toEqual(before.design);
 });
+
+for (const wordProbeFails of [false, true]) {
+  test(`smart fit tests a minimal Masonry pair and ${wordProbeFails ? "keeps two pages on Word failure" : "keeps native Word available"}`, async ({
+    page,
+  }) => {
+    if (wordProbeFails) {
+      await page.route("**/src/lib/dossier-docx-next-export.ts*", async (route) => {
+        const response = await route.fetch();
+        const body = (await response.text()).replace(
+          /async function verifyCvAutoMasonryDocx\(sectionLayouts\)\s*\{/,
+          "async function verifyCvAutoMasonryDocx(sectionLayouts) { window.__cvWordProbeRejected = true; return false;",
+        );
+        await route.fulfill({ response, body });
+      });
+    }
+    const root = await load(page, denseFixture(6), "classic");
+    await expect(root.locator("[data-cv-page]")).toHaveCount(2);
+    const before = await saved(page);
+
+    await autoFit(page);
+    const pages = wordProbeFails ? 2 : 1;
+    await expect(root.locator("[data-cv-page]")).toHaveCount(pages);
+    const after = await saved(page);
+    expect(after.design).toEqual(before.design);
+    expect({ ...after.data, sectionLayouts: undefined }).toEqual({
+      ...before.data,
+      sectionLayouts: undefined,
+    });
+    const compacted = cvSectionOrder(after.data).filter(
+      (key) => after.data.sectionLayouts[key]?.packing === "masonry",
+    );
+    expect(compacted).toEqual(wordProbeFails ? [] : ["sprachen", "hobbys"]);
+
+    if (wordProbeFails) {
+      expect(await page.evaluate(() => Reflect.get(window, "__cvWordProbeRejected"))).toBe(true);
+      return;
+    }
+
+    await page.reload();
+    await waitEditorReady(page);
+    await expect(root.locator("[data-cv-page]")).toHaveCount(1);
+    for (const selector of [documentRoots("cv").web, documentRoots("cv").canonical]) {
+      const output = await collectDocument(page, selector, "cv");
+      expect(output).toHaveLength(1);
+      expect(output.flatMap((sheet) => sheet.issues)).toEqual([]);
+    }
+    await page.getByRole("button", { name: "Download", exact: true }).click();
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      page.getByRole("menuitem", { name: "DOCX", exact: true }).click(),
+    ]);
+    const xml = readZipEntries(await readFile((await download.path())!))
+      .filter((entry) => entry.name === "word/document.xml")
+      .map((entry) => new TextDecoder().decode(entry.bytes))
+      .join("");
+    for (let i = 1; i <= 6; i++) expect(xml).toContain(`Praxiserfahrung ${i}`);
+    expect(xml).toContain("Französisch");
+    expect(xml).toContain("Volleyball im Verein");
+  });
+}
+
+test("smart fit preserves the complete Word dossier after compacting a borderline CV", async ({
+  page,
+}) => {
+  const root = await load(
+    page,
+    denseFixture(6),
+    "classic",
+    "left",
+    {
+      "titelblatt:v3": JSON.stringify({ ...approvedProject.cover, font: "freundlich" }),
+      "anschreiben:v1": JSON.stringify(approvedProject.letter),
+    },
+    { font: "freundlich", bodyScale: 0.93 },
+  );
+  await expect(root.locator("[data-cv-page]")).toHaveCount(2);
+  await expect.poll(async () => (await saved(page)).version).toBe(6);
+  const before = await saved(page);
+  await autoFit(page);
+  await expect(root.locator("[data-cv-page]")).toHaveCount(1);
+  expect((await saved(page)).design).toEqual(before.design);
+  await page.goto(BASE_URL, { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: "Gesamtdossier herunterladen", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Dossier herunterladen" });
+  await dialog.getByRole("radio", { name: "Bearbeitbares Dossier (DOCX)" }).click();
+  const [download] = await Promise.all([
+    page.waitForEvent("download", { timeout: 45_000 }),
+    dialog.getByRole("button", { name: "DOCX herunterladen", exact: true }).click(),
+  ]);
+  const xml = readZipEntries(await readFile((await download.path())!))
+    .filter(({ name }) => name === "word/document.xml")
+    .map(({ bytes }) => new TextDecoder().decode(bytes))
+    .join("");
+  for (const fragment of ["Lea", "Beispiel AG", "Praxiserfahrung 6", "Volleyball im Verein"])
+    expect(xml).toContain(fragment);
+});

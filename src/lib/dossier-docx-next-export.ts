@@ -10,7 +10,7 @@ import {
   coverTextPresentationForDocx,
 } from "@/components/cover/presentation";
 import { captureCoverAnchorFlow, captureCoverTextMetrics } from "@/components/cover/resolve";
-import { cvSectionLayout, cvSectionOrder } from "@/components/cv/types";
+import { cvSectionLayout, cvSectionOrder, type CvData } from "@/components/cv/types";
 import { FONT_STACKS, lineText } from "@/components/cover/types";
 import { measureLines } from "./text-fit";
 import { downloadBlob, safeFileName } from "./download";
@@ -254,6 +254,48 @@ export async function createSavedDossierDocxNext(
         "Der Entwurf wurde während des Exports geändert. Bitte erneut herunterladen.",
       );
   };
+  return createDossierDocxNextFromSnapshot(source, unchanged, part, options);
+}
+
+/** Quick eligibility plus the real Word pipeline, on a detached candidate.
+ * Never write the trial or trigger a file download. Also keep the complete
+ * dossier export working whenever it was offered before the change. */
+export async function verifyCvAutoMasonryDocx(sectionLayouts: CvData["sectionLayouts"]) {
+  try {
+    const cv = captureSavedAppDocxNextSource("cv");
+    let dossier: DossierAppSnapshot | null;
+    try {
+      dossier = captureSavedAppDocxNextSource();
+    } catch {
+      dossier = null;
+    }
+    const verify = async (saved: DossierAppSnapshot, part?: "cv") => {
+      const original = JSON.stringify(saved);
+      const candidate = {
+        ...saved,
+        cv: { ...saved.cv, data: { ...saved.cv.data, sectionLayouts } },
+      };
+      const unchanged = () => {
+        if (JSON.stringify(captureSavedAppDocxNextSource(part)) !== original)
+          throw new Error("The draft changed during the page fit.");
+      };
+      assertAppDocxNextSource(candidate, part);
+      await createDossierDocxNextFromSnapshot(candidate, unchanged, part);
+    };
+    await verify(cv, "cv");
+    if (dossier) await verify(dossier);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function createDossierDocxNextFromSnapshot(
+  source: DossierAppSnapshot,
+  unchanged: () => void,
+  part?: DocumentPart["id"],
+  options?: AppDocxNextOptions,
+) {
   const includeCover = !part || part === "cover",
     includeLetter = !part || part === "letter",
     includeCv = !part || part === "cv";

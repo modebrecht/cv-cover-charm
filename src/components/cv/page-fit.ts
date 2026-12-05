@@ -630,7 +630,10 @@ function onePageCompactLayout(
 
 /** Try the fewest changed rubrics first. Existing authored layouts stay intact;
  * the browser must still measure every candidate before any state is saved. */
-export function buildCvOnePageCompactTrials(data: CvData): CvData[] {
+export function buildCvOnePageCompactTrials(
+  data: CvData,
+  { onlyShortSecondary = false }: { onlyShortSecondary?: boolean } = {},
+): CvData[] {
   const order = cvSectionOrder(data);
   const runs: CvLayoutSectionKey[][] = [];
   let run: CvLayoutSectionKey[] = [];
@@ -641,7 +644,12 @@ export function buildCvOnePageCompactTrials(data: CvData): CvData[] {
   for (const key of order) {
     const weight = cvPageFitSectionWeight(data, key);
     if (weight <= 0) continue;
-    if (cvSectionLayout(data, key).positioning === "flow" && canCompactToHalf(data, key, weight))
+    const secondary = key === "sprachen" || key === "hobbys" || key === "staerken";
+    if (
+      (!onlyShortSecondary || secondary) &&
+      cvSectionLayout(data, key).positioning === "flow" &&
+      canCompactToHalf(data, key, weight)
+    )
       run.push(key);
     else flush();
   }
@@ -674,6 +682,17 @@ export function buildCvOnePageCompactTrials(data: CvData): CvData[] {
   const selected = candidates.slice(0, 15);
   if (full && !selected.includes(full)) selected.push(full);
   return selected.map((candidate) => candidate.data);
+}
+
+/** Auto only compacts short secondary rubrics, preserving authored width and free placement. */
+export function buildCvAutoMasonryTrials(data: CvData): CvData[] {
+  const sectionLayouts = { ...data.sectionLayouts };
+  for (const key of cvSectionOrder(data)) {
+    const layout = cvSectionLayout(data, key);
+    if (layout.positioning !== "flow" || layout.width !== "full") return [];
+    if (layout.page !== 1) sectionLayouts[key] = { ...layout, page: 1 };
+  }
+  return buildCvOnePageCompactTrials({ ...data, sectionLayouts }, { onlyShortSecondary: true });
 }
 
 /**

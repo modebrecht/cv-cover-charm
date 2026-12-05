@@ -41,10 +41,7 @@ import { DossierExportDialog } from "@/components/dossier/DossierExportDialog";
 import { DossierPdfCanvas } from "@/components/dossier/DossierPdfCanvas";
 import { DossierNativePrintRoot } from "@/components/dossier/DossierNativePrintRoot";
 import { useDossierNativePrint } from "@/components/dossier/useDossierNativePrint";
-import {
-  EditorFormToggle,
-  EditorNextDocument,
-} from "@/components/dossier/EditorDocumentNavigation";
+import { EditorFormToggle } from "@/components/dossier/EditorDocumentNavigation";
 import { EditorElementInspector } from "@/components/dossier/EditorElementWorkspace";
 import { useEditorElementWorkspace } from "@/components/dossier/useEditorElementWorkspace";
 import { EditorAreaTabs } from "@/components/dossier/EditorAreaTabs";
@@ -637,6 +634,16 @@ function Lebenslauf() {
     }
   }, [restored, visible, payload, markWritten, keepSnapshot]);
 
+  const verifyAutoMasonryDocx = useCallback(
+    async (layouts: CvData["sectionLayouts"]) => {
+      // Flush only the real draft, never the temporary layout.
+      if (!saveDraftNow()) return false;
+      const { verifyCvAutoMasonryDocx } = await import("@/lib/dossier-docx-next-export");
+      return verifyCvAutoMasonryDocx(layouts);
+    },
+    [saveDraftNow],
+  );
+
   useEffect(() => {
     if (!restored || !visible) return;
     setSaveState("saving");
@@ -1221,6 +1228,7 @@ function Lebenslauf() {
       onMoveElement={patchStyle}
       onSectionLayout={setSectionLayout}
       onMeasuredPageFit={applyMeasuredPageFit}
+      onVerifyAutoMasonryDocx={verifyAutoMasonryDocx}
       onPageFitNotice={showPageFitNotice}
       onLayoutWarnings={receiveLayoutWarnings}
       drawing={drawing}
@@ -1357,6 +1365,7 @@ function Lebenslauf() {
           <Link
             to="/"
             aria-label="Übersicht"
+            onClick={() => saveDraftNow()}
             className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-input px-2.5 py-2 text-sm font-medium hover:bg-accent sm:px-3"
           >
             <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
@@ -2789,7 +2798,6 @@ function Lebenslauf() {
                 </>
               }
             />
-            <EditorNextDocument part="cv" onSave={saveDraftNow} />
           </div>
         </ResizableEditorPanel>
 
