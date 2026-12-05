@@ -1694,7 +1694,15 @@ export function buildDossierDocModel(
                       ? { compactReadingBoundaries: "one-twip" as const }
                       : {}),
                     widths: [1, 1],
-                    columnWidthsMm: [cvSectionLayout(data, key).width === "half" ? 24 : 27, null],
+                    // A narrow half-rubric rail must still carry typical labels
+                    // such as Französisch on one line. Match the regular rail
+                    // in the measured one-page export before applying its scale.
+                    columnWidthsMm: [
+                      cvSectionLayout(data, key).width === "half" &&
+                      !(cv.design.template === "modern" && cvVariant === "classic" &&
+                        capturedInteriorMetrics?.cvPageFlow?.pages === 1) ? 24 : 27,
+                      null,
+                    ],
                     rows: [
                       {
                         cells: [

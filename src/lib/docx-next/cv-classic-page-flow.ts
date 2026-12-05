@@ -86,27 +86,31 @@ export function composeMeasuredClassicCvPages(part: DocumentPart, flow: PageFlow
     );
 
   for (const block of walkBlocks(part.blocks)) {
-    if (
-      block.kind === "table" &&
-      block.id.startsWith("cv.entry.") &&
-      block.id.endsWith(".dateRail") &&
-      !block.position
-    )
-      block.compactReadingBoundaries = "one-twip";
+    if (block.kind === "table" && block.id.startsWith("cv.entry.") && !block.position) {
+      if (block.id.endsWith(".dateRail")) block.compactReadingBoundaries = "one-twip";
+      // Word requires a paragraph after each language table. It is structure,
+      // not another blank line between levels, so give it the minimum height.
+      if (flow.pages === 1 && block.id.endsWith(".languageRow")) {
+        block.compactReadingBoundaries = "one-twip";
+      }
+    }
     if (block.kind !== "paragraph" || block.flowSurface || !block.runs.length) continue;
     const metric = flow.fields[block.id];
     if (
       metric?.horizontalScalePct &&
       block.runs.length === 1 &&
       block.runs[0].style.horizontalScalePct === undefined &&
-      block.runs[0].style.trackingPt == null
+      (block.runs[0].style.trackingPt ?? 0) === 0
     )
       block.runs[0].style = {
         ...block.runs[0].style,
         horizontalScalePct: metric.horizontalScalePct,
       };
     const linePt = metric?.linePt;
-    if (!linePt || linePt < Math.max(...block.runs.map((r) => r.style.sizePt))) continue;
-    block.exactLineHeightPt = linePt;
+    const nativeSizePt = Math.max(...block.runs.map((r) => Math.round(r.style.sizePt * 2) / 2));
+    // The measured line can be fractionally shorter than Word's rounded font
+    // size. Round it up instead of switching to a larger, variable line box.
+    if (!linePt || linePt < nativeSizePt - 0.25) continue;
+    block.exactLineHeightPt = Math.max(linePt, nativeSizePt);
   }
 }

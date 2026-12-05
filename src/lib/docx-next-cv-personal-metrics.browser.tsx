@@ -644,7 +644,10 @@ export async function captureClassicCvPageFlow(
           };
         }
       }
-      if (sheets.length > 1 || (sheets.length === 1 && lastInkMm >= 260))
+      // Native line and table spacing starts to matter before the last rubric
+      // reaches the footer. Activate calibration while there is still room
+      // for a complete reference block, not just at the very bottom.
+      if (sheets.length > 1 || (sheets.length === 1 && lastInkMm >= 235))
         return { pages: sheets.length, fields };
     },
     { isolateZoom: true },
@@ -676,7 +679,9 @@ function fitClassicProseAdvance(
   for (let pct = 100; pct >= 90; pct--)
     if (
       widths.every(({ words: advances, space }) => {
-        const limit = (widthPt * 100) / pct;
+        // A Word run and the browser canvas can round word advances
+        // differently. Leave part of one glyph in reserve at a tight wrap.
+        const limit = ((widthPt - roundedSize * 0.6) * 100) / pct;
         let rows = 1,
           row = 0;
         for (const advance of advances) {

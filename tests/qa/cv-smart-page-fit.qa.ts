@@ -440,7 +440,7 @@ for (const secondPage of [false, true]) {
       (item) => item.name === "word/document.xml",
     );
     const xml = new TextDecoder().decode(entry?.bytes);
-    const pages = xml.split('<w:br w:type="page"/>');
+    const pages = xml.split(/<w:br w:type="page"\/>|<w:pageBreakBefore\/>/);
     expect(pages).toHaveLength(secondPage ? 2 : 1);
     if (secondPage) {
       expect(pages[0]).toContain("Herr Thomas Weber");
@@ -473,7 +473,7 @@ for (const secondPage of [false, true]) {
       expect(cover).toContain('r:id="cover-header"');
       expect(letter).toContain('w:val="letter.subject"');
       expect(cv).toContain('name="cv.person.photo"');
-      expect(cv.split('<w:br w:type="page"/>')[1]).toContain("Ausführliches Projekt");
+      expect(cv.split(/<w:br w:type="page"\/>|<w:pageBreakBefore\/>/)[1]).toContain("Ausführliches Projekt");
     }
   });
 }
@@ -1270,6 +1270,75 @@ for (const [count, one, two] of [
       }
     });
   }
+}
+
+// Browser, exported PDF and editable DOCX must agree for all five single-page
+// lengths, five double-page lengths and one short CV deliberately split in two.
+for (const [count, mode, expected, short] of [
+  [1, "one", 1, false],
+  [2, "one", 1, false],
+  [3, "one", 1, false],
+  [4, "one", 1, false],
+  [6, "one", 1, false],
+  [4, "two", 2, false],
+  [6, "two", 2, false],
+  [8, "two", 2, false],
+  [10, "two", 2, false],
+  [12, "two", 2, false],
+  [1, "two", 2, true],
+] as const) {
+  test(`Modern Standard matrix: ${count} rows, ${mode} fit${short ? " (short CV)" : ""}`, async ({
+    page,
+  }, info) => {
+    test.setTimeout(120_000);
+    const data = denseFixture(count);
+    if (short) {
+      data.erfahrung[0].beschreibung = "Zwei Tage im IT-Team mitgearbeitet.";
+      data.staerken = data.staerken.slice(0, 2);
+    }
+    const root = await load(page, data, "classic");
+    await expect.poll(async () => (await saved(page)).version).toBe(6);
+    await page.getByRole("button", { name: "Menü", exact: true }).click();
+    await page.locator(`[data-cv-page-fit-mode-control="${mode}"]`).click();
+    await page.keyboard.press("Escape");
+    await expect(page.locator(`[data-cv-page-fit-mode="${mode}"]`)).toHaveCount(0);
+    const sheets = root.locator("[data-cv-page]");
+    await expect(sheets).toHaveCount(expected);
+    const preview = await sheets.allTextContents();
+
+    const paths = { PDF: info.outputPath("cv.pdf"), DOCX: info.outputPath("cv.docx") };
+    for (const format of ["PDF", "DOCX"] as const) {
+      await page.getByRole("button", { name: "Download", exact: true }).click();
+      const item = page.getByRole("menuitem", { name: format, exact: true });
+      await expect(item).toBeEnabled();
+      const [download] = await Promise.all([page.waitForEvent("download"), item.click()]);
+      await download.saveAs(paths[format]);
+    }
+    const { readPages, writer } = await import("./docx-writer");
+    const pdf = await readPages(paths.PDF);
+    const xml = readZipEntries(await readFile(paths.DOCX))
+      .filter(({ name }) => name === "word/document.xml")
+      .map(({ bytes }) => new TextDecoder().decode(bytes))
+      .join("");
+    const membership = (pages: string[]) =>
+      pages.map((text) =>
+        (
+          text
+            .replace(/\s+/g, "")
+            .toUpperCase()
+            .match(/PRAXISERFAHRUNG\d+|SPRACHEN|HOBBYS|STÄRKEN|REFERENZEN/g) ?? []
+        ).sort(),
+      );
+    expect(pdf).toHaveLength(expected);
+    expect(membership(pdf)).toEqual(membership(preview));
+    for (const entry of data.erfahrung) expect(xml).toContain(entry.titel);
+    expect(xml).toContain('w:ascii="Trebuchet MS"');
+    if (process.env.CV_QA_LO_KIT || process.env.CLASSIC_CV_QA_LO_KIT) {
+      const target = info.outputPath("writer.pdf");
+      await writer(paths.DOCX, target, "pdf");
+      expect(membership(await readPages(target))).toEqual(membership(pdf));
+    }
+  });
 }
 
 test("Modern Standard exports a complete Word dossier after an explicit two-page fit", async ({
