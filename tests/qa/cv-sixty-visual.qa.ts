@@ -352,7 +352,7 @@ for (const [i, entry] of cases.entries()) {
     await writer(docx, writerPdf, "pdf");
     // Prevent reintroducing the two accidental breaks, while keeping the
     // full-page visual acceptance test separate.
-    if (feature === "kurzkontakt" || [1, 2, 3, 34, 42, 48, 49, 55].includes(n)) {
+    if (feature === "kurzkontakt" || [1, 2, 3, 34, 39, 42, 48, 49, 55].includes(n)) {
       const [app, word] = await Promise.all([readTextPages(pdf), readTextPages(writerPdf)]);
       const phrase =
         n === 1
@@ -384,6 +384,12 @@ for (const [i, entry] of cases.entries()) {
           sameLine(word[0], data.person.email),
           "Unpaired DOCX e-mail uses the whole row",
         ).toBe(true);
+      }
+      if (n === 39) {
+        for (const value of [data.person.telefon, "Geburtsdatum:"]) {
+          expect(sameLine(app[0], value), "Paired Web contact should fit").toBe(true);
+          expect(sameLine(word[0], value), "Paired Word contact retains the same line").toBe(true);
+        }
       }
       for (const value of [1, 2, 3, 34, 42, 48, 49, 55].includes(n) ? phrases : []) {
         expect(sameLine(app[0], value), "Source has an intentional single line").toBe(true);

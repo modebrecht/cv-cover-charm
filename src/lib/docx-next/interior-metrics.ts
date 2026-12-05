@@ -88,6 +88,10 @@ export type CvPersonalHeaderMetrics = {
   sourceKey: string;
   profile: string;
   valueOffsetMm: number;
+  authoredTrack?: {
+    offsetMm: number;
+    right: Record<string, { text: string; advancePerPt: number }>;
+  };
   personalGapMm: number;
   contactTopGapMm: number;
   paragraphs: Record<string, { style: TextStyle; lineHeightPt: number; afterMm: number }>;

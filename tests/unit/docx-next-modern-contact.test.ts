@@ -5,6 +5,7 @@ import type { DossierAppSnapshot } from "../../src/lib/docx-next/source";
 import type { CoverTextMetrics } from "../../src/components/cover/text-metrics";
 import { coverTextPresentation, coverTextRole } from "../../src/components/cover/presentation";
 import { buildDossierDocModel } from "../../src/lib/docx-next/build-model";
+import { widenMeasuredCvContactTrack } from "../../src/lib/docx-next/cv-contact-track";
 import { renderDossierDocx } from "../../src/lib/docx-next/renderer";
 import { readZipEntries } from "../../src/lib/docx-next/zip";
 import { walkBlocks } from "../../src/lib/docx-next/model";
@@ -380,4 +381,37 @@ test("a measured lone contact value owns both tracks and stays editable", async 
   await expect(renderDossierDocx(model, { rasterizeDecoration })).rejects.toThrow(
     "invalid full-width contact row",
   );
+});
+
+test("contact tracks widen only with room for all measured right-hand values", () => {
+  const source = briefFixture();
+  const model = buildDossierDocModel(source, {
+    cvContactComposition: "compact-grid",
+    cvPersonalHeaderMetrics: measuredContact(source),
+  });
+  const table = contact(model);
+  if (table.kind !== "table") throw Error("missing native contact table");
+  const right = Object.fromEntries(
+    table.rows.flatMap((row) => {
+      const p = row.cells[1][0];
+      return p?.kind === "paragraph" ? [[p.id, { text: p.runs[0].text, advancePerPt: 9 }]] : [];
+    }),
+  );
+  const authored = { offsetMm: 32.1, right };
+  const before = structuredClone(table);
+  expect(widenMeasuredCvContactTrack(table, { ...authored, offsetMm: 28 })).toBe(false);
+  const stale = structuredClone(authored);
+  const rightIds = Object.keys(stale.right);
+  expect(rightIds.length).toBeGreaterThan(0);
+  stale.right[rightIds[0]].text += " falsch";
+  expect(widenMeasuredCvContactTrack(table, stale)).toBe(false);
+  const crowded = structuredClone(authored);
+  crowded.right[rightIds[0]].advancePerPt = 150;
+  expect(widenMeasuredCvContactTrack(table, crowded)).toBe(false);
+  expect(table).toEqual(before);
+
+  expect(widenMeasuredCvContactTrack(table, authored)).toBe(true);
+  expect(table.columnWidthsMm).toEqual([32.1, null]);
+  expect(table.rows).toEqual(before.rows);
+  expect(table.widthMm).toBe(before.widthMm);
 });

@@ -54,6 +54,7 @@ import { composeMeasuredHeaders } from "./interior-composition";
 import { ownFlowSurfaceSpacing } from "./flow-surface-spacing";
 import { composeCvReadingColumns } from "./cv-reading-columns";
 import { scaleCvReadingFlow } from "./cv-flow-scale";
+import { widenMeasuredCvContactTrack } from "./cv-contact-track";
 import { applyDatedRowGaps } from "./cv-dated-row-gaps";
 import { applyMeasuredCvHeaderGap } from "./cv-classic-header-gap";
 import type { InteriorTextMetrics, CvPersonalHeaderMetrics } from "./interior-metrics";
@@ -3367,6 +3368,13 @@ export function buildDossierDocModel(
           block.id.endsWith(".dateRail") && !block.compactReadingBoundaries)
         block.compactReadingBoundaries = appCvProfile?.reviewedDatedRowBoundaries;
     }
+  }
+  if (includeCv && cvVariant === "classic" && personalMetrics?.authoredTrack) {
+    const contact = walkBlocks(cvPart.blocks).find(
+      (block) => block.kind === "table" && block.id === "cv.person.contact",
+    );
+    if (contact?.kind === "table")
+      widenMeasuredCvContactTrack(contact, personalMetrics.authoredTrack);
   }
   if (includeCv && options.cvSidebarTextMetrics)
     applyCvSidebarTypography(cvPart, input, options.cvSidebarTextMetrics);

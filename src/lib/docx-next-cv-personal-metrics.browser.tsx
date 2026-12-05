@@ -49,7 +49,7 @@ export async function captureCvPersonalHeaderMetrics(
   if (source.cv.design.font !== fontKey) return;
   if (!source.settings.chrome || !profile.startsWith(`brief-${fontKey}-v1;`))
     throw Error("DOCX Next: Persönliche Angaben benötigen frische Schriftmesswerte.");
-  return withMeasuredClassicCv(source, (host) => {
+  const measured = await withMeasuredClassicCv(source, (host) => {
     const header = host.querySelector<HTMLElement>("[data-cv-header]");
     const grid = header?.querySelector<HTMLElement>("[data-cv-contact-grid]");
     if (!header || !grid || getComputedStyle(grid).display !== "grid") return;
@@ -126,6 +126,75 @@ export async function captureCvPersonalHeaderMetrics(
     }
     return result;
   });
+  if (!measured) return;
+  const authored = {
+    ...source,
+    cv: {
+      ...source.cv,
+      design: {
+        ...source.cv.design,
+        font: Object.hasOwn(source.settings, "cvPreviewFont")
+          ? source.settings.cvPreviewFont
+          : source.cv.design.font,
+      },
+    },
+  };
+  if (!source.cv.data.person.foto) {
+    // The normalized style face is used to model Word text, not to decide
+    // where the right-hand track begins in the actual authored document.
+    measured.authoredTrack = await withMeasuredClassicCv(
+      authored,
+      (host) => {
+        const grid = host.querySelector<HTMLElement>(
+          '[data-cv-page="0"] [data-cv-header] [data-cv-contact-grid]',
+        );
+        const sheet = grid?.closest<HTMLElement>("[data-cv-page]");
+        const frame = sheet?.getBoundingClientRect();
+        const canvas = document.createElement("canvas").getContext("2d");
+        if (!grid || !frame?.width || !canvas || getComputedStyle(grid).display !== "grid") return;
+        const gridLeft = grid.getBoundingClientRect().left;
+        const values = Array.from(
+          grid.querySelectorAll<HTMLElement>("[data-cv-contact-value], [data-cv-personal-value]"),
+        );
+        const right: NonNullable<CvPersonalHeaderMetrics["authoredTrack"]>["right"] = {};
+        let offsetMm: number | undefined;
+        for (const value of values) {
+          const id = value.dataset.dossierFieldId,
+            text = value.textContent?.trim();
+          const style = id && measured.paragraphs[id]?.style;
+          if (
+            !id ||
+            !text ||
+            !style ||
+            source.settings.fieldStyles?.[id] ||
+            value.parentElement !== grid ||
+            style.trackingPt ||
+            /[\r\n]/.test(text) ||
+            right[id]
+          )
+            return;
+          const range = document.createRange();
+          range.selectNodeContents(value);
+          const boxes = [...range.getClientRects()].filter((b) => b.width > 0);
+          if (boxes.length !== 1) return;
+          const offset = ((value.getBoundingClientRect().left - gridLeft) * 210) / frame.width;
+          if (offset <= 0 || (offsetMm !== undefined && Math.abs(offset - offsetMm) > 0.2)) return;
+          offsetMm ??= offset;
+          const advancePerPt = Math.max(
+            ...CLASSIC_WORD_MEASUREMENT_FACES.map((font) => {
+              canvas.font = `${style.italic ? "italic" : "normal"} ${style.bold ? "bold" : "normal"} 48pt ${font}`;
+              return (canvas.measureText(text).width * 0.75) / 48;
+            }),
+          );
+          if (!Number.isFinite(advancePerPt) || advancePerPt <= 0) return;
+          right[id] = { text, advancePerPt };
+        }
+        return offsetMm === undefined ? undefined : { offsetMm, right };
+      },
+      { isolateZoom: true },
+    ).catch(() => undefined);
+  }
+  return measured;
 }
 
 /** Automatic Classic portraits use CSS shape dimensions, not the saved free-frame width. */
