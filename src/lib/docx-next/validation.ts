@@ -584,6 +584,24 @@ export function validateDossierDocModel(model: DossierDocModel): void {
         throw new Error(`DOCX Next invalid table geometry ${block.id}`);
       if (block.kind === "table") {
         if (
+          block.rows.some(
+            (row) =>
+              row.spanContactColumns !== undefined &&
+              (row.spanContactColumns !== true ||
+                part.id !== "cv" ||
+                block.id !== "cv.person.contact" ||
+                block.position ||
+                block.widths.length !== 2 ||
+                row.cells[0]?.length !== 1 ||
+                row.cells[0][0].kind !== "paragraph" ||
+                row.cells[1]?.length ||
+                row.cellDecorations ||
+                row.cellRowSpans ||
+                block.rows.some((other) => other.cellRowSpans)),
+          )
+        )
+          throw Error("DOCX Next invalid full-width contact row");
+        if (
           block.firstCellStartParagraph !== undefined &&
           (block.firstCellStartParagraph !== "one-twip" ||
             block.bodyBoundary !== undefined ||

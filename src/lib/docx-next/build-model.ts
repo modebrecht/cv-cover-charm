@@ -1566,6 +1566,12 @@ export function buildDossierDocModel(
                 })),
               ),
               keepTogether: false,
+              ...(personalMetrics &&
+              index < contactPairs.length &&
+              cells[0].length &&
+              !cells[1].length
+                ? { spanContactColumns: true as const }
+                : {}),
             }));
             // Fresh Web column geometry takes precedence when available. The
             // independent native composition retains its conservative fallback.

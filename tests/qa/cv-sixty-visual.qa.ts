@@ -352,7 +352,7 @@ for (const [i, entry] of cases.entries()) {
     await writer(docx, writerPdf, "pdf");
     // Prevent reintroducing the two accidental breaks, while keeping the
     // full-page visual acceptance test separate.
-    if ([1, 2, 3, 34, 42, 48, 49, 55].includes(n)) {
+    if (feature === "kurzkontakt" || [1, 2, 3, 34, 42, 48, 49, 55].includes(n)) {
       const [app, word] = await Promise.all([readTextPages(pdf), readTextPages(writerPdf)]);
       const phrase =
         n === 1
@@ -375,7 +375,17 @@ for (const [i, entry] of cases.entries()) {
           ).includes(norm(value)),
         );
       };
-      for (const value of n === 49 ? [phrase, "September 2025"] : [phrase]) {
+      const phrases = n === 49 ? [phrase, "September 2025"] : [phrase];
+      if (feature === "kurzkontakt") {
+        expect(sameLine(app[0], data.person.email), "Unpaired Web e-mail stays on one line").toBe(
+          true,
+        );
+        expect(
+          sameLine(word[0], data.person.email),
+          "Unpaired DOCX e-mail uses the whole row",
+        ).toBe(true);
+      }
+      for (const value of [1, 2, 3, 34, 42, 48, 49, 55].includes(n) ? phrases : []) {
         expect(sameLine(app[0], value), "Source has an intentional single line").toBe(true);
         expect(sameLine(word[0], value), "DOCX retains the source line break choice").toBe(true);
       }

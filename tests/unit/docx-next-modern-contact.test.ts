@@ -345,3 +345,39 @@ test("compact contact retains the full header width despite rubric indentation a
   source.cv.data.sectionLayouts.person = { width: "half" };
   expect(() => buildDossierDocModel(source, opts())).toThrow("ganze Breite");
 });
+
+test("a measured lone contact value owns both tracks and stays editable", async () => {
+  const source = briefFixture();
+  source.cv.data.person.telefon = "";
+  source.cv.data.person.email = "name@beispiel-schule.ch";
+  const measurement = measuredContact(source);
+  const model = buildDossierDocModel(source, {
+    cvContactComposition: "compact-grid",
+    cvPersonalHeaderMetrics: measurement,
+  });
+  const table = contact(model);
+  if (table.kind !== "table") throw Error("missing native contact table");
+  expect(table.columnWidthsMm).toEqual([29.5, null]);
+  const fullRow = table.rows.find((row) => row.spanContactColumns)!;
+  expect(fullRow.cells.map((cell) => cell.map((block) => block.id))).toEqual([
+    ["cv.person.email"],
+    [],
+  ]);
+  expect(table.rows.filter((row) => row.spanContactColumns)).toHaveLength(1);
+
+  const docx = await renderDossierDocx(model, { rasterizeDecoration });
+  const entries = readZipEntries(new Uint8Array(await docx.arrayBuffer()));
+  const xml = new TextDecoder().decode(
+    entries.find((entry) => entry.name === "word/document.xml")!.bytes,
+  );
+  const row = xml
+    .match(/<w:tr>.*?<\/w:tr>/g)!
+    .find((row) => row.includes("name@beispiel-schule.ch"))!;
+  expect(row).toContain('<w:gridSpan w:val="2"/>');
+  expect(row.match(/<w:tc>/g)).toHaveLength(1);
+
+  fullRow.cells[1] = fullRow.cells[0];
+  await expect(renderDossierDocx(model, { rasterizeDecoration })).rejects.toThrow(
+    "invalid full-width contact row",
+  );
+});

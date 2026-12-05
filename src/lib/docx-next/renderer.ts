@@ -721,12 +721,16 @@ export async function renderDossierDocx(
               : ""
           }${row.cells
             .map((cell, index) => {
+              if (row.spanContactColumns && index !== 0) return "";
+              const columnWidth = row.spanContactColumns ? tableWidth : widths[index];
+              const cellTwips = row.spanContactColumns ? twips(tableWidth) : gridWidths[index];
+              const span = row.spanContactColumns ? '<w:gridSpan w:val="2"/>' : "";
               const merge = merges[rowIndex][index]
                 ? `<w:vMerge w:val="${merges[rowIndex][index]}"/>`
                 : "";
               const paint = row.cellDecorations?.[index];
               const contentWidth =
-                widths[index] -
+                columnWidth -
                 (paint?.paddingLeftMm ?? paint?.paddingXMm ?? paddingX) -
                 (paint?.paddingRightMm ?? paint?.paddingXMm ?? paddingX);
               if (paint && cell.length && contentWidth < 10)
@@ -756,7 +760,7 @@ export async function renderDossierDocx(
                 value.identityCarrier === "cell-ending" && rowIndex === 0 && index === 0
                   ? control(value.id, emptyEnding)
                   : emptyEnding;
-              return `<w:tc><w:tcPr><w:tcW w:w="${gridWidths[index]}" w:type="dxa"/>${merge}${props}<w:vAlign w:val="top"/></w:tcPr>${cellStart}${renderBlocks(cell, Math.max(10, contentWidth), page, 0, cumulativeGrid)}${ending}</w:tc>`;
+              return `<w:tc><w:tcPr><w:tcW w:w="${cellTwips}" w:type="dxa"/>${span}${merge}${props}<w:vAlign w:val="top"/></w:tcPr>${cellStart}${renderBlocks(cell, Math.max(10, contentWidth), page, 0, cumulativeGrid)}${ending}</w:tc>`;
             })
             .join("")}</w:tr>`,
       )

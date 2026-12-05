@@ -181,6 +181,8 @@ export type TableBlock = {
     /** Unaccepted growable native minimum; never an exact row height. */
     minimumHeightMm?: number;
     cellDecorations?: (CellDecoration | undefined)[];
+    /** The first cell spans a two-column contact row; the second must be empty. */
+    spanContactColumns?: true;
     /** Semantic vertical cell spans; absent cells each occupy one row. */
     cellRowSpans?: number[];
     /** Unaccepted diagnostic cell-ending attachment; null preserves the native default. */
