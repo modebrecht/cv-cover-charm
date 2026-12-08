@@ -273,7 +273,76 @@ export async function createSavedDossierDocxNext(
         "Der Entwurf wurde während des Exports geändert. Bitte erneut herunterladen.",
       );
   };
-  return createDossierDocxNextFromSnapshot(source, unchanged, part, options);
+  return createAppWordFromSnapshot(source, unchanged, part, options);
+}
+
+async function createAppWordFromSnapshot(
+  source: DossierAppSnapshot,
+  unchanged: () => void,
+  part?: DocumentPart["id"],
+  options?: AppDocxNextOptions,
+) {
+  // Review status selects the measured composition; it no longer determines
+  // whether a complete draft can be downloaded as editable Word.
+  try {
+    assertAppDocxNextSource(source, part);
+    return await createDossierDocxNextFromSnapshot(source, unchanged, part, options);
+  } catch {
+    unchanged();
+    const render = async (input: DossierAppSnapshot) => {
+      const model = buildAdaptiveAppDocxModel(input, part);
+      const blob = await renderDossierDocx(model, {
+        part,
+        wordTextFont: "Trebuchet MS",
+        allowUnacceptedModelIssues: true,
+      });
+      unchanged();
+      return { blob, source, model };
+    };
+    try {
+      return await render(source);
+    } catch (error) {
+      if ((part && part !== "cv") || source.settings.cvLayout !== "sidebar") throw error;
+      unchanged();
+      // Word cannot place an explicit page break in the middle of a flowing
+      // Sidebar table. Keep all content and page assignments, but use the
+      // template's editable full-width CV layout in the export only.
+      const portable = structuredClone(source);
+      portable.settings.cvLayout = "classic";
+      if (portable.settings.flowPageTops) delete portable.settings.flowPageTops.cv;
+      return render(portable);
+    }
+  }
+}
+
+/** A native reading-flow composition for drafts outside the measured profiles.
+ * For mixed dossiers build each document with its own template and join the
+ * native sections, not a raster screenshot or a replacement default template. */
+export function buildAdaptiveAppDocxModel(
+  source: DossierAppSnapshot,
+  part?: DocumentPart["id"],
+): DossierDocModel {
+  if (part) return buildDossierDocModel(source, { exportPart: part });
+  const cover = buildDossierDocModel(source, { exportPart: "cover" });
+  const letter = buildDossierDocModel(source, { exportPart: "letter" });
+  const cv = buildDossierDocModel(source, { exportPart: "cv" });
+  // Keep the cover's document metadata, but make the assembled model a dossier.
+  const { exportPart: _coverOnly, ...model } = cover;
+  return {
+    ...model,
+    metadata: { ...model.metadata, title: source.cover.data.meta.title || "Bewerbungsdossier" },
+    letter: letter.letter,
+    cv: cv.cv,
+    fonts: {
+      ...model.fonts,
+      selections: [...new Map(
+        [cover, letter, cv].flatMap((entry) =>
+          entry.fonts.selections.map((selection) => [selection.requested, selection] as const),
+        ),
+      ).values()],
+    },
+    issues: [...cover.issues, ...letter.issues, ...cv.issues],
+  };
 }
 
 /** Quick eligibility plus the real Word pipeline, on a detached candidate.
@@ -298,8 +367,7 @@ export async function verifyCvAutoMasonryDocx(sectionLayouts: CvData["sectionLay
         if (JSON.stringify(captureSavedAppDocxNextSource(part)) !== original)
           throw new Error("The draft changed during the page fit.");
       };
-      assertAppDocxNextSource(candidate, part);
-      await createDossierDocxNextFromSnapshot(candidate, unchanged, part);
+      await createAppWordFromSnapshot(candidate, unchanged, part);
     };
     await verify(cv, "cv");
     if (dossier) await verify(dossier);

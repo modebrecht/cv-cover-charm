@@ -62,7 +62,7 @@ test.describe("real DOCX body alignment parity", () => {
   });
 });
 
-test("formatted letter keeps PDF available and explains why Word is unavailable", async ({
+test("formatted letter keeps PDF and editable Word available", async ({
   page,
 }) => {
   const project = await importNativeDossier(page, (project) => {
@@ -70,11 +70,9 @@ test("formatted letter keeps PDF available and explains why Word is unavailable"
     project.letter.data.text = "LETTER-FORMATTED-DOCX";
   });
   await page.getByRole("button", { name: /Gesamtdossier herunterladen/ }).click();
-  await expect(page.getByRole("radio", { name: /Bearbeitbares Dossier/ })).toBeDisabled();
+  const word = page.getByRole("radio", { name: /Bearbeitbares Dossier/ });
+  await expect(word).toBeEnabled();
   await expect(page.getByRole("radio", { name: /Fertiges Dossier/ })).toBeEnabled();
-  await expect(page.locator("[data-dossier-export-check]")).toContainText(
-    "formatierten Brieftext noch nicht",
-  );
   const pdfButton = page.getByRole("button", { name: "PDF herunterladen", exact: true });
   await expect(pdfButton).toBeEnabled({ timeout: 20_000 });
   const downloading = page.waitForEvent("download");

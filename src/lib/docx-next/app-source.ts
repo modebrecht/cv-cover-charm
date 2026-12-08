@@ -473,7 +473,6 @@ function captureSavedAppDocxNextInput(part?: DocumentPart["id"]) {
       : undefined,
   );
   prepareAppWordLayout(source, part);
-  assertAppDocxNextSource(source, part);
   return source;
 }
 

@@ -1,3 +1,4 @@
+import { letterElementBlocks } from "@/components/letter/free-elements";
 import { PAGE } from "@/default-config";
 import { DOSSIER_SHEET_MOTIF_FALLBACK } from "@/lib/neon-sheet-background";
 import { normalizeLetterMotifOpacity } from "@/components/letter/motif-opacity";
@@ -1029,6 +1030,36 @@ export function buildDossierDocModel(
       );
       for (const { text, index } of visibleAttachments)
         letterPart.blocks.push(p(`letter.attachment:${ids[index]}`, text, attachmentStyle));
+    }
+
+    if (!options.letterFlowComposition) {
+      // The adaptive Word flow keeps free Letter elements in the document.
+      // Absolute browser positions can become native reading-order boxes.
+      const context = elementContext(
+        design.colors,
+        letterFont,
+        1,
+        color(design.paperColor, theme.paper),
+      );
+      const pages = new Map(design.freeElements?.items.map((item) => [item.id, item.page]));
+      const elements = letterElementBlocks(design).filter((block) => !block.style.hidden);
+      elements.sort((first, second) =>
+        (pages.get(first.id) ?? 1) - (pages.get(second.id) ?? 1) ||
+        first.style.y - second.style.y,
+      );
+      for (const block of elements) {
+        const id = `letter.element:${block.id}`;
+        if (block.kind === "shape") {
+          letterPart.blocks.push(shapeElement(block, id, context));
+        } else if (block.kind === "image") {
+          const image = imageElement(block, id, context.colors, color, theme.accent);
+          if (image) letterPart.blocks.push(image);
+        } else {
+          letterPart.blocks.push(
+            ...flowingElementBox(block, id, textElement(block, id, context), context, letterPart.page),
+          );
+        }
+      }
     }
 
     if (template.letter.keepTailTogether) composeLetterTail(letterPart);

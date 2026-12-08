@@ -66,7 +66,7 @@ for (const part of ["cover", "letter"] as const) {
     });
     await page.goto(`http://127.0.0.1:4173/${path}`, { waitUntil: "networkidle" });
     await waitForNativeEditorSaved(page);
-    await downloadOnly(page, part, `${part}-mixed-designs`);
+    await downloadOnly(page, part, `${part}-mixed-designs`, true);
   });
 
   test(`${part} downloads with absent other parts and leaves them absent`, async ({ page }) => {
@@ -139,8 +139,9 @@ for (const part of ["cover", "letter"] as const) {
       await page.keyboard.press("Escape");
       await downloadOnly(page, part, "cover-with-independent-preview-font", true);
     } else {
-      await expect(menu.getByRole("menuitem", { name: "DOCX", exact: true })).toBeDisabled();
-      await expect(menu).toContainText("formatierten Brieftext");
+      await expect(menu.getByRole("menuitem", { name: "DOCX", exact: true })).toBeEnabled();
+      await page.keyboard.press("Escape");
+      await downloadOnly(page, part, "letter-with-formatted-text", true);
     }
   });
 

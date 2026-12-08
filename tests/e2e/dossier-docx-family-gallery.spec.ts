@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { expectUnreviewedDocxBlocked } from "./support/native-docx-fixture";
+import { expectAdaptiveDocxDownload } from "./support/native-docx-fixture";
 
 const BASE_URL = "http://127.0.0.1:4173";
 
@@ -143,7 +143,7 @@ async function seedCompleteDossier(page: import("@playwright/test").Page) {
   });
 }
 
-test("unreviewed mixed geometry layouts still stay blocked for Word", async ({ page }) => {
+test("mixed geometry layouts still export an editable Word document", async ({ page }) => {
   await seedCompleteDossier(page);
 
   for (const item of CASES) {
@@ -168,6 +168,6 @@ test("unreviewed mixed geometry layouts still stay blocked for Word", async ({ p
     await expect(exportCard).toBeEnabled();
     await exportCard.click();
 
-    await expectUnreviewedDocxBlocked(page, /gemischte oder nicht unterstützte Dossiers/);
+    await expectAdaptiveDocxDownload(page);
   }
 });

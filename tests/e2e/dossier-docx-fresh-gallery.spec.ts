@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { expectUnreviewedDocxBlocked } from "./support/native-docx-fixture";
+import { expectAdaptiveDocxDownload } from "./support/native-docx-fixture";
 import { FRESH_TEMPLATE_REGISTRY } from "../../src/components/cover/fresh-template-registry";
 
 const BASE_URL = "http://127.0.0.1:4173";
@@ -107,7 +107,7 @@ async function seedCompleteDossier(page: import("@playwright/test").Page) {
   });
 }
 
-test("every Fresh template keeps the unreviewed Word profile blocked", async ({ page }) => {
+test("every Fresh template offers an editable Word download", async ({ page }) => {
   // Exercise the actual Word gate and PDF/JSON alternatives for all 21 Fresh
   // templates. Serial reloads need more than the default 30 seconds in CI.
   test.setTimeout(90_000);
@@ -138,6 +138,6 @@ test("every Fresh template keeps the unreviewed Word profile blocked", async ({ 
     await expect(exportCard).toBeEnabled();
     await exportCard.click();
 
-    await expectUnreviewedDocxBlocked(page);
+    await expectAdaptiveDocxDownload(page);
   }
 });
