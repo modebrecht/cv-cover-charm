@@ -1,6 +1,6 @@
 import { openEditorArea } from "./support/editor-area";
 import { expect, test, type Page } from "@playwright/test";
-import { expectUnreviewedDocxBlocked } from "./support/native-docx-fixture";
+import { expectAdaptiveDocxDownload } from "./support/native-docx-fixture";
 
 const BASE_URL = process.env.E2E_BASE_URL ?? "http://127.0.0.1:4173";
 
@@ -140,7 +140,7 @@ async function openDocxOption(page: import("@playwright/test").Page) {
 }
 
 test.describe("Warm DOCX reference download", () => {
-  test("mixed Brief/Warm dossier is not offered as a coherent DOCX", async ({ page }) => {
+  test("mixed Brief and Warm dossier downloads as Word", async ({ page }) => {
     await seedWarmDossier(page);
     await page.evaluate(() => {
       const cover = JSON.parse(localStorage.getItem("titelblatt:v3") ?? "null");
@@ -152,8 +152,8 @@ test.describe("Warm DOCX reference download", () => {
     await page.reload({ waitUntil: "domcontentloaded" });
     await page.waitForLoadState("networkidle");
 
-    const option = await openDocxOption(page);
-    await expect(option).toBeDisabled();
+    await openDocxOption(page);
+    await expectAdaptiveDocxDownload(page);
   });
 });
 

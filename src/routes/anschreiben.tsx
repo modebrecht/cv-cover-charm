@@ -37,10 +37,7 @@ import {
 } from "@/lib/history";
 import { TEMPLATES } from "@/components/cover/types";
 import { DEFAULTS } from "@/default-config";
-import {
-  EditorFormToggle,
-  EditorNextDocument,
-} from "@/components/dossier/EditorDocumentNavigation";
+import { EditorFormToggle } from "@/components/dossier/EditorDocumentNavigation";
 import { EditorElementInspector } from "@/components/dossier/EditorElementWorkspace";
 import { useEditorElementWorkspace } from "@/components/dossier/useEditorElementWorkspace";
 import { EditorAreaTabs } from "@/components/dossier/EditorAreaTabs";
@@ -843,6 +840,7 @@ function Anschreiben() {
         <Link
           to="/"
           aria-label="Übersicht"
+          onClick={() => saveDraftNow()}
           className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-input px-2.5 py-2 text-sm font-medium hover:bg-accent sm:px-3"
         >
           <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
@@ -1847,7 +1845,6 @@ function Anschreiben() {
                 </>
               }
             />
-            <EditorNextDocument part="letter" onSave={saveDraftNow} />
           </div>
         </ResizableEditorPanel>
 

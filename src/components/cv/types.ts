@@ -630,7 +630,7 @@ export const DEMO_CV: CvData = {
     plzOrt: "4535 Hubersdorf",
     telefon: "079 123 45 67",
     email: "lea.mueller@example.ch",
-    geburtsdatum: "14.03.2010",
+    geburtsdatum: "14.03.2012",
     nationalitaet: "",
     untertitel: "",
     foto: null,
@@ -638,14 +638,14 @@ export const DEMO_CV: CvData = {
   schule: [
     {
       id: "demo-s1",
-      zeit: "2023 – heute",
-      titel: "Sekundarschule, Niveau A",
+      zeit: "2024 – heute",
+      titel: "Sekundarschule, Sek E",
       ort: "Schulhaus Zentrum, Hubersdorf",
       beschreibung: "Schwerpunkt Mathematik und Informatik",
     },
     {
       id: "demo-s2",
-      zeit: "2017 – 2023",
+      zeit: "2018 – 2024",
       titel: "Primarschule",
       ort: "Primarschule Hubersdorf",
       beschreibung: "",
@@ -657,7 +657,7 @@ export const DEMO_CV: CvData = {
       zeit: "Sept. 2026",
       titel: "Schnupperlehre Informatik",
       ort: "Beispiel AG, Hubersdorf",
-      beschreibung: "Support, kleine Automatisierungen mit Python",
+      beschreibung: "Bei Supportaufgaben mitgeholfen und ein kleines Python-Skript getestet",
     },
     {
       id: "demo-p2",
@@ -677,30 +677,14 @@ export const DEMO_CV: CvData = {
   referenzen: [
     {
       id: "demo-r1",
-      name: "Herr Thomas Weber",
-      funktion: "Klassenlehrer, Schulhaus Zentrum",
+      name: "Frau Nina Keller",
+      funktion: "Klassenlehrerin, Schulhaus Zentrum",
       kontakt: "079 555 12 34",
       email: "",
       zusatz: "",
     },
   ],
-  customSections: [
-    {
-      id: FIXED_FAMILY_SECTION_ID,
-      title: "Familie",
-      preset: "familie",
-      entries: [
-        {
-          id: "demo-familie",
-          zeit: "",
-          titel: "",
-          ort: "Sohn von Monika Müller, Detailhandelsfachfrau und Peter Müller, Maurer",
-          beschreibung:
-            "Bruder von Aline, 2004, Medizinische Praxisassistentin und Jaro, 2015, Schüler",
-        },
-      ],
-    },
-  ],
+  customSections: [fixedFamilySection()],
   sectionOrder: defaultCvSectionOrder([FIXED_FAMILY_SECTION_KEY]),
   labels: {},
   hidden: {},

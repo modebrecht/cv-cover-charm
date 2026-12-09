@@ -107,9 +107,14 @@ function supportsClassicMasonry(source: DossierAppSnapshot): boolean {
     return false;
   const layouts = order
     .filter((key) => key === "person" || hasCvSectionContent(data, key))
-    .map((key) => cvSectionLayout(data, key));
+    .map((key) => ({ key, ...cvSectionLayout(data, key) }));
   return (
-    layouts.every((layout) => layout.positioning === "flow") &&
+    layouts.every(
+      (layout) =>
+        layout.positioning === "flow" ||
+        (design.template === "modern" && layout.key === "referenzen" &&
+          layout.page === 2 && layout.width === "full"),
+    ) &&
     layouts.some((layout) => layout.width === "half" && layout.packing === "masonry")
   );
 }
@@ -151,7 +156,10 @@ export function classicCvPhotoPosition(source: DossierAppSnapshot) {
   });
 }
 
-function supportsClassicFullRows(source: DossierAppSnapshot) {
+const REVIEWED_STANDALONE_SIDEBARS = new Set<string>(["studio3", "neon", "serioes", "terracotta"]);
+const REVIEWED_STANDALONE_MASONRY = new Set<string>(["brief", "ledger", "neon", "serioes"]);
+
+function supportsClassicFullRows(source: DossierAppSnapshot, standalone: boolean) {
   const { data, design } = source.cv;
   const order = cvSectionOrder(data);
   return (
@@ -164,7 +172,19 @@ function supportsClassicFullRows(source: DossierAppSnapshot) {
       .filter((key) => key === "person" || hasCvSectionContent(data, key))
       .every((key) => {
         const { page, width, positioning, packing } = cvSectionLayout(data, key);
-        return page === 1 && width === "full" && positioning === "flow" && packing === "rows";
+        return (
+          (page === 1 || (key !== "person" && page === 2 &&
+            (["modern", "brief", "serioes", "neon"].includes(design.template) ||
+              (standalone && (["studio3", "ledger"].includes(design.template) ||
+                (import.meta.env.VITE_CV_FLOW_REVIEW_TWO_PAGE_COHORT_LAB === "1" &&
+                  ["prism", "orbit", "aurora"].includes(design.template)) ||
+                (import.meta.env.VITE_CV_FLOW_PROBE_TWO_PAGE_MATRIX_LAB === "1" &&
+                  Boolean(registeredAppCvProfile(design.template)))))))) &&
+          width === "full" &&
+          (positioning === "flow" ||
+            (design.template === "modern" && key === "referenzen" && page === 2)) &&
+          packing === "rows"
+        );
       })
   );
 }
@@ -217,6 +237,8 @@ export function assertAppDocxNextSource(
   const serioesCv = serioesDossier || isSerioesStandaloneCv(source, part);
   const profileLetter = reviewedAppSourceLetter(source, part);
   const profileCv = reviewedAppClassicCv(source, part);
+  const measuredBriefSidebar = part === "cv" && briefCv && source.settings.cvLayout === "sidebar" &&
+    !source.cv.design.useElements && hasExplicitSecondCvPage(source.cv);
   if (
     (includes("cover") &&
       source.cover.template !== "modern" &&
@@ -234,11 +256,18 @@ export function assertAppDocxNextSource(
       !profileLetter) ||
     (includes("cv") &&
       (briefCv || serioesCv || profileCv
-        ? !supportsClassicFullRows(source)
+        ? !supportsClassicFullRows(source, part === "cv") &&
+          !((profileCv?.owner === "studio3" ||
+            (part === "cv" && REVIEWED_STANDALONE_MASONRY.has(source.cv.design.template))) &&
+            supportsClassicMasonry(source)) &&
+          !measuredBriefSidebar &&
+          !(part === "cv" &&
+            REVIEWED_STANDALONE_SIDEBARS.has(source.cv.design.template) &&
+            source.settings.cvLayout === "sidebar" && !source.cv.design.useElements)
         : source.cv.design.template !== "modern" ||
           (source.settings.cvLayout !== "sidebar" &&
             !supportsClassicMasonry(source) &&
-            !supportsClassicFullRows(source))))
+            !supportsClassicFullRows(source, part === "cv"))))
   )
     throw new DocxDownloadError(
       part === "cover"
@@ -249,7 +278,7 @@ export function assertAppDocxNextSource(
             ? "Der CV-Word-Download unterstützt «Modern» mit seitlicher Spalte, vollen Rubriken oder Masonry sowie «Brief», «Seriös», «Human», «Editorial», «Warm», «Mono Luxe», «Edel», «Horizont», «Rahmen», «Forest Flow», «Edel Dark», «Studio 3», «Colorful», «Blockig», «Kolumne», «Sonne», «Studio», «Neon», «Aurora», «Verlauf», «Citrus», «Edge», «Glow», «Horizon», «Sunrise», «Violet Pulse», «Studio 2», «Warm 2», «Warm 3», «Verlauf 2», «Verlauf 3», «Ledger», «Prism», «Orbit», «Cove», «Ribbon», «Diagonal» und «Gallery» im klassischen Layout mit durchgehend fliessenden, vollen Rubriken. Bitte verwende sonst den PDF-Download."
             : "Der Word-Download unterstützt «Modern» mit seitlicher Spalte, vollen Rubriken oder fliessenden Masonry-Rubriken sowie vollständige «Brief»-, «Seriös»-, «Human»-, «Editorial»-, «Warm»-, «Mono-Luxe»-, «Edel»-, «Horizont»-, «Rahmen»-, «Forest-Flow»-, «Edel-Dark»-, «Studio-3»-, «Colorful»-, «Blockig»-, «Kolumne»-, «Sonne»-, «Studio»-, «Neon»-, «Aurora»-, «Verlauf»-, «Citrus»-, «Edge»-, «Glow»-, «Horizon»-, «Sunrise»-, «Violet-Pulse»-, «Studio-2»-, «Warm-2»-, «Warm-3»-, «Verlauf-2»-, «Verlauf-3»-, «Ledger»-, «Prism»-, «Orbit»-, «Cove»-, «Ribbon»-, «Diagonal»- und «Gallery»-Dossiers im klassischen Layout. Für gemischte oder nicht unterstützte Dossiers bitte den PDF-Download verwenden.",
     );
-  if (briefCv && source.cv.data.person.foto && classicCvPhotoPosition(source) === "left")
+  if (briefCv && !measuredBriefSidebar && source.cv.data.person.foto && classicCvPhotoPosition(source) === "left")
     throw new DocxDownloadError(
       "Bei «Brief» das Foto rechts oder frei platzieren, um Word herunterzuladen. Alternativ kannst du das PDF herunterladen.",
     );
@@ -443,9 +472,14 @@ function captureSavedAppDocxNextInput(part?: DocumentPart["id"]) {
     cv ?? cvPdfDocumentFromSaved({ data: {}, design: { template: "modern", font: "sans" } })!,
     {},
     part,
+    !letter || !cv
+      ? {
+          ...(!letter ? { letter: true as const } : {}),
+          ...(!cv ? { cv: true as const } : {}),
+        }
+      : undefined,
   );
   prepareAppWordLayout(source, part);
-  assertAppDocxNextSource(source, part);
   return source;
 }
 
@@ -497,15 +531,20 @@ function prepareAppWordLayout(source: DossierAppSnapshot, part?: DocumentPart["i
   }
   if (includes("cv")) {
     const design = source.cv.design;
+    const sharedBrowserProof = import.meta.env.VITE_CV_FLOW_AUTHORED_PROOF_LAB === "1";
+    if (source.settings.cvLayout === "classic" || sharedBrowserProof)
+      source.settings.cvPreviewFont = design.font;
+    if (sharedBrowserProof && source.settings.chrome)
+      source.settings.cvPreviewChrome = structuredClone(source.settings.chrome);
     design.font =
       design.template === "brief" && design.font === "freundlich"
         ? "freundlich"
         : (registeredAppCvProfile(design.template)?.font ?? "sans");
   }
-  // Kolumne starts in the on-screen sidebar, whose gradient frame is not an
-  // editable Word surface. Use its native full-row stationery in Word only.
+  // Full dossiers still use the reviewed classic Kolumne composition.
+  // Standalone CVs measure the sidebar when the physical geometry is supported.
   if (
-    includes("cv") &&
+    includes("cv") && part !== "cv" &&
     source.cv.design.template === "terracotta" &&
     source.settings.cvLayout === "sidebar" &&
     !source.cv.design.useElements

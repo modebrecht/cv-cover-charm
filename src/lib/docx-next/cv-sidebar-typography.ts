@@ -1,5 +1,7 @@
+import { cvPinnedBoldWordAdvance } from "./cv-bold-advance";
+import { fitMeasuredCvDateRail } from "./cv-dated-row-gaps";
 import {
-  canMeasureCabinSidebar,
+  canMeasureCabinSidebar, canMeasureBriefCabinSidebar,
   type CvSidebarOpeningMetrics,
   type CvSidebarTextMetrics,
 } from "./cv-sidebar-text-metrics";
@@ -29,12 +31,14 @@ export function applyCvSidebarTypography(
   source: DossierAppSnapshot,
   metrics: CvSidebarTextMetrics,
 ): void {
+  const briefCabin = metrics.cabin === true && !!metrics.fieldPages && canMeasureBriefCabinSidebar(source);
   if (
     part.id !== "cv" ||
     part.layout.mode !== "sidebar" ||
     metrics.version !== 3 ||
     metrics.sourceKey !== interiorMetricsKey(source) ||
-    !metrics.profile.startsWith("brief-sans-v1;")
+    !(metrics.profile.startsWith("brief-sans-v1;") ||
+      (briefCabin && metrics.profile.startsWith("brief-freundlich-v1;")))
   )
     throw Error("DOCX Next: Sidebar-Schriftwerte fehlen oder sind veraltet.");
   const resolved = resolveDossierChromeSnapshot(
@@ -42,7 +46,7 @@ export function applyCvSidebarTypography(
     source.settings.chrome ?? DEFAULT_DOSSIER_CHROME_STATE,
   ).cv;
   const contactHeaders = metrics.contactHeaders === true;
-  const cabin = metrics.cabin === true && !!metrics.opening && canMeasureCabinSidebar(source);
+  const cabin = briefCabin || (metrics.cabin === true && !!metrics.opening && canMeasureCabinSidebar(source));
   const supportsFont = (font: string) => font === "Arial" || (cabin && font === "Cabin");
   const rubric = resolveCvRubricOptions(source.cv.design);
   if (rubric.pill || rubric.horizontalMm !== 0 || rubric.contentIndentMm !== 0)
@@ -229,6 +233,19 @@ export function applyCvSidebarTypography(
             heightMm: r.heightMm,
             gapMm: r.gapMm,
           };
+          if (briefCabin && p.runs.length === 1 && widthMm > 40 && widthMm < 55) {
+            const run = p.runs[0];
+            const shown = run.style.allCaps ? run.text.toUpperCase() : run.text;
+            const faces = cvPinnedBoldWordAdvance(shown);
+            if (run.style.bold && faces && run.style.horizontalScalePct === undefined) {
+              const pt = Math.round(run.style.sizePt * 2) / 2;
+              const tracking = Math.max(0, Math.round((run.style.trackingPt ?? 0) * 20) / 20) *
+                Array.from(shown).length;
+              const largest = Math.max(...faces.map(f => f.full)) * pt;
+              const factor = Math.floor((widthMm * 72 / 25.4 - tracking - 0.4) * 100 / largest);
+              if (factor >= 94 && factor < 100) run.style.horizontalScalePct = factor;
+            }
+          }
           delete p.rightIndentMm;
           return;
         }
@@ -253,6 +270,25 @@ export function applyCvSidebarTypography(
         // the exact browser advance makes Word's half-point rounding wrap
         // single words. Text can use the authored gap before the painted rule.
         p.rightIndentMm = widthMm - r.textWidthMm - r.gapMm;
+        const run = p.runs.length === 1 ? p.runs[0] : undefined;
+        if (briefCabin && run?.style.bold && (run.style.horizontalScalePct ?? 100) === 100) {
+          const text = run.style.allCaps ? run.text.toUpperCase() : run.text;
+          const advances = cvPinnedBoldWordAdvance(text);
+          if (advances) {
+            const sizePt = Math.round(run.style.sizePt * 2) / 2;
+            const trackingPt = Math.round((run.style.trackingPt ?? 0) * 20) / 20;
+            const nativeMm = (Math.max(...advances.map((entry) => entry.full)) * sizePt +
+              Math.max(0, trackingPt) * Array.from(text).length + 0.45) * (25.4 / 72);
+            const currentMm = r.textWidthMm + r.gapMm;
+            const reserve = Math.ceil((nativeMm - currentMm) * 4) / 4;
+            if (reserve > 0 && reserve <= 6 && widthMm - currentMm - reserve >= 8) {
+              // Move text lane and rule together. A wider supported substitute
+              // must not collide with the rule or prematurely create a page.
+              p.rightIndentMm -= reserve;
+              p.flowSurface.widthMm += reserve;
+            }
+          }
+        }
       }
     }
   }
@@ -304,6 +340,7 @@ export function applyCvSidebarTypography(
           rail.rows.length !== 1
         )
           fail(block.id);
+        fitMeasuredCvDateRail(rail, entry.dateRail.advance, { measuredSidebar: true });
         const widths = tableColumnWidths(rail, widthMm);
         const height = Math.max(
           ...rail.rows[0].cells.map((cell, index) =>
@@ -485,6 +522,16 @@ export function applyCvSidebarTypography(
     }
     return { ...shape, paintLayer: shape.id.startsWith("cv.measured.") ? 40 : 10 };
   });
+  if (metrics.physical?.paper && metrics.physical.motifs.length) {
+    const paper = metrics.physical.paper;
+    part.artwork = part.artwork.filter(a => !a.id.startsWith("cv.artwork."));
+    part.artwork.unshift({
+      kind: "decorative-artwork", id: "cv.artwork.paper", semanticText: false,
+      fill: { color: paper }, xMm: 0, yMm: 0,
+      widthMm: part.page.widthMm, heightMm: part.page.heightMm, paintLayer: 0,
+    });
+    part.headerShapes = [...metrics.physical.motifs];
+  }
   for (const [pageIndex, repeat] of (["first", "continuation"] as const).entries()) {
     const paint = metrics.surfaces[repeat];
     if (
@@ -505,24 +552,35 @@ export function applyCvSidebarTypography(
     );
     const left = part.layout.side === "right" ? box.right : box.left;
     const right = part.layout.side === "right" ? box.left : box.right;
+    const physical = metrics.physical;
+    const railBox = physical?.geometry.rail;
+    const painted = paint.insetRailPaint;
+    const safePaint = !railBox && painted &&
+      [painted.xMm, painted.yMm, painted.widthMm, painted.heightMm].every(Number.isFinite) &&
+      Math.abs(painted.widthMm - rail.widthMm) < 1.2 && Math.abs(painted.xMm - rail.xMm) < 1.2 &&
+      painted.yMm >= 8 && painted.yMm <= 90 && painted.heightMm >= 180 &&
+      painted.yMm + painted.heightMm > 275 && painted.yMm + painted.heightMm <= 291;
+
     part.headerShapes.push({
       kind: "decorative-shape",
       id: `cv.artwork.reading-plane.${repeat}`,
       semanticText: false,
       shape: "rect",
       repeat,
-      xMm: left,
-      yMm: box.top,
-      widthMm: part.page.widthMm - left - right,
-      heightMm: part.page.heightMm - box.top - box.bottom,
+      xMm: physical?.plane.xMm ?? left,
+      yMm: physical?.plane.yMm ?? box.top,
+      widthMm: physical?.plane.widthMm ?? part.page.widthMm - left - right,
+      heightMm: physical?.plane.heightMm ?? part.page.heightMm - box.top - box.bottom,
       radiusMm: 0,
       opacity: paint.readingPlane.opacity,
       fill: { color: paint.readingPlane.color },
       stroke: { color: paint.readingPlane.color, widthMm: 0 },
       paintLayer: 20,
     });
-    part.artwork.push({
+    if (!physical?.transparentRail) part.artwork.push({
       ...rail,
+      ...(railBox ? { xMm: railBox.leftMm, yMm: railBox.topMm, widthMm: railBox.widthMm,
+        heightMm: part.page.heightMm - railBox.topMm - railBox.bottomMm } : safePaint ? painted : {}),
       id: repeat === "first" ? rail.id : `${rail.id}.${repeat}`,
       fill: { color: paint.sidebarColor },
       repeat,
@@ -584,6 +642,25 @@ export function applyCvSidebarTypography(
   part.chrome.borderColor = undefined;
   part.pagePaintComposition = "single-asset";
   part.pagePaintCoverage = "native-grid";
+  if (metrics.physical) {
+    header.afterMm += metrics.physical.headerReserveMm;
+    const measured = metrics.physical.sidePhoto;
+    const photo = part.blocks.find((block) => block.kind === "image" && block.id === "cv.person.photo");
+    if (measured && photo?.kind === "image" && photo.nativeOwner === "page-picture" && photo.sourceLayout) {
+      const old = imageZoneExtent(photo);
+      const inside = part.layout.side === "right" ? 2 : 0;
+      body.bodyBoundaryLeadByCellMm[inside] +=
+        measured.heightMm - old.heightMm - 2 * old.borderOutsetMm;
+      photo.xMm = measured.xMm;
+      photo.yMm = measured.yMm;
+      photo.widthMm = measured.widthMm;
+      photo.verticalOrigin = "margin";
+      photo.wrapMode = "none";
+      photo.measuredPageAnchor = true;
+      photo.sourceLayout = { xMm: measured.xMm, yMm: measured.yMm,
+        widthMm: measured.widthMm, minimumHeightMm: measured.heightMm };
+    }
+  }
   if (metrics.opening) applySidebarOpening(part, body, header, metrics.opening);
 }
 

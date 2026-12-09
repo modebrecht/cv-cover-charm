@@ -40,6 +40,7 @@ type Props = {
   onNativePrint?: () => void | Promise<void>;
   nativePrinting?: boolean;
   nativePrintError?: string | null;
+  exportError?: string | null;
 };
 
 function joinParts(parts: string[]) {
@@ -95,6 +96,7 @@ export function DossierExportDialog({
   onNativePrint,
   nativePrinting = false,
   nativePrintError,
+  exportError,
 }: Props) {
   const downloadRef = useRef<HTMLButtonElement>(null);
   const [format, setFormat] = useState<DossierExportFormat>("pdf");
@@ -511,6 +513,10 @@ export function DossierExportDialog({
               </p>
             ) : null}
           </div>
+        ) : null}
+
+        {exportError ? (
+          <p role="alert" className="mt-3 text-sm text-destructive">{exportError}</p>
         ) : null}
 
         <div className="mt-4 flex flex-wrap items-center justify-end gap-2">

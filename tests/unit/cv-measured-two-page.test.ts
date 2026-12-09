@@ -3,7 +3,7 @@ import {
   planCvMeasuredTwoPages,
   type CvTwoPageMeasurement,
 } from "../../src/components/cv/page-fit";
-import { DEMO_CV } from "../../src/components/cv/types";
+import { LEGACY_DEMO_CV as DEMO_CV } from "../fixtures/legacy-demo-dossier";
 import { paginateCvFlow, type CvFlowRow } from "../../src/components/cv/flow-pagination";
 
 const measurement = (): CvTwoPageMeasurement => ({

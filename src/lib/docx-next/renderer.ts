@@ -35,6 +35,8 @@ import { paintPng } from "./artwork";
 import { planPartSections, type PlannedSection } from "./section-plan";
 import { tableColumnWidths } from "./layouts";
 import { nativeTextShapeRun } from "./native-text-shape";
+import { cvDateBackdropRun } from "./cv-date-backdrop";
+import { measuredInlineRuleRun } from "./native-inline-cv-rule";
 import { nativePictureFrameRun } from "./native-picture-frame";
 import { halfWidthRubricRow } from "./cv-half-width-row";
 import {
@@ -254,7 +256,7 @@ export async function renderDossierDocx(
     throw Error("DOCX Next table after-spacing requires the explicit candidate gate");
   if (
     storyBlocks.some(
-      (b) => b.kind === "paragraph" && (b.flowSurface || b.fieldControls || b.tabStopsMm),
+      (b) => b.kind === "paragraph" && (b.flowSurface || b.measuredInlineRule || b.dateBackdrop || b.fieldControls || b.tabStopsMm),
     ) &&
     !options.allowUnacceptedModelIssues
   )
@@ -605,6 +607,14 @@ export async function renderDossierDocx(
         // than relying on importers to honour a page-Y anchor inside a cell.
         yMm: bodyCellPaintIds.has(value.id) ? geometry.yMm - page.margins.top : geometry.yMm,
         ...(bodyCellPaintIds.has(value.id) ? { verticalOrigin: "paragraph" as const } : {}),
+        // A full-width paint fragment in the Sidebar table uses the same
+        // margin-relative X as the other non-wrapping, page-owned pictures.
+        // Do not change the paragraph Y, body story, page grid or image.
+        ...(import.meta.env.VITE_CV_FLOW_BODY_CHROME_MARGIN_X_LAB === "1" &&
+        bodyCellPaintIds.has(value.id) && value.id.startsWith("cv.chrome-paint.first.") &&
+        page.widthMm === 210 && page.heightMm === 297 && geometry.xMm === 0 &&
+        page.margins.left >= 15 && page.margins.left <= 30
+          ? { wrapMode: "none" as const } : {}),
         gapMm: 0,
         // The CV's structural anchor lives in its native table. Page paint
         // must remain independent of that cell's bounds, like its ordinary photo.
@@ -721,12 +731,16 @@ export async function renderDossierDocx(
               : ""
           }${row.cells
             .map((cell, index) => {
+              if (row.spanContactColumns && index !== 0) return "";
+              const columnWidth = row.spanContactColumns ? tableWidth : widths[index];
+              const cellTwips = row.spanContactColumns ? twips(tableWidth) : gridWidths[index];
+              const span = row.spanContactColumns ? '<w:gridSpan w:val="2"/>' : "";
               const merge = merges[rowIndex][index]
                 ? `<w:vMerge w:val="${merges[rowIndex][index]}"/>`
                 : "";
               const paint = row.cellDecorations?.[index];
               const contentWidth =
-                widths[index] -
+                columnWidth -
                 (paint?.paddingLeftMm ?? paint?.paddingXMm ?? paddingX) -
                 (paint?.paddingRightMm ?? paint?.paddingXMm ?? paddingX);
               if (paint && cell.length && contentWidth < 10)
@@ -756,7 +770,7 @@ export async function renderDossierDocx(
                 value.identityCarrier === "cell-ending" && rowIndex === 0 && index === 0
                   ? control(value.id, emptyEnding)
                   : emptyEnding;
-              return `<w:tc><w:tcPr><w:tcW w:w="${gridWidths[index]}" w:type="dxa"/>${merge}${props}<w:vAlign w:val="top"/></w:tcPr>${cellStart}${renderBlocks(cell, Math.max(10, contentWidth), page, 0, cumulativeGrid)}${ending}</w:tc>`;
+              return `<w:tc><w:tcPr><w:tcW w:w="${cellTwips}" w:type="dxa"/>${span}${merge}${props}<w:vAlign w:val="top"/></w:tcPr>${cellStart}${renderBlocks(cell, Math.max(10, contentWidth), page, 0, cumulativeGrid)}${ending}</w:tc>`;
             })
             .join("")}</w:tr>`,
       )
@@ -806,7 +820,7 @@ export async function renderDossierDocx(
             maxHeightMm: s.heightMm,
             placement: "free",
             coordinateOrigin: "content",
-            xMm: (block.indentMm ?? 0) + indentMm,
+            xMm: (s.paintIndentMm ?? block.indentMm ?? 0) + indentMm,
             yMm: -s.paddingYMm,
             gapMm: 0,
           },
@@ -827,6 +841,9 @@ export async function renderDossierDocx(
           true,
         );
       }
+      if (block.dateBackdrop) surface = cvDateBackdropRun(block, ++drawingId);
+      if (block.measuredInlineRule)
+        surface = measuredInlineRuleRun(block, indentMm, ++drawingId);
       return renderParagraph(block, surface, indentMm);
     }
     if (block.kind === "paragraph-frame")
@@ -940,6 +957,7 @@ export async function renderDossierDocx(
         let ownsPicture = false;
         let ordinaryPicture = false;
         let bodyPaintAnchor = false;
+        let standalonePicture = "";
         let cursor = index;
         while (
           values[cursor]?.kind === "decorative-shape" ||
@@ -957,6 +975,12 @@ export async function renderDossierDocx(
                 (value.coordinateOrigin === "content" || value.nativeOwner === "page-frame")))
           )
             ownsPicture = true;
+          if (value.kind === "image" && value.standalonePageAnchor) {
+            if (standalonePicture) throw new Error("DOCX Next duplicate standalone CV picture");
+            standalonePicture = ownedImageRun(value, widthMm, page);
+            cursor++;
+            continue;
+          }
           drawings.push(
             value.kind === "decorative-shape"
               ? decorationRun(value, page, "word/document.xml", bodyPaintIds.has(value.id))
@@ -970,14 +994,21 @@ export async function renderDossierDocx(
           anchor?.kind === "table" &&
           anchor.bodyBoundary === "section-start"
         ) {
-          // A body paragraph before a continuous CV row can strand the photo
-          // on its own Word page. Reuse the row's existing structural paragraph.
+          // Only the lowered automatic left portrait needs a page anchor
+          // outside the table: inside the left cell Writer adds its padding
+          // to the margin-relative X. A kept, one-twip carrier leaves the
+          // continuous table and the other drawing anchors alone.
+          if (standalonePicture) result += emptyParagraphWithRuns(standalonePicture, true, 1);
+          // Other drawings still use the row's structural paragraph; do not
+          // add body paragraph space ahead of a continuous page unnecessarily.
           // layoutInCell=0 leaves the ordinary picture free of cell layout bounds;
           // no content control or enclosing shape is introduced.
           result += table(anchor, widthMm, page, cumulativeGrid, drawings.join(""));
           index = cursor;
           continue;
         }
+        if (standalonePicture)
+          throw new Error("DOCX Next standalone CV picture requires a section-start table");
         if (anchor?.kind === "paragraph") {
           // Keep text ownership separate from the native picture frame anchored here.
           result += renderParagraph(

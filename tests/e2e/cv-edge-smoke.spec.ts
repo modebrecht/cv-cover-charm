@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { inflateSync } from "node:zlib";
 
-const BASE_URL = "http://127.0.0.1:4173";
+const BASE_URL = process.env.E2E_BASE_URL ?? "http://127.0.0.1:4173";
 
 const TEMPLATE_IDS = [
   "klassisch",
@@ -86,7 +86,7 @@ function cvPayload(template: string) {
   };
 }
 
-async function seedTemplate(page: Page, template: string) {
+async function seedTemplate(page: Page, template: string, payload = cvPayload(template)) {
   await page.goto(`${BASE_URL}/lebenslauf`, { waitUntil: "domcontentloaded" });
   await page.evaluate(
     ({ payload }) => {
@@ -95,7 +95,7 @@ async function seedTemplate(page: Page, template: string) {
       localStorage.setItem("lebenslauf:layout:v1", "classic");
       localStorage.setItem("lebenslauf:layout-mirror:v1", "false");
     },
-    { payload: cvPayload(template) },
+    { payload },
   );
   await page.reload({ waitUntil: "domcontentloaded" });
   const sheet = page
@@ -266,4 +266,47 @@ test.describe("CV page-edge smoke test", () => {
 
     expect(failures).toEqual([]);
   });
+  test("the Edge continuation keeps its side strip on a phone", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const root = page.locator('[data-dossier-document="cv"][data-export-mode="false"]').first();
+    const pages = root.locator("[data-cv-page]");
+    const primary = [128, 59, 97] as const;
+    const white = [255, 255, 255] as const;
+
+    for (const opacity of [0, 0.25, 1]) {
+      const payload = cvPayload("edge");
+      payload.design.colors = {
+        ...payload.design.colors,
+        bg: "#ffffff",
+        ink: "#111111",
+        primary: "#803b61",
+      };
+      payload.design.bgOpacity = opacity;
+      const sectionLayouts = Object.fromEntries(
+        ["person", "schule", "erfahrung", "sprachen", "hobbys", "staerken"].map((id) => [
+          id, { page: ["sprachen", "hobbys", "staerken"].includes(id) ? 2 : 1,
+            width: "full", packing: "rows", positioning: "flow" },
+        ]),
+      );
+      Object.assign(payload.data, { sectionLayouts });
+      await seedTemplate(page, "edge", payload);
+      await expect(pages).toHaveCount(2);
+      const open = page.getByRole("button", { name: "Formular", exact: true });
+      if ((await open.getAttribute("aria-expanded")) === "true") await open.click();
+      await expect(open).toHaveAttribute("aria-expanded", "false");
+
+      const second = pages.nth(1);
+      await second.scrollIntoViewIfNeeded();
+      const image = decodePng(await second.screenshot({ animations: "disabled" }));
+      const blended = primary.map((channel) => Math.round(channel * opacity + 255 * (1 - opacity)));
+      for (const height of [0.42, 0.72]) {
+        const y = Math.round(image.height * height);
+        const inside = rgbAt(image, Math.round(image.width * (3 / 210)), y);
+        const outside = rgbAt(image, Math.round(image.width * (9 / 210)), y);
+        expect(distance(inside, blended), `strip with opacity ${opacity} at y=${height}`).toBeLessThanOrEqual(27);
+        expect(distance(outside, white), `paper just beyond the strip at y=${height}`).toBeLessThanOrEqual(18);
+      }
+    }
+  });
+
 });

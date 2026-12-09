@@ -35,6 +35,7 @@ import { resolveCvPlacement } from "./placement";
 import { CvCanvas as BaseCvCanvas } from "./CvCanvasBase";
 import { resolveCvRubricOptions } from "./citrus-rubric";
 import {
+  buildCvAutoMasonryTrials,
   buildCvPageFitPlan,
   measureCvPageFitSectionHeights,
   measureCvPageFitCapacityPx,
@@ -88,6 +89,7 @@ type Props = Omit<
   manageGlobalTemplateScope?: boolean;
   /** Commit the first measured one-page fit atomically, preserving section order. */
   onMeasuredPageFit?: (result: CvMeasuredPageFitResult) => void;
+  onVerifyAutoMasonryDocx?: (layouts: CvData["sectionLayouts"]) => Promise<boolean>;
   onPageFitNotice?: (message: string) => void;
 };
 
@@ -279,6 +281,22 @@ export function CvCanvas({
     onNotice: props.onPageFitNotice,
   });
   const [autoTwoRevision, setAutoTwoRevision] = useState(-1);
+  const [autoMasonry, setAutoMasonry] = useState<{
+    revision: number;
+    source: CvData;
+    design: CvDesign;
+    candidates: CvData[];
+    index: number;
+  } | null>(null);
+  const activeMasonry =
+    pageFitMode === "auto" &&
+    autoTwoRevision !== pageFitRevision &&
+    autoMasonry?.revision === pageFitRevision &&
+    autoMasonry.source === props.data &&
+    autoMasonry.design === props.design
+      ? autoMasonry
+      : null;
+  const autoMasonryData = activeMasonry?.candidates[activeMasonry.index];
   const twoPageMode =
     !props.exportMode &&
     props.onMeasuredPageFit &&
@@ -305,7 +323,7 @@ export function CvCanvas({
     onApply: props.onMeasuredPageFit,
     onNotice: props.onPageFitNotice,
   });
-  const fitData = onePageTrial?.data ?? twoPageTrial?.data ?? props.data;
+  const fitData = onePageTrial?.data ?? autoMasonryData ?? twoPageTrial?.data ?? props.data;
   const localContact = useMemo(() => contactFromCv(props.data), [props.data]);
   const resolvedContact = useMemo(
     () => resolveCvChromeContact(localContact, chromeContact),
@@ -365,11 +383,77 @@ export function CvCanvas({
   // so every typography/color/spacing toggle is reflected immediately.
   const paginationData = useMemo(() => ({ ...data }), [data, design, presentation]);
 
+  useEffect(() => {
+    if (!autoMasonry || pageFitMode !== "auto" || autoMasonry.revision !== pageFitRevision) return;
+    // A request cannot overwrite edits made while a measurement or a Word
+    // probe was running.
+    if (autoMasonry.source !== props.data || autoMasonry.design !== props.design) {
+      consumeCvPageFitMode("auto");
+    }
+  }, [autoMasonry, pageFitMode, pageFitRevision, props.data, props.design]);
+
+  useEffect(() => {
+    const apply = props.onMeasuredPageFit;
+    const verify = props.onVerifyAutoMasonryDocx;
+    if (!activeMasonry || !autoMasonryData || !apply || !verify) return;
+    let cancelled = false;
+    let frame = 0;
+    const current = () =>
+      !cancelled && getCvPageFitMode() === "auto" && getCvPageFitRevision() === pageFitRevision;
+    let readyBy: number | undefined;
+    const evaluate = async () => {
+      if (!current()) return;
+      const scope = geometryScopeRef.current;
+      const demand = measureCvOnePageDemand(scope);
+      const masonry = [
+        ...(scope?.querySelectorAll("[data-cv-page] [data-cv-section-masonry]") ?? []),
+      ];
+      const measured =
+        demand !== null &&
+        masonry.length > 0 &&
+        masonry.every((group) => group.getAttribute("data-cv-masonry-measured") === "true");
+      // Trial pagination and rubric heights arrive on different React commits.
+      // Pending geometry is not a negative result for this candidate.
+      readyBy ??= performance.now() + 480;
+      if (!measured && performance.now() < readyBy) {
+        frame = requestAnimationFrame(() => void evaluate());
+        return;
+      }
+      const fits = measured && demand <= 1 && cvOnePageTrialFits(scope);
+      const wordOk = fits && (await verify(autoMasonryData.sectionLayouts).catch(() => false));
+      if (!current()) return;
+      if (wordOk) {
+        apply({ sectionLayouts: autoMasonryData.sectionLayouts });
+        consumeCvPageFitMode("auto");
+      } else if (activeMasonry.index + 1 < activeMasonry.candidates.length) {
+        setAutoMasonry({ ...activeMasonry, index: activeMasonry.index + 1 });
+      } else {
+        setAutoTwoRevision(pageFitRevision);
+      }
+    };
+    void document.fonts.ready.then(() => {
+      if (!cancelled)
+        frame = requestAnimationFrame(() => {
+          frame = requestAnimationFrame(() => void evaluate());
+        });
+    });
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(frame);
+    };
+  }, [
+    activeMasonry,
+    autoMasonryData,
+    pageFitRevision,
+    props.onMeasuredPageFit,
+    props.onVerifyAutoMasonryDocx,
+  ]);
+
   // A short automatic fit retains the existing layout adapter. Two-page
   // choices use the normalized, measured trial above for both button modes.
   const appliedPageFit = useRef<string | null>(null);
   useEffect(() => {
-    if (twoPageMode) return;
+    if (twoPageMode || autoMasonry?.revision === pageFitRevision) return;
     const onSectionLayout = props.onSectionLayout;
     if (!pageFitPlan || props.exportMode || !onSectionLayout) {
       if (!pageFitPlan) appliedPageFit.current = null;
@@ -427,7 +511,26 @@ export function CvCanvas({
             )
           : pageFitPlan.mode;
       if (chosenMode === "two") {
-        setAutoTwoRevision(pageFitRevision);
+        // Only the Modern standard layout currently has a native Word path
+        // for Masonry. Other layouts keep their proven two-page behavior.
+        const candidates =
+          props.onVerifyAutoMasonryDocx &&
+          presentation.layoutChoice === "classic" &&
+          props.design.template === "modern" &&
+          !props.design.useElements
+            ? buildCvAutoMasonryTrials(props.data)
+            : [];
+        if (candidates.length) {
+          setAutoMasonry({
+            revision: pageFitRevision,
+            source: props.data,
+            design: props.design,
+            candidates,
+            index: 0,
+          });
+        } else {
+          setAutoTwoRevision(pageFitRevision);
+        }
         return;
       }
       const measuredPlan = buildCvPageFitPlan(props.data, "one", {
@@ -484,7 +587,10 @@ export function CvCanvas({
     pageFitMode,
     pageFitLayout,
     pageFitRevision,
+    autoMasonry,
     presentation.placements,
+    presentation.layoutChoice,
+    props.onVerifyAutoMasonryDocx,
     props.data,
     props.design,
     props.exportMode,

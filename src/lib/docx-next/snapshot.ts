@@ -23,7 +23,10 @@ import { cvWordLayout } from "./layouts";
 import { cvSectionTitleFontSizePx } from "@/components/cv/reading-defaults";
 import { cvContentBox, cvFrameFor } from "@/components/cv/archetype";
 import { letterPageGeometry } from "@/components/letter/layout-system";
-import { resolveDossierChromeSnapshot } from "@/lib/dossier-resolved-chrome";
+import {
+  resolveDossierChromeSnapshot,
+  type DossierChromeMissingDocuments,
+} from "@/lib/dossier-resolved-chrome";
 import { frozenCvReadingLayout } from "@/lib/dossier-reading-settings";
 import { getCvDocumentTitleMarginTopPx } from "@/lib/cv-document-title-spacing";
 
@@ -34,6 +37,7 @@ export function captureDossierDocxNextSnapshot(
   cv: CvPdfDocument,
   bindings: Record<string, string> = {},
   selectedPart?: "cover" | "letter" | "cv",
+  chromeMissingDocuments?: DossierChromeMissingDocuments,
 ): DossierAppSnapshot {
   const typography = readPortableDossierFieldTypographyState() ?? {
     version: 1,
@@ -59,7 +63,10 @@ export function captureDossierDocxNextSnapshot(
     source.cv.design = { ...source.cv.design, sectionTitleFontSizePx: sectionSize };
   const chrome = getDossierChromeState();
   const margins = getDossierPageMarginsState();
-  const resolvedChrome = resolveDossierChromeSnapshot(source, chrome);
+  const resolvedChrome = resolveDossierChromeSnapshot(
+    { ...source, settings: { chromeMissingDocuments } },
+    chrome,
+  );
   // Capture authored intent as the live Canvas does. A missing override must
   // not become the frozen Sidebar's old 10-mm default during export.
   const continuationTopMarginMm = getCvContinuationTopMarginOverrideMm();
@@ -92,6 +99,7 @@ export function captureDossierDocxNextSnapshot(
     ...source,
     settings: {
       chrome,
+      ...(chromeMissingDocuments ? { chromeMissingDocuments } : {}),
       margins,
       flowPageTops: {
         ...(letterTops

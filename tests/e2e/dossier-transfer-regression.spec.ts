@@ -515,7 +515,8 @@ test("blank autosaved editors never offer dossier transfers", async ({ page }) =
   await page.goto(`${BASE_URL}/lebenslauf`, { waitUntil: "domcontentloaded" });
   await expect(page.locator('button[data-editor-ready="true"]')).toBeVisible();
   await page.getByRole("textbox", { name: "Vorname", exact: true }).fill("Mia");
-  await page.getByRole("link", { name: "Weiter zum Motivationsschreiben" }).click();
+  await page.getByRole("link", { name: "Übersicht", exact: true }).click();
+  await page.getByRole("link", { name: /^Motivationsschreiben/ }).click();
   const letterTransfer = await openSection(page, /^Vom Dossier übernehmen/);
   await expect(
     letterTransfer.getByText("Persönliche Angaben: Lebenslauf", { exact: true }),

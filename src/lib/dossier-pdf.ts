@@ -1,3 +1,4 @@
+import {captureVisibleCvPageRaster} from "@/lib/cv-pdf-raster-ink";
 import type { jsPDF as JsPdf } from "jspdf";
 import { letterPageOverflows, printableTextClips } from "@/components/letter/preflight";
 import { PAGE, PDF } from "@/default-config";
@@ -10,6 +11,7 @@ import {
 import { downloadBlob } from "@/lib/download";
 import { registerCabinPdfFonts } from "@/lib/pdf-fonts";
 import { renderPdfRaster } from "@/lib/pdf-raster";
+import { restoreEdelCvRasterChrome } from "@/lib/pdf-edel-chrome";
 import { fittedPdfHorizontalScale } from "@/lib/pdf-text-width";
 import {
   assertCoverPdfTextContent,
@@ -342,7 +344,7 @@ async function addRasterPage(
   const checkVisualClone = pdfVisualCloneGuard(page);
   const checkChromeClone = pdfChromeCloneGuard(page);
   const checkLetterClone = rebuildLetterVectors ? pdfLetterCloneGuard(page) : null;
-  const canvas = await renderPdfRaster(html2canvas, page, {
+  const capture = () => renderPdfRaster(html2canvas, page, {
     scale: PDF.SCALE,
     backgroundColor: "#ffffff",
     useCORS: true,
@@ -368,6 +370,8 @@ async function addRasterPage(
         throw new Error(
           "Die PDF-Rasteransicht enthält abgeschnittenen oder überlappenden Inhalt. Bitte das Layout prüfen.",
         );
+      if (import.meta.env.VITE_CV_EDEL_STATIONERY_PARITY_LAB === "1" && cvTextSource)
+        restoreEdelCvRasterChrome(clonedPage as HTMLElement);
       if (rebuildLetterVectors) {
         // Browser/html2canvas owns visible letter typography. Keep glyphs in
         // the raster; only geometry that is intentionally rebuilt as crisp
@@ -386,6 +390,9 @@ async function addRasterPage(
       }
     },
   });
+  const canvas = cvTextSource
+    ? await captureVisibleCvPageRaster(page, new Set(cvTextSource.map(f=>f.id)), capture)
+    : await capture();
   if (cvTextSource) emitPdfRasterCanvasDiagnostic(canvas, page);
   pdf.addImage(
     canvas.toDataURL("image/jpeg", PDF.QUALITY),

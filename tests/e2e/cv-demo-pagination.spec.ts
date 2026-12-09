@@ -136,7 +136,7 @@ test.describe("M9 demo CV pagination", () => {
 
     const cv = page.locator("main [data-dossier-document='cv']");
     const pages = cv.locator("[data-cv-page]");
-    await expect(cv).toContainText("Herr Thomas Weber");
+    await expect(cv).toContainText("Frau Nina Keller");
 
     await openEditorArea(page, "Gestalten");
     const templateSection = page
@@ -253,9 +253,9 @@ test.describe("M9 demo CV pagination", () => {
         ).toBeGreaterThan(4);
       }
 
-      await expect(cv).toContainText("Familie");
+      await expect(cv).not.toContainText("Familie");
       await expect(cv).toContainText("Referenzen");
-      await expect(cv).toContainText("Herr Thomas Weber");
+      await expect(cv).toContainText("Frau Nina Keller");
 
       const pageCount = await pages.count();
       if (pageCount !== 1) {

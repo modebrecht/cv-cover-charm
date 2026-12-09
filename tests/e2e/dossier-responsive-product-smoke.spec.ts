@@ -278,7 +278,7 @@ test("all three forms can scroll to the bottom in a short mobile viewport", asyn
   }
 });
 
-test("mobile next links preserve drafts and leave no extra row below the toolbar", async ({
+test("mobile overview link preserves drafts without extra navigation in the forms", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 360, height: 640 });
@@ -287,6 +287,8 @@ test("mobile next links preserve drafts and leave no extra row below the toolbar
   const form = page.locator("[data-editor-form-scroll]");
   await expect(form.locator("[data-editor-panel-toolbar]")).toHaveCount(0);
   const next = form.getByRole("navigation", { name: "Nächster Dossierteil" });
+  await expect(next).toHaveCount(0);
+  const overview = page.getByRole("link", { name: "Übersicht", exact: true });
   const toggle = page.getByRole("button", { name: "Formular", exact: true });
   await expect(toggle).toHaveText("");
   await expect(page.locator("button[data-editor-ready='true']").first()).toBeVisible();
@@ -299,7 +301,10 @@ test("mobile next links preserve drafts and leave no extra row below the toolbar
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
 
   await page.getByRole("combobox", { name: "Lehrberuf", exact: true }).fill("Mediamatikerin EFZ");
-  await next.getByRole("link", { name: "Weiter zum Lebenslauf" }).click();
+  await overview.click();
+  await expect(page).toHaveURL(`${BASE_URL}/`);
+  await page.getByRole("link", { name: "Lebenslauf", exact: true }).click();
+  await expect(next).toHaveCount(0);
   await expect(page).toHaveURL(/\/lebenslauf$/);
   await expect(page.locator("header + div [data-editor-form-scroll]")).toHaveCount(1);
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
@@ -307,14 +312,17 @@ test("mobile next links preserve drafts and leave no extra row below the toolbar
     .poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("titelblatt:v3")!).data.beruf))
     .toBe("Mediamatikerin EFZ");
 
-  await next.getByRole("link", { name: "Weiter zum Motivationsschreiben" }).click();
+  await overview.click();
+  await expect(page).toHaveURL(`${BASE_URL}/`);
+  await page.getByRole("link", { name: /^Motivationsschreiben/ }).click();
+  await expect(next).toHaveCount(0);
   await expect(page).toHaveURL(/\/anschreiben$/);
   await expect(form.locator("[data-editor-panel-toolbar]")).toHaveCount(0);
   await expect(form.getByText(/Schreibe dein Motivationsschreiben hier/)).toHaveCount(0);
   await expect(page.locator("header + div [data-editor-form-scroll]")).toHaveCount(1);
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
 
-  await next.getByRole("link", { name: "Zur Dossier-Übersicht" }).click();
+  await overview.click();
   await expect(page).toHaveURL(`${BASE_URL}/`);
   await expect(page.getByRole("heading", { name: "Bewerbungsdossier" })).toBeVisible();
 });

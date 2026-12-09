@@ -1,3 +1,7 @@
+import { chooseCvSharedNaturalSeam } from "@/lib/cv-shared-natural-seam";
+import { measureCvSharedNaturalSeams } from "@/lib/docx-next/cv-shared-natural-seam.browser";
+import { measureCvAuthoredNaturalWrap } from "@/lib/docx-next/cv-two-line-reading.browser";
+import { readPortableDossierFieldTypographyState } from "@/lib/dossier-field-typography";
 import { pdfVisualContract } from "@/lib/pdf-visual-contract";
 import { cvPdfTextContract } from "@/lib/cv-pdf-text-contract";
 import {
@@ -48,6 +52,7 @@ import type { DossierChromeContact, DossierChromeOptions } from "@/lib/dossier-c
 import type { DossierChromeDocumentContent } from "@/lib/dossier-chrome-content";
 import { cvBodyData } from "@/lib/dossier-body-contact";
 import { cvPersonalInfoRows } from "@/lib/cv-personal-info";
+import { CV_LAYOUT_GUTTER_MM, groupCvLayoutSections } from "@/lib/cv-layout-plan";
 import { cvFlowColumns } from "@/lib/cv-flow-columns";
 import { dossierPhotoCropStyle, dossierPhotoRadius, dossierPhotoRatio } from "@/lib/dossier-photo";
 import {
@@ -327,6 +332,9 @@ export function CvCanvas({
   const angaben = cvPersonalInfoRows(p);
   const personalInfoColons = design.personalInfoColons !== false;
   const personalInfoAligned = design.personalInfoAligned !== false;
+  const sidebarBirthUnit = import.meta.env.VITE_CV_FLOW_BIRTH_DATE_UNIT_LAB === "1" &&
+    personalInfoAligned && angaben.length === 1 && angaben[0]?.key === "geburtsdatum" &&
+    /^\d{1,2}\.\d{1,2}\.\d{4}$/.test(angaben[0].value.trim());
   const personalInfoGridStyle = personalInfoAligned
     ? { display: "grid", gridTemplateColumns: "max-content minmax(0, 1fr)", columnGap: "2.5mm" }
     : undefined;
@@ -411,18 +419,26 @@ export function CvCanvas({
         </div>
       );
     });
-  const personalInfoRows = (cellStyle: React.CSSProperties = {}) =>
+  const personalInfoRows = (
+    cellStyle: React.CSSProperties = {},
+    keepCompleteDate = false,
+  ) =>
     angaben.map((row) =>
       personalInfoAligned ? (
         <Fragment key={row.key}>
-          <span style={cellStyle}>
+          <span style={cellStyle} data-cv-personal-label={CV_PERSON_FIELD_IDS[row.key]}>
             {row.label}
             {personalInfoColons ? ":" : ""}
           </span>
           <span
             data-dossier-field-id={CV_PERSON_FIELD_IDS[row.key]}
             data-cv-personal-value={row.key}
-            style={{ ...cellStyle, minWidth: 0, overflowWrap: "anywhere" }}
+            style={{
+              ...cellStyle,
+              minWidth: 0,
+              overflowWrap: keepCompleteDate ? "normal" : "anywhere",
+              ...(keepCompleteDate ? { whiteSpace: "nowrap" } : {}),
+            }}
           >
             {row.value}
           </span>
@@ -726,6 +742,9 @@ export function CvCanvas({
           data-cv-flow-lead="cell"
           data-cv-rail
           data-cv-muted
+          data-cv-month-fit={import.meta.env.VITE_CV_FLOW_COMPACT_MONTH_INK_LAB === "1" &&
+            layout === "modern" && /^cv\.entry\.(schule|erfahrung):/.test(fieldBase) &&
+            /^September[\u0020\u00a0]+\d{4}$/iu.test(zeit.trim()) ? "" : undefined}
           style={{
             width: layout === "modern" ? "23mm" : "27mm",
             flexShrink: 0,
@@ -1205,8 +1224,6 @@ export function CvCanvas({
    */
   const packSectionUnits = (units: SectionUnit[]): Row[] => {
     const packed: Row[] = [];
-    let waiting: SectionUnit | null = null;
-    let masonry: SectionUnit[] = [];
     const columnRows = (items: SectionUnit[]) =>
       items.flatMap((item) =>
         item.rows.map((row) => ({
@@ -1228,7 +1245,7 @@ export function CvCanvas({
           style={{
             display: "grid",
             gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-            columnGap: "6mm",
+            columnGap: `${CV_LAYOUT_GUTTER_MM}mm`,
             alignItems: "start",
           }}
         >
@@ -1250,19 +1267,7 @@ export function CvCanvas({
       });
     };
 
-    const flushWaiting = () => {
-      if (!waiting) return;
-      addRow([waiting]);
-      waiting = null;
-    };
-
-    const flushMasonry = () => {
-      if (!masonry.length) return;
-      if (masonry.length === 1) {
-        addRow(masonry);
-        masonry = [];
-        return;
-      }
+    const addMasonry = (masonry: SectionUnit[]) => {
       const measured = masonry.every((item) => (masonryHeights[item.key] ?? 0) > 0);
       const columns = cvFlowColumns(
         masonry,
@@ -1276,7 +1281,7 @@ export function CvCanvas({
           style={{
             display: "grid",
             gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-            columnGap: "6mm",
+            columnGap: `${CV_LAYOUT_GUTTER_MM}mm`,
             alignItems: "start",
           }}
         >
@@ -1301,28 +1306,15 @@ export function CvCanvas({
         node: render(columns.map(columnRows)),
         columns: { rows: columns.map(columnRows), render },
       });
-      masonry = [];
     };
 
-    for (const unit of units) {
-      if (unit.width === "half" && unit.packing === "masonry") {
-        flushWaiting();
-        masonry.push(unit);
-        continue;
-      }
-      flushMasonry();
-      if (unit.width === "full") {
-        flushWaiting();
-        addRow([unit]);
-      } else if (waiting) {
-        addRow([waiting, unit]);
-        waiting = null;
-      } else {
-        waiting = unit;
-      }
+    for (const { kind, sections } of groupCvLayoutSections(units, (unit) => ({
+      ...unit,
+      page: unit.minPage,
+    }))) {
+      if (kind === "masonry" && sections.length > 1) addMasonry(sections);
+      else addRow(sections);
     }
-    flushMasonry();
-    flushWaiting();
     return packed;
   };
 
@@ -1567,6 +1559,106 @@ export function CvCanvas({
     .join("|");
   const chromeShape = `${chromeOptions.headerMode}|${chromeOptions.footerMode}|${chromeOptions.headerShowName ? 1 : 0}|${chromeOptions.headerShowAddress ? 1 : 0}|${chromeOptions.headerShowPhone ? 1 : 0}|${chromeOptions.headerShowEmail ? 1 : 0}`;
   const shape = `${JSON.stringify(presentation)}|${chromeShape}|photo:${photoPosition}|info:${infoPosition}|${layoutChoice}|${layout}|${frame.id}|${design.font ?? "template"}|${placementShape}|${sectionLayoutShape}|${rows.map((row) => `${row.id}:${row.minPage ?? "auto"}`).join("|")}`;
+
+  useLayoutEffect(() => {
+    if (import.meta.env.VITE_CV_FLOW_COMPACT_MONTH_INK_LAB !== "1") return;
+    const root = canvasRef.current;
+    if (!root) return;
+    let active = true;
+    const fit = () => {
+      if (!active) return;
+      for (const node of root.querySelectorAll<HTMLElement>("[data-cv-month-fit]")) {
+        const sheet = node.closest<HTMLElement>("[data-cv-page], [data-cv-measure-page]");
+        const title = node.nextElementSibling?.querySelector<HTMLElement>("[data-cv-entry-title]");
+        if (!sheet || !title || !node.firstChild || node.childNodes.length !== 1) continue;
+        // Paint only. This never changes a row's width, height or page ownership.
+        node.style.removeProperty("transform");
+        node.style.removeProperty("transform-origin");
+        const sheetWidth = sheet.getBoundingClientRect().width;
+        const text = document.createRange();
+        text.selectNodeContents(node);
+        const line = Array.from(text.getClientRects()).filter(rect => rect.width > 0);
+        if (sheetWidth <= 0 || line.length !== 1) continue;
+        const lead = title.getBoundingClientRect();
+        const point = sheetWidth / (210 * 72 / 25.4);
+        if (Math.min(lead.bottom, line[0].bottom) <= Math.max(lead.top, line[0].top)) continue;
+        const gap = (lead.left - line[0].right) / point;
+        if (gap >= 1 || gap < -4 || line[0].left >= lead.left) continue;
+        const ratio = Math.max(.88, Math.min(1, (lead.left - line[0].left - 4.6 * point) / line[0].width));
+        node.style.transformOrigin = "left center";
+        node.style.transform = `scaleX(${ratio.toFixed(3)})`;
+      }
+    };
+    const observer = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(fit);
+    observer?.observe(root);
+    fit();
+    document.fonts?.ready.then(fit).catch(() => {});
+    return () => {
+      active = false;
+      observer?.disconnect();
+    };
+  }, [shape, pages, data, design]);
+
+  useLayoutEffect(() => {
+    if (import.meta.env.VITE_CV_FLOW_JOINT_CLASSIC_WRAP_LAB !== "1" ||
+        String(design.template) !== "studio3" || layout !== "classic" || pages.length !== 2 ||
+        customSectionLayout || design.useElements || (design.font && design.font !== "freundlich") || p.foto ||
+        presentation.sectionGapMm != null || Object.keys(elementStyles).length) return;
+    const root = canvasRef.current;
+    if (!root) return;
+    let active = true;
+    const painted = new Map<HTMLElement, string>();
+    const restore = () => {
+      for (const [node, spacing] of painted) {
+        if (spacing) node.style.letterSpacing = spacing;
+        else node.style.removeProperty("letter-spacing");
+        delete node.dataset.cvJointPracticeTracking;
+      }
+      painted.clear();
+    };
+    const fit = () => {
+      if (!active) return;
+      restore();
+      if (Object.keys(readPortableDossierFieldTypographyState()?.cv ?? {}).length) return;
+      const sheet = root.querySelector<HTMLElement>('[data-cv-page="0"]');
+      const width = sheet?.getBoundingClientRect().width ?? 0;
+      if (!sheet || width <= 0) return;
+      for (const node of sheet.querySelectorAll<HTMLElement>(
+        '[data-cv-main] [data-cv-flow-text][data-dossier-field-id^="cv.entry.erfahrung:"][data-dossier-field-id$=".description"]',
+      )) {
+        const sample = measureCvSharedNaturalSeams(node, width);
+        if (!sample || sample.current.lines.length !== 4 ||
+            sample.sourcePt < 385 || sample.sourcePt > 408) continue;
+        const size = parseFloat(getComputedStyle(node).fontSize) * .75;
+        if (Math.abs(size - 10.5) > .06) continue;
+        // This stock rail shares the same physical reading width with its
+        // measured native cell, allowing for independent twip rounding.
+        const choice = chooseCvSharedNaturalSeam(sample.current, sample.alternatives, {
+          sourcePt: sample.sourcePt, nativePt: sample.sourcePt, fontSizePt: 10.5,
+        });
+        if (!choice || choice.authored.trackingPt >= 0 ||
+            choice.native.horizontalScalePct !== 90 || !choice.native.trackingTwips ||
+            choice.native.rightInsetTwips || choice.native.fillLimitPt + 1.65 > sample.sourcePt ||
+            choice.native.overflowFloorPt - 1.65 < sample.sourcePt) continue;
+        const beforeHeight = node.getBoundingClientRect().height;
+        painted.set(node, node.style.letterSpacing);
+        node.style.letterSpacing = `${choice.authored.trackingPt}pt`;
+        const actual = measureCvAuthoredNaturalWrap(node, width);
+        if (!actual || actual.wordsPerLine.join() !== choice.authored.wordsPerLine.join() ||
+            Math.abs(node.getBoundingClientRect().height - beforeHeight) > .05) {
+          const spacing = painted.get(node);
+          if (spacing) node.style.letterSpacing = spacing;
+          else node.style.removeProperty("letter-spacing");
+          painted.delete(node);
+          continue;
+        }
+        node.dataset.cvJointPracticeTracking = String(choice.authored.trackingPt);
+      }
+    };
+    fit();
+    document.fonts?.ready.then(fit).catch(() => {});
+    return () => { active = false; restore(); };
+  }, [shape, pages, data, design, p.foto, layout, customSectionLayout, elementStyles, presentation.sectionGapMm]);
 
   useLayoutEffect(() => {
     if (!sidebarFlow) {
@@ -2811,7 +2903,9 @@ export function CvCanvas({
                       </div>
                     )}
                     {p.email && (
-                      <div data-dossier-field-id={CV_PERSON_FIELD_IDS.email}>{p.email}</div>
+                      <div data-cv-flow-text data-dossier-field-id={CV_PERSON_FIELD_IDS.email}>
+                        {p.email}
+                      </div>
                     )}
                     {angaben.length > 0 && (
                       <div
@@ -2822,9 +2916,12 @@ export function CvCanvas({
                           marginTop: sidePlan.compact ? "1.2mm" : "2mm",
                           color: side.muted,
                           ...personalInfoGridStyle,
+                          ...(sidebarBirthUnit ? {
+                            display: "flex", flexWrap: "wrap", columnGap: "2.5mm",
+                          } : {}),
                         }}
                       >
-                        {personalInfoRows()}
+                        {sidebarBirthUnit ? personalInfoRows({}, true) : <>{personalInfoRows()}</>}
                       </div>
                     )}
                   </div>

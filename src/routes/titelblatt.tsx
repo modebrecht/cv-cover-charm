@@ -29,10 +29,7 @@ import { DossierExportDialog } from "@/components/dossier/DossierExportDialog";
 import { DossierPdfCanvas } from "@/components/dossier/DossierPdfCanvas";
 import { DossierNativePrintRoot } from "@/components/dossier/DossierNativePrintRoot";
 import { useDossierNativePrint } from "@/components/dossier/useDossierNativePrint";
-import {
-  EditorFormToggle,
-  EditorNextDocument,
-} from "@/components/dossier/EditorDocumentNavigation";
+import { EditorFormToggle } from "@/components/dossier/EditorDocumentNavigation";
 import { EditorElementInspector } from "@/components/dossier/EditorElementWorkspace";
 import { useEditorElementWorkspace } from "@/components/dossier/useEditorElementWorkspace";
 import { EditorAreaTabs } from "@/components/dossier/EditorAreaTabs";
@@ -740,7 +737,7 @@ function Titelblatt() {
   // Demo-Daten starten mit den unverschobenen Elementen der Vorlage.
   const loadDemo = () => {
     keepSnapshot("Vor den Demo-Daten", true);
-    setData(prefill({ ...DEMO_DATA, datum: "", ort: "", kicker: "" }));
+    setData(prefill(DEMO_DATA));
     resetAllLayouts();
     setMenuOpen(false);
     setConfirmDemo(false);
@@ -1016,6 +1013,7 @@ function Titelblatt() {
           <Link
             to="/"
             aria-label="Übersicht"
+            onClick={() => saveDraftNow()}
             className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-input px-2.5 py-2 text-sm font-medium hover:bg-accent sm:px-3"
           >
             <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
@@ -1480,7 +1478,6 @@ function Titelblatt() {
                 </>
               }
             />
-            <EditorNextDocument part="cover" onSave={saveDraftNow} />
           </div>
         </ResizableEditorPanel>
 

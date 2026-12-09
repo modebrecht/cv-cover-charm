@@ -1,5 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import { buildCvOnePageCompactTrials } from "../../src/components/cv/page-fit";
+import {
+  buildCvAutoMasonryTrials,
+  buildCvOnePageCompactTrials,
+} from "../../src/components/cv/page-fit";
 import { DEMO_CV, cvSectionLayout } from "../../src/components/cv/types";
 
 describe("measured one-page compact candidates", () => {
@@ -50,4 +53,33 @@ describe("measured one-page compact candidates", () => {
     );
     expect(buildCvOnePageCompactTrials(data)).toEqual([]);
   });
+});
+
+test("auto considers short secondary pairs without mutating the existing layout", () => {
+  const data = structuredClone(DEMO_CV);
+  data.sectionLayouts = { sprachen: { page: 2 }, hobbys: { page: 2 } };
+  const before = JSON.stringify(data);
+  const first = buildCvAutoMasonryTrials(data)[0];
+  expect(first).toBeDefined();
+  expect(cvSectionLayout(first, "sprachen")).toMatchObject({
+    page: 1,
+    width: "half",
+    packing: "masonry",
+  });
+  expect(cvSectionLayout(first, "hobbys")).toMatchObject({
+    page: 1,
+    width: "half",
+    packing: "masonry",
+  });
+  for (const key of ["person", "schule", "erfahrung", "referenzen", "staerken"] as const)
+    expect(cvSectionLayout(first, key)).toEqual(cvSectionLayout(data, key));
+  expect(JSON.stringify(data)).toBe(before);
+});
+
+test("auto does not touch a carefully positioned rubric or an authored half-width layout", () => {
+  const data = structuredClone(DEMO_CV);
+  data.sectionLayouts = { hobbys: { positioning: "free", page: 2, x: 27, y: 42 } };
+  expect(buildCvAutoMasonryTrials(data)).toEqual([]);
+  data.sectionLayouts = { referenzen: { width: "half" } };
+  expect(buildCvAutoMasonryTrials(data)).toEqual([]);
 });

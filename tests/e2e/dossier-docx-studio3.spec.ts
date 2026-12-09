@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { expectUnreviewedDocxBlocked } from "./support/native-docx-fixture";
+import { expectAdaptiveDocxDownload } from "./support/native-docx-fixture";
 
 const BASE_URL = "http://127.0.0.1:4173";
 
@@ -180,16 +180,16 @@ async function openDocxOption(page: import("@playwright/test").Page) {
 }
 
 test.describe("Studio 3 DOCX reference download", () => {
-  test("complete Studio 3 dossier keeps the unreviewed Word composition blocked", async ({
+  test("complete Studio 3 dossier downloads as Word", async ({
     page,
   }) => {
     await seedStudio3Dossier(page);
 
     await openDocxOption(page);
-    await expectUnreviewedDocxBlocked(page);
+    await expectAdaptiveDocxDownload(page);
   });
 
-  test("mixed Studio 3/Warm dossier is not offered as a coherent DOCX", async ({ page }) => {
+  test("mixed Studio 3 and Warm dossier downloads as Word", async ({ page }) => {
     await seedStudio3Dossier(page);
     await page.evaluate(() => {
       const cover = JSON.parse(localStorage.getItem("titelblatt:v3") ?? "null");
@@ -201,7 +201,7 @@ test.describe("Studio 3 DOCX reference download", () => {
     await page.reload({ waitUntil: "domcontentloaded" });
     await page.waitForLoadState("networkidle");
 
-    const option = await openDocxOption(page);
-    await expect(option).toBeDisabled();
+    await openDocxOption(page);
+    await expectAdaptiveDocxDownload(page);
   });
 });

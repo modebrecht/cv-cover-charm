@@ -8,7 +8,6 @@ import { readZipEntries } from "../../src/lib/docx-next/zip";
 import historicalProjects from "../fixtures/import/historical-projects-28okt.json" with { type: "json" };
 import modernSidebar from "../fixtures/import/modern-sidebar-from-23okt.json" with { type: "json" };
 import {
-  expectUnreviewedDocxBlocked,
   waitForNativeEditorSaved,
 } from "./support/native-docx-fixture";
 
@@ -1086,7 +1085,6 @@ async function downloadRestoredDossier(
   page: Page,
   format: keyof typeof dossierFormats | "json",
   phase: string,
-  word: boolean,
 ) {
   if (format === "json") {
     const [backup] = await Promise.all([
@@ -1101,11 +1099,7 @@ async function downloadRestoredDossier(
   }
   await page.getByRole("button", { name: /Gesamtdossier herunterladen/ }).click();
   const dialog = page.getByRole("dialog", { name: "Dossier herunterladen" });
-  if (!word)
-    await expectUnreviewedDocxBlocked(
-      page,
-      /Der Word-Download unterstützt «Modern».+PDF-Download|Bitte in Brief und Lebenslauf die Schrift «Sans» wählen/,
-    );
+  await expect(dialog.getByRole("radio", { name: dossierFormats.docx[0], exact: true })).toBeEnabled();
   const [option, action] = dossierFormats[format];
   await dialog.getByRole("radio", { name: option, exact: true }).click();
   const button = dialog.getByRole("button", { name: action, exact: true });
@@ -1265,7 +1259,7 @@ for (const fixture of roundtripFixtures) {
 
     const briefWord = historicalBriefWordFixtures.includes(fixture.path);
     const wordAvailable = fixture.word || briefWord;
-    const beforePdf = await downloadRestoredDossier(page, "pdf", "before", wordAvailable);
+    const beforePdf = await downloadRestoredDossier(page, "pdf", "before");
     const pdfPages = await inspectRestoredPdf(beforePdf.bytes, input, subject);
     if (
       fixture.path === historicalFixturePaths.twoCvPages ||
@@ -1275,18 +1269,18 @@ for (const fixture of roundtripFixtures) {
     }
     const docxParts = fixture.word
       ? inspectRestoredDocx(
-          (await downloadRestoredDossier(page, "docx", "before", true)).bytes,
+          (await downloadRestoredDossier(page, "docx", "before")).bytes,
           input,
           subject,
         )
       : undefined;
     const briefParts = briefWord
       ? inspectRestoredBriefDocx(
-          (await downloadRestoredDossier(page, "docx", "before", true)).bytes,
+          (await downloadRestoredDossier(page, "docx", "before")).bytes,
           subject,
         )
       : undefined;
-    const json = await downloadRestoredDossier(page, "json", "before", wordAvailable);
+    const json = await downloadRestoredDossier(page, "json", "before");
     const exported: typeof modernSidebar & Pick<RoundtripInput, "hyphenation"> = JSON.parse(
       json.bytes.toString("utf8"),
     );
@@ -1374,17 +1368,17 @@ for (const fixture of roundtripFixtures) {
         : undefined;
     expect(continuationAfter).toEqual(continuationBefore);
 
-    const afterPdf = await downloadRestoredDossier(page, "pdf", "after", wordAvailable);
+    const afterPdf = await downloadRestoredDossier(page, "pdf", "after");
     expect(await inspectRestoredPdf(afterPdf.bytes, input, subject)).toEqual(pdfPages);
     if (fixture.word) {
-      const afterDocx = await downloadRestoredDossier(page, "docx", "after", true);
+      const afterDocx = await downloadRestoredDossier(page, "docx", "after");
       expect(inspectRestoredDocx(afterDocx.bytes, input, subject)).toEqual(docxParts);
     }
     if (briefWord) {
-      const afterDocx = await downloadRestoredDossier(page, "docx", "after", true);
+      const afterDocx = await downloadRestoredDossier(page, "docx", "after");
       expect(inspectRestoredBriefDocx(afterDocx.bytes, subject)).toEqual(briefParts);
     }
-    const afterJson = await downloadRestoredDossier(page, "json", "after", wordAvailable);
+    const afterJson = await downloadRestoredDossier(page, "json", "after");
     // Import projects canonical chrome into the legacy letter design. The
     // editor may omit these aliases when their effective values live in chrome.
     const chrome = exported.chrome.sync ? exported.chrome.shared : exported.chrome.letter;

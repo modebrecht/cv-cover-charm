@@ -5,6 +5,7 @@ import type { DossierAppSnapshot } from "../../src/lib/docx-next/source";
 import type { CoverTextMetrics } from "../../src/components/cover/text-metrics";
 import { coverTextPresentation, coverTextRole } from "../../src/components/cover/presentation";
 import { buildDossierDocModel } from "../../src/lib/docx-next/build-model";
+import { widenMeasuredCvContactTrack } from "../../src/lib/docx-next/cv-contact-track";
 import { renderDossierDocx } from "../../src/lib/docx-next/renderer";
 import { readZipEntries } from "../../src/lib/docx-next/zip";
 import { walkBlocks } from "../../src/lib/docx-next/model";
@@ -344,4 +345,73 @@ test("compact contact retains the full header width despite rubric indentation a
   );
   source.cv.data.sectionLayouts.person = { width: "half" };
   expect(() => buildDossierDocModel(source, opts())).toThrow("ganze Breite");
+});
+
+test("a measured lone contact value owns both tracks and stays editable", async () => {
+  const source = briefFixture();
+  source.cv.data.person.telefon = "";
+  source.cv.data.person.email = "name@beispiel-schule.ch";
+  const measurement = measuredContact(source);
+  const model = buildDossierDocModel(source, {
+    cvContactComposition: "compact-grid",
+    cvPersonalHeaderMetrics: measurement,
+  });
+  const table = contact(model);
+  if (table.kind !== "table") throw Error("missing native contact table");
+  expect(table.columnWidthsMm).toEqual([29.5, null]);
+  const fullRow = table.rows.find((row) => row.spanContactColumns)!;
+  expect(fullRow.cells.map((cell) => cell.map((block) => block.id))).toEqual([
+    ["cv.person.email"],
+    [],
+  ]);
+  expect(table.rows.filter((row) => row.spanContactColumns)).toHaveLength(1);
+
+  const docx = await renderDossierDocx(model, { rasterizeDecoration });
+  const entries = readZipEntries(new Uint8Array(await docx.arrayBuffer()));
+  const xml = new TextDecoder().decode(
+    entries.find((entry) => entry.name === "word/document.xml")!.bytes,
+  );
+  const row = xml
+    .match(/<w:tr>.*?<\/w:tr>/g)!
+    .find((row) => row.includes("name@beispiel-schule.ch"))!;
+  expect(row).toContain('<w:gridSpan w:val="2"/>');
+  expect(row.match(/<w:tc>/g)).toHaveLength(1);
+
+  fullRow.cells[1] = fullRow.cells[0];
+  await expect(renderDossierDocx(model, { rasterizeDecoration })).rejects.toThrow(
+    "invalid full-width contact row",
+  );
+});
+
+test("contact tracks widen only with room for all measured right-hand values", () => {
+  const source = briefFixture();
+  const model = buildDossierDocModel(source, {
+    cvContactComposition: "compact-grid",
+    cvPersonalHeaderMetrics: measuredContact(source),
+  });
+  const table = contact(model);
+  if (table.kind !== "table") throw Error("missing native contact table");
+  const right = Object.fromEntries(
+    table.rows.flatMap((row) => {
+      const p = row.cells[1][0];
+      return p?.kind === "paragraph" ? [[p.id, { text: p.runs[0].text, advancePerPt: 9 }]] : [];
+    }),
+  );
+  const authored = { offsetMm: 32.1, right };
+  const before = structuredClone(table);
+  expect(widenMeasuredCvContactTrack(table, { ...authored, offsetMm: 28 })).toBe(false);
+  const stale = structuredClone(authored);
+  const rightIds = Object.keys(stale.right);
+  expect(rightIds.length).toBeGreaterThan(0);
+  stale.right[rightIds[0]].text += " falsch";
+  expect(widenMeasuredCvContactTrack(table, stale)).toBe(false);
+  const crowded = structuredClone(authored);
+  crowded.right[rightIds[0]].advancePerPt = 150;
+  expect(widenMeasuredCvContactTrack(table, crowded)).toBe(false);
+  expect(table).toEqual(before);
+
+  expect(widenMeasuredCvContactTrack(table, authored)).toBe(true);
+  expect(table.columnWidthsMm).toEqual([32.1, null]);
+  expect(table.rows).toEqual(before.rows);
+  expect(table.widthMm).toBe(before.widthMm);
 });
