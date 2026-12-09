@@ -1,3 +1,4 @@
+import { LEGACY_DEMO_CV as DEMO_CV } from "../fixtures/legacy-demo-dossier";
 import { describe, expect, test } from "bun:test";
 import {
   buildCvPageFitPlan,
@@ -8,7 +9,6 @@ import {
   measureCvPageFitCapacityPx,
 } from "../../src/components/cv/page-fit";
 import {
-  DEMO_CV,
   cvSectionOrder,
   normalizeCvSectionLayout,
   type CvData,

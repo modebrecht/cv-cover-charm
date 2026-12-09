@@ -1,3 +1,5 @@
+import { restoreEdelCvRasterChrome } from "@/lib/pdf-edel-chrome";
+import {captureVisibleCvPageRaster, CvRasterCaptureError} from "@/lib/cv-pdf-raster-ink";
 import { CoverElementImport } from "@/components/dossier/CoverElementImport";
 import { copyCoverElements, coverCopyChoices } from "@/components/dossier/cover-element-copy";
 import { importDossierProjectSafely } from "@/lib/dossier-import";
@@ -41,10 +43,7 @@ import { DossierExportDialog } from "@/components/dossier/DossierExportDialog";
 import { DossierPdfCanvas } from "@/components/dossier/DossierPdfCanvas";
 import { DossierNativePrintRoot } from "@/components/dossier/DossierNativePrintRoot";
 import { useDossierNativePrint } from "@/components/dossier/useDossierNativePrint";
-import {
-  EditorFormToggle,
-  EditorNextDocument,
-} from "@/components/dossier/EditorDocumentNavigation";
+import { EditorFormToggle } from "@/components/dossier/EditorDocumentNavigation";
 import { EditorElementInspector } from "@/components/dossier/EditorElementWorkspace";
 import { useEditorElementWorkspace } from "@/components/dossier/useEditorElementWorkspace";
 import { EditorAreaTabs } from "@/components/dossier/EditorAreaTabs";
@@ -138,7 +137,7 @@ import {
 } from "@/components/cover/types";
 import { downloadBlob, safeFileName } from "@/lib/download";
 import { downloadCombinedDossierPdf } from "@/lib/dossier-pdf";
-import { pdfVisualCloneGuard, type PdfAdvisoryConsent } from "@/lib/pdf-preflight";
+import { cvPdfPageTextSnapshot, pdfVisualCloneGuard, type PdfAdvisoryConsent } from "@/lib/pdf-preflight";
 import { registerCabinPdfFonts } from "@/lib/pdf-fonts";
 import { renderPdfRaster } from "@/lib/pdf-raster";
 import {
@@ -325,7 +324,9 @@ function Lebenslauf() {
   const [storedCoverDocument, setStoredCoverDocument] = useState<CoverPdfDocument | null>(null);
   const [panelOpen, setPanelOpen] = useState(true);
   const elementWorkspace = useEditorElementWorkspace(panelOpen, () => setPanelOpen(false));
-  const previewZoom = useEditorPreviewZoom();
+  const previewZoom = useEditorPreviewZoom({
+    retainNarrowSheetEdge: import.meta.env.VITE_CV_MOBILE_PREVIEW_PAINT_INSET_LAB === "1",
+  });
   const [downloading, setDownloading] = useState(false);
   const [status, setStatus] = useState<{
     kind: "ok" | "error";
@@ -637,6 +638,16 @@ function Lebenslauf() {
     }
   }, [restored, visible, payload, markWritten, keepSnapshot]);
 
+  const verifyAutoMasonryDocx = useCallback(
+    async (layouts: CvData["sectionLayouts"]) => {
+      // Flush only the real draft, never the temporary layout.
+      if (!saveDraftNow()) return false;
+      const { verifyCvAutoMasonryDocx } = await import("@/lib/dossier-docx-next-export");
+      return verifyCvAutoMasonryDocx(layouts);
+    },
+    [saveDraftNow],
+  );
+
   useEffect(() => {
     if (!restored || !visible) return;
     setSaveState("saving");
@@ -943,7 +954,7 @@ function Lebenslauf() {
       for (let i = 0; i < pages.length; i++) {
         const checkElements =
           design.useElements && elements.length ? pdfVisualCloneGuard(pages[i]) : null;
-        const canvas = await renderPdfRaster(html2canvas, pages[i], {
+        const capture = () => renderPdfRaster(html2canvas, pages[i], {
           scale: PDF.SCALE,
           backgroundColor: "#ffffff",
           useCORS: true,
@@ -951,8 +962,13 @@ function Lebenslauf() {
             normalizeCssZoomForHtml2Canvas(clonedPage);
             checkSidebar(clonedPage, i);
             await checkElements?.(clonedPage);
+            if (import.meta.env.VITE_CV_EDEL_STATIONERY_PARITY_LAB === "1")
+              restoreEdelCvRasterChrome(clonedPage);
           },
         });
+        const canvas = import.meta.env.VITE_CV_FAIL_CLOSED_EMPTY_RASTER_LAB === "1"
+          ? await captureVisibleCvPageRaster(pages[i],new Set(cvPdfPageTextSnapshot(pages[i]).map(f=>f.id)),capture)
+          : await capture();
         emitPdfRasterCanvasDiagnostic(canvas, pages[i]);
         if (i > 0) pdf.addPage();
         pdf.addImage(
@@ -973,7 +989,7 @@ function Lebenslauf() {
       setStatus({
         kind: "error",
         text:
-          e instanceof CvSidebarOverflowError ||
+          e instanceof CvSidebarOverflowError || e instanceof CvRasterCaptureError ||
           (e instanceof Error && e.message.startsWith("Im PDF-Raster für den Lebenslauf"))
             ? e.message
             : "PDF konnte nicht erstellt werden.",
@@ -1221,6 +1237,7 @@ function Lebenslauf() {
       onMoveElement={patchStyle}
       onSectionLayout={setSectionLayout}
       onMeasuredPageFit={applyMeasuredPageFit}
+      onVerifyAutoMasonryDocx={verifyAutoMasonryDocx}
       onPageFitNotice={showPageFitNotice}
       onLayoutWarnings={receiveLayoutWarnings}
       drawing={drawing}
@@ -1357,6 +1374,7 @@ function Lebenslauf() {
           <Link
             to="/"
             aria-label="Übersicht"
+            onClick={() => saveDraftNow()}
             className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-input px-2.5 py-2 text-sm font-medium hover:bg-accent sm:px-3"
           >
             <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
@@ -2789,7 +2807,6 @@ function Lebenslauf() {
                 </>
               }
             />
-            <EditorNextDocument part="cv" onSave={saveDraftNow} />
           </div>
         </ResizableEditorPanel>
 
@@ -2807,8 +2824,19 @@ function Lebenslauf() {
             data-editor-preview-viewport
             className="min-h-0 flex-1 overflow-auto px-2 pt-3 lg:px-6 lg:pt-4"
           >
-            <div className="w-full">
-              <ScaledPreview scale={previewZoom.scale}>{canvas}</ScaledPreview>
+            <div
+              className="w-full"
+              style={previewZoom.automaticInlineOffset
+                ? { position: "relative", insetInlineStart: previewZoom.automaticInlineOffset }
+                : undefined}
+            >
+              <ScaledPreview
+                scale={previewZoom.scale}
+                snapCvPaper={import.meta.env.VITE_CV_FLOW_DESKTOP_PAPER_GRID_LAB === "1"}
+                snapCvContinuation={import.meta.env.VITE_CV_FLOW_MOBILE_CONTINUATION_GRID_LAB === "1"}
+              >
+                {canvas}
+              </ScaledPreview>
             </div>
           </div>
 

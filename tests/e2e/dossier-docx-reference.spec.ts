@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { mkdir, readFile } from "node:fs/promises";
-import { expectUnreviewedDocxBlocked, importNativeDossier } from "./support/native-docx-fixture";
+import { expectAdaptiveDocxDownload, importNativeDossier } from "./support/native-docx-fixture";
 
 const BASE_URL = "http://127.0.0.1:4173";
 const ARTIFACT_DIR = "artifacts/dossier-docx-reference";
@@ -118,11 +118,11 @@ async function openDocxOption(page: import("@playwright/test").Page) {
 }
 
 test.describe("DOCX reference download", () => {
-  test("legacy Brief dossier without the reviewed Sans profile stays blocked", async ({ page }) => {
+  test("legacy Brief dossier still downloads as Word", async ({ page }) => {
     await seedBriefDossier(page);
 
     await openDocxOption(page);
-    await expectUnreviewedDocxBlocked(page, /Sans|klassischen Layout/);
+    await expectAdaptiveDocxDownload(page);
   });
 
   test("reviewed Modern Sidebar downloads a native DOCX package", async ({ page }) => {
@@ -145,7 +145,7 @@ test.describe("DOCX reference download", () => {
     await download.saveAs(`${ARTIFACT_DIR}/modern-native-reference.docx`);
   });
 
-  test("DOCX stays disabled when dossier parts use different templates", async ({ page }) => {
+  test("mixed Brief and Modern templates download as one native DOCX", async ({ page }) => {
     await seedBriefDossier(page);
     await page.evaluate(() => {
       const cover = JSON.parse(localStorage.getItem("titelblatt:v3") ?? "null");
@@ -163,6 +163,6 @@ test.describe("DOCX reference download", () => {
     await page.waitForLoadState("networkidle");
 
     await openDocxOption(page);
-    await expectUnreviewedDocxBlocked(page);
+    await expectAdaptiveDocxDownload(page);
   });
 });

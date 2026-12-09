@@ -11,6 +11,8 @@ export type TextStyle = {
   /** Formatting only: preserve the original editable text. */
   allCaps?: boolean;
   trackingPt?: number;
+  /** Measured optical lift in an exact-height editable flow line. */
+  baselineLiftHalfPt?: number;
   /** Native horizontal glyph scale; does not change relative leading. */
   horizontalScalePct?: number;
   /** Explicit source kerning; absent preserves the existing native default. */
@@ -34,15 +36,42 @@ export type Paragraph = {
   fontLineHeightFactor?: number;
   /** Absolute minimum leading in points; content may grow to avoid clipping. */
   minimumLineHeightPt?: number;
+  /** Measured page-flow leading. Keeps editable lines independent of font metrics. */
+  exactLineHeightPt?: number;
+  /** Rounded styles within one reserved, editable three-line Ledger row. */
+  reservedLedgerWrapSpans?: true;
+  /** Measured optical displacement of a stock classic name in an exact opening. */
+  stockClassicNameOptics?: true;
+  stockTwoPageNameInk?: true;
+  stockSafeNameOptics?: true;
+  stockContactRowOptics?: true;
+  stockRightPortraitProseBaseline?: true;
+  stockPortraitPracticeInk?: "right-opening" | "right-following" | "blockig";
+  stableRightPortraitTwoLineBody?: true;
+  /** Verified fixed-line body ink on the native Studio 3 continuation. */
+  stockContinuationPracticeBodyOptics?: true;
+  /** Bounded native ink offset after verifying first-page multiline practice. */
+  firstPracticeInkPhase?: "left-two" | "right-two" | "classic-four";
+  stockSinglePracticeInk?: "ledger" | "studio3" | "neon";
+  stockLanguageRowOptics?: true;
+  serioesContinuationLanguageLead?: true;
   keepNext: boolean;
   keepLines: boolean;
   list?: (typeof SEMANTIC_LIST_KINDS)[number];
   listGroupId?: string;
+  /** Dedicated semantic numbering tab measured from authored marker and text. */
+  authoredListTabMm?: number;
   /** Source-sized native hanging list; absent retains the shared numbering default. */
   listIndentMm?: number;
   /** Marker formatting is independent of the editable list item's text. */
   listMarkerStyle?: Pick<TextStyle, "color" | "bold">;
   ruleColor?: string;
+  /** Measured non-text stroke attached to the paragraph, without modifying
+   * the font, line box or editable heading content. */
+  measuredInlineRule?: { xMm: number; yMm: number; widthMm: number; heightMm: number; color: string;
+    opacity: number; masonryTrackWidthMm?: number; stockLedgerSideBar?: true; stockEdelDark?: true; pairedForestLeading?: true };
+  /** A measured nonsemantic surface following the existing native date cell. */
+  dateBackdrop?: { xMm: number; widthMm: number; heightMm: number; radiusMm: number; color: string };
   /** Full-width native paragraph border following a wrapped Sidebar heading. */
   bottomRule?: { color: string; heightMm: number; gapMm: number };
   /** Native side accent of a flowing heading. */
@@ -62,6 +91,8 @@ export type Paragraph = {
     variant?: "rule";
     /** Explicit trial: a preceding flow block or the cell/page origin owns the before-gap. */
     spacingOwner?: "previous-block" | "origin";
+    /** Keep a proofed paint origin while shifting only the editable heading ink. */
+    paintIndentMm?: number;
     widthMm: number;
     rowWidthMm: number;
     heightMm: number;
@@ -115,6 +146,8 @@ export type ImageBlock = {
   verticalOrigin?: "paragraph" | "margin";
   /** Project measured page coordinates onto native page or section-relative anchors. */
   measuredPageAnchor?: true;
+  /** An automatically placed portrait that needs a body, not cell, anchor. */
+  standalonePageAnchor?: true;
   /** The body flow reserves space for the picture independently of text wrap. */
   wrapMode?: "none";
   sourceLayout?: ElementSourceLayout;
@@ -179,6 +212,8 @@ export type TableBlock = {
     /** Unaccepted growable native minimum; never an exact row height. */
     minimumHeightMm?: number;
     cellDecorations?: (CellDecoration | undefined)[];
+    /** The first cell spans a two-column contact row; the second must be empty. */
+    spanContactColumns?: true;
     /** Semantic vertical cell spans; absent cells each occupy one row. */
     cellRowSpans?: number[];
     /** Unaccepted diagnostic cell-ending attachment; null preserves the native default. */

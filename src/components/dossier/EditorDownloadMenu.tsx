@@ -144,7 +144,7 @@ export function EditorDownloadMenu({
           <p className="px-3 py-2 text-xs text-muted-foreground">PDF: {pdfHint}</p>
         ) : null}
         {partWord && !partWord.available ? (
-          <p className="px-3 py-2 text-xs text-muted-foreground">DOCX: {partWord.reason}</p>
+          <p className="px-3 py-2 text-xs text-muted-foreground">{partWord.reason}</p>
         ) : null}
         {dossierIncomplete ? (
           <p className="px-3 py-2 text-xs text-muted-foreground">
@@ -158,11 +158,7 @@ export function EditorDownloadMenu({
                 Dossier PDF: {dossierPdfHint}
               </p>
             ) : null}
-            {word &&
-            !word.available &&
-            (partWord?.available || word.reason !== partWord?.reason) ? (
-              <p className="px-3 py-2 text-xs text-muted-foreground">Dossier DOCX: {word.reason}</p>
-            ) : null}
+
           </>
         )}
         {wordBusy ? (

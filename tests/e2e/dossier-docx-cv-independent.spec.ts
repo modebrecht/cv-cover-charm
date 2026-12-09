@@ -25,7 +25,7 @@ test("CV Word download ignores unsupported cover and letter settings without cha
   await page.getByRole("button", { name: "Download", exact: true }).click();
   const menu = page.locator("[data-editor-download-menu]");
   await expect(menu.getByRole("menuitem", { name: "DOCX", exact: true })).toBeEnabled();
-  await expect(menu.getByRole("menuitem", { name: "Dossier DOCX", exact: true })).toBeDisabled();
+  await expect(menu.getByRole("menuitem", { name: "Dossier DOCX", exact: true })).toBeEnabled();
   const [download] = await Promise.all([
     page.waitForEvent("download"),
     menu.getByRole("menuitem", { name: "DOCX", exact: true }).click(),

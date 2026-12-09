@@ -1,3 +1,31 @@
+import { validMeasuredTailOptics } from "./cv-measured-tail-optics";
+import { validSunriseNarrowTailInk } from "./cv-two-page-practice-width";
+import { validEdgeContinuationText } from "./cv-edge-continuation-text";
+import { validGalleryContinuationInk } from "./cv-gallery-continuation-ink";
+import { validPairedOpeningPracticeWidth } from "./cv-paired-opening-practice-width";
+import { validDenseContinuationRole } from "./cv-dense-continuation-role";
+import { validStockFollowup } from "./cv-stock-followup-ink";
+import { validRepeatedRailReading } from "./cv-repeated-rail-reading";
+import { validJointStockNameWidth, validStockTwoPageNameInk } from "./cv-stock-two-page-name-ink";
+import { validOpeningRoleOptics } from "./cv-opening-role-optics";
+import { validNeonContinuationOptics } from "./cv-neon-continuation-optics";
+import { validOpeningPracticeInk } from "./cv-opening-practice-ink";
+import { validContinuationBodyInk } from "./cv-continuation-body-ink";
+import { validMeasuredBriefBirthPitch } from "./cv-brief-birth-pitch";
+import { validTwoPageOpeningGlyph } from "./cv-two-page-opening-glyph";
+import { validContinuationBodyListTab } from "./cv-continuation-body-origin";
+import { validPairedContactInk } from "./cv-paired-contact-ink";
+import { validNeonContactInk } from "./cv-neon-contact-ink";
+import { validMeasuredContinuationListIndent } from "./cv-continuation-list-indent";
+import { validLedgerContinuationBullet, validLedgerExtraText } from "./cv-ledger-continuation-ink";
+import { validMeasuredBriefContactBand } from "./cv-brief-contact-optical-band";
+import { validModernClassicMastheadInk } from "./cv-modern-classic-masthead-ink";
+import { validSharedSingleLineLift } from "./cv-shared-single-line-ink";
+import {validStockContactRowOptics} from "./cv-contact-row-optics";
+import { validReservedStockNameOptics } from "./cv-reserved-stock-name-optics";
+import { validAuthoredListTrack } from "./cv-authored-list-track";
+import { validCvDateBackdrop } from "./cv-date-backdrop";
+import { twips } from "./xml";
 import { walkBlocks, type DossierDocModel } from "./model";
 import type { WordPackage } from "./package";
 import { validateDecoration } from "./decoration";
@@ -182,7 +210,9 @@ export function validateDossierDocModel(model: DossierDocModel): void {
       ids.add(block.id);
       if (
         block.kind === "paragraph" &&
-        (block.fieldControls !== undefined || block.tabStopsMm !== undefined)
+        (block.fieldControls !== undefined || block.tabStopsMm !== undefined) &&
+        !(model.exportPart === "cv" && part.id === "cv" && part.layout.mode === "classic" &&
+          (validMeasuredContinuationListIndent(block) || validContinuationBodyListTab(block)))
       ) {
         const nativeContactRow =
           block.controlPlacement === "field-runs" &&
@@ -217,9 +247,16 @@ export function validateDossierDocModel(model: DossierDocModel): void {
       }
       if (block.kind === "paragraph" && block.leadingRule) {
         const side = block.leadingRule;
+        const studioLeft = model.exportPart === "cv" && model.templateId === "studio3" &&
+          part.layout.mode === "sidebar" && part.layout.side === "left" &&
+          /^cv\.section\.(person|schule|erfahrung|sprachen|staerken|referenzen)\.heading$/.test(block.id) &&
+          block.align === "left" &&
+          (!block.flowSurface || (block.flowSurface.variant === "rule" && block.flowSurface.paddingXMm === 0)) &&
+          block.runs.length === 1 && block.runs[0].style.bold && side.color === "5EC6B6" &&
+          side.widthMm >= 1.04 && side.widthMm <= 1.13 && Math.abs(side.gapMm * 72 / 25.4 - 6) < .01;
         if (
           part.id !== "cv" ||
-          part.layout.mode !== "classic" ||
+          (part.layout.mode !== "classic" && !studioLeft) ||
           block.role !== "heading" ||
           (block.flowSurface && block.flowSurface.variant !== "rule") ||
           block.bottomRule ||
@@ -234,6 +271,57 @@ export function validateDossierDocModel(model: DossierDocModel): void {
           (block.indentMm ?? 0) < side.widthMm + side.gapMm
         )
           throw Error("DOCX Next invalid native heading side rule");
+      }
+      if (block.kind === "paragraph" && block.stockSafeNameOptics &&
+          (part.id !== "cv" || part.layout.mode !== "classic" || !validReservedStockNameOptics(block)))
+        throw Error("DOCX Next invalid stock name optics");
+      if (block.kind === "paragraph" && block.authoredListTabMm !== undefined &&
+          (part.id !== "cv" || part.layout.mode !== "classic" ||
+           (!validAuthoredListTrack(block) && !(model.exportPart==="cv" && model.templateId==="ledger" &&
+             validLedgerContinuationBullet(block)))))
+        throw Error("DOCX Next invalid measured numbering track");
+      if (block.kind === "paragraph" && block.dateBackdrop &&
+          (part.id !== "cv" || part.layout.mode !== "classic" || !validCvDateBackdrop(block)))
+        throw Error("DOCX Next invalid measured date backdrop");
+      if (block.kind === "paragraph" && block.measuredInlineRule) {
+        const r = block.measuredInlineRule;
+        const contentWidth = part.page.widthMm - part.page.margins.left - part.page.margins.right -
+          (block.indentMm ?? 0) - (block.rightIndentMm ?? 0);
+        const pairedStockLedger = r.stockLedgerSideBar === true &&
+          r.masonryTrackWidthMm !== undefined && Boolean(block.leadingRule) &&
+          Math.abs((block.leadingRule?.widthMm ?? 0) - .99) <= .03 &&
+          Math.abs((block.leadingRule?.gapMm ?? 0) - 2.16) <= .05 &&
+          Math.round((block.exactLineHeightPt ?? 0) * 20) === 202 && twips(block.beforeMm) === 85 &&
+          Math.round((block.runs[0]?.style.sizePt ?? 0) * 2) === 19;
+        const pairedForest = r.pairedForestLeading === true &&
+          model.templateId === "forestFlow" && model.exportPart === "cv" &&
+          /^cv[.]section[.][^.]+[.]heading$/.test(block.id) &&
+          r.masonryTrackWidthMm === undefined && !r.stockLedgerSideBar && !r.stockEdelDark &&
+          Math.abs((block.leadingRule?.widthMm ?? 0)-0.8)<0.07 &&
+          Math.abs((block.leadingRule?.gapMm ?? 0)-2.5)<0.12 && !block.runs[0]?.style.allCaps;
+        const stockEdelDark = r.stockEdelDark === true && /^cv\.section\.(schule|erfahrung|sprachen|hobbys|staerken|referenzen)\.heading$/.test(block.id) &&
+          r.masonryTrackWidthMm === undefined && !r.stockLedgerSideBar && !block.runs[0]?.style.allCaps &&
+          block.runs[0]?.style.bold && block.exactLineHeightPt !== undefined &&
+          Math.round(block.exactLineHeightPt * 20) === 237 && contentWidth >= 171.8 && contentWidth <= 172.2;
+        if (part.id !== "cv" || part.layout.mode !== "classic" || block.role !== "heading" ||
+          block.align !== "left" || block.list || block.ruleColor || block.bottomRule ||
+          (r.stockEdelDark === true && !stockEdelDark) ||
+          Boolean(block.leadingRule) !== (pairedStockLedger || pairedForest) ||
+          (r.pairedForestLeading === true && !pairedForest) ||
+          (r.stockLedgerSideBar === true && !pairedStockLedger) || block.flowSurface || block.runs.length !== 1 ||
+          /[\r\n\t]/.test(block.runs[0].text) ||
+          ![r.xMm, r.yMm, r.widthMm, r.heightMm, r.opacity].every(Number.isFinite) ||
+          (r.masonryTrackWidthMm === undefined
+            ? r.xMm < (stockEdelDark || pairedForest ? 16 : 20) || r.widthMm < 45 || r.xMm + r.widthMm > contentWidth + 0.1
+            : !/^cv\.section\.(schule|erfahrung|sprachen|hobbys|staerken|referenzen)\.heading$/.test(block.id) ||
+              !block.runs[0].style.allCaps || !Number.isFinite(r.masonryTrackWidthMm) ||
+              r.masonryTrackWidthMm < 70 || r.masonryTrackWidthMm > contentWidth + (pairedStockLedger ? (block.indentMm ?? 0) : 0) + 0.1 ||
+              r.xMm < 14 || r.widthMm < 25 ||
+              r.xMm + r.widthMm > r.masonryTrackWidthMm + 0.1) ||
+          r.yMm < 0 || r.yMm + r.heightMm > 8 ||
+          r.heightMm < 0.14 || r.heightMm > 0.6 ||
+          r.opacity < 0.1 || r.opacity > 1 || !/^[0-9A-F]{6}$/.test(r.color))
+          throw Error("DOCX Next invalid measured inline rule");
       }
       if (block.kind === "paragraph" && block.flowSurface) {
         const s = block.flowSurface;
@@ -250,6 +338,10 @@ export function validateDossierDocModel(model: DossierDocModel): void {
           (s.spacingOwner !== undefined &&
             !["previous-block", "origin"].includes(s.spacingOwner)) ||
           (s.spacingOwner !== undefined && block.beforeMm !== 0) ||
+          (s.paintIndentMm !== undefined &&
+            (part.layout.mode !== "sidebar" || s.variant !== "rule" ||
+              !Number.isFinite(s.paintIndentMm) || s.paintIndentMm < 0 ||
+              s.paintIndentMm > (block.indentMm ?? 0))) ||
           ![s.widthMm, s.rowWidthMm, s.heightMm, s.paddingXMm, s.paddingYMm, s.outlineMm].every(
             Number.isFinite,
           ) ||
@@ -411,6 +503,8 @@ export function validateDossierDocModel(model: DossierDocModel): void {
               block.minimumLineHeightPt !== undefined)) ||
           (block.minimumLineHeightPt !== undefined &&
             (!Number.isFinite(block.minimumLineHeightPt) || block.minimumLineHeightPt <= 0)) ||
+          (block.exactLineHeightPt !== undefined &&
+            (!Number.isFinite(block.exactLineHeightPt) || block.exactLineHeightPt <= 0)) ||
           (block.indentMm !== undefined &&
             (!Number.isFinite(block.indentMm) ||
               block.indentMm < -margins.left ||
@@ -426,6 +520,208 @@ export function validateDossierDocModel(model: DossierDocModel): void {
             (run.style.backgroundColor !== undefined &&
               !/^[0-9A-F]{6}$/.test(run.style.backgroundColor)) ||
             (run.style.allCaps !== undefined && typeof run.style.allCaps !== "boolean") ||
+            (run.style.baselineLiftHalfPt !== undefined &&
+              (!Number.isInteger(run.style.baselineLiftHalfPt) || part.id !== "cv" ||
+                block.exactLineHeightPt === undefined || (block.list && !(model.exportPart==="cv" && part.layout.mode==="classic" && validStockFollowup(block,model.templateId)) && !(model.exportPart==="cv" && part.layout.mode==="classic" && validRepeatedRailReading(block,model.templateId)) && !validAuthoredListTrack(block) && !(model.exportPart==="cv" && part.layout.mode==="classic" && validDenseContinuationRole(block,model.templateId)) && !(model.exportPart==="cv" && part.layout.mode==="classic" && validGalleryContinuationInk(block,model.templateId)) && !(model.exportPart === "cv" && part.layout.mode === "classic" && validNeonContinuationOptics(block, model.templateId)) && !(model.exportPart==="cv" && part.layout.mode==="classic" && validContinuationBodyInk(block)) && !(model.exportPart==="cv" && model.templateId==="ledger" && part.layout.mode==="classic" && validLedgerContinuationBullet(block))) || block.flowSurface ||
+                !(
+                  validAuthoredListTrack(block) || (model.exportPart==="cv" && model.templateId==="ledger" && part.layout.mode==="classic" && validLedgerContinuationBullet(block)) ||
+                  (model.exportPart === "cv" && validSharedSingleLineLift(block)) ||
+                  (model.exportPart === "cv" && part.layout.mode === "classic" &&
+                    validStockTwoPageNameInk(block, model.templateId ?? "")) ||
+                  (model.exportPart === "cv" && part.layout.mode === "classic" &&
+                    validJointStockNameWidth(block, model.templateId ?? "")) ||
+                  (model.exportPart === "cv" && part.layout.mode === "classic" && validContinuationBodyInk(block)) ||
+                  (model.exportPart === "cv" && part.layout.mode === "classic" && validMeasuredTailOptics(block,model.templateId)) ||
+                  (model.exportPart==="cv" && part.layout.mode==="classic" && validRepeatedRailReading(block,model.templateId)) ||
+                  (model.exportPart === "cv" && part.layout.mode === "classic" &&
+                    validPairedOpeningPracticeWidth(block, model.templateId)) ||
+                  (model.exportPart === "cv" && part.layout.mode === "classic" && validOpeningPracticeInk(block)) ||
+                  (model.exportPart === "cv" && model.templateId === "sunrise" &&
+                    part.layout.mode === "classic" && validSunriseNarrowTailInk(block)) ||
+                  (model.exportPart==="cv" && part.layout.mode==="classic" && validDenseContinuationRole(block,model.templateId)) ||
+                  (model.exportPart==="cv" && part.layout.mode==="classic" && validGalleryContinuationInk(block,model.templateId)) ||
+                  (model.exportPart==="cv" && part.layout.mode==="classic" && validEdgeContinuationText(block,model.templateId)) ||
+                  (model.exportPart==="cv" && part.layout.mode==="classic" && validStockFollowup(block,model.templateId)) ||
+                  (model.exportPart === "cv" && part.layout.mode === "classic" && validOpeningRoleOptics(block, model.templateId)) ||
+                  (model.exportPart === "cv" && part.layout.mode === "classic" && validNeonContinuationOptics(block, model.templateId)) ||
+                  (model.exportPart === "cv" && model.templateId === "brief" && part.layout.mode === "classic" &&
+                    validMeasuredBriefBirthPitch(block, run)) ||
+                  (model.exportPart==="cv" && part.layout.mode==="classic" &&
+                    validTwoPageOpeningGlyph(block,run,model.templateId ?? "")) ||
+                  (model.exportPart==="cv" && model.templateId==="ledger" &&
+                    part.layout.mode==="classic" && validLedgerExtraText(block)) ||
+                  (model.exportPart === "cv" && part.layout.mode==="classic" &&
+                    validPairedContactInk(block, model.templateId)) ||
+                  (model.exportPart === "cv" && model.templateId==="neon" &&
+                    part.layout.mode==="sidebar" && part.layout.side==="right" && validNeonContactInk(block)) ||
+                  (model.exportPart === "cv" && model.templateId==="brief" &&
+                    part.layout.mode==="classic" && validMeasuredBriefContactBand(block)) ||
+                  (model.exportPart === "cv" && model.templateId==="modern" &&
+                    part.layout.mode==="classic" && validModernClassicMastheadInk(block)) ||
+                  (model.exportPart === "cv" && block.stockPortraitPracticeInk !== undefined &&
+                    /^cv\.entry\.erfahrung:[^.]+\.description$/.test(block.id) &&
+                    block.role === "body" && block.align === "left" && block.runs.length === 1 &&
+                    !block.fieldControls && !block.controlPlacement && !block.list &&
+                    !run.style.bold && !run.style.italic && !run.style.underline && !run.style.allCaps &&
+                    !run.style.backgroundColor && !/[\r\n\t]/.test(run.text) &&
+                    (block.stockPortraitPracticeInk === "blockig" && model.templateId === "blockig" &&
+                      part.layout.mode === "classic" && Math.round(block.exactLineHeightPt * 20) === 291 &&
+                      Math.round(run.style.sizePt*2) === 24 && run.style.horizontalScalePct === 92 &&
+                      Math.abs(run.style.trackingPt ?? 0) <= 0.1 && run.style.baselineLiftHalfPt === -2 ||
+                     model.templateId === "serioes" && part.layout.mode === "sidebar" &&
+                      part.layout.side === "right" && Math.round(block.exactLineHeightPt * 20) === 263 &&
+                      Math.round(run.style.sizePt * 2) === 21 && !run.style.trackingPt &&
+                      (run.style.horizontalScalePct ?? 0) >= 90 && (run.style.horizontalScalePct ?? 0) <= 92 &&
+                      (block.stockPortraitPracticeInk === "right-opening" &&
+                        run.style.horizontalScalePct === 91 && twips(block.rightIndentMm ?? 0) >= 300 &&
+                        twips(block.rightIndentMm ?? 0) <= 410 && run.style.baselineLiftHalfPt === 2 ||
+                       block.stockPortraitPracticeInk === "right-following" &&
+                        twips(block.rightIndentMm ?? 0) <= 100 && run.style.baselineLiftHalfPt === 5))) ||
+                  (model.exportPart === "cv" && part.layout.mode === "classic" &&
+                    block.stockSinglePracticeInk === model.templateId &&
+                    /^cv\.entry\.erfahrung:[^.]+\.description$/.test(block.id) &&
+                    block.role === "body" && block.align === "left" && block.runs.length === 1 &&
+                    !block.fieldControls && !block.controlPlacement && !block.list &&
+                    !run.style.bold && !run.style.italic && !run.style.underline && !run.style.allCaps &&
+                    !run.style.backgroundColor && !run.style.trackingPt && !/[\r\n\t]/.test(run.text) &&
+                    (block.stockSinglePracticeInk === "ledger" &&
+                      Math.round(block.exactLineHeightPt * 20) === 263 &&
+                      (Math.round(run.style.sizePt * 2) === 20 &&
+                       (run.style.horizontalScalePct ?? 0) >= 95 && (run.style.horizontalScalePct ?? 0) <= 97 &&
+                       run.style.baselineLiftHalfPt === 2 ||
+                       Math.round(run.style.sizePt * 2) === 19 &&
+                       [97,100].includes(run.style.horizontalScalePct ?? 100) && run.style.baselineLiftHalfPt === 1) ||
+                     block.stockSinglePracticeInk === "studio3" &&
+                      Math.round(block.exactLineHeightPt * 20) === 263 && run.style.baselineLiftHalfPt === -1 &&
+                      (Math.round(run.style.sizePt * 2) === 21 &&
+                       (run.style.horizontalScalePct ?? 0) >= 93 && (run.style.horizontalScalePct ?? 0) <= 97 ||
+                       Math.round(run.style.sizePt * 2) === 20 && run.style.horizontalScalePct === 90) ||
+                     block.stockSinglePracticeInk === "neon" &&
+                      Math.round(block.exactLineHeightPt * 20) === 231 &&
+                      Math.round(run.style.sizePt * 2) === 17 &&
+                      run.style.horizontalScalePct === undefined && run.style.baselineLiftHalfPt === 1)) ||
+                  (model.exportPart === "cv" && block.firstPracticeInkPhase !== undefined &&
+                    /^cv\.entry\.erfahrung:[^.]+\.description$/.test(block.id) &&
+                    block.role === "body" && block.align === "left" && block.runs.length === 1 &&
+                    !block.fieldControls && !block.controlPlacement && !block.list &&
+                    Math.round(run.style.sizePt * 2) === 21 && !run.style.bold && !run.style.italic &&
+                    !run.style.underline && !run.style.allCaps && !run.style.backgroundColor &&
+                    !/[\r\n\t]/.test(run.text) &&
+                    Math.abs(run.style.trackingPt ?? 0) <= 0.2 &&
+                    (run.style.horizontalScalePct ?? 100) >= 90 &&
+                    (run.style.horizontalScalePct ?? 100) <= 100 &&
+                    (block.firstPracticeInkPhase === "left-two" && model.templateId === "modern" &&
+                      part.layout.mode === "sidebar" && part.layout.side === "left" &&
+                      [263,290].includes(Math.round(block.exactLineHeightPt * 20)) &&
+                      run.style.baselineLiftHalfPt === 2 ||
+                     block.firstPracticeInkPhase === "right-two" && model.templateId === "neon" &&
+                      part.layout.mode === "sidebar" && part.layout.side === "right" &&
+                      Math.round(block.exactLineHeightPt * 20) === 263 && run.style.baselineLiftHalfPt === 1 ||
+                     block.firstPracticeInkPhase === "classic-four" && model.templateId === "studio3" &&
+                      part.layout.mode === "classic" &&
+                      Math.round(block.exactLineHeightPt * 20) === 263 && run.style.baselineLiftHalfPt === -2)) ||
+                  part.layout.mode === "classic" && validStockContactRowOptics(block) ||
+                  (model.exportPart === "cv" && model.templateId === "serioes" &&
+                    part.layout.mode === "classic" && block.serioesContinuationLanguageLead === true &&
+                    /^cv[.]entry[.]sprachen:[^.]+[.](name|level)$/.test(block.id) &&
+                    block.role === "body" && block.align === "left" && block.runs.length === 1 &&
+                    !block.fieldControls && !block.controlPlacement && !block.list && !block.flowSurface &&
+                    twips(block.beforeMm) === 0 && twips(block.afterMm) === 34 &&
+                    Math.round(block.exactLineHeightPt * 20) === (block.id.endsWith(".name") ? 249 : 252) &&
+                    Math.round(run.style.sizePt * 2) === 21 && run.style.color === "111111" &&
+                    Boolean(run.style.bold) === block.id.endsWith(".name") &&
+                    !run.style.italic && !run.style.underline && !run.style.allCaps &&
+                    !run.style.trackingPt && !run.style.horizontalScalePct && !run.style.backgroundColor &&
+                    !/[\r\n\t]/.test(run.text) && run.style.baselineLiftHalfPt === 2) ||
+                  part.layout.mode === "classic" && block.stockLanguageRowOptics === true &&
+                  /^cv\.entry\.sprachen:.+\.(name|level)$/.test(block.id) &&
+                  block.role === "body" && block.runs.length === 1 && block.align === "left" &&
+                  block.exactLineHeightPt >= 11.5 && block.exactLineHeightPt <= 14.5 &&
+                  !run.style.italic && !run.style.allCaps && !run.style.trackingPt &&
+                  run.style.baselineLiftHalfPt >= 3 && run.style.baselineLiftHalfPt <= 5 ||
+                  part.layout.mode === "classic" && block.stockSafeNameOptics === true && validReservedStockNameOptics(block) ||
+                  part.layout.mode === "classic" &&
+                  run.style.baselineLiftHalfPt >= 1 && run.style.baselineLiftHalfPt <= 6 &&
+                  /^cv\.entry\.(schule|erfahrung):.+\.(date|title|place|description)$/.test(block.id) ||
+                  part.layout.mode === "classic" && block.id === "cv.person.name" &&
+                  block.role === "heading" && block.align === "left" &&
+                  block.afterMm >= 1.7 && block.afterMm <= 2.6 &&
+                  block.exactLineHeightPt >= 28.95 && block.exactLineHeightPt <= 30.15 &&
+                  run.style.bold === true && !run.style.italic &&
+                  run.style.sizePt >= 28.45 && run.style.sizePt <= 29.24 &&
+                  run.style.baselineLiftHalfPt >= -6 && run.style.baselineLiftHalfPt <= -3 ||
+                  part.layout.mode === "classic" && block.role === "body" && block.align === "left" &&
+                  block.runs.length === 1 && block.exactLineHeightPt >= 10 && block.exactLineHeightPt <= 12.1 &&
+                  Math.round(run.style.sizePt * 2) === 16 && !run.style.horizontalScalePct &&
+                  !run.style.trackingPt && run.style.baselineLiftHalfPt >= -6 && run.style.baselineLiftHalfPt <= -2 &&
+                  /^cv\.entry\.(schule|erfahrung):.+\.(date|title|place|description)$/.test(block.id) ||
+                  part.layout.mode === "classic" && model.exportPart === "cv" &&
+                  model.templateId === "studio3" && block.stockContinuationPracticeBodyOptics === true &&
+                  /^cv\.entry\.erfahrung:[^.]+\.description$/.test(block.id) &&
+                  block.role === "body" && block.align === "left" && block.runs.length === 1 &&
+                  !block.fieldControls && !block.controlPlacement && !block.beforeMm &&
+                  twips(block.afterMm) >= 18 && twips(block.afterMm) <= 64 &&
+                  Math.round(block.exactLineHeightPt * 20) === 263 &&
+                  Math.round(run.style.sizePt * 2) === 21 && !run.style.bold && !run.style.italic &&
+                  !run.style.underline && !run.style.allCaps && !run.style.trackingPt &&
+                  !run.style.backgroundColor && !/[\r\n\t]/.test(run.text) &&
+                  Number.isInteger(run.style.horizontalScalePct) &&
+                  (run.style.horizontalScalePct ?? 0) >= 90 && (run.style.horizontalScalePct ?? 0) <= 97 &&
+                  run.style.baselineLiftHalfPt === -2 ||
+                  part.layout.mode === "classic" && block.stockClassicNameOptics === true &&
+                  block.id==="cv.person.name" && block.role==="heading" && block.align==="left" &&
+                  block.runs.length===3 && !block.beforeMm &&
+                  [580,640].includes(Math.round(block.exactLineHeightPt*20)) &&
+                  [58,64].includes(Math.round(run.style.sizePt*2)) &&
+                  run.style.bold && !run.style.italic && !run.style.allCaps &&
+                  !run.style.horizontalScalePct && [-4,-6,-7].includes(run.style.baselineLiftHalfPt) ||
+                  part.layout.mode === "classic" && block.reservedLedgerWrapSpans === true &&
+                  block.role === "body" && block.align === "left" && block.runs.length === 3 &&
+                  /^cv\.entry\.erfahrung:.+\.description$/.test(block.id) &&
+                  twips(block.beforeMm) === 0 && twips(block.afterMm) === 31 &&
+                  Math.round(block.exactLineHeightPt*20) === 221 &&
+                  run.style.sizePt === 8.5 && run.style.baselineLiftHalfPt === -2 &&
+                  !run.style.bold && !run.style.italic && !run.style.allCaps &&
+                  Number.isInteger(run.style.horizontalScalePct) &&
+                  (run.style.horizontalScalePct ?? 0) >= 90 && (run.style.horizontalScalePct ?? 0) <= 105 &&
+                  Math.abs(run.style.trackingPt ?? 0) <= .2 && !/[\r\n\t]/.test(run.text) &&
+                  Number.isFinite(block.rightIndentMm) && (block.rightIndentMm ?? 0) >= 0 &&
+                  (block.rightIndentMm ?? 0) <= 2 ||
+                  part.layout.mode === "sidebar" && block.role === "body" && block.align === "left" &&
+                  block.runs.length === 1 && block.exactLineHeightPt >= 11.7 && block.exactLineHeightPt <= 14.1 &&
+                  run.style.baselineLiftHalfPt >= 2 && run.style.baselineLiftHalfPt <= 6 &&
+                  /^cv\.entry\.erfahrung:.+\.(date|title|place)$/.test(block.id) ||
+                  part.layout.mode === "sidebar" && part.layout.side === "right" &&
+                  model.exportPart === "cv" && model.templateId === "modern" &&
+                  block.stableRightPortraitTwoLineBody === true &&
+                  /^cv\.entry\.erfahrung:[^.]+\.description$/.test(block.id) &&
+                  block.role === "body" && block.align === "left" && block.runs.length === 1 &&
+                  !block.fieldControls && !block.controlPlacement &&
+                  Math.round(block.exactLineHeightPt * 20) === 263 &&
+                  twips(block.rightIndentMm ?? 0) <= 112 &&
+                  Math.round(run.style.sizePt * 2) === 21 && !run.style.bold && !run.style.italic &&
+                  !run.style.underline && !run.style.allCaps && !run.style.trackingPt &&
+                  !/[\r\n\t]/.test(run.text) &&
+                  (run.style.horizontalScalePct ?? 100) >= 90 && (run.style.horizontalScalePct ?? 100) <= 92 &&
+                  [2,4].includes(run.style.baselineLiftHalfPt) && part.blocks.some(b => b.kind === "image" &&
+                    b.id === "cv.person.photo" && b.nativeOwner === "page-picture" && b.placement === "free" &&
+                    b.wrapMode === "none" && (b.xMm ?? 0) > part.page.widthMm / 2) ||
+                  part.layout.mode === "sidebar" && part.layout.side === "right" &&
+                  block.stockRightPortraitProseBaseline === true && !block.list &&
+                  /^cv\.entry\.erfahrung:[^.]+\.description$/.test(block.id) &&
+                  block.role === "body" && block.align === "left" && block.runs.length === 1 &&
+                  !block.fieldControls && !block.controlPlacement &&
+                  Math.round(block.exactLineHeightPt * 20) === 263 &&
+                  twips(block.rightIndentMm ?? 0) <= 100 &&
+                  Math.round(run.style.sizePt * 2) === 21 && !run.style.bold && !run.style.italic &&
+                  !run.style.allCaps && !run.style.trackingPt && !/[\r\n\t]/.test(run.text) &&
+                  (run.style.horizontalScalePct ?? 100) >= 90 && (run.style.horizontalScalePct ?? 100) <= 92 &&
+                  run.style.baselineLiftHalfPt === 3 && part.blocks.some(b => b.kind === "image" &&
+                    b.id === "cv.person.photo" && b.nativeOwner === "page-picture" && b.placement === "free" &&
+                    b.wrapMode === "none" && (b.xMm ?? 0) > part.page.widthMm / 2) ||
+                  part.layout.mode === "sidebar" && block.id === "cv.person.name" &&
+                  block.afterMm >= 4 && run.style.baselineLiftHalfPt >= -6 &&
+                  run.style.baselineLiftHalfPt <= -3))) ||
             (run.style.trackingPt !== undefined &&
               (!Number.isFinite(run.style.trackingPt) ||
                 Math.abs(run.style.trackingPt) > run.style.sizePt))
@@ -517,6 +813,17 @@ export function validateDossierDocModel(model: DossierDocModel): void {
         throw Error(`DOCX Next invalid measured page picture anchor ${block.id}`);
       if (
         block.kind === "image" &&
+        block.standalonePageAnchor !== undefined &&
+        (block.standalonePageAnchor !== true ||
+          block.id !== "cv.person.photo" ||
+          part.layout.side !== "left" ||
+          block.measuredPageAnchor !== true ||
+          block.verticalOrigin !== "margin" ||
+          block.wrapMode !== "none")
+      )
+        throw Error(`DOCX Next invalid standalone page picture anchor ${block.id}`);
+      if (
+        block.kind === "image" &&
         block.wrapMode !== undefined &&
         (block.wrapMode !== "none" ||
           block.placement !== "free" ||
@@ -581,6 +888,24 @@ export function validateDossierDocModel(model: DossierDocModel): void {
       )
         throw new Error(`DOCX Next invalid table geometry ${block.id}`);
       if (block.kind === "table") {
+        if (
+          block.rows.some(
+            (row) =>
+              row.spanContactColumns !== undefined &&
+              (row.spanContactColumns !== true ||
+                part.id !== "cv" ||
+                block.id !== "cv.person.contact" ||
+                block.position ||
+                block.widths.length !== 2 ||
+                row.cells[0]?.length !== 1 ||
+                row.cells[0][0].kind !== "paragraph" ||
+                row.cells[1]?.length ||
+                row.cellDecorations ||
+                row.cellRowSpans ||
+                block.rows.some((other) => other.cellRowSpans)),
+          )
+        )
+          throw Error("DOCX Next invalid full-width contact row");
         if (
           block.firstCellStartParagraph !== undefined &&
           (block.firstCellStartParagraph !== "one-twip" ||

@@ -37,8 +37,12 @@ export async function writer(source: string, target: string, format: "docx" | "p
   const engine = process.env.CV_QA_LO_KIT ?? process.env.CLASSIC_CV_QA_LO_KIT;
   if (!engine) throw new Error("Set CV_QA_LO_KIT to the LibreOfficeKit QA adapter.");
   const uri = (path: string) => pathToFileURL(resolve(path)).href;
+  const fontconfig = process.env.CV_QA_WRITER_FONTCONFIG_FILE;
   await run(engine, [uri(target + "-profile"), uri(source), uri(target), format], {
     timeout: 120_000,
+    // Apply the pinned test face to Writer only. Chrome must keep the exact
+    // same measurement environment and export the same editable package.
+    ...(fontconfig ? { env: { ...process.env, FONTCONFIG_FILE: fontconfig } } : {}),
   });
 }
 

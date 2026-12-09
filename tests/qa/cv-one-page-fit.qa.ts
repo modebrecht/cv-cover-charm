@@ -1,5 +1,6 @@
+import { LEGACY_DEMO_CV } from "../fixtures/legacy-demo-dossier";
 import { expect, test, type Page } from "@playwright/test";
-import { DEMO_CV, cvSectionOrder, type CvData, type CvDesign } from "../../src/components/cv/types";
+import { cvSectionOrder, type CvData, type CvDesign } from "../../src/components/cv/types";
 import { BASE_URL, waitEditorReady } from "../e2e/support/dossier-gallery-shared";
 import { collectDocument, documentRoots } from "./pagination-browser";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
@@ -8,7 +9,7 @@ import approvedProject from "../fixtures/import/modern-sidebar-from-23okt.json" 
 import { readZipEntries } from "../../src/lib/docx-next/zip";
 
 function fixture() {
-  const data = structuredClone(DEMO_CV);
+  const data = structuredClone(LEGACY_DEMO_CV);
   data.person.foto = "";
   data.schule = data.schule.slice(0, 1);
   data.erfahrung = data.erfahrung.slice(0, 1);

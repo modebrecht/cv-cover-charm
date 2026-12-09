@@ -86,6 +86,7 @@ export function useMeasuredTwoPageFit({
     }
     let cancelled = false;
     let frame = 0;
+    let measureDeadline: number | undefined;
     const evaluate = () => {
       if (
         cancelled ||
@@ -95,6 +96,15 @@ export function useMeasuredTwoPageFit({
         return;
       if (active.stage === "measure") {
         const measured = measureCvTwoPageFit(scope.current);
+        if (!measured) {
+          // Main and continuation geometry are committed independently.
+          // Retry pending geometry, not a valid measurement that cannot fit.
+          measureDeadline ??= performance.now() + 480;
+          if (performance.now() < measureDeadline) {
+            frame = requestAnimationFrame(evaluate);
+            return;
+          }
+        }
         const pages = measured && planCvMeasuredTwoPages(active.data, measured, sidebarKeys);
         if (!pages) {
           consumeCvPageFitMode(active.mode);

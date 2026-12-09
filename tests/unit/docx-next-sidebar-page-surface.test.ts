@@ -1,3 +1,4 @@
+import { walkBlocks } from "../../src/lib/docx-next/model";
 import { expect, test } from "bun:test";
 import { sidebarFixture } from "../fixtures/docx-next/sidebar";
 import { briefFixture } from "../fixtures/docx-next/brief";
@@ -79,4 +80,34 @@ test("every header story carries page-relative background paint without document
   expect(model.cv.page).toEqual(old.cv.page);
   expect(model.cover).toEqual(old.cover);
   expect(model.letter).toEqual(old.letter);
+});
+
+test("fixed CV stationery is not faded by the decorative opacity slider", () => {
+  const input = sidebarFixture("right");
+  input.cv.design.template = "neon";
+  const setting = "VITE_CV_FLOW_INSET_RAIL_PAINT_LAB";
+  const previous = process.env[setting];
+  process.env[setting] = "1";
+  try {
+    const build = (opacity: number) => {
+      input.cv.design.bgOpacity = opacity;
+      const model = buildDossierDocModel(input, { ...options, exportPart: "cv" });
+      return {
+        paper: model.cv.headerShapes?.filter((shape) =>
+          shape.repeat === "first" && ["F3EFFA", "D9CCED"].includes(shape.fill?.color ?? "")),
+        contents: walkBlocks(model.cv.blocks).filter((b) => b.kind === "paragraph")
+          .map((b) => [b.id, b.runs.map((r) => r.text).join(""), b.beforeMm, b.afterMm]),
+        page: model.cv.page,
+      };
+    };
+    const dark = build(1), off = build(0), quarter = build(0.25);
+    expect(dark.paper?.length).toBe(2);
+    expect(off.paper).toEqual(dark.paper);
+    expect(quarter.paper).toEqual(dark.paper);
+    expect(off.contents).toEqual(quarter.contents);
+    expect(off.page).toEqual(quarter.page);
+  } finally {
+    if (previous === undefined) delete process.env[setting];
+    else process.env[setting] = previous;
+  }
 });

@@ -4,6 +4,7 @@ import {
   DEMO_CV,
   customSectionFromPreset,
   ensureFixedFamilySection,
+  fixedFamilySection,
 } from "../../src/components/cv/types";
 
 describe("CV custom section presets", () => {
@@ -95,11 +96,8 @@ describe("CV custom section presets", () => {
     expect(DEMO_CV.sectionOrder?.slice(0, 3)).toEqual(["person", "custom:familie", "schule"]);
   });
 
-  test("uses the requested family example in the demo CV", () => {
+  test("leaves the fixed family section blank in the classroom example", () => {
     const family = DEMO_CV.customSections?.find((section) => section.id === "familie");
-    expect(JSON.stringify(family)).toContain("Monika Müller");
-    expect(JSON.stringify(family)).toContain("Peter Müller");
-    expect(JSON.stringify(family)).toContain("Aline");
-    expect(JSON.stringify(family)).toContain("Jaro");
+    expect(family).toEqual(fixedFamilySection());
   });
 });

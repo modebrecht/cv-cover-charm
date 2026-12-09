@@ -239,7 +239,7 @@ export const DEMO_LETTER: LetterData = {
   datum: "15.11.2026",
   betreff: "Bewerbung um eine Lehrstelle als Informatiker/in EFZ",
   anrede: "Guten Tag Herr Weber",
-  text: "Die Informatik begeistert mich, weil ich gerne logisch denke, Probleme löse und Neues ausprobiere. Deshalb bewerbe ich mich mit grossem Interesse um die Lehrstelle als Informatikerin EFZ bei der Beispiel AG.\n\nIn der Schule arbeite ich besonders gerne an Aufgaben, bei denen ich selbstständig Lösungen entwickeln kann. Ich bin zuverlässig, lerne schnell und arbeite gerne im Team.\n\nGerne möchte ich Ihr Unternehmen und den Beruf bei einem persönlichen Gespräch oder einer Schnupperlehre näher kennenlernen. Ich freue mich über Ihre Rückmeldung.",
+  text: "Während meiner Schnupperlehre bei der Beispiel AG im September 2026 durfte ich bei Supportaufgaben mithelfen und ein kleines Python-Skript testen. Mir hat gefallen, einen Fehler Schritt für Schritt zu suchen und dann zu prüfen, ob meine Lösung funktioniert. Deshalb bewerbe ich mich bei Ihnen um die Lehrstelle als Informatikerin EFZ ab August 2027.\n\nAuch in meiner Freizeit programmiere ich kleine Spiele. Wenn etwas nicht klappt, probiere ich verschiedene Lösungen aus. Beim Schnuppern hat mir gefallen, dass ich selbst ausprobieren und bei Fragen das Team um Hilfe bitten konnte.\n\nÜber eine Einladung zu einem persönlichen Gespräch freue ich mich.",
   richTextHtml: "",
   gruss: "Freundliche Grüsse",
   unterschrift: "Lea Müller",

@@ -440,6 +440,9 @@ export type TemplateDefinition = {
   };
   /** Quiet page paint independent of running contact chrome; repeats in native header stories. */
   pageMotifs?: Partial<Record<"cover" | "letter" | "cv", readonly TemplateMotif[]>>;
+  /** Fixed stationery remains opaque when no scoped composition profile is active. */
+  defaultBasePageMotifs?: Partial<Record<"letter" | "cv", readonly TemplateMotif[]>>;
+
   /** Serialize page paint by declared layers for consistent native importer stacking. */
   pagePaintOrder?: "layer";
   artwork: readonly { asset: string; semanticText: false }[];
@@ -6569,6 +6572,7 @@ export const NEON: TemplateDefinition = {
     },
   },
   pageMotifs: { letter: [], cv: NEON_CLASSIC_CV_SURFACE },
+  defaultBasePageMotifs: { cv: NEON_CLASSIC_CV_SURFACE },
 };
 const VERLAUF_CARD: readonly TemplateMotif[] = [
   {

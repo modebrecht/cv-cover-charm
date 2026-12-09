@@ -102,3 +102,36 @@ test("restoring a legacy icon selection removes icons in all stored branches bef
   for (const scope of ["shared", "letter", "cv"] as const)
     expect(state[scope].headerInlineSeparator).toBe("dot");
 });
+
+test("a standalone native CV resolves its own palette when the structural letter is not saved", () => {
+  const source = input();
+  source.settings.chrome!.sync = true;
+  source.settings.chrome!.shared.headerMode = "compact";
+  const realPair = resolveDossierChromeSnapshot(source, source.settings.chrome!);
+  expect(realPair.cv.options.resolvedPalette?.colors.primary).toBe(
+    source.letter.design.colors.primary,
+  );
+  source.settings.chromeMissingDocuments = { letter: true };
+  const before = JSON.stringify(source);
+  const standalone = resolveDossierChromeSnapshot(source, source.settings.chrome!);
+  const withoutPlaceholder = resolveDossierChromeSnapshot(
+    { cover: source.cover, cv: source.cv, letter: null },
+    source.settings.chrome!,
+  );
+  expect(standalone.cv).toEqual(withoutPlaceholder.cv);
+  expect(standalone.cv.options.resolvedPalette?.colors.primary).toBe(
+    source.cv.design.colors.primary,
+  );
+  expect(JSON.stringify(source)).toBe(before);
+});
+
+test("a placeholder does not override explicitly saved shared chrome colours", () => {
+  const source = input();
+  source.settings.chromeMissingDocuments = { letter: true };
+  source.settings.chrome!.sync = true;
+  source.settings.chrome!.shared.headerBackgroundColor = "#294189";
+  source.settings.chrome!.shared.footerBackgroundColor = "#473625";
+  const cv = resolveDossierChromeSnapshot(source, source.settings.chrome!).cv;
+  expect(cv.options.headerBackgroundColor).toBe("#294189");
+  expect(cv.options.footerBackgroundColor).toBe("#473625");
+});

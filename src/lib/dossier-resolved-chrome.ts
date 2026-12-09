@@ -16,20 +16,30 @@ import {
   withDossierChromeDocumentContent,
 } from "@/lib/dossier-chrome-content";
 
+/** Missing authored documents may have an empty structural placeholder in an
+ * exporter. That placeholder must not own synchronized palette intent. */
+export type DossierChromeMissingDocuments = { letter?: true; cv?: true };
+
 /** Capture semantic chrome before asynchronous export work starts. */
 export function resolveDossierChromeSnapshot(
   documents: {
     cover: CoverPdfDocument | null;
     letter: LetterPdfDocument | null;
     cv: CvPdfDocument | null;
+    settings?: { chromeMissingDocuments?: DossierChromeMissingDocuments };
   },
   state: DossierChromeState,
 ) {
+  const missing = documents.settings?.chromeMissingDocuments;
+  const real = {
+    letter: missing?.letter ? null : documents.letter,
+    cv: missing?.cv ? null : documents.cv,
+  };
   const shared = state.sync
     ? resolveDossierContact({
         cover: documents.cover?.data,
-        letter: documents.letter?.data,
-        cv: documents.cv?.data,
+        letter: real.letter?.data,
+        cv: real.cv?.data,
       })
     : null;
   const resolve = (scope: "letter" | "cv") => {
@@ -45,7 +55,7 @@ export function resolveDossierChromeSnapshot(
         document?.design.template ?? "brief",
         document?.design.colors ?? {},
         resolveDossierChromePalette(
-          { letter: documents.letter?.design, cv: documents.cv?.design },
+          { letter: real.letter?.design, cv: real.cv?.design },
           state,
           scope,
         ),
