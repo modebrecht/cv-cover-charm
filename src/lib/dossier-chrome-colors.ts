@@ -14,6 +14,20 @@ export function dossierChromePaletteDefaults(template: string, colors: Record<st
   };
 }
 
+/** Colours exposed as the shared Chrome CSS variables. Sparse authored palettes
+ * use the same fallback in browser decorations and native decoration models. */
+export function dossierChromePaintSlots(template: string, colors: Record<string, string>) {
+  const chrome = dossierChromePaletteDefaults(template, colors);
+  const palette = cvPalette(colors);
+  return {
+    primary: chrome.header,
+    secondary: colors.secondary ?? chrome.footer,
+    accent: colors.accent ?? chrome.footer,
+    paper: colors.bg ?? palette.paper,
+    ink: colors.ink ?? palette.ink,
+  };
+}
+
 function normalizedHex(value: string | null | undefined): string | null {
   if (!value) return null;
   const color = value.trim().toLowerCase();

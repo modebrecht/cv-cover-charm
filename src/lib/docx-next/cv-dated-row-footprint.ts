@@ -3,6 +3,7 @@ import { twips } from "./xml";
 
 export type CvDatedRowFootprint = {
   heightMm: number;
+  preserveDenseFootprint?: true;
   /** Measured advance of a two-line Web description for native line verification. */
   oneLineNative?: { advancePerPt: number; widthMm: number };
   body: { id: string; text: string; lines: number }[];
@@ -30,9 +31,15 @@ export function applyMeasuredCvDatedRowFootprints(
   const tight = compactReserveMm !== undefined;
   const blocks = walkBlocks(part.blocks);
   const affected: NativeFootprint[] = [];
+  const denseRows: NativeFootprint[] = [];
+  const proofCount = Object.values(packet.rows).filter((row) => row.preserveDenseFootprint).length;
+  const pageRoomMm = part.page.heightMm - part.page.margins.bottom - packet.inkBottomMm;
+  const allowDense =
+    tight && proofCount === 1 && pageRoomMm >= -0.5 && pageRoomMm <= 12 &&
+    Number.isFinite(compactReserveMm) && (compactReserveMm ?? 0) >= 6;
   if (
     tight &&
-    (remaining < twips(2) ||
+    ((remaining < twips(2) && !allowDense) ||
       blocks.some(
         (block) =>
           block.kind === "image" ||
@@ -68,7 +75,8 @@ export function applyMeasuredCvDatedRowFootprints(
       row.cellDecorations ||
       row.cellRowSpans ||
       row.spanContactColumns ||
-      tight !== Boolean(proof.oneLineNative)
+      tight !== Boolean(proof.oneLineNative || (allowDense && proof.preserveDenseFootprint)) ||
+      (tight && !proof.preserveDenseFootprint && remaining < twips(2))
     )
       continue;
     let height = 1,
@@ -94,7 +102,7 @@ export function applyMeasuredCvDatedRowFootprints(
         p.exactLineHeightPt < 7 ||
         !Number.isFinite(p.afterMm) ||
         p.afterMm < 0 ||
-        (last ? !p.id.endsWith(".description") || ![2, 3].includes(m.lines) : m.lines !== 1)
+        (last ? !p.id.endsWith(".description") || !(proof.preserveDenseFootprint ? [4] : [2, 3]).includes(m.lines) : m.lines !== 1)
       )
         return false;
       const line = Math.round(p.exactLineHeightPt * 20);
@@ -103,7 +111,10 @@ export function applyMeasuredCvDatedRowFootprints(
       return true;
     });
     if (!valid || !added || Math.abs(height - twips(proof.heightMm)) > twips(1.8)) continue;
-    if (tight) {
+    if (tight && proof.preserveDenseFootprint) {
+      denseRows.push({ table, height: twips(proof.heightMm),
+        added: Math.max(0, twips(proof.heightMm) - height) });
+    } else if (tight) {
       const p = body.at(-1) as Paragraph;
       const run = p.runs[0];
       const railWidth = table.columnWidthsMm?.[0];
@@ -133,7 +144,7 @@ export function applyMeasuredCvDatedRowFootprints(
       remaining -= added;
     }
   }
-  if (!tight || !affected.length || affected.length > 2) return;
+  if (!tight || (!affected.length && !denseRows.length) || affected.length > 2) return;
   const headings = blocks.filter(
     (block): block is Paragraph =>
       block.kind === "paragraph" &&
@@ -145,6 +156,22 @@ export function applyMeasuredCvDatedRowFootprints(
       block.kind === "paragraph" &&
       /^cv\.entry\.(schule|erfahrung|custom:).+\.description$/.test(block.id),
   );
+  if (denseRows.length === 1 && headings.length >= 4 && headings.length <= 8 &&
+      descriptions.length >= 8 && descriptions.length <= 12) {
+    // Reuse only the reserve removed from this measured page. A minimum
+    // preserves its footprint without forcing a break inside editable text.
+    const lead = 1.5, tail = 0.52;
+    const dense = denseRows[0];
+    const tailCount = descriptions.filter((p) => !p.id.startsWith("cv.entry.custom:")).length;
+    const cost = headings.length * twips(lead) + tailCount * twips(tail) + dense.added;
+    if (cost <= twips((compactReserveMm ?? 0) + Math.max(0, pageRoomMm - 1))) {
+      dense.table.rows[0].minimumHeightMm = ((dense.height + twips(tail)) * 25.4) / 1440;
+      for (const p of headings) p.beforeMm += lead;
+      for (const p of descriptions) if (!p.id.startsWith("cv.entry.custom:")) p.afterMm += tail;
+      return;
+    }
+  }
+  if (!affected.length) return;
   const lead = 1;
   const tail = 0.38;
   const cost =

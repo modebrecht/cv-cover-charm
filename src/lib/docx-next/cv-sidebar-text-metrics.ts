@@ -11,6 +11,13 @@ export function canMeasureCabinSidebar(source: DossierAppSnapshot) {
   );
 }
 
+export function canMeasureBriefCabinSidebar(source: DossierAppSnapshot) {
+  return source.cv.design.template === "brief" &&
+    source.cv.design.font === "freundlich" &&
+    source.settings.cvLayout === "sidebar" &&
+    !source.cv.design.useElements;
+}
+
 export type CvSidebarPhotoRect = {
   xMm: number;
   yMm: number;
@@ -60,6 +67,8 @@ export type CvSidebarTextMetrics = {
       lineHeightPt: number;
       normalLineHeightFactor: number;
       documentScale: number;
+      visibleLineCount?: number;
+      unbrokenTextWidthPt?: number;
       listIndentMm?: number;
       listMarkerStyle?: Pick<TextStyle, "color" | "bold">;
       beforeMm: number;
@@ -96,6 +105,8 @@ export type CvSidebarTextMetrics = {
     "first" | "continuation",
     {
       sidebarColor: string;
+      /** Paint-only rectangle. It never determines the native table or text tracks. */
+      insetRailPaint?: { xMm: number; yMm: number; widthMm: number; heightMm: number };
       readingPlane: { color: string; opacity: number };
     }
   >;

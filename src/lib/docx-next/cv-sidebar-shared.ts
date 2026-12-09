@@ -19,6 +19,7 @@ export function composeSharedCvSidebar(
   twoPagePreview = false,
   differentContactContinuation = false,
   measuredAutomaticSidePhoto?: CvSidebarPhotoRect,
+  measuredAutomaticSidePhotoPaint?: CvSidebarPhotoRect,
 ): void {
   if (part.layout.mode !== "sidebar") throw Error("DOCX Next shared grid requires Sidebar");
   const { rail, mainText, sideText } = first;
@@ -132,8 +133,27 @@ export function composeSharedCvSidebar(
               Math.min(part.page.heightMm, measured.nextTextTopMm ?? part.page.heightMm) + 0.05 &&
             Math.abs(measured.widthMm - widthMm) <= 1.5 &&
             Math.abs(measured.heightMm - heightMm) <= 1.5;
+          // The Sidebar's authored zoom can scale the pictured portrait
+          // without shrinking the reserve above the editable contact story.
+          // Project only a certified default portrait frame, not its owner,
+          // border, original crop or any of the current flow geometry.
+          const paint = measuredAutomaticSidePhotoPaint;
+          const frame = image.frame;
+          const measuredPaintWidth = target === side && block.id === "cv.person.photo" &&
+            !useMeasured && !differentContactContinuation &&
+            Math.abs(widthMm - 28) < 0.02 && frame?.heightRatio === 1.25 &&
+            frame.zoom === 1 && frame.xPct === 50 && frame.yPct === 50 &&
+            (frame.borderWidthMm ?? 0) <= 0.3 &&
+            paint && [paint.xMm, paint.yMm, paint.widthMm, paint.heightMm].every(Number.isFinite) &&
+            Math.abs(paint.xMm - area.leftMm) <= 0.65 &&
+            widthMm - paint.widthMm >= 0.85 && widthMm - paint.widthMm <= 2.25 &&
+            Math.abs(paint.heightMm - paint.widthMm * frame.heightRatio) <= 0.18 &&
+            paint.yMm >= 0 && paint.yMm + paint.heightMm <= part.page.heightMm
+              ? paint.widthMm
+              : undefined;
+          const picture = measuredPaintWidth === undefined ? image : { ...image, widthMm: measuredPaintWidth };
           pagePictures.push({
-            ...image,
+            ...picture,
             placement: "free",
             coordinateOrigin: "page",
             nativeOwner: "page-picture",
@@ -160,8 +180,9 @@ export function composeSharedCvSidebar(
             sourceLayout: {
               xMm: useMeasured ? measured.xMm : area.leftMm,
               yMm: useMeasured ? measured.yMm : area.topMm,
-              widthMm,
-              minimumHeightMm: heightMm,
+              widthMm: picture.widthMm,
+              minimumHeightMm: measuredPaintWidth === undefined
+                ? heightMm : imageZoneExtent(picture).heightMm,
             },
           });
           continue;

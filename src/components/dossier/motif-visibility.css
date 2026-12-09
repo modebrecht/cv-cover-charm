@@ -105,3 +105,28 @@
   content: none !important;
   display: none !important;
 }
+
+/* Chromium can drop the long separately composited Edge strip when a live
+ * preview is scaled below one half. Paint the same translucent strip directly
+ * on its sheet at narrow preview sizes, with the existing motif slider. */
+@media (max-width: 767px) {
+  @supports (background-image: linear-gradient(to right, color-mix(in srgb, black 25%, transparent), transparent)) {
+    [data-editor-preview-scale]
+      [data-dossier-document="cv"][data-export-mode="false"][data-cv-template="edge"]
+      [data-cv-background="motif"] > [data-dossier-sheet-background="edge"] {
+      --edge-live-rail: color-mix(
+        in srgb,
+        var(--edge-live-rail-color) calc(var(--dossier-motif-opacity, 1) * 100%),
+        transparent
+      );
+      background-image: linear-gradient(to right, var(--edge-live-rail) 0 7mm, transparent 7mm);
+    }
+
+    [data-editor-preview-scale]
+      [data-dossier-document="cv"][data-export-mode="false"][data-cv-template="edge"]
+      [data-cv-background="motif"] > [data-dossier-sheet-background="edge"]
+      [data-dossier-signature-part="edge-rail"] {
+      visibility: hidden;
+    }
+  }
+}

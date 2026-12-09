@@ -35,6 +35,8 @@ import { paintPng } from "./artwork";
 import { planPartSections, type PlannedSection } from "./section-plan";
 import { tableColumnWidths } from "./layouts";
 import { nativeTextShapeRun } from "./native-text-shape";
+import { cvDateBackdropRun } from "./cv-date-backdrop";
+import { measuredInlineRuleRun } from "./native-inline-cv-rule";
 import { nativePictureFrameRun } from "./native-picture-frame";
 import { halfWidthRubricRow } from "./cv-half-width-row";
 import {
@@ -254,7 +256,7 @@ export async function renderDossierDocx(
     throw Error("DOCX Next table after-spacing requires the explicit candidate gate");
   if (
     storyBlocks.some(
-      (b) => b.kind === "paragraph" && (b.flowSurface || b.fieldControls || b.tabStopsMm),
+      (b) => b.kind === "paragraph" && (b.flowSurface || b.measuredInlineRule || b.dateBackdrop || b.fieldControls || b.tabStopsMm),
     ) &&
     !options.allowUnacceptedModelIssues
   )
@@ -605,6 +607,14 @@ export async function renderDossierDocx(
         // than relying on importers to honour a page-Y anchor inside a cell.
         yMm: bodyCellPaintIds.has(value.id) ? geometry.yMm - page.margins.top : geometry.yMm,
         ...(bodyCellPaintIds.has(value.id) ? { verticalOrigin: "paragraph" as const } : {}),
+        // A full-width paint fragment in the Sidebar table uses the same
+        // margin-relative X as the other non-wrapping, page-owned pictures.
+        // Do not change the paragraph Y, body story, page grid or image.
+        ...(import.meta.env.VITE_CV_FLOW_BODY_CHROME_MARGIN_X_LAB === "1" &&
+        bodyCellPaintIds.has(value.id) && value.id.startsWith("cv.chrome-paint.first.") &&
+        page.widthMm === 210 && page.heightMm === 297 && geometry.xMm === 0 &&
+        page.margins.left >= 15 && page.margins.left <= 30
+          ? { wrapMode: "none" as const } : {}),
         gapMm: 0,
         // The CV's structural anchor lives in its native table. Page paint
         // must remain independent of that cell's bounds, like its ordinary photo.
@@ -810,7 +820,7 @@ export async function renderDossierDocx(
             maxHeightMm: s.heightMm,
             placement: "free",
             coordinateOrigin: "content",
-            xMm: (block.indentMm ?? 0) + indentMm,
+            xMm: (s.paintIndentMm ?? block.indentMm ?? 0) + indentMm,
             yMm: -s.paddingYMm,
             gapMm: 0,
           },
@@ -831,6 +841,9 @@ export async function renderDossierDocx(
           true,
         );
       }
+      if (block.dateBackdrop) surface = cvDateBackdropRun(block, ++drawingId);
+      if (block.measuredInlineRule)
+        surface = measuredInlineRuleRun(block, indentMm, ++drawingId);
       return renderParagraph(block, surface, indentMm);
     }
     if (block.kind === "paragraph-frame")

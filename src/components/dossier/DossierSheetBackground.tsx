@@ -697,7 +697,10 @@ export function DossierSheetBackground({
       data-dossier-sheet-background={template}
       data-letter-paper-override={paperColor ?? undefined}
       className="absolute inset-0 overflow-hidden"
-      style={{ backgroundColor: paperColor ?? palette.paper }}
+      style={{
+        backgroundColor: paperColor ?? palette.paper,
+        ...(String(template) === "edge" ? { "--edge-live-rail-color": primary } : {}),
+      } as CSSProperties}
       aria-hidden="true"
     >
       <MotifLayer>

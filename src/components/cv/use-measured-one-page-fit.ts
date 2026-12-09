@@ -95,10 +95,20 @@ export function useMeasuredOnePageFit({
     }
     let cancelled = false;
     let frame = 0;
+    let readyBy: number | undefined;
     const evaluate = () => {
       if (cancelled || getCvPageFitMode() !== "one" || getCvPageFitRevision() !== active.revision)
         return;
       const demand = measureCvOnePageDemand(scope.current);
+      if (demand === null && !fixedSecondPage) {
+        // The normalized flow can still be pending while the first two
+        // animation frames have already elapsed. Do not abandon the request.
+        readyBy ??= performance.now() + 480;
+        if (performance.now() < readyBy) {
+          frame = requestAnimationFrame(evaluate);
+          return;
+        }
+      }
       if (demand === null || fixedSecondPage) {
         consumeCvPageFitMode("one");
         onNotice?.(

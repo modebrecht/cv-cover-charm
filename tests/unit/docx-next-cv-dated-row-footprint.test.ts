@@ -147,3 +147,55 @@ test("a close two-line row on a compact sheet retains an editable native footpri
   expect(full.rail.rows[0].minimumHeightMm).toBeUndefined();
   expect(full.heading.beforeMm).toBe(0);
 });
+
+test("restore a measured four-line footprint on a proven compact sheet without locking text", () => {
+  const { part, rail, heading, packet, description } = denseFixture();
+  const before = structuredClone(description.runs);
+  applyMeasuredCvDatedRowFootprints(part, packet, 13);
+  expect(twips(rail.rows[0].minimumHeightMm!)).toBe(1841 + twips(0.52));
+  expect(heading.beforeMm).toBe(1.5);
+  expect(description.runs).toEqual(before);
+  expect(rail.rows[0].keepTogether).toBe(false);
+});
+
+test("reject a stale, duplicate, overfull or unfunded four-line footprint", () => {
+  for (const option of ["stale", "duplicate", "overfull", "no reserve"] as const) {
+    const { part, rail, heading, packet } = denseFixture();
+    if (option === "stale") packet.rows[id].body[2].text += " changed";
+    if (option === "duplicate") packet.rows["another"] = structuredClone(packet.rows[id]);
+    if (option === "overfull") packet.inkBottomMm = 294;
+    applyMeasuredCvDatedRowFootprints(part, packet, option === "no reserve" ? 2 : 13);
+    expect(rail.rows[0].minimumHeightMm).toBeUndefined();
+    expect(heading.beforeMm).toBe(0);
+  }
+});
+
+function denseFixture() {
+  const { part, rail } = fixture();
+  part.page.margins.bottom = 5;
+  const body = structuredClone(proof.rows[id].body);
+  body[2].lines = 4;
+  const packet = {
+    inkBottomMm: 290,
+    rows: {
+      [id]: { heightMm: (1841 * 25.4) / 1440, body, preserveDenseFootprint: true as const },
+    } as Record<string, { heightMm: number; body: typeof body; preserveDenseFootprint: true }>,
+  };
+  const headings = ["schule", "erfahrung", "sprachen", "referenzen"].map((rubric) => ({
+    ...field("heading", 280, 24),
+    id: `cv.section.${rubric}.heading`,
+  }));
+  part.blocks.unshift(...headings);
+  for (let i = 0; i < 7; i++)
+    part.blocks.push({
+      ...field("description", 279, 28),
+      id: `cv.entry.erfahrung:other-${i}.description`,
+    });
+  return {
+    part,
+    rail,
+    heading: headings[0],
+    packet,
+    description: rail.rows[0].cells[1][2] as Paragraph,
+  };
+}

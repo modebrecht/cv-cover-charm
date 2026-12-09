@@ -66,7 +66,7 @@ import { composeCvSidebar } from "./cv-sidebar-composition";
 import { composeSharedCvSidebar, continueCvSidebarAtExperience } from "./cv-sidebar-shared";
 import { applyCvSidebarTypography } from "./cv-sidebar-typography";
 import { composeTwoPageCvSidebar } from "./cv-sidebar-two-page";
-import { canMeasureCabinSidebar, type CvSidebarTextMetrics } from "./cv-sidebar-text-metrics";
+import { canMeasureCabinSidebar, canMeasureBriefCabinSidebar, type CvSidebarTextMetrics } from "./cv-sidebar-text-metrics";
 import { cvSidebarGeometry, cvSidebarPhotoWidthMm } from "@/components/cv/sidebar-geometry";
 import { sidebarPlan, smartNameSize } from "@/components/cv/intelligence";
 import { cvContentBox, cvFrameFor, cvSurface } from "@/components/cv/archetype";
@@ -198,8 +198,12 @@ export function buildDossierDocModel(
   const capturedInteriorMetrics = options.interiorTextMetrics;
   const capturedSidebarMetrics = options.cvSidebarTextMetrics;
   const cabinSidebar = capturedSidebarMetrics?.cabin === true;
+  const briefCabinSidebar = cabinSidebar && exportPart === "cv" &&
+    options.cvTwoPage === true && !!capturedSidebarMetrics?.fieldPages &&
+    canMeasureBriefCabinSidebar(input);
   if (
     cabinSidebar &&
+    !briefCabinSidebar &&
     (!options.cvSidebarContinuationEntryId ||
       !capturedSidebarMetrics?.opening ||
       !canMeasureCabinSidebar(input))
@@ -284,12 +288,20 @@ export function buildDossierDocModel(
     Object.entries(capturedInteriorMetrics.textRoles ?? {}).every(
       ([id, role]) => id.startsWith("cv.") && role.style.font === "Trebuchet MS",
     );
+  const reviewedBriefSidebarFlowPacket = exportPart === "cv" &&
+    options.cvTwoPage === true && cabinSidebar && !!twoPageMembership &&
+    canMeasureBriefCabinSidebar(input) &&
+    capturedInteriorMetrics?.profile.startsWith("brief-freundlich-v1;") &&
+    Object.keys(capturedInteriorMetrics.headers).length === 0 &&
+    Object.keys(capturedInteriorMetrics).every((key) =>
+      ["version", "sourceKey", "profile", "headers", "cvDatedEntryGaps", "cvPageFlow"].includes(key));
   if (
     capturedInteriorMetrics &&
     (capturedInteriorMetrics.version !== 1 ||
       capturedInteriorMetrics.sourceKey !== JSON.stringify(input) ||
       (!capturedInteriorMetrics.profile.startsWith("brief-sans-v1;") &&
         !reviewedBriefCvFontPacket &&
+        !reviewedBriefSidebarFlowPacket &&
         !serifClassicRolePacket &&
         !serifEntryAdvancePacket))
   )
@@ -2700,6 +2712,13 @@ export function buildDossierDocModel(
           (cvPart.layout.side === "right" || !capturedSidebarMetrics?.longFlow)
           ? capturedSidebarMetrics?.automaticSidePhoto
           : undefined,
+        exportPart === "cv" && sidebarPhoto &&
+          // These independent composers already own both the portrait and
+          // its physical lead; a preliminary resize would change that lead.
+          !capturedSidebarMetrics?.physical?.sidePhoto && !capturedSidebarMetrics?.opening?.photo &&
+          import.meta.env.VITE_CV_FLOW_SIDEBAR_PHOTO_PAINT_SIZE_LAB === "1"
+          ? capturedSidebarMetrics?.automaticSidePhoto
+          : undefined,
       );
     } else {
       composeCvSidebar(
@@ -2721,8 +2740,11 @@ export function buildDossierDocModel(
     const designColors = target.id === "cover" ? cover.colors : input[target.id].design.colors;
     // The authored cover already owns its structural paint. Historical
     // page motifs remain available to the other cover compositions.
+    const defaultStationery = import.meta.env.VITE_CV_FLOW_INSET_RAIL_PAINT_LAB === "1" &&
+      target.id !== "cover" && !profile?.baseMotifs
+        ? template.defaultBasePageMotifs?.[target.id] : undefined;
     const policies =
-      (target.id === "cover" && structuralCoverMotifs) || (serioesCv && target.id === "cv")
+      (target.id === "cover" && structuralCoverMotifs) || (serioesCv && target.id === "cv") || defaultStationery
         ? undefined
         : (profile?.motifs ?? template.pageMotifs?.[target.id]);
     const compactForeground =
@@ -2774,16 +2796,38 @@ export function buildDossierDocModel(
               theme.paper,
             ),
           };
-    if (profile?.baseMotifs) {
+    const fixedStationery = profile?.baseMotifs ?? defaultStationery;
+    if (fixedStationery) {
       const baseColors = { ...motifColors };
-      const defaultColumnPaint = target.id === "cv" && cvProfile?.reviewedDefaultColumnPaint &&
+      const reviewedBlockigTwoPageRail = import.meta.env.VITE_CV_FLOW_BLOCKIG_TWO_PAGE_RAIL_PAINT_LAB === "1" &&
+        cv.design.template === "blockig" && cvProfile?.owner === "blockig" &&
+        capturedInteriorMetrics?.cvPageFlow?.pages === 2 && !cv.data.person.foto && !settings.margins?.cv;
+      // The stock sheet rail's paint is independent of the portrait and the
+      // body layout. For a measured one-page CV, retain the same inner paper
+      // edge as the reviewed two-page stock frame without touching its text.
+      const reviewedBlockigSinglePageRail =
+        import.meta.env.VITE_CV_FLOW_BLOCKIG_SINGLE_PAGE_RAIL_PAINT_LAB === "1" &&
+        cv.design.template === "blockig" && cvProfile?.owner === "blockig" &&
+        capturedInteriorMetrics?.cvPageFlow?.pages === 1 && !settings.margins?.cv;
+      const defaultColumnPaint = target.id === "cv" &&
+        (cvProfile?.reviewedDefaultColumnPaint || reviewedBlockigTwoPageRail ||
+          reviewedBlockigSinglePageRail) &&
         settings.cvLayout === "classic" && !cv.design.useElements &&
         !cv.design.paperColor && !Object.keys(cv.design.colors).length &&
-        (cv.design.bgOpacity ?? 0.25) === 0.25;
+        ((cv.design.bgOpacity ?? 0.25) === 0.25 ||
+          (reviewedBlockigSinglePageRail && cv.design.bgOpacity === 0.06));
       const reviewedBaseMotifs = defaultColumnPaint
-        ? profile.baseMotifs.map((motif) => {
+        ? fixedStationery.map((motif) => {
             if (motif.shape !== "rect" || motif.xFraction !== 0 || motif.topMm !== 0 ||
                 motif.heightMm !== 297 || motif.fillSlot !== "primary") return motif;
+            if (reviewedBlockigSinglePageRail && Math.abs(motif.widthFraction * 210 - 19) < 0.001) {
+              // A single native canvas sample (8 px/mm) preserves the visible
+              // rail edge in the high-resolution preview as well as the PDF.
+              // Keep the system's measured stock paint; user colours never
+              // enter this branch.
+              return { ...motif, fillSlot: undefined, widthFraction: motif.widthFraction - 1 / (8 * 210),
+                fillColor: compositeTextColor(color(baseColors.primary, theme.accent), "FFFFFF", 0.962) };
+            }
             // The column meets an opaque paper plane in the Web preview. Keep
             // its inner edge on the inner preview pixel before baking the rail.
             const pxPerMm = 96 / 25.4;
@@ -2791,7 +2835,7 @@ export function buildDossierDocModel(
             return { ...motif, fillSlot: undefined, widthFraction: cssPixelWidth / PAGE.WIDTH,
               fillColor: compositeTextColor(color(baseColors.primary, theme.accent), "FFFFFF", 0.96) };
           })
-        : profile.baseMotifs;
+        : fixedStationery;
       // Blending each input colour with the same underlay commutes with
       // composing the gradient group. Keep the opaque writing card outside it.
       const motifGroup = letterProfile?.motifGroupColorSlots ?? cvProfile?.motifGroupColorSlots;
@@ -2950,6 +2994,19 @@ export function buildDossierDocModel(
                 : input[target.id].design.paperColor,
             theme.paper,
           );
+    // Brief owns its writing surface in the editor, independently from the
+    // cover. Keep the native page paint and bands, but do not inherit the
+    // Modern cover's quiet gray in the measured classic portrait opening.
+    // The non-portrait Brief flow retains its own body paint, including
+    // the anti-alias underlay of its denser and continued text.
+    const matchAuthoredBriefPaper =
+      import.meta.env.VITE_CV_FLOW_AUTHORED_BRIEF_PAPER_LAB === "1" &&
+      exportPart === "cv" && target.id === "cv" &&
+      cv.design.template === "brief" && target.layout.mode === "classic" &&
+      Boolean(cv.data.person.foto) && !target.blocks.some((block) => block.kind === "page-break") &&
+      !cv.design.paperColor &&
+      !cv.design.useElements && !Object.keys(cv.design.colors).length &&
+      paper === "FAFAFA" && resolveCvPalette(cv.design).paper === "#ffffff";
     if (paper !== "FFFFFF")
       target.artwork.unshift({
         kind: "decorative-artwork",
@@ -2958,7 +3015,7 @@ export function buildDossierDocModel(
           ? { paintLayer: 0 }
           : {}),
         semanticText: false,
-        fill: { color: paper },
+        fill: { color: matchAuthoredBriefPaper ? "FFFFFF" : paper },
         xMm: 0,
         yMm: 0,
         widthMm: target.page.widthMm,
@@ -3482,7 +3539,7 @@ export function buildDossierDocModel(
             },
     templateId: template.id,
     theme,
-    fonts: { ...fonts.result(), embedding: cabinSidebar ? "cabin" : "disabled" },
+    fonts: { ...fonts.result(), embedding: cabinSidebar && !briefCabinSidebar ? "cabin" : "disabled" },
     cover: coverPart,
     letter: letterPart,
     cv: cvPart,

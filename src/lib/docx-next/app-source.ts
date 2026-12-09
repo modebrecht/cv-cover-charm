@@ -175,7 +175,11 @@ function supportsClassicFullRows(source: DossierAppSnapshot, standalone: boolean
         return (
           (page === 1 || (key !== "person" && page === 2 &&
             (["modern", "brief", "serioes", "neon"].includes(design.template) ||
-              (standalone && ["studio3", "ledger"].includes(design.template))))) &&
+              (standalone && (["studio3", "ledger"].includes(design.template) ||
+                (import.meta.env.VITE_CV_FLOW_REVIEW_TWO_PAGE_COHORT_LAB === "1" &&
+                  ["prism", "orbit", "aurora"].includes(design.template)) ||
+                (import.meta.env.VITE_CV_FLOW_PROBE_TWO_PAGE_MATRIX_LAB === "1" &&
+                  Boolean(registeredAppCvProfile(design.template)))))))) &&
           width === "full" &&
           (positioning === "flow" ||
             (design.template === "modern" && key === "referenzen" && page === 2)) &&
@@ -233,6 +237,8 @@ export function assertAppDocxNextSource(
   const serioesCv = serioesDossier || isSerioesStandaloneCv(source, part);
   const profileLetter = reviewedAppSourceLetter(source, part);
   const profileCv = reviewedAppClassicCv(source, part);
+  const measuredBriefSidebar = part === "cv" && briefCv && source.settings.cvLayout === "sidebar" &&
+    !source.cv.design.useElements && hasExplicitSecondCvPage(source.cv);
   if (
     (includes("cover") &&
       source.cover.template !== "modern" &&
@@ -254,6 +260,7 @@ export function assertAppDocxNextSource(
           !((profileCv?.owner === "studio3" ||
             (part === "cv" && REVIEWED_STANDALONE_MASONRY.has(source.cv.design.template))) &&
             supportsClassicMasonry(source)) &&
+          !measuredBriefSidebar &&
           !(part === "cv" &&
             REVIEWED_STANDALONE_SIDEBARS.has(source.cv.design.template) &&
             source.settings.cvLayout === "sidebar" && !source.cv.design.useElements)
@@ -271,7 +278,7 @@ export function assertAppDocxNextSource(
             ? "Der CV-Word-Download unterstützt «Modern» mit seitlicher Spalte, vollen Rubriken oder Masonry sowie «Brief», «Seriös», «Human», «Editorial», «Warm», «Mono Luxe», «Edel», «Horizont», «Rahmen», «Forest Flow», «Edel Dark», «Studio 3», «Colorful», «Blockig», «Kolumne», «Sonne», «Studio», «Neon», «Aurora», «Verlauf», «Citrus», «Edge», «Glow», «Horizon», «Sunrise», «Violet Pulse», «Studio 2», «Warm 2», «Warm 3», «Verlauf 2», «Verlauf 3», «Ledger», «Prism», «Orbit», «Cove», «Ribbon», «Diagonal» und «Gallery» im klassischen Layout mit durchgehend fliessenden, vollen Rubriken. Bitte verwende sonst den PDF-Download."
             : "Der Word-Download unterstützt «Modern» mit seitlicher Spalte, vollen Rubriken oder fliessenden Masonry-Rubriken sowie vollständige «Brief»-, «Seriös»-, «Human»-, «Editorial»-, «Warm»-, «Mono-Luxe»-, «Edel»-, «Horizont»-, «Rahmen»-, «Forest-Flow»-, «Edel-Dark»-, «Studio-3»-, «Colorful»-, «Blockig»-, «Kolumne»-, «Sonne»-, «Studio»-, «Neon»-, «Aurora»-, «Verlauf»-, «Citrus»-, «Edge»-, «Glow»-, «Horizon»-, «Sunrise»-, «Violet-Pulse»-, «Studio-2»-, «Warm-2»-, «Warm-3»-, «Verlauf-2»-, «Verlauf-3»-, «Ledger»-, «Prism»-, «Orbit»-, «Cove»-, «Ribbon»-, «Diagonal»- und «Gallery»-Dossiers im klassischen Layout. Für gemischte oder nicht unterstützte Dossiers bitte den PDF-Download verwenden.",
     );
-  if (briefCv && source.cv.data.person.foto && classicCvPhotoPosition(source) === "left")
+  if (briefCv && !measuredBriefSidebar && source.cv.data.person.foto && classicCvPhotoPosition(source) === "left")
     throw new DocxDownloadError(
       "Bei «Brief» das Foto rechts oder frei platzieren, um Word herunterzuladen. Alternativ kannst du das PDF herunterladen.",
     );
@@ -524,8 +531,11 @@ function prepareAppWordLayout(source: DossierAppSnapshot, part?: DocumentPart["i
   }
   if (includes("cv")) {
     const design = source.cv.design;
-    if (source.settings.cvLayout === "classic")
+    const sharedBrowserProof = import.meta.env.VITE_CV_FLOW_AUTHORED_PROOF_LAB === "1";
+    if (source.settings.cvLayout === "classic" || sharedBrowserProof)
       source.settings.cvPreviewFont = design.font;
+    if (sharedBrowserProof && source.settings.chrome)
+      source.settings.cvPreviewChrome = structuredClone(source.settings.chrome);
     design.font =
       design.template === "brief" && design.font === "freundlich"
         ? "freundlich"

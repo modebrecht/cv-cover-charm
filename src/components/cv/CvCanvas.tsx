@@ -400,6 +400,7 @@ export function CvCanvas({
     let frame = 0;
     const current = () =>
       !cancelled && getCvPageFitMode() === "auto" && getCvPageFitRevision() === pageFitRevision;
+    let readyBy: number | undefined;
     const evaluate = async () => {
       if (!current()) return;
       const scope = geometryScopeRef.current;
@@ -407,12 +408,18 @@ export function CvCanvas({
       const masonry = [
         ...(scope?.querySelectorAll("[data-cv-page] [data-cv-section-masonry]") ?? []),
       ];
-      const fits =
+      const measured =
         demand !== null &&
-        demand <= 1 &&
-        cvOnePageTrialFits(scope) &&
         masonry.length > 0 &&
         masonry.every((group) => group.getAttribute("data-cv-masonry-measured") === "true");
+      // Trial pagination and rubric heights arrive on different React commits.
+      // Pending geometry is not a negative result for this candidate.
+      readyBy ??= performance.now() + 480;
+      if (!measured && performance.now() < readyBy) {
+        frame = requestAnimationFrame(() => void evaluate());
+        return;
+      }
+      const fits = measured && demand <= 1 && cvOnePageTrialFits(scope);
       const wordOk = fits && (await verify(autoMasonryData.sectionLayouts).catch(() => false));
       if (!current()) return;
       if (wordOk) {

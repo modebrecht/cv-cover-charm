@@ -7,6 +7,7 @@ import { paintCoveCompactFooter, paintCoveCompactMasthead } from "../../src/lib/
 import { firstPageChromePaint } from "../../src/lib/docx-next/page-artwork";
 import { composeSourceCompactBands } from "../../src/lib/docx-next/compact-chrome";
 import { DEFAULT_DOSSIER_CHROME_STATE } from "../../src/lib/dossier-chrome";
+import { dossierChromePaintSlots } from "../../src/lib/dossier-chrome-colors";
 import { COVE } from "../../src/lib/docx-next/templates";
 describe("Cove shared asymmetric stationery", () => {
   test("fixtures retain semantic identities and portable deterministic data", () => {
@@ -83,6 +84,13 @@ describe("Cove shared asymmetric stationery", () => {
     if (!band) throw Error("Cove compact header paint missing");
     expect(band.fill?.color).toMatch(/^[0-9A-F]{6}$/);
     validateDecoration(band);
+    const slots = dossierChromePaintSlots("cove", {});
+    const nativeFoot = part.headerShapes?.filter((shape) => shape.id.startsWith("cv.compact.footer.wash:slot:"));
+    const toInk = (css: string) => css.replace("#", "").toUpperCase();
+    expect(nativeFoot?.map((shape) => shape.fill?.color)).toEqual([
+      toInk(slots.primary),
+      toInk(slots.secondary),
+    ]);
   });
   test("disabled header has quiet paint, while first/contact and continuation own one bay", () => {
     const none = buildDossierDocModel(coveFixture("none"));

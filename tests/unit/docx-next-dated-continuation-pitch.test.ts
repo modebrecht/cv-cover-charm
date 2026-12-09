@@ -141,3 +141,25 @@ test("do not restore compact pitch alongside a row floor or without measured roo
     expect(tails).toEqual(old);
   }
 });
+
+test("use a rendered surface's owned padding as heading lead, and restore only the native row cadence", () => {
+  const { part, proof, tails, heading } = compactFixture();
+  const old = structuredClone(tails);
+  heading.minimumLineHeightPt = 10;
+  heading.flowSurface = {
+    widthMm: 45,
+    rowWidthMm: 170,
+    heightMm: 6,
+    paddingXMm: 0,
+    paddingYMm: 1.25,
+    ink: "111111",
+    outlineMm: 0,
+  };
+  applyCvDatedCompactPitch(part, 287, proof, 7);
+  expect(heading.beforeMm).toBe(0);
+  expect(heading.flowSurface.paddingYMm).toBe(1.25);
+  expect(tails.map((p, i) => p.afterMm - old[i].afterMm)).toEqual(
+    old.map((p) => p.afterMm + mm(32) - p.afterMm),
+  );
+  expect(tails.map((p) => p.runs)).toEqual(old.map((p) => p.runs));
+});

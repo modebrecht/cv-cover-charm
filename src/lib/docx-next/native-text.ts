@@ -1,3 +1,8 @@
+import { provenBlockigContinuationWidth } from "./cv-gallery-continuation-ink";
+import { provenEdgeContinuationRun } from "./cv-edge-continuation-text";
+import { provenPairedOpeningPracticeRun } from "./cv-paired-opening-practice-width";
+import { provenMeasuredColorfulRun, provenTwoPageNarrowPracticeRun } from "./cv-two-page-practice-width";
+import { ledgerContinuationMarkerWidth } from "./cv-ledger-continuation-ink";
 import type { Paragraph, ParagraphFrameBlock, TextRun } from "./model";
 import { xml, twips } from "./xml";
 import { NATIVE_BOUNDARY_HEIGHT_MM } from "./flow-boundaries";
@@ -21,12 +26,12 @@ function imageControl(id: string, content: string, instanceId: number, picture: 
     throw new Error("DOCX Next invalid picture control identity");
   return `<w:sdt><w:sdtPr><w:alias w:val="${xml(id)}"/><w:tag w:val="${xml(id)}"/><w:id w:val="${instanceId}"/>${picture ? "<w:picture/>" : ""}</w:sdtPr><w:sdtContent>${content}</w:sdtContent></w:sdt>`;
 }
-function runProperties(style: TextRun["style"]): string {
+function runProperties(style: TextRun["style"], minHorizontalScale = 90): string {
   if (style.horizontalScalePct !== undefined &&
-      (!Number.isInteger(style.horizontalScalePct) || style.horizontalScalePct < 90 || style.horizontalScalePct > 129))
+      (!Number.isInteger(style.horizontalScalePct) || style.horizontalScalePct < minHorizontalScale || style.horizontalScalePct > 129))
     throw Error("DOCX Next invalid native horizontal advance");
 
-  return `<w:rPr><w:rFonts w:ascii="${xml(style.font)}" w:hAnsi="${xml(style.font)}"/><w:b w:val="${style.bold ? 1 : 0}"/><w:i w:val="${style.italic ? 1 : 0}"/>${style.allCaps !== undefined ? `<w:caps w:val="${style.allCaps ? 1 : 0}"/>` : ""}<w:color w:val="${xml(style.color)}"/>${style.trackingPt !== undefined ? `<w:spacing w:val="${Math.round(style.trackingPt * 20)}"/>` : ""}${style.horizontalScalePct === undefined ? "" : `<w:w w:val="${style.horizontalScalePct}"/>`}${style.kerning === undefined ? "" : `<w:kern w:val="${style.kerning ? 0 : 32767}"/>`}<w:sz w:val="${Math.round(style.sizePt * 2)}"/><w:szCs w:val="${Math.round(style.sizePt * 2)}"/><w:u w:val="${style.underline ? "single" : "none"}"/>${style.backgroundColor ? `<w:shd w:val="clear" w:color="auto" w:fill="${style.backgroundColor}"/>` : ""}</w:rPr>`;
+  return `<w:rPr><w:rFonts w:ascii="${xml(style.font)}" w:hAnsi="${xml(style.font)}"/><w:b w:val="${style.bold ? 1 : 0}"/><w:i w:val="${style.italic ? 1 : 0}"/>${style.allCaps !== undefined ? `<w:caps w:val="${style.allCaps ? 1 : 0}"/>` : ""}<w:color w:val="${xml(style.color)}"/>${style.trackingPt !== undefined ? `<w:spacing w:val="${Math.round(style.trackingPt * 20)}"/>` : ""}${style.horizontalScalePct === undefined ? "" : `<w:w w:val="${style.horizontalScalePct}"/>`}${style.kerning === undefined ? "" : `<w:kern w:val="${style.kerning ? 0 : 32767}"/>`}${style.baselineLiftHalfPt === undefined ? "" : `<w:position w:val="${style.baselineLiftHalfPt}"/>`}<w:sz w:val="${Math.round(style.sizePt * 2)}"/><w:szCs w:val="${Math.round(style.sizePt * 2)}"/><w:u w:val="${style.underline ? "single" : "none"}"/>${style.backgroundColor ? `<w:shd w:val="clear" w:color="auto" w:fill="${style.backgroundColor}"/>` : ""}</w:rPr>`;
 }
 function run(value: TextRun): string {
   const tokens = value.text
@@ -40,7 +45,7 @@ function run(value: TextRun): string {
           : `<w:t xml:space="preserve">${xml(token)}</w:t>`,
     )
     .join("");
-  return `<w:r>${runProperties(value.style)}${tokens}</w:r>`;
+  return `<w:r>${runProperties(value.style, (provenMeasuredColorfulRun(value) || provenPairedOpeningPracticeRun(value)) ? 88 : (provenTwoPageNarrowPracticeRun(value) || provenEdgeContinuationRun(value) || provenBlockigContinuationWidth(value)) ? 89 : 90)}${tokens}</w:r>`;
 }
 export function paragraph(
   value: Paragraph,
@@ -82,7 +87,11 @@ export function paragraph(
   const runs = value.runs
     .map((r) => (value.fieldControls && r.fieldId ? control(r.fieldId, run(r)) : run(r)))
     .join("");
-  const props = `<w:pPr><w:pStyle w:val="${style}"/><w:keepNext w:val="${value.keepNext ? 1 : 0}"/><w:keepLines w:val="${value.keepLines ? 1 : 0}"/>${frameProperties}<w:widowControl/>${value.list ? `<w:numPr><w:ilvl w:val="0"/><w:numId w:val="${numberingId}"/></w:numPr>` : ""}${rule}${tabs}<w:spacing w:before="${twips(value.beforeMm)}" w:after="${twips(value.afterMm)}" ${lineSpacing}/>${value.indentMm !== undefined || value.rightIndentMm !== undefined || value.listIndentMm !== undefined ? `<w:ind w:left="${twips((value.indentMm ?? 0) + (value.listIndentMm ?? 0))}"${value.rightIndentMm === undefined ? "" : ` w:right="${twips(value.rightIndentMm)}"`}${value.listIndentMm === undefined ? "" : ` w:hanging="${twips(value.listIndentMm)}"`}/>` : ""}<w:jc w:val="${value.align === "justify" ? "both" : value.align}"/>${value.list && value.runs[0] ? runProperties({ ...value.runs[0].style, ...value.listMarkerStyle }) : ""}</w:pPr>`;
+  const markerStyle = value.authoredListTabMm && value.runs[0] ? {
+    ...value.runs[0].style, horizontalScalePct: undefined, trackingPt: undefined, baselineLiftHalfPt: undefined,
+  } : value.runs[0]?.style;
+  const props = `<w:pPr><w:pStyle w:val="${style}"/><w:keepNext w:val="${value.keepNext ? 1 : 0}"/><w:keepLines w:val="${value.keepLines ? 1 : 0}"/>${frameProperties}<w:widowControl/>${value.list ? `<w:numPr><w:ilvl w:val="0"/><w:numId w:val="${numberingId}"/></w:numPr>` : ""}${rule}${tabs}<w:spacing w:before="${twips(value.beforeMm)}" w:after="${twips(value.afterMm)}" ${lineSpacing}/>${value.indentMm !== undefined || value.rightIndentMm !== undefined || value.listIndentMm !== undefined ? `<w:ind w:left="${twips((value.indentMm ?? 0) + (value.listIndentMm ?? 0))}"${value.rightIndentMm === undefined ? "" : ` w:right="${twips(value.rightIndentMm)}"`}${value.listIndentMm === undefined ? "" : ` w:hanging="${twips(value.listIndentMm)}"`}/>` : ""}<w:jc w:val="${value.align === "justify" ? "both" : value.align}"/>${value.list && markerStyle ? runProperties({ ...markerStyle, ...value.listMarkerStyle,
+    ...(ledgerContinuationMarkerWidth(value)===113 ? {horizontalScalePct:113,baselineLiftHalfPt:2} : {}) }) : ""}</w:pPr>`;
   if (value.controlPlacement === "field-runs") return `<w:p>${props}${drawingRuns}${runs}</w:p>`;
   if (frame || value.controlPlacement === "inline")
     // Keep the complete field inside its native paragraph for frames or guarded placement probes.

@@ -22,7 +22,7 @@ import { compositeTextColor } from "./docx-next/colors";
 import { cvWordLayout } from "./docx-next/layouts";
 import { CV_TWO_PAGE_EXPORT_ERROR, DocxDownloadError } from "./docx-next/download-error";
 import {
-  canMeasureCabinSidebar,
+  canMeasureCabinSidebar, canMeasureBriefCabinSidebar,
   type CvSidebarTextMetrics,
 } from "./docx-next/cv-sidebar-text-metrics";
 import type { DossierAppSnapshot } from "./docx-next/source";
@@ -153,7 +153,8 @@ export async function captureCvSidebarTextMetrics(
   captureTwoPages = false,
   captureOpening = false,
 ): Promise<CvSidebarTextMetrics> {
-  const cabin = captureOpening && !captureTwoPages && canMeasureCabinSidebar(source);
+  const briefCabin = captureTwoPages && canMeasureBriefCabinSidebar(source);
+  const cabin = briefCabin || (captureOpening && !captureTwoPages && canMeasureCabinSidebar(source));
   if (
     cvWordLayout(source.settings.cvLayout) !== "sidebar" ||
     (!cabin &&
@@ -161,7 +162,8 @@ export async function captureCvSidebarTextMetrics(
       (!captureOpening ||
         effectiveDossierFont(source.cv.design.template, source.cv.design.font) !==
           FONT_STACKS.sans)) ||
-    !profile.startsWith("brief-sans-v1;")
+    !(profile.startsWith("brief-sans-v1;") ||
+      (briefCabin && profile.startsWith("brief-freundlich-v1;")))
   )
     throw Error("DOCX Next: Sidebar-Schriftprüfung benötigt das geprüfte Sans-Profil.");
   const resolved = resolveDossierChromeSnapshot(
@@ -337,7 +339,9 @@ export async function captureCvSidebarTextMetrics(
         opacity *= Number(getComputedStyle(node).opacity);
       const textPaint = sidebarPaint(css.color);
       const style = {
-        font: useCabin ? "Cabin" : "Arial",
+        // Measured Browser Cabin geometry is independent from the editable
+        // Word face. The ordinary package writer sets Trebuchet MS.
+        font: useCabin && !briefCabin ? "Cabin" : "Arial",
         sizePt: sizePx * 0.75 * zoom,
         color: compositeTextColor(textPaint.color, paper, opacity * textPaint.alpha),
         bold: weight >= 600,
@@ -359,10 +363,35 @@ export async function captureCvSidebarTextMetrics(
       )
         if (node.querySelector("[data-dossier-field-id]") === el)
           beforeMm += mm(number(getComputedStyle(node).marginTop)) * cvDocumentZoom(node);
+      let visibleLineCount: number | undefined;
+      let unbrokenTextWidthPt: number | undefined;
+      if (import.meta.env.VITE_CV_FLOW_TERRACOTTA_MEASURED_GRID_LAB === "1" &&
+          source.cv.design.template === "terracotta" &&
+          /^(cv\.person\.name|cv\.section\.[^.]+\.heading|cv\.entry\.erfahrung:[^.]+\.title)$/.test(id)) {
+        // The measurement clone can be narrower than the already composed
+        // sheet; use the actual sheet only for matching, unfragmented text.
+        const selector = id === "cv.person.name" ? "[data-cv-name]" :
+          `[data-dossier-field-id="${CSS.escape(id)}"]`;
+        const painted = [...host.querySelectorAll<HTMLElement>(`[data-cv-page] ${selector}`)]
+          .filter(node => !node.closest("[data-cv-measure-page], [data-cv-sidebar-flow-measure]") &&
+            !node.hasAttribute("data-cv-sidebar-fragment") && (node.textContent ?? "").trim() === text);
+        const r=document.createRange();
+        r.selectNodeContents(painted.length === 1 ? painted[0] : el);
+        const seen:number[]=[];
+        for(const x of r.getClientRects())
+          if(x.width>0 && x.height>0 && !seen.some(y=>Math.abs(y-x.top)<1))seen.push(x.top);
+        if(seen.length)visibleLineCount=seen.length;
+        if (id.endsWith(".title")) {
+          const track = style.trackingPt * (Array.from(shown).length - 1);
+          unbrokenTextWidthPt = sourceWidth / 48 * style.sizePt + track;
+        }
+      }
       result.fields[id] = {
         text,
         style,
         documentScale: zoom,
+        ...(visibleLineCount === undefined ? {} : { visibleLineCount }),
+        ...(unbrokenTextWidthPt === undefined ? {} : { unbrokenTextWidthPt }),
         lineHeightPt: linePx * 0.75 * zoom,
         normalLineHeightFactor: normalFactor(css, weight, stack),
         beforeMm,
@@ -581,7 +610,27 @@ export async function captureCvSidebarTextMetrics(
       const rail = page?.querySelector<HTMLElement>("[data-cv-sidebar]");
       const plane = page?.querySelector<HTMLElement>("[data-cv-surface]");
       if (!rail || !plane) throw Error("DOCX Next: Sidebar-Flächen fehlen.");
+      let insetRailPaint: CvSidebarTextMetrics["surfaces"]["first"]["insetRailPaint"];
+      if (import.meta.env.VITE_CV_FLOW_INSET_RAIL_PAINT_LAB === "1" &&
+          !result.physical && pages.length <= 2) {
+        const frame = page.getBoundingClientRect(), box = rail.getBoundingClientRect();
+        if (frame.width > 0 && frame.height > 0) {
+          const xMm = (box.left - frame.left) * 210 / frame.width;
+          const yMm = (box.top - frame.top) * 297 / frame.height;
+          const widthMm = box.width * 210 / frame.width;
+          const heightMm = box.height * 297 / frame.height;
+          // Zero-to-edge full height surfaces keep their established geometry.
+          // Only project a distinct inset, opaque decoration on the real sheet.
+          if ([xMm,yMm,widthMm,heightMm].every(Number.isFinite) &&
+              xMm >= 0 && xMm + widthMm <= 210.1 && widthMm >= 40 && widthMm <= 85 &&
+              yMm >= 8 && yMm <= 90 && heightMm >= 180 &&
+              yMm + heightMm > 275 && yMm + heightMm <= 291 &&
+              solidSurface(rail).opacity === 1)
+            insetRailPaint = { xMm, yMm, widthMm, heightMm };
+        }
+      }
       result.surfaces[repeat as "first" | "continuation"] = {
+        ...(insetRailPaint ? { insetRailPaint } : {}),
         sidebarColor: sidebarColor(rail, result.physical?.transparentRail),
         readingPlane: solidSurface(plane),
       };

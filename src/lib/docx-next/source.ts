@@ -41,6 +41,8 @@ export type DossierAppSnapshot = {
     cvLayout?: CvLayoutInput;
     /** The canonical preview uses the authored face, independently of Word. */
     cvPreviewFont?: CvDesign["font"];
+    /** Author-facing chrome geometry, before Word-specific reserves are selected. */
+    cvPreviewChrome?: DossierChromeState;
     sidebarSide?: "left" | "right";
     placements?: Partial<CvPlacements>;
     cvAlignment?: Alignment;

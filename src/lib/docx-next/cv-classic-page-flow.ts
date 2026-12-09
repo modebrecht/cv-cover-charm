@@ -1,3 +1,4 @@
+import { applyCvReadingGeometry, fitMeasuredSingleLinePractice, fitMeasuredTwoLinePractice } from "./cv-layout-projection";
 import { applyCvDatedCompactPitch, CV_COMPACT_DESCRIPTION_TRIM_MM } from "./cv-dated-compact-pitch";
 import { applyCvDatedOpeningRhythm } from "./cv-dated-dense-opening";
 import { applyCvDatedContinuationPitch } from "./cv-dated-continuation-pitch";
@@ -277,6 +278,17 @@ export function applyMeasuredCvPageRhythm(
         const dateId = block.id.slice(0, -9) + ".date";
         const dateMetric = splitMetrics[dateId] ?? flow.fields[dateId];
         if (dateMetric?.page) fitMeasuredCvDateRail(block, dateMetric.dateAdvance);
+        const authored = dateMetric?.dateInk;
+        const rail = block.rows.length === 1 && block.rows[0].cells[0]?.length === 1
+          ? block.rows[0].cells[0][0] : undefined;
+        if (dateMetric?.page && authored && /^[A-F0-9]{6}$/.test(authored.hex) &&
+            rail?.kind === "paragraph" && rail.id === dateId && rail.runs.length === 1) {
+          const run = rail.runs[0];
+          // Leave explicitly styled native runs and all other dates untouched.
+          // Copy only confirmed visible calendar ink, never the face or the spacing.
+          if (run.text.trim() === authored.text && run.style.color === "111111")
+            run.style = { ...run.style, color: authored.hex };
+        }
       }
       // Word requires a paragraph after each language table. It is structure,
       // not another blank line between levels, so give it the minimum height.
@@ -350,6 +362,12 @@ export function applyMeasuredCvPageRhythm(
     applyMeasuredCvDatedRowFootprints(
       part, flow.datedRowFootprints, flow.tightPages?.includes(1) ? compactReserveMm : undefined,
     );
+  if (flow.pages === 1 && !flow.tightPages?.includes(1))
+    applyCvReadingGeometry(part, flow.readingGeometry);
+  if (flow.pages === 1 && !flow.tightPages?.includes(1))
+    fitMeasuredTwoLinePractice(part, flow.twoLinePractice);
+  if (part.layout.mode === "classic" && flow.pages === 1)
+    fitMeasuredSingleLinePractice(part, flow.singleLinePractice);
   if (flow.pages === 1 && flow.tightPages?.includes(1))
     applyCvDatedCompactPitch(part, flow.pageInkBottomMm?.[0], flow.datedCompactPitch, compactReserveMm);
 }

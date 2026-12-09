@@ -31,6 +31,7 @@ import {
   type LetterPdfDocument,
 } from "@/lib/dossier-pdf-document";
 import { downloadCombinedDossierPdf } from "@/lib/dossier-pdf";
+import { CvRasterCaptureError } from "@/lib/cv-pdf-raster-ink";
 import type { PdfAdvisoryConsent } from "@/lib/pdf-preflight";
 import { docxDownloadErrorMessage } from "@/lib/docx-next/app-source";
 import {
@@ -322,6 +323,7 @@ function Start() {
   const [cvPageCount, setCvPageCount] = useState(0);
   const [downloading, setDownloading] = useState(false);
   const [dossierNote, setDossierNote] = useState<string | null>(null);
+  const [exportError, setExportError] = useState<string | null>(null);
   const dossierExportRef = useRef<HTMLDivElement>(null);
   const nativePrint = useDossierNativePrint(dossierExportRef);
 
@@ -361,6 +363,7 @@ function Start() {
     setDocuments(freshDocuments);
     if (!dossierReadiness(freshDocuments).complete) return;
     setDossierNote(null);
+    setExportError(null);
     setWarnings(null);
     setCvPageCount(0);
     setReviewOpen(true);
@@ -398,6 +401,7 @@ function Start() {
       author === "Bewerbungsdossier" ? "Bewerbungsdossier.pdf" : `Bewerbungsdossier-${author}.pdf`;
 
     setDownloading(true);
+    setExportError(null);
     try {
       await downloadCombinedDossierPdf(
         root,
@@ -413,7 +417,8 @@ function Start() {
       setReviewOpen(false);
       setDossierNote("Gesamtdossier wurde als PDF erstellt.");
     } catch (error) {
-      setDossierNote(
+      if (error instanceof CvRasterCaptureError) setExportError(error.message);
+      else setDossierNote(
         error instanceof Error ? error.message : "Das Gesamtdossier konnte nicht erstellt werden.",
       );
     } finally {
@@ -518,6 +523,7 @@ function Start() {
         onNativePrint={nativePrint.print}
         nativePrinting={nativePrint.printing}
         nativePrintError={nativePrint.error}
+        exportError={exportError}
         onClose={closeDossierReview}
         onDownload={downloadExport}
       />

@@ -5,7 +5,7 @@ import {
   type DossierChromeOptions,
 } from "@/lib/dossier-chrome";
 import type { DossierChromeDocumentContent } from "@/lib/dossier-chrome-content";
-import { automaticBorderColor, dossierChromePaletteDefaults } from "@/lib/dossier-chrome-colors";
+import { automaticBorderColor, dossierChromePaintSlots, dossierChromePaletteDefaults } from "@/lib/dossier-chrome-colors";
 import { cvPalette } from "@/components/cv/palette";
 import type { DocumentPart } from "./model";
 import { color } from "./colors";
@@ -73,10 +73,20 @@ export function composeSourceCompactBands(
   palette?: { template: string; colors: Record<string, string>; motifOpacity?: number },
 ) {
   const source = options.resolvedPalette ?? palette;
+  // The synchronized dossier palette can omit individual swatches. CV
+  // mastheads should read the same resolved slots as their browser CSS,
+  // not restore unrelated template fallback hues (royal blue / indigo).
+  const sharedCvMastheadSlots = part.id === "cv" && source &&
+    import.meta.env.VITE_CV_FLOW_SHARED_COMPACT_MASTHEAD_LAB === "1"
+    ? dossierChromePaintSlots(source.template, source.colors)
+    : undefined;
   const defaults =
     policy.useResolvedPaletteDefaults && source
       ? dossierChromePaletteDefaults(source.template, source.colors)
       : policy.defaultColors;
+  const coveCvSlots = policy.coveCompactChrome === "cv" && source
+    ? dossierChromePaintSlots(source.template, source.colors)
+    : undefined;
   const stationery = policy.stationerySeal && source ? cvPalette(source.colors) : undefined;
   const headerColor = options.headerBackgroundColor ?? stationery?.paper ?? defaults?.header;
   const footerColor = options.footerBackgroundColor ?? stationery?.paper ?? defaults?.footer;
@@ -143,11 +153,14 @@ export function composeSourceCompactBands(
   if (policy.geometryOnly) {
     if (policy.edgeCvRail && part.id === "cv" && source) {
       const colors = source.colors;
+      const connected = import.meta.env.VITE_CV_FLOW_EDGE_STOCK_MASTHEAD_PAINT_LAB === "1" &&
+        !options.headerBackgroundColor && !options.headerDifferentFirstPage && headerHeight === 4;
+      const stock = connected ? dossierChromePaintSlots("edge", colors) : undefined;
       part.headerShapes = [
         ...(part.headerShapes ?? []),
         ...[
-          { id: "rail", xMm: 0, widthMm: 7, heightMm: headerHeight, fill: colors.primary ?? colors.accent ?? colors.secondary ?? colors.ink },
-          { id: "signal", xMm: 7, widthMm: 1.2, heightMm: Math.min(29, headerHeight), fill: colors.accent ?? colors.secondary ?? colors.primary ?? colors.ink },
+          { id: "rail", xMm: 0, widthMm: 7, heightMm: headerHeight, fill: stock?.primary ?? colors.primary ?? colors.accent ?? colors.secondary ?? colors.ink },
+          { id: "signal", xMm: 7, widthMm: 1.2, heightMm: Math.min(29, headerHeight), fill: stock?.accent ?? colors.accent ?? colors.secondary ?? colors.primary ?? colors.ink },
         ].map((shape) => ({
           kind: "decorative-shape" as const, id: `cv.compact.edge.${shape.id}`,
           semanticText: false as const, shape: "rect" as const,
@@ -156,6 +169,22 @@ export function composeSourceCompactBands(
           stroke: { color: "000000", widthMm: 0 },
         })),
       ];
+      if (stock) {
+        const accent = color(stock.accent, "1F2937");
+        const secondary = color(stock.secondary, "1F2937");
+        // The existing empty Word story paints the entire CSS signature
+        // without allocating a second header paragraph or affecting CV rows.
+        part.headerShapes.push({
+          kind: "decorative-shape", id: "cv.compact.edge.connected", semanticText: false,
+          shape: "rect", xMm: 8.2, yMm: 2.8, widthMm: 38, heightMm: 1.2,
+          radiusMm: 0, cornerRadiiMm: [0, .6, .6, 0], opacity: 1,
+          fill: { color: accent, angleDeg: 90, stops: [
+            { color: accent, offsetPct: 0 }, { color: accent, offsetPct: 300 / 38 },
+            { color: secondary, offsetPct: 300 / 38 + .01 }, { color: secondary, offsetPct: 100 },
+          ] },
+          stroke: { color: "000000", widthMm: 0 },
+        });
+      }
     }
     return;
   }
@@ -202,6 +231,14 @@ export function composeSourceCompactBands(
         1,
       );
       if (edge) paint(zone + "-edge", isHeader ? height - edge : top, edge, accent, 1);
+      if (part.id === "cv" && source?.template === "edel" && !picked &&
+          !options.headerDifferentFirstPage &&
+          import.meta.env.VITE_CV_EDEL_STATIONERY_PARITY_LAB === "1") {
+        // The second source stripe is 1.25–1.52 mm inside the painted edge.
+        // It shares the existing artwork carrier and consumes no story space.
+        paint(zone + "-inner-edge", isHeader ? height - edge - 1.52 : top + edge + 1.25,
+          0.27, accent, 1);
+      }
       const center = isHeader ? height - edge - 0.17 : top + edge + 0.17;
       const diameter = 2.2 * Math.SQRT2 - 0.28;
       part.headerShapes!.push({
@@ -325,22 +362,28 @@ export function composeSourceCompactBands(
     } else if (!options.headerBackgroundColor && policy.coveCompactChrome === "letter" && source) {
       const shapes = part.headerShapes!;
       shapes.push(...paintCoveCompactMasthead(shapes.pop()!, source.colors));
-    } else if (!options.headerBackgroundColor && policy.coveCompactChrome === "cv" && source) {
+    } else if (!options.headerBackgroundColor && coveCvSlots) {
       const band = part.headerShapes!.at(-1)!;
-      band.fill = { color: color(source.colors.primary, color(headerColor, "FFFFFF")) };
+      band.fill = { color: color(coveCvSlots.primary, color(headerColor, "FFFFFF")) };
     } else if (!options.headerBackgroundColor && policy.orbitMasthead && source) {
       const shapes = part.headerShapes!;
-      shapes.push(...paintOrbitCompactMasthead(shapes.pop()!, source.colors, palette?.motifOpacity ?? 1));
+      shapes.push(...paintOrbitCompactMasthead(shapes.pop()!, sharedCvMastheadSlots ?? source.colors, palette?.motifOpacity ?? 1));
     } else if (!options.headerBackgroundColor && policy.prismMasthead && source) {
       const shapes = part.headerShapes!;
-      shapes.push(...paintPrismCompactMasthead(shapes.pop()!, source.colors));
+      shapes.push(...paintPrismCompactMasthead(shapes.pop()!, sharedCvMastheadSlots ?? source.colors));
     } else if (!options.headerBackgroundColor && policy.ruledCompactHeader && source) {
       const shapes = part.headerShapes!;
-      shapes.push(...paintRuledCompactHeader(shapes.pop()!, policy.ruledCompactHeader, {
-        primary: source.colors.primary,
-        secondary: source.colors.secondary,
-        paper: source.colors.bg ?? cvPalette(source.colors).paper,
-      }));
+      // The stock Ledger browser header uses resolved CSS chrome slots.
+      // An omitted secondary swatch is not a request to paint white paper.
+      const slots = import.meta.env.VITE_CV_FLOW_LEDGER_COMPACT_PALETTE_LAB === "1" &&
+        part.id === "cv" && source.template === "ledger"
+        ? dossierChromePaintSlots(source.template, source.colors)
+        : {
+          primary: source.colors.primary,
+          secondary: source.colors.secondary,
+          paper: source.colors.bg ?? cvPalette(source.colors).paper,
+        };
+      shapes.push(...paintRuledCompactHeader(shapes.pop()!, policy.ruledCompactHeader, slots));
     } else if (!options.headerBackgroundColor && policy.defaultMasthead && source) {
       const shapes = part.headerShapes!;
       const band = shapes.pop()!;
@@ -373,7 +416,10 @@ export function composeSourceCompactBands(
   }
   if (policy.coveCompactChrome && source && !options.footerBackgroundColor && footerHeight > border) {
     const shapes = part.headerShapes!;
-    shapes.push(...paintCoveCompactFooter(shapes.pop()!, source.colors));
+    shapes.push(...paintCoveCompactFooter(
+      shapes.pop()!,
+      coveCvSlots ? { ...coveCvSlots, bg: coveCvSlots.paper } : source.colors,
+    ));
   }
   if (border) {
     const colors = options.resolvedPalette?.colors ?? {};
@@ -392,4 +438,53 @@ export function composeSourceCompactBands(
     if (headerBorder) paint("header-edge", headerHeight - headerBorder, headerBorder, edge, 1);
     paint("footer-edge", part.page.heightMm - footerHeight, border, edge, policy.footerOpacity);
   }
+}
+
+/** Match the browser's compact Edge signal on continuation sheets only.
+ * Its established empty native header carries the stationery, so the
+ * addition cannot reserve body layout space or alter first-page paint. */
+export function projectEdgeContinuationSignal(
+  part: DocumentPart, colors: Record<string, string>,
+): void {
+  if (part.id !== "cv" || part.layout.mode !== "classic" || !part.firstHeader ||
+    part.pagePaintComposition !== "single-asset" || part.pagePaintCoverage !== "native-grid" ||
+    part.blocks.filter(b => b.kind === "page-break").length !== 1) return;
+  const shapes = part.headerShapes ?? [];
+  if (shapes.some(s => s.id === "cv.compact.edge.connected")) return;
+  const base = shapes.find(s => s.id === "cv.compact.edge.rail");
+  const stripe = shapes.find(s => s.id === "cv.compact.edge.signal");
+  if (!base || !stripe || base.repeat || stripe.repeat || base.widthMm !== 7 ||
+    stripe.xMm !== 7 || stripe.widthMm !== 1.2 || base.yMm !== 0 || stripe.yMm !== 0 ||
+    base.heightMm !== 4 || stripe.heightMm !== 4) return;
+  const slots = dossierChromePaintSlots("edge", colors);
+  const accent = color(slots.accent, "1F2937");
+  const secondary = color(slots.secondary, "1F2937");
+  const stripeEnd = 300 / 38;
+  shapes.push({
+    kind: "decorative-shape", id: "cv.compact.edge.continuation-signal", semanticText: false,
+    repeat: "continuation", shape: "rect", xMm: 8.2, yMm: 2.8, widthMm: 38, heightMm: 1.2,
+    radiusMm: 0, cornerRadiiMm: [0, .6, .6, 0], opacity: 1,
+    fill: { color: accent, angleDeg: 90, stops: [
+      {color: accent, offsetPct: 0}, {color: accent, offsetPct: stripeEnd},
+      {color: secondary, offsetPct: stripeEnd + .01}, {color: secondary, offsetPct: 100},
+    ] },
+    stroke: { color: "000000", widthMm: 0 },
+  });
+}
+
+/** The authored compact CV header repeats the same non-semantic Sonne seal.
+ * The original exported markers prove a stock compact header; only the
+ * continuation carrier gets a copy, never a different user-selected header. */
+export function projectSolarContinuationSeal(part: DocumentPart): void {
+  if (part.id !== "cv" || part.layout.mode !== "classic" || !part.firstHeader ||
+      part.pagePaintComposition !== "single-asset" || part.pagePaintCoverage !== "native-grid" ||
+      part.blocks.filter(b=>b.kind==="page-break").length !== 1) return;
+  const shapes=part.headerShapes;
+  if (!shapes?.some(s=>s.id==="cv.compact.header" && !s.repeat && s.heightMm===4)) return;
+  const seal=shapes.filter(s=>s.id.startsWith("cv.compact.header.wash:solar-"));
+  if (seal.length!==3 || seal.some(s=>s.semanticText || s.shape!=="circle" || s.repeat!=="first" ||
+      !s.clipToPage || s.xMm<180 || s.xMm>185 || s.yMm>=0 || s.yMm < -4 ||
+      s.widthMm!==s.heightMm || s.widthMm<10 || s.widthMm>13 ||
+      s.opacity<=0 || s.opacity>1)) return;
+  for (const s of seal) shapes.push({ ...s, id: s.id + ".continuation", repeat: "continuation" });
 }

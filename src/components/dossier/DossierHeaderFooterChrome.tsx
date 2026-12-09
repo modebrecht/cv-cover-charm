@@ -20,7 +20,7 @@ import type { DossierChromeDocumentContent } from "@/lib/dossier-chrome-content"
 import { resolveTemplateChromeOptions } from "@/lib/template-chrome";
 import { pdfChromeTextContract, type PdfChromeTextField } from "@/lib/pdf-chrome-text-contract";
 import { dossierChromeFieldId } from "@/lib/dossier-semantic-fields";
-import { automaticBorderColor, dossierChromePaletteDefaults } from "@/lib/dossier-chrome-colors";
+import { automaticBorderColor, dossierChromePaintSlots, dossierChromePaletteDefaults } from "@/lib/dossier-chrome-colors";
 import "./chrome-policy.css";
 import "./chrome-template-surfaces.css";
 
@@ -139,6 +139,7 @@ export function DossierHeaderFooterChrome({
         normalizedHex(templateHeaderVisualOptions.headerGradientColor));
   const continuationContact = hasReducedContinuationHeader(options, pageIndex);
   const sourcePalette = cvPalette(colors);
+  const paintSlots = dossierChromePaintSlots(paletteTemplate, colors);
   const { header: primary, footer: secondary } = dossierChromePaletteDefaults(
     paletteTemplate,
     colors,
@@ -328,11 +329,11 @@ export function DossierHeaderFooterChrome({
       style={
         {
           fontFamily: textFontFamily,
-          "--chrome-primary": primary,
-          "--chrome-secondary": colors.secondary ?? secondary,
-          "--chrome-accent": colors.accent ?? secondary,
-          "--chrome-paper": colors.bg ?? sourcePalette.paper,
-          "--chrome-ink": colors.ink ?? sourcePalette.ink,
+          "--chrome-primary": paintSlots.primary,
+          "--chrome-secondary": paintSlots.secondary,
+          "--chrome-accent": paintSlots.accent,
+          "--chrome-paper": paintSlots.paper,
+          "--chrome-ink": paintSlots.ink,
           "--dossier-semantic-contact-surface": headerSurface,
           "--dossier-semantic-contact-ink": headerTextColor,
         } as CSSProperties

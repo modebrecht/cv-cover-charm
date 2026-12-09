@@ -5,7 +5,7 @@ import {
   decorationAssetKey,
   validateDecoration,
 } from "../../src/lib/docx-next/decoration";
-import { compositePagePaint, ensureFirstHeader } from "../../src/lib/docx-next/page-artwork";
+import { compositePagePaint, ensureFirstHeader, nativeA4TopBandRasterLayers, nativeA4TwoToneBandRasterLayers } from "../../src/lib/docx-next/page-artwork";
 import { renderDossierDocx } from "../../src/lib/docx-next/renderer";
 import { readZipEntries } from "../../src/lib/docx-next/zip";
 import { paintPng } from "../../src/lib/docx-next/artwork";
@@ -117,6 +117,74 @@ describe("opt-in nonsemantic composite page paint", () => {
     });
     validateDecoration(first);
     validateDecoration(continuation);
+  });
+  test("an A4 CV top-band bleed is restricted to flat nonsemantic page paint", () => {
+    const part = paintModel().cv;
+    part.pagePaintCoverage = "native-grid";
+    const band = {
+      ...compositePagePaint(part, true)!.layers![0],
+      id: "cv.compact.header",
+      heightMm: 4,
+      fill: { color: "1F2937" },
+    };
+    const other = { ...band, id: "cv.compact.footer", yMm: 293 };
+    const input = [band, other];
+    expect(nativeA4TopBandRasterLayers(part, input)).toEqual([
+      { ...band, heightMm: 4.25 }, other,
+    ]);
+    expect(band.heightMm).toBe(4);
+    const purple = { ...band, fill: { color: "432657" } };
+    const stock = [purple, other];
+    expect(nativeA4TopBandRasterLayers(part, stock)).toBe(stock);
+    expect(nativeA4TopBandRasterLayers(part, stock, true)).toEqual([
+      { ...purple, heightMm: 4.25 }, other,
+    ]);
+    const sidebar = { ...purple, id: "cv.artwork.header" };
+    expect(nativeA4TopBandRasterLayers(part, [sidebar, other], true)).toEqual([
+      { ...sidebar, heightMm: 4.25 }, other,
+    ]);
+    const sampledSidebar = { ...sidebar, heightMm: 3.96 };
+    expect(nativeA4TopBandRasterLayers(part, [sampledSidebar, other], true)).toEqual([
+      { ...sampledSidebar, heightMm: 4.25 }, other,
+    ]);
+    const shortSidebar = [{ ...sidebar, heightMm: 3.75 }, other];
+    expect(nativeA4TopBandRasterLayers(part, shortSidebar, true)).toBe(shortSidebar);
+    const ruled = [sidebar, { ...other, id: "cv.artwork.header-edge" }];
+    expect(nativeA4TopBandRasterLayers(part, ruled, true)).toBe(ruled);
+    const customInk = [{ ...purple, fill: {color:"432658"} }, other];
+    expect(nativeA4TopBandRasterLayers(part, customInk, true)).toBe(customInk);
+
+    expect(nativeA4TopBandRasterLayers({ ...part, id: "letter" }, input)).toBe(input);
+    expect(nativeA4TopBandRasterLayers({ ...part, firstPageChromePaintOwner: "body" }, input)).toBe(input);
+    const gradient = [{ ...band, fill: { color: "1F2937", endColor: "111111" } }, other];
+    expect(nativeA4TopBandRasterLayers(part, gradient)).toBe(gradient);
+    const edge = [band, { ...other, id: "cv.compact.header-edge" }];
+    expect(nativeA4TopBandRasterLayers(part, edge)).toBe(edge);
+    const custom = [{ ...band, heightMm: 5 }, other];
+    expect(nativeA4TopBandRasterLayers(part, custom)).toBe(custom);
+  });
+
+  test("two-tone native band calibration does not move logical chrome", () => {
+    const part = paintModel().cv;
+    part.pagePaintCoverage = "native-grid";
+    const head = {
+      ...compositePagePaint(part, true)!.layers![0],
+      id: "cv.compact.header", yMm: 0, heightMm: 3.4,
+      fill: { color: "334155" },
+    };
+    const edge = {
+      ...head, id: "cv.compact.header-edge", yMm: 3.4, heightMm: .6,
+      fill: { color: "F43F5E" },
+    };
+    const input = [head, edge];
+    expect(nativeA4TwoToneBandRasterLayers(part, input)).toEqual([
+      { ...head, heightMm: 3.775 }, { ...edge, yMm: 3.775 },
+    ]);
+    expect(head.heightMm).toBe(3.4);
+    expect(edge.yMm).toBe(3.4);
+    expect(nativeA4TwoToneBandRasterLayers({ ...part, id: "letter" }, input)).toBe(input);
+    const translucent = [head, { ...edge, opacity: .7 }];
+    expect(nativeA4TwoToneBandRasterLayers(part, translucent)).toBe(translucent);
   });
   test("accepts the zero underlay while retaining native layer bounds", () => {
     const paint = compositePagePaint(paintModel().cover, true)!;
