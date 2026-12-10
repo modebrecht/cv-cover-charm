@@ -5,6 +5,7 @@ export type CoverData = {
   kicker: string;
   /** Kopfzeile oben links. Leer = Vorgabe der Vorlage. */
   eyebrow: string;
+  hideDefaultEyebrow?: boolean;
   beruf: string;
   lehrbeginn: string;
   vorname: string;
@@ -576,6 +577,7 @@ export const LEHRBERUFE = [
 
 export const DEMO_DATA: CoverData = {
   meta: { ...EMPTY_META },
+  hideDefaultEyebrow: true,
   kicker: "",
   eyebrow: "",
   beruf: "Informatiker/in EFZ",

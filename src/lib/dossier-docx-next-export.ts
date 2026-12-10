@@ -1,3 +1,4 @@
+import { CITRUS_CV_TEXT_LIFT_MM } from "@/lib/citrus-cv-head";
 import { projectBriefSidebarContinuationCadence, projectBriefWrappedSidebarHeading, projectBriefRightSidebarOpeningHeading } from "./docx-next/cv-native-baseline";
 import { projectEdgeContinuationText } from "./docx-next/cv-edge-continuation-text";
 import { projectGalleryContinuationInk } from "./docx-next/cv-gallery-continuation-ink";
@@ -290,6 +291,14 @@ export function buildAppDocxNextModel(
         }
       : {}),
   });
+  for (const [p, profile, options] of [
+    [model.letter, profileLetter, chrome?.letter.options],
+    [model.cv, profileCv, chrome?.cv.options],
+  ] as const) {
+    if (profile?.owner === "freundlich" && options?.headerMode === "contact" &&
+        options.headerTextLayout === "stacked" && options.headerHeightMm === 44)
+      p.pagePaintComposition = "single-asset";
+  }
   if (includeCv && measured.interior?.cvPageFlow) {
     if (twoPageCv) {
       applyMeasuredCvPageRhythm(model.cv, measured.interior.cvPageFlow);
@@ -967,6 +976,51 @@ export async function verifyCvAutoMasonryDocx(sectionLayouts: CvData["sectionLay
     return true;
   } catch {
     return false;
+  }
+}
+
+function projectCitrusClassicContactSpacing(source: DossierAppSnapshot, cv: DocumentPart) {
+  if (source.cv.design.template !== "citrus" ||
+      import.meta.env.VITE_CV_CITRUS_HEADER_BREATHING_ROOM_LAB !== "1" ||
+      cv.layout.mode !== "classic" || source.cv.design.useElements ||
+      Array.from([source.cv.data.person.vorname, source.cv.data.person.nachname].filter(Boolean).join(" ")).length > 32) return;
+  const pageBreak = cv.blocks.findIndex(block => block.kind === "page-break");
+  const fields = walkBlocks(pageBreak < 0 ? cv.blocks : cv.blocks.slice(0, pageBreak));
+  const titleId = source.cv.data.person.untertitel ? "cv.person.subtitle" : "cv.person.name";
+  const title = fields.find(block => block.id === titleId);
+  const firstBody = fields.find(block => block.kind === "paragraph" &&
+    /^cv\.section\.(?!person\.)[^.]+\.heading$/.test(block.id));
+  const firstContact = fields.find(block => block.id === "cv.person.address" ||
+    block.id === "cv.person.phone" || block.id === "cv.person.geburtsdatum");
+  if (title?.kind === "paragraph" && firstContact?.kind === "paragraph" && firstBody?.kind === "paragraph") {
+    const gapMm = Math.max(0, Math.min(2.5, firstBody.beforeMm));
+    title.afterMm += gapMm;
+    firstBody.beforeMm -= gapMm;
+    if (import.meta.env.VITE_CV_CITRUS_SOFT_HEAD_LAB === "1" &&
+        !source.settings.margins?.cv && !source.cv.data.person.foto) {
+      const lift = CITRUS_CV_TEXT_LIFT_MM;
+      const lead = cv.blocks.find(block => block.id === "cv.firstPageLead");
+      const pag = cv.layout.pagination;
+      if (pag && lead?.kind === "spacer" && lead.heightMm > lift) {
+        lead.heightMm -= lift;
+        pag.firstTopMarginMm -= lift;
+        pag.firstPageLeadMm -= lift;
+        title.afterMm += lift;
+      } else if (!pag && cv.page.margins.top >= 18) {
+        cv.page.margins.top -= lift;
+        title.afterMm += lift;
+      }
+    }
+  }
+  const label = fields.find(block => block.id === "cv.person.geburtsdatum.label");
+  const date = fields.find(block => block.id === "cv.person.geburtsdatum");
+  if (label?.kind === "paragraph" && date?.kind === "paragraph" &&
+      label.runs.length === 1 && date.runs.length === 1 &&
+      label.runs[0].style.sizePt === date.runs[0].style.sizePt &&
+      label.runs[0].style.font === date.runs[0].style.font && date.exactLineHeightPt) {
+    // Both cells need the same line box so the label sits on the date baseline.
+    label.exactLineHeightPt = date.exactLineHeightPt;
+    delete label.minimumLineHeightPt;
   }
 }
 
@@ -2603,6 +2657,7 @@ async function createDossierDocxNextFromSnapshot(
         !Object.keys(source.cv.elementStyles ?? {}).length &&
         !Object.keys(source.settings.fieldStyles ?? {}).some(id => id.startsWith("cv.")))
       projectMeasuredOpeningReadingExpansion(model.cv,interior.cvPageFlow,denseContinuationTemplate);
+    if (includeCv) projectCitrusClassicContactSpacing(source, model.cv);
     const blob = await renderDossierDocx(model, {
       part,
       wordTextFont,

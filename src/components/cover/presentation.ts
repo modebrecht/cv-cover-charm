@@ -69,6 +69,10 @@ export function coverTextPresentation(
     set("lineHeight", t.bodyLineHeight);
   }
   if (role === "muted") set("opacity", t.mutedOpacity);
+  // Solid footer ink can cross the frame rule without baking the text into artwork.
+  const frameFooter = template === "pastell" &&
+    ["kontaktTitel", "kontakt", "anTitel", "empfaenger", "beilagenTitel", "beilagen"].includes(block.id);
+  if (frameFooter) set("opacity", 1);
   if (["kontaktTitel", "beilagenTitel"].includes(block.id)) {
     set("uppercase", true);
     set("tracking", 0);
@@ -77,7 +81,7 @@ export function coverTextPresentation(
   return {
     style,
     paintOpacity:
-      (role === "heading" || role === "badge") && !hasUserStyle(block, "opacity")
+      !frameFooter && (role === "heading" || role === "badge") && !hasUserStyle(block, "opacity")
         ? theme.accentTreatment.opacity
         : 1,
   };

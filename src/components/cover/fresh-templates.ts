@@ -127,6 +127,12 @@ for (const definition of [...freshDefinitions, ...ADDITIONAL_TEMPLATE_DEFINITION
   if (!TEMPLATES.some((template) => template.id === definition.id)) TEMPLATES.push(definition);
 }
 
+// Keep legacy definitions available for saved drafts, import and exports.
+const HIDDEN_TEMPLATE_CHOICES = new Set(["warm3", "warm4", "warm5"]);
+export function isSelectableDossierTemplate(id: TemplateId): boolean {
+  return !HIDDEN_TEMPLATE_CHOICES.has(id);
+}
+
 /**
  * Canonical persisted-template compatibility boundary.
  *

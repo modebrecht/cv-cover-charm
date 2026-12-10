@@ -299,25 +299,23 @@ const hash = (buffer: Buffer) => createHash("sha256").update(buffer).digest("hex
 test.describe("Fresh dossier templates", () => {
   test.setTimeout(240_000);
 
-  test("all live Fresh templates are selectable", async ({ page }) => {
-    await page.goto(`${BASE_URL}/titelblatt`, { waitUntil: "domcontentloaded" });
-    await expect(page.locator('[data-editor-ready="true"]')).toBeVisible();
-    await openEditorArea(page, "Gestalten");
-    const templateSection = page
-      .locator("[data-editor-section-toggle]")
-      .filter({ hasText: "Vorlage" })
-      .first();
-    await expect(templateSection).toBeVisible();
-    if ((await templateSection.getAttribute("aria-expanded")) !== "true") {
-      await templateSection.click();
-    }
+  test("active Fresh templates are selectable and Warm 3 is hidden in every editor", async ({ page }) => {
+    for (const route of ["/titelblatt", "/lebenslauf", "/anschreiben"]) {
+      await page.goto(`${BASE_URL}${route}`, { waitUntil: "domcontentloaded" });
+      await expect(page.locator('[data-editor-ready="true"]')).toBeVisible();
+      await openEditorArea(page, "Gestalten");
+      const templateSection = page.locator('[data-editor-section-title="Vorlage"]');
+      const toggle = templateSection.locator("[data-editor-section-toggle]");
+      await expect(toggle).toBeVisible();
+      if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
 
-    for (const template of FRESH.filter(({ id }) => id !== "warm4" && id !== "warm5")) {
-      await expect(page.getByRole("button", { name: template.name, exact: true })).toBeVisible();
+      for (const template of FRESH.filter(({ id }) => !["warm3", "warm4", "warm5"].includes(id))) {
+        await expect(templateSection.getByRole("button", { name: template.name, exact: true })).toBeVisible();
+      }
+      for (const name of ["Warm 3", "Warm 4", "Warm 5", "Frame"]) {
+        await expect(templateSection.getByRole("button", { name, exact: true })).toHaveCount(0);
+      }
     }
-    await expect(page.getByRole("button", { name: "Warm 4", exact: true })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Warm 5", exact: true })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Frame", exact: true })).toHaveCount(0);
   });
 
   test("all retained Fresh title pages render as distinct full dossiers", async ({ page }) => {

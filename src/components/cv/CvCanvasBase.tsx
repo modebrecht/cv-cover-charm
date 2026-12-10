@@ -14,6 +14,7 @@ import { Fragment, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cvFlowMeasurer, paginateCvFlow, type CvFlowRow } from "./flow-pagination";
 import { PAGE } from "@/default-config";
 import { DossierHeaderFooterChrome } from "@/components/dossier/DossierHeaderFooterChrome";
+import { CITRUS_CV_HEAD, CITRUS_CV_TEXT_LIFT_MM, citrusCvHeadStops } from "@/lib/citrus-cv-head";
 import { DossierSheetBackground } from "@/components/dossier/DossierSheetBackground";
 import { BlockLayer, type Point } from "@/components/cover/BlockLayer";
 import { buildCustomBlocks, type StyleOverrides } from "@/components/cover/layouts";
@@ -1320,19 +1321,28 @@ export function CvCanvas({
 
   let rows: Row[] = [];
   const nameInBand = headerSitsInBand(frame);
+  const citrusContactBreathingRoom = import.meta.env.VITE_CV_CITRUS_HEADER_BREATHING_ROOM_LAB === "1" &&
+    design.template === "citrus" && !nameInBand && Array.from(name).length <= 32 &&
+    (contactPairs.length > 0 || angaben.length > 0);
 
   if (layout === "classic") {
+    const clearerContact = citrusContactBreathingRoom &&
+      import.meta.env.VITE_CV_CITRUS_SOFT_HEAD_LAB === "1";
+    const contactPt = clearerContact ? 10.1 : 9.7;
+    const detailsPt = clearerContact ? 9.6 : 9.2;
     const classicHeader = (withName: boolean): Row => ({
       id: "kopf",
       node: (
         <div
           data-cv-header
+          data-citrus-contact-breathing-room={citrusContactBreathingRoom ? "" : undefined}
           style={{
             display: "flex",
             flexDirection: photoPosition === "right" ? "row-reverse" : "row",
             gap: "7mm",
             alignItems: "flex-start",
             marginBottom: "3.2mm",
+            ["--citrus-cv-text-lift" as string]: `${CITRUS_CV_TEXT_LIFT_MM}mm`,
           }}
         >
           {autoPhoto && (
@@ -1387,14 +1397,14 @@ export function CvCanvas({
               <div
                 data-cv-contact-grid
                 data-cv-personal-info
-                style={{ marginTop: withName ? "2.5mm" : 0, ...personalInfoGridStyle }}
+                style={{ marginTop: withName ? (citrusContactBreathingRoom ? "5mm" : "2.5mm") : 0, ...personalInfoGridStyle }}
               >
                 {contactDetailRows(
-                  { fontSize: pt(9.7), color: pal.ink, lineHeight: 1.38 },
+                  { fontSize: pt(contactPt), color: pal.ink, lineHeight: 1.38 * 9.7 / contactPt },
                   {
-                    fontSize: pt(9.2),
-                    color: pal.muted,
-                    lineHeight: 1.35,
+                    fontSize: pt(detailsPt),
+                    color: clearerContact ? pal.ink : pal.muted,
+                    lineHeight: 1.35 * 9.2 / detailsPt,
                     textAlign: "left",
                   },
                   1.35,
@@ -1821,16 +1831,30 @@ export function CvCanvas({
     measuredAt,
   ]);
 
-  const ground = (pageIndex: number) => (
-    <div data-cv-background="motif" style={{ position: "absolute", inset: 0 }}>
-      <DossierSheetBackground
-        template={design.template}
-        colors={design.colors}
-        pageIndex={pageIndex}
-        paperColor={paperColorOverride}
-      />
-    </div>
-  );
+  const ground = (pageIndex: number) => {
+    const warmCitrusHead = pageIndex === 0 && design.template === "citrus" &&
+      layout === "classic" && !design.useElements &&
+      import.meta.env.VITE_CV_CITRUS_SOFT_HEAD_LAB === "1";
+    const head = warmCitrusHead
+      ? citrusCvHeadStops(design.colors, paperColorOverride, design.bgOpacity)
+      : null;
+    return (
+      <div data-cv-background="motif" style={{ position: "absolute", inset: 0 }}>
+        <DossierSheetBackground
+          template={design.template}
+          colors={design.colors}
+          pageIndex={pageIndex}
+          paperColor={paperColorOverride}
+        />
+        {head && <div data-citrus-soft-head aria-hidden="true" style={{
+          position: "absolute",
+          inset: "0 0 auto",
+          height: `${CITRUS_CV_HEAD.heightMm}mm`,
+          background: `linear-gradient(${CITRUS_CV_HEAD.angleDeg}deg, #${head.start}, #${head.end})`,
+        }} />}
+      </div>
+    );
+  };
 
   const elementBlocks = useMemo(() => {
     const built = buildCustomBlocks(design.template, elements, elementStyles, slots);

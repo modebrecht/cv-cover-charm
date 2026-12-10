@@ -90,6 +90,8 @@ export function composeSourceLetterFlow(
     source.settings.chrome ?? DEFAULT_DOSSIER_CHROME_STATE,
   ).letter;
   const compact = chrome.headerMode === "compact";
+  const warmContact = template === "freundlich" && chrome.headerMode === "contact" &&
+    chrome.headerTextLayout === "stacked" && chrome.headerHeightMm === 44 && !chrome.headerDifferentFirstPage;
   const incompatible = () => {
     // Rougher spacing is preferable to dropping a Brief preview the old
     // composition could export. Regular downloads stay strict.
@@ -105,7 +107,7 @@ export function composeSourceLetterFlow(
   if (
     part.id !== "letter" ||
     sourceLetterFlowInputIssue(source, template) ||
-    (template !== "modern" &&
+    (template !== "modern" && !warmContact &&
       (part.pagePaintComposition !== "single-asset" ||
         !compact ||
         chrome.headerContentOffsetYMm ||
@@ -115,7 +117,7 @@ export function composeSourceLetterFlow(
         b.kind !== "paragraph" &&
         !(
           b.kind === "spacer" &&
-          (b.id === "letter.measured.firstPageLead" || (compact && b.id === "letter.recipient.gap"))
+          (b.id === "letter.measured.firstPageLead" || ((compact || warmContact) && b.id === "letter.recipient.gap"))
         ),
     )
   )
@@ -319,6 +321,17 @@ export function composeSourceLetterFlow(
       bodies.slice(bodies.indexOf(lastBody)).forEach((p) => {
         p.keepNext = true;
       });
+  }
+  if (warmContact) {
+    // The first-page Warm contact policy gives the recipient a 12 mm CSS
+    // margin. Native Writer starts the ink ~1.4 mm below the body origin.
+    // Keep the extra space in the first-page flow, not on continuations.
+    const authoredOffset = chrome.letterRecipientOffsetYMm ?? 0;
+    const existing = part.blocks.find((b) => b.id === "letter.recipient.gap");
+    const gap = Math.max(0, 12 - 1.4 + authoredOffset);
+    if (existing?.kind === "spacer") existing.heightMm = gap;
+    else if (gap) part.blocks.splice(part.blocks.indexOf(recipients[0]), 0,
+      { kind: "spacer", id: "letter.recipient.gap", heightMm: gap });
   }
   // Match LetterCanvas's recipient min-height, including natural wrapping.
   // The minimum belongs to the whole block and can grow beyond 24 mm. No

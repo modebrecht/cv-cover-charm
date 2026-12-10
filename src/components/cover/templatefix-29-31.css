@@ -73,7 +73,7 @@ div[data-dossier-document="cover"][data-dossier-template="warm2"]
   opacity: 1 !important;
 }
 
-/* CV: same two-tone cap, otherwise clean paper. */
+/* CV: single petrol cap, without the detached upper-right gold accent. */
 div[data-cv-template="warm2"][data-dossier-document="cv"]
   [data-cv-background="motif"]
   > div
@@ -96,15 +96,7 @@ div[data-cv-template="warm2"][data-dossier-document="cv"]
   > div
   > div:first-child
   > div:first-child {
-  left: auto !important;
-  right: 0 !important;
-  top: 0 !important;
-  bottom: auto !important;
-  width: 64mm !important;
-  height: 9mm !important;
-  border-radius: 0 !important;
-  opacity: 0.92 !important;
-  filter: none !important;
+  display: none !important;
 }
 
 div[data-cv-template="warm2"][data-dossier-document="cv"]
