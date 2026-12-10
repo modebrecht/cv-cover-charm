@@ -1,5 +1,6 @@
 import { letterElementBlocks } from "@/components/letter/free-elements";
 import { PAGE } from "@/default-config";
+import { CITRUS_CV_HEAD, CITRUS_LETTER_HEAD, citrusCvHeadStops } from "@/lib/citrus-cv-head";
 import { DOSSIER_SHEET_MOTIF_FALLBACK } from "@/lib/neon-sheet-background";
 import { normalizeLetterMotifOpacity } from "@/components/letter/motif-opacity";
 import { usesCompleteLetterFlow } from "@/components/letter/complete-body";
@@ -28,6 +29,7 @@ import { resolveCvRubricOptions } from "@/components/cv/citrus-rubric";
 import { coverAttachmentValues } from "@/components/cover/types";
 import { buildCustomBlocks } from "@/components/cover/layouts-base";
 import { coverTemplateSlots } from "@/components/cover/template-slots";
+import { dossierChromePaletteDefaults } from "@/lib/dossier-chrome-colors";
 import { resolveDossierChromeSnapshot } from "@/lib/dossier-resolved-chrome";
 import type {
   DossierDocModel,
@@ -278,6 +280,19 @@ export function buildDossierDocModel(
       !!v.text.trim() &&
       v.sizePt >= 8 && v.sizePt <= 16 &&
       typeof v.bold === "boolean" && typeof v.italic === "boolean");
+  // A reviewed complete serif dossier can measure CV flow without
+  // measuring entry advances. This packet must not authorize chrome.
+  const reviewedSerifDossierFlowPacket =
+    capturedInteriorMetrics?.profile.startsWith("brief-times-v1;") &&
+    !exportPart && includeCv && cover.template === cv.design.template &&
+    letter.design.template === cv.design.template &&
+    ["edel", "edelDark", "klassisch", "monoLuxe", "pastell", "welle"].includes(registeredAppCvProfile(cv.design.template)?.owner ?? "") &&
+    settings.cvLayout === "classic" &&
+    options.cvContentComposition === "reading-rows" && cv.design.font === "times" &&
+    !!capturedInteriorMetrics.cvPageFlow &&
+    Object.keys(capturedInteriorMetrics.headers).length === 0 &&
+    Object.keys(capturedInteriorMetrics).every((key) =>
+      ["version", "sourceKey", "profile", "headers", "cvPageFlow"].includes(key));
   const reviewedBriefCvFontPacket =
     capturedInteriorMetrics?.profile.startsWith("brief-freundlich-v1;") &&
     includeCv &&
@@ -303,6 +318,7 @@ export function buildDossierDocModel(
         !reviewedBriefCvFontPacket &&
         !reviewedBriefSidebarFlowPacket &&
         !serifClassicRolePacket &&
+        !reviewedSerifDossierFlowPacket &&
         !serifEntryAdvancePacket))
   )
     throw Error("DOCX Next: Innenlayout-Messwerte fehlen oder sind veraltet.");
@@ -1282,7 +1298,14 @@ export function buildDossierDocModel(
     // A separate paragraph inset would then add the card's left padding twice.
     const nameInsetLeft = measuredPortraitCard && person.foto && photoPosition === "left"
       ? 0 : headerContentInsetLeft;
-    const documentTitlePt = cd.docTitleFontSizePx == null && reviewedDefaultMasthead?.titleSizePt !== undefined
+    const reviewedSerioesDossierMasthead = !options.exportPart && serioesCv &&
+      template.id === "serioes" && readingRows && cvVariant === "classic" && !cd.useElements &&
+      !cd.docTitleColor && cd.docTitleFontSizePx == null && cd.docTitleMarginBottomPx == null &&
+      cd.docTitleBold == null && cd.docTitleItalic == null && cd.docTitleUnderline == null &&
+      data.titel?.trim() === "Lebenslauf" && cd.showDocumentTitle !== false &&
+      !person.untertitel && !Object.keys(person.nameStyle ?? {}).length &&
+      !settings.fieldStyles?.["cv.documentTitle"] && !settings.fieldStyles?.["cv.person.name"];
+    const documentTitlePt = reviewedSerioesDossierMasthead ? 9.5 : cd.docTitleFontSizePx == null && reviewedDefaultMasthead?.titleSizePt !== undefined
       ? reviewedDefaultMasthead.titleSizePt : (cd.docTitleFontSizePx ?? 18) * 0.75;
     if (cd.showDocumentTitle !== false && data.titel?.trim())
       cvPart.blocks.push(
@@ -1301,13 +1324,16 @@ export function buildDossierDocModel(
             ...(appCvProfile?.documentEyebrow
               ? { allCaps: true, trackingPt: documentTitlePt * 0.16 }
               : {}),
+            ...(reviewedSerioesDossierMasthead
+              ? { color: "5D5D5D", allCaps: true, trackingPt: 0.9 }
+              : {}),
             italic: cd.docTitleItalic ?? false,
             underline: cd.docTitleUnderline ?? false,
           },
           {
             role: "title",
             keepNext: true,
-            afterMm: cd.docTitleMarginBottomPx == null && reviewedDefaultTitleAfterMm !== undefined
+            afterMm: reviewedSerioesDossierMasthead ? 0.45 : cd.docTitleMarginBottomPx == null && reviewedDefaultTitleAfterMm !== undefined
               ? reviewedDefaultTitleAfterMm : ((cd.docTitleMarginBottomPx ?? 10) * 25.4) / 96,
             indentMm: cvFlow.indentMm + nameInsetLeft,
             ...(headerContentInsetRight ? { rightIndentMm: headerContentInsetRight } : {}),
@@ -1315,11 +1341,15 @@ export function buildDossierDocModel(
         ),
       );
     const personName = name(person.vorname, person.nachname);
-    const reviewedNameScale = reviewedDefaultMasthead?.nameScale ?? appCvProfile?.documentNameScale;
+    const reviewedNameScale = reviewedDefaultMasthead?.nameScale ?? appCvProfile?.documentNameScale ?? (reviewedSerioesDossierMasthead ? 1.18 : undefined);
     const browserNameSize = reviewedNameScale
       ? smartNameSize(personName, "classic") * reviewedNameScale
       : undefined;
-    const personNamePt = (browserNameSize ?? template.typography.namePt) * (cd.titleScale ?? 1);
+    const stockSerioesPortraitName = reviewedSerioesDossierMasthead && person.foto &&
+      Array.from(personName).length > 25;
+    const personNamePt = (stockSerioesPortraitName
+      ? Math.min(browserNameSize ?? template.typography.namePt, 19)
+      : browserNameSize ?? template.typography.namePt) * (cd.titleScale ?? 1);
     const reviewedNameAdvance = defaultVisibleFlow && !cd.useElements &&
       photoPosition === "left" && !!person.foto &&
       cd.font === (appCvProfile?.font ?? "sans") &&
@@ -1352,7 +1382,7 @@ export function buildDossierDocModel(
             keepNext: !!person.untertitel,
             indentMm: cvFlow.indentMm + nameInsetLeft,
             ...(headerContentInsetRight ? { rightIndentMm: headerContentInsetRight } : {}),
-            afterMm: person.untertitel ? 1.5 : (reviewedDefaultMasthead?.nameAfterMm ?? cvFlow.headerGapMm),
+            afterMm: person.untertitel || reviewedSerioesDossierMasthead ? 1.5 : (reviewedDefaultMasthead?.nameAfterMm ?? cvFlow.headerGapMm),
           },
         ),
         [
@@ -2105,11 +2135,22 @@ export function buildDossierDocModel(
           },
         }
       : undefined);
+  const warmContactParts = new Set<string>();
   if (chromeState) {
     const resolved = resolveDossierChromeSnapshot(input, chromeState);
     for (const target of interiorParts) {
       const scope = target.id as "letter" | "cv";
       const { options, contact, content } = resolved[scope];
+      // Warm's stock 44 mm contact masthead is independent of the older
+      // compact sender box. The two native stories share the Web geometry.
+      const warmContact =
+        (scope === "letter" ? appLetterProfile : appCvProfile)?.owner === "freundlich" &&
+        options.headerMode === "contact" && options.headerTextLayout === "stacked" &&
+        options.headerHeightMm === 44 && options.headerDifferentFirstPage === false &&
+        !content.headerTitle?.trim() && !content.headerText?.trim();
+      if (warmContact) warmContactParts.add(scope);
+      const warmFooter = warmContact && options.footerMode === "compact" &&
+        !content.footerTitle?.trim() && !content.footerText?.trim();
       const paintedReadingFooter =
         scope === "cv" &&
         usePaintedReadingFooter &&
@@ -2269,14 +2310,21 @@ export function buildDossierDocModel(
             inlineContact(`${scope}.header${suffix}.contact`, contactFields, typography, separator),
           ];
         }
-        if (groupedContactLook) {
+        if (groupedContactLook || warmContact) {
           const byKey = new Map(rows.map(([key], index) => [key, contactFields[index]]));
           const groups = [["name"], ["address", "place"], ["phone", "email"]];
           return [
             ...custom,
             ...groups.flatMap((keys): Paragraph[] => {
               const group = keys.flatMap((key) => byKey.get(key) ?? []);
-              if (group.length < 2) return group.map((field) => ({ ...field, lineHeight: 1.08 }));
+              if (group.length < 2) return group.map((field) => ({
+                ...field, lineHeight: 1.08,
+                ...(warmContact ? { afterMm: keys[0] === "name" ? 0.2 : 0,
+                  runs: field.runs.map((run) => ({ ...run, style: {
+                    ...run.style, ...(keys[0] === "name" ? { bold: true } : {}),
+                    ...settings.fieldStyles?.[run.fieldId ?? ""],
+                  } })) } : {}),
+              }));
               // The former stacked paragraphs each had a stable control tag.
               // Move these same identities into runs in the paired header rows.
               const fields = group.map((field) => ({
@@ -2292,6 +2340,7 @@ export function buildDossierDocModel(
                     separator,
                   ),
                   lineHeight: 1.08,
+                  ...(warmContact ? { afterMm: 0 } : {}),
                   fieldControls: true,
                   controlPlacement: "field-runs",
                 },
@@ -2371,7 +2420,7 @@ export function buildDossierDocModel(
       }
       target.header = header(continuationMode, "");
       if (options.headerDifferentFirstPage) target.firstHeader = header(firstMode, ".first");
-      if (options.footerMode !== "none" && !paintedReadingFooter) {
+      if (options.footerMode !== "none" && !paintedReadingFooter && !warmFooter) {
         const typography = {
           font,
           sizePt: options.footerFontSizePt ?? 8,
@@ -2513,11 +2562,32 @@ export function buildDossierDocModel(
           heightMm: distance + heightMm,
         });
       };
-      if (bandPolicy?.surfaceSource !== "descriptor" || explicitHeaderSurface)
+      if (warmContact) {
+        const palette = dossierChromePaletteDefaults(options.resolvedPalette?.template ?? "freundlich", partColors);
+        const heightMm = dossierHeaderVisualHeightMmForOptions(options);
+        const fill = color(options.headerBackgroundColor ?? palette.header, theme.accent);
+        const end = options.headerGradientColor;
+        const textHeight = chromeTextHeight(target.header, width, 1.08);
+        target.page.headerDistanceMm = Math.max(0,
+          (heightMm - textHeight) / 2 + (options.headerContentOffsetYMm ?? 0));
+        // Chrome uses the shared document insets, not the CV's text-column inset.
+        const inset = settings.margins?.[scope]?.left ?? 24;
+        for (const row of target.header) row.indentMm = inset - target.page.margins.left;
+        target.artwork.push({
+          kind: "decorative-artwork", id: `${scope}.artwork.header`, semanticText: false,
+          fill: { color: fill, ...(end ? { endColor: color(end, theme.paper) } : {}) },
+          xMm: 0, yMm: 0, widthMm: target.page.widthMm, heightMm,
+        });
+        if (warmFooter) {
+          target.page.footerDistanceMm = 0;
+          target.chrome.footerBackground = color(options.footerBackgroundColor ?? palette.footer, theme.accent);
+          band("footer", dossierFooterVisualHeightMmForOptions(options));
+        }
+      } else if (bandPolicy?.surfaceSource !== "descriptor" || explicitHeaderSurface)
         band("header", headerHeight);
-      band("footer", footerHeight);
+      if (!warmFooter) band("footer", footerHeight);
       if (
-        bandPolicy &&
+        bandPolicy && !warmContact &&
         !(sourceCompactBands && (scope === "letter" ? appLetterProfile : appCvProfile))
       )
         composeHeaderBands(
@@ -2796,9 +2866,22 @@ export function buildDossierDocModel(
               theme.paper,
             ),
           };
-    const fixedStationery = profile?.baseMotifs ?? defaultStationery;
+    const fixedStationery = warmContactParts.has(target.id) ? undefined : profile?.baseMotifs ?? defaultStationery;
+    const quietCitrusHead = target.id === "cv" && cvProfile?.owner === "citrus" &&
+      target.layout.mode === "classic" && !cv.design.useElements &&
+      import.meta.env.VITE_CV_CITRUS_SOFT_HEAD_LAB === "1";
+    const quietCitrusLetter = target.id === "letter" && letterProfile?.owner === "citrus" &&
+      import.meta.env.VITE_CV_CITRUS_SOFT_HEAD_LAB === "1";
     if (fixedStationery) {
       const baseColors = { ...motifColors };
+      const citrus = quietCitrusHead
+        ? citrusCvHeadStops(cv.design.colors, cv.design.paperColor, cv.design.bgOpacity)
+        : quietCitrusLetter ? citrusCvHeadStops(letter.design.colors, letter.design.paperColor, letter.design.bgOpacity)
+          : null;
+      if (citrus) {
+        baseColors.citrusHeadStart = citrus.start;
+        baseColors.citrusHeadEnd = citrus.end;
+      }
       const reviewedBlockigTwoPageRail = import.meta.env.VITE_CV_FLOW_BLOCKIG_TWO_PAGE_RAIL_PAINT_LAB === "1" &&
         cv.design.template === "blockig" && cvProfile?.owner === "blockig" &&
         capturedInteriorMetrics?.cvPageFlow?.pages === 2 && !cv.data.person.foto && !settings.margins?.cv;
@@ -2835,7 +2918,20 @@ export function buildDossierDocModel(
             return { ...motif, fillSlot: undefined, widthFraction: cssPixelWidth / PAGE.WIDTH,
               fillColor: compositeTextColor(color(baseColors.primary, theme.accent), "FFFFFF", 0.96) };
           })
-        : fixedStationery;
+        : quietCitrusLetter ? [
+            { shape: "rect" as const, xFraction: 0, widthFraction: 1, topMm: 0,
+              heightMm: 297, fillSlot: "sheet", paintLayer: 1 },
+            { shape: "rect" as const, xFraction: 0, widthFraction: 1, topMm: 0,
+              ...CITRUS_LETTER_HEAD, fillSlot: "citrusHeadStart", endSlot: "citrusHeadEnd",
+              repeat: "first" as const, paintLayer: 2 },
+          ]
+        : citrus ? fixedStationery.map(motif =>
+            motif.fillSlot === "primary" && motif.topMm === 0 && motif.heightMm === 297
+              ? { ...motif, repeat: "first" as const, ...CITRUS_CV_HEAD,
+                  fillSlot: "citrusHeadStart", endSlot: "citrusHeadEnd" }
+              : motif.repeat === "first" && motif.topMm === CITRUS_CV_HEAD.heightMm
+                ? { ...motif, cornerRadiiMm: undefined } : motif)
+          : fixedStationery;
       // Blending each input colour with the same underlay commutes with
       // composing the gradient group. Keep the opaque writing card outside it.
       const motifGroup = letterProfile?.motifGroupColorSlots ?? cvProfile?.motifGroupColorSlots;
@@ -2866,7 +2962,9 @@ export function buildDossierDocModel(
     if (policies)
       composePageMotifs(
         target,
-        policies,
+        quietCitrusHead ? policies.map(motif =>
+          motif.repeat === "first" && motif.topMm === CITRUS_CV_HEAD.heightMm
+            ? { ...motif, cornerRadiiMm: undefined } : motif) : policies,
         motifColors,
         theme.accent,
         target.id === "cv"
@@ -2882,7 +2980,8 @@ export function buildDossierDocModel(
       signatureChrome ??= resolveDossierChromeSnapshot(input, chromeState);
       const options = signatureChrome[target.id].options;
       const mode = options && effectiveDossierHeaderModeForOptions(options, 0);
-      if (mode === "compact" || mode === "contact") {
+      if (mode === "compact" || (mode === "contact" &&
+          !(target.id === "letter" && warmContactParts.has("letter")))) {
         const compactCv = mode === "compact" && target.id === "cv";
         const geometry = compactCv ? signature.compactCv : signature.full;
         const width = target.page.widthMm;

@@ -303,5 +303,8 @@ function blockFromSpec(spec: DecorSpec, overrides: StyleOverrides): Block {
 }
 
 export function templateDecorations(template: TemplateId, overrides: StyleOverrides): Block[] {
-  return (DECORATIONS[template as string] ?? []).map((spec) => blockFromSpec(spec, overrides));
+  return (DECORATIONS[template as string] ?? [])
+    .filter((spec) => template !== "pastell" || spec.id !== "decor-top-band" ||
+      Object.keys(overrides[spec.id] ?? {}).length > 0)
+    .map((spec) => blockFromSpec(spec, overrides));
 }

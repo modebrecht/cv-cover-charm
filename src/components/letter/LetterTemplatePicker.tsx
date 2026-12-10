@@ -1,4 +1,4 @@
-import "@/components/cover/fresh-templates";
+import { isSelectableDossierTemplate } from "@/components/cover/fresh-templates";
 import { TEMPLATES } from "@/components/cover/types";
 import { patchDossierChrome } from "@/lib/dossier-chrome";
 import { recommendedHeaderPatchForTemplate } from "@/lib/template-chrome";
@@ -8,9 +8,8 @@ import {
   type LetterTemplateId,
 } from "./types";
 
-const RETIRED_TEMPLATE_IDS = new Set(["warm4", "warm5"]);
 const SELECTABLE_TEMPLATES = [...TEMPLATES]
-  .filter((template) => !RETIRED_TEMPLATE_IDS.has(template.id as string))
+  .filter((template) => isSelectableDossierTemplate(template.id))
   .sort((a, b) => a.name.localeCompare(b.name, "de", { sensitivity: "base" }));
 
 type Props = {

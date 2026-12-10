@@ -1,3 +1,4 @@
+import { CITRUS_LETTER_SENDER_LIFT_MM } from "@/lib/citrus-cv-head";
 import { NEON_INTERIOR } from "@/lib/neon-interior";
 import { usesCompleteLetterFlow } from "./complete-body";
 import { LETTER_FIELD_IDS, semanticListItemIds } from "@/lib/dossier-semantic-fields";
@@ -224,7 +225,12 @@ export function LetterCanvas({
     warmPrimary,
     design.colors.secondary ?? design.colors.accent ?? palette.accent,
   ).ink;
+  const citrusSenderLift = design.template === "citrus" && geometry.pageIndex === 0 &&
+    geometry.effectiveHeaderMode === "compact" &&
+    import.meta.env.VITE_CV_CITRUS_SOFT_HEAD_LAB === "1" && !chrome.headerContentOffsetYMm
+      ? CITRUS_LETTER_SENDER_LIFT_MM : 0;
   const senderOffsetY = chrome.headerContentOffsetYMm ?? 0;
+  const senderLayerTop = geometry.content.top - citrusSenderLift;
   const recipientOffsetY = chrome.letterRecipientOffsetYMm ?? 0;
   const senderTransform = senderOffsetY === 0 ? undefined : `translateY(${senderOffsetY}mm)`;
   const recipientTransform =
@@ -441,6 +447,7 @@ export function LetterCanvas({
         pageIndex={geometry.pageIndex}
         headerMode={geometry.effectiveHeaderMode}
         paperColor={paperColorOverride}
+        motifOpacity={motifOpacity}
       />
 
       <DossierHeaderFooterChrome
@@ -523,13 +530,13 @@ export function LetterCanvas({
       <div
         ref={textLayerRef}
         data-letter-text-layer
-        data-letter-content-box={`${geometry.content.left},${geometry.content.top},${geometry.content.right},${geometry.content.bottom}`}
+        data-letter-content-box={`${geometry.content.left},${senderLayerTop},${geometry.content.right},${geometry.content.bottom}`}
         className="absolute flex flex-col"
         style={{
           zIndex: freeElementLayer ? 3 : undefined,
           left: `${geometry.content.left}mm`,
           right: `${geometry.content.right}mm`,
-          top: `${geometry.content.top}mm`,
+          top: `${senderLayerTop}mm`,
           bottom: `${geometry.content.bottom}mm`,
           fontSize: "10.5pt",
           lineHeight: 1.48,
@@ -562,7 +569,11 @@ export function LetterCanvas({
         <div
           data-letter-section="recipient"
           className={`${recipientTopMargin} min-h-[24mm] text-[10pt] leading-[1.45]`}
-          style={{ textAlign: recipientAlign, transform: recipientTransform }}
+          style={{
+            textAlign: recipientAlign,
+            transform: recipientTransform,
+            ...(citrusSenderLift ? { marginTop: `${6 + citrusSenderLift}mm` } : {}),
+          }}
         >
           <div data-letter-pdf-text="recipient">
             <Lines

@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from "react";
 import type { TemplateId } from "./types";
 import { TEMPLATES } from "./types";
-import { freshFamilyForTemplate } from "./fresh-templates";
+import { freshFamilyForTemplate, isSelectableDossierTemplate } from "./fresh-templates";
 import { applyDossierTheme } from "@/lib/dossier-theme";
 import { familyForTemplate } from "@/lib/dossier-family";
 import { DOSSIER_CHROME_STORAGE_KEY, patchDossierChrome } from "@/lib/dossier-chrome";
@@ -27,9 +27,8 @@ import "../cv/layout-options.css";
 import "../dossier-theme.css";
 import "./fresh-templates.css";
 
-const RETIRED_TEMPLATE_IDS = new Set(["warm4", "warm5"]);
 const SELECTABLE_TEMPLATES = [...TEMPLATES]
-  .filter((template) => !RETIRED_TEMPLATE_IDS.has(template.id as string))
+  .filter((template) => isSelectableDossierTemplate(template.id))
   .sort((a, b) => a.name.localeCompare(b.name, "de", { sensitivity: "base" }));
 
 const EXISTING_DOSSIER_KEYS = ["titelblatt:v3", "anschreiben:v1", "lebenslauf:v1"] as const;

@@ -364,6 +364,12 @@ export function assertAppDocxNextSource(
     source,
     source.settings.chrome ?? DEFAULT_DOSSIER_CHROME_STATE,
   );
+  const isWarmContact = (part: "letter" | "cv") => {
+    const options = chrome[part].options;
+    const template = part === "letter" ? source.letter.design.template : source.cv.design.template;
+    return template === "freundlich" && options.headerMode === "contact" &&
+      options.headerTextLayout === "stacked" && options.headerHeightMm === 44;
+  };
   if (
     briefLetter &&
     (chrome.letter.options.headerMode !== "compact" ||
@@ -374,7 +380,7 @@ export function assertAppDocxNextSource(
     );
   if (
     (serioesLetter || profileLetter) &&
-    (chrome.letter.options.headerMode !== "compact" ||
+    ((chrome.letter.options.headerMode !== "compact" && !isWarmContact("letter")) ||
       chrome.letter.options.headerDifferentFirstPage)
   )
     throw new DocxDownloadError(
@@ -382,7 +388,7 @@ export function assertAppDocxNextSource(
     );
   if (
     (briefCv || serioesCv || profileCv) &&
-    (chrome.cv.options.headerMode !== "compact" || chrome.cv.options.headerDifferentFirstPage)
+    ((chrome.cv.options.headerMode !== "compact" && !isWarmContact("cv")) || chrome.cv.options.headerDifferentFirstPage)
   )
     throw new DocxDownloadError(
       "Der Word-Download für dieses CV unterstützt den kompakten Kopfstreifen ohne abweichende erste Seite. Bitte verwende sonst PDF.",
