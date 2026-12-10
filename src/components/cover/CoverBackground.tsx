@@ -1,3 +1,5 @@
+import { RAHMEN_COVER_RAILS } from "@/lib/rahmen-cover";
+import { CITRUS_COVER_CARD } from "@/lib/citrus-cv-head";
 import type { CSSProperties } from "react";
 import { isFreshTemplate } from "./fresh-templates";
 import "./fresh-templates.css";
@@ -200,9 +202,9 @@ export function CoverBackground({
           className="absolute"
           style={{
             left: "14mm",
-            top: "50mm",
+            top: `${CITRUS_COVER_CARD.topMm}mm`,
             width: "182mm",
-            height: "233mm",
+            height: `${CITRUS_COVER_CARD.heightMm}mm`,
             borderRadius: "10mm",
             backgroundColor: colors.bg,
           }}
@@ -211,19 +213,15 @@ export function CoverBackground({
     );
   }
 
-  // Rahmen/Pastell keeps one quiet 12 mm frame as its structural signature.
-  // The slim inset top bar is the only editable decoration for this family.
+  // A closed structural frame is shared with editable Word exports.
   if (template === "pastell") {
     return (
       <div className="absolute inset-0 overflow-hidden" style={{ backgroundColor: colors.bg }}>
-        <div
-          className="absolute"
-          style={{
-            inset: "12mm",
-            border: `0.4mm solid ${colors.secondary ?? colors.primary}`,
-            opacity: 0.35,
-          }}
-        />
+        {RAHMEN_COVER_RAILS.map(({ x, y, w, h }, index) => (
+          <div key={index} className="absolute" aria-hidden="true"
+            style={{ left: `${x}mm`, top: `${y}mm`, width: `${w}mm`, height: `${h}mm`,
+              backgroundColor: colors.primary ?? colors.ink }} />
+        ))}
       </div>
     );
   }

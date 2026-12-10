@@ -298,6 +298,41 @@ div[data-cv-template="citrus"][data-dossier-document="cv"]
   letter-spacing: -0.025em !important;
 }
 
+/* The Citrus CV echoes the cover with a light band rather than another card. */
+div[data-cv-template="citrus"][data-dossier-document="cv"][data-cv-layout="classic"]
+  :is([data-cv-page="0"], [data-cv-measure-page]):has([data-citrus-soft-head])
+  [data-cv-surface] {
+  border-radius: 0 !important;
+}
+
+/* Spend part of the gap below the masthead at the grey-to-paper seam instead.
+ * Applies to the full and measurement sheets; no cover/letter changes. */
+div[data-cv-template="citrus"][data-dossier-document="cv"]
+  :is([data-cv-page="0"], [data-cv-measure-page])
+  [data-citrus-contact-breathing-room][data-cv-header] {
+  margin-bottom: 5.5mm !important;
+}
+
+div[data-cv-template="citrus"][data-dossier-document="cv"]
+  :is([data-cv-page="0"], [data-cv-measure-page])
+  [data-citrus-contact-breathing-room] [data-cv-name] {
+  position: relative;
+  top: -1.3mm;
+}
+
+div[data-cv-template="citrus"][data-dossier-document="cv"][data-cv-layout="classic"]
+  :is([data-cv-page="0"], [data-cv-measure-page]):has([data-citrus-soft-head])
+  [data-citrus-contact-breathing-room] [data-cv-doc-title] {
+  position: relative;
+  top: calc(-1.2mm - var(--citrus-cv-text-lift, 0mm));
+}
+
+div[data-cv-template="citrus"][data-dossier-document="cv"][data-cv-layout="classic"]
+  :is([data-cv-page="0"], [data-cv-measure-page]):has([data-citrus-soft-head])
+  [data-citrus-contact-breathing-room] [data-cv-name] {
+  top: calc(-1.3mm - var(--citrus-cv-text-lift, 0mm));
+}
+
 div[data-cv-template="citrus"][data-dossier-document="cv"]
   :is([data-cv-page="0"], [data-cv-measure-page])
   [data-cv-doc-title] {
@@ -348,4 +383,13 @@ div[data-cv-template="citrus"][data-dossier-document="cv"]
   bottom: 10mm !important;
   border-radius: 0 !important;
   box-shadow: none !important;
+}
+
+/* The shifted title may sit above the normal flow box. Preserve the rest
+ * of the first-page clipping rectangle while giving the masthead room. */
+div[data-cv-template="citrus"][data-dossier-document="cv"][data-cv-layout="classic"]
+  [data-cv-page="0"]:has([data-citrus-soft-head])
+  [data-cv-main]:has([data-citrus-contact-breathing-room]) {
+  overflow: visible !important;
+  clip-path: inset(-5mm 0 0 0);
 }

@@ -1,3 +1,5 @@
+import { RAHMEN_COVER_RAILS } from "@/lib/rahmen-cover";
+import { CITRUS_COVER_CARD } from "@/lib/citrus-cv-head";
 import {
   WARM_COMPACT_CV_SUN, WARM_LARGE_SUN, WARM_SUN_RING, WARM_SUN_COLOR,
   WARM_SUN_CURVE, WARM_RING_CURVE,
@@ -3486,14 +3488,12 @@ export const WARM_2: TemplateDefinition = {
       measureClassicBody: true, measureRubricPaint: true, measuredTitleOnPaper: true,
       useResolvedMotifAccent: true, singleReferenceFlow: true, compositeMotifs: true,
       motifs: [
-        { shape: "rect", xFraction: 146.28 / 210, widthFraction: 63.72 / 210,
-          topMm: 0, heightMm: 8.74, fillSlot: "secondary", opacity: 0.88 },
         { shape: "rect", xFraction: 9.74 / 210, widthFraction: 190.52 / 210,
           topMm: 9.74, heightMm: 277.52, stroke: { slot: "accent", widthMm: 0.265 }, opacity: 0.46 },
       ],
     },
   },
-  pageMotifs: { letter: WARM_2_PAGE_MOTIFS, cv: WARM_2_PAGE_MOTIFS },
+  pageMotifs: { letter: WARM_2_PAGE_MOTIFS, cv: WARM_2_PAGE_MOTIFS.slice(0, 1) },
   artwork: [],
 };
 /** Mature organic candidate: independently rounded counter-field and two-tone stationery. */
@@ -4310,11 +4310,30 @@ export const KLASSISCH: TemplateDefinition = {
   },
 };
 /** Light executive stationery, distinct from the separately inventoried Edel Dark. */
+/** The Web frame paints its border inside the inset. Build it from filled
+ * rails in the full-page cover asset so no image edge clips a hairline. */
+const edelCoverFrame = (dark = false): readonly TemplateMotif[] =>
+  ([{ inset: 12, width: 0.6 * 25.4 / 96, opacity: dark ? 0.52 : 0.5 },
+    { inset: 15, width: 0.4 * 25.4 / 96, opacity: dark ? 0.28 : 0.25 }]).flatMap(
+    ({ inset, width, opacity }, index) => {
+      const w = 210 - 2 * inset;
+      const h = 297 - 2 * inset;
+      return [
+        [inset, inset, w, width], [inset, inset + h - width, w, width],
+        [inset, inset + width, width, h - 2 * width],
+        [inset + w - width, inset + width, width, h - 2 * width],
+      ].map(([x, topMm, w, heightMm]): TemplateMotif => ({
+        shape: "rect", xFraction: x / 210, widthFraction: w / 210, topMm, heightMm,
+        fillSlot: "accent", opacity, paintLayer: index + 1,
+      }));
+    },
+  );
+
 export const EDEL: TemplateDefinition = {
   ...KLASSISCH,
   id: "edel",
   regularSameTemplateDossier: { owner: "edel" },
-  appCoverFont: { owner: "edel", font: "times" },
+  appCoverFont: { owner: "edel", font: "times", structuralMotifs: edelCoverFrame() },
   colors: { ink: "181817", accent: "8D6B2D", paper: "FCFBF8" },
   typography: { font: "Georgia", bodyPt: 10.5, namePt: 12, headingPt: 12, heroPt: 30 },
   margins: { top: 25, right: 27, bottom: 24, left: 27 },
@@ -4911,7 +4930,7 @@ export const WELLE: TemplateDefinition = {
       owner: "welle",
       label: "Horizont",
       font: "times",
-      chrome: { footerOpacity: 1, useResolvedPaletteDefaults: true, horizonBand: true },
+      chrome: { footerOpacity: 1, useResolvedPaletteDefaults: true },
       motifs: [],
     },
   },
@@ -4940,7 +4959,7 @@ export const WELLE: TemplateDefinition = {
       label: "Horizont", measureClassicBody: true, measurePlainClassicFlow: true, extraClassicTextWeights: [750, 760, 780], maxVerticalPortraitGapMm: 2,
       reviewedClassicEntryGapsMm: { title: 0.2, trailing: 0.25, language: 0.35, defaultPaletteOnly: true },
       font: "times",
-      chrome: { footerOpacity: 1, useResolvedPaletteDefaults: true, horizonBand: true },
+      chrome: { footerOpacity: 1, useResolvedPaletteDefaults: true },
       quietRubricRuleOpacity: 0.72,
       documentEyebrow: true,
       documentNameScale: 1.06,
@@ -5084,7 +5103,13 @@ export const PASTELL: TemplateDefinition = {
   ...KLASSISCH,
   id: "pastell",
   regularSameTemplateDossier: { owner: "pastell" },
-  appCoverFont: { owner: "pastell", font: "times", measureCssRoles: true },
+  appCoverFont: {
+    owner: "pastell", font: "times", measureCssRoles: true,
+    structuralMotifs: RAHMEN_COVER_RAILS.map(({ x, y, w, h }) => ({
+      shape: "rect", xFraction: x / 210, widthFraction: w / 210,
+      topMm: y, heightMm: h, fillSlot: "primary",
+    })),
+  },
   colors: { ink: "22212B", accent: "4A4E69", paper: "FBFAF8" },
   typography: { font: "Georgia", bodyPt: 10.5, namePt: 14, headingPt: 12, heroPt: 26 },
   margins: { top: 24, right: 24, bottom: 24, left: 24 },
@@ -5178,18 +5203,10 @@ export const PASTELL: TemplateDefinition = {
     },
   },
   pageMotifs: {
-    cover: [
-      {
-        shape: "rect",
-        xFraction: 12 / 210,
-        widthFraction: 186 / 210,
-        topMm: 12,
-        heightMm: 273,
-        stroke: { slot: "secondary", widthMm: 0.4 },
-        opacity: 0.35,
-        paintLayer: 1,
-      },
-    ],
+    cover: RAHMEN_COVER_RAILS.map(({ x, y, w, h }) => ({
+      shape: "rect", xFraction: x / 210, widthFraction: w / 210,
+      topMm: y, heightMm: h, fillSlot: "primary",
+    })),
     letter: [
       {
         shape: "rect",
@@ -5600,7 +5617,7 @@ export const EDEL_DARK: TemplateDefinition = {
   ...EDEL,
   id: "edelDark",
   regularSameTemplateDossier: { owner: "edelDark" },
-  appCoverFont: { owner: "edelDark", font: "times" },
+  appCoverFont: { owner: "edelDark", font: "times", structuralMotifs: edelCoverFrame(true) },
   letter: {
     ...EDEL.letter,
     appSourceFlow: {
@@ -6200,7 +6217,7 @@ export const CITRUS: TemplateDefinition = {
     structuralMotifs: [
       { shape: "rect", xFraction: 0, widthFraction: 1, topMm: 0, heightMm: 297,
         fillSlot: "primary", endSlot: "secondary", angleDeg: 155, repeat: "first", paintLayer: 1 },
-      { shape: "rect", xFraction: 14 / 210, widthFraction: 182 / 210, topMm: 50, heightMm: 233,
+      { shape: "rect", xFraction: 14 / 210, widthFraction: 182 / 210, ...CITRUS_COVER_CARD,
         fillSlot: "bg", cornerRadiiMm: [10, 10, 10, 10], repeat: "first", paintLayer: 2 },
     ],
   },
@@ -6298,7 +6315,7 @@ export const CITRUS: TemplateDefinition = {
         angleDeg: 155,
         paintLayer: 1,
         repeat: "first",
-        path: "M0 0 L100 0 L100 100 L0 100 L0 0 L11.428571 16.835017 C8.798644 16.835017 6.6666667 18.342476 6.6666667 20.20202 L6.6666667 91.919192 C6.6666667 93.778737 8.798644 95.286195 11.428571 95.286195 L88.571429 95.286195 C91.201356 95.286195 93.333333 93.778737 93.333333 91.919192 L93.333333 20.20202 C93.333333 18.342476 91.201356 16.835017 88.571429 16.835017 L11.428571 16.835017 L0 0",
+        path: "M0 0 L100 0 L100 100 L0 100 L0 0 L11.428571 4.713805 C8.798644 4.713805 6.6666667 6.221265 6.6666667 8.080808 L6.6666667 91.919192 C6.6666667 93.778737 8.798644 95.286195 11.428571 95.286195 L88.571429 95.286195 C91.201356 95.286195 93.333333 93.778737 93.333333 91.919192 L93.333333 8.080808 C93.333333 6.221265 91.201356 4.713805 88.571429 4.713805 L11.428571 4.713805 L0 0",
       },
     ],
   },

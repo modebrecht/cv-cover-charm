@@ -592,7 +592,6 @@ div[data-cv-template="forestFlow"]
 :is(
     [data-dossier-template-chrome="glow"],
     [data-dossier-template-chrome="human"],
-    [data-dossier-template-chrome="welle"],
     [data-dossier-template-chrome="orbit"]
   )[data-dossier-header-custom-surface="false"]
   :is(
@@ -607,7 +606,6 @@ div[data-cv-template="forestFlow"]
 :is(
     [data-dossier-template-chrome="glow"],
     [data-dossier-template-chrome="human"],
-    [data-dossier-template-chrome="welle"],
     [data-dossier-template-chrome="orbit"]
   )[data-dossier-header-custom-surface="false"]
   :is(
@@ -618,7 +616,6 @@ div[data-cv-template="forestFlow"]
 :is(
     [data-dossier-template-chrome="glow"],
     [data-dossier-template-chrome="human"],
-    [data-dossier-template-chrome="welle"],
     [data-dossier-template-chrome="orbit"]
   )[data-dossier-header-custom-surface="false"]
   :is(
@@ -636,7 +633,6 @@ div[data-cv-template="forestFlow"]
 :is(
     [data-dossier-template-chrome="glow"],
     [data-dossier-template-chrome="human"],
-    [data-dossier-template-chrome="welle"],
     [data-dossier-template-chrome="orbit"]
   )[data-dossier-header-custom-surface="false"]
   [data-dossier-continuation-contact-header]
@@ -749,58 +745,12 @@ div[data-cv-template="forestFlow"]
   transform: rotate(6deg);
 }
 
-/* HORIZONT (template id: welle) — two quiet horizontal depths create an actual
- * horizon composition while keeping the masthead open and spacious. */
+/* Horizont uses the same solid default header in both inside documents.
+ * The copper accent stays in the footer and on the cover's split. */
 [data-dossier-template-chrome="welle"][data-dossier-header-custom-surface="false"]
-  :is(
-    [data-dossier-compact-header],
-    [data-dossier-contact-header-background],
-    [data-dossier-continuation-contact-header]
-  ) {
-  background: linear-gradient(
-    90deg,
-    var(--chrome-primary) 0%,
-    color-mix(in srgb, var(--chrome-primary) 88%, var(--chrome-secondary)) 100%
-  ) !important;
-}
-
-[data-dossier-template-chrome="welle"][data-dossier-header-custom-surface="false"]
-  :is(
-    [data-dossier-compact-header],
-    [data-dossier-contact-header-background],
-    [data-dossier-continuation-contact-header]
-  )::before {
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 3.2mm;
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--chrome-secondary) 20%, transparent) 0%,
-    color-mix(in srgb, var(--chrome-secondary) 72%, transparent) 18%,
-    color-mix(in srgb, var(--chrome-secondary) 72%, transparent) 78%,
-    color-mix(in srgb, var(--chrome-secondary) 28%, transparent) 100%
-  );
-}
-
-[data-dossier-template-chrome="welle"][data-dossier-header-custom-surface="false"]
-  :is(
-    [data-dossier-compact-header],
-    [data-dossier-contact-header-background],
-    [data-dossier-continuation-contact-header]
-  )::after {
-  left: 18mm;
-  right: 18mm;
-  bottom: 3.25mm;
-  height: 0.38mm;
-  border-radius: 999px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    color-mix(in srgb, var(--chrome-paper) 64%, transparent) 18%,
-    color-mix(in srgb, var(--chrome-paper) 64%, transparent) 82%,
-    transparent
-  );
+  :is([data-dossier-compact-header], [data-dossier-contact-header-background],
+      [data-dossier-continuation-contact-header]) {
+  background: var(--chrome-primary) !important;
 }
 
 /* ORBIT — two cropped rings bring the cover's circular system into the dossier

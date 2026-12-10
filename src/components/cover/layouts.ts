@@ -91,6 +91,9 @@ function typographyDefaultPatch(
 
     if (block.id === "name") {
       setDefaultStyle(patch, blockOverrides, "weight", 700);
+      // Match the existing Editorial name line box in the measured DOCX;
+      // otherwise the default 1.35 reserve overlaps the Apprenticeship line.
+      setDefaultStyle(patch, blockOverrides, "lineHeight", 1.03);
       setDefaultStyle(patch, blockOverrides, "tracking", -0.01);
     }
 
@@ -533,11 +536,14 @@ export function buildBlocks(
   // Ausblenden entfernt nur die Darstellung. Die Firmendaten bleiben im
   // Titelblatt gespeichert und stehen weiterhin für das Motivationsschreiben
   // zur Übernahme bereit.
-  const contentBlocks = blocks.map((block) =>
-    !companyVisible && (block.id === "anTitel" || block.id === "empfaenger")
-      ? { ...block, lines: [] }
-      : block,
-  );
+  const contentBlocks = blocks.map((block) => {
+    const demoDefaultEyebrow = block.id === "eyebrow" && data.hideDefaultEyebrow &&
+      !data.eyebrow?.trim() &&
+      block.lines.every((line) => typeof line === "string" && /^Bewerbung(?:sdossier)?$/i.test(line));
+    if (demoDefaultEyebrow || (!companyVisible && (block.id === "anTitel" || block.id === "empfaenger")))
+      return { ...block, lines: [] };
+    return block;
+  });
 
   if (beilagenVisible) {
     const contactBody = blocks.find((block) => block.id === "kontakt");
@@ -546,8 +552,9 @@ export function buildBlocks(
 
     if (recipientTitle && recipientBody) {
       const isDiagonal = (template as string) === "diagonal";
-      const attachmentsX = isDiagonal ? DIAGONAL_BEILAGEN_X_MM : COVER_BEILAGEN_RIGHT_X_MM;
-      const attachmentsWidth = isDiagonal ? DIAGONAL_BEILAGEN_WIDTH_MM : COVER_BEILAGEN_WIDTH_MM;
+      const attachmentsX = isDiagonal ? DIAGONAL_BEILAGEN_X_MM :
+        template === "citrus" ? 102 : COVER_BEILAGEN_RIGHT_X_MM;
+      const attachmentsWidth = isDiagonal ? DIAGONAL_BEILAGEN_WIDTH_MM : template === "pastell" ? 70 : COVER_BEILAGEN_WIDTH_MM;
       const titleBase = companyVisible
         ? {
             ...recipientTitle.style,
@@ -615,6 +622,7 @@ export function buildBlocks(
             lines: ["Beilagen:"],
             style: {
               ...titleBase,
+              ...(template === "human" ? { opacity: 1 } : {}),
               ...titleOverride,
               weight: titleOverride.weight ?? Math.max(600, titleBase.weight),
             },
@@ -627,7 +635,13 @@ export function buildBlocks(
             label: "Beilagen",
             kind: "text",
             lines: beilagen,
-            style: { ...bodyBase, ...bodyOverride },
+            // These words can straddle Human's lower circle. Solid ink
+            // preserves contrast across both surfaces in editable DOCX.
+            style: {
+              ...bodyBase,
+              ...(template === "human" ? { opacity: 1 } : {}),
+              ...bodyOverride,
+            },
           },
           bodyOverride,
         ),

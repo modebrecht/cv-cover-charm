@@ -1,3 +1,4 @@
+import { CITRUS_LETTER_HEAD, citrusCvHeadStops } from "@/lib/citrus-cv-head";
 import type { CSSProperties, ReactNode } from "react";
 import { DossierSheetBackground } from "@/components/dossier/DossierSheetBackground";
 import { cvPalette } from "@/components/cv/palette";
@@ -331,10 +332,12 @@ export function LetterSheetBackground({
   pageIndex = 0,
   headerMode = defaultHeaderModeForTemplate(template),
   paperColor,
+  motifOpacity,
 }: {
   template: LetterTemplateId;
   colors: Record<string, string>;
   pageIndex?: number;
+  motifOpacity?: number;
   headerMode?: LetterHeaderMode;
   paperColor?: string | null;
 }) {
@@ -361,6 +364,18 @@ export function LetterSheetBackground({
     return <QuietColumnBackground template={template} colors={colors} paperColor={paperColor} />;
   }
 
+  if (template === "citrus" && import.meta.env.VITE_CV_CITRUS_SOFT_HEAD_LAB === "1") {
+    const head = citrusCvHeadStops(colors, paperColor, motifOpacity);
+    return <div aria-hidden="true" data-letter-citrus-stationery
+      className="absolute inset-0 overflow-hidden" style={{ background: paperColor ?? colors.bg ?? "#fffdf9" }}>
+      {pageIndex === 0 && <div data-letter-citrus-soft-head style={{
+        position: "absolute",
+        inset: "0 0 auto",
+        height: `${CITRUS_LETTER_HEAD.heightMm}mm`,
+        background: `linear-gradient(${CITRUS_LETTER_HEAD.angleDeg}deg, #${head.start}, #${head.end})`,
+      }} />}
+    </div>;
+  }
   return (
     <DossierSheetBackground
       document="letter"

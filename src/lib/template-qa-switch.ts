@@ -1,12 +1,12 @@
+import { isSelectableDossierTemplate } from "@/components/cover/fresh-templates";
 import { useEffect, useRef } from "react";
 import { TEMPLATES, type TemplateId } from "@/components/cover/types";
 import { patchDossierChrome } from "@/lib/dossier-chrome";
 import { recommendedHeaderPatchForTemplate } from "@/lib/template-chrome";
 
 const TEMPLATE_QA_STEP_EVENT = "cv-cover-charm:template-qa-step";
-const RETIRED_TEMPLATE_IDS = new Set(["warm4", "warm5"]);
 const QA_TEMPLATES = [...TEMPLATES]
-  .filter((template) => !RETIRED_TEMPLATE_IDS.has(template.id as string))
+  .filter((template) => isSelectableDossierTemplate(template.id))
   .sort((a, b) => a.name.localeCompare(b.name, "de", { sensitivity: "base" }));
 
 type TemplateQaScope = "both" | "cv" | "letter";
