@@ -1375,6 +1375,12 @@ export function buildDossierDocModel(
       : compactPortraitName
         ? Math.min(browserNameSize ?? template.typography.namePt, template.id === "terracotta" ? 17 : template.id === "colorful" ? 18.5 : template.id === "verlauf" ? 21.5 : 19.5)
         : browserNameSize ?? template.typography.namePt) * (cd.titleScale ?? 1);
+    // Preserve the approved larger heading without giving Writer's automatic
+    // font leading a separate, larger body offset in a one-line masthead.
+    const singleLineSerioesDossierName =
+      reviewedSerioesDossierMasthead && !person.foto && !personalMetrics?.paragraphs["cv.person.name"] &&
+      (cd.titleScale ?? 1) === 1 && !/[\r\n]/.test(personName) &&
+      Array.from(personName).length <= 22 && personNamePt >= 30 && personNamePt <= 33;
     const reviewedNameAdvance = defaultVisibleFlow && !cd.useElements &&
       photoPosition === "left" && !!person.foto &&
       cd.font === (appCvProfile?.font ?? "sans") &&
@@ -1408,6 +1414,7 @@ export function buildDossierDocModel(
             indentMm: cvFlow.indentMm + nameInsetLeft,
             ...(headerContentInsetRight ? { rightIndentMm: headerContentInsetRight } : {}),
             afterMm: person.untertitel || reviewedSerioesDossierMasthead ? 1.5 : (reviewedDefaultMasthead?.nameAfterMm ?? cvFlow.headerGapMm),
+            ...(singleLineSerioesDossierName ? { exactLineHeightPt: personNamePt * 1.12 } : {}),
           },
         ),
         [
