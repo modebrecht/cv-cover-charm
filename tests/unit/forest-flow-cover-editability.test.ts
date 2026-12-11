@@ -27,13 +27,13 @@ function block(id: string): Block {
 describe("Forest Flow cover editability", () => {
   test("keeps the reviewed cover composition as normal editor defaults", () => {
     const expected = {
-      eyebrow: [7, 17, 38],
-      ortDatum: [7, 268, 38],
-      name: [72, 111, 112],
-      beruf: [72, 137, 112],
-      lehrbeginn: [72, 159, 112],
-      kontaktTitel: [7, 192, 38],
-      kontakt: [7, 203, 38],
+      eyebrow: [34, 94, 112],
+      ortDatum: [34, 283, 112],
+      name: [34, 111, 112],
+      beruf: [34, 137, 112],
+      lehrbeginn: [34, 159, 112],
+      kontaktTitel: [34, 228, 68],
+      kontakt: [34, 239, 68],
       anTitel: [72, 239, 112],
       empfaenger: [72, 250, 112],
     } as const;
@@ -56,10 +56,11 @@ describe("Forest Flow cover editability", () => {
     }
 
     const photo = applyForestFlowCoverDefaults(forest, block("foto"), {});
-    expect([photo.style.x, photo.style.y]).toEqual([143, 27]);
+    expect([photo.style.x, photo.style.y]).toEqual([143, 16]);
+    expect(photo.style.fill).toBe("bg");
 
     for (const id of ["eyebrow", "ortDatum", "kontaktTitel", "kontakt"]) {
-      expect(applyForestFlowCoverDefaults(forest, block(id), {}).style.align).toBe("center");
+      expect(applyForestFlowCoverDefaults(forest, block(id), {}).style.align).toBe("left");
     }
   });
 
@@ -121,4 +122,14 @@ describe("Forest Flow cover editability", () => {
 
     expect(applyForestFlowCoverDefaults(forest, edited, overrides).style.align).toBe("right");
   });
+});
+
+
+test("Forest Flow defaults to a white date label on dark green and respects saved ink", () => {
+  const source = block("lehrbeginn");
+  const authored = applyForestFlowCoverDefaults(forest, source, {});
+  expect(authored.style).toMatchObject({ color: "#ffffff", bg: "primary", opacity: 1 });
+  const changed = { ...source, style: { ...source.style, color: "#ffffff", bg: "#000000" } };
+  expect(applyForestFlowCoverDefaults(forest, changed, { lehrbeginn: { bg: "#000000" } }).style.bg)
+    .toBe("#000000");
 });

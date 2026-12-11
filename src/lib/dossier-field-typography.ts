@@ -238,6 +238,11 @@ export function applyPortableDossierFieldTypographyState(value: unknown) {
   writeState(normalizeDossierFieldTypographyState(value));
 }
 
+export function resetDossierFieldTypography(scope: DossierFieldTypographyScope) {
+  const state = readState();
+  if (Object.keys(state[scope]).length) writeState({ ...state, [scope]: {} });
+}
+
 export function clearDossierFieldTypographyState() {
   if (typeof window === "undefined") return;
   try {

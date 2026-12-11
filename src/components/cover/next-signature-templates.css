@@ -11,8 +11,6 @@
 /* -------------------------------------------------------------------------- */
 /* ORBIT — offset circular field, crisp modern typography                     */
 /* -------------------------------------------------------------------------- */
-:is(div[data-dossier-document="cover"][data-dossier-template="orbit"] > div:first-child)
-  > div:first-child,
 div[data-cv-template="orbit"]
   :is([data-dossier-document="cover"] > div:first-child, [data-cv-background="motif"] > div)
   > div:first-child {
@@ -27,9 +25,6 @@ div[data-cv-template="orbit"]
   filter: none !important;
 }
 
-:is(div[data-dossier-document="cover"][data-dossier-template="orbit"] > div:first-child)
-  > div:first-child
-  > div:first-child,
 div[data-cv-template="orbit"]
   :is([data-dossier-document="cover"] > div:first-child, [data-cv-background="motif"] > div)
   > div:first-child
@@ -45,9 +40,6 @@ div[data-cv-template="orbit"]
   filter: none !important;
 }
 
-:is(div[data-dossier-document="cover"][data-dossier-template="orbit"] > div:first-child)
-  > div:first-child
-  > div:nth-child(2),
 div[data-cv-template="orbit"]
   :is([data-dossier-document="cover"] > div:first-child, [data-cv-background="motif"] > div)
   > div:first-child
@@ -61,38 +53,6 @@ div[data-cv-template="orbit"]
   border-radius: 9999px !important;
   opacity: 0.14 !important;
   filter: none !important;
-}
-
-div[data-dossier-document="cover"][data-dossier-template="orbit"] [data-block-id="eyebrow"] {
-  width: 68mm !important;
-  transform: translate(102mm, 0);
-}
-
-div[data-dossier-document="cover"][data-dossier-template="orbit"] [data-block-id="ortDatum"] {
-  width: 68mm !important;
-  transform: translate(-2mm, 0);
-}
-
-div[data-dossier-document="cover"][data-dossier-template="orbit"] [data-block-id="foto"] {
-  transform: translate(57mm, -54mm) scale(0.82);
-  transform-origin: top left;
-}
-
-div[data-dossier-document="cover"][data-dossier-template="orbit"] [data-block-id="name"] {
-  width: 150mm !important;
-  transform: translate(0, -25mm);
-}
-
-div[data-dossier-document="cover"][data-dossier-template="orbit"]
-  :is([data-block-id="beruf"], [data-block-id="lehrbeginn"]) {
-  width: 150mm !important;
-  transform: translate(0, -22mm);
-}
-
-div[data-dossier-document="cover"][data-dossier-template="orbit"]
-  :is([data-block-id="name"], [data-block-id="beruf"], [data-block-id="lehrbeginn"])
-  > div {
-  text-align: left !important;
 }
 
 /* CV: the orbit becomes a restrained curved cap instead of a giant hero. */
@@ -285,8 +245,6 @@ div[data-cv-template="ribbon"][data-dossier-document="cv"] [data-cv-accent="sect
 /* -------------------------------------------------------------------------- */
 /* COVE — broad rounded header with a portrait bay                            */
 /* -------------------------------------------------------------------------- */
-:is(div[data-dossier-document="cover"][data-dossier-template="cove"] > div:first-child)
-  > div:first-child,
 div[data-cv-template="cove"]
   :is([data-dossier-document="cover"] > div:first-child, [data-cv-background="motif"] > div)
   > div:first-child {
@@ -301,9 +259,6 @@ div[data-cv-template="cove"]
   filter: none !important;
 }
 
-:is(div[data-dossier-document="cover"][data-dossier-template="cove"] > div:first-child)
-  > div:first-child
-  > div:first-child,
 div[data-cv-template="cove"]
   :is([data-dossier-document="cover"] > div:first-child, [data-cv-background="motif"] > div)
   > div:first-child
@@ -319,9 +274,6 @@ div[data-cv-template="cove"]
   filter: none !important;
 }
 
-:is(div[data-dossier-document="cover"][data-dossier-template="cove"] > div:first-child)
-  > div:first-child
-  > div:nth-child(2),
 div[data-cv-template="cove"]
   :is([data-dossier-document="cover"] > div:first-child, [data-cv-background="motif"] > div)
   > div:first-child
@@ -335,28 +287,6 @@ div[data-cv-template="cove"]
   border-radius: 9999px !important;
   opacity: 0.14 !important;
   filter: none !important;
-}
-
-div[data-dossier-document="cover"][data-dossier-template="cove"] [data-block-id="foto"] {
-  transform: translate(57mm, -59mm) scale(0.82);
-  transform-origin: top left;
-}
-
-div[data-dossier-document="cover"][data-dossier-template="cove"] [data-block-id="name"] {
-  width: 148mm !important;
-  transform: translate(0, -38mm);
-}
-
-div[data-dossier-document="cover"][data-dossier-template="cove"]
-  :is([data-block-id="beruf"], [data-block-id="lehrbeginn"]) {
-  width: 148mm !important;
-  transform: translate(0, -35mm);
-}
-
-div[data-dossier-document="cover"][data-dossier-template="cove"]
-  :is([data-block-id="name"], [data-block-id="beruf"], [data-block-id="lehrbeginn"])
-  > div {
-  text-align: left !important;
 }
 
 /* CV: the cove becomes a short rounded masthead with the portrait bay hinted

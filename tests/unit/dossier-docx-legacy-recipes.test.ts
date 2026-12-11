@@ -153,9 +153,14 @@ describe("legacy individual DOCX recipes", () => {
       const bytes = new Uint8Array(await blob.arrayBuffer());
       expect([...bytes.slice(0, 4)]).toEqual([0x50, 0x4b, 0x03, 0x04]);
       const xml = documentXml(bytes);
-      expect(xml).toContain(recipe.cover.shapes[0].id);
-      expect(xml).toContain(recipe.letter.shapes[0].id);
-      expect(xml).toContain(recipe.cv.shapes[0].id);
+      // A recipe can deliberately omit paint on an interior page. Its
+      // editable dossier content remains mandatory regardless of decoration.
+      expect(xml).toContain("Lea Müller");
+      expect(xml).toContain("Informatikerin EFZ");
+      expect(xml).toContain("Zuverlässig");
+      for (const part of [recipe.cover, recipe.letter, recipe.cv]) {
+        if (part.shapes.length) expect(xml).toContain(part.shapes[0].id);
+      }
     });
   }
 

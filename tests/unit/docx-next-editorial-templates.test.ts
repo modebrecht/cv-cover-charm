@@ -80,7 +80,7 @@ describe("Edge and Gallery declarative template migration", () => {
       ).toBe(true);
     }
   });
-  test("Gallery keeps the date with the portrait tower and grows a semantic contact row", () => {
+  test("Gallery keeps legacy dates editable and grows a semantic contact row", () => {
     const model = buildDossierDocModel(galleryFixture("contact-long"));
     const rows = walkBlocks(model.cover.blocks).filter(
       (block) => block.kind === "table",
@@ -97,20 +97,23 @@ describe("Edge and Gallery declarative template migration", () => {
       (block) => block.id === "cover.kontakt",
     ) as Paragraph;
     expect(contact.runs.map((run) => run.text).join("")).toContain("Kontaktzeile 60:");
-    expect(rows.some((row) => row.decoration?.fillColor === "D6B7A4")).toBe(true);
+    expect(rows.some((table) => table.decoration?.fillColor === "D6B7A4" &&
+      table.rows.some((row) => walkBlocks(row.cells[0] ?? []).some((block) => block.id === "cover.kontakt") &&
+        walkBlocks(row.cells[1] ?? []).some((block) => block.id === "cover.beilagen")))).toBe(true);
     expect(
       model.cover.headerShapes?.some(
-        (shape) => shape.xMm === 138 && shape.heightMm === 158 && shape.cornerRadiiMm?.[3] === 24,
+        (shape) => shape.xMm === 0 && shape.yMm === 44 && shape.widthMm === 210 && shape.heightMm === 88 &&
+          shape.cornerRadiiMm?.[3] === 24 && shape.fill?.color === "4B2F40",
       ),
     ).toBe(true);
   });
   test("background visibility and explicit chrome surfaces keep existing gates", () => {
-    // The portrait tower belongs to the opening page; unbounded custom text needs quiet continuation paper.
-    expect(
-      buildDossierDocModel(galleryFixture("cover-long")).cover.headerShapes?.find(
-        (shape) => shape.xMm === 138,
-      )?.repeat,
-    ).toBe("first");
+    // The name band and sand footer both belong to the opening page.
+    // User-authored overflow must keep quiet continuation paper.
+    const cover = buildDossierDocModel(galleryFixture("cover-long")).cover;
+    expect(cover.headerShapes?.map((shape) => [shape.yMm, shape.repeat])).toEqual([
+      [44, "first"], [225, "first"],
+    ]);
     for (const fixture of [edgeFixture, galleryFixture]) {
       const hidden = fixture("none");
       hidden.cv.design.bgOpacity = 0;

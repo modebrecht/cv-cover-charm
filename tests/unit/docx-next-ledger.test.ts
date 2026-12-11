@@ -84,19 +84,12 @@ describe("Ledger native cover columns and quiet index paint", () => {
   });
 });
 
-test("Ledger classic CV spine observes the measured motif strength clamps", () => {
-  const cases = [[0, 0, 0], [0.1, 0.18, 0.24], [0.76, 0.52, 0.68]] as const;
-  for (const [strength, left, edge] of cases) {
+test("Ledger classic CV body stays plain at every motif strength", () => {
+  for (const strength of [0, 0.1, 0.76, 1]) {
     const { cv } = buildDossierDocModel(ledgerFixture());
     cv.headerShapes = [];
     composePageMotifs(cv, LEDGER.cv.appClassicFlow!.motifs, { primary: "#1f2933", secondary: "#d8c9b2" }, "111111", strength);
-    if (!strength) expect(cv.headerShapes).toEqual([]);
-    else {
-      const first = cv.headerShapes!.filter((shape) => shape.repeat === "first");
-      expect(first).toHaveLength(3);
-      expect(first[1].opacity).toBeCloseTo(left, 6);
-      expect(first[2].opacity).toBeCloseTo(edge, 6);
-    }
+    expect(cv.headerShapes).toEqual([]);
   }
 });
 
@@ -105,7 +98,15 @@ test("Default ruled header clips writing-rule repetitions to the current band", 
   const [sample] = templateMotifs(cv, [
     { shape: "rect", xFraction: 0, widthFraction: 1, topMm: 0, heightMm: 4, fillSlot: "primary" },
   ], { primary: "#1f2933" }, "111111");
-  const rules = LEDGER.cv.appClassicFlow!.chrome!.ruledCompactHeader!;
+  const rules = {
+    leftTint: { widthMm: 9, opacity: 0.4 },
+    rule: { xMm: 10, widthMm: 0.4, opacity: 0.72 },
+    writingRules: [
+      { xMm: 20, rightMm: 24, topMm: 2, heightMm: 0.3, opacity: 0.5 },
+      { xMm: 20, rightMm: 24, topMm: 4.2, heightMm: 0.3, opacity: 0.29 },
+    ],
+    bottomRule: { heightMm: 0.35, opacity: 0.62 },
+  };
   const shapes = paintRuledCompactHeader(sample, rules, { primary: "#1f2933", secondary: "#d8c9b2", paper: "#f7f4ee" });
   expect(shapes[0].fill?.color).toBe("F7F4EE");
   expect(shapes.filter((shape) => shape.id.includes(".rule:"))).toHaveLength(1);

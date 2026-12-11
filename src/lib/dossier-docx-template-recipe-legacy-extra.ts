@@ -1,3 +1,4 @@
+import { STUDIO_CONTACT_RAIL, STUDIO_CV_CONTACT_RAIL } from "@/lib/studio-letter-rail";
 import type {
   DossierDocxColorRole,
   DossierDocxRecipeShape,
@@ -117,7 +118,7 @@ export const LEGACY_EXTRA_DOCX_RECIPES: Readonly<Record<string, RuntimeRecipe>> 
 
   colorful: {
     templateId: "colorful",
-    label: "Colorful",
+    label: "Petrol",
     cover: {
       shapes: [
         rect("colorful-cover-top", 0, 0, 210, 28, "primary"),
@@ -183,22 +184,21 @@ export const LEGACY_EXTRA_DOCX_RECIPES: Readonly<Record<string, RuntimeRecipe>> 
     label: "Sonne",
     cover: {
       shapes: [
-        rect("sonne-cover-top", 0, 0, 210, 118, "primary"),
-        oval("sonne-cover-light", 104, 6, 98, 98, "paper"),
+        rect("sonne-cover-top", 0, 0, 210, 148.5, "primary"),
+        oval("sonne-cover-light", 114, 16, 78, 78, "paper"),
       ],
       photoFrame: { kind: "oval", x: 129, y: 28, w: 48, h: 48, stroke: "secondary" },
     },
     letter: {
       shapes: [
-        rect("sonne-letter-top", 0, 0, 210, 15, "primary"),
+        rect("sonne-letter-top", 0, 0, 210, 4, "primary"),
         rect("sonne-letter-bottom", 0, 293, 210, 4, "secondary"),
       ],
       margins: { top: 32, right: 23, bottom: 24, left: 25 },
     },
     cv: {
       shapes: [
-        rect("sonne-cv-top", 0, 0, 210, 54, "primary"),
-        oval("sonne-cv-light", 154, -10, 68, 68, "paper", 0.8),
+        rect("sonne-cv-top", 0, 0, 210, 4, "primary"),
       ],
       margins: { top: 24, right: 20, bottom: 18, left: 20 },
     },
@@ -222,15 +222,14 @@ export const LEGACY_EXTRA_DOCX_RECIPES: Readonly<Record<string, RuntimeRecipe>> 
     letter: {
       shapes: [
         rect("studio-letter-rail", 0, 0, 20, 297, "primary"),
-        rect("studio-letter-accent", 0, 20, 20, 14, "accent"),
-        rect("studio-letter-rule", 6, 43, 8, 2, "secondary"),
+        rect("studio-letter-accent", 0, STUDIO_CONTACT_RAIL.topMm, STUDIO_CONTACT_RAIL.widthMm, STUDIO_CONTACT_RAIL.heightMm, "accent"),
       ],
       margins: { top: 25, right: 22, bottom: 23, left: 36 },
     },
     cv: {
       shapes: [
-        rect("studio-cv-column", 0, 0, 72, 297, "primary"),
-        rect("studio-cv-accent", 0, 38, 72, 13, "accent"),
+        rect("studio-cv-column", 0, 0, STUDIO_CONTACT_RAIL.widthMm, 297, "primary"),
+        rect("studio-cv-accent", 0, STUDIO_CV_CONTACT_RAIL.topMm, STUDIO_CV_CONTACT_RAIL.widthMm, STUDIO_CV_CONTACT_RAIL.heightMm, "accent"),
         rect("studio-cv-bottom", 72, 291, 138, 6, "accent"),
       ],
       margins: { top: 24, right: 20, bottom: 18, left: 80 },

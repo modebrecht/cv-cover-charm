@@ -81,17 +81,15 @@ describe("CV / letter background motif parity", () => {
     expect(markup).toContain("opacity:0.22");
   });
 
-  test("Ledger keeps its full-height index sidebar structural", () => {
-    const markup = renderToStaticMarkup(
-      <LetterSheetBackground template={"ledger" as never} colors={colors} pageIndex={0} />,
-    );
-    expect(markup).toContain('data-letter-structural-surface="index-strip"');
-    expect(markup).toContain('data-letter-structural-surface="index-rule"');
-    expect(markup).not.toContain('data-letter-decorative-motif-layer="index-strip"');
-    expect(markup).not.toContain('data-letter-decorative-motif-layer="index-rule"');
-    expect(markup).toContain('data-letter-decorative-motif-layer="top-rule"');
-    expect(markup).toContain("opacity:0.42");
-    expect(markup).toContain("opacity:0.6");
+  test("Ledger keeps the letter body plain; the shared masthead owns its sand index", () => {
+    for (const pageIndex of [0, 1]) {
+      const markup = renderToStaticMarkup(
+        <LetterSheetBackground template={"ledger" as never} colors={colors} pageIndex={pageIndex} />,
+      );
+      expect(markup).toContain('data-dossier-sheet-background="ledger"');
+      expect(markup).not.toContain("data-letter-structural-surface");
+      expect(markup).not.toContain("data-letter-decorative-motif-layer");
+    }
   });
 
   test("generic dossier backgrounds remain on the shared motif layer", () => {

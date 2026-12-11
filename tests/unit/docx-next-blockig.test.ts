@@ -37,14 +37,14 @@ describe("Blockig native modular flow and decorative rail", () => {
         for (const shape of part.headerShapes ?? []) validateDecoration(shape);
     }
   });
-  test("authored contact rectangle becomes a native cell; source color/opacity and hidden paint are honored", () => {
+  test("authored continuous rail becomes a native contact cell; source color/opacity and hidden paint are honored", () => {
     const input = blockigFixture();
-    const source = input.cover.blocks.find((b) => b.id === "decor-bottom-block")!;
+    const source = input.cover.blocks.find((b) => b.id === "decor-top-block")!;
     source.style.fill = "#123456";
     source.style.opacity = 0.5;
     const m = buildDossierDocModel(input),
       blocks = walkBlocks(m.cover.blocks);
-    expect(m.cover.headerShapes!.some((s) => s.id === "cover.decor-bottom-block")).toBe(false);
+    expect(m.cover.headerShapes!.some((s) => s.id === "cover.decor-top-block")).toBe(false);
     expect(blocks.find((b) => b.id === "cover.composition.row:2.cell:0.surface")).toMatchObject({
       kind: "table",
       decoration: { fillColor: "8394A4", paddingXMm: 3 },
@@ -83,7 +83,7 @@ describe("Blockig native modular flow and decorative rail", () => {
   });
   test("unsupported native surfaces and explicit sidebar requests fail visibly", async () => {
     const input = blockigFixture(),
-      source = input.cover.blocks.find((b) => b.id === "decor-bottom-block")!;
+      source = input.cover.blocks.find((b) => b.id === "decor-top-block")!;
     source.style.gradFrom = "primary";
     expect(() => buildDossierDocModel(input)).toThrow("solid unbordered rectangles");
     source.style.gradFrom = undefined;

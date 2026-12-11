@@ -26,12 +26,9 @@ describe("final 39-PDF visual polish", () => {
     expect(css).toContain("height: 22mm !important;");
   });
 
-  test("moves only Gallery place text away from the portrait-tower clipping edge", () => {
-    expect(css).toContain('div[data-dossier-document="cover"][data-dossier-template="gallery"]');
-    expect(css).toContain('[data-block-id="ortDatum"]');
-    expect(css).toContain("position: relative !important;");
-    expect(css).toContain("left: 4mm !important;");
-    expect(css).not.toContain("transform: translate(24mm, 22mm) !important;");
+  test("does not displace Gallery’s authored place/date block at export time", () => {
+    // Gallery's old portrait-tower nudge must not move dates or manually placed blocks.
+    expect(css).not.toMatch(/\[data-dossier-template="gallery"\][^{]*\[data-block-id="ortDatum"\]/);
   });
 
   test("keeps Forest Flow place/date marker inside the grove with breathing room", () => {

@@ -1,3 +1,5 @@
+import { dossierInteriorColors } from "@/components/cover/fresh-template-registry";
+import { measureStudioCvContactRail, studioCvContactRail } from "@/lib/studio-letter-rail";
 import { chooseCvSharedNaturalSeam } from "@/lib/cv-shared-natural-seam";
 import { measureCvSharedNaturalSeams } from "@/lib/docx-next/cv-shared-natural-seam.browser";
 import { measureCvAuthoredNaturalWrap } from "@/lib/docx-next/cv-two-line-reading.browser";
@@ -176,7 +178,7 @@ function label(data: CvData, key: CvFixedPlacementKey): string {
 
 export function CvCanvas({
   data,
-  design,
+  design: authoredDesign,
   presentation,
   elements,
   chromeOptions,
@@ -197,6 +199,10 @@ export function CvCanvas({
   drawing = false,
   onDrawn,
 }: Props) {
+  const design = useMemo(() => {
+    const colors = dossierInteriorColors(authoredDesign.template, authoredDesign.colors);
+    return colors === authoredDesign.colors ? authoredDesign : { ...authoredDesign, colors };
+  }, [authoredDesign]);
   const pal = resolveCvPalette(design);
   const paperColorOverride = normalizeCvPaperColor(design.paperColor);
   // Die Bauform der Vorlage entscheidet über Flächen und Textbereich. Sie ist
@@ -491,6 +497,19 @@ export function CvCanvas({
 
   const autoPhoto = !!p.foto && photoPosition !== "free";
   const freePhotoOn = !!p.foto && photoPosition === "free";
+  const compactPortraitName = ["blockig", "brief", "colorful", "verlauf", "edge"].includes(design.template) && layout === "classic" &&
+    (autoPhoto || (freePhotoOn && photoBox.xMm >= 140 &&
+      photoBox.yMm >= 16 && photoBox.yMm <= 42)) &&
+    Array.from(name).length > 27 && titleScale === 1 &&
+    p.nameStyle?.fontSizePt == null;
+  // The Studio 2 name lives in the narrower right editorial lane. Keep a
+  // floating portrait in place, but do not let the name run behind it.
+  const studio2NameRailMm = String(design.template) === "studio2" && layout === "classic" &&
+    freePhotoOn && photoBox.xMm >= 115 && photoBox.yMm >= 16 && photoBox.yMm <= 42
+      ? photoBox.xMm - 69 - 4 : undefined;
+  const kolumneDefaultPortrait = design.template === "terracotta" && layout === "modern" &&
+    freePhotoOn && !infoMirrored && !personLayoutCustomized &&
+    photoBox.xMm === 150 && photoBox.yMm === 20 && photoBox.widthMm === 34;
   const automaticPhotoInSidebar =
     autoPhoto &&
     layout === "modern" &&
@@ -1367,7 +1386,8 @@ export function CvCanvas({
                 data-cv-name
                 data-dossier-field-id="cv.person.name"
                 style={{
-                  fontSize: `${nameSize}pt`,
+                  maxWidth: studio2NameRailMm ? `${studio2NameRailMm}mm` : undefined,
+                  fontSize: `${compactPortraitName ? Math.min(nameSize, design.template === "colorful" ? 18.5 : (design.template === "verlauf" || String(design.template) === "edge") ? 21.5 : 19.5) : nameSize}pt`,
                   fontWeight: 750,
                   color: pal.ink,
                   lineHeight: 1.02,
@@ -1426,6 +1446,7 @@ export function CvCanvas({
           data-cv-header
           style={{
             marginBottom: "4.8mm",
+            minHeight: kolumneDefaultPortrait ? `${34 * dossierPhotoRatio(photoStyle.shape) + 1}mm` : undefined,
             display: automaticPhotoInMain ? "flex" : undefined,
             flexDirection: automaticPhotoInMain && photoPosition === "left" ? "row-reverse" : "row",
             gap: automaticPhotoInMain ? "7mm" : undefined,
@@ -1439,7 +1460,9 @@ export function CvCanvas({
                 data-cv-name
                 data-dossier-field-id="cv.person.name"
                 style={{
-                  fontSize: `${nameSize}pt`,
+                  maxWidth: kolumneDefaultPortrait ? "66mm" : undefined,
+                  fontSize: `${kolumneDefaultPortrait && Array.from(name).length > 27 &&
+                    titleScale === 1 && p.nameStyle?.fontSizePt == null ? Math.min(nameSize, 17) : nameSize}pt`,
                   fontWeight: 760,
                   color: pal.ink,
                   lineHeight: 1,
@@ -3283,6 +3306,29 @@ export function CvCanvas({
       </div>
     );
   };
+
+  useLayoutEffect(() => {
+    if (design.template !== "studio") return;
+    const page = canvasRef.current?.querySelector<HTMLElement>('[data-cv-page="0"]');
+    if (!page) return;
+    let active = true;
+    const setRail = () => {
+      if (!active) return;
+      const rail = studioCvContactRail(measureStudioCvContactRail(page));
+      page.style.setProperty("--studio-cv-contact-rail-top", `${rail.topMm}mm`);
+      page.style.setProperty("--studio-cv-contact-rail-height", `${rail.heightMm}mm`);
+    };
+    setRail();
+    const observer = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(setRail);
+    observer?.observe(page);
+    document.fonts?.ready.then(setRail).catch(() => {});
+    return () => {
+      active = false;
+      observer?.disconnect();
+      page.style.removeProperty("--studio-cv-contact-rail-top");
+      page.style.removeProperty("--studio-cv-contact-rail-height");
+    };
+  }, [design.template, data, design, pages, shape]);
 
   const firstLogicalBox = cvContentBox(frame, 0, layout, sidebarPct, chromeOptions, presentation);
   const firstBox = physicalContentBox(firstLogicalBox);

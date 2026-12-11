@@ -18,7 +18,7 @@ function findOrCreateHost(): HTMLElement | null {
   if (existing) return existing;
 
   const resetButton = Array.from(menu.querySelectorAll<HTMLButtonElement>("button")).find(
-    (button) => button.textContent?.includes("Positionen & Grössen zurücksetzen"),
+    (button) => button.textContent?.includes("Gestaltung zurücksetzen"),
   );
   if (!resetButton) return null;
 

@@ -331,6 +331,7 @@ export function DossierHeaderFooterChrome({
           fontFamily: textFontFamily,
           "--chrome-primary": paintSlots.primary,
           "--chrome-secondary": paintSlots.secondary,
+          "--chrome-tertiary": colors.tertiary ?? paintSlots.secondary,
           "--chrome-accent": paintSlots.accent,
           "--chrome-paper": paintSlots.paper,
           "--chrome-ink": paintSlots.ink,

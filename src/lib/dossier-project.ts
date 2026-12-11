@@ -135,7 +135,7 @@ export function normalizeDossierCoverLayout(
     layout: {},
     customs: [],
     font: null,
-  })?.blocks;
+  }, { legacyFooterTextDefaults: true })?.blocks;
   const defaults = new Map(blocks?.map(({ id, style }) => [id, new Map(Object.entries(style))]));
   const overrides = Object.entries(cover.layout).flatMap(([id, style]) => {
     if (!isRecord(style)) return [];

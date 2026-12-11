@@ -8,6 +8,8 @@ import type {
 import { resolveDossierDocxProfile } from "../../src/lib/dossier-docx-export";
 import { dossierDocxTemplateRecipe } from "../../src/lib/dossier-docx-template-recipes";
 
+import { paintOrbitCompactMasthead } from "../../src/lib/docx-next/compact-masthead";
+
 function documentsFor(templateId: string) {
   const cover = { template: templateId } as CoverPdfDocument;
   const letter = { design: { template: templateId } } as LetterPdfDocument;
@@ -55,16 +57,24 @@ describe("Fresh DOCX recipe registry", () => {
     }
   });
 
-  test("Orbit Word motifs preserve circular rings instead of rectangular frames", () => {
+  test("Orbit rings belong only to the clipped native masthead", () => {
     const orbit = dossierDocxTemplateRecipe("orbit");
-    expect(orbit).not.toBeNull();
+    expect(orbit?.letter.shapes).toEqual([]);
+    expect(orbit?.cv.shapes).toEqual([]);
 
-    for (const page of [orbit?.letter, orbit?.cv]) {
-      const rings = page?.shapes.filter((shape) => shape.id.includes("-ring")) ?? [];
-      expect(rings).toHaveLength(4);
-      expect(rings.every((shape) => shape.kind === "oval")).toBe(true);
-      expect(rings.filter((shape) => shape.color === "paper")).toHaveLength(2);
-      expect(rings.some((shape) => shape.kind === "frame")).toBe(false);
+    const base = {
+      id: "orbit.compact.header", kind: "decorative-shape", shape: "rect",
+      semanticText: false, xMm: 0, yMm: 0, widthMm: 210, heightMm: 4,
+      fill: { color: "24204F" },
+    } as const;
+    const [, ...rings] = paintOrbitCompactMasthead(base, { secondary: "625FE8" }, 1);
+    expect(rings.map((ring) => ring.widthMm)).toEqual([42, 13]);
+    for (const ring of rings) {
+      expect(ring.shape).toBe("circle");
+      expect(ring.heightMm).toBe(ring.widthMm);
+      expect(ring.fill).toBeUndefined();
+      expect(ring.clipFrame).toMatchObject({ xMm: 0, yMm: 0, widthMm: 210, heightMm: 4 });
     }
+    expect(paintOrbitCompactMasthead(base, {}, 0)).toHaveLength(1);
   });
 });

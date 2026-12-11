@@ -18,7 +18,6 @@ import {
   paintCoveCompactFooter,
   type RuledCompactHeaderPolicy,
   paintHorizonCompactMasthead,
-  paintSolarSeal,
   paintGlowCompactMasthead,
   paintPaleCanopyMasthead,
   paintNeonCompactMasthead,
@@ -43,19 +42,19 @@ export type SourceCompactBandPolicy = {
   /** Warm-white stationery with a fine accent edge and an outlined central seal. */
   stationerySeal?: true;
   horizonBand?: true;
-  solarSeal?: true;
   paleCanopy?: true;
   neonGlowMasthead?: true;
   glowMasthead?: true;
   defaultMasthead?: CompactMastheadPolicy;
   ruledCompactHeader?: RuledCompactHeaderPolicy;
   prismMasthead?: true;
+  ledgerMasthead?: true;
   orbitMasthead?: true;
   coveCompactChrome?: "letter" | "cv";
   cornerCompactChrome?: true;
   transparentDefaultChrome?: true;
   /** Template gradient stops apply only to the shared default surface. */
-  defaultGradient?: { angleDeg: number; middlePct: number };
+  defaultGradient?: { angleDeg: number; middlePct: number; endSlot?: string };
   citrusChrome?: true;
   /** A distinct first-page template surface replaces the shared compact head. */
   headerContinuationOnly?: true;
@@ -295,7 +294,7 @@ export function composeSourceCompactBands(
       ));
     } else if (defaultGradient && source) {
       const shape = part.headerShapes!.at(-1)!;
-      const { angleDeg, middlePct } = defaultGradient;
+      const { angleDeg, middlePct, endSlot = "accent" } = defaultGradient;
       const first = color(defaults?.header, "FFFFFF");
       const fallback = color(defaults?.footer, "FFFFFF");
       shape.fill = {
@@ -304,7 +303,7 @@ export function composeSourceCompactBands(
         stops: [
           { color: first, offsetPct: 0 },
           { color: color(source.colors.secondary, fallback), offsetPct: middlePct },
-          { color: color(source.colors.accent, fallback), offsetPct: 100 },
+          { color: color(source.colors[endSlot], fallback), offsetPct: 100 },
         ],
       };
     } else if (!options.headerBackgroundColor && policy.glowMasthead && source) {
@@ -331,9 +330,6 @@ export function composeSourceCompactBands(
         paper: cvPalette(colors).paper,
         accent: colors.accent ?? cvPalette(colors).accent,
       }));
-    } else if (!options.headerBackgroundColor && policy.solarSeal && source) {
-      const shapes = part.headerShapes!;
-      shapes.push(...paintSolarSeal(shapes.at(-1)!, source.colors, palette?.motifOpacity ?? 0.25));
     } else if (!options.headerBackgroundColor && policy.horizonBand && source) {
       const shapes = part.headerShapes!;
       const band = shapes.pop()!;
@@ -359,18 +355,31 @@ export function composeSourceCompactBands(
         { ...base, id: `${base.id}.wash:corner-right`, xMm: base.widthMm - width, widthMm: width,
           shape: "path", path: "M 100 0 L 100 100 L 0 100" },
       );
-    } else if (!options.headerBackgroundColor && policy.coveCompactChrome === "letter" && source) {
+    } else if (!options.headerBackgroundColor && policy.coveCompactChrome && source) {
       const shapes = part.headerShapes!;
-      shapes.push(...paintCoveCompactMasthead(shapes.pop()!, source.colors));
-    } else if (!options.headerBackgroundColor && coveCvSlots) {
-      const band = part.headerShapes!.at(-1)!;
-      band.fill = { color: color(coveCvSlots.primary, color(headerColor, "FFFFFF")) };
+      shapes.push(...paintCoveCompactMasthead(
+        shapes.pop()!, dossierChromePaintSlots(source.template, source.colors),
+      ));
     } else if (!options.headerBackgroundColor && policy.orbitMasthead && source) {
       const shapes = part.headerShapes!;
       shapes.push(...paintOrbitCompactMasthead(shapes.pop()!, sharedCvMastheadSlots ?? source.colors, palette?.motifOpacity ?? 1));
     } else if (!options.headerBackgroundColor && policy.prismMasthead && source) {
       const shapes = part.headerShapes!;
       shapes.push(...paintPrismCompactMasthead(shapes.pop()!, sharedCvMastheadSlots ?? source.colors));
+    } else if (!options.headerBackgroundColor && policy.ledgerMasthead && source) {
+      const shapes = part.headerShapes!;
+      const band = shapes.pop()!;
+      const slots = dossierChromePaintSlots(source.template, source.colors);
+      const indexWidthMm = 9;
+      // Non-overlapping native shapes keep the sand tab visible in both
+      // section types, independently of Writer's shape stacking order.
+      shapes.push({
+        ...band, id: band.id + ".wash:sand-index", widthMm: indexWidthMm,
+        fill: { color: color(slots.secondary, "D8C9B2") },
+      }, {
+        ...band, xMm: band.xMm + indexWidthMm, widthMm: band.widthMm - indexWidthMm,
+        fill: { color: color(slots.primary, "1F2933") },
+      });
     } else if (!options.headerBackgroundColor && policy.ruledCompactHeader && source) {
       const shapes = part.headerShapes!;
       // The stock Ledger browser header uses resolved CSS chrome slots.
@@ -407,7 +416,8 @@ export function composeSourceCompactBands(
       part.page.heightMm - footerHeight + border,
       footerHeight - border,
       color(footerColor, "FFFFFF"),
-      (policy.cornerCompactChrome || policy.transparentDefaultChrome) && !options.footerBackgroundColor
+      (policy.cornerCompactChrome || policy.transparentDefaultChrome || policy.ledgerMasthead) &&
+      !options.footerBackgroundColor
         ? 0 : policy.footerOpacity,
     );
   if (citrus && !options.footerBackgroundColor) {

@@ -5,6 +5,7 @@ import { renderDossierDocx } from "../../src/lib/docx-next/renderer";
 import { walkBlocks, type Paragraph } from "../../src/lib/docx-next/model";
 import { paintPng } from "../../src/lib/docx-next/artwork";
 import { readZipEntries } from "../../src/lib/docx-next/zip";
+import { applyOrbitCoverDefaults } from "../../src/components/cover/orbit-cover-defaults";
 import { ORBIT } from "../../src/lib/docx-next/templates";
 import { withUserStyleKeys } from "../../src/components/cover/user-style-precedence";
 import { ORBIT_FIXTURES, orbitFixture } from "../fixtures/docx-next/orbit";
@@ -20,6 +21,16 @@ describe("Orbit native candidate and reusable outline paint", () => {
       expect(walkBlocks(model.cover.blocks).some((b) => b.id === "cover.fullName")).toBe(true);
     }
   });
+  test("one clipped cover disc frames a large name and leaves photo styling editable", () => {
+    const block = orbitFixture().cover.blocks.find(b => b.id === "name")!;
+    expect(block.style).toMatchObject({ x: 20, y: 78, size: 40, color: "bg", align: "left", lineHeight: 1.19 });
+    expect(applyOrbitCoverDefaults(block, { name: { x: 30, y: 81, size: 25, color: "accent", align: "right", lineHeight: 1.35 } }).style)
+      .toMatchObject({ x: 30, y: 81, size: 25, color: "accent", align: "right", lineHeight: 1.35 });
+    expect(orbitFixture().cover.blocks.find(b => b.id === "foto")?.style.hidden).toBe(true);
+    expect(ORBIT.appCoverFont?.structuralMotifs).toEqual([
+      expect.objectContaining({ shape: "circle", topMm: -170, heightMm: 330, fillSlot: "primary" }),
+    ]);
+  });
   test("right photo and no-photo clearance reuse native composition without fixed text heights", () => {
     for (const kind of ["normal", "images"] as const) {
       const model = buildDossierDocModel(orbitFixture(kind, "data:image/png;base64,test"));
@@ -30,7 +41,7 @@ describe("Orbit native candidate and reusable outline paint", () => {
         expect(photo).toMatchObject({
           kind: "image",
           align: "right",
-          frame: { radiusMm: 999, heightRatio: 1 },
+          frame: { radiusMm: 4, heightRatio: 1.15 },
         });
       else expect(photo).toBeUndefined();
       expect((model.cover.blocks.find((b) => b.id === "cover.fullName") as Paragraph).align).toBe(

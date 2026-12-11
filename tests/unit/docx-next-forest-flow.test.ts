@@ -15,11 +15,11 @@ describe("Forest Flow native cover columns and independent interior gutters", ()
     const input = forestFlowFixture("images", "data:image/png;base64/test");
     input.settings.margins = { letter: { left: 42 }, cv: { left: 45 } };
     const model = buildDossierDocModel(input);
-    expect(model.cover.page.margins).toEqual({ top: 18, right: 14, bottom: 20, left: 7 });
+    expect(model.cover.page.margins).toEqual({ top: 18, right: 14, bottom: 20, left: 34 });
     expect(model.letter.page.margins.left).toBe(42);
     expect(model.cv.page.margins.left).toBe(45);
     const row = model.cover.blocks[0];
-    expect(row).toMatchObject({ kind: "table", widths: [0.2, 0.15, 0.65] });
+    expect(row).toMatchObject({ kind: "table", widths: [0.42, 0.07, 0.51] });
     if (row.kind !== "table") throw new Error("Missing native rail");
     expect(row.rows[0].cells[1]).toEqual([]);
     expect(
@@ -31,7 +31,7 @@ describe("Forest Flow native cover columns and independent interior gutters", ()
       (b) => b.id === "cover.kontaktTitel",
     ) as Paragraph;
     expect(title.beforeMm).toBe(120);
-    expect(title.runs[0].style.color).toBe("F5F8F4");
+    expect(title.runs[0].style.color).toBe("1F4D43");
     expect(
       walkBlocks(row.rows[0].cells[2]).some((b) => b.kind === "image" && b.id === "cover.photo"),
     ).toBe(true);
@@ -85,4 +85,22 @@ describe("Forest Flow native cover columns and independent interior gutters", ()
       ),
     ).toBe(true);
   });
+});
+
+
+test("exported Forest Flow CV headings keep their typography without a vertical mark", () => {
+  const model = buildDossierDocModel(forestFlowFixture(), {
+    cvReadingRhythm: "template-app-classic",
+    cvContentComposition: "reading-rows",
+    exportPart: "cv",
+  });
+  const headings = walkBlocks(model.cv.blocks).filter((b): b is Paragraph =>
+    b.kind === "paragraph" && /^cv\.section\.[^.]+\.heading$/.test(b.id),
+  );
+  expect(headings.length).toBeGreaterThan(2);
+  for (const heading of headings) {
+    expect(heading.leadingRule).toBeUndefined();
+    expect(heading.indentMm ?? 0).toBe(0);
+    expect(heading.runs[0].style).toMatchObject({ bold: true, allCaps: false });
+  }
 });

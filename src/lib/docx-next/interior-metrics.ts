@@ -30,6 +30,7 @@ export type InteriorTextMetrics = {
   cvFlowScale?: number;
   cvPageFlow?: {
     pages: number;
+    studioCvContactRail?: import("../studio-letter-rail").StudioCvContactRail;
     compactMonthGutters?: { id: string; text: string; gapPt?: number; legacyTrackPt?: number }[];
     /** Resolved paint of a single native editable portrait frame. */
     portraitFrameInk?: string;

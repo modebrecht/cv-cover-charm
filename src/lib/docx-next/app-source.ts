@@ -261,6 +261,8 @@ export function assertAppDocxNextSource(
             (part === "cv" && REVIEWED_STANDALONE_MASONRY.has(source.cv.design.template))) &&
             supportsClassicMasonry(source)) &&
           !measuredBriefSidebar &&
+          !(reviewedDossier && source.cv.design.template === "terracotta" &&
+            source.settings.cvLayout === "sidebar" && !source.cv.design.useElements) &&
           !(part === "cv" &&
             REVIEWED_STANDALONE_SIDEBARS.has(source.cv.design.template) &&
             source.settings.cvLayout === "sidebar" && !source.cv.design.useElements)
@@ -271,12 +273,12 @@ export function assertAppDocxNextSource(
   )
     throw new DocxDownloadError(
       part === "cover"
-        ? "Der Titelblatt-Word-Download unterstützt momentan die Vorlagen «Modern», «Brief», «Seriös», «Human», «Editorial», «Warm», «Mono Luxe», «Edel», «Horizont», «Rahmen», «Forest Flow», «Edel Dark», «Studio 3», «Colorful», «Blockig», «Kolumne», «Sonne», «Studio», «Neon», «Aurora», «Verlauf», «Citrus», «Edge», «Glow», «Horizon», «Sunrise», «Violet Pulse», «Studio 2», «Warm 2», «Warm 3», «Verlauf 2», «Verlauf 3», «Ledger», «Prism», «Orbit», «Cove», «Ribbon», «Diagonal» und «Gallery»."
+        ? "Der Titelblatt-Word-Download unterstützt momentan die Vorlagen «Modern», «Brief», «Seriös», «Human», «Editorial», «Warm», «Mono Luxe», «Edel», «Horizont», «Rahmen», «Forest Flow», «Edel Dark», «Studio 3», «Petrol», «Blockig», «Kolumne», «Sonne», «Studio», «Neon», «Aurora», «Verlauf», «Citrus», «Edge», «Glow», «Horizon», «Sunrise», «Violet Pulse», «Studio 2», «Warm 2», «Warm 3», «Verlauf 2», «Verlauf 3», «Ledger», «Prism», «Orbit», «Cove», «Ribbon», «Diagonal» und «Gallery»."
         : part === "letter"
-          ? "Der Brief-Word-Download unterstützt momentan die Vorlagen «Modern», «Brief», «Seriös», «Human», «Editorial», «Warm», «Mono Luxe», «Edel», «Horizont», «Rahmen», «Forest Flow», «Edel Dark», «Studio 3», «Colorful», «Blockig», «Kolumne», «Sonne», «Studio», «Neon», «Aurora», «Verlauf», «Citrus», «Edge», «Glow», «Horizon», «Sunrise», «Violet Pulse», «Studio 2», «Warm 2», «Warm 3», «Verlauf 2», «Verlauf 3», «Ledger», «Prism», «Orbit», «Cove», «Ribbon», «Diagonal» und «Gallery»."
+          ? "Der Brief-Word-Download unterstützt momentan die Vorlagen «Modern», «Brief», «Seriös», «Human», «Editorial», «Warm», «Mono Luxe», «Edel», «Horizont», «Rahmen», «Forest Flow», «Edel Dark», «Studio 3», «Petrol», «Blockig», «Kolumne», «Sonne», «Studio», «Neon», «Aurora», «Verlauf», «Citrus», «Edge», «Glow», «Horizon», «Sunrise», «Violet Pulse», «Studio 2», «Warm 2», «Warm 3», «Verlauf 2», «Verlauf 3», «Ledger», «Prism», «Orbit», «Cove», «Ribbon», «Diagonal» und «Gallery»."
           : part === "cv"
-            ? "Der CV-Word-Download unterstützt «Modern» mit seitlicher Spalte, vollen Rubriken oder Masonry sowie «Brief», «Seriös», «Human», «Editorial», «Warm», «Mono Luxe», «Edel», «Horizont», «Rahmen», «Forest Flow», «Edel Dark», «Studio 3», «Colorful», «Blockig», «Kolumne», «Sonne», «Studio», «Neon», «Aurora», «Verlauf», «Citrus», «Edge», «Glow», «Horizon», «Sunrise», «Violet Pulse», «Studio 2», «Warm 2», «Warm 3», «Verlauf 2», «Verlauf 3», «Ledger», «Prism», «Orbit», «Cove», «Ribbon», «Diagonal» und «Gallery» im klassischen Layout mit durchgehend fliessenden, vollen Rubriken. Bitte verwende sonst den PDF-Download."
-            : "Der Word-Download unterstützt «Modern» mit seitlicher Spalte, vollen Rubriken oder fliessenden Masonry-Rubriken sowie vollständige «Brief»-, «Seriös»-, «Human»-, «Editorial»-, «Warm»-, «Mono-Luxe»-, «Edel»-, «Horizont»-, «Rahmen»-, «Forest-Flow»-, «Edel-Dark»-, «Studio-3»-, «Colorful»-, «Blockig»-, «Kolumne»-, «Sonne»-, «Studio»-, «Neon»-, «Aurora»-, «Verlauf»-, «Citrus»-, «Edge»-, «Glow»-, «Horizon»-, «Sunrise»-, «Violet-Pulse»-, «Studio-2»-, «Warm-2»-, «Warm-3»-, «Verlauf-2»-, «Verlauf-3»-, «Ledger»-, «Prism»-, «Orbit»-, «Cove»-, «Ribbon»-, «Diagonal»- und «Gallery»-Dossiers im klassischen Layout. Für gemischte oder nicht unterstützte Dossiers bitte den PDF-Download verwenden.",
+            ? "Der CV-Word-Download unterstützt «Modern» mit seitlicher Spalte, vollen Rubriken oder Masonry sowie «Brief», «Seriös», «Human», «Editorial», «Warm», «Mono Luxe», «Edel», «Horizont», «Rahmen», «Forest Flow», «Edel Dark», «Studio 3», «Petrol», «Blockig», «Kolumne», «Sonne», «Studio», «Neon», «Aurora», «Verlauf», «Citrus», «Edge», «Glow», «Horizon», «Sunrise», «Violet Pulse», «Studio 2», «Warm 2», «Warm 3», «Verlauf 2», «Verlauf 3», «Ledger», «Prism», «Orbit», «Cove», «Ribbon», «Diagonal» und «Gallery» im klassischen Layout mit durchgehend fliessenden, vollen Rubriken. Bitte verwende sonst den PDF-Download."
+            : "Der Word-Download unterstützt «Modern» mit seitlicher Spalte, vollen Rubriken oder fliessenden Masonry-Rubriken sowie vollständige «Brief»-, «Seriös»-, «Human»-, «Editorial»-, «Warm»-, «Mono-Luxe»-, «Edel»-, «Horizont»-, «Rahmen»-, «Forest-Flow»-, «Edel-Dark»-, «Studio-3»-, «Petrol»-, «Blockig»-, «Kolumne»-, «Sonne»-, «Studio»-, «Neon»-, «Aurora»-, «Verlauf»-, «Citrus»-, «Edge»-, «Glow»-, «Horizon»-, «Sunrise»-, «Violet-Pulse»-, «Studio-2»-, «Warm-2»-, «Warm-3»-, «Verlauf-2»-, «Verlauf-3»-, «Ledger»-, «Prism»-, «Orbit»-, «Cove»-, «Ribbon»-, «Diagonal»- und «Gallery»-Dossiers im klassischen Layout. Für gemischte oder nicht unterstützte Dossiers bitte den PDF-Download verwenden.",
     );
   if (briefCv && !measuredBriefSidebar && source.cv.data.person.foto && classicCvPhotoPosition(source) === "left")
     throw new DocxDownloadError(
@@ -547,14 +549,12 @@ function prepareAppWordLayout(source: DossierAppSnapshot, part?: DocumentPart["i
         ? "freundlich"
         : (registeredAppCvProfile(design.template)?.font ?? "sans");
   }
-  // Full dossiers still use the reviewed classic Kolumne composition.
-  // Standalone CVs measure the sidebar when the physical geometry is supported.
-  if (
-    includes("cv") && part !== "cv" &&
-    source.cv.design.template === "terracotta" &&
-    source.settings.cvLayout === "sidebar" &&
-    !source.cv.design.useElements
-  ) {
+  // The measured sidebar is currently reviewed only for same-template
+  // dossiers. Mixed dossiers retain their existing classic composition.
+  if (includes("cv") && part !== "cv" &&
+      source.cv.design.template === "terracotta" &&
+      source.settings.cvLayout === "sidebar" && !source.cv.design.useElements &&
+      !isReviewedSameTemplateDossier(source, part)) {
     source.settings.cvLayout = "classic";
     if (source.settings.flowPageTops) delete source.settings.flowPageTops.cv;
   }

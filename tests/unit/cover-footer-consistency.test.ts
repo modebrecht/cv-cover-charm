@@ -36,7 +36,7 @@ const DATA: CoverData = {
 };
 
 describe("global cover footer consistency", () => {
-  test("Kontakt and Beilagen start at exactly the same resolved height in every template", () => {
+  test("shared footer headings align unless contact belongs in the Studio rail", () => {
     for (const template of TEMPLATES) {
       const blocks = buildBlocks(template.id, DATA, [], {}, template.slots);
       const layout = resolveLayout(blocks, 1);
@@ -44,7 +44,15 @@ describe("global cover footer consistency", () => {
       expect(layout.kontaktTitel, template.name).toBeDefined();
       expect(layout.beilagenTitel, template.name).toBeDefined();
       expect(layout.beilagen, template.name).toBeDefined();
-      expect(layout.beilagenTitel.y, template.name).toBeCloseTo(layout.kontaktTitel.y, 5);
+      if (template.id === "studio") {
+        // The reviewed cover puts contact immediately below the photo in
+        // the dark rail, and attachments low on the white side.
+        expect(layout.kontaktTitel.y, template.name).toBeLessThan(100);
+        expect(layout.beilagenTitel.y, template.name).toBeGreaterThan(220);
+        expect(layout.beilagen.y + layout.beilagen.height, template.name).toBeLessThanOrEqual(276.001);
+      } else {
+        expect(layout.beilagenTitel.y, template.name).toBeCloseTo(layout.kontaktTitel.y, 5);
+      }
       expect(layout.beilagen.y, template.name).toBeGreaterThan(layout.beilagenTitel.y);
     }
   });

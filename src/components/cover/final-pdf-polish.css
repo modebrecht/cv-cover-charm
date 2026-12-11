@@ -16,17 +16,6 @@
   height: 22mm !important;
 }
 
-/* Gallery's place/date block already has deliberate template positioning.
- * Its wide tracked place line still starts a few pixels outside the portrait
- * tower in Chromium PDF output, clipping the H from HUBERSDORF. Move only the
- * rendered inner text to the right; do not touch the outer transform/geometry. */
-div[data-dossier-document="cover"][data-dossier-template="gallery"]
-  [data-block-id="ortDatum"]
-  > div {
-  position: relative !important;
-  left: 4mm !important;
-}
-
 /* Forest Flow's bottom place/date marker is intentionally tracked out, but the
  * final Hubsersdorf sample reached the exact right edge of the 52 mm grove.
  * Keep the same typographic idea at a slightly tighter, calmer measure. */

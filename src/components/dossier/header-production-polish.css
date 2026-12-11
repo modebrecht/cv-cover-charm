@@ -7,12 +7,9 @@ html
   color: #ffffff !important;
 }
 
-/* Sonne: the cover is a confident yellow/dark sun composition. The CV used to
- * reduce that identity to a plain yellow hairline. Keep the compact geometry,
- * but let a small concentric sun break below the strip into the existing top
- * whitespace. User-selected header colours remain authoritative. */
+/* Sonne: the same solid yellow band on both inner sheets. */
 div
-  [data-dossier-chrome="cv"][data-dossier-template-chrome="sonne"][data-dossier-header-custom-surface="false"]
+  [data-dossier-template-chrome="sonne"][data-dossier-header-custom-surface="false"]
   :is(
     [data-dossier-compact-header],
     [data-dossier-contact-header-background],
@@ -21,36 +18,6 @@ div
   background: var(--chrome-primary) !important;
   border-bottom: 0 !important;
   box-shadow: none !important;
-  overflow: visible !important;
-}
-
-div
-  [data-dossier-chrome="cv"][data-dossier-template-chrome="sonne"][data-dossier-header-custom-surface="false"]
-  :is([data-dossier-compact-header], [data-dossier-contact-header-background])::before {
-  content: "";
-  position: absolute;
-  right: 15mm;
-  top: -3.6mm;
-  width: 13mm;
-  height: 13mm;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    var(--chrome-ink) 0 57%,
-    var(--chrome-primary) 58% 61%,
-    var(--chrome-ink) 62% 100%
-  );
-  /* 0% must still hide the decorative signal, while the normal 25% setting
-   * needs enough presence to read as Sonne instead of a washed-out grey dot. */
-  opacity: clamp(0, calc(var(--dossier-motif-opacity, 1) * 3), 1);
-  box-sizing: border-box;
-}
-
-div
-  [data-dossier-chrome="cv"][data-dossier-template-chrome="sonne"]
-  :is([data-dossier-integrated-contact], [data-dossier-continuation-contact-header]) {
-  padding-right: 38mm !important;
-  color: var(--chrome-ink) !important;
 }
 
 /* Aurora: carry the cyan-to-violet hero gradient into the CV instead of using
@@ -58,7 +25,7 @@ div
  * right, echoing the cover's curved lower corner without consuming more layout
  * height. Contact/continuation modes keep the same coherent gradient surface. */
 div
-  [data-dossier-chrome="cv"][data-dossier-template-chrome="aurora"][data-dossier-header-custom-surface="false"]
+  [data-dossier-chrome][data-dossier-template-chrome="aurora"][data-dossier-header-custom-surface="false"]
   :is(
     [data-dossier-compact-header],
     [data-dossier-contact-header-background],
@@ -91,34 +58,6 @@ div
     var(--chrome-accent) 100%
   );
   opacity: clamp(0, calc(var(--dossier-motif-opacity, 1) * 3), 1);
-}
-
-/* Ledger: the shared quiet writing surface starts at the exact x-position of
- * the template's original spine, so that surface paints over the spine below.
- * Reintroduce the same two-part book edge on the surface itself. This is purely
- * decorative, remains behind CV content, follows palette colours and still
- * disappears at motif strength 0%. */
-[data-cv-template="ledger"] [data-cv-surface]::before,
-[data-cv-template="ledger"] [data-cv-surface]::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  pointer-events: none;
-}
-
-[data-cv-template="ledger"] [data-cv-surface]::before {
-  left: 0;
-  width: 9mm;
-  background: var(--cover-secondary);
-  opacity: clamp(0, calc(var(--dossier-motif-opacity, 1) * 1.8), 0.52);
-}
-
-[data-cv-template="ledger"] [data-cv-surface]::after {
-  left: 10mm;
-  width: 0.35mm;
-  background: var(--cover-primary);
-  opacity: clamp(0, calc(var(--dossier-motif-opacity, 1) * 2.4), 0.68);
 }
 
 /* Kolumne owns contact in the sidebar only while the renderer really uses the
@@ -182,12 +121,11 @@ div
   background: linear-gradient(90deg, var(--chrome-accent) 0 3mm, var(--chrome-secondary) 3mm 100%);
 }
 
-/* FOREST FLOW — compact and contact are the same family: pale paper masthead,
+/* FOREST FLOW — contact masthead retains its pale paper surface,
  * one canopy growing out of the rail and one flow line leaving the canopy. */
 [data-dossier-document="cv"][data-cv-template="forestFlow"]
   [data-dossier-chrome="cv"][data-dossier-template-chrome="forestFlow"][data-dossier-header-custom-surface="false"]
   :is(
-    [data-dossier-compact-header],
     [data-dossier-contact-header-background],
     [data-dossier-continuation-contact-header]
   ) {
@@ -205,7 +143,6 @@ div
 [data-dossier-document="cv"][data-cv-template="forestFlow"]
   [data-dossier-chrome="cv"][data-dossier-template-chrome="forestFlow"][data-dossier-header-custom-surface="false"]
   :is(
-    [data-dossier-compact-header],
     [data-dossier-contact-header-background],
     [data-dossier-continuation-contact-header]
   )::before {
@@ -224,7 +161,6 @@ div
 [data-dossier-document="cv"][data-cv-template="forestFlow"]
   [data-dossier-chrome="cv"][data-dossier-template-chrome="forestFlow"][data-dossier-header-custom-surface="false"]
   :is(
-    [data-dossier-compact-header],
     [data-dossier-contact-header-background],
     [data-dossier-continuation-contact-header]
   )::after {
@@ -263,44 +199,29 @@ div
   z-index: 1;
 }
 
-/* LEDGER — continue the book spine through the compact header and add two
- * restrained writing rules. No extra height, no contact redesign in this pass. */
-[data-dossier-document="cv"][data-cv-template="ledger"]
-  [data-dossier-chrome="cv"][data-dossier-template-chrome="ledger"][data-dossier-header-custom-surface="false"][data-dossier-effective-header-mode="compact"]
+/* The default compact header leaves the shared stationery rail visible. */
+[data-dossier-document="cv"][data-cv-template="forestFlow"]
+  [data-dossier-chrome="cv"][data-dossier-template-chrome="forestFlow"][data-dossier-header-custom-surface="false"][data-dossier-border-enabled="false"]
+  [data-dossier-compact-header] {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Ledger shares one dark band and sand index in CV and letter. */
+[data-dossier-document]
+  [data-dossier-chrome][data-dossier-template-chrome="ledger"][data-dossier-header-custom-surface="false"][data-dossier-effective-header-mode="compact"]
   [data-dossier-compact-header] {
   background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--chrome-secondary) 40%, var(--chrome-paper)) 0 9mm,
-    var(--chrome-paper) 9mm 100%
+    90deg, var(--chrome-secondary) 0 9mm, var(--chrome-primary) 9mm 100%
   ) !important;
   border-bottom: 0 !important;
-  box-shadow: inset 0 -0.35mm 0 color-mix(in srgb, var(--chrome-primary) 62%, var(--chrome-paper)) !important;
-  overflow: hidden !important;
+  box-shadow: none !important;
 }
 
-[data-dossier-document="cv"][data-cv-template="ledger"]
-  [data-dossier-chrome="cv"][data-dossier-template-chrome="ledger"][data-dossier-header-custom-surface="false"][data-dossier-effective-header-mode="compact"]
-  [data-dossier-compact-header]::before {
-  content: "";
-  position: absolute;
-  left: 10mm;
-  top: 0;
-  bottom: 0;
-  width: 0.4mm;
-  background: var(--chrome-primary);
-  opacity: 0.72;
-}
 
-[data-dossier-document="cv"][data-cv-template="ledger"]
-  [data-dossier-chrome="cv"][data-dossier-template-chrome="ledger"][data-dossier-header-custom-surface="false"][data-dossier-effective-header-mode="compact"]
-  [data-dossier-compact-header]::after {
-  content: "";
-  position: absolute;
-  left: 20mm;
-  right: 24mm;
-  top: 2mm;
-  height: 0.3mm;
-  background: var(--chrome-primary);
-  box-shadow: 0 2.2mm 0 color-mix(in srgb, var(--chrome-primary) 58%, transparent);
-  opacity: 0.5;
+/* Keep the compact footer reserve; skip its default paint when it is empty.
+ * Explicit colours, separators and user-entered footer text still work. */
+[data-dossier-chrome][data-dossier-template-chrome="ledger"][data-dossier-footer-custom-surface="false"]:not(:has([data-dossier-footer-custom-content]))
+  [data-dossier-footer="compact"] {
+  background: transparent !important;
 }

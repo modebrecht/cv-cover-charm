@@ -98,7 +98,6 @@ import {
   EMPTY_META,
   FONT_LABELS,
   TEMPLATES,
-  withoutBlockGeometry,
   type Block,
   type BlockStyle,
   type CoverData,
@@ -297,7 +296,7 @@ function Titelblatt() {
   const [panelOpen, setPanelOpen] = useState(true);
   const elementWorkspace = useEditorElementWorkspace(panelOpen, () => setPanelOpen(false));
   const [drawing, setDrawing] = useState(false);
-  /** Zweiter Klick bestätigt "Alles zurücksetzen" im Menü oben rechts. */
+  /** Zweiter Klick bestätigt "Titelblatt leeren" im Menü oben rechts. */
   const [confirmWipe, setConfirmWipe] = useState(false);
   /** … und für die Demo-Daten, die alle Eingaben überschreiben. */
   const [confirmDemo, setConfirmDemo] = useState(false);
@@ -385,12 +384,6 @@ function Titelblatt() {
       delete next[id];
       return { ...l, [template]: next };
     });
-  const resetLayout = () => {
-    setLayoutByTemplate((l) => ({ ...l, [template]: {} }));
-    setFontScale(FONT.DEFAULT_SCALE);
-    setDocumentFont(DEFAULTS.DOCUMENT_FONT);
-  };
-
   /**
    * Alle Positionen zurück auf die Vorlage – über *alle* Vorlagen hinweg.
    *
@@ -777,7 +770,11 @@ function Titelblatt() {
     if (p.template) setTemplate(normalizeActiveTemplateId(p.template));
     if (p.colors) setColorsByTemplate((c) => ({ ...c, ...p.colors }));
     setLayoutByTemplate({ ...allEmptyLayouts(), ...(p.layout ?? {}) });
-    setCustoms(sanitizeCustoms(p.customs));
+    setCustoms((current) => sanitizeCustoms(p.customs).map((field) =>
+      customKind(field) === "image" && !field.src
+        ? { ...field, src: current.find((live) => live.id === field.id)?.src ?? null }
+        : field,
+    ));
     if (typeof p.fontScale === "number") setFontScale(p.fontScale);
     setDocumentFont(validFont(p.font));
     setSelected(null);
@@ -785,24 +782,14 @@ function Titelblatt() {
     setStatus({ kind: "ok", text: `Stand von ${formatWhen(snap.at)} geladen` });
   };
 
-  const resetPositionsOnly = () => {
-    setLayoutByTemplate(
-      (current) =>
-        Object.fromEntries(
-          Object.entries(current).map(([templateId, overrides]) => [
-            templateId,
-            Object.fromEntries(
-              Object.entries(overrides).map(([blockId, style]) => [
-                blockId,
-                withoutBlockGeometry(style),
-              ]),
-            ),
-          ]),
-        ) as Record<TemplateId, StyleOverrides>,
-    );
-    setSelected(null);
+  const resetDesign = () => {
+    // Inputs, photos, free-element contents and the selected template stay put.
+    keepSnapshot("Vor dem Zurücksetzen der Gestaltung", true);
+    setColorsByTemplate(allDefaultColors());
+    resetAllLayouts();
+    setDrawing(false);
     setMenuOpen(false);
-    setStatus({ kind: "ok", text: "Alle Positionen und Grössen zurückgesetzt" });
+    setStatus({ kind: "ok", text: "Gestaltung zurückgesetzt. Eingaben bleiben erhalten." });
   };
 
   const fileBase = () => {
@@ -1151,13 +1138,13 @@ function Titelblatt() {
 
                   <button
                     type="button"
-                    onClick={resetPositionsOnly}
+                    onClick={resetDesign}
                     className="flex w-full items-center justify-between border-t px-3 py-2 text-left text-sm hover:bg-accent"
                   >
                     <EditorMenuLabel icon={MoveDiagonal2}>
-                      Positionen &amp; Grössen zurücksetzen
+                      Gestaltung zurücksetzen
                     </EditorMenuLabel>
-                    <span className="text-xs text-muted-foreground">Layout</span>
+                    <span className="text-xs text-muted-foreground">Eingaben bleiben</span>
                   </button>
 
                   {/*
@@ -1260,7 +1247,7 @@ function Titelblatt() {
                       onClick={() => setConfirmWipe(true)}
                       className="flex w-full items-center border-t px-3 py-2 text-left text-sm text-destructive hover:bg-destructive/10"
                     >
-                      <EditorMenuLabel icon={RotateCcw}>Alles zurücksetzen</EditorMenuLabel>
+                      <EditorMenuLabel icon={RotateCcw}>Titelblatt leeren</EditorMenuLabel>
                     </button>
                   )}
                 </div>
@@ -1453,13 +1440,7 @@ function Titelblatt() {
                         </span>
                       </label>
 
-                      <button
-                        type="button"
-                        onClick={resetLayout}
-                        className="self-start text-xs text-muted-foreground underline hover:text-foreground"
-                      >
-                        Layout zurücksetzen
-                      </button>
+
                     </div>
                   </Section>
 

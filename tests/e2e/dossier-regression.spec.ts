@@ -1346,22 +1346,178 @@ test.describe("M5.8 dossier regression", () => {
     expectLetterPdfContent(pdfPages[1]);
   });
 
+  test("cover design reset restores the template without deleting entered content", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`${BASE_URL}/titelblatt`, { waitUntil: "domcontentloaded" });
+    const download = page.getByRole("button", { name: "Download", exact: true });
+    const menu = page.getByRole("button", { name: "Menü", exact: true });
+    await expect(download).toHaveAttribute("data-editor-ready", "true");
+    await menu.click();
+    await page.getByRole("button", { name: "Beispieldaten übernehmen", exact: true }).click();
+    await page.getByRole("button", { name: "Ja", exact: true }).click();
+    await expect.poll(() => page.evaluate(() =>
+      JSON.parse(localStorage.getItem("titelblatt:v3") ?? "{}").data?.vorname,
+    )).toBe("Lea");
+    await page.evaluate(() => {
+      const cover = JSON.parse(localStorage.getItem("titelblatt:v3")!);
+      const image = document.createElement("canvas");
+      image.width = image.height = 20;
+      const ctx = image.getContext("2d")!;
+      ctx.fillStyle = "#00aa88";
+      ctx.fillRect(0, 0, 20, 20);
+      const pic = image.toDataURL("image/png");
+      cover.template = "studio";
+      cover.data.foto = pic;
+      cover.data.beruf = "Lehrstelle im Testlabor";
+      cover.fontScale = 1.8;
+      cover.font = "times";
+      cover.colors.studio = { ...cover.colors.studio, primary: "#ff0066", coverInk: "#11aa22" };
+      cover.layout.studio = {
+        lehrbeginn: { size: 56, hidden: false },
+        name: { x: 42, w: 90, font: "serif", color: "#aa2233" },
+        foto: { imgZoom: 1.8, radius: 3 },
+        "custom-test-label": { x: 55, y: 220, size: 40 },
+      };
+      cover.customs = [
+        { id: "custom-test-label", kind: "text", label: "Eigenes Feld", text: "Mein eigener Text" },
+        { id: "custom-test-image", kind: "image", label: "Eigenes Bild", text: "", src: pic },
+      ];
+      localStorage.setItem("titelblatt:v3", JSON.stringify(cover));
+    });
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await expect(download).toHaveAttribute("data-editor-ready", "true");
+    const read = () => page.evaluate(() => JSON.parse(localStorage.getItem("titelblatt:v3")!));
+    const before = await read();
+    await menu.click();
+    await page.getByRole("button", { name: /Gestaltung zurücksetzen/ }).click();
+    await expect(menu).toHaveAttribute("aria-expanded", "false");
+    await expect.poll(async () => (await read()).fontScale).toBe(1.2);
+    const after = await read();
+    expect(after.template).toBe(before.template);
+    expect(after.data).toEqual(before.data);
+    expect(after.customs).toEqual(before.customs);
+    expect(after.font).toBe("freundlich");
+    expect(after.layout.studio).toEqual({});
+    expect(after.colors.studio.primary).toBe("#232b3a");
+    expect(after.colors.studio.coverInk).toBeUndefined();
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await expect(download).toHaveAttribute("data-editor-ready", "true");
+    expect(await read()).toMatchObject(after);
+  });
+
+  for (const scope of ["cv", "letter"] as const) {
+    test(`${scope} design reset keeps text, images and sibling settings`, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      const path = scope === "cv" ? "lebenslauf" : "anschreiben";
+      const storageKey = `${path}:v1`;
+      await page.goto(`${BASE_URL}/${path}`, { waitUntil: "domcontentloaded" });
+      const download = page.getByRole("button", { name: "Download", exact: true });
+      const menu = page.getByRole("button", { name: "Menü", exact: true });
+      await expect(download).toHaveAttribute("data-editor-ready", "true");
+      await menu.click();
+      await page.getByRole("button", { name: "Beispieldaten übernehmen", exact: true }).click();
+      await page.getByRole("button", { name: "Ja", exact: true }).click();
+
+      const read = () => page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? "{}"), storageKey);
+      await expect.poll(async () => {
+        const draft = await read();
+        return scope === "cv" ? draft.data?.person?.vorname : draft.data?.absenderName;
+      }).toContain("Lea");
+      await page.evaluate(({ scope, storageKey }) => {
+        const value = JSON.parse(localStorage.getItem(storageKey)!);
+        const tile = document.createElement("canvas");
+        tile.width = tile.height = 16;
+        const ctx = tile.getContext("2d")!;
+        ctx.fillStyle = "#cc77a4";
+        ctx.fillRect(0, 0, 16, 16);
+        const src = tile.toDataURL("image/png");
+        const item = { id: "custom-test-reset", kind: "image", label: "Mein Bild", text: "", src };
+        const style = { "custom-test-reset": { x: 69, y: 150, w: 70, size: 40 } };
+        value.design.template = "studio";
+        value.design.colors = { ...value.design.colors, primary: "#e901e9" };
+        value.design.font = "times";
+        value.design.paperColor = "#f7ebf7";
+        if (scope === "cv") {
+          value.design.titleScale = 1.85;
+          value.design.headingScale = 1.75;
+          value.design.bodyScale = 1.5;
+          value.data.person.nameStyle = { font: "serif", fontSizePt: 45 };
+          value.data.person.foto = src;
+          value.data.sectionLayouts = { schule: { positioning: "free", x: 62, y: 94 } };
+          value.elements = [item];
+          value.elementStyles = style;
+        } else {
+          value.design.fontOverride = "times";
+          value.design.bodyFont = "serif";
+          value.design.bodyFontSizePt = 28;
+          value.design.freeElements = { items: [item], styles: style };
+          value.data.text = "Mein Brieftext";
+          value.data.richTextHtml = '<div data-align="right" data-columns="2"><strong>Mein Brieftext</strong></div>';
+          value.data.images = [{ id: "body-image", src, side: "left", topMm: 41, widthMm: 62, gapMm: 8 }];
+        }
+        const margins = { top: 35, right: 31, bottom: 22, left: 29 };
+        localStorage.setItem("bewerbungsdossier:page-margins:v1", JSON.stringify({ cv: margins, letter: margins }));
+        localStorage.setItem(storageKey, JSON.stringify(value));
+      }, { scope, storageKey });
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await expect(download).toHaveAttribute("data-editor-ready", "true");
+      const before = await read();
+      await menu.click();
+      await page.getByRole("button", { name: /Gestaltung zurücksetzen/ }).click();
+      await expect(menu).toHaveAttribute("aria-expanded", "false");
+      await expect.poll(async () => (await read()).design.font).toBe("freundlich");
+      const after = await read();
+      expect(after.design.template).toBe("studio");
+      expect(after.design.colors.primary).toBe("#232b3a");
+      expect(after.design.paperColor == null).toBe(true);
+      if (scope === "cv") {
+        expect(after.design.titleScale ?? 1).toBe(1);
+        expect(after.design.headingScale ?? 1).toBe(1);
+        expect(after.design.bodyScale ?? 1).toBe(1);
+        expect(after.data.person.nameStyle).toBeUndefined();
+        expect(after.data.person.foto).toBe(before.data.person.foto);
+        expect(after.data.schule).toEqual(before.data.schule);
+        expect(after.data.sectionLayouts ?? {}).toEqual({});
+        expect(after.elements).toEqual(before.elements);
+        expect(after.elementStyles).toEqual({});
+      } else {
+        expect(after.design.fontOverride ?? null).toBeNull();
+        expect(after.design.bodyFont).toBeUndefined();
+        expect(after.design.bodyFontSizePt).toBeUndefined();
+        expect(after.data.text).toBe(before.data.text);
+        expect(after.data.richTextHtml).toBe('<div data-align="justify">Mein Brieftext</div>');
+        expect(after.data.images[0].src).toBe(before.data.images[0].src);
+        expect(after.data.images[0].widthMm).toBe(34);
+        expect(after.design.freeElements.items).toEqual(before.design.freeElements.items);
+        expect(after.design.freeElements.styles).toEqual({});
+      }
+      const margins = await page.evaluate(() =>
+        JSON.parse(localStorage.getItem("bewerbungsdossier:page-margins:v1")!),
+      );
+      expect(margins[scope]).toBeUndefined();
+      expect(margins[scope === "cv" ? "letter" : "cv"].left).toBe(29);
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await expect(download).toHaveAttribute("data-editor-ready", "true");
+      expect(await read()).toMatchObject(after);
+    });
+  }
+
   test("editor action menus share order, wording and monochrome icon labels", async ({ page }) => {
     const cases = [
       {
         path: "/titelblatt",
-        reset: "Titelblatt zurücksetzen",
-        positionReset: true,
+        reset: "Titelblatt leeren",
+        positionReset: "Gestaltung zurücksetzen",
       },
       {
         path: "/lebenslauf",
-        reset: "Lebenslauf zurücksetzen",
-        positionReset: true,
+        reset: "Lebenslauf leeren",
+        positionReset: "Gestaltung zurücksetzen",
       },
       {
         path: "/anschreiben",
-        reset: "Motivationsschreiben zurücksetzen",
-        positionReset: false,
+        reset: "Motivationsschreiben leeren",
+        positionReset: "Gestaltung zurücksetzen",
       },
     ] as const;
 
@@ -1397,7 +1553,7 @@ test.describe("M5.8 dossier regression", () => {
       expect(labels).toEqual([
         "Dossier laden",
         "Beispieldaten übernehmen",
-        ...(item.positionReset ? ["Positionen & Grössen zurücksetzen"] : []),
+        ...(item.positionReset ? [item.positionReset] : []),
         "Früheren Stand laden",
         item.reset,
       ]);

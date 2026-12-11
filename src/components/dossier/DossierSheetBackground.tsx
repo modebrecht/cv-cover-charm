@@ -1,3 +1,4 @@
+import { STUDIO_CONTACT_RAIL, STUDIO_CV_CONTACT_RAIL } from "@/lib/studio-letter-rail";
 import type { CSSProperties, ReactNode } from "react";
 import { TEMPLATES, type TemplateId } from "@/components/cover/types";
 import { cvDefaultContentBox, cvFrameFor } from "@/components/cv/archetype";
@@ -63,7 +64,7 @@ const LETTER_LAYOUTS: Record<string, LetterLayout> = {
     right: 22,
     top: 30,
     bottom: 22,
-    bandMm: 13,
+    bandMm: 4,
     footMm: 4,
   },
   blockig: {
@@ -372,11 +373,6 @@ function DossierSheetSignature({
     case "forestFlow":
       return (
         <>
-          <div
-            data-dossier-signature-part="forest-rail"
-            className="absolute inset-y-0 left-0 w-[10mm]"
-            style={{ backgroundColor: primary }}
-          />
           <div
             data-dossier-signature-part="forest-canopy"
             className="absolute left-[7mm] top-[18mm] h-[30mm] w-[30mm] rounded-full"
@@ -700,9 +696,17 @@ export function DossierSheetBackground({
       style={{
         backgroundColor: paperColor ?? palette.paper,
         ...(String(template) === "edge" ? { "--edge-live-rail-color": primary } : {}),
+        ...(String(template) === "studio2" ? { "--studio2-signal-color": secondary } : {}),
       } as CSSProperties}
       aria-hidden="true"
     >
+      {String(template) === "forestFlow" && (
+        <div
+          data-dossier-signature-part="forest-rail"
+          className="absolute inset-y-0 left-0 w-[10mm]"
+          style={{ backgroundColor: primary }}
+        />
+      )}
       <MotifLayer>
         <DossierSheetSignature
           template={template}
@@ -719,21 +723,27 @@ export function DossierSheetBackground({
         />
       )}
 
-      {template === "studio" && (
-        <div
-          className="absolute"
-          style={{
-            left: `${layout.columnMm ?? 20}mm`,
-            right: 0,
-            top: `${pageIndex === 0 ? 24 : 0}mm`,
-            height: `${layout.bandMm ?? 10}mm`,
-            backgroundColor: accent,
-            color: primaryRoles.ink,
-          }}
-        />
+      {template === "studio" && pageIndex === 0 && (
+        <MotifLayer>
+          <div
+            data-studio-contact-rail
+            className="absolute left-0"
+            style={{
+              top: document === "cv"
+                ? `var(--studio-cv-contact-rail-top, ${STUDIO_CV_CONTACT_RAIL.topMm}mm)`
+                : `${STUDIO_CONTACT_RAIL.topMm}mm`,
+              height: document === "cv"
+                ? `var(--studio-cv-contact-rail-height, ${STUDIO_CV_CONTACT_RAIL.heightMm}mm)`
+                : `${STUDIO_CONTACT_RAIL.heightMm}mm`,
+              width: `${STUDIO_CONTACT_RAIL.widthMm}mm`,
+              backgroundColor: accent,
+            }}
+          />
+        </MotifLayer>
       )}
 
-      {layout.kind === "band" && (layout.bandMm ?? 0) > 0 && (
+      {/* Sonne uses the shared chrome; the archetype still owns body geometry. */}
+      {template !== "sonne" && !(template === "aurora" && document === "letter") && layout.kind === "band" && (layout.bandMm ?? 0) > 0 && (
         <div
           className="absolute inset-x-0 top-0"
           style={{ height: `${layout.bandMm}mm`, backgroundColor: primary }}
@@ -768,7 +778,7 @@ export function DossierSheetBackground({
           />
         )}
 
-        {template === "aurora" && (
+        {template === "aurora" && document !== "letter" && (
           <div
             className="absolute inset-x-0 top-0"
             style={{
@@ -789,13 +799,6 @@ export function DossierSheetBackground({
               style={{ backgroundColor: accent, opacity: 0.75 }}
             />
           </>
-        )}
-
-        {template === "sonne" && (
-          <div
-            className="absolute right-[12mm] top-[5mm] h-[24mm] w-[24mm] rounded-full"
-            style={{ backgroundColor: accent, opacity: 0.26 }}
-          />
         )}
 
         {template === "welle" && (

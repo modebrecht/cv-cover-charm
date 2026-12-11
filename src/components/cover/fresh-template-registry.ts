@@ -222,7 +222,7 @@ export const FRESH_TEMPLATE_REGISTRY = [
   {
     id: "gallery",
     name: "Gallery",
-    description: "Ruhiger Portrait-Turm mit warmer Editorial-Fläche",
+    description: "Breites pflaumenfarbenes Namensband mit sandfarbenem Fuss",
     slots: [
       { key: "bg", label: "Papier", default: "#fbf7f2" },
       { key: "primary", label: "Plum", default: "#4b2f40" },
@@ -275,4 +275,15 @@ export const FRESH_TEMPLATE_IDS = FRESH_TEMPLATE_REGISTRY.map(({ id }) => id) as
 
 export function isFreshTemplateId(value: string): value is FreshTemplateId {
   return (FRESH_TEMPLATE_IDS as readonly string[]).includes(value);
+}
+
+/**
+ * Violet Pulse uses its existing violet for the default interior accent.
+ * Keep the cover palette and any distinct saved colour choices untouched.
+ */
+export function dossierInteriorColors(template: string, colors: Record<string, string>): Record<string, string> {
+  if (template !== "violetPulse") return colors;
+  const oldAccent = colors.accent?.trim().toLowerCase();
+  if (oldAccent && oldAccent !== "#d946ef") return colors;
+  return { ...colors, accent: colors.primary || "#4338ca" };
 }

@@ -1,3 +1,4 @@
+import { STUDIO_CONTACT_RAIL } from "@/lib/studio-letter-rail";
 import { CITRUS_LETTER_HEAD, citrusCvHeadStops } from "@/lib/citrus-cv-head";
 import type { CSSProperties, ReactNode } from "react";
 import { DossierSheetBackground } from "@/components/dossier/DossierSheetBackground";
@@ -215,8 +216,10 @@ function QuietColumnBackground({
   template,
   colors,
   paperColor,
+  pageIndex,
 }: {
   template: "blockig" | "terracotta" | "studio";
+  pageIndex: number;
   colors: Record<string, string>;
   paperColor?: string | null;
 }) {
@@ -273,22 +276,21 @@ function QuietColumnBackground({
             className="absolute inset-y-0 left-0 w-[20mm]"
             style={{ backgroundColor: primary }}
           />
-          <LetterMotifLayer id="accent-block">
-            <div
-              data-letter-motif="accent-block"
-              data-letter-decorative-motif="accent-block"
-              className="absolute left-0 top-[20mm] h-[14mm] w-[20mm]"
-              style={{ backgroundColor: accent }}
-            />
-          </LetterMotifLayer>
-          <LetterMotifLayer id="rail-rule">
-            <div
-              data-letter-motif="rail-rule"
-              data-letter-decorative-motif="rail-rule"
-              className="absolute left-[6mm] top-[43mm] h-[2mm] w-[8mm]"
-              style={{ backgroundColor: secondary }}
-            />
-          </LetterMotifLayer>
+          {pageIndex === 0 && (
+            <LetterMotifLayer id="accent-block">
+              <div
+                data-letter-motif="accent-block"
+                data-letter-decorative-motif="accent-block"
+                className="absolute left-0"
+                style={{
+                  top: `${STUDIO_CONTACT_RAIL.topMm}mm`,
+                  height: `${STUDIO_CONTACT_RAIL.heightMm}mm`,
+                  width: `${STUDIO_CONTACT_RAIL.widthMm}mm`,
+                  backgroundColor: accent,
+                }}
+              />
+            </LetterMotifLayer>
+          )}
         </>
       ) : null}
     </div>
@@ -361,7 +363,7 @@ export function LetterSheetBackground({
   }
 
   if (template === "blockig" || template === "terracotta" || template === "studio") {
-    return <QuietColumnBackground template={template} colors={colors} paperColor={paperColor} />;
+    return <QuietColumnBackground template={template} colors={colors} paperColor={paperColor} pageIndex={pageIndex} />;
   }
 
   if (template === "citrus" && import.meta.env.VITE_CV_CITRUS_SOFT_HEAD_LAB === "1") {

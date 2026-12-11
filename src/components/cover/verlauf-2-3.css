@@ -72,13 +72,8 @@ div[data-dossier-document="cover"][data-dossier-template="verlauf2"]
     [data-block-id="kicker"],
     [data-block-id="beruf"],
     [data-block-id="name"],
-    [data-block-id="lehrbeginn"],
-    [data-block-id="kontaktTitel"],
-    [data-block-id="kontakt"],
     [data-block-id="anTitel"],
-    [data-block-id="empfaenger"],
-    [data-block-id="beilagenTitel"],
-    [data-block-id="beilagen"]
+    [data-block-id="empfaenger"]
   ),
 div[data-dossier-document="cover"][data-dossier-template="verlauf2"]
   :is(
@@ -87,13 +82,8 @@ div[data-dossier-document="cover"][data-dossier-template="verlauf2"]
     [data-block-id="kicker"],
     [data-block-id="beruf"],
     [data-block-id="name"],
-    [data-block-id="lehrbeginn"],
-    [data-block-id="kontaktTitel"],
-    [data-block-id="kontakt"],
     [data-block-id="anTitel"],
-    [data-block-id="empfaenger"],
-    [data-block-id="beilagenTitel"],
-    [data-block-id="beilagen"]
+    [data-block-id="empfaenger"]
   )
   * {
   color: #ffffff !important;
@@ -175,13 +165,8 @@ div[data-dossier-document="cover"][data-dossier-template="verlauf3"]
     [data-block-id="kicker"],
     [data-block-id="beruf"],
     [data-block-id="name"],
-    [data-block-id="lehrbeginn"],
-    [data-block-id="kontaktTitel"],
-    [data-block-id="kontakt"],
     [data-block-id="anTitel"],
-    [data-block-id="empfaenger"],
-    [data-block-id="beilagenTitel"],
-    [data-block-id="beilagen"]
+    [data-block-id="empfaenger"]
   ),
 div[data-dossier-document="cover"][data-dossier-template="verlauf3"]
   :is(
@@ -190,13 +175,8 @@ div[data-dossier-document="cover"][data-dossier-template="verlauf3"]
     [data-block-id="kicker"],
     [data-block-id="beruf"],
     [data-block-id="name"],
-    [data-block-id="lehrbeginn"],
-    [data-block-id="kontaktTitel"],
-    [data-block-id="kontakt"],
     [data-block-id="anTitel"],
-    [data-block-id="empfaenger"],
-    [data-block-id="beilagenTitel"],
-    [data-block-id="beilagen"]
+    [data-block-id="empfaenger"]
   )
   * {
   color: #ffffff !important;

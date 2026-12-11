@@ -122,3 +122,20 @@ test("body paint rejects semantic header content and invalid coverage instead of
   source.settings.chrome!.shared.headerMode = "contact";
   expect(() => assertAppDocxNextSource(source, "letter")).not.toThrow();
 });
+
+test("a clipped solar seal never places the first-page letter band outside the sheet", () => {
+  const { source, measured } = setup();
+  const { letter } = buildAppDocxNextModel(source, measured, "letter");
+  const band = (letter.headerShapes ?? []).find((layer) => layer.id === "letter.compact.header")!;
+  expect(band).toBeDefined();
+  letter.headerShapes!.push({
+    ...band, id: `${band.id}.wash:solar-regression`, shape: "circle",
+    xMm: 182, yMm: -3.6, widthMm: 13, heightMm: 13,
+    clipToPage: true, repeat: "first",
+  });
+  const header = firstPageChromePaint(letter).body.find((paint) => paint.id.endsWith(".header"))!;
+  expect(header.yMm).toBe(0);
+  expect(header.heightMm).toBeCloseTo(9.4);
+  expect(header.layers?.find((item) => item.shape === "circle")?.yMm).toBe(-3.6);
+  expect(nativePagePaintFragmentGeometry(header, letter.page).yMm).toBe(0);
+});

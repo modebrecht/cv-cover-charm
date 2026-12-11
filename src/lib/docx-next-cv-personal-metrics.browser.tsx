@@ -1,3 +1,4 @@
+import { measureStudioCvContactRail } from "@/lib/studio-letter-rail";
 import type { SidebarStrengthCadence } from "./docx-next/cv-sidebar-strength-cadence";
 import { CONTACT_GRID_IDS } from "./docx-next/cv-classic-contact-grid-fit";
 import { CV_CONTACT_INK_IDS, type CvContactInk } from "./docx-next/cv-sidebar-contact-ink";
@@ -2413,6 +2414,9 @@ export async function captureClassicCvPageFlow(
       return {
         pages: sheets.length,
         fields,
+        ...(String(source.cv.design.template) === "studio"
+          ? { studioCvContactRail: measureStudioCvContactRail(sheets[0]) }
+          : {}),
         ...(datedNeutralInk?.length ? {datedNeutralInk} : {}),
         ...(modernClassicMasthead ? {modernClassicMasthead} : {}),
         ...(reservedStockNameOptics ? { reservedStockNameOptics } : {}),

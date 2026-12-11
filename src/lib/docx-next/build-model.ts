@@ -1,3 +1,6 @@
+import { dossierInteriorColors } from "@/components/cover/fresh-template-registry";
+import { studioCvContactRail } from "@/lib/studio-letter-rail";
+import { STUDIO_CV_SIDE_ACCENT } from "./templates";
 import { letterElementBlocks } from "@/components/letter/free-elements";
 import { PAGE } from "@/default-config";
 import { CITRUS_CV_HEAD, CITRUS_LETTER_HEAD, citrusCvHeadStops } from "@/lib/citrus-cv-head";
@@ -24,6 +27,7 @@ import {
   type CvEntry,
   type CvLayoutSectionKey,
 } from "@/components/cv/types";
+import { resolveCvHeadingRule } from "@/components/cv/types";
 import { cvPersonalInfoRows } from "@/lib/cv-personal-info";
 import { resolveCvRubricOptions } from "@/components/cv/citrus-rubric";
 import { coverAttachmentValues } from "@/components/cover/types";
@@ -185,6 +189,10 @@ export function buildDossierDocModel(
   options: BuildModelOptions = {},
 ): DossierDocModel {
   const { cover, letter, cv, settings } = input;
+  // Palette changes are paint only. Keep the authored snapshot intact so
+  // browser measurements still match the native layout source key.
+  const letterColors = dossierInteriorColors(letter.design.template, letter.design.colors);
+  const cvColors = dossierInteriorColors(cv.design.template, cv.design.colors);
   if (options.cvOnly !== undefined && options.cvOnly !== true)
     throw Error("DOCX Next invalid CV-only composition");
   const exportPart = options.exportPart ?? (options.cvOnly ? "cv" : undefined);
@@ -541,7 +549,9 @@ export function buildDossierDocModel(
       (!template.chrome.sourceCompactBands &&
         ((!includeLetter && !includeCv) ||
           (includeLetter && !appLetterProfile?.chrome) ||
-          (includeCv && !appCvProfile?.chrome))))
+          (includeCv && !appCvProfile?.chrome &&
+            !(reviewedTemplateDossier && template.id === "terracotta" &&
+              cvVariant === "sidebar" && capturedSidebarMetrics?.physical)))))
   )
     throw Error("DOCX Next source compact chrome requires a declared authored candidate");
   const sourceCompactBands = options.compactChromeComposition === "source-bands";
@@ -579,7 +589,7 @@ export function buildDossierDocModel(
   // These shared app functions consume authored colors only, never browser/PDF geometry.
   const letterPalette =
     template.interiorPaletteSource === "dossier" || appLetterProfile
-      ? resolveLetterPalette(letter.design)
+      ? resolveLetterPalette({ ...letter.design, colors: letterColors })
       : undefined;
   const authoredLetterPaper =
     !letter.design.paperColor && appLetterProfile?.defaultPaper
@@ -587,7 +597,7 @@ export function buildDossierDocModel(
       : resolveLetterPaperColor(letter.design);
   const cvPalette =
     template.interiorPaletteSource === "dossier" || appCvProfile
-      ? resolveCvPalette(cv.design)
+      ? resolveCvPalette({ ...cv.design, colors: cvColors })
       : undefined;
   const letterFont = includeLetter
     ? wordFont(
@@ -857,11 +867,17 @@ export function buildDossierDocModel(
     }
     const coverMotifs = structuralCoverMotifs ?? template.cover.motifs;
     if (coverMotifs) {
+      const coverShapes = coverPart.headerShapes ?? [];
+      // Keep initials editable while painting the backing disk above the canopy.
+      const foreground = registeredAppCoverProfile(cover.template)?.photoPlaceholderAboveMotifs
+        ? coverShapes.filter((shape) => shape.id === "cover.photo.placeholder-paint")
+        : [];
       coverPart.headerShapes = [
-        ...(coverPart.headerShapes ?? []).map((shape, index) => structuralCoverMotifs
+        ...coverShapes.filter((shape) => !foreground.includes(shape)).map((shape, index) => structuralCoverMotifs
           ? { ...shape, paintLayer: (structuralCoverMotifs.length + 1) + index }
           : shape),
         ...templateMotifs(coverPart, coverMotifs, cover.colors, theme.accent),
+        ...foreground,
       ];
       ensureFirstHeader(coverPart);
     }
@@ -869,7 +885,7 @@ export function buildDossierDocModel(
   const ld = letter.data,
     design = letter.design;
   const letterInk = color(letterPalette?.ink ?? design.textColor ?? design.colors.ink, theme.ink);
-  const letterAccent = color(letterPalette?.accent ?? design.colors.accent, theme.accent);
+  const letterAccent = color(letterPalette?.accent ?? letterColors.accent, theme.accent);
   if (includeLetter) {
     const role = (key: "sender" | "recipient" | "subject"): Partial<TextStyle> => {
       const value = design[`${key}Typography`];
@@ -1064,7 +1080,7 @@ export function buildDossierDocModel(
       // The adaptive Word flow keeps free Letter elements in the document.
       // Absolute browser positions can become native reading-order boxes.
       const context = elementContext(
-        design.colors,
+        letterColors,
         letterFont,
         1,
         color(design.paperColor, theme.paper),
@@ -1109,14 +1125,14 @@ export function buildDossierDocModel(
   const nativeRubricLeads = new Map<string, number>();
   const opticalRubricMargins = new Map<string, { before?: number; after?: number }>();
   const cvInk = color(cvPalette?.ink ?? cd.colors.ink, theme.ink),
-    cvAccent = color(cvPalette?.accent ?? cd.colors.accent ?? cd.colors.primary, theme.accent);
+    cvAccent = color(cvPalette?.accent ?? cvColors.accent ?? cd.colors.primary, theme.accent);
   if (includeCv) {
     const body = { sizePt: template.typography.bodyPt * (cd.bodyScale ?? 1), color: cvInk };
     const rubric = resolveCvRubricOptions(cd, template.cv.headingBadge);
     if (appCvProfile?.measureRubricPaint && !capturedInteriorMetrics?.rubrics)
       throw Error("DOCX Next: Gemessene Classic-Rubriken fehlen.");
     const headingHasRule =
-      !appCvProfile?.leadingRubricRule && cd.headingRule !== "none" && template.cv.headingRule;
+      !appCvProfile?.leadingRubricRule && resolveCvHeadingRule(cd) !== "none" && template.cv.headingRule;
     const palettePaper = color(cvPalette?.paper, theme.paper);
     const headingRuleColor =
       appCvProfile?.quietRubricRuleOpacity === undefined
@@ -1347,9 +1363,17 @@ export function buildDossierDocModel(
       : undefined;
     const stockSerioesPortraitName = reviewedSerioesDossierMasthead && person.foto &&
       Array.from(personName).length > 25;
+    const compactPortraitName = ((["blockig", "brief", "colorful", "verlauf"].includes(template.id) && cvVariant === "classic") ||
+      (template.id === "terracotta" && cvVariant === "sidebar" && photoPosition === "free")) &&
+      !!person.foto && (photoPosition !== "free" ||
+        (photoPlacement.xMm >= 140 && photoPlacement.yMm >= 16 && photoPlacement.yMm <= 42)) &&
+      Array.from(personName).length > 27 &&
+      (cd.titleScale ?? 1) === 1 && person.nameStyle?.fontSizePt == null;
     const personNamePt = (stockSerioesPortraitName
       ? Math.min(browserNameSize ?? template.typography.namePt, 19)
-      : browserNameSize ?? template.typography.namePt) * (cd.titleScale ?? 1);
+      : compactPortraitName
+        ? Math.min(browserNameSize ?? template.typography.namePt, template.id === "terracotta" ? 17 : template.id === "colorful" ? 18.5 : template.id === "verlauf" ? 21.5 : 19.5)
+        : browserNameSize ?? template.typography.namePt) * (cd.titleScale ?? 1);
     const reviewedNameAdvance = defaultVisibleFlow && !cd.useElements &&
       photoPosition === "left" && !!person.foto &&
       cd.font === (appCvProfile?.font ?? "sans") &&
@@ -1906,12 +1930,14 @@ export function buildDossierDocModel(
         (layout.width === "half" ? Math.max(0, rubric.horizontalMm) : rubric.horizontalMm);
       const sideRule = appCvProfile?.leadingRubricRule;
       if (sideRule) {
-        sectionHeading.indentMm += sideRule.widthMm + sideRule.gapMm;
-        sectionHeading.leadingRule = {
-          color: color(sideRule.fixedFill ?? cd.colors[sideRule.fillSlot], cvAccent),
-          widthMm: sideRule.widthMm,
-          gapMm: sideRule.gapMm,
-        };
+        if (sideRule.fillSlot || sideRule.fixedFill) {
+          sectionHeading.indentMm += sideRule.widthMm + sideRule.gapMm;
+          sectionHeading.leadingRule = {
+            color: color(sideRule.fixedFill ?? cd.colors[sideRule.fillSlot ?? ""], cvAccent),
+            widthMm: sideRule.widthMm,
+            gapMm: sideRule.gapMm,
+          };
+        }
         for (const run of sectionHeading.runs) {
           run.style.color = color(sideRule.fixedInk ?? cd.colors[sideRule.inkSlot], cvAccent);
           if (sideRule.defaultSizePt !== undefined && cd.sectionTitleFontSizePx === undefined)
@@ -2063,7 +2089,7 @@ export function buildDossierDocModel(
         slots,
       );
       const context = elementContext(
-        cv.design.colors,
+        cvColors,
         wordFont(cv.design.font, theme.font),
         1,
         color(cv.design.paperColor, theme.paper),
@@ -2169,7 +2195,7 @@ export function buildDossierDocModel(
         bandPolicy?.surfaceSource === "descriptor"
           ? !!(authoredChrome.headerBackgroundColor || authoredChrome.headerGradientColor)
           : !!(options.headerBackgroundColor || options.headerGradientColor);
-      const partColors = options.resolvedPalette?.colors ?? input[scope].design.colors;
+      const partColors = options.resolvedPalette?.colors ?? (scope === "cv" ? cvColors : letterColors);
       const partInk =
         template.interiorPaletteSource === "dossier"
           ? scope === "letter"
@@ -2807,14 +2833,16 @@ export function buildDossierDocModel(
     const letterProfile = target.id === "letter" ? appLetterProfile : undefined;
     const cvProfile = target.id === "cv" ? appCvProfile : undefined;
     const profile = letterProfile ?? cvProfile;
-    const designColors = target.id === "cover" ? cover.colors : input[target.id].design.colors;
+    const designColors = target.id === "cover" ? cover.colors : target.id === "cv" ? cvColors : letterColors;
     // The authored cover already owns its structural paint. Historical
     // page motifs remain available to the other cover compositions.
     const defaultStationery = import.meta.env.VITE_CV_FLOW_INSET_RAIL_PAINT_LAB === "1" &&
       target.id !== "cover" && !profile?.baseMotifs
         ? template.defaultBasePageMotifs?.[target.id] : undefined;
+    const sharedCompactLetterHead = sourceCompactBands && letterProfile?.omitMotifsWithCompactHead &&
+      target.headerShapes?.some(shape => shape.id === "letter.compact.header");
     const policies =
-      (target.id === "cover" && structuralCoverMotifs) || (serioesCv && target.id === "cv") || defaultStationery
+      (target.id === "cover" && structuralCoverMotifs) || (serioesCv && target.id === "cv") || defaultStationery || sharedCompactLetterHead
         ? undefined
         : (profile?.motifs ?? template.pageMotifs?.[target.id]);
     const compactForeground =
@@ -2828,7 +2856,7 @@ export function buildDossierDocModel(
       target.id === "cover"
         ? cover.colors
         : {
-            ...input[target.id].design.colors,
+            ...designColors,
             ...(profile
               ? {
                   primary:
@@ -2866,7 +2894,8 @@ export function buildDossierDocModel(
               theme.paper,
             ),
           };
-    const fixedStationery = warmContactParts.has(target.id) ? undefined : profile?.baseMotifs ?? defaultStationery;
+    const fixedStationery = warmContactParts.has(target.id) || sharedCompactLetterHead
+      ? undefined : profile?.baseMotifs ?? defaultStationery;
     const quietCitrusHead = target.id === "cv" && cvProfile?.owner === "citrus" &&
       target.layout.mode === "classic" && !cv.design.useElements &&
       import.meta.env.VITE_CV_CITRUS_SOFT_HEAD_LAB === "1";
@@ -2959,12 +2988,17 @@ export function buildDossierDocModel(
         : reviewedBaseMotifs;
       composePageMotifs(target, baseMotifs, baseColors, theme.accent, 1, true);
     }
+    const studioRail = target.id === "cv" && cv.design.template === "studio"
+      ? studioCvContactRail(capturedInteriorMetrics?.cvPageFlow?.studioCvContactRail) : undefined;
     if (policies)
       composePageMotifs(
         target,
         quietCitrusHead ? policies.map(motif =>
           motif.repeat === "first" && motif.topMm === CITRUS_CV_HEAD.heightMm
-            ? { ...motif, cornerRadiiMm: undefined } : motif) : policies,
+            ? { ...motif, cornerRadiiMm: undefined } : motif) : policies.map((motif) =>
+          studioRail && motif === STUDIO_CV_SIDE_ACCENT
+            ? { ...motif, topMm: studioRail.topMm, heightMm: studioRail.heightMm }
+            : motif),
         motifColors,
         theme.accent,
         target.id === "cv"

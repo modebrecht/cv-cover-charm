@@ -252,7 +252,7 @@ div[data-dossier-document="cover"][data-dossier-template="ledger"]
   right: auto !important;
   top: 26mm !important;
   bottom: auto !important;
-  width: 54mm !important;
+  width: 72mm !important;
   height: 271mm !important;
   border-radius: 0 !important;
   opacity: 0.78 !important;
@@ -331,7 +331,7 @@ div[data-cv-template="ledger"][data-dossier-document="cv"]
 div[data-cv-template="ledger"][data-dossier-document="cv"] [data-cv-surface] {
   left: 0 !important;
   right: 0 !important;
-  top: 10mm !important;
+  top: 4mm !important;
   bottom: 0 !important;
   border-radius: 0 !important;
   box-shadow: none !important;

@@ -127,19 +127,3 @@ div[data-dossier-document="cover"][data-dossier-template="gallery"] [data-block-
   width: 58mm !important;
   transform: translate(18mm, 82mm);
 }
-
-/* ORBIT: the top-right orbit has enough room for a deliberate three-step stack:
- * document label, date, portrait. The previous baseline put label/date on top
- * of each other and the portrait immediately beneath them. */
-div[data-dossier-document="cover"][data-dossier-template="orbit"] [data-block-id="eyebrow"] {
-  transform: translate(102mm, -2mm);
-}
-
-div[data-dossier-document="cover"][data-dossier-template="orbit"] [data-block-id="ortDatum"] {
-  transform: translate(-2mm, 9mm);
-}
-
-div[data-dossier-document="cover"][data-dossier-template="orbit"] [data-block-id="foto"] {
-  transform: translate(57mm, -42mm) scale(0.82);
-  transform-origin: top left;
-}
