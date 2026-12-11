@@ -313,7 +313,8 @@ export function TemplateQaKeyboardSwitch() {
       const resetButton = event.target.closest<HTMLButtonElement>("button");
       if (!resetButton) return;
       const label = (resetButton.textContent ?? "").replace(/\s+/g, " ").trim();
-      const layoutReset = label.includes("Positionen & Grössen zurücksetzen");
+      const layoutReset = label.includes("Positionen & Grössen zurücksetzen") ||
+        label.includes("Gestaltung zurücksetzen");
       const confirmedFullReset =
         label === "Ja" &&
         (resetButton.parentElement?.textContent ?? "")

@@ -107,16 +107,16 @@ div[data-dossier-document="cover"][data-dossier-template="prism"]
 }
 
 /* -------------------------------------------------------------------------- */
-/* 33 GALLERY — plum tower + warm sand grounding field                        */
+/* 33 GALLERY — plum name band and a light sand footer                        */
 /* -------------------------------------------------------------------------- */
 div[data-dossier-document="cover"][data-dossier-template="gallery"]
   > div:first-child
   > div:first-child {
-  left: 138mm !important;
+  left: 0 !important;
   right: 0 !important;
-  top: 0 !important;
-  width: 72mm !important;
-  height: 158mm !important;
+  top: 44mm !important;
+  width: 210mm !important;
+  height: 88mm !important;
   border-radius: 0 0 0 24mm !important;
   opacity: 1 !important;
   overflow: visible !important;
@@ -125,12 +125,12 @@ div[data-dossier-document="cover"][data-dossier-template="gallery"]
   > div:first-child
   > div:first-child
   > div:first-child {
-  left: -138mm !important;
-  top: 232mm !important;
+  left: 0 !important;
+  top: 181mm !important;
   width: 210mm !important;
-  height: 65mm !important;
+  height: 72mm !important;
   border-radius: 18mm 0 0 0 !important;
-  opacity: 0.82 !important;
+  opacity: 0.50 !important;
   filter: none !important;
 }
 div[data-dossier-document="cover"][data-dossier-template="gallery"]
@@ -163,60 +163,26 @@ div[data-dossier-document="cover"][data-dossier-template="gallery"]
 }
 
 /* -------------------------------------------------------------------------- */
-/* 34 ORBIT — midnight + indigo; orbit identity without loose ring clutter    */
-/* -------------------------------------------------------------------------- */
+/* 34 ORBIT · one midnight disc on the title sheet */
 div[data-dossier-document="cover"][data-dossier-template="orbit"]
   > div:first-child
   > div:first-child {
-  left: 106mm !important;
+  left: -76mm !important;
   right: auto !important;
-  top: -34mm !important;
-  width: 138mm !important;
-  height: 138mm !important;
-  border-radius: 9999px !important;
+  top: -170mm !important;
+  width: 330mm !important;
+  height: 330mm !important;
+  border-radius: 50% !important;
   opacity: 1 !important;
-  overflow: visible !important;
+}
+/* Two-line names must keep both baselines printable with the larger type. */
+div[data-dossier-document="cover"][data-dossier-template="orbit"] [data-block-id="name"] {
+  --dossier-name-line-height: 1.19;
 }
 div[data-dossier-document="cover"][data-dossier-template="orbit"]
   > div:first-child
   > div:first-child
-  > div:first-child {
-  left: -34mm !important;
-  top: 92mm !important;
-  width: 82mm !important;
-  height: 82mm !important;
-  border-radius: 9999px !important;
-  opacity: 0.9 !important;
-  filter: none !important;
-}
-div[data-dossier-document="cover"][data-dossier-template="orbit"]
-  > div:first-child
-  > div:first-child
-  > div:nth-child(2) {
-  display: none !important;
-}
-
-[data-letter-fresh-template="orbit"] [data-letter-motif="outer-ring"] {
-  left: 0 !important;
-  right: 0 !important;
-  top: 0 !important;
-  width: 210mm !important;
-  height: 7mm !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  opacity: 1 !important;
-}
-[data-letter-fresh-template="orbit"] [data-letter-motif="inner-ring"] {
-  left: auto !important;
-  right: 8mm !important;
-  top: -4mm !important;
-  width: 18mm !important;
-  height: 18mm !important;
-  border: 0 !important;
-  border-radius: 999px !important;
-  opacity: 0.34 !important;
-}
-[data-letter-fresh-template="orbit"] [data-letter-motif="top-rule"] {
+  > div {
   display: none !important;
 }
 
@@ -275,7 +241,7 @@ div[data-dossier-document="cover"][data-dossier-template="ribbon"]
 }
 
 /* -------------------------------------------------------------------------- */
-/* 36 COVE — plum masthead + coral bay; gold removed from architecture        */
+/* 36 COVE — plum masthead and a small coral end cap        */
 /* -------------------------------------------------------------------------- */
 div[data-dossier-document="cover"][data-dossier-template="cove"]
   > div:first-child
@@ -284,8 +250,8 @@ div[data-dossier-document="cover"][data-dossier-template="cove"]
   right: 0 !important;
   top: 0 !important;
   width: 100% !important;
-  height: 76mm !important;
-  border-radius: 0 0 46mm 0 !important;
+  height: 54mm !important;
+  border-radius: 0 !important;
   opacity: 1 !important;
   overflow: visible !important;
 }
@@ -293,13 +259,13 @@ div[data-dossier-document="cover"][data-dossier-template="cove"]
   > div:first-child
   > div:first-child
   > div:first-child {
-  left: 134mm !important;
+  left: 150mm !important;
   right: 0 !important;
   top: 0 !important;
-  width: 76mm !important;
-  height: 108mm !important;
-  border-radius: 0 0 0 48mm !important;
-  opacity: 0.94 !important;
+  width: 60mm !important;
+  height: 54mm !important;
+  border-radius: 0 0 0 18mm !important;
+  opacity: 0.92 !important;
   filter: none !important;
 }
 div[data-dossier-document="cover"][data-dossier-template="cove"]

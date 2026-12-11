@@ -15,7 +15,8 @@ describe("Fresh motivation-letter visual system", () => {
     for (const id of FRESH_TEMPLATE_IDS) {
       const spec = freshLetterSpec(id);
       expect(spec).not.toBeNull();
-      expect(spec?.motifs.length).toBeGreaterThan(0);
+      if (["prism", "ledger", "orbit"].includes(id)) expect(spec?.motifs).toEqual([]); // Only the shared masthead.
+      else expect(spec?.motifs.length).toBeGreaterThan(0);
       expect(spec?.left).toBeGreaterThanOrEqual(24);
       expect(spec?.right).toBeGreaterThanOrEqual(23);
     }

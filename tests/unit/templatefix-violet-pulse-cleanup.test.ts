@@ -28,6 +28,15 @@ describe("Violet Pulse interior cleanup", () => {
     expect(chromePolicy).toContain('[data-letter-motif="top-rule"]');
   });
 
+  test("compact letter lets the shared indigo band replace the extra motif", () => {
+    expect(chromePolicy).toContain(
+      '[data-dossier-template-chrome="violetPulse"][data-dossier-effective-header-mode="compact"]',
+    );
+    expect(chromePolicy).toMatch(
+      /\[data-letter-fresh-template="violetPulse"\] \[data-letter-motif="top-field"\] \{\s*display: none !important;/,
+    );
+  });
+
   test("CV removes old giant motif treatment and decorative heading dashes", () => {
     expect(css).toContain('[data-dossier-document="cv"]');
     expect(css).toContain("width: 62mm !important;");

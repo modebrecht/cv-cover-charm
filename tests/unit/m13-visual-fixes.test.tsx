@@ -44,8 +44,24 @@ describe("M13 visual acceptance fixes", () => {
 
     expect(attachments).toBeTruthy();
     expect(heading).toBeTruthy();
-    expect(attachments.y + attachments.height).toBeLessThanOrEqual(276.1);
+    expect(attachments.y + attachments.height).toBeCloseTo(276, 1);
     expect(heading.y + heading.height).toBeLessThan(attachments.y);
+  });
+
+  test("Studio centres its two cover title blocks in the yellow band", () => {
+    const studio = TEMPLATES.find(({ id }) => id === "studio");
+    const blocks = buildBlocks("studio", coverData, [], {}, studio?.slots ?? []);
+    const { kicker, beruf } = resolveLayout(blocks, 1.2);
+    const centre = (kicker.y + beruf.y + beruf.height) / 2;
+    expect(Math.abs(centre - 43)).toBeLessThanOrEqual(2);
+  });
+
+  test("Studio's yellow contact block appears only on the first letter page", () => {
+    const render = (pageIndex: number) => renderToStaticMarkup(createElement(
+      LetterSheetBackground, { template: "studio", colors: defaultLetterColors("studio"), pageIndex },
+    ));
+    expect(render(0)).toContain("top:24mm;height:24mm;width:20mm");
+    expect(render(1)).not.toContain('data-letter-motif="accent-block"');
   });
 
   test("legacy column letters use narrow safe rails instead of CV-width columns", () => {

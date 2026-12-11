@@ -12,6 +12,7 @@ test("normal editor resets clear the hidden Dev Tools translation layer", () => 
   expect(source).toContain("[data-template-qa-moved='true']");
   expect(source).toContain("clearOffset(element)");
   expect(source).toContain("Positionen & Grössen zurücksetzen");
+  expect(source).toContain("Gestaltung zurücksetzen");
   expect(source).toContain("Wirklich alles?");
   expect(source).toContain('document.addEventListener("click", onEditorResetClick, true)');
   expect(source).toContain('document.removeEventListener("click", onEditorResetClick, true)');

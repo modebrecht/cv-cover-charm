@@ -3,19 +3,23 @@
  * Detached Fresh micro-rules are owned centrally by dossier/chrome-policy.css.
  */
 
-/* 06 COLORFUL — the 40 mm CV band is too deep for a text-heavy letter.
- * Keep the same edge-to-edge color language but use the intentionally quieter
- * letter proportions so the sender starts fully on paper, never across the band edge. */
+/* Colorful uses the same compact edge bands on both interior documents. */
 [data-letter-template="colorful"]
   > [data-dossier-sheet-background="colorful"]
   > .absolute.inset-x-0.top-0 {
-  height: 13mm !important;
+  height: 4mm !important;
 }
 
 [data-letter-template="colorful"]
   > [data-dossier-sheet-background="colorful"]
   > .absolute.inset-x-0.bottom-0 {
   height: 4mm !important;
+}
+
+/* Petrol: one low gradient band on each compact inner sheet. */
+[data-dossier-template-chrome="colorful"][data-dossier-effective-header-mode="compact"][data-dossier-header-custom-surface="false"][data-dossier-border-enabled="false"]
+  [data-dossier-compact-header] {
+  background: linear-gradient(90deg, var(--chrome-primary), var(--chrome-secondary) 67%, var(--chrome-tertiary)) !important;
 }
 
 /* ========================================================================== */
@@ -73,7 +77,7 @@ div[data-dossier-document="cover"][data-dossier-template="forestFlow"]
   right: auto !important;
   top: 0 !important;
   bottom: 0 !important;
-  width: 52mm !important;
+  width: 16mm !important;
   height: 297mm !important;
   border-radius: 0 !important;
   opacity: 1 !important;
@@ -83,11 +87,11 @@ div[data-dossier-document="cover"][data-dossier-template="forestFlow"]
 
 div[data-dossier-document="cover"][data-dossier-template="forestFlow"]
   [data-fresh-cover-field="secondary"] {
-  left: 52.6mm !important;
+  left: 16.6mm !important;
   right: 0 !important;
   top: 0 !important;
   bottom: auto !important;
-  width: 157.4mm !important;
+  width: 193.4mm !important;
   height: 82mm !important;
   border-radius: 0 0 0 38mm !important;
   opacity: 0.3 !important;
@@ -95,13 +99,10 @@ div[data-dossier-document="cover"][data-dossier-template="forestFlow"]
   transform: none !important;
 }
 
-/* Keep the dark rail exactly 52 mm wide at every y-position. The old accent
- * started at 51 mm and covered the rail for the first 82 mm, making the edge
- * appear to jump when the accent ended. The seam now lives entirely to the
- * right of the rail; the canopy starts 0.2 mm behind it to avoid a subpixel gap. */
+/* The short canopy seam starts just beyond the full-height green rail. */
 div[data-dossier-document="cover"][data-dossier-template="forestFlow"]
   [data-fresh-cover-field="accent"] {
-  left: 52mm !important;
+  left: 16mm !important;
   right: auto !important;
   top: 0 !important;
   bottom: auto !important;
@@ -114,17 +115,6 @@ div[data-dossier-document="cover"][data-dossier-template="forestFlow"]
 }
 
 div[data-dossier-document="cover"][data-dossier-template="forestFlow"]
-  :is(
-    [data-block-id="eyebrow"],
-    [data-block-id="ortDatum"],
-    [data-block-id="kontaktTitel"],
-    [data-block-id="kontakt"]
-  )
-  > div {
-  color: #f7faf8 !important;
-}
-
-div[data-dossier-document="cover"][data-dossier-template="forestFlow"]
   :is([data-block-id="eyebrow"], [data-block-id="ortDatum"])
   > div {
   font-family: "Helvetica Neue", Helvetica, Arial, ui-sans-serif, system-ui, sans-serif !important;
@@ -133,7 +123,6 @@ div[data-dossier-document="cover"][data-dossier-template="forestFlow"]
 div[data-dossier-document="cover"][data-dossier-template="forestFlow"]
   [data-block-id="kontakt"]
   > div {
-  font-size: 8.2pt !important;
   line-height: 1.42 !important;
 }
 
@@ -141,6 +130,13 @@ div[data-dossier-document="cover"][data-dossier-template="forestFlow"]
   :is([data-block-id="anTitel"], [data-block-id="empfaenger"])
   > div {
   text-align: right !important;
+}
+
+/* White pill text needs full contrast, not muted prose opacity. */
+div[data-dossier-document="cover"][data-dossier-template="forestFlow"]
+  [data-block-id="lehrbeginn"][data-cover-filled-badge="true"] > div {
+  opacity: var(--cover-user-opacity, 1) !important;
+  filter: none;
 }
 
 /* Letter: the same grove becomes a slim vertical rail and one top-right sage
@@ -189,37 +185,7 @@ div[data-dossier-document="cover"][data-dossier-template="forestFlow"]
   opacity: 0 !important;
 }
 
-/* CV: same vertical grove, no page frame and no old circle/rule leftovers. */
-div[data-cv-template="forestFlow"][data-dossier-document="cv"]
-  [data-dossier-sheet-background="forestFlow"]
-  > div:nth-child(1) {
-  left: 0 !important;
-  right: auto !important;
-  top: 0 !important;
-  bottom: 0 !important;
-  width: 12mm !important;
-  height: 297mm !important;
-  border-radius: 0 !important;
-  opacity: 1 !important;
-  filter: none !important;
-  transform: none !important;
-}
-
-div[data-cv-template="forestFlow"][data-dossier-document="cv"]
-  [data-dossier-sheet-background="forestFlow"]
-  > div:nth-child(2) {
-  left: auto !important;
-  right: 0 !important;
-  top: 0 !important;
-  bottom: auto !important;
-  width: 52mm !important;
-  height: 18mm !important;
-  border-radius: 0 0 0 18mm !important;
-  opacity: 0.24 !important;
-  filter: none !important;
-  transform: none !important;
-}
-
+/* CV: the shared rail and canopy are defined by named sheet primitives. */
 div[data-cv-template="forestFlow"][data-dossier-document="cv"] [data-cv-surface] {
   left: 0 !important;
   right: 0 !important;
@@ -267,8 +233,7 @@ div[data-cv-template="forestFlow"][data-dossier-document="cv"] [data-cv-accent] 
 }
 
 div[data-cv-template="forestFlow"][data-dossier-document="cv"] [data-cv-section-title] {
-  border-left: 1mm solid var(--cover-secondary) !important;
-  padding-left: 2.5mm !important;
+  padding-left: 0 !important;
   color: var(--cover-primary) !important;
   font-family: "Helvetica Neue", Helvetica, Arial, ui-sans-serif, system-ui, sans-serif !important;
   font-weight: 800 !important;

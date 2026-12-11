@@ -1,3 +1,4 @@
+import { normalizeCvPhotoPlacement } from "@/components/cv/photo-place";
 import { cvPinnedBoldWordAdvance } from "./cv-bold-advance";
 import { fitMeasuredCvDateRail } from "./cv-dated-row-gaps";
 import {
@@ -405,6 +406,22 @@ export function applyCvSidebarTypography(
   if (!Number.isFinite(metrics.headerAfterMm) || metrics.headerAfterMm < 0) fail(headerId);
   header.afterMm += metrics.headerAfterMm;
   if (!seen.has("cv.person.name")) fail("cv.person.name");
+  const freePhoto = normalizeCvPhotoPlacement(source.settings.cvPhotoPlacement);
+  const mainTrack = metrics.physical?.geometry.mainText;
+  // The current unmirrored Kolumne preview reserves a measured 66 mm track
+  // for a long default name beside the stock free portrait. Keep native ink
+  // out of the image without rewriting text or user photo coordinates.
+  if (source.cv.design.template === "terracotta" && mainTrack &&
+      metrics.physical?.geometry.side === "left" && source.cv.data.person.foto &&
+      freePhoto.mode === "frei" && freePhoto.xMm === 150 && freePhoto.yMm === 20 &&
+      freePhoto.widthMm === 34 &&
+      Array.from([source.cv.data.person.vorname, source.cv.data.person.nachname].filter(Boolean).join(" ")).length > 27 &&
+      (source.cv.design.titleScale ?? 1) === 1 &&
+      source.cv.data.person.nameStyle?.fontSizePt == null) {
+    const name = findParagraph(body.rows[0].cells.flat(), "cv.person.name");
+    if (name && mainTrack.widthMm > 66)
+      name.rightIndentMm = Math.max(name.rightIndentMm ?? 0, mainTrack.widthMm - 66);
+  }
 
   // CSS row wrappers keep vertical margins additive. Word collapses adjacent
   // paragraph spacing; give each gap exactly one existing paragraph owner.

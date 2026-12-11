@@ -516,11 +516,11 @@ export async function captureInteriorTextMetrics(
         };
         const rule = el.parentElement?.querySelector<HTMLElement>("[data-cv-accent='section']");
         const candidateRuleStyle = rule ? getComputedStyle(rule) : null;
-        // Glow intentionally hides compact rubric separators with CSS unless
+        // Some templates intentionally hide compact rubric separators unless
         // the author opts into them. The element still has a CSS height when
         // hidden, so reading the height alone fabricates a Word separator.
         // Keep the existing title metrics and explicit visible rules intact.
-        const rs = authoredCv?.owner === "glow" &&
+        const rs = (authoredCv?.owner === "glow" || authoredCv?.owner === "verlauf") &&
           candidateRuleStyle && (candidateRuleStyle.display === "none" ||
             candidateRuleStyle.visibility !== "visible" || !rule?.getClientRects().length)
           ? null : candidateRuleStyle;

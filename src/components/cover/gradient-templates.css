@@ -90,11 +90,6 @@ div[data-cv-template="horizon"]
   filter: blur(8mm);
 }
 
-div[data-dossier-document="cover"][data-dossier-template="horizon"] [data-block-id="foto"] {
-  transform: translate(48mm, -18mm) scale(0.82);
-  transform-origin: top left;
-}
-
 div[data-dossier-document="cover"][data-dossier-template="horizon"] [data-block-id="name"] {
   transform: translate(0, -10mm);
 }
@@ -102,6 +97,18 @@ div[data-dossier-document="cover"][data-dossier-template="horizon"] [data-block-
 div[data-dossier-document="cover"][data-dossier-template="horizon"]
   :is([data-block-id="beruf"], [data-block-id="lehrbeginn"]) {
   transform: translate(0, -8mm);
+}
+
+/* The filled Horizon date uses full palette contrast, not muted prose alpha. */
+div[data-dossier-document="cover"][data-dossier-template="horizon"]
+  [data-block-id="lehrbeginn"][data-cover-filled-badge="true"] > div {
+  opacity: var(--cover-user-opacity, 1) !important;
+  filter: none;
+}
+
+div[data-dossier-document="cover"][data-dossier-template="horizon"]
+  [data-block-id="lehrbeginn"][data-cover-filled-badge="true"] span {
+  border-radius: var(--cover-badge-radius, 9999px) !important;
 }
 
 div[data-cv-template="horizon"][data-dossier-document="cv"] [data-cv-surface] {

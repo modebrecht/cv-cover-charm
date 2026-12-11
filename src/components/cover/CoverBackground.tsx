@@ -1,3 +1,4 @@
+import { PETROL_COVER_FADE_HEIGHT_MM, petrolCoverGradient } from "@/lib/petrol-fade";
 import { RAHMEN_COVER_RAILS } from "@/lib/rahmen-cover";
 import { CITRUS_COVER_CARD } from "@/lib/citrus-cv-head";
 import type { CSSProperties } from "react";
@@ -32,6 +33,16 @@ export function CoverBackground({
         style={{ backgroundColor: "#ffffff" }}
         aria-hidden="true"
       />
+    );
+  }
+
+  if (template === "colorful") {
+    return (
+      <div data-cover-template={template} className="absolute inset-0 overflow-hidden"
+        style={{ backgroundColor: colors.bg }} aria-hidden="true">
+        <div className="absolute inset-x-0 top-0"
+          style={{ height: `${PETROL_COVER_FADE_HEIGHT_MM}mm`, background: petrolCoverGradient(colors) }} />
+      </div>
     );
   }
 

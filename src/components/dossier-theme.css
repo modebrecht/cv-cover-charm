@@ -280,3 +280,9 @@
 [data-cv-background="motif"] {
   filter: opacity(var(--dossier-background-intensity));
 }
+
+/* Studio's only CV stationery motif is the two-tone rail. Keep its shared
+ * navy/ochre paint identical to the letter; the accent slider still applies. */
+[data-cv-template="studio"][data-dossier-document="cv"] [data-cv-background="motif"] {
+  filter: none;
+}

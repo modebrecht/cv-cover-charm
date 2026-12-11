@@ -29,9 +29,13 @@ describe("32-36 CV masthead DOM repair", () => {
     expect(css).toContain(
       '> [data-dossier-sheet-background="gallery"]\n  > [data-dossier-sheet-motif][data-dossier-sheet-motif]',
     );
-    expect(css).toContain("/* CV: substantial but restrained Plum portrait tower on the right. */");
-    expect(css).toContain("width: 26mm !important;");
-    expect(css).toContain("bottom: 18mm !important;");
+    const spine = css.match(/\/\* The two inner pages echo[\s\S]*?\n}/)?.[0];
+    expect(spine).toContain('data-cv-template="gallery"');
+    expect(spine).toContain("width: 9mm !important;");
+    expect(spine).toContain("right: 0 !important;");
+    const foot = css.match(/\/\* CV: warm Sand grounding[\s\S]*?\n}/)?.[0];
+    expect(foot).toContain("height: 10mm !important;");
+    expect(foot).toContain("bottom: 0 !important;");
     expect(css).toContain('[data-letter-motif="rail"]');
     expect(css).toContain('[data-letter-motif="portrait-block"]');
   });

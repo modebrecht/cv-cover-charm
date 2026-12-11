@@ -30,7 +30,7 @@ describe("M14 Fresh renderer boundaries", () => {
 
       expect(markup).toContain('data-letter-background-variant="fresh"');
       expect(markup).toContain(`data-letter-fresh-template="${template}"`);
-      expect(markup.match(/data-letter-motif=/g)?.length).toBe(spec.motifs.length);
+      expect(markup.match(/data-letter-motif=/g)?.length ?? 0).toBe(spec.motifs.length);
 
       for (const motif of spec.motifs) {
         expect(markup).toContain(`data-letter-motif="${motif.id}"`);
@@ -78,6 +78,6 @@ describe("M14 Fresh renderer boundaries", () => {
     );
     expect(studio).toContain('data-letter-motif="rail"');
     expect(studio).toContain('data-letter-motif="accent-block"');
-    expect(studio).toContain('data-letter-motif="rail-rule"');
+    expect(studio).not.toContain('data-letter-motif="rail-rule"');
   });
 });

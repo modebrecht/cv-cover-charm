@@ -517,6 +517,7 @@ export function BlockLayer({
             data-element-selected={active ? "true" : undefined}
             data-element-layer={customLayer}
             data-dossier-role={role}
+            data-cover-filled-badge={hasBadge ? "true" : undefined}
             data-dossier-accent={b.id === "trenner" ? "rule" : undefined}
             data-dossier-photo={isPhoto ? "applicant" : undefined}
             data-cover-user-weight={isText && hasUserStyle(b, "weight") ? "true" : undefined}
@@ -536,7 +537,7 @@ export function BlockLayer({
             className="absolute"
             style={{
               left: `${st.x}mm`,
-              ...(textPresentationTemplate === "modern" && hasBadge
+              ...(hasBadge
                 ? {
                     ["--cover-badge-radius" as string]:
                       st.bgRadius >= 999 ? "9999px" : `${st.bgRadius}mm`,
@@ -632,7 +633,7 @@ export function BlockLayer({
                     height: `${st.w * (st.ratio ?? 1)}mm`,
                     borderRadius: photoRadius(st),
                     background: st.fill ? resolveColor(st.fill, colors) : "transparent",
-                    border: `1px solid ${resolveColor(st.color, colors)}`,
+                    border: st.borderWidth === 0 ? "none" : `1px solid ${resolveColor(st.color, colors)}`,
                     color: resolveColor(st.color, colors),
                     fontFamily: FONT_STACKS[st.font],
                     fontWeight: st.weight >= 600 ? st.weight : 400,
@@ -684,7 +685,10 @@ export function BlockLayer({
                   <div
                     key={i}
                     data-block-text-line={i}
-                    style={b.src ? { position: "relative" } : undefined}
+                    style={{
+                      ...(b.src ? { position: "relative" } : {}),
+                      ...(["kontakt", "beilagen"].includes(b.id) ? { overflowWrap: "anywhere" } : {}),
+                    }}
                   >
                     {hasBadge ? (
                       <span

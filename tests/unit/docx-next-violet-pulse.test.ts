@@ -1,9 +1,30 @@
+import { dossierInteriorColors } from "../../src/components/cover/fresh-template-registry";
 import { describe, expect, test } from "bun:test";
 import { buildDossierDocModel } from "../../src/lib/docx-next/build-model";
 import { validateDecoration } from "../../src/lib/docx-next/decoration";
 import { walkBlocks, type Paragraph } from "../../src/lib/docx-next/model";
 import { VIOLET_PULSE_FIXTURES, violetPulseFixture } from "../fixtures/docx-next/violet-pulse";
 describe("Violet Pulse reuses shared contours and native paper chrome", () => {
+  test("only the default interior accent reuses the existing violet", () => {
+    const stock = { primary: "#4338ca", secondary: "#7c3aed", accent: "#D946EF" };
+    const custom = { ...stock, accent: "#b4542a" };
+    expect(dossierInteriorColors("violetPulse", stock)).toEqual({ ...stock, accent: stock.primary });
+    expect(dossierInteriorColors("violetPulse", custom)).toBe(custom);
+    expect(dossierInteriorColors("studio", stock)).toBe(stock);
+
+    const input = violetPulseFixture("normal");
+    input.cover.colors = { ...input.cover.colors, ...stock };
+    input.cv.design.colors = { ...input.cv.design.colors, ...stock };
+    input.letter.design.colors = { ...input.letter.design.colors, ...stock };
+    const model = buildDossierDocModel(input);
+    expect(JSON.stringify(model.cover)).toContain("D946EF");
+    expect(JSON.stringify(model.cv.blocks)).toContain("4338CA");
+    for (const part of [model.cv, model.letter]) {
+      expect(JSON.stringify(part, (key, value) => key === "stroke" && value?.widthMm === 0 ? undefined : value)).not.toContain("D946EF");
+    }
+    expect(input.cv.design.colors.accent).toBe(stock.accent);
+  });
+
   test("all portable stress fixtures retain deterministic models and valid nonsemantic curves", () => {
     for (const kind of VIOLET_PULSE_FIXTURES) {
       const input = violetPulseFixture(kind),

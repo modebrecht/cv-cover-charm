@@ -220,9 +220,45 @@ export function composeAuthoredCover(
             : 0,
     });
   }
+  let previewAnchorFlow =
+    !graphicFamilyQa && authoredProfile?.previewAnchorFlow ? fontMetrics?.anchorFlow : undefined;
+  // Ledger narrows the default title lane after the browser anchor measurement.
+  // If Word needs two lines, reserve their full height before anchoring the
+  // profession and start-date badge instead of switching the whole dossier to
+  // the less faithful adaptive export. Keep room for the taller font fallback.
+  const nativeName = metrics.get("name");
+  const previewNameHeight = previewAnchorFlow?.heightsMm.name;
+  if (String(cover.template) === "ledger" && previewAnchorFlow && nativeName &&
+      previewNameHeight !== undefined && fontMetrics?.blocks.name?.lines === 2 &&
+      blocks.some(block => block.id === "beruf" && block.style.follows === "name") &&
+      !["name", "beruf", "lehrbeginn"].some(id => {
+        const block = blocks.find(b => b.id === id);
+        return block && (["x", "y", "w"] as const).some(key => hasUserStyle(block, key));
+      }) &&
+      nativeName.height > previewNameHeight) {
+    previewAnchorFlow = {
+      ...previewAnchorFlow,
+      heightsMm: { ...previewAnchorFlow.heightsMm, name: nativeName.height + 5.5 },
+    };
+  }
+  // Gallery uses linked title fields. An editable professional title may
+  // wrap once more in Word than in the browser; reserve that height rather
+  // than triggering the generic fallback. Explicit editor geometry wins.
+  if (String(cover.template) === "gallery" && previewAnchorFlow &&
+      !blocks.some(block => ["name", "beruf", "lehrbeginn"].includes(block.id) &&
+        (["x", "y", "w"] as const).some(key => hasUserStyle(block, key)))) {
+    const heights = { ...previewAnchorFlow.heightsMm };
+    for (const [id, child] of [["name", "beruf"], ["beruf", "lehrbeginn"]] as const) {
+      if (blocks.some(block => block.id === child && block.style.follows === id)) {
+        const native = metrics.get(id)?.height ?? 0;
+        if (native > heights[id]) heights[id] = native + 2;
+      }
+    }
+    previewAnchorFlow = { ...previewAnchorFlow, heightsMm: heights };
+  }
   const positions = resolveNativeCoverPositions(
     blocks, cover.fontScale, metrics,
-    !graphicFamilyQa && authoredProfile?.previewAnchorFlow ? fontMetrics?.anchorFlow : undefined,
+    previewAnchorFlow,
   );
   const rails = graphicFamilyQa ? [] : coverHeaderRails(cover.template, blocks);
   const result: DocBlock[] = [],
@@ -369,7 +405,7 @@ export function composeAuthoredCover(
         assertMeasuredTypography(id + ".initials");
         const placeholderFill = s.fill ?? (!graphicFamilyQa
           ? registeredAppCoverProfile(cover.template)?.photoPlaceholderFillSlot : undefined);
-        result.push({
+        if (placeholderFill || s.borderWidth !== 0) result.push({
           kind: "decorative-shape",
           id: id + ".placeholder-paint",
           semanticText: false,
@@ -385,7 +421,7 @@ export function composeAuthoredCover(
             : undefined,
           stroke: {
             color: context.color(cover.colors[s.color] ?? s.color, context.ink),
-            widthMm: 25.4 / 96,
+            widthMm: s.borderWidth === 0 ? 0 : 25.4 / 96,
           },
         });
         const pt = Math.max(14, s.w * 0.42) * (transform?.scale ?? 1) * cover.fontScale;

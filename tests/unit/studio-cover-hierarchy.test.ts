@@ -18,11 +18,11 @@ describe("Studio cover hierarchy", () => {
     const start = blocks.find(({ id }) => id === "lehrbeginn");
     const date = blocks.find(({ id }) => id === "ortDatum");
 
-    expect(kicker?.style).toMatchObject({ x: 84, y: 31, w: 100 });
-    expect(profession?.style).toMatchObject({ x: 84, y: 40, w: 100 });
+    expect(kicker?.style).toMatchObject({ x: 84, y: 34, w: 100 });
+    expect(profession?.style).toMatchObject({ x: 84, y: 43, w: 100 });
     expect(name?.style).toMatchObject({ x: 84, y: 72, w: 100 });
-    expect(start?.style).toMatchObject({ x: 84, y: 88, w: 100 });
-    expect(date?.style).toMatchObject({ x: 84, y: 104, w: 100 });
+    expect(start?.style).toMatchObject({ x: 84, y: 94, w: 49 });
+    expect(date?.lines).toEqual([]);
   });
 
   test("explicit editor geometry still wins over the new defaults", () => {

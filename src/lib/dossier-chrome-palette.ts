@@ -1,3 +1,4 @@
+import { dossierInteriorColors } from "@/components/cover/fresh-template-registry";
 import type { DossierChromeScope, DossierChromeState } from "./dossier-chrome";
 import { resolveTemplateChromeOptions } from "./template-chrome";
 
@@ -18,8 +19,9 @@ export function resolveDossierChromePalette(
     template: "brief",
     colors: {},
   };
-  return resolveTemplateChromeOptions(design.template, design.colors, {
+  const colors = dossierInteriorColors(design.template, design.colors);
+  return resolveTemplateChromeOptions(design.template, colors, {
     ...options,
-    resolvedPalette: { template: design.template, colors: { ...design.colors } },
+    resolvedPalette: { template: design.template, colors: { ...colors } },
   });
 }

@@ -428,6 +428,15 @@ export type CvDesign = {
 /** „keine" blendet die Linie aus, „kurz" ist der feste Strich, „ganz" füllt die Zeile. */
 export type CvHeadingRule = "none" | "short" | "full";
 
+/** Verlauf and Ledger use their rubric accent alone unless a rule was chosen. */
+export function resolveCvHeadingRule(
+  design: Pick<CvDesign, "template" | "headingRule">,
+): "none" | "full" {
+  if (design.headingRule === "none" ||
+    (design.headingRule == null && ["verlauf", "ledger"].includes(design.template))) return "none";
+  return "full";
+}
+
 export const CV_TYPE_DEFAULTS = {
   // Absence is the template default. The renderer normalises legacy/neutral
   // presentation to a full semantic rule, while template CSS may still choose

@@ -11,12 +11,14 @@ import { defaultLetterColors } from "../../src/components/letter/types";
 const markupFor = (
   template: Parameters<typeof DossierSheetBackground>[0]["template"],
   pageIndex = 0,
+  document: "cv" | "letter" = "cv",
 ) =>
   renderToStaticMarkup(
     createElement(DossierSheetBackground, {
       template,
       colors: defaultLetterColors(template),
       pageIndex,
+      document,
     }),
   );
 
@@ -45,24 +47,24 @@ describe("shared dossier sheet background", () => {
     expect(markupFor("colorful")).toContain("height:8mm");
     expect(markupFor("blockig")).toContain("width:19mm");
     expect(markupFor("terracotta")).toContain("width:70mm");
-    expect(markupFor("studio")).toContain("width:72mm");
-    expect(markupFor("studio")).toContain("height:38mm");
+    expect(markupFor("studio")).toContain("width:20mm");
+    expect(markupFor("studio")).toContain("top:var(--studio-cv-contact-rail-top, 36mm);height:var(--studio-cv-contact-rail-height, 25mm);width:20mm");
+    expect(markupFor("studio", 0, "letter")).toContain("top:24mm;height:24mm;width:20mm");
 
     // Compact is the dossier default in both CV and motivation letter. The
     // common chrome plus the default 20 mm visible header clearance owns the text top.
     expect(letterLayoutFor("modern").top).toBe(24);
     expect(letterLayoutFor("freundlich").top).toBe(24);
     expect(letterLayoutFor("blockig").left).toBe(27);
-    expect(letterLayoutFor("studio").left).toBe(80);
+    expect(letterLayoutFor("studio").left).toBe(28);
     expect(letterLayoutFor("edel").left).toBe(19);
   });
 
   test("continuation pages collapse large CV headers without overlapping content", () => {
     expect(markupFor("freundlich", 1)).toContain("height:14mm");
     expect(markupFor("colorful", 1)).toContain("height:14mm");
-    expect(markupFor("studio", 1)).toContain("height:13mm");
-    expect(markupFor("studio", 1)).toContain("top:0mm");
-    expect(markupFor("studio", 1)).toContain("width:72mm");
+    expect(markupFor("studio", 1)).not.toContain("data-studio-contact-rail");
+    expect(markupFor("studio", 1)).toContain("width:20mm");
   });
 
   test("Brief remains the deliberate plain-white alternative", () => {

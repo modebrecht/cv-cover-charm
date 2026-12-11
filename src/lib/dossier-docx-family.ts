@@ -20,7 +20,7 @@ export const DOSSIER_DOCX_TEMPLATE_PLANS: Readonly<Record<string, DossierDocxTem
   modern: { label: "Modern", family: "geometric", fallback: "individual" },
   freundlich: { label: "Warm", family: "masthead", fallback: "individual", audited: true },
   edel: { label: "Edel", family: "editorial-frame", fallback: "individual" },
-  colorful: { label: "Colorful", family: "geometric", fallback: "individual" },
+  colorful: { label: "Petrol", family: "geometric", fallback: "individual" },
   blockig: { label: "Blockig", family: "geometric", fallback: "individual" },
   serioes: { label: "Seriös", family: "plain", fallback: "individual" },
   human: { label: "Human", family: "masthead", fallback: "individual" },

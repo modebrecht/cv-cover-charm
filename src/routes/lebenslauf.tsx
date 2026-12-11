@@ -1,3 +1,9 @@
+import { resetDossierFieldTypography } from "@/lib/dossier-field-typography";
+import { resetDossierDocumentChrome } from "@/lib/dossier-chrome";
+import { setDossierPageMargins } from "@/lib/dossier-page-margins";
+import { DEFAULT_DOSSIER_PHOTO_STYLE } from "@/lib/dossier-photo";
+import { resetCvPhotoPlacement } from "@/components/cv/photo-place";
+import { clearCvTextAlignment } from "@/components/cv/text-alignment";
 import { restoreEdelCvRasterChrome } from "@/lib/pdf-edel-chrome";
 import {captureVisibleCvPageRaster, CvRasterCaptureError} from "@/lib/cv-pdf-raster-ink";
 import { CoverElementImport } from "@/components/dossier/CoverElementImport";
@@ -34,6 +40,10 @@ import { cvReadingDefaults } from "@/components/cv/reading-defaults";
 import {
   getCvLayoutChoiceForTemplate,
   defaultCvLayoutForTemplate,
+  setCvLayout,
+  setCvLayoutMirror,
+  setCvSectionGapMm,
+  setCvContinuationTopMarginMm,
   subscribeCvLayout,
 } from "@/components/cv/layout";
 import { ElementBar } from "@/components/cover/ElementBar";
@@ -116,6 +126,7 @@ import {
   type CvSectionLayout,
   type CvSectionKey,
 } from "@/components/cv/types";
+import { resolveCvHeadingRule } from "@/components/cv/types";
 import {
   coverDraftFingerprint,
   coverDraftHasTransferData,
@@ -128,7 +139,6 @@ import {
   customKind,
   FONT_LABELS,
   TEMPLATES,
-  withoutBlockGeometry,
   type BlockStyle,
   type CustomField,
   type FontKey,
@@ -792,33 +802,40 @@ function Lebenslauf() {
     setStatus({ kind: "ok", text: "Beispieldaten eingefügt" });
   };
 
-  const resetPositionsOnly = () => {
-    keepSnapshot("Vor dem Zurücksetzen der Positionen", true);
-    setElementStyles((current) =>
-      Object.fromEntries(
-        Object.entries(current).map(([id, style]) => [id, withoutBlockGeometry(style)]),
-      ),
-    );
+  const resetDesign = () => {
+    keepSnapshot("Vor dem Zurücksetzen der Gestaltung", true);
+    setDesign((current) => ({
+      template: current.template,
+      colors: defaultColors(current.template),
+      paperColor: null,
+      font: DEFAULTS.DOCUMENT_FONT,
+      bgOpacity: DEFAULT_BG_OPACITY,
+      useElements: false,
+      chromeContent: current.chromeContent,
+    }));
     setData((current) => ({
       ...current,
-      sectionLayouts: Object.fromEntries(
-        Object.entries(current.sectionLayouts ?? {}).map(([key, value]) => [
-          key,
-          normalizeCvSectionLayout({
-            ...value,
-            positioning: "flow",
-            x: null,
-            y: null,
-            widthMm: null,
-            heightMm: null,
-          }),
-        ]),
-      ),
+      person: { ...current.person, nameStyle: undefined },
+      sectionOrder: undefined,
+      sectionLayouts: {},
+      referencesSideBySide: undefined,
     }));
+    setElementStyles({});
+    setCvLayout(defaultCvLayoutForTemplate(design.template));
+    setCvLayoutMirror(false);
+    setCvSectionGapMm(null);
+    setCvContinuationTopMarginMm(null);
+    setCvPhotoStyle(DEFAULT_DOSSIER_PHOTO_STYLE);
+    resetCvPhotoPlacement();
+    clearCvTextAlignment();
+    setDossierPageMargins("cv", null);
+    resetDossierFieldTypography("cv");
+    resetDossierDocumentChrome("cv");
     setSelected(null);
     setSelectedSection(null);
+    setDrawing(false);
     setMenuOpen(false);
-    setStatus({ kind: "ok", text: "Positionen und Grössen zurückgesetzt" });
+    setStatus({ kind: "ok", text: "Gestaltung zurückgesetzt. Eingaben bleiben erhalten." });
   };
 
   const resetEverything = () => {
@@ -1508,13 +1525,13 @@ function Lebenslauf() {
 
                   <button
                     type="button"
-                    onClick={resetPositionsOnly}
+                    onClick={resetDesign}
                     className="flex w-full items-center justify-between border-t px-3 py-2 text-left text-sm hover:bg-accent"
                   >
                     <EditorMenuLabel icon={MoveDiagonal2}>
-                      Positionen &amp; Grössen zurücksetzen
+                      Gestaltung zurücksetzen
                     </EditorMenuLabel>
-                    <span className="text-xs text-muted-foreground">Layout</span>
+                    <span className="text-xs text-muted-foreground">Eingaben bleiben</span>
                   </button>
 
                   {history.length === 0 ? (
@@ -1608,7 +1625,7 @@ function Lebenslauf() {
                       onClick={() => setConfirmWipe(true)}
                       className="flex w-full items-center border-t px-3 py-2 text-left text-sm text-destructive hover:bg-destructive/10"
                     >
-                      <EditorMenuLabel icon={RotateCcw}>Alles zurücksetzen</EditorMenuLabel>
+                      <EditorMenuLabel icon={RotateCcw}>Lebenslauf leeren</EditorMenuLabel>
                     </button>
                   )}
                 </div>
@@ -2617,11 +2634,11 @@ function Lebenslauf() {
                                   key={id}
                                   type="button"
                                   aria-pressed={
-                                    (design.headingRule === "none" ? "none" : "full") === id
+                                    resolveCvHeadingRule(design) === id
                                   }
                                   onClick={() => setDesign((d) => ({ ...d, headingRule: id }))}
                                   className={`flex-1 rounded-md border px-2 py-1.5 text-xs transition ${
-                                    (design.headingRule === "none" ? "none" : "full") === id
+                                    resolveCvHeadingRule(design) === id
                                       ? "border-foreground bg-accent"
                                       : "border-input hover:border-foreground/40"
                                   }`}

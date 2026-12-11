@@ -1,3 +1,4 @@
+import { STUDIO_CV_CONTACT_RAIL } from "../../src/lib/studio-letter-rail";
 import { afterEach, describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import {
@@ -139,17 +140,18 @@ describe("configurable CV and motivation-letter page margins", () => {
       undefined,
       DEFAULT_DOSSIER_CHROME_OPTIONS,
     );
-    expect(minimums).toEqual({ top: 5, right: 5, bottom: 1, left: 80 });
+    expect(minimums).toEqual({ top: 5, right: 5, bottom: 1, left: 28 });
+    expect(minimums.left - STUDIO_CV_CONTACT_RAIL.widthMm).toBe(8);
     expect(
       clampDossierPageMarginsToMinimums({ top: 5, right: 5, bottom: 5, left: 5 }, minimums),
-    ).toEqual({ top: 5, right: 5, bottom: 5, left: 80 });
+    ).toEqual({ top: 5, right: 5, bottom: 5, left: 28 });
 
     setDossierPageMargins("cv", { top: 5, right: 5, bottom: 5, left: 5 });
     expect(cvContentBox(frame, 0, "classic", undefined, DEFAULT_DOSSIER_CHROME_OPTIONS)).toEqual({
       top: 21,
       right: 5,
       bottom: 5,
-      left: 80,
+      left: 28,
     });
     clearDossierPageMargins();
   });

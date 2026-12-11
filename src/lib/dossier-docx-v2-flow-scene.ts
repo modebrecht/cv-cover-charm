@@ -16,6 +16,7 @@ import {
   type CvPlacements,
   type CvSectionKey,
 } from "@/components/cv/types";
+import { resolveCvHeadingRule } from "@/components/cv/types";
 import type { CvInfoPosition, CvLayoutId } from "@/components/cv/layout";
 import { SIDEBAR_PCT_MAX, SIDEBAR_PCT_MIN } from "@/components/cv/archetype";
 import { resolveCvPalette } from "@/components/cv/cv-paper";
@@ -687,7 +688,7 @@ function cvHeading(
     typeof design.sectionTitleMarginBottomPx === "number"
       ? design.sectionTitleMarginBottomPx * 0.264583
       : 1.8;
-  const rule = design.headingRule === "none" ? null : { color: style.color, widthPt: 0.7 };
+  const rule = resolveCvHeadingRule(design) === "none" ? null : { color: style.color, widthPt: 0.7 };
   return paragraph(title, style, {
     id: `${id}-heading`,
     beforeMm: sectionGapMm ?? 3.2,

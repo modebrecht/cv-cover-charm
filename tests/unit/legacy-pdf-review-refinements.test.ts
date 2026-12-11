@@ -21,7 +21,7 @@ function blockigBlocks() {
 }
 
 describe("legacy PDF review refinements", () => {
-  test("Blockig starts from a real modular grid while keeping every module editable", () => {
+  test("Blockig starts with one full-height rail and an edge-to-edge accent", () => {
     const blocks = blockigBlocks();
     const byId = (id: string) => {
       const block = blocks.find((candidate) => candidate.id === id);
@@ -30,11 +30,11 @@ describe("legacy PDF review refinements", () => {
     };
 
     expect(byId("decor-top-block").style).toMatchObject({ x: 0, y: 0, w: 72 });
-    expect(byId("decor-accent-band").style).toMatchObject({ x: 72, y: 0, w: 44 });
-    expect(byId("decor-top-right").style).toMatchObject({ x: 174, y: 0, w: 36 });
-    expect(byId("decor-bottom-block").style).toMatchObject({ x: 0, y: 244, w: 72 });
-    expect(byId("beruf").style).toMatchObject({ x: 86, y: 106, w: 108, size: 29 });
-    expect(byId("kontakt").style).toMatchObject({ x: 15, w: 48, color: "bg" });
+    expect(byId("decor-top-block").style.ratio * 72).toBeCloseTo(297);
+    expect(byId("decor-accent-band").style).toMatchObject({ x: 72, y: 0, w: 138 });
+    expect(blocks.some(({ id }) => ["decor-top-right", "decor-bottom-block"].includes(id))).toBe(false);
+    expect(byId("beruf").style).toMatchObject({ x: 86, y: 122, w: 108, size: 29 });
+    expect(byId("kontakt").style).toMatchObject({ x: 10, w: 59, color: "bg" });
     expect(byId("trenner").style.hidden).toBe(true);
   });
 
@@ -51,6 +51,12 @@ describe("legacy PDF review refinements", () => {
     expect(blocks.find(({ id }) => id === "beruf")?.style.x).toBe(33);
     expect(blocks.find(({ id }) => id === "beruf")?.style.size).toBe(21);
     expect(blocks.find(({ id }) => id === "decor-top-block")?.style.w).toBe(61);
+    const old = buildBlocks("blockig", DEMO_DATA, [], {
+      "decor-top-right": { x: 161 },
+      "decor-bottom-block": { y: 240 },
+    }, template.slots);
+    expect(old.find(({ id }) => id === "decor-top-right")?.style.x).toBe(161);
+    expect(old.find(({ id }) => id === "decor-bottom-block")?.style.y).toBe(240);
   });
 
   test("Human CV removes the clipped lower dot but keeps the general Human motif available elsewhere", () => {

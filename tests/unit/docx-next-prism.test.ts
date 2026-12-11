@@ -103,19 +103,13 @@ describe("Prism declarative architecture stress", () => {
     );
     const name = walkBlocks(model.cover.blocks).find((b) => b.id === "cover.fullName") as Paragraph;
     expect(name.runs[0].style).toMatchObject({ color: "123456", italic: true });
-    const badge = walkBlocks(hero.rows[0].cells[0]).find(
-      (b) => b.id === "cover.lehrbeginn.flow-box",
-    );
-    expect(badge).toMatchObject({
-      kind: "table",
-      sourceLayout: { widthMm: 170 },
+    const story = walkBlocks(hero.rows[0].cells[0]);
+    const startDate = story.find((b) => b.id === "cover.lehrbeginn");
+    expect(story.some((b) => b.id === "cover.lehrbeginn.flow-box")).toBe(false);
+    expect(startDate).toMatchObject({
+      kind: "paragraph",
+      runs: [{ text: "Lehrbeginn: August 2027" }],
     });
-    // The automatically fitted badge now follows its saved alignment within the
-    // original field instead of reserving the entire old 105.4 mm width.
-    if (badge?.kind !== "table") throw new Error("Missing native flowing badge table");
-    expect(badge.widthMm).toBeGreaterThan(10);
-    expect(badge.widthMm).toBeLessThan(105.4);
-    expect(badge.indentMm).toBeGreaterThan(0);
     expect(model.cover.blocks.find((b) => b.id === "cover.composition.lead:1")).toMatchObject({
       kind: "spacer",
       heightMm: 90,

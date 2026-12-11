@@ -101,10 +101,11 @@ export function paintCoveCompactMasthead(
   const primary = color(palette.primary, base.fill?.color ?? "5A244F");
   const secondary = color(palette.secondary, "E36D5A");
   const widthMm = Math.min(48, base.widthMm);
+  const heightMm = 8;
   return [
-    { ...base, fill: { color: primary } },
+    { ...base, heightMm, fill: { color: primary } },
     {
-      ...base, id: `${base.id}.wash:coral`, xMm: base.widthMm - widthMm, widthMm, heightMm: 8,
+      ...base, id: `${base.id}.wash:coral`, xMm: base.widthMm - widthMm, widthMm, heightMm,
       cornerRadiiMm: [0, 0, 0, 8], fill: { color: secondary }, opacity: 0.94,
     },
   ];
@@ -537,34 +538,4 @@ export function paintCitrusCompactFooter(
       },
     },
   ];
-}
-
-/** First-page Sonne symbol extends beyond the compact band, clipped by paper. */
-export function paintSolarSeal(
-  base: DecorativeShape,
-  palette: { ink?: string },
-  strength: number,
-): DecorativeShape[] {
-  const opacity = Math.max(0, Math.min(1, strength * 3));
-  if (!opacity) return [];
-  const ink = color(palette.ink, "111827");
-  const primary = base.fill?.color ?? "FACC15";
-  const origin = { x: base.widthMm - 21.5, y: 2.9 };
-  const ring = (id: string, diameter: number, stroke: number, fill: string): DecorativeShape => ({
-    ...base,
-    id: `${base.id}.wash:solar-${id}`,
-    shape: "circle",
-    xMm: origin.x - diameter / 2,
-    yMm: origin.y - diameter / 2,
-    widthMm: diameter,
-    heightMm: diameter,
-    clipToPage: true,
-    repeat: "first",
-    fill: stroke ? undefined : { color: fill },
-    stroke: { color: fill, widthMm: stroke },
-    opacity,
-  });
-  // Nonoverlapping regions use the same single alpha as the Web's radial stop.
-  return [ring("outer", 13, 0.8, ink), ring("light", 11.4, 0.45, primary),
-    ring("centre", 10.5, 0, ink)];
 }

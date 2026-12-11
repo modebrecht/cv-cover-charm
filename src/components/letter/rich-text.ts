@@ -265,3 +265,19 @@ export function richHtmlToPlainText(html: string, preserveBlankLines = false): s
 export function letterRichHtml(html: string | undefined, plainText: string): string {
   return html?.trim() ? sanitizeLetterRichHtml(html) : plainTextToRichHtml(plainText);
 }
+
+/** Preserve the letter's words, lists and paragraphs, not their visual overrides. */
+export function resetLetterRichTypography(html: string | undefined): string | undefined {
+  if (!html || typeof document === "undefined") return html;
+  const fragment = document.createElement("template");
+  fragment.innerHTML = sanitizeLetterRichHtml(html);
+  for (const element of fragment.content.querySelectorAll("[style]"))
+    element.removeAttribute("style");
+  for (const element of fragment.content.querySelectorAll("[data-align], [data-columns]")) {
+    element.setAttribute("data-align", "justify");
+    element.removeAttribute("data-columns");
+  }
+  for (const element of fragment.content.querySelectorAll("span,strong,b,em,i,u,s,strike,font"))
+    element.replaceWith(...Array.from(element.childNodes));
+  return fragment.innerHTML;
+}

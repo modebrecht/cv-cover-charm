@@ -82,3 +82,10 @@ test("the Horizon cover's two light motifs blur inside the same rounded masthead
   expect(lights?.map((motif) => motif.blurMm)).toEqual([9, 8]);
   expect(lights?.every((motif) => motif.clipFrame?.heightMm === 108)).toBe(true);
 });
+
+test("the authored compact letter omits the legacy gradient, retaining noncompact stationery", () => {
+  expect(HORIZON.letter.appSourceFlow?.omitMotifsWithCompactHead).toBe(true);
+  expect(HORIZON.letter.appSourceFlow?.baseMotifs?.[0]).toMatchObject({ heightMm: 10, endSlot: "secondary" });
+  const css = readFileSync("src/components/dossier/chrome-policy.css", "utf8");
+  expect(css).toContain('[data-dossier-template-chrome="horizon"][data-dossier-effective-header-mode="compact"]');
+});

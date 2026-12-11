@@ -394,11 +394,16 @@ export function firstPageChromePaint(part: DocumentPart): {
       const layers = body.layers!.filter((layer) => zoneFor(layer.id) === zone);
       if (!layers.length) throw Error(`DOCX Next compact body paint is missing ${zone}`);
       // A clipped ornament does not enlarge the physical chrome sticker.
-      const top = Math.min(...layers.map((layer) =>
-        Math.max(layer.yMm, layer.clipFrame?.yMm ?? layer.yMm)));
-      const bottom = Math.max(...layers.map((layer) =>
-        Math.min(layer.yMm + layer.heightMm,
-          layer.clipFrame ? layer.clipFrame.yMm + layer.clipFrame.heightMm : layer.yMm + layer.heightMm)));
+      const bounds = layers.map((layer) => {
+        const layerTop = Math.max(layer.yMm, layer.clipFrame?.yMm ?? layer.yMm);
+        const layerBottom = Math.min(layer.yMm + layer.heightMm,
+          layer.clipFrame ? layer.clipFrame.yMm + layer.clipFrame.heightMm : layer.yMm + layer.heightMm);
+        return layer.clipToPage
+          ? { top: Math.max(0, layerTop), bottom: Math.min(part.page.heightMm, layerBottom) }
+          : { top: layerTop, bottom: layerBottom };
+      }).filter(({ top, bottom }) => bottom > top);
+      const top = Math.min(...bounds.map((bound) => bound.top));
+      const bottom = Math.max(...bounds.map((bound) => bound.bottom));
       if (!(bottom > top) || bottom - top > part.page.heightMm / 4)
         throw Error(`DOCX Next compact body paint has invalid ${zone} bounds`);
       return {

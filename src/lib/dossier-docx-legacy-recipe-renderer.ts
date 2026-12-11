@@ -117,15 +117,8 @@ function fillOpacity(opacity = 1) {
 
 function shapeRun(shape: RuntimeShape, colors: Palette, templateId: string) {
   const neonPageBackground = templateId === "neon" && /neon-(?:cover|letter|cv)-bg$/.test(shape.id);
-  const sonneCvAccent = templateId === "sonne" && shape.id === "sonne-cv-light";
-  const color =
-    shape.fillHex ??
-    (neonPageBackground
-      ? colors.paper
-      : sonneCvAccent
-        ? colors.accent
-        : roleColor(colors, shape.color));
-  const opacity = sonneCvAccent ? 0.26 : (shape.opacity ?? 1);
+  const color = shape.fillHex ?? (neonPageBackground ? colors.paper : roleColor(colors, shape.color));
+  const opacity = shape.opacity ?? 1;
   if (shape.kind === "line") {
     return `<w:r><w:pict><v:rect id="${shape.id}" style="${vmlStyle(shape.x, shape.y, shape.w, shape.strokeMm ?? 0.4, shape.zIndex)}" fillcolor="${color}" stroked="f">${fillOpacity(opacity)}</v:rect></w:pict></w:r>`;
   }
