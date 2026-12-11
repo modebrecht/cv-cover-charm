@@ -112,3 +112,22 @@ describe("Serioes navy stationery and native flowing separators", () => {
     await expect(renderDossierDocx(model)).rejects.toThrow("rule geometry");
   });
 });
+
+test("stock Seriös dossier keeps Word's short-name heading from pushing the body down", () => {
+  const input = serioesFixture();
+  Object.assign(input.cv.design, { showDocumentTitle: true, titleScale: 1 });
+  input.cv.data.titel = "Lebenslauf";
+  Object.assign(input.cv.data.person, { vorname: "Lea", nachname: "Müller", untertitel: "", foto: "" });
+  const options = { cvContentComposition: "reading-rows", cvReadingRhythm: "serioes-regular" } as const;
+  const name = (source: typeof input, exportPart?: "cv") =>
+    walkBlocks(buildDossierDocModel(source, { ...options, exportPart }).cv.blocks).find(
+      (block): block is Paragraph => block.kind === "paragraph" && block.id === "cv.person.name",
+    )!;
+  const result = name(input);
+  expect(result.runs[0].style.sizePt).toBeGreaterThanOrEqual(30);
+  expect(result.exactLineHeightPt).toBeCloseTo(result.runs[0].style.sizePt * 1.12);
+  const custom = structuredClone(input);
+  custom.cv.data.person.nameStyle = { fontSizePt: 28 };
+  expect(name(custom).exactLineHeightPt).not.toBe(result.exactLineHeightPt);
+  expect(name(input, "cv").exactLineHeightPt).not.toBe(result.exactLineHeightPt);
+});
