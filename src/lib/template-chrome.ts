@@ -84,6 +84,17 @@ export function recommendedHeaderPatchForTemplate(
   };
 }
 
+/** The measured Warm Word composition supports its recommended height and
+ * saved dossiers using the automatic height. Preserve the resolved geometry. */
+export function usesMeasuredWarmContactHeader(
+  template: string | undefined,
+  options: DossierChromeOptions,
+): boolean {
+  return template === "freundlich" && options.headerMode === "contact" &&
+    options.headerTextLayout === "stacked" && !options.headerDifferentFirstPage &&
+    (options.headerHeightMm === null || options.headerHeightMm === defaultHeaderHeightMmForTemplate(template));
+}
+
 /**
  * Template-owned chrome styling without disabling the shared chrome controls.
  * Explicit user colours and type sizes always win. A missing legacy font-size

@@ -1,3 +1,4 @@
+import { usesMeasuredWarmContactHeader } from "@/lib/template-chrome";
 import { letterElementBlocks } from "@/components/letter/free-elements";
 import { customKind, lineText } from "@/components/cover/types";
 import {
@@ -369,8 +370,7 @@ export function assertAppDocxNextSource(
   const isWarmContact = (part: "letter" | "cv") => {
     const options = chrome[part].options;
     const template = part === "letter" ? source.letter.design.template : source.cv.design.template;
-    return template === "freundlich" && options.headerMode === "contact" &&
-      options.headerTextLayout === "stacked" && options.headerHeightMm === 44;
+    return usesMeasuredWarmContactHeader(template, options);
   };
   if (
     briefLetter &&

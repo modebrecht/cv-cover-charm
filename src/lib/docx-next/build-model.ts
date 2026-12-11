@@ -1,3 +1,4 @@
+import { usesMeasuredWarmContactHeader } from "@/lib/template-chrome";
 import { dossierInteriorColors } from "@/components/cover/fresh-template-registry";
 import { studioCvContactRail } from "@/lib/studio-letter-rail";
 import { STUDIO_CV_SIDE_ACCENT } from "./templates";
@@ -2167,12 +2168,10 @@ export function buildDossierDocModel(
     for (const target of interiorParts) {
       const scope = target.id as "letter" | "cv";
       const { options, contact, content } = resolved[scope];
-      // Warm's stock 44 mm contact masthead is independent of the older
-      // compact sender box. The two native stories share the Web geometry.
+      // Warm's stacked masthead is independent of the older compact sender box.
+      // The two native stories share the Web geometry.
       const warmContact =
-        (scope === "letter" ? appLetterProfile : appCvProfile)?.owner === "freundlich" &&
-        options.headerMode === "contact" && options.headerTextLayout === "stacked" &&
-        options.headerHeightMm === 44 && options.headerDifferentFirstPage === false &&
+        usesMeasuredWarmContactHeader((scope === "letter" ? appLetterProfile : appCvProfile)?.owner, options) &&
         !content.headerTitle?.trim() && !content.headerText?.trim();
       if (warmContact) warmContactParts.add(scope);
       const warmFooter = warmContact && options.footerMode === "compact" &&
