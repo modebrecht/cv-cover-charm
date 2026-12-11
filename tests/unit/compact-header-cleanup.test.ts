@@ -10,6 +10,11 @@ const legacy = readFileSync(
   "utf8",
 );
 
+const chrome = readFileSync(
+  new URL("../../src/components/dossier/chrome-policy.css", import.meta.url),
+  "utf8",
+);
+
 describe("compact CV header cleanup", () => {
   test("full motif suppression is compact-only and limited to the approved five templates", () => {
     const fullSuppression = css.match(
@@ -37,8 +42,7 @@ describe("compact CV header cleanup", () => {
   test("selective compact cleanup preserves Glow/Cove/Aurora identity", () => {
     expect(css).toContain('[data-cv-template="glow"]');
     expect(css).toContain("> div:nth-child(3)");
-    expect(css).toContain('[data-cv-template="cove"]');
-    expect(css).toContain("[data-dossier-compact-header]::after");
+    expect(chrome).toMatch(/\[data-dossier-template-chrome="cove"\]\[data-dossier-header-custom-surface="false"\]\s*\[data-dossier-compact-header\]::after\s*\{/);
     expect(css).toContain('[data-cv-template="aurora"]');
     expect(css).toContain("[data-dossier-compact-header]::before");
   });

@@ -41,9 +41,9 @@ describe("templateFIX Sunrise + Forest Flow", () => {
 
   test("Forest Flow has one final vertical-grove geometry owner", () => {
     expect(css).toContain('div[data-dossier-document="cover"][data-dossier-template="forestFlow"]');
-    expect(css).toContain("width: 52mm !important;");
+    expect(css).toContain("width: 16mm !important;");
     expect(css).toContain('[data-letter-motif="rail"]');
-    expect(css).toContain("width: 12mm !important;");
+    expect(chromePolicy).toContain("width: 10mm !important;");
     expect(css).toContain("height: 297mm !important;");
     expect(css).not.toContain(
       '[data-letter-fresh-template="forestFlow"] [data-letter-motif="rail-rule"]',
@@ -57,24 +57,26 @@ describe("templateFIX Sunrise + Forest Flow", () => {
   });
 
   test("Forest Flow cover keeps its deliberate grid without pinning editable blocks in CSS", () => {
-    expect(forestDefaults).toContain("name: { x: 72, y: 111, w: 112");
+    expect(forestDefaults).toContain("name: { x: 34, y: 111, w: 112");
     expect(forestDefaults).toContain("kontakt: {");
-    expect(forestDefaults).toContain("y: 203,");
-    expect(forestDefaults).toContain("foto: { x: 143, y: 27");
-    expect(forestDefaults).toContain('name: { x: 72, y: 111, w: 112, align: "left"');
+    expect(forestDefaults).toContain("y: 239,");
+    expect(forestDefaults).toContain("foto: { x: 143, y: 16");
+    expect(forestDefaults).toContain('name: { x: 34, y: 111, w: 112, align: "left"');
     expect(css).toContain('data-block-id="kontakt"');
-    expect(css).not.toContain("left: 72mm !important;");
+    expect(css).not.toContain("left: 34mm !important;");
     expect(css).not.toContain("left: 7mm !important;");
     expect(css).not.toContain("translate(-34mm");
   });
 
-  test("Forest Flow CV owns only its two strong direct signature siblings", () => {
-    expect(css).toContain('[data-dossier-sheet-background="forestFlow"]\n  > div:nth-child(1)');
-    expect(css).toContain('[data-dossier-sheet-background="forestFlow"]\n  > div:nth-child(2)');
-    expect(css).not.toContain('[data-dossier-sheet-background="forestFlow"]\n  > div:nth-child(3)');
-    expect(chromePolicy).toContain(
-      '[data-dossier-sheet-background="forestFlow"] > div:nth-child(3)',
+  test("Forest Flow uses named rail and canopy primitives instead of styling a wrapper", () => {
+    expect(css).not.toContain('[data-dossier-sheet-background="forestFlow"]\n  > div:nth-child');
+    expect(chromePolicy).toContain('[data-dossier-signature-part="forest-rail"]');
+    expect(chromePolicy).toContain('[data-dossier-signature-part="forest-canopy"]');
+    const sheet = readFileSync(
+      new URL("../../src/components/dossier/DossierSheetBackground.tsx", import.meta.url),
+      "utf8",
     );
+    expect(sheet).toMatch(/data-dossier-signature-part="forest-rail"[\s\S]*?<MotifLayer>/);
   });
 
   test("Forest Flow CV is a quiet vertical-grove family and does not force layout", () => {

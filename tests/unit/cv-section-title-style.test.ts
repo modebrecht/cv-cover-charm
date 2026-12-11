@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { emptyCv, type CvDesign } from "../../src/components/cv/types";
+import { resolveCvHeadingRule, emptyCv, type CvDesign } from "../../src/components/cv/types";
 import { applyCvSectionTitleStyleToDocumentXml } from "../../src/lib/dossier-docx-cv-section-titles";
 import { createDossierProject, parseDossierProject } from "../../src/lib/dossier-project";
 import type { CvPdfDocument } from "../../src/lib/dossier-pdf-document";
@@ -34,6 +34,24 @@ const documentXmlWithoutRule = documentXml.replace(
 );
 
 describe("CV rubric title styling", () => {
+  test("Verlauf defaults to no line but preserves a deliberate full-width rule", () => {
+    const design = { ...baseDesign, template: "verlauf" } as const;
+    const explicit = { ...design, headingRule: "full" } as const;
+    expect(resolveCvHeadingRule(design)).toBe("none");
+    expect(resolveCvHeadingRule(explicit)).toBe("full");
+    expect(applyCvSectionTitleStyleToDocumentXml(documentXml, cvWith(design)))
+      .not.toContain("<w:pBdr>");
+    expect(applyCvSectionTitleStyleToDocumentXml(documentXmlWithoutRule, cvWith(explicit)))
+      .toContain("<w:pBdr>");
+  });
+
+  test("Ledger defaults to plain rubric headings and does not clear a saved rule", () => {
+    const template = "ledger" as CvDesign["template"];
+    expect(resolveCvHeadingRule({ ...baseDesign, template })).toBe("none");
+    expect(resolveCvHeadingRule({ ...baseDesign, template, headingRule: "full" })).toBe("full");
+    expect(resolveCvHeadingRule(baseDesign)).toBe("full");
+  });
+
   test("explicit text overrides beat DOCX template defaults and line none stays independent", () => {
     const xml = applyCvSectionTitleStyleToDocumentXml(
       documentXml,

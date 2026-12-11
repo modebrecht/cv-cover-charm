@@ -447,12 +447,14 @@ test("Warm keeps editable pale text over two proven uniform paint layers, never 
 test("a solid authored side rail never composites text straddling its edge", () => {
   const input = graphicCandidateFixture("forestFlow", "normal");
   const contact = input.cover.blocks.find((block) => block.id === "kontakt")!;
-  contact.lines = ["Beispiel"];
+  contact.lines = ["A"];
   Object.assign(contact.style, {
     font: "sans",
-    x: 7,
+    x: 3,
     y: 203,
-    w: 38,
+    w: 10,
+    color: "#f7faf8",
+    opacity: 0.85,
     align: "center",
     anchorBottom: false,
   });
@@ -468,7 +470,7 @@ test("a solid authored side rail never composites text straddling its edge", () 
     return buildDossierDocModel(input, { ...option, exportPart: "cover", coverTextMetrics });
   };
   expect(find(build(), "cover.kontakt").runs[0].style.color).toBe("D7E0DD");
-  contact.style.x = 31;
+  contact.style.x = 10;
   expect(build).toThrow(/translucent text intersects an artwork boundary: cover.kontakt/);
 });
 

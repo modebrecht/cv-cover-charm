@@ -22,16 +22,25 @@ describe("Cove shared asymmetric stationery", () => {
   test("independent rectangle corners survive validation and asset identity", () => {
     const model = buildDossierDocModel(coveFixture());
     expect(model.cover.headerShapes?.map((s) => s.cornerRadiiMm)).toEqual([
-      [0, 0, 46, 0],
-      [0, 0, 0, 48],
+      undefined,
+      [0, 0, 0, 18],
     ]);
     const shape = model.cover.headerShapes![1];
     validateDecoration(shape);
     expect(() => validateDecoration({ ...shape, cornerRadiiMm: [0, 0, -1, 0] })).toThrow("corners");
     expect(() => validateDecoration({ ...shape, shape: "circle" })).toThrow("corners");
     expect(decorationAssetKey(shape)).not.toBe(
-      decorationAssetKey({ ...shape, cornerRadiiMm: [0, 0, 48, 0] }),
+      decorationAssetKey({ ...shape, cornerRadiiMm: [0, 0, 18, 0] }),
     );
+  });
+  test("browser compact header paints both colours to the same height", () => {
+    const css = readFileSync("src/components/dossier/chrome-policy.css", "utf8");
+    const cove = css.split("/* Cove:")[1].split("/* Edel:")[0];
+    expect(cove).toContain("--cove-compact-paint-height: 8mm;");
+    for (const side of ["before", "after"]) {
+      const paint = cove.split(`[data-dossier-compact-header]::${side} {`)[1].split("}")[0];
+      expect(paint).toContain("height: var(--cove-compact-paint-height);");
+    }
   });
   test("the native compact letter uses a rounded colour cap and hard footer split", () => {
     const {
@@ -44,6 +53,7 @@ describe("Cove shared asymmetric stationery", () => {
     validateDecoration(band);
     validateDecoration(cap);
     expect(band.fill?.color).toBe("5A244F");
+    expect(band.heightMm).toBe(cap.heightMm);
     expect(cap).toMatchObject({ xMm: 162, widthMm: 48, heightMm: 8,
       cornerRadiiMm: [0, 0, 0, 8], fill: { color: "E36D5A" }, opacity: 0.94 });
     const footer = paintCoveCompactFooter({ ...base, yMm: 293 }, palette);
@@ -83,6 +93,11 @@ describe("Cove shared asymmetric stationery", () => {
     const band = part.headerShapes?.find((shape) => shape.id === "cv.compact.header");
     if (!band) throw Error("Cove compact header paint missing");
     expect(band.fill?.color).toMatch(/^[0-9A-F]{6}$/);
+    expect(part.headerShapes?.find(shape => shape.id === "cv.compact.header.wash:coral")).toMatchObject({
+      xMm: 162, widthMm: 48, heightMm: 8, cornerRadiiMm: [0, 0, 0, 8],
+    });
+
+    expect(band.heightMm).toBe(8);
     validateDecoration(band);
     const slots = dossierChromePaintSlots("cove", {});
     const nativeFoot = part.headerShapes?.filter((shape) => shape.id.startsWith("cv.compact.footer.wash:slot:"));

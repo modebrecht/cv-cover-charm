@@ -205,25 +205,15 @@ export const FRESH_LETTER_SPECS: Record<FreshTemplateId, FreshLetterSpec> = {
     archetype: "sidebar",
     left: 33,
     right: 24,
-    motifs: [
-      rect("index-strip", 12, 0, 9, 297, "secondary", { opacity: 0.42 }),
-      rect("index-rule", 22, 0, 0.45, 297, "primary", { opacity: 0.6 }),
-      rect("top-rule", 33, 16.4, 153, 0.45, "accent", { opacity: 0.78 }),
-    ],
+    // Shared Ledger chrome paints the only letter masthead.
+    motifs: [],
   },
   prism: {
     archetype: "fresh",
     left: 26,
     right: 25,
-    motifs: [
-      rect("top-wedge", 118, 0, 92, 15, "primary", {
-        clipPath: "polygon(18% 0, 100% 0, 100% 100%, 0 100%)",
-      }),
-      rect("top-signal", 144, 15, 66, 2.5, "secondary", {
-        clipPath: "polygon(12% 0, 100% 0, 100% 100%, 0 100%)",
-      }),
-      rect("top-rule", 26, 16.2, 18, 1.1, "accent"),
-    ],
+    // The shared dossier chrome owns the single Prism masthead.
+    motifs: [],
   },
   gallery: {
     archetype: "sidebar",
@@ -239,19 +229,7 @@ export const FRESH_LETTER_SPECS: Record<FreshTemplateId, FreshLetterSpec> = {
     archetype: "fresh",
     left: 26,
     right: 25,
-    motifs: [
-      rect("outer-ring", 190, 0, 20, 20, "primary", {
-        opacity: 0.3,
-        radiusMm: 10,
-        borderMm: 2.2,
-      }),
-      rect("inner-ring", 189, 24, 14, 14, "secondary", {
-        opacity: 0.55,
-        radiusMm: 7,
-        borderMm: 1.2,
-      }),
-      rect("top-rule", 26, 16.2, 20, 1.1, "accent"),
-    ],
+    motifs: [],
   },
   ribbon: {
     archetype: "band",

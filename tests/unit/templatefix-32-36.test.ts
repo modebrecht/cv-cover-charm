@@ -5,6 +5,9 @@ import { FRESH_TEMPLATE_REGISTRY } from "@/components/cover/fresh-template-regis
 const css = readFileSync("src/components/cover/templatefix-32-36.css", "utf8");
 const loader = readFileSync("src/components/cover/fresh-templates.ts", "utf8");
 
+const chrome = readFileSync("src/components/dossier/chrome-policy.css", "utf8");
+const templateSurfaces = readFileSync("src/components/dossier/chrome-template-surfaces.css", "utf8");
+const mastheads = readFileSync("src/components/cover/templatefix-32-36-cv-masthead.css", "utf8");
 const IDS = ["prism", "gallery", "orbit", "ribbon", "cove"] as const;
 
 describe("templateFIX 32–36 dossier rebuild", () => {
@@ -18,7 +21,12 @@ describe("templateFIX 32–36 dossier rebuild", () => {
   it("defines cover, letter and CV treatment for every rebuilt family", () => {
     for (const id of IDS) {
       expect(css).toContain(`[data-dossier-template="${id}"]`);
-      expect(css).toContain(`[data-letter-fresh-template="${id}"]`);
+      if (id === "orbit" || id === "prism") {
+        const owner = id === "orbit" ? chrome : templateSurfaces;
+        expect(owner).toContain(`[data-dossier-template-chrome="${id}"][data-dossier-header-custom-surface="false"]`);
+      } else {
+        expect(css + mastheads).toContain(`[data-letter-fresh-template="${id}"]`);
+      }
     }
     expect(css).toContain('[data-cv-accent="header"]');
     expect(css).toContain('[data-cv-accent="section"]');

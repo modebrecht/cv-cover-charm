@@ -90,14 +90,6 @@
   display: none !important;
 }
 
-/* Cove: compact keeps the primary band, but loses only its secondary bay blob. */
-[data-dossier-document="cv"][data-cv-template="cove"]
-  [data-dossier-chrome="cv"][data-dossier-template-chrome="cove"][data-dossier-effective-header-mode="compact"]
-  [data-dossier-compact-header]::after {
-  content: none !important;
-  display: none !important;
-}
-
 /* Aurora: preserve the gradient masthead; remove only the protruding right lobe. */
 [data-dossier-document="cv"][data-cv-template="aurora"]
   [data-dossier-chrome="cv"][data-dossier-template-chrome="aurora"][data-dossier-effective-header-mode="compact"]

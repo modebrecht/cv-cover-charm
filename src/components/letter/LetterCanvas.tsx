@@ -1,3 +1,4 @@
+import { dossierInteriorColors } from "@/components/cover/fresh-template-registry";
 import { CITRUS_LETTER_SENDER_LIFT_MM } from "@/lib/citrus-cv-head";
 import { NEON_INTERIOR } from "@/lib/neon-interior";
 import { usesCompleteLetterFlow } from "./complete-body";
@@ -135,7 +136,7 @@ function roleColor(value?: LetterRoleTypography): string | undefined {
 
 export function LetterCanvas({
   data,
-  design,
+  design: authoredDesign,
   exportMode = false,
   chromeOptions,
   chromeContact,
@@ -156,6 +157,10 @@ export function LetterCanvas({
   ariaLabel?: string;
   freeElementLayer?: ReactNode;
 }) {
+  const design = useMemo(() => {
+    const colors = dossierInteriorColors(authoredDesign.template, authoredDesign.colors);
+    return colors === authoredDesign.colors ? authoredDesign : { ...authoredDesign, colors };
+  }, [authoredDesign]);
   const chromeDocumentContent = useMemo(
     () => resolveDossierChromeDocumentContent(design.chromeContent, "Motivationsschreiben"),
     [design.chromeContent],

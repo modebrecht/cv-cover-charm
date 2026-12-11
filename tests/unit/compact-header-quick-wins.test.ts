@@ -12,7 +12,7 @@ describe("compact header quick wins", () => {
   test("package is limited to Edge, Forest Flow and Ledger", () => {
     expect(quickWins).toContain('[data-cv-template="edge"]');
     expect(quickWins).toContain('[data-cv-template="forestFlow"]');
-    expect(quickWins).toContain('[data-cv-template="ledger"]');
+    expect(quickWins).toContain('[data-dossier-template-chrome="ledger"]');
 
     for (const deferred of ["prism", "neon", "sonne", "citrus"]) {
       expect(quickWins).not.toContain(`[data-cv-template="${deferred}"]`);
@@ -32,9 +32,10 @@ describe("compact header quick wins", () => {
   });
 
   test("Forest uses one family treatment for compact and contact", () => {
-    const forest = quickWins.match(/\/\* FOREST FLOW —([\s\S]*?)\/\* LEDGER —/)?.[1];
+    const forest = quickWins.match(/\/\* FOREST FLOW —([\s\S]*?)\/\* Ledger shares/)?.[1];
     expect(forest).toBeDefined();
     expect(forest).toContain("[data-dossier-compact-header]");
+    expect(forest).toContain("background: transparent !important;");
     expect(forest).toContain("[data-dossier-contact-header-background]");
     expect(forest).toContain("[data-dossier-continuation-contact-header]");
     expect(forest).toContain("[data-dossier-integrated-contact]");
@@ -43,14 +44,13 @@ describe("compact header quick wins", () => {
     expect(forest).toContain("background: var(--chrome-accent)");
   });
 
-  test("Ledger compact echoes the existing book spine and ruled paper", () => {
-    const ledger = quickWins.match(/\/\* LEDGER —([\s\S]*?)$/)?.[1];
+  test("Ledger shares a quiet compact band and leaves custom bands alone", () => {
+    const ledger = quickWins.match(/\/\* Ledger shares([\s\S]*?)$/)?.[1];
     expect(ledger).toBeDefined();
-    expect(ledger).toContain('data-dossier-effective-header-mode="compact"');
-    expect(ledger).toContain("0 9mm");
-    expect(ledger).toContain("left: 10mm");
-    expect(ledger).toContain("left: 20mm");
-    expect(ledger).toContain("box-shadow: 0 2.2mm 0");
+    expect(ledger).toContain('[data-dossier-header-custom-surface="false"][data-dossier-effective-header-mode="compact"]');
+    expect(ledger).toContain("var(--chrome-secondary) 0 9mm, var(--chrome-primary) 9mm 100%");
+    expect(ledger).toContain("box-shadow: none !important");
+    expect(ledger).toContain('[data-dossier-footer-custom-surface="false"]:not(:has([data-dossier-footer-custom-content]))');
     expect(ledger).not.toContain("[data-dossier-contact-header-background]");
   });
 });

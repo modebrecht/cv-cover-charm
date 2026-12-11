@@ -4,7 +4,7 @@ import { hasUserStyle } from "./user-style-precedence";
 
 export function coverTextRole(block: Block, template?: TemplateId) {
   if (block.kind !== "text") return undefined;
-  if (template === "modern" && block.id === "lehrbeginn" && block.style.bg) return "badge";
+  if ((template === "modern" || String(template) === "horizon") && block.id === "lehrbeginn" && block.style.bg) return "badge";
   if (block.id === "name") return "name";
   if (block.id === "beruf") return "subtitle";
   if (["eyebrow", "kicker", "kontaktTitel", "anTitel", "beilagenTitel"].includes(block.id))
@@ -31,6 +31,31 @@ export function normalizedCoverLabels(blocks: Block[], contactLabel: string): Bl
       };
     return block;
   });
+}
+
+/** Match the light end of these two gradients without changing the hero or
+ * the canvas's authored geometry, typography, or saved overrides. */
+export function gradientCoverDetailInk(block: Block, template: TemplateId) {
+  if (
+    block.kind !== "text" ||
+    (!["kontaktTitel", "kontakt", "beilagenTitel", "beilagen"].includes(block.id) &&
+      !(block.id === "lehrbeginn" && block.style.bg))
+  ) return undefined;
+  if (String(template) === "verlauf2") return "#102d4a";
+  if (String(template) === "verlauf3") return "#351b32";
+  if (String(template) === "sunrise") return "#3a2a24";
+  if (String(template) === "horizon" && block.id === "lehrbeginn") return "ink";
+  if (String(template) === "forestFlow" && block.id === "lehrbeginn" && block.style.bg) return "#ffffff";
+  return undefined;
+}
+
+export function gradientCoverDetailStyle(block: Block, template: TemplateId, colors: Record<string, string>) {
+  const ink = gradientCoverDetailInk(block, template);
+  if (!ink) return undefined;
+  return {
+    color: hasUserStyle(block, "color") ? block.style.color : colors.coverInk || ink,
+    opacity: hasUserStyle(block, "opacity") ? block.style.opacity : 1,
+  };
 }
 
 /** Pure role defaults from the existing dossier theme. Explicit element edits win.
@@ -69,10 +94,21 @@ export function coverTextPresentation(
     set("lineHeight", t.bodyLineHeight);
   }
   if (role === "muted") set("opacity", t.mutedOpacity);
+  if (["prism", "orbit", "cove", "sunrise", "violetPulse"].includes(String(template)) && block.id === "lehrbeginn" && !style.bg) {
+    set("opacity", 1);
+    set("color", colors.coverInk || (["sunrise", "violetPulse"].includes(String(template)) ? "ink" : "#172554"));
+  }
+  if (template === "verlauf" && block.id === "lehrbeginn" && style.bg) {
+    set("opacity", 1);
+    set("color", "#492ab5");
+  }
+  const gradientDetail = gradientCoverDetailStyle(block, template, colors);
+  if (gradientDetail) Object.assign(style, gradientDetail);
   // Solid footer ink can cross the frame rule without baking the text into artwork.
   const frameFooter = template === "pastell" &&
     ["kontaktTitel", "kontakt", "anTitel", "empfaenger", "beilagenTitel", "beilagen"].includes(block.id);
-  if (frameFooter) set("opacity", 1);
+  const neonAttachments = template === "neon" && ["beilagenTitel", "beilagen"].includes(block.id);
+  if (frameFooter || neonAttachments) set("opacity", 1);
   if (["kontaktTitel", "beilagenTitel"].includes(block.id)) {
     set("uppercase", true);
     set("tracking", 0);
@@ -81,7 +117,7 @@ export function coverTextPresentation(
   return {
     style,
     paintOpacity:
-      !frameFooter && (role === "heading" || role === "badge") && !hasUserStyle(block, "opacity")
+      !frameFooter && !neonAttachments && !gradientDetail && (role === "heading" || role === "badge") && !hasUserStyle(block, "opacity")
         ? theme.accentTreatment.opacity
         : 1,
   };
@@ -127,10 +163,7 @@ export function coverTextPresentationForDocx(
     const set = <K extends keyof BlockStyle>(key: K, value: BlockStyle[K]) => {
       if (!hasUserStyle(block, key)) presentation.style[key] = value;
     };
-    if (!colors.coverInk && ["eyebrow", "ortDatum", "kontaktTitel", "kontakt"].includes(block.id))
-      set("color", "#f7faf8");
     if (block.id === "kontakt") {
-      set("size", 8.2);
       set("lineHeight", 1.42);
     }
     if (block.id === "ortDatum") {

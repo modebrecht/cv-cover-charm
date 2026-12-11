@@ -121,13 +121,13 @@ describe("Sonne DOCX contrast", () => {
     expect(xml).toMatch(/id="warm-cv-paper"[^>]*fillcolor="#FFFFFF"/);
   });
 
-  test("keeps all cover contact details white and matches the PDF CV accent circle", async () => {
+  test("keeps all cover contact details white and keeps the gold CV band without the removed circle", async () => {
     const xml = await sonneXml();
     const coverSection = xml.slice(0, xml.indexOf("<w:sectPr>"));
     expect(paragraphContaining(coverSection, "lea@example.ch")).toContain('w:color w:val="FFFFFF"');
     expect(paragraphContaining(coverSection, "14.03.2010")).toContain('w:color w:val="FFFFFF"');
-    expect(xml).toMatch(/id="sonne-cv-light"[^>]*fillcolor="#fbbf24"/);
-    expect(xml).toMatch(/id="sonne-cv-light"[\s\S]*?<v:fill opacity="26%"\/>/);
+    expect(xml).toMatch(/id="sonne-cv-top"[^>]*fillcolor="#fbbf24"/);
+    expect(xml).not.toContain('id="sonne-cv-light"');
   });
 
   test("uses dedicated PDF-like editable cover overlays", async () => {
@@ -149,12 +149,12 @@ describe("Sonne DOCX contrast", () => {
     expect(coverSection).toContain("Lehrbeginn August 2027");
     expect(coverSection).toContain(">LM</w:t>");
     expect(coverSection).toMatch(
-      /id="docx-recipe-cover-photo-mat"[^>]*style="[^"]*margin-left:114mm;[^"]*margin-top:16mm;[^"]*width:78mm;[^"]*height:78mm;/,
+      /id="docx-recipe-cover-photo-mat"[^>]*style="[^"]*margin-left:122mm;[^"]*margin-top:24mm;[^"]*width:62mm;[^"]*height:62mm;/,
     );
     expect(coverSection).toMatch(
       /id="sonne-docx-cover-initials"[^>]*style="[^"]*margin-top:44mm;[^"]*z-index:251658500/,
     );
-    expect(coverSection).toMatch(/id="sonne-docx-cover-lehrbeginn"[^>]*arcsize="50%"/);
+    expect(coverSection).toMatch(/<v:rect id="sonne-docx-cover-lehrbeginn"[^>]*filled="f"/);
     expect(coverSection).toMatch(/id="sonne-docx-cover-name"[\s\S]{0,1200}<w:sz w:val="67"/);
     expect(coverSection).toMatch(/id="sonne-docx-cover-role"[\s\S]{0,1200}<w:sz w:val="44"/);
   });

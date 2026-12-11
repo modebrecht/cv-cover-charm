@@ -104,7 +104,7 @@ const quiet = (borderInsetMm: number, extra: Partial<CvFrame> = {}): CvFrame => 
 /** Eine einzige Zuordnung Vorlage → CV-Bauform. */
 const FRAMES: Record<TemplateId, CvFrame> = {
   brief: quiet(0),
-  studio: column(72, { footMm: 6, headFirstMm: 38, headRestMm: 13 }),
+  studio: column(20, { footMm: 6, headFirstMm: 38, headRestMm: 13 }),
   terracotta: column(70),
   // Blockig keeps the narrow structural rail used by its letter instead of
   // reserving a 66 mm pseudo-sidebar with no content in the classic CV layout.

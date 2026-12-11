@@ -33,6 +33,7 @@ type FitInput = {
   /** em */
   tracking: number;
   uppercase: boolean;
+  breakLongWords?: boolean;
 };
 
 const PT_TO_PX = 96 / 72;
@@ -44,7 +45,9 @@ const PT_TO_PX = 96 / 72;
  */
 const SAFETY = 0.985;
 
-export function countLines(text: string, widthPx: number, measure: (s: string) => number): number {
+export function countLines(
+  text: string, widthPx: number, measure: (s: string) => number, breakLongWords = false,
+): number {
   let lines = 0;
   for (const paragraph of text.split("\n")) {
     const words = paragraph.split(/\s+/).filter(Boolean);
@@ -56,11 +59,21 @@ export function countLines(text: string, widthPx: number, measure: (s: string) =
     lines += 1;
     for (const word of words) {
       const candidate = current ? `${current} ${word}` : word;
-      if (measure(candidate) <= widthPx || !current) {
+      if (measure(candidate) <= widthPx) {
         current = candidate;
-      } else {
-        lines += 1;
-        current = word;
+        continue;
+      }
+      if (current) lines += 1;
+      current = word;
+      if (breakLongWords && measure(word) > widthPx) {
+        current = "";
+        for (const glyph of word) {
+          if (current && measure(current + glyph) > widthPx) {
+            lines += 1;
+            current = "";
+          }
+          current += glyph;
+        }
       }
     }
   }
@@ -76,7 +89,7 @@ export function measureLines(input: Omit<FitInput, "maxLines">): number {
   const px = input.sizePt * PT_TO_PX;
   c.font = `${input.italic ? "italic " : ""}${input.weight} ${px}px ${input.fontFamily}`;
   const extra = input.tracking * px;
-  return countLines(text, input.widthPx * SAFETY, (s) => c.measureText(s).width + extra * s.length);
+  return countLines(text, input.widthPx * SAFETY, (s) => c.measureText(s).width + extra * s.length, input.breakLongWords);
 }
 
 /** Gibt die passende Schriftgrösse in pt zurück (nie grösser als `sizePt`). */
@@ -92,7 +105,7 @@ export function fitFontSize(input: FitInput): number {
     c.font = `${style}${input.weight} ${px}px ${input.fontFamily}`;
     const extra = input.tracking * px;
     const measure = (s: string) => c.measureText(s).width + extra * s.length;
-    return countLines(text, input.widthPx * SAFETY, measure) <= input.maxLines;
+    return countLines(text, input.widthPx * SAFETY, measure, input.breakLongWords) <= input.maxLines;
   };
 
   if (fits(input.sizePt)) return input.sizePt;

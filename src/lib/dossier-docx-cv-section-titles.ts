@@ -1,5 +1,6 @@
 import {
   CV_SECTION_LABELS,
+  resolveCvHeadingRule,
   type CvData,
   type CvDesign,
   type CvSectionKey,
@@ -272,7 +273,10 @@ export function applyCvSectionTitleStyleToDocumentXml(
   source: string,
   cv: Pick<CvPdfDocument, "data" | "design">,
 ) {
-  if (!hasExplicitSectionTitleOverride(cv.design)) return source;
+  const design = cv.design.template === "verlauf"
+    ? { ...cv.design, headingRule: resolveCvHeadingRule(cv.design) }
+    : cv.design;
+  if (!hasExplicitSectionTitleOverride(design)) return source;
 
   const headings = headingTextSet(cv.data);
   if (!headings.size) return source;
@@ -288,13 +292,13 @@ export function applyCvSectionTitleStyleToDocumentXml(
       (match) => paragraphTextXml(match[0]),
     ).some((text) => headings.has(text));
     if (!containsHeading) return table;
-    const index = patchedTables.push(patchHeadingTable(table, cv.design, headings)) - 1;
+    const index = patchedTables.push(patchHeadingTable(table, design, headings)) - 1;
     return `__CV_SECTION_TITLE_TABLE_${index}__`;
   });
 
   body = body.replace(/<w:p(?:\s[^>]*)?>[\s\S]*?<\/w:p>/g, (paragraph) =>
     headings.has(paragraphTextXml(paragraph))
-      ? patchHeadingParagraph(paragraph, cv.design)
+      ? patchHeadingParagraph(paragraph, design)
       : paragraph,
   );
 

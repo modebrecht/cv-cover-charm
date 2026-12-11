@@ -64,7 +64,7 @@ div[data-dossier-document="cover"][data-dossier-template="ledger"] [data-block-i
 div[data-dossier-document="cover"][data-dossier-template="ledger"] [data-block-id="beruf"],
 div[data-dossier-document="cover"][data-dossier-template="ledger"] [data-block-id="lehrbeginn"] {
   width: 112mm !important;
-  transform: translate(57mm, -45mm);
+  transform: translate(64mm, -45mm);
 }
 
 div[data-dossier-document="cover"][data-dossier-template="ledger"]
@@ -75,27 +75,13 @@ div[data-dossier-document="cover"][data-dossier-template="ledger"]
 
 div[data-dossier-document="cover"][data-dossier-template="ledger"] [data-block-id="kontaktTitel"],
 div[data-dossier-document="cover"][data-dossier-template="ledger"] [data-block-id="kontakt"] {
-  width: 42mm !important;
-  transform: translate(-3mm, 0);
+  width: 59mm !important;
+  transform: translate(-9mm, 0);
 }
 
-/* CV: the masthead shrinks to a calm cap; the broad index column remains. */
-div[data-cv-template="ledger"][data-dossier-document="cv"]
-  [data-cv-background="motif"]
-  > div
-  > div:first-child {
-  height: 18mm !important;
-}
-
-div[data-cv-template="ledger"][data-dossier-document="cv"]
-  [data-cv-background="motif"]
-  > div
-  > div:first-child
-  > div:first-child {
-  top: 18mm !important;
-  width: 46mm !important;
-  height: 279mm !important;
-  opacity: 0.58 !important;
+/* Ledger's book spine belongs to the cover, not to the CV. */
+div[data-cv-template="ledger"][data-dossier-document="cv"] [data-cv-background="motif"] {
+  visibility: hidden;
 }
 
 div[data-cv-template="ledger"][data-dossier-document="cv"] [data-cv-surface] {
@@ -134,8 +120,6 @@ div[data-cv-template="ledger"][data-dossier-document="cv"] [data-cv-accent="sect
 }
 
 div[data-cv-template="ledger"][data-dossier-document="cv"] [data-cv-section-title] {
-  border-left: 1.1mm solid currentColor;
-  padding-left: 2.4mm;
   letter-spacing: 0.075em !important;
 }
 
@@ -274,8 +258,6 @@ div[data-cv-template="prism"][data-dossier-document="cv"] [data-cv-section-title
 /* -------------------------------------------------------------------------- */
 /* GALLERY — portrait tower + grounded information field                      */
 /* -------------------------------------------------------------------------- */
-:is(div[data-dossier-document="cover"][data-dossier-template="gallery"] > div:first-child)
-  > div:first-child,
 div[data-cv-template="gallery"]
   :is([data-dossier-document="cover"] > div:first-child, [data-cv-background="motif"] > div)
   > div:first-child {
@@ -290,9 +272,6 @@ div[data-cv-template="gallery"]
   filter: none !important;
 }
 
-:is(div[data-dossier-document="cover"][data-dossier-template="gallery"] > div:first-child)
-  > div:first-child
-  > div:first-child,
 div[data-cv-template="gallery"]
   :is([data-dossier-document="cover"] > div:first-child, [data-cv-background="motif"] > div)
   > div:first-child
@@ -308,52 +287,11 @@ div[data-cv-template="gallery"]
   filter: none !important;
 }
 
-:is(div[data-dossier-document="cover"][data-dossier-template="gallery"] > div:first-child)
-  > div:first-child
-  > div:nth-child(2),
 div[data-cv-template="gallery"]
   :is([data-dossier-document="cover"] > div:first-child, [data-cv-background="motif"] > div)
   > div:first-child
   > div:nth-child(2) {
   display: none !important;
-}
-
-div[data-dossier-document="cover"][data-dossier-template="gallery"] [data-block-id="eyebrow"] {
-  width: 54mm !important;
-  transform: translate(124mm, 8mm);
-}
-
-div[data-dossier-document="cover"][data-dossier-template="gallery"] [data-block-id="ortDatum"] {
-  width: 58mm !important;
-  transform: translate(18mm, 22mm);
-}
-
-div[data-dossier-document="cover"][data-dossier-template="gallery"] [data-block-id="foto"] {
-  transform: translate(62mm, -39mm) scale(0.78);
-  transform-origin: top left;
-}
-
-div[data-dossier-document="cover"][data-dossier-template="gallery"] [data-block-id="name"],
-div[data-dossier-document="cover"][data-dossier-template="gallery"] [data-block-id="beruf"],
-div[data-dossier-document="cover"][data-dossier-template="gallery"] [data-block-id="lehrbeginn"] {
-  width: 102mm !important;
-  transform: translate(-2mm, -72mm);
-}
-
-div[data-dossier-document="cover"][data-dossier-template="gallery"]
-  :is([data-block-id="name"], [data-block-id="beruf"], [data-block-id="lehrbeginn"])
-  > div {
-  text-align: left !important;
-}
-
-div[data-dossier-document="cover"][data-dossier-template="gallery"]
-  :is(
-    [data-block-id="kontaktTitel"],
-    [data-block-id="kontakt"],
-    [data-block-id="anTitel"],
-    [data-block-id="empfaenger"]
-  ) {
-  transform: translateY(-1mm);
 }
 
 /* CV: the portrait tower becomes a substantial right frame, with a quiet

@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { buildBlocks } from "../../src/components/cover/layouts";
+import { coverTextPresentation, coverTextRole } from "../../src/components/cover/presentation";
 import { FRESH_TEMPLATE_IDS } from "../../src/components/cover/fresh-template-registry";
 import { DEMO_DATA, TEMPLATES, lineText, type TemplateId } from "../../src/components/cover/types";
 
@@ -40,6 +41,48 @@ describe("Fresh cover content contract", () => {
       ]);
       expect(profession?.style.maxLines).toBeGreaterThanOrEqual(3);
     }
+  });
+
+  test.each(["prism", "orbit", "cove", "sunrise", "violetPulse"])("%s shows the start date as plain text unless a background was chosen", (id) => {
+    const template = id as TemplateId;
+    const date = (overrides: Parameters<typeof buildBlocks>[3], lehrbeginn = "August 2027") =>
+      buildBlocks(template, { ...candidateData, lehrbeginn }, [], overrides, slotsFor(template))
+        .find(({ id }) => id === "lehrbeginn");
+    expect(date({})?.lines.map(lineText)).toEqual(["Lehrbeginn: August 2027"]);
+    expect(date({})?.style.bg).toBeNull();
+    expect(date({}, "")?.lines).toEqual([]);
+    expect(date({ lehrbeginn: { bg: "#654321" } })?.style.bg).toBe("#654321");
+  });
+
+  test("Horizon centres its portrait and uses the existing light-blue slot for the start-date pill", () => {
+    const template = "horizon" as TemplateId;
+    const render = (overrides: Parameters<typeof buildBlocks>[3] = {}, lehrbeginn = "August 2027") =>
+      buildBlocks(template, { ...candidateData, lehrbeginn }, [], overrides, slotsFor(template));
+    const get = (id: string, overrides?: Parameters<typeof buildBlocks>[3], date?: string) =>
+      render(overrides, date).find(block => block.id === id)!;
+    const photo = get("foto").style;
+    expect(photo.x + photo.w / 2).toBeCloseTo(105);
+    expect(photo.y).toBe(75);
+    expect(get("foto", { foto: { x: 31, y: 98, w: 44 } }).style).toMatchObject({ x: 31, y: 98, w: 44 });
+    expect(get("lehrbeginn").lines.map(lineText)).toEqual(["Lehrbeginn · August 2027"]);
+    expect(get("lehrbeginn").style).toMatchObject({ bg: "accent", bgRadius: 999, opacity: 1 });
+    expect(coverTextRole(get("lehrbeginn"), template)).toBe("badge");
+    expect(coverTextPresentation(get("lehrbeginn"), template, {}).paintOpacity).toBe(1);
+    expect(get("lehrbeginn", { lehrbeginn: { bg: null } }).style.bg).toBeNull();
+    expect(get("lehrbeginn", { lehrbeginn: { bg: "#654321", color: "#FFFFFF" } }).style.bg).toBe("#654321");
+    expect(get("lehrbeginn", {}, "").lines).toEqual([]);
+  });
+
+  test("Sunrise uses dark default title ink without losing explicit colours", () => {
+    const template = "sunrise" as TemplateId;
+    const render = (overrides: Parameters<typeof buildBlocks>[3]) =>
+      buildBlocks(template, candidateData, [], overrides, slotsFor(template));
+    const get = (id: string, overrides: Parameters<typeof buildBlocks>[3] = {}) =>
+      render(overrides).find(block => block.id === id)!;
+    expect(get("beruf").lines[1]).toMatchObject([{ color: "ink" }]);
+    expect(get("beruf", { beruf: { color: "#123456" } }).lines[1]).toMatchObject([{ color: "#123456" }]);
+    expect(coverTextPresentation(get("beilagenTitel"), template, {}).style.color).toBe("#3a2a24");
+    expect(coverTextPresentation(get("beilagenTitel", { beilagenTitel: { color: "#123456" } }), template, {}).style.color).toBe("#123456");
   });
 
   test("legacy templates retain their editable eyebrow and established Warm profession line", () => {

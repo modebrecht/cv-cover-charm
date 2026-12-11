@@ -138,18 +138,6 @@ div[data-cv-template="neon"][data-dossier-document="cv"] [data-cv-date] {
 /* -------------------------------------------------------------------------- */
 /* VERLAUF — full gradient editorial hero, not a generic floating card        */
 /* -------------------------------------------------------------------------- */
-div[data-cv-template="verlauf"][data-dossier-document="cv"]
-  :is([data-cv-page="0"], [data-cv-measure-page])
-  [data-cv-surface] {
-  left: 0 !important;
-  right: 0 !important;
-  top: 46mm !important;
-  bottom: 0 !important;
-  border-radius: 14mm 0 0 0 !important;
-  opacity: 1 !important;
-  box-shadow: none !important;
-}
-
 div[data-cv-template="verlauf"][data-dossier-document="cv"][data-cv-layout="classic"]
   :is([data-cv-page="0"], [data-cv-measure-page])
   [data-cv-main] {
@@ -219,8 +207,6 @@ div[data-cv-template="verlauf"][data-dossier-document="cv"] [data-cv-entry] {
 
 div[data-cv-template="verlauf"][data-dossier-document="cv"] [data-cv-date] {
   padding: 0.65mm 1.5mm;
-  border-radius: 999px;
-  background: color-mix(in srgb, currentColor 7%, transparent);
   font-weight: 600 !important;
 }
 

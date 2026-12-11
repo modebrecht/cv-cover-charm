@@ -180,12 +180,11 @@ const DECORATIONS: Partial<Record<string, DecorSpec[]>> = {
   ],
 
   blockig: [
-    // Four independent modules instead of the former top strip + full-width
-    // orange bar. They form an asymmetric grid while staying fully editable.
-    rect("decor-top-block", "Kopfblock", 0, 0, 72, 105, "primary"),
-    rect("decor-accent-band", "Akzentblock", 72, 0, 44, 52, "accent"),
+    rect("decor-top-block", "Linke Fläche", 0, 0, 72, 297, "primary"),
+    rect("decor-accent-band", "Akzentband", 72, 0, 138, 34, "accent"),
+    // Keep these IDs for deliberately customised legacy shapes.
     rect("decor-top-right", "Eckblock", 174, 0, 36, 18, "primary"),
-    rect("decor-bottom-block", "Kontaktblock", 0, 244, 72, 53, "primary"),
+    rect("decor-bottom-block", "Kontaktblock", 0, 232, 72, 65, "primary"),
   ],
 
   edelBlockig: [
@@ -218,8 +217,8 @@ const DECORATIONS: Partial<Record<string, DecorSpec[]>> = {
   ],
 
   sonne: [
-    rect("decor-top-field", "Kopffläche", 0, 0, 210, 118, "primary"),
-    circle("decor-photo-circle", "Helle Kreisfläche", 104, 6, 98, 98, "bg"),
+    rect("decor-top-field", "Kopffläche", 0, 0, 210, 148.5, "primary"),
+    circle("decor-photo-circle", "Helle Kreisfläche", 114, 16, 78, 78, "bg"),
   ],
 
   studio: [
@@ -304,7 +303,10 @@ function blockFromSpec(spec: DecorSpec, overrides: StyleOverrides): Block {
 
 export function templateDecorations(template: TemplateId, overrides: StyleOverrides): Block[] {
   return (DECORATIONS[template as string] ?? [])
-    .filter((spec) => template !== "pastell" || spec.id !== "decor-top-band" ||
-      Object.keys(overrides[spec.id] ?? {}).length > 0)
+    .filter((spec) => {
+      const replacedDefault = template === "colorful" || (template === "pastell" && spec.id === "decor-top-band") ||
+        (template === "blockig" && ["decor-top-right", "decor-bottom-block"].includes(spec.id));
+      return !replacedDefault || Object.keys(overrides[spec.id] ?? {}).length > 0;
+    })
     .map((spec) => blockFromSpec(spec, overrides));
 }

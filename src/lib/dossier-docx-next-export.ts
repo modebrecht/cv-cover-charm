@@ -1,3 +1,4 @@
+import { fitClassicRightPortraitName } from "./docx-next/cv-classic-portrait-name-fit";
 import { CITRUS_CV_TEXT_LIFT_MM } from "@/lib/citrus-cv-head";
 import { projectBriefSidebarContinuationCadence, projectBriefWrappedSidebarHeading, projectBriefRightSidebarOpeningHeading } from "./docx-next/cv-native-baseline";
 import { projectEdgeContinuationText } from "./docx-next/cv-edge-continuation-text";
@@ -105,6 +106,7 @@ import {
   isSerioesStandaloneCv,
   isSerioesDossier,
   isBriefDossier,
+  isReviewedSameTemplateDossier,
   reviewedAppSourceLetter,
   reviewedAppClassicCv,
   type AppDocxNextOptions,
@@ -134,7 +136,7 @@ import { authoredCoverMeasurementBlocks } from "./docx-next/cover-authored";
 import { hasReviewedDefaultOnlyStraightRubrics, registeredAppCoverProfile } from "./docx-next/templates";
 import { buildDossierDocModel } from "./docx-next/build-model";
 import { renderDossierDocx } from "./docx-next/renderer";
-import { walkBlocks, type DossierDocModel, type DocumentPart } from "./docx-next/model";
+import { walkBlocks, type DossierDocModel, type DocumentPart, type Paragraph } from "./docx-next/model";
 import type { DossierAppSnapshot } from "./docx-next/source";
 import type { CoverTextMetrics } from "@/components/cover/text-metrics";
 import type { CvSidebarTextMetrics } from "./docx-next/cv-sidebar-text-metrics";
@@ -183,6 +185,8 @@ export function buildAppDocxNextModel(
   const classicCv = includeCv && source.settings.cvLayout === "classic";
   const sidebarCv = includeCv && !classicCv;
   const twoPageCv = sidebarCv && hasExplicitSecondCvPage(source.cv);
+  const measuredKolumne = !part && source.cv.design.template === "terracotta" &&
+    isReviewedSameTemplateDossier(source, part) && sidebarCv && !!measured.sidebar?.physical;
   // The same measured Modern sidebar can be part of the complete dossier.
   // Only the word-width projections are shared here, not page/chrome changes.
   const sharedMeasuredDossierCv = !part && twoPageCv &&
@@ -268,7 +272,7 @@ export function buildAppDocxNextModel(
         }
       : {}),
     ...(includeLetter || includeCv ? { interiorTextMetrics: measured.interior } : {}),
-    ...(compactChrome && (!sidebarCv || source.cv.design.template === "modern")
+    ...(compactChrome && (!sidebarCv || source.cv.design.template === "modern" || measuredKolumne)
       ? { compactChromeComposition: "source-bands" }
       : {}),
     chromeFirstPageIdentity: "distinct-stories",
@@ -1247,6 +1251,7 @@ async function createDossierDocxNextFromSnapshot(
         italic: block.style.italic,
         tracking: Math.round(block.style.tracking * measured.sizePt * 20) / 20 / sizePt,
         uppercase: block.style.uppercase,
+        breakLongWords: ["kontakt", "beilagen"].includes(block.id),
         sizePt,
       };
       if (measureLines(input) !== measured.lines) {
@@ -1454,16 +1459,17 @@ async function createDossierDocxNextFromSnapshot(
         cvEntryAdvances: entryAdvances,
       };
     }
-    const standaloneColumn = part === "cv" && sidebarCv && source.cv.design.template === "terracotta";
+    const measuredColumn = sidebarCv && source.cv.design.template === "terracotta" &&
+      (part === "cv" || isReviewedSameTemplateDossier(source, part));
     const sidebar = sidebarCv
       ? await captureCvSidebarTextMetrics(source, fonts.profile, twoPageCv).catch((error: unknown) => {
-          if (!standaloneColumn) throw error;
+          if (!measuredColumn) throw error;
           return undefined;
         })
       : undefined;
     // Complex Kolumne arrangements keep their earlier native classic export.
     // Only the reviewed single-page geometry opts in to the measured sidebar.
-    if (standaloneColumn && !sidebar?.physical) {
+    if (measuredColumn && !sidebar?.physical) {
       const fallback = { ...source, settings: {
         ...source.settings, cvLayout: "classic" as const,
         flowPageTops: { ...source.settings.flowPageTops, cv: undefined },
@@ -2658,6 +2664,33 @@ async function createDossierDocxNextFromSnapshot(
         !Object.keys(source.settings.fieldStyles ?? {}).some(id => id.startsWith("cv.")))
       projectMeasuredOpeningReadingExpansion(model.cv,interior.cvPageFlow,denseContinuationTemplate);
     if (includeCv) projectCitrusClassicContactSpacing(source, model.cv);
+    if (includeCv && ["verlauf2", "verlauf3", "glow", "edge"].includes(String(source.cv.design.template)) &&
+        source.cv.data.person.foto && !source.cv.design.useElements && !source.settings.margins?.cv &&
+        !Object.keys(source.cv.elementStyles ?? {}).length &&
+        !Object.keys(source.settings.fieldStyles ?? {}).some((id) => id.startsWith("cv.")))
+      fitClassicRightPortraitName(model.cv, interior?.cvPageFlow);
+
+    // The fallback face can turn the last anchored practice line into a page
+    // of its own. Preserve the measured CV split and editable font size.
+    const practicePitch = profileCv?.denseFirstPagePracticePitchPt;
+    if (classicCv && practicePitch !== undefined && interior?.cvPageFlow?.pages === 2 &&
+        !source.cv.design.useElements && !source.settings.margins?.cv &&
+        source.settings.cvSectionGapMm == null && (source.cv.design.bodyScale ?? 1) === 1 &&
+        !Object.keys(source.cv.elementStyles ?? {}).length &&
+        !Object.keys(source.settings.fieldStyles ?? {}).some(id => id.startsWith("cv."))) {
+      const seam = model.cv.blocks.findIndex(block => block.kind === "page-break");
+      const paragraphs = seam < 0 ? [] : walkBlocks(model.cv.blocks.slice(0, seam)).filter(
+        (block): block is Paragraph => block.kind === "paragraph" &&
+          /^cv\.entry\.erfahrung:[^.]+\.description$/.test(block.id) &&
+          block.exactLineHeightPt !== undefined &&
+          block.exactLineHeightPt > practicePitch &&
+          block.runs.every(run => run.style.sizePt + 1.5 <= practicePitch),
+      );
+      if (paragraphs.length >= 6) for (const paragraph of paragraphs) {
+        paragraph.exactLineHeightPt = practicePitch;
+      }
+    }
+
     const blob = await renderDossierDocx(model, {
       part,
       wordTextFont,

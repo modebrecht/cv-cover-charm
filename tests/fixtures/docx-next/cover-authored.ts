@@ -51,7 +51,12 @@ export function authoredCoverFixture(
     input.cover.data.vorname = "Lea Sophie";
     input.cover.data.nachname = "Müller-Meier";
   }
-  if (kind === "scaled") input.cover.fontScale = 1.15;
+  if (kind === "scaled") {
+    input.cover.fontScale = 1.15;
+    // Match the original captured browser packet, not today's footer defaults.
+    b("kontakt").style.size = 11.5;
+    b("beilagen").style.size = 11.5;
+  }
   if (kind.startsWith("photo")) {
     input.cover.data.foto = photo ?? "synthetic-photo";
     Object.assign(b("foto").style, {

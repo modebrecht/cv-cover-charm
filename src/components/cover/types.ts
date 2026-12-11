@@ -222,6 +222,8 @@ export type Segment = { t: string; color?: string; weight?: number };
 export type Line = string | Segment[];
 
 export type Block = {
+  /** The authored footer slot is independent from the contact heading. */
+  independentAttachmentAnchor?: true;
   id: string;
   label: string;
   kind: BlockKind;
@@ -377,14 +379,14 @@ export const TEMPLATES: TemplateDefinition[] = [
   {
     id: "colorful",
     authoredCoverPresentation: "template-values-with-css-roles",
-    name: "Colorful",
-    description: "Kräftige Farbflächen, fröhlich",
+    name: "Petrol",
+    description: "Dunkelblau mit weichem Verlauf in Petrol",
     slots: [
-      { key: "bg", label: "Hintergrund", default: "#fffdf7" },
-      { key: "primary", label: "Farbe 1", default: "#ef4444" },
-      { key: "secondary", label: "Farbe 2", default: "#3b82f6" },
-      { key: "tertiary", label: "Farbe 3", default: "#facc15" },
-      { key: "ink", label: "Text", default: "#161616" },
+      { key: "bg", label: "Hintergrund", default: "#f5f8f6" },
+      { key: "primary", label: "Dunkelblau", default: "#152d49" },
+      { key: "secondary", label: "Petrol", default: "#225960" },
+      { key: "tertiary", label: "Heller Akzent", default: "#85afa3" },
+      { key: "ink", label: "Text", default: "#162d3a" },
     ],
   },
   {
@@ -485,7 +487,7 @@ export const TEMPLATES: TemplateDefinition[] = [
     id: "sonne",
     authoredCoverPresentation: "template-values-with-css-roles",
     name: "Sonne",
-    description: "Gelbes Band, Foto im Kreis, kräftiger Kontrast",
+    description: "Gelb und Dunkelgrau zu gleichen Teilen, Foto im Kreis",
     slots: [
       { key: "primary", label: "Signalfarbe", default: "#fbbf24" },
       { key: "bg", label: "Dunkelfläche", default: "#333333" },

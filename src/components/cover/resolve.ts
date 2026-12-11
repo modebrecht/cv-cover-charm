@@ -32,6 +32,7 @@ export function resolveLayout(
       italic: st.italic,
       tracking: st.tracking,
       uppercase: st.uppercase,
+      breakLongWords: ["kontakt", "beilagen"].includes(b.id),
     };
 
     // M5.4: Titelblatt und CV reagieren zuerst mit derselben sanften

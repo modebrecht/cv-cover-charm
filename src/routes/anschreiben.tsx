@@ -1,3 +1,13 @@
+import { resetDossierFieldTypography } from "@/lib/dossier-field-typography";
+import { resetDossierDocumentChrome } from "@/lib/dossier-chrome";
+import { setDossierPageMargins } from "@/lib/dossier-page-margins";
+import { resetLetterRichTypography } from "@/components/letter/rich-text";
+import {
+  LETTER_IMAGE_DEFAULT_WIDTH_MM,
+  LETTER_IMAGE_DEFAULT_TOP_MM,
+  LETTER_IMAGE_DEFAULT_GAP_MM,
+  LETTER_IMAGE_MAX_TOP_MM,
+} from "@/components/letter/letter-image-geometry";
 import { letterReadiness } from "@/components/letter/preflight";
 import { CoverElementImport } from "@/components/dossier/CoverElementImport";
 import { copyCoverElements, coverCopyChoices } from "@/components/dossier/cover-element-copy";
@@ -16,7 +26,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { ColorChooser } from "@/components/cover/ColorChooser";
 import { Section } from "@/components/cover/Section";
 import { ThemeToggle } from "@/components/cover/ThemeToggle";
-import { FolderOpen, History, Menu, RotateCcw, Sparkles } from "lucide-react";
+import { FolderOpen, History, Menu, MoveDiagonal2, RotateCcw, Sparkles } from "lucide-react";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { EditorDownloadMenu } from "@/components/dossier/EditorDownloadMenu";
 import { EditorMenuLabel } from "@/components/dossier/EditorMenuLabel";
@@ -793,6 +803,41 @@ function Anschreiben() {
     setTransferNote({ kind: "ok", text: "Beispieldaten eingefügt" });
   };
 
+  const resetDesign = () => {
+    keepSnapshot("Vor dem Zurücksetzen der Gestaltung", true);
+    setDesign((current) => ({
+      ...emptyLetterDesign(),
+      template: current.template,
+      colors: defaultLetterColors(current.template),
+      continuationTopMarginMm: null,
+      chromeContent: current.chromeContent,
+      freeElements: current.freeElements ? { items: current.freeElements.items, styles: {} } : undefined,
+    }));
+    setData((current) => ({
+      ...current,
+      richTextHtml: resetLetterRichTypography(current.richTextHtml),
+      importedBody: current.importedBody ? {
+        ...current.importedBody,
+        richTextHtml: resetLetterRichTypography(current.importedBody.richTextHtml),
+      } : undefined,
+      images: current.images?.map(({ id, src }, index) => ({
+        id, src, side: "right",
+        topMm: Math.min(
+          LETTER_IMAGE_MAX_TOP_MM,
+          LETTER_IMAGE_DEFAULT_TOP_MM + index * (LETTER_IMAGE_DEFAULT_WIDTH_MM + LETTER_IMAGE_DEFAULT_GAP_MM),
+        ),
+        widthMm: LETTER_IMAGE_DEFAULT_WIDTH_MM,
+        gapMm: LETTER_IMAGE_DEFAULT_GAP_MM,
+      })),
+    }));
+    setDossierPageMargins("letter", null);
+    resetDossierFieldTypography("letter");
+    resetDossierDocumentChrome("letter");
+    setPdfError(null);
+    setMenuOpen(false);
+    setTransferNote({ kind: "ok", text: "Gestaltung zurückgesetzt. Eingaben bleiben erhalten." });
+  };
+
   const resetLetter = () => {
     keepSnapshot("Vor dem Zurücksetzen", true);
     setData({
@@ -1035,6 +1080,14 @@ function Anschreiben() {
               )}
               <button
                 type="button"
+                onClick={resetDesign}
+                className="flex w-full items-center justify-between border-t px-3 py-2 text-left text-sm hover:bg-accent"
+              >
+                <EditorMenuLabel icon={MoveDiagonal2}>Gestaltung zurücksetzen</EditorMenuLabel>
+                <span className="text-xs text-muted-foreground">Eingaben bleiben</span>
+              </button>
+              <button
+                type="button"
                 onClick={() => {
                   setHistoryOpen((value) => !value);
                   setConfirmWipe(false);
@@ -1064,7 +1117,7 @@ function Anschreiben() {
               {confirmWipe ? (
                 <div className="flex items-center gap-1 border-t bg-destructive/5 px-3 py-2">
                   <span className="mr-auto text-xs font-medium text-destructive">
-                    Motivationsschreiben wirklich zurücksetzen?
+                    Motivationsschreiben wirklich leeren?
                   </span>
                   <button
                     type="button"
@@ -1092,7 +1145,7 @@ function Anschreiben() {
                   className="flex w-full items-center border-t px-3 py-2 text-left text-sm text-destructive hover:bg-destructive/10"
                 >
                   <EditorMenuLabel icon={RotateCcw}>
-                    Motivationsschreiben zurücksetzen
+                    Motivationsschreiben leeren
                   </EditorMenuLabel>
                 </button>
               )}

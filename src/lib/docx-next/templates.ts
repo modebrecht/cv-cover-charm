@@ -1,3 +1,5 @@
+import { PETROL_COVER_FADE, PETROL_COVER_FADE_HEIGHT_MM } from "../petrol-fade";
+import { STUDIO_CONTACT_RAIL, STUDIO_CV_CONTACT_RAIL } from "@/lib/studio-letter-rail";
 import { RAHMEN_COVER_RAILS } from "@/lib/rahmen-cover";
 import { CITRUS_COVER_CARD } from "@/lib/citrus-cv-head";
 import {
@@ -137,6 +139,7 @@ export type TemplateDefinition = {
     bodyBadge?: true;
     photoTransform?: { xMm: number; yMm: number; scale: number };
     photoPlaceholderFillSlot?: string;
+    photoPlaceholderAboveMotifs?: true;
     /** CSS presentation offsets after the editor resolves the saved anchoring. */
     textTransforms?: Readonly<Record<string, {
       xMm: number;
@@ -219,6 +222,8 @@ export type TemplateDefinition = {
       paperCardColorSlot?: string;
       clampBaseBandToContentTop?: true;
       chrome?: SourceCompactBandPolicy;
+      /** Keep legacy stationery only when shared compact paint is absent. */
+      omitMotifsWithCompactHead?: true;
       baseMotifs?: readonly TemplateMotif[];
       useResolvedMotifAccent?: true;
       senderMasthead?: { heightMm: number; widthMm: number };
@@ -329,6 +334,8 @@ export type TemplateDefinition = {
       reviewedDefaultFirstPageLeadMm?: number;
       /** Optical lead before experience, returned before hobbies. */
       reviewedExperienceLeadMm?: number;
+      /** Reserve a little editable description space on a genuinely dense first page. */
+      denseFirstPagePracticePitchPt?: number;
       reviewedNativeRubricBeforeTwips?: NativeRubricRoles;
       /** Narrow positive/negative native paragraph margins for verified default rubrics. */
       reviewedRubricOpticalMargins?: Partial<Record<keyof NativeRubricRoles, { before?: number; after?: number }>>;
@@ -414,7 +421,8 @@ export type TemplateDefinition = {
       leadingRubricRule?: {
         widthMm: number;
         gapMm: number;
-        fillSlot: string;
+        // No fill slot means keep the typography without a mark or its inset.
+        fillSlot?: string;
         inkSlot: string;
         trackingEm: number;
         defaultSizePt?: number;
@@ -709,15 +717,8 @@ export const PRISM: TemplateDefinition = {
         footerOpacity: 1, useResolvedPaletteDefaults: true, motifsBelowBands: true,
         prismMasthead: true,
       },
-      useResolvedMotifAccent: true,
-      motifs: [
-        { shape: "rect", xFraction: 0, widthFraction: 1, topMm: 0, heightMm: 7,
-          fillSlot: "primary" },
-        // The PDF's fixed letter signature is separate from compact chrome.
-        { shape: "path", path: "M 16 0 L 100 0 L 100 100 L 0 100 L 16 0",
-          xFraction: 156 / 210, widthFraction: 54 / 210, topMm: 15, heightMm: 7,
-          fillSlot: "secondary" },
-      ],
+      // Match the Lebenslauf: the shared compact chrome owns the whole masthead.
+      motifs: [],
     },
   },
   chrome: {
@@ -975,23 +976,9 @@ export const ORBIT: TemplateDefinition = {
   appCoverFont: {
     owner: "orbit", font: "sans", inlineTitle: true, inlineTitleMaxLines: 2,
     measureCssRoles: true, previewAnchorFlow: true, bodyBadge: true, photoPlaceholderFillSlot: "bg",
-    photoTransform: { xMm: 57, yMm: -42, scale: 0.82 },
-    textTransforms: {
-      eyebrow: { xMm: 102, yMm: -2, widthMm: 68 },
-      ortDatum: { xMm: -2, yMm: 9, widthMm: 68 },
-      name: { xMm: 0, yMm: -25, widthMm: 150 },
-      beruf: { xMm: 0, yMm: -22, widthMm: 150 },
-      lehrbeginn: { xMm: 0, yMm: -22, widthMm: 150 },
-    },
-    tonedTextBackdrop: {
-      fields: ["ortDatum"], xMm: 114, endXMm: 205, endYMm: 31,
-      slot: "primary", behindSlot: "primary", opacity: 1, whiteTint: 0,
-    },
     structuralMotifs: [
-      { shape: "circle", xFraction: 106 / 210, widthFraction: 138 / 210,
-        topMm: -34, heightMm: 138, fillSlot: "primary", paintLayer: 1 },
-      { shape: "circle", xFraction: 72 / 210, widthFraction: 82 / 210,
-        topMm: 58, heightMm: 82, fillSlot: "secondary", opacity: 0.9, paintLayer: 2 },
+      { shape: "circle", xFraction: -76 / 210, widthFraction: 330 / 210,
+        topMm: -170, heightMm: 330, fillSlot: "primary", paintLayer: 1 },
     ],
   },
   archetype: "graphic",
@@ -1039,23 +1026,8 @@ export const ORBIT: TemplateDefinition = {
       },
     ],
     motifs: [
-      {
-        shape: "circle",
-        xFraction: 106 / 210,
-        widthFraction: 138 / 210,
-        topMm: -34,
-        heightMm: 138,
-        fillSlot: "primary",
-      },
-      {
-        shape: "circle",
-        xFraction: 72 / 210,
-        widthFraction: 82 / 210,
-        topMm: 58,
-        heightMm: 82,
-        fillSlot: "secondary",
-        opacity: 0.9,
-      },
+      { shape: "circle", xFraction: -76 / 210, widthFraction: 330 / 210,
+        topMm: -170, heightMm: 330, fillSlot: "primary" },
     ],
   },
   letter: {
@@ -1070,13 +1042,7 @@ export const ORBIT: TemplateDefinition = {
         footerOpacity: 1, useResolvedPaletteDefaults: true, motifsBelowBands: true,
         orbitMasthead: true,
       },
-      motifs: [
-        // The print background's actual two border boxes use slate-200.
-        { shape: "rect", xFraction: 190 / 210, widthFraction: 20 / 210, topMm: 0, heightMm: 20,
-          stroke: { fixedColor: "E2E8F0", widthMm: 8 * 25.4 / 96 } },
-        { shape: "rect", xFraction: 189 / 210, widthFraction: 14 / 210, topMm: 24, heightMm: 14,
-          stroke: { fixedColor: "E2E8F0", widthMm: 4 * 25.4 / 96 } },
-      ],
+      motifs: [],
     },
   },
   chrome: {
@@ -1156,22 +1122,11 @@ export const COVE: TemplateDefinition = {
   appCoverFont: {
     owner: "cove", font: "sans", inlineTitle: true, inlineTitleMaxLines: 2,
     measureCssRoles: true, previewAnchorFlow: true, bodyBadge: true, photoPlaceholderFillSlot: "bg",
-    photoTransform: { xMm: 57, yMm: -59, scale: 0.82 },
-    textTransforms: {
-      eyebrow: { xMm: 0, yMm: 0, widthMm: 86, onlyDefaultGeometry: true },
-      name: { xMm: 0, yMm: -38, widthMm: 148 },
-      beruf: { xMm: 0, yMm: -35, widthMm: 148 },
-      lehrbeginn: { xMm: 0, yMm: -35, widthMm: 148 },
-    },
-    tonedTextBackdrop: {
-      fields: ["ortDatum"], xMm: 134, endXMm: 210, endYMm: 31,
-      slot: "secondary", behindSlot: "primary", opacity: 0.94, whiteTint: 0,
-    },
     structuralMotifs: [
-      { shape: "rect", xFraction: 0, widthFraction: 1, topMm: 0, heightMm: 76,
-        cornerRadiiMm: [0, 0, 46, 0], fillSlot: "primary", paintLayer: 1 },
-      { shape: "rect", xFraction: 134 / 210, widthFraction: 76 / 210, topMm: 0, heightMm: 108,
-        cornerRadiiMm: [0, 0, 0, 48], fillSlot: "secondary", opacity: 0.94, paintLayer: 2 },
+      { shape: "rect", xFraction: 0, widthFraction: 1, topMm: 0, heightMm: 54,
+        fillSlot: "primary", paintLayer: 1 },
+      { shape: "rect", xFraction: 150 / 210, widthFraction: 60 / 210, topMm: 0, heightMm: 54,
+        cornerRadiiMm: [0, 0, 0, 18], fillSlot: "secondary", opacity: 0.92, paintLayer: 2 },
     ],
   },
   archetype: "graphic",
@@ -1224,19 +1179,18 @@ export const COVE: TemplateDefinition = {
         xFraction: 0,
         widthFraction: 1,
         topMm: 0,
-        heightMm: 76,
+        heightMm: 54,
         fillSlot: "primary",
-        cornerRadiiMm: [0, 0, 46, 0],
       },
       {
         shape: "rect",
-        xFraction: 134 / 210,
-        widthFraction: 76 / 210,
+        xFraction: 150 / 210,
+        widthFraction: 60 / 210,
         topMm: 0,
-        heightMm: 108,
+        heightMm: 54,
         fillSlot: "secondary",
-        opacity: 0.94,
-        cornerRadiiMm: [0, 0, 0, 48],
+        opacity: 0.92,
+        cornerRadiiMm: [0, 0, 0, 18],
       },
     ],
   },
@@ -1250,6 +1204,7 @@ export const COVE: TemplateDefinition = {
     appSourceFlow: {
       owner: "cove", label: "Cove",
       chrome: { footerOpacity: 1, useResolvedPaletteDefaults: true, motifsBelowBands: true, coveCompactChrome: "letter" },
+      omitMotifsWithCompactHead: true,
       baseMotifs: [
         { shape: "rect", xFraction: 0, widthFraction: 1, topMm: 0, heightMm: 8, fillSlot: "primary" },
       ],
@@ -1520,7 +1475,6 @@ export const HORIZON: TemplateDefinition = {
     owner: "horizon", font: "sans", inlineTitle: true, inlineTitleMaxLines: 2,
     measureCssRoles: true, previewAnchorFlow: true, bodyBadge: true,
     gradientTextBackdrop: { decorationIds: [], boundedMasthead: true },
-    photoTransform: { xMm: 48, yMm: -18, scale: 0.82 },
     photoPlaceholderFillSlot: "bg",
     textTransforms: {
       eyebrow: { xMm: 0, yMm: 0, widthMm: 86, onlyDefaultGeometry: true },
@@ -1626,8 +1580,9 @@ export const HORIZON: TemplateDefinition = {
     keepTailTogether: true,
     appSourceFlow: {
       owner: "horizon", label: "Horizon",
+      omitMotifsWithCompactHead: true,
       chrome: { footerOpacity: 0, useResolvedPaletteDefaults: true, motifsBelowBands: true },
-      // The ten-mm stationery gradient stays behind the independent compact head.
+      // The ten-mm stationery gradient remains when compact chrome does not own the head.
       baseMotifs: [
         { shape: "rect", xFraction: 0, widthFraction: 1, topMm: 0, heightMm: 10,
           fillSlot: "primary", endSlot: "secondary", angleDeg: 90 },
@@ -1680,6 +1635,7 @@ export const HORIZON: TemplateDefinition = {
       reviewedEntryAdvanceMaxPct: 129,
       measureDefaultEntryDateAdvance: true,
       reviewBoundedTitleAdvance: true,
+      denseFirstPagePracticePitchPt: 13.25,
       owner: "horizon", label: "Horizon", measureClassicHeaderGap: true, reviewedRubricLeadMm: { following: 0.25 }, measurePlainClassicFlow: true, extraClassicTextWeights: [750, 760, 780], maxVerticalPortraitGapMm: 2,
       reviewedNativeRubricBeforeTwips: { family: 47, school: 93, experience: 98, languages: 102, listOpening: 81, listFollowing: 82, references: 83 },
       chrome: { footerOpacity: 0, useResolvedPaletteDefaults: true, motifsBelowBands: true },
@@ -1902,11 +1858,11 @@ export const LEDGER: TemplateDefinition = {
     photoTransform: { xMm: -57, yMm: -31, scale: 0.78 },
     textTransforms: {
       eyebrow: { xMm: 0, yMm: 0, widthMm: 86, onlyDefaultGeometry: true },
-      name: { xMm: 57, yMm: -45, widthMm: 112 },
-      beruf: { xMm: 57, yMm: -45, widthMm: 112 },
-      lehrbeginn: { xMm: 57, yMm: -45, widthMm: 112 },
-      kontaktTitel: { xMm: -3, yMm: 0, widthMm: 42 },
-      kontakt: { xMm: -3, yMm: 0, widthMm: 42 },
+      name: { xMm: 64, yMm: -45, widthMm: 112 },
+      beruf: { xMm: 64, yMm: -45, widthMm: 112 },
+      lehrbeginn: { xMm: 64, yMm: -45, widthMm: 112 },
+      kontaktTitel: { xMm: -9, yMm: 0, widthMm: 59 },
+      kontakt: { xMm: -9, yMm: 0, widthMm: 59 },
     },
     tonedTextBackdrop: {
       fields: ["ortDatum"], xMm: 0, endXMm: 210, endYMm: 26,
@@ -1915,7 +1871,7 @@ export const LEDGER: TemplateDefinition = {
     structuralMotifs: [
       { shape: "rect", xFraction: 0, widthFraction: 1, topMm: 0, heightMm: 26,
         fillSlot: "primary", paintLayer: 1 },
-      { shape: "rect", xFraction: 0, widthFraction: 54 / 210, topMm: 26, heightMm: 271,
+      { shape: "rect", xFraction: 0, widthFraction: 72 / 210, topMm: 26, heightMm: 271,
         fillSlot: "secondary", opacity: 0.78, paintLayer: 2 },
     ],
   },
@@ -1996,15 +1952,8 @@ export const LEDGER: TemplateDefinition = {
     keepTailTogether: true,
     appSourceFlow: {
       owner: "ledger", label: "Ledger",
-      chrome: { footerOpacity: 1, useResolvedPaletteDefaults: true, motifsBelowBands: true },
-      // The browser letter uses the flat two-part 8 mm cap. Its old long
-      // index rails are hidden; the separate compact header and footer win.
-      baseMotifs: [
-        { shape: "rect", xFraction: 0, widthFraction: 54 / 210, topMm: 0, heightMm: 8,
-          fillSlot: "secondary", opacity: 0.88 },
-        { shape: "rect", xFraction: 54 / 210, widthFraction: 156 / 210, topMm: 0, heightMm: 8,
-          fillSlot: "primary" },
-      ],
+      chrome: { footerOpacity: 1, useResolvedPaletteDefaults: true, motifsBelowBands: true,
+        ledgerMasthead: true },
       motifs: [],
     },
   },
@@ -2037,29 +1986,11 @@ export const LEDGER: TemplateDefinition = {
       reviewedRubricLeadMm: { first: -1.05, following: 0.38, defaultPaletteOnly: true, includePlainHeadings: true },
       chrome: {
         footerOpacity: 1, useResolvedPaletteDefaults: true, motifsBelowBands: true,
-        ruledCompactHeader: {
-          leftTint: { widthMm: 9, opacity: 0.4 },
-          rule: { xMm: 10, widthMm: 0.4, opacity: 0.72 },
-          writingRules: [
-            { xMm: 20, rightMm: 24, topMm: 2, heightMm: 0.3, opacity: 0.5 },
-            { xMm: 20, rightMm: 24, topMm: 4.2, heightMm: 0.3, opacity: 0.29 },
-          ],
-          bottomRule: { heightMm: 0.35, opacity: 0.62 },
-        },
+        ledgerMasthead: true,
       },
       measureClassicBody: true, measureRubricPaint: true, measuredTitleOnPaper: true,
-      leadingRubricRule: {
-        widthMm: 1.1, gapMm: 2.4, fillSlot: "cvHeading", inkSlot: "cvHeading", trackingEm: 0.075,
-      },
       singleReferenceFlow: true, compositeMotifs: true,
-      motifs: [
-        { shape: "rect", xFraction: 0, widthFraction: 54 / 210, topMm: 0, heightMm: 10,
-          fillSlot: "secondary", opacity: 0.78 },
-        { shape: "rect", xFraction: 0, widthFraction: 9 / 210, topMm: 10, heightMm: 287,
-          fillSlot: "secondary", strengthCurve: { gain: 1.8, maximum: 0.52 } },
-        { shape: "rect", xFraction: 10 / 210, widthFraction: 0.35 / 210, topMm: 10, heightMm: 287,
-          fillSlot: "primary", strengthCurve: { gain: 2.4, maximum: 0.68 } },
-      ],
+      motifs: [],
     },
   },
   pageMotifs: {
@@ -2239,6 +2170,7 @@ export const RIBBON: TemplateDefinition = {
     appSourceFlow: {
       owner: "ribbon", label: "Ribbon",
       chrome: { footerOpacity: 1, useResolvedPaletteDefaults: true, motifsBelowBands: true },
+      omitMotifsWithCompactHead: true,
       baseMotifs: [
         { shape: "rect", xFraction: 0, widthFraction: 1, topMm: 0, heightMm: 8, fillSlot: "primary" },
       ],
@@ -2457,6 +2389,7 @@ export const SUNRISE: TemplateDefinition = {
     appSourceFlow: {
       owner: "sunrise", label: "Sunrise",
       chrome: { footerOpacity: 1, useResolvedPaletteDefaults: true, motifsBelowBands: true },
+      omitMotifsWithCompactHead: true,
       baseMotifs: [
         { shape: "rect", xFraction: 0, widthFraction: 1, topMm: 0, heightMm: 10,
           fillSlot: "primary", endSlot: "secondary", angleDeg: 90 },
@@ -2524,6 +2457,7 @@ export const SUNRISE: TemplateDefinition = {
       reviewBoundedTitleAdvance: true,
       reviewedDefaultFirstPageLeadMm: -2 * 25.4 / 72,
       reviewedExperienceLeadMm: 1.75 * 25.4 / 72,
+      denseFirstPagePracticePitchPt: 13.25,
       owner: "sunrise", label: "Sunrise",
       measureClassicEntriesOnly: true,
       measureClassicEntriesDefaultPaletteOnly: true,
@@ -2552,6 +2486,7 @@ export const FOREST_FLOW: TemplateDefinition = {
     owner: "forestFlow",
     font: "sans",
     measureCssRoles: true,
+    photoPlaceholderAboveMotifs: true,
     solidTextBackdropMotif: 0,
     inlineTitle: true,
     inlineTitleMaxLines: 2,
@@ -2562,7 +2497,7 @@ export const FOREST_FLOW: TemplateDefinition = {
   margins: { top: 32, right: 23, bottom: 23, left: 34 },
   cover: {
     fontSource: "dossier",
-    margins: { top: 18, right: 14, bottom: 20, left: 7 },
+    margins: { top: 18, right: 14, bottom: 20, left: 34 },
     order: [
       "eyebrow",
       "foto",
@@ -2582,10 +2517,10 @@ export const FOREST_FLOW: TemplateDefinition = {
     photoWidthMm: 46,
     photoAlign: "right",
     fieldAlignments: {
-      eyebrow: "center",
-      ortDatum: "center",
-      kontaktTitel: "center",
-      kontakt: "center",
+      eyebrow: "left",
+      ortDatum: "left",
+      kontaktTitel: "left",
+      kontakt: "left",
       name: "left",
       beruf: "left",
       lehrbeginn: "left",
@@ -2594,7 +2529,7 @@ export const FOREST_FLOW: TemplateDefinition = {
       beilagenTitel: "right",
       beilagen: "right",
     },
-    fieldColorSlots: { eyebrow: "bg", ortDatum: "bg", kontaktTitel: "bg", kontakt: "bg" },
+    fieldColorSlots: { eyebrow: "primary", ortDatum: "ink", kontaktTitel: "primary", kontakt: "ink" },
     fieldSpaceBeforeMm: {
       name: 40,
       kontaktTitel: 120,
@@ -2619,22 +2554,22 @@ export const FOREST_FLOW: TemplateDefinition = {
             "beilagen",
           ],
         ],
-        widths: [0.2, 0.15, 0.65],
+        widths: [0.42, 0.07, 0.51],
       },
     ],
     motifs: [
       {
         shape: "rect",
         xFraction: 0,
-        widthFraction: 52 / 210,
+        widthFraction: 16 / 210,
         topMm: 0,
         heightMm: 297,
         fillSlot: "primary",
       },
       {
         shape: "rect",
-        xFraction: 52.6 / 210,
-        widthFraction: 157.4 / 210,
+        xFraction: 16.6 / 210,
+        widthFraction: 193.4 / 210,
         topMm: 0,
         heightMm: 82,
         fillSlot: "secondary",
@@ -2643,7 +2578,7 @@ export const FOREST_FLOW: TemplateDefinition = {
       },
       {
         shape: "rect",
-        xFraction: 52 / 210,
+        xFraction: 16 / 210,
         widthFraction: 0.8 / 210,
         topMm: 0,
         heightMm: 82,
@@ -2715,7 +2650,7 @@ export const FOREST_FLOW: TemplateDefinition = {
       chrome: {
         footerOpacity: 0,
         useResolvedPaletteDefaults: true,
-        paleCanopy: true,
+        transparentDefaultChrome: true,
         motifsBelowBands: true,
       },
       documentEyebrow: true,
@@ -2723,11 +2658,10 @@ export const FOREST_FLOW: TemplateDefinition = {
       leadingRubricRule: {
         widthMm: 0.8,
         gapMm: 2.5,
-        fillSlot: "secondary",
         inkSlot: "primary",
         trackingEm: 0.025,
       },
-      motifs: [
+      baseMotifs: [
         {
           shape: "rect",
           xFraction: 0,
@@ -2736,6 +2670,8 @@ export const FOREST_FLOW: TemplateDefinition = {
           heightMm: 297,
           fillSlot: "primary",
         },
+      ],
+      motifs: [
         {
           shape: "circle",
           xFraction: 5 / 210,
@@ -2947,6 +2883,7 @@ export const VIOLET_PULSE: TemplateDefinition = {
     keepTailTogether: true,
     appSourceFlow: {
       owner: "violetPulse", label: "Violet Pulse",
+      omitMotifsWithCompactHead: true,
       chrome: { footerOpacity: 1, useResolvedPaletteDefaults: true, motifsBelowBands: true },
       // The right-shifted gradient is cropped at the physical edge, not rescaled.
       motifs: [
@@ -2978,6 +2915,7 @@ export const VIOLET_PULSE: TemplateDefinition = {
       reviewedEntryAdvanceMaxPct: 129,
       measureDefaultEntryDateAdvance: true,
       reviewBoundedTitleAdvance: true,
+      denseFirstPagePracticePitchPt: 13.25,
       owner: "violetPulse", label: "Violet Pulse", measureClassicHeaderGap: true, reviewedRubricLeadMm: { following: 0.25 }, measurePlainClassicFlow: true, extraClassicTextWeights: [750, 760, 780], maxVerticalPortraitGapMm: 2,
       reviewedNativeRubricBeforeTwips: { family: 47, school: 93, experience: 98, languages: 102, listOpening: 81, listFollowing: 82, references: 83 },
       chrome: { footerOpacity: 1, useResolvedPaletteDefaults: true, motifsBelowBands: true },
@@ -3312,7 +3250,7 @@ export const STUDIO_2: TemplateDefinition = {
       },
       motifs: [
         { shape: "rect", xFraction: 57.73 / 210, widthFraction: 152.27 / 210,
-          topMm: 0, heightMm: 33.73, fillSlot: "primary", angleDeg: 108,
+          topMm: 0, heightMm: 33.73, fillSlot: "secondary", angleDeg: 108,
           linearVeil: { tint: "FFFFFF", stops: [
             { offsetPct: 0, opacity: 0.18 }, { offsetPct: 52, opacity: 0.037 }, { offsetPct: 100, opacity: 0.037 },
           ] } },
@@ -4002,20 +3940,22 @@ function diagonalCornerMotifs(width: number, height: number, opacity: number): r
   ];
 }
 
+const DIAGONAL_STATIONERY_CORNERS = diagonalCornerMotifs(22, 15, 0.92);
+
 /** Authored corner blocks plus native asymmetric hero/callout composition. */
 export const DIAGONAL: TemplateDefinition = {
   id: "diagonal",
   regularSameTemplateDossier: { owner: "diagonal" },
   appCoverFont: {
     owner: "diagonal", font: "sans", inlineTitle: true, inlineTitleMaxLines: 2,
-    inlineTitlePrefix: { scale: 0.38, lineHeight: 1.15, trackingEm: 0.14, afterMm: 2 },
+    inlineTitlePrefix: { scale: 0.34, lineHeight: 1.15, trackingEm: 0.14, afterMm: 2 },
     measureCssRoles: true, bodyBadge: true, photoPlaceholderFillSlot: "bg",
     authoredSolidTriangleIds: ["decor-diagonal-top", "decor-diagonal-bottom"],
     stackedBackdrop: true,
     filledBackdropIds: ["decor-diagonal-top", "decor-diagonal-bottom"],
   },
   archetype: "graphic",
-  typography: { font: "Arial", bodyPt: 10.5, namePt: 24, headingPt: 12, heroPt: 27 },
+  typography: { font: "Arial", bodyPt: 10.5, namePt: 24, headingPt: 12, heroPt: 30 },
   colors: { ink: "172033", accent: "2B7A9B", paper: "F8FAFC" },
   margins: { top: 24, right: 24, bottom: 22, left: 34 },
   cover: {
@@ -4038,8 +3978,8 @@ export const DIAGONAL: TemplateDefinition = {
     ],
     align: "left",
     heroSpaceMm: 0,
-    photoWidthMm: 34,
-    photoAlign: "right",
+    photoWidthMm: 45,
+    photoAlign: "left",
     decorationPlacement: "first-header",
     fieldAlignments: {
       name: "left",
@@ -4081,8 +4021,8 @@ export const DIAGONAL: TemplateDefinition = {
     keepTailTogether: true,
     appSourceFlow: {
       owner: "diagonal", label: "Diagonal",
-      chrome: { footerOpacity: 1, useResolvedPaletteDefaults: true, motifsBelowBands: true, cornerCompactChrome: true },
-      baseMotifs: diagonalCornerMotifs(22, 15, 0.92),
+      chrome: { footerOpacity: 1, useResolvedPaletteDefaults: true, motifsBelowBands: true, transparentDefaultChrome: true },
+      baseMotifs: DIAGONAL_STATIONERY_CORNERS,
       motifs: [],
     },
   },
@@ -4105,57 +4045,18 @@ export const DIAGONAL: TemplateDefinition = {
     sectionSpaceMm: 4, headingRule: false, sidebarFraction: 0.3,
     appClassicFlow: {
       owner: "diagonal", label: "Diagonal",
+      denseFirstPagePracticePitchPt: 12.5,
       reviewedRubricLeadMm: { first: -0.34, following: -0.12, betweenLanguagesAndLists: -0.69,
         defaultPaletteOnly: true, includePlainHeadings: true },
-      chrome: { footerOpacity: 1, useResolvedPaletteDefaults: true, motifsBelowBands: true, cornerCompactChrome: true },
+      chrome: { footerOpacity: 1, useResolvedPaletteDefaults: true, motifsBelowBands: true, transparentDefaultChrome: true },
       measureClassicBody: true, measurePlainClassicFlow: true, measuredTitleOnPaper: true, measureRubricPaint: true,
       singleReferenceFlow: true, compositeMotifs: true,
-      baseMotifs: diagonalCornerMotifs(30, 22, 0.96), motifs: [],
+      baseMotifs: DIAGONAL_STATIONERY_CORNERS, motifs: [],
     },
   },
   pageMotifs: {
-    letter: [
-      {
-        shape: "path",
-        path: "M 0 0 L 100 0 L 0 100",
-        xFraction: 0,
-        widthFraction: 22 / 210,
-        topMm: 0,
-        heightMm: 15,
-        fillSlot: "primary",
-        opacity: 0.92,
-      },
-      {
-        shape: "path",
-        path: "M 100 0 L 100 100 L 0 100",
-        xFraction: 188 / 210,
-        widthFraction: 22 / 210,
-        topMm: 282,
-        heightMm: 15,
-        fillSlot: "primary",
-        opacity: 0.92,
-      },
-    ],
-    cv: [
-      {
-        shape: "path",
-        path: "M 0 0 L 100 0 L 0 100",
-        xFraction: 0,
-        widthFraction: 30 / 210,
-        topMm: 0,
-        heightMm: 22,
-        fillSlot: "primary",
-      },
-      {
-        shape: "path",
-        path: "M 100 0 L 100 100 L 0 100",
-        xFraction: 180 / 210,
-        widthFraction: 30 / 210,
-        topMm: 275,
-        heightMm: 22,
-        fillSlot: "primary",
-      },
-    ],
+    letter: DIAGONAL_STATIONERY_CORNERS,
+    cv: DIAGONAL_STATIONERY_CORNERS,
   },
   artwork: [],
 };
@@ -4596,15 +4497,22 @@ export const SERIOES: TemplateDefinition = {
     ],
   },
 };
-/** Saturated geometric candidate; editable cover cells grow independently of page paint. */
+/** Petrol: a bounded navy-to-paper fade behind editable cover fields. */
 export const COLORFUL: TemplateDefinition = {
   ...BRIEF,
   id: "colorful",
   regularSameTemplateDossier: { owner: "colorful" },
-  appCoverFont: { owner: "colorful", font: "sans", measureCssRoles: true },
+  appCoverFont: {
+    owner: "colorful", font: "sans", measureCssRoles: true, previewAnchorFlow: true,
+    photoPlaceholderFillSlot: "bg",
+    structuralMotifs: [
+      { shape: "rect", xFraction: 0, widthFraction: 1, topMm: 0, heightMm: PETROL_COVER_FADE_HEIGHT_MM,
+        fillSlot: "primary", angleDeg: 180, paintLayer: 1, gradientStops: PETROL_COVER_FADE },
+    ],
+  },
   archetype: "graphic",
   typography: { font: "Arial", bodyPt: 10.5, namePt: 24, headingPt: 12, heroPt: 34 },
-  colors: { ink: "161616", accent: "EF4444", paper: "FFFDF7" },
+  colors: { ink: "162D3A", accent: "225960", paper: "F5F8F6" },
   interiorPaletteSource: "dossier",
   margins: { top: 30, right: 22, bottom: 22, left: 24 },
   cover: {
@@ -4654,10 +4562,11 @@ export const COLORFUL: TemplateDefinition = {
     keepTailTogether: true,
     appSourceFlow: {
       owner: "colorful",
-      label: "Colorful",
-      chrome: { footerOpacity: 1, useResolvedPaletteDefaults: true, motifsBelowBands: true },
+      label: "Petrol",
+      chrome: { footerOpacity: 1, useResolvedPaletteDefaults: true, motifsBelowBands: true,
+        defaultGradient: { angleDeg: 90, middlePct: 67, endSlot: "tertiary" } },
       baseMotifs: [
-        { shape: "rect", xFraction: 0, widthFraction: 1, topMm: 0, heightMm: 13, fillSlot: "primary" },
+        { shape: "rect", xFraction: 0, widthFraction: 1, topMm: 0, heightMm: 4, fillSlot: "primary" },
         { shape: "rect", xFraction: 0, widthFraction: 1, topMm: 293, heightMm: 4, fillSlot: "secondary" },
       ],
       motifs: [],
@@ -4673,7 +4582,7 @@ export const COLORFUL: TemplateDefinition = {
       surfaceSource: "descriptor",
       fillSlot: "primary",
       accentSlot: "secondary",
-      compactFirstMm: 13,
+      compactFirstMm: 4,
       compactContinuationMm: 14,
     },
   },
@@ -4687,11 +4596,12 @@ export const COLORFUL: TemplateDefinition = {
       reviewBoundedTitleAdvance: true,
       owner: "colorful",
       measureDefaultEntryAdvance: true, reviewedEntryAdvanceMaxPct: 129,
-      label: "Colorful", measureClassicContactWithPortrait: true, measureClassicEntriesOnly: true,
+      label: "Petrol", measureClassicContactWithPortrait: true, measureClassicEntriesOnly: true,
       reviewedNativeRubricBeforeTwips: { family: 184, school: 50, experience: 59, languages: 72, listOpening: 21, listFollowing: 60, references: 59 },
       reviewedDefaultStraightRubricRuleLeadMm: 0.74,
       reviewedCompactRowBoundaries: true,
-      chrome: { footerOpacity: 1, useResolvedPaletteDefaults: true, motifsBelowBands: true },
+      chrome: { footerOpacity: 1, useResolvedPaletteDefaults: true, motifsBelowBands: true,
+        defaultGradient: { angleDeg: 90, middlePct: 67, endSlot: "tertiary" } },
       measureClassicBody: true,
       measuredHeaderCard: {
         ruleSlot: "secondary",
@@ -4741,7 +4651,7 @@ export const BLOCKIG: TemplateDefinition = {
     stackedBackdrop: true,
     measureCssRoles: true,
     previewAnchorFlow: true,
-    filledBackdropIds: ["decor-bottom-block"],
+    filledBackdropIds: ["decor-top-block", "decor-bottom-block"],
   },
   colors: { ink: "111111", accent: "F97316", paper: "F4F4F2" },
   typography: { font: "Arial", bodyPt: 10.5, namePt: 24, headingPt: 12, heroPt: 29 },
@@ -4763,7 +4673,7 @@ export const BLOCKIG: TemplateDefinition = {
           ["anTitel", "empfaenger", "beilagenTitel", "beilagen"],
         ],
         widths: [48, 129],
-        cellSurfaceElementIds: ["decor-bottom-block", null],
+        cellSurfaceElementIds: ["decor-top-block", null],
         beforeMm: 26,
       },
     ],
@@ -5255,7 +5165,7 @@ export const SONNE: TemplateDefinition = {
     stackedBackdrop: true,
     filledBackdropIds: ["decor-top-field"],
     authoredVisibleDecorationIds: ["decor-photo-circle"],
-    boundedBackdropFields: ["kicker"],
+    boundedBackdropFields: ["kicker", "lehrbeginn"],
     textTransforms: { kicker: { xMm: 0, yMm: 0, widthMm: 83, onlyDefaultGeometry: true } },
     bodyBadge: true,
   },
@@ -5284,7 +5194,7 @@ export const SONNE: TemplateDefinition = {
     ],
     align: "left",
     photoAlign: "center",
-    photoWidthMm: 78,
+    photoWidthMm: 62,
     heroSpaceMm: 4,
     heroStartFields: ["name", "kicker", "beruf"],
     heroInRows: true,
@@ -5324,16 +5234,8 @@ export const SONNE: TemplateDefinition = {
     appSourceFlow: {
       owner: "sonne",
       label: "Sonne",
-      chrome: { footerOpacity: 1, useResolvedPaletteDefaults: true, motifsBelowBands: true },
-      clampBaseBandToContentTop: true,
-      useResolvedMotifAccent: true,
-      baseMotifs: [
-        // Same maximum and per-page content-top cap as edel-stationery.css.
-        { shape: "rect", xFraction: 0, widthFraction: 1, topMm: 0, heightMm: 38, fillSlot: "primary" },
-      ],
-      motifs: [
-        { shape: "circle", xFraction: 174 / 210, widthFraction: 24 / 210, topMm: 5, heightMm: 24, fillSlot: "accent", opacity: 0.26 },
-      ],
+      chrome: { footerOpacity: 1, useResolvedPaletteDefaults: true },
+      motifs: [],
     },
   },
   chrome: {
@@ -5359,7 +5261,7 @@ export const SONNE: TemplateDefinition = {
     appClassicFlow: {
       owner: "sonne",
       label: "Sonne",
-      chrome: { footerOpacity: 1, useResolvedPaletteDefaults: true, solarSeal: true },
+      chrome: { footerOpacity: 1, useResolvedPaletteDefaults: true },
       measureClassicBody: true,
       measurePlainClassicFlow: true,
       documentEyebrow: true,
@@ -5390,52 +5292,19 @@ export const SONNE: TemplateDefinition = {
     ],
   },
 };
-const STUDIO_LETTER_MOTIFS: readonly TemplateMotif[] = [
-  {
-    shape: "rect",
-    xFraction: 0,
-    widthFraction: 20 / 210,
-    topMm: 0,
-    heightMm: 297,
-    fillSlot: "primary",
-  },
-  {
-    shape: "rect",
-    xFraction: 0,
-    widthFraction: 20 / 210,
-    topMm: 20,
-    heightMm: 24,
-    fillSlot: "accent",
-  },
-];
-const STUDIO_CV_MOTIFS: readonly TemplateMotif[] = [
-  {
-    shape: "rect",
-    xFraction: 0,
-    widthFraction: 20 / 210,
-    topMm: 0,
-    heightMm: 297,
-    fillSlot: "primary",
-  },
-  {
-    shape: "rect",
-    xFraction: 20 / 210,
-    widthFraction: 190 / 210,
-    topMm: 24,
-    heightMm: 10,
-    fillSlot: "accent",
-    repeat: "first",
-  },
-  {
-    shape: "rect",
-    xFraction: 20 / 210,
-    widthFraction: 190 / 210,
-    topMm: 0,
-    heightMm: 10,
-    fillSlot: "accent",
-    repeat: "continuation",
-  },
-];
+const STUDIO_SIDE_RAIL: TemplateMotif = {
+  shape: "rect", xFraction: 0, widthFraction: STUDIO_CONTACT_RAIL.widthMm / 210,
+  topMm: 0, heightMm: 297, fillSlot: "primary",
+};
+const STUDIO_SIDE_ACCENT: TemplateMotif = {
+  shape: "rect", xFraction: 0, widthFraction: STUDIO_CONTACT_RAIL.widthMm / 210,
+  topMm: STUDIO_CONTACT_RAIL.topMm, heightMm: STUDIO_CONTACT_RAIL.heightMm,
+  fillSlot: "accent", repeat: "first",
+};
+export const STUDIO_CV_SIDE_ACCENT: TemplateMotif = {
+  ...STUDIO_SIDE_ACCENT,
+  topMm: STUDIO_CV_CONTACT_RAIL.topMm, heightMm: STUDIO_CV_CONTACT_RAIL.heightMm,
+};
 /** Legacy Studio's two editable cover lanes and quieter repeating interior column. */
 export const STUDIO: TemplateDefinition = {
   ...BRIEF,
@@ -5449,6 +5318,9 @@ export const STUDIO: TemplateDefinition = {
     filledBackdropIds: ["decor-side-column", "decor-name-band"],
     bodyBadge: true,
     textTransforms: {
+      // Leave five millimetres inside the 72 mm rail while allowing
+      // the editable contact email to fit with either supported font.
+      kontakt: { xMm: 0, yMm: 0, widthMm: 55, onlyDefaultGeometry: true },
       beilagen: { xMm: 24, yMm: 0, widthMm: 56, onlyDefaultGeometry: true },
       beilagenTitel: { xMm: 24, yMm: 0, widthMm: 56, onlyDefaultGeometry: true },
       ortDatum: { xMm: 0, yMm: 0, widthMm: 49, onlyDefaultGeometry: true },
@@ -5524,12 +5396,8 @@ export const STUDIO: TemplateDefinition = {
       owner: "studio",
       label: "Studio",
       chrome: { footerOpacity: 1, useResolvedPaletteDefaults: true, motifsBelowBands: true },
-      baseMotifs: [
-        { shape: "rect", xFraction: 0, widthFraction: 20 / 210, topMm: 0, heightMm: 297, fillSlot: "primary" },
-      ],
-      motifs: [
-        { shape: "rect", xFraction: 0, widthFraction: 20 / 210, topMm: 20, heightMm: 24, fillSlot: "accent" },
-      ],
+      baseMotifs: [STUDIO_SIDE_RAIL],
+      motifs: [STUDIO_SIDE_ACCENT],
     },
   },
   chrome: {
@@ -5551,7 +5419,6 @@ export const STUDIO: TemplateDefinition = {
     ...BRIEF.cv,
     appClassicFlow: {
       reviewedDefaultDatedWindow: { from: "practice", leadTwips: 12 },
-      reviewedDefaultColumnPaint: true,
       reviewedDefaultRubricPaintOffsetPt: 1,
       reviewedDefaultRubricCasing: "caps",
       measureDefaultEntryAdvance: true,
@@ -5570,10 +5437,8 @@ export const STUDIO: TemplateDefinition = {
       classicTextLineHeight: 1.02,
       dateContentGapMm: 1.8,
       singleReferenceFlow: true,
-      baseMotifs: [
-        { shape: "rect", xFraction: 0, widthFraction: 72 / 210, topMm: 0, heightMm: 297, fillSlot: "primary" },
-      ],
-      motifs: [],
+      baseMotifs: [STUDIO_SIDE_RAIL],
+      motifs: [STUDIO_CV_SIDE_ACCENT],
     },
   },
   pageMotifs: {
@@ -5588,8 +5453,8 @@ export const STUDIO: TemplateDefinition = {
         repeat: "continuation",
       },
     ],
-    letter: STUDIO_LETTER_MOTIFS,
-    cv: STUDIO_CV_MOTIFS,
+    letter: [STUDIO_SIDE_RAIL, STUDIO_SIDE_ACCENT],
+    cv: [STUDIO_SIDE_RAIL, STUDIO_CV_SIDE_ACCENT],
   },
 };
 const EDEL_DARK_INTERIOR_FRAME: readonly TemplateMotif[] = [
@@ -5812,10 +5677,10 @@ const GALLERY_COVER_MOTIFS: readonly TemplateMotif[] = [
     shape: "rect",
     repeat: "first",
     paintLayer: 1,
-    xFraction: 138 / 210,
-    widthFraction: 72 / 210,
-    topMm: 0,
-    heightMm: 158,
+    xFraction: 0,
+    widthFraction: 1,
+    topMm: 44,
+    heightMm: 88,
     fillSlot: "primary",
     cornerRadiiMm: [0, 0, 0, 24],
   },
@@ -5825,38 +5690,33 @@ const GALLERY_COVER_MOTIFS: readonly TemplateMotif[] = [
     repeat: "first",
     xFraction: 0,
     widthFraction: 1,
-    topMm: 232,
-    heightMm: 65,
+    topMm: 225,
+    heightMm: 72,
     fillSlot: "secondary",
-    opacity: 0.82,
+    opacity: 0.50,
     cornerRadiiMm: [18, 0, 0, 0],
   },
 ];
-/** Portrait tower and grounded callout, using native editable rows and shared CV flow. */
+const GALLERY_INTERIOR_MOTIFS: readonly TemplateMotif[] = [
+  { shape: "rect", paintLayer: 1, xFraction: 201 / 210, widthFraction: 9 / 210,
+    topMm: 0, heightMm: 297, fillSlot: "primary" },
+  { shape: "rect", paintLayer: 2, xFraction: 0, widthFraction: 1,
+    topMm: 287, heightMm: 10, fillSlot: "secondary", opacity: 0.72,
+    cornerRadiiMm: [8, 0, 0, 0] },
+];
+
+/** Editorial name band, with native editable text and shared interior flow. */
 export const GALLERY: TemplateDefinition = {
   ...EDGE,
   id: "gallery",
   regularSameTemplateDossier: { owner: "gallery" },
   appCoverFont: {
-    owner: "gallery", font: "sans", inlineTitle: true, inlineTitleMaxLines: 2,
+    owner: "gallery", font: "sans", inlineTitle: true, inlineTitleMaxLines: 3,
+    inlineTitleAllowWrapping: true,
     measureCssRoles: true, previewAnchorFlow: true, bodyBadge: true, photoPlaceholderFillSlot: "bg",
-    photoTransform: { xMm: 62, yMm: -39, scale: 0.78 },
-    textTransforms: {
-      eyebrow: { xMm: 124, yMm: 8, widthMm: 54 },
-      ortDatum: { xMm: 22, yMm: 82, widthMm: 58 },
-      name: { xMm: -2, yMm: -72, widthMm: 102 },
-      beruf: { xMm: -2, yMm: -72, widthMm: 102 },
-      lehrbeginn: { xMm: -2, yMm: -72, widthMm: 102 },
-      kontaktTitel: { xMm: 0, yMm: -1 }, kontakt: { xMm: 0, yMm: -1 },
-      anTitel: { xMm: 0, yMm: -1 }, empfaenger: { xMm: 0, yMm: -1 },
-    },
-    tonedTextBackdrop: {
-      fields: ["ortDatum"], xMm: 138, endXMm: 208, endYMm: 126,
-      slot: "primary", behindSlot: "primary", opacity: 1, whiteTint: 0,
-    },
     readingBackdrop: {
-      fields: ["kontakt", "empfaenger", "beilagen"], slot: "secondary", opacity: 0.82,
-      bounds: { leftMm: 10, topMm: 250, rightMm: 202, bottomMm: 295 },
+      fields: ["kontakt", "empfaenger", "beilagen"], slot: "secondary", opacity: 0.50,
+      bounds: { leftMm: 10, topMm: 245, rightMm: 202, bottomMm: 295 },
     },
     structuralMotifs: GALLERY_COVER_MOTIFS,
   },
@@ -5916,16 +5776,7 @@ export const GALLERY: TemplateDefinition = {
     appSourceFlow: {
       owner: "gallery", label: "Gallery",
       chrome: { footerOpacity: 1, useResolvedPaletteDefaults: true, motifsBelowBands: true, transparentDefaultChrome: true },
-      baseMotifs: [
-        { shape: "rect", paintLayer: 1, xFraction: 201 / 210, widthFraction: 9 / 210,
-          topMm: 0, heightMm: 297, fillSlot: "primary" },
-      ],
-      motifs: [
-        // The named letter motif is positioned inside a wrapper at 5 / 18 mm.
-        // Its bottom-aligned 10-mm strip actually prints at y42–52, not at the foot.
-        { shape: "rect", paintLayer: 2, xFraction: 5 / 210, widthFraction: 205 / 210,
-          topMm: 42, heightMm: 10, fillSlot: "secondary", opacity: 0.68, cornerRadiiMm: [8, 0, 0, 0] },
-      ],
+      motifs: GALLERY_INTERIOR_MOTIFS,
     },
   },
   chrome: { ...EDGE.chrome, footerSurfaceSlot: "secondary" },
@@ -5939,66 +5790,20 @@ export const GALLERY: TemplateDefinition = {
       reviewBoundedTitleAdvance: true,
       reviewedDefaultFirstPageLeadMm: -2 * 25.4 / 72,
       reviewedExperienceLeadMm: 1.75 * 25.4 / 72,
+      denseFirstPagePracticePitchPt: 13.25,
       owner: "gallery", label: "Gallery",
       measureClassicEntriesOnly: true,
       reviewedRubricLeadMm: { first: -2.8, following: 0.63, portraitGapCap: 2, defaultPaletteOnly: true },
       chrome: { footerOpacity: 1, useResolvedPaletteDefaults: true, motifsBelowBands: true, transparentDefaultChrome: true },
       measureClassicBody: true, measuredTitleOnPaper: true, measureRubricPaint: true,
       singleReferenceFlow: true, compositeMotifs: true,
-      motifs: [
-        { shape: "rect", paintLayer: 1, xFraction: 184 / 210, widthFraction: 26 / 210,
-          topMm: 0, heightMm: 297, fillSlot: "primary", opacity: 0.96 },
-        { shape: "rect", paintLayer: 2, xFraction: 0, widthFraction: 1,
-          topMm: 279, heightMm: 18, fillSlot: "secondary", opacity: 0.6912, cornerRadiiMm: [12, 0, 0, 0] },
-      ],
+      motifs: GALLERY_INTERIOR_MOTIFS,
     },
   },
   pageMotifs: {
     cover: GALLERY_COVER_MOTIFS,
-    letter: [
-      {
-        shape: "rect",
-        paintLayer: 1,
-        xFraction: 201 / 210,
-        widthFraction: 9 / 210,
-        topMm: 0,
-        heightMm: 297,
-        fillSlot: "primary",
-      },
-      {
-        shape: "rect",
-        paintLayer: 2,
-        xFraction: 0,
-        widthFraction: 1,
-        topMm: 287,
-        heightMm: 10,
-        fillSlot: "secondary",
-        opacity: 0.68,
-        cornerRadiiMm: [8, 0, 0, 0],
-      },
-    ],
-    cv: [
-      {
-        shape: "rect",
-        paintLayer: 1,
-        xFraction: 184 / 210,
-        widthFraction: 26 / 210,
-        topMm: 0,
-        heightMm: 297,
-        fillSlot: "primary",
-      },
-      {
-        shape: "rect",
-        paintLayer: 2,
-        xFraction: 0,
-        widthFraction: 1,
-        topMm: 279,
-        heightMm: 18,
-        fillSlot: "secondary",
-        opacity: 0.72,
-        cornerRadiiMm: [12, 0, 0, 0],
-      },
-    ],
+    letter: GALLERY_INTERIOR_MOTIFS,
+    cv: GALLERY_INTERIOR_MOTIFS,
   },
 };
 /** Authored column becomes an editable, growing native contact cell; shared CV flow is unchanged. */
@@ -6687,17 +6492,11 @@ export const VERLAUF: TemplateDefinition = {
       measureClassicBody: true,
       measureClassicHeaderGap: true,
       measureRubricPaint: true,
+      measuredTitleOnPaper: true,
       softGradientRubric: true,
       singleReferenceFlow: true,
       motifGroupColorSlots: ["primary", "secondary"],
-      baseMotifs: [
-        VERLAUF_CARD[0],
-        { ...SOFT_CARD, paintLayer: 2, repeat: "first" },
-        { shape: "rect", xFraction: 0, widthFraction: 1, topMm: 46, heightMm: 251,
-          fillSlot: "sheet", cornerRadiiMm: [14, 0, 0, 0], paintLayer: 3, repeat: "first" },
-        { shape: "rect", xFraction: 0, widthFraction: 1, topMm: 10, heightMm: 277,
-          fillSlot: "sheet", paintLayer: 3, repeat: "continuation" },
-      ],
+      baseMotifs: VERLAUF_CARD,
       motifs: [],
     },
   },
@@ -6848,21 +6647,10 @@ const AURORA: TemplateDefinition = {
       chrome: {
         footerOpacity: 1,
         useResolvedPaletteDefaults: true,
-        motifsBelowBands: true,
+        defaultGradient: { angleDeg: 100, middlePct: 56 },
       },
       useResolvedMotifAccent: true,
-      // The letter's stationery is separate from the 128 mm title-page hero.
-      // Its decorative gradient blends into the underlying solid blue field;
-      // the user's compact head and foot are painted above that field.
-      baseMotifs: [
-        { shape: "rect", xFraction: 0, widthFraction: 1, topMm: 0, heightMm: 56, fillSlot: "primary", repeat: "first" },
-        { shape: "rect", xFraction: 0, widthFraction: 1, topMm: 0, heightMm: 14, fillSlot: "primary", repeat: "continuation" },
-        { shape: "rect", xFraction: 0, widthFraction: 1, topMm: 292, heightMm: 5, fillSlot: "accent" },
-      ],
-      motifs: [
-        { shape: "rect", xFraction: 0, widthFraction: 1, topMm: 0, heightMm: 56, fillSlot: "primary", endSlot: "secondary", angleDeg: 90, repeat: "first" },
-        { shape: "rect", xFraction: 0, widthFraction: 1, topMm: 0, heightMm: 14, fillSlot: "primary", endSlot: "secondary", angleDeg: 90, repeat: "continuation" },
-      ],
+      motifs: [],
     },
   },
   chrome: {

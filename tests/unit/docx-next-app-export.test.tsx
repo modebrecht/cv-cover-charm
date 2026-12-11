@@ -39,6 +39,7 @@ test("Studio and Sonne preserve saved geometry instead of silently narrowing edi
   const seed = source.cover.blocks.find((block) => block.kind === "text")!;
   for (const [template, id, expected] of [
     ["studio", "beilagen", 56],
+    ["studio", "kontakt", 55],
     ["sonne", "kicker", 83],
   ] as const) {
     const cover = { ...source.cover, template };
@@ -1386,9 +1387,13 @@ test("Sonne letter band ends before flowing text on the first and continuation p
   });
   source.settings.flowPageTops = { letter: { firstMm: 16, continuationMm: 12 } };
   const { letter } = buildAppDocxNextModel(source, {}, "letter");
-  for (const [repeat, heightMm] of [["first", 16], ["continuation", 12]] as const)
-    expect(letter.headerShapes?.find((shape) => shape.id === `letter.artwork.motif.${repeat}:0.base`))
-      .toMatchObject({ repeat, heightMm, fill: { color: "FBBF24" } });
+  const goldBands = letter.headerShapes?.filter((shape) =>
+    shape.id.startsWith("letter.compact.header") && shape.fill?.color === "FBBF24");
+  expect(goldBands).toHaveLength(1);
+  expect(goldBands?.[0]).toMatchObject({ yMm: 0, heightMm: 4 });
+  expect(goldBands![0].yMm + goldBands![0].heightMm).toBeLessThan(12);
+  expect(letter.headerShapes?.some(({ id }) => id.startsWith("letter.artwork.motif.")) ?? false)
+    .toBe(false);
 });
 
 test("compact source Letter compensates native baseline and wrapping without changing fields", () => {

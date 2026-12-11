@@ -49,7 +49,7 @@ describe("Sonne growing native hero and image zone", () => {
     const input = sonneFixture("images", "data:image/png;base64/test");
     expect(
       walkBlocks(buildDossierDocModel(input).cover.blocks).find((b) => b.id === "cover.photo"),
-    ).toMatchObject({ kind: "image", widthMm: 78, frame: { heightRatio: 1, radiusMm: 999 } });
+    ).toMatchObject({ kind: "image", widthMm: 62, frame: { heightRatio: 1, radiusMm: 999 } });
     input.cover.blocks.find((b) => b.id === "decor-top-field")!.style.gradFrom = "primary";
     expect(() => buildDossierDocModel(input)).toThrow(
       "native cover surfaces require solid unbordered rectangles",

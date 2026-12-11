@@ -159,7 +159,7 @@ div:is(
   opacity: var(--dossier-motif-opacity, 1) !important;
 }
 
-/* CV: substantial but restrained Plum portrait tower on the right. */
+/* The two inner pages echo the cover with a slim Plum rail. */
 [data-dossier-document="cv"][data-cv-template="gallery"][data-cv-template="gallery"]
   [data-cv-background="motif"]
   > [data-dossier-sheet-background="gallery"]
@@ -170,7 +170,7 @@ div:is(
   right: 0 !important;
   top: 0 !important;
   bottom: 0 !important;
-  width: 26mm !important;
+  width: 9mm !important;
   height: auto !important;
   border: 0 !important;
   border-radius: 0 !important;
@@ -193,9 +193,9 @@ div:is(
   top: auto !important;
   bottom: 0 !important;
   width: auto !important;
-  height: 18mm !important;
+  height: 10mm !important;
   border: 0 !important;
-  border-radius: 12mm 0 0 0 !important;
+  border-radius: 8mm 0 0 0 !important;
   clip-path: none !important;
   transform: none !important;
   filter: none !important;
@@ -215,9 +215,9 @@ div:is(
 [data-dossier-document="cv"][data-cv-template="gallery"][data-cv-template="gallery"]
   [data-cv-surface][data-cv-surface] {
   left: 0 !important;
-  right: 26mm !important;
+  right: 9mm !important;
   top: 0 !important;
-  bottom: 18mm !important;
+  bottom: 10mm !important;
   border: 0 !important;
   border-radius: 0 !important;
   box-shadow: none !important;
@@ -301,6 +301,15 @@ div:is(
   color: var(--chrome-ink) !important;
 }
 
+/* Gallery's foot is page-anchored, not relative to the old portrait card. */
+[data-letter-canvas][data-letter-template="gallery"][data-letter-template="gallery"]
+  [data-letter-fresh-template="gallery"]
+  [data-letter-decorative-motif-layer="portrait-block"] {
+  inset: 0 !important;
+  width: auto !important;
+  height: auto !important;
+}
+
 /* Letter uses FreshLetterBackground, not DossierSheetBackground. Target its
  * named motifs directly so later legacy integrity rules cannot recreate the
  * old tiny top-left block + detached Sand card hybrid. */
@@ -317,7 +326,7 @@ div:is(
   border: 0 !important;
   border-radius: 0 !important;
   transform: none !important;
-  opacity: 1 !important;
+  opacity: var(--dossier-motif-opacity, 1) !important;
 }
 
 [data-letter-canvas][data-letter-template="gallery"][data-letter-template="gallery"]
@@ -333,7 +342,7 @@ div:is(
   border: 0 !important;
   border-radius: 8mm 0 0 0 !important;
   transform: none !important;
-  opacity: 0.68 !important;
+  opacity: 0.72 !important;
 }
 
 [data-letter-canvas][data-letter-template="gallery"][data-letter-template="gallery"]

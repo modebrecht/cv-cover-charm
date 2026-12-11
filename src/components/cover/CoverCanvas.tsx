@@ -1,6 +1,7 @@
 import { pdfVisualContract } from "@/lib/pdf-visual-contract";
 import { TEMPLATES } from "./types";
 import { normalizedCoverLabels } from "./presentation";
+import { gradientCoverDetailStyle } from "./presentation";
 import { forwardRef, useLayoutEffect, useMemo, useRef } from "react";
 import type { Block, BlockStyle, CoverData, FontKey, TemplateId } from "./types";
 import { CoverBackground } from "./CoverBackground";
@@ -73,7 +74,7 @@ function usesAutomaticFooterPair(blocks: Block[]): boolean {
     body &&
     title.style.above === "beilagen" &&
     !title.style.follows &&
-    body.style.anchorBottom === true,
+    body.style.anchorBottom === true && !body.independentAttachmentAnchor,
   );
 }
 
@@ -270,7 +271,10 @@ export const CoverCanvas = forwardRef<HTMLDivElement, Props>(function CoverCanva
     >
       <CoverBackground template={template} colors={renderColors} />
       <BlockLayer
-        blocks={renderBlocks}
+        blocks={renderBlocks.map((block) => {
+          const detail = gradientCoverDetailStyle(block, template, renderColors);
+          return detail ? { ...block, style: { ...block.style, ...detail } } : block;
+        })}
         colors={renderColors}
         selected={selected}
         onSelect={onSelect}

@@ -57,6 +57,7 @@ export function resolveCoverAnchors(
     contactTitleBlock &&
     attachmentsTitleBlock &&
     attachmentsBodyBlock &&
+    !attachmentsBodyBlock.independentAttachmentAnchor &&
     contactTitle &&
     attachmentsTitle &&
     attachmentsBody &&

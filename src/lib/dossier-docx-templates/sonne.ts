@@ -50,19 +50,6 @@ function textBoxRun(
   return `<w:r><w:pict><v:rect id="${id}" style="${style}" filled="f" stroked="f"><v:textbox inset="0,0,0,0"><w:txbxContent>${lines.map(textBoxParagraph).join("")}</w:txbxContent></v:textbox></v:rect></w:pict></w:r>`;
 }
 
-function pillRun(
-  id: string,
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-  text: string,
-  fill: string,
-) {
-  const style = `${vmlStyle(x, y, width, height, 251658300)};v-text-anchor:middle`;
-  return `<w:r><w:pict><v:roundrect id="${id}" arcsize="50%" style="${style}" fillcolor="${fill}" stroked="f"><v:textbox inset="2mm,0,2mm,0"><w:txbxContent>${textBoxParagraph({ text, size: 12.5, color: "#141414", bold: true, align: "center" })}</w:txbxContent></v:textbox></v:roundrect></w:pict></w:r>`;
-}
-
 function replaceShapeStyle(source: string, id: string, style: string) {
   const escaped = id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const pattern = new RegExp(`(\\bid="${escaped}"[^>]*\\bstyle=")[^"]+("[^>]*>)`);
@@ -113,9 +100,10 @@ function polishSonneCover(source: string, cover: CoverPdfDocument) {
   xml = replaceShapeStyle(
     xml,
     "docx-recipe-cover-photo-mat",
-    `${vmlStyle(114, 16, 78, 78, 251657900)};v-text-anchor:middle`,
+    `${vmlStyle(122, 24, 62, 62, 251657900)};v-text-anchor:middle`,
   );
-  xml = replaceShapeStyle(xml, "warm-cover-photo", vmlStyle(115, 17, 76, 76, 251658000));
+  xml = xml.replace(/(<v:oval id="docx-recipe-cover-photo-mat"[^>]*?) strokecolor="[^"]*" strokeweight="[^"]*"/, '$1 stroked="f"');
+  xml = replaceShapeStyle(xml, "warm-cover-photo", vmlStyle(123, 25, 60, 60, 251658000));
 
   const runs = [
     textBoxRun("sonne-docx-cover-kicker", 20, 15, 72, 8, [
@@ -143,24 +131,18 @@ function polishSonneCover(source: string, cover: CoverPdfDocument) {
     !cover.data.foto && initials(cover)
       ? textBoxRun(
           "sonne-docx-cover-initials",
-          114,
+          122,
           44,
-          78,
+          62,
           20,
-          [{ text: initials(cover), size: 32, color: primary, bold: true, align: "center" }],
+          [{ text: initials(cover), size: 26, color: primary, bold: true, align: "center" }],
           251658500,
         )
       : "",
     cover.data.lehrbeginn?.trim()
-      ? pillRun(
-          "sonne-docx-cover-lehrbeginn",
-          20,
-          134,
-          66,
-          11,
-          `Lehrbeginn ${cover.data.lehrbeginn.trim()}`,
-          primary,
-        )
+      ? textBoxRun("sonne-docx-cover-lehrbeginn", 20, 91, 84, 8, [
+          { text: `Lehrbeginn ${cover.data.lehrbeginn.trim()}`, size: 10, color: ink },
+        ])
       : "",
     contact.length
       ? textBoxRun("sonne-docx-cover-contact", 20, 236, 78, 44, [

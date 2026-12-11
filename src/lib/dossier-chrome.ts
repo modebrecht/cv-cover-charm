@@ -570,6 +570,21 @@ export function patchDossierChrome(
   store(patchDossierChromeState(getDossierChromeState(), scope, patch));
 }
 
+/** Preserve shared stationery; a one-document reset must not change its sibling. */
+export function resetDossierDocumentChrome(scope: DossierChromeScope) {
+  const state = getDossierChromeState();
+  if (!state.sync) {
+    store({ ...state, [scope]: { ...DEFAULT_DOSSIER_CHROME_STATE[scope] } });
+  } else if (scope === "letter") {
+    // Recipient offset is letter-only even when chrome is synchronised.
+    store({
+      ...state,
+      shared: { ...state.shared, letterRecipientOffsetYMm: 0 },
+      letter: { ...state.letter, letterRecipientOffsetYMm: 0 },
+    });
+  }
+}
+
 export function setDossierChromeSyncState(
   state: DossierChromeState,
   scope: DossierChromeScope,

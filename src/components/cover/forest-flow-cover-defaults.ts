@@ -152,41 +152,49 @@ const EDGE_COVER_DEFAULTS: Record<string, Partial<BlockStyle>> = {
 
 const FOREST_FLOW_COVER_DEFAULTS: Record<string, Partial<BlockStyle>> = {
   eyebrow: {
-    x: 7,
-    y: 17,
-    w: 38,
-    align: "center",
+    x: 34,
+    y: 94,
+    w: 112,
+    color: "primary",
+    align: "left",
     follows: null,
     above: null,
     anchorBottom: false,
   },
   ortDatum: {
-    x: 7,
-    y: 268,
-    w: 38,
-    align: "center",
+    x: 34,
+    y: 283,
+    w: 112,
+    color: "ink",
+    align: "left",
     follows: null,
     above: null,
     anchorBottom: false,
   },
-  foto: { x: 143, y: 27, follows: null, above: null, anchorBottom: false },
-  name: { x: 72, y: 111, w: 112, align: "left", follows: null, above: null, anchorBottom: false },
-  beruf: { x: 72, y: 137, w: 112, align: "left", follows: null, above: null, anchorBottom: false },
-  lehrbeginn: { x: 72, y: 159, w: 112, align: "left", follows: null, above: null, anchorBottom: false },
+  foto: { x: 143, y: 16, fill: "bg", follows: null, above: null, anchorBottom: false },
+  name: { x: 34, y: 111, w: 112, align: "left", follows: null, above: null, anchorBottom: false },
+  beruf: { x: 34, y: 137, w: 112, align: "left", follows: null, above: null, anchorBottom: false },
+  lehrbeginn: {
+    x: 34, y: 159, w: 112, align: "left", color: "#ffffff", bg: "primary", opacity: 1,
+    follows: null, above: null, anchorBottom: false,
+  },
   kontaktTitel: {
-    x: 7,
-    y: 192,
-    w: 38,
-    align: "center",
+    x: 34,
+    y: 228,
+    w: 68,
+    color: "primary",
+    align: "left",
     follows: null,
     above: null,
     anchorBottom: false,
   },
   kontakt: {
-    x: 7,
-    y: 203,
-    w: 38,
-    align: "center",
+    x: 34,
+    y: 239,
+    w: 68,
+    color: "ink",
+    opacity: 1,
+    align: "left",
     follows: null,
     above: null,
     anchorBottom: false,
@@ -386,13 +394,13 @@ const DIAGONAL_COVER_DEFAULTS: Record<string, Partial<BlockStyle>> = {
     anchorBottom: false,
   },
   foto: {
-    x: 151,
-    y: 32,
-    w: 34,
-    ratio: 1,
-    radius: 999,
+    x: 20,
+    y: 47,
+    w: 45,
+    ratio: 1.25,
+    radius: 2,
     fill: "bg",
-    color: "secondary",
+    color: "primary",
     follows: null,
     above: null,
     anchorBottom: false,
@@ -413,10 +421,12 @@ const DIAGONAL_COVER_DEFAULTS: Record<string, Partial<BlockStyle>> = {
     anchorBottom: false,
   },
   beruf: {
-    x: 84,
-    y: 134,
-    w: 106,
-    size: 27,
+    // Keep the enlarged title entirely on the light diagonal.
+    x: 78,
+    y: 132,
+    w: 124,
+    size: 30,
+    align: "left",
     color: "ink",
     weight: 750,
     uppercase: false,
@@ -428,10 +438,12 @@ const DIAGONAL_COVER_DEFAULTS: Record<string, Partial<BlockStyle>> = {
     anchorBottom: false,
   },
   name: {
-    x: 84,
-    y: 169,
-    w: 106,
-    size: 18,
+    x: 78,
+    y: 165,
+    // Keep wider Word glyphs clear of the rising blue corner.
+    w: 110,
+    size: 24,
+    align: "left",
     color: "primary",
     weight: 800,
     tracking: -0.01,
@@ -440,10 +452,11 @@ const DIAGONAL_COVER_DEFAULTS: Record<string, Partial<BlockStyle>> = {
     anchorBottom: false,
   },
   lehrbeginn: {
-    x: 84,
-    y: 185,
-    w: 92,
-    size: 9.5,
+    x: 78,
+    y: 194,
+    w: 100,
+    size: 11,
+    align: "left",
     color: "secondary",
     weight: 700,
     bg: null,
@@ -457,7 +470,7 @@ const DIAGONAL_COVER_DEFAULTS: Record<string, Partial<BlockStyle>> = {
     x: 108,
     y: 181,
     w: 72,
-    size: 8,
+    size: 9.5,
     color: "bg",
     align: "right",
     weight: 700,
@@ -471,7 +484,7 @@ const DIAGONAL_COVER_DEFAULTS: Record<string, Partial<BlockStyle>> = {
     x: 108,
     y: 192,
     w: 72,
-    size: 9,
+    size: 10.5,
     color: "bg",
     align: "right",
     opacity: 0.96,
@@ -484,7 +497,7 @@ const DIAGONAL_COVER_DEFAULTS: Record<string, Partial<BlockStyle>> = {
     x: 20,
     y: 226,
     w: 72,
-    size: 8,
+    size: 9.5,
     color: "primary",
     weight: 700,
     uppercase: true,
@@ -497,7 +510,7 @@ const DIAGONAL_COVER_DEFAULTS: Record<string, Partial<BlockStyle>> = {
     x: 20,
     y: 237,
     w: 72,
-    size: 8.5,
+    size: 10,
     color: "ink",
     opacity: 0.88,
     lineHeight: 1.4,
@@ -512,7 +525,29 @@ const DIAGONAL_COVER_DEFAULTS: Record<string, Partial<BlockStyle>> = {
  * This changes only the default position, never an explicitly placed block.
  */
 const GALLERY_COVER_DEFAULTS: Record<string, Partial<BlockStyle>> = {
-  ortDatum: { x: 112 },
+  eyebrow: { x: 24, y: 58, w: 104, color: "bg", align: "left", follows: null, above: null, anchorBottom: false },
+  ortDatum: { x: 24, y: 25, w: 150, color: "primary", align: "left", follows: null, above: null, anchorBottom: false },
+  foto: { x: 144, y: 65, w: 46, ratio: 1, radius: 3, fill: "bg", color: "primary", borderColor: "bg", follows: null, above: null, anchorBottom: false },
+  name: {
+    x: 24, y: 76, w: 108, size: 34, maxLines: 2, color: "bg", opacity: 1, align: "left",
+    lineHeight: 1.02, follows: null, above: null, anchorBottom: false,
+  },
+  beruf: {
+    x: 24, y: 151, w: 156, size: 16, align: "left", color: "ink",
+    follows: null, above: null, anchorBottom: false,
+  },
+  lehrbeginn: { x: 24, y: 177, w: 156, color: "ink", align: "left", follows: "beruf", gap: 5.5 },
+};
+
+const COVE_COVER_DEFAULTS: Record<string, Partial<BlockStyle>> = {
+  eyebrow: { x: 24, y: 26, w: 110, color: "bg", opacity: 1, align: "left", follows: null, above: null, anchorBottom: false },
+  ortDatum: { x: 24, y: 200, w: 130, color: "primary", align: "left", follows: null, above: null, anchorBottom: false },
+  foto: { x: 147, y: 70, w: 45, ratio: 1, radius: 999, fill: "bg", color: "primary", follows: null, above: null, anchorBottom: false },
+  name: { x: 24, y: 86, w: 113, size: 23.5, maxLines: 2, align: "left", follows: null, above: null, anchorBottom: false },
+  beruf: { x: 24, y: 116, w: 113, align: "left", follows: "name", gap: 6, above: null, anchorBottom: false },
+  lehrbeginn: { x: 24, y: 146, w: 113, align: "left", follows: "beruf", gap: 5, above: null, anchorBottom: false },
+  kontaktTitel: { x: 24, y: 236, w: 70, align: "left", follows: null, above: null, anchorBottom: false },
+  kontakt: { x: 24, y: 243, w: 70, align: "left", follows: "kontaktTitel", gap: 1.5, above: null, anchorBottom: false },
 };
 
 export function applyForestFlowCoverDefaults(
@@ -532,7 +567,7 @@ export function applyForestFlowCoverDefaults(
             ? DIAGONAL_COVER_DEFAULTS[block.id]
             : templateId === "gallery"
               ? GALLERY_COVER_DEFAULTS[block.id]
-              : undefined;
+              : templateId === "cove" ? COVE_COVER_DEFAULTS[block.id] : undefined;
   if (!defaults) return block;
 
   const custom = overrides[block.id] ?? {};
@@ -541,7 +576,7 @@ export function applyForestFlowCoverDefaults(
     [keyof BlockStyle, BlockStyle[keyof BlockStyle]]
   >) {
     if (
-      templateId === "ribbon" &&
+      ["ribbon", "gallery", "cove"].includes(templateId) &&
       key === "follows" &&
       custom.y !== undefined &&
       custom.follows === undefined

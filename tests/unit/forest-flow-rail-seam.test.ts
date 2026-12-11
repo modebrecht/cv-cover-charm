@@ -12,12 +12,12 @@ const coverStart = css.indexOf(
 const letterStart = css.indexOf("/* Letter:", coverStart);
 const coverCss = css.slice(coverStart, letterStart);
 
-test("Forest Flow cover rail keeps one straight 52 mm edge", () => {
-  expect(coverCss).toContain("width: 52mm !important;");
-  expect(coverCss).toContain("left: 52mm !important;");
+test("Forest Flow cover rail keeps one straight 16 mm edge", () => {
+  expect(coverCss).toContain("width: 16mm !important;");
+  expect(coverCss).toContain("left: 16mm !important;");
   expect(coverCss).toContain("width: 0.8mm !important;");
-  expect(coverCss).toContain("left: 52.6mm !important;");
-  expect(coverCss).toContain("width: 157.4mm !important;");
+  expect(coverCss).toContain("left: 16.6mm !important;");
+  expect(coverCss).toContain("width: 193.4mm !important;");
   expect(coverCss).not.toContain("left: 51mm !important;");
   expect(coverCss).not.toContain("width: 1.4mm !important;");
 });

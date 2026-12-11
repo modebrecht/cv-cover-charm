@@ -74,6 +74,7 @@ import "./user-typography.css";
 import "./citrus-rubric.css";
 import "./content-geometry-contract.css";
 import "./document-title-user-override.css";
+import { resolveCvHeadingRule } from "./types";
 
 export type { CvLayoutWarning } from "./CvCanvasBase";
 
@@ -100,9 +101,8 @@ type Props = Omit<
  * of leaking the historic 15/18 mm dash back into preview or PDF export.
  */
 export function cvDesignWithFullSectionRules(design: CvDesign): CvDesign {
-  if (design.headingRule === "none") return design;
-  if (design.headingRule === "full") return design;
-  return { ...design, headingRule: "full" };
+  const headingRule = resolveCvHeadingRule(design);
+  return design.headingRule === headingRule ? design : { ...design, headingRule };
 }
 
 function contactFromCv(data: CvData): DossierChromeContact {

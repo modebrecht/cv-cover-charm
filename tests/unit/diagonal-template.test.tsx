@@ -89,6 +89,8 @@ describe("Diagonal standalone template", () => {
     expect(css).toContain('[data-dossier-sheet-background="diagonal"]::after');
     expect(css).toContain('[data-letter-template="diagonal"]');
     expect(css).toContain("background: var(--cover-primary, #1d4ed8);");
+    expect(css).toContain("width: 22mm;");
+    expect(css).not.toContain("[data-dossier-compact-header]::after");
     expect(css).toContain('[data-dossier-header-custom-surface="false"]');
     expect(css).toContain('[data-dossier-footer-custom-surface="false"]');
   });

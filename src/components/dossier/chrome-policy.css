@@ -268,6 +268,13 @@ div[data-dossier-document="cover"][data-dossier-template="ribbon"] [data-block-i
   display: none !important;
 }
 
+/* The compact shared masthead owns the top of the letter too. Keep the
+ * standalone stationery only when its compact head is not being used. */
+[data-letter-page]:has([data-dossier-template-chrome="cove"][data-dossier-effective-header-mode="compact"])
+  [data-letter-fresh-template="cove"] :is([data-letter-motif="top-cove"], [data-letter-motif="right-cove"]) {
+  display: none !important;
+}
+
 [data-dossier-template-chrome="cove"][data-dossier-header-custom-surface="false"]
   :is(
     [data-dossier-compact-header],
@@ -279,13 +286,27 @@ div[data-dossier-document="cover"][data-dossier-template="ribbon"] [data-block-i
 }
 
 [data-dossier-template-chrome="cove"][data-dossier-header-custom-surface="false"]
+  [data-dossier-compact-header] {
+  --cove-compact-paint-height: 8mm;
+}
+
+[data-dossier-template-chrome="cove"][data-dossier-header-custom-surface="false"]
+  [data-dossier-compact-header]::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--cove-compact-paint-height);
+  background: var(--chrome-primary);
+}
+
+[data-dossier-template-chrome="cove"][data-dossier-header-custom-surface="false"]
   [data-dossier-compact-header]::after {
   content: "";
   position: absolute;
   right: 0;
   top: 0;
   width: 48mm;
-  height: 8mm;
+  height: var(--cove-compact-paint-height);
   border-radius: 0 0 0 8mm;
   background: var(--chrome-secondary);
   opacity: 0.94;
@@ -799,4 +820,30 @@ div[data-cv-template="forestFlow"]
   border-radius: 50%;
   box-sizing: border-box;
   transform: translateY(-50%);
+}
+
+/* Ribbon keeps the same compact forest head and gold footer in both inner
+ * documents. Standalone letter stationery stays available outside compact. */
+[data-letter-page]:has([data-dossier-template-chrome="ribbon"][data-dossier-effective-header-mode="compact"])
+  [data-letter-fresh-template="ribbon"] :is([data-letter-motif="top-ribbon"], [data-letter-motif="signal-ribbon"]) {
+  display: none !important;
+}
+
+/* Sunrise keeps its artwork on the cover. The compact inner pages share the
+ * same coral masthead, without a second stripe or floating details on the letter. */
+[data-letter-page]:has([data-dossier-template-chrome="sunrise"][data-dossier-effective-header-mode="compact"])
+  [data-letter-fresh-template="sunrise"] :is([data-letter-motif="top-band"], [data-letter-motif="sun"], [data-letter-motif="top-rule"]) {
+  display: none !important;
+}
+
+/* Violet Pulse uses the same indigo band on both compact inner pages. */
+[data-letter-page]:has([data-dossier-template-chrome="violetPulse"][data-dossier-effective-header-mode="compact"])
+  [data-letter-fresh-template="violetPulse"] [data-letter-motif="top-field"] {
+  display: none !important;
+}
+
+/* Horizon compact interiors share one navy band. Keep the gradient for none/contact. */
+[data-letter-page]:has([data-dossier-template-chrome="horizon"][data-dossier-effective-header-mode="compact"])
+  [data-letter-fresh-template="horizon"] [data-letter-motif="top-band"] {
+  display: none !important;
 }

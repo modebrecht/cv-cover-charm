@@ -153,7 +153,10 @@ export function cvPdfHasContent(data: CvData): boolean {
 }
 
 /** Baut die druckbare Titelblattansicht aus dem gespeicherten Projektteil. */
-export function coverPdfDocumentFromSaved(raw: unknown): CoverPdfDocument | null {
+export function coverPdfDocumentFromSaved(
+  raw: unknown,
+  options?: { legacyFooterTextDefaults?: true },
+): CoverPdfDocument | null {
   if (!isRecord(raw) || !isRecord(raw.data)) return null;
   // Validate consumed content without imposing the newer file format's colour
   // container on older stored drafts (which can use a flat palette).
@@ -179,7 +182,7 @@ export function coverPdfDocumentFromSaved(raw: unknown): CoverPdfDocument | null
     typeof raw.fontScale === "number" && Number.isFinite(raw.fontScale) ? raw.fontScale : 1.2;
   const documentFont =
     typeof raw.font === "string" && raw.font in FONT_LABELS ? (raw.font as FontKey) : null;
-  const built = buildBlocks(template, data, customs, overrides, definition.slots);
+  const built = buildBlocks(template, data, customs, overrides, definition.slots, options);
   const blocks = documentFont
     ? built.map((block) =>
         overrides[block.id]?.font

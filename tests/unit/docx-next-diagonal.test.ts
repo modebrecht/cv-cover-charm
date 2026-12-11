@@ -18,6 +18,35 @@ describe("Diagonal authored geometry and reusable native callout surfaces", () =
     const edited = { ...date, style: { ...date.style, w: 64 } };
     expect(applyForestFlowCoverDefaults("diagonal", edited, { ortDatum: { w: 64 } }).style.w).toBe(64);
   });
+  test("cover title is larger and left aligned on the light diagonal", () => {
+    const title = diagonalFixture().cover.blocks.find((block) => block.id === "beruf")!;
+    const normal = applyForestFlowCoverDefaults("diagonal", title, {});
+    expect(normal.style).toMatchObject({ x: 78, w: 124, size: 30, align: "left" });
+    const edited = { ...title, style: { ...title.style, x: 90, w: 96 } };
+    expect(applyForestFlowCoverDefaults("diagonal", edited, { beruf: { x: 90, w: 96 } }).style)
+      .toMatchObject({ x: 90, w: 96 });
+  });
+  test("name width protects the rising corner with room for a wrapped fallback", () => {
+    const blocks = diagonalFixture().cover.blocks;
+    const name = blocks.find((block) => block.id === "name")!.style;
+    const start = blocks.find((block) => block.id === "lehrbeginn")!.style;
+    expect(name).toMatchObject({ x: 78, y: 165, w: 110, size: 24, align: "left" });
+    expect(start.y - name.y).toBeGreaterThan(27);
+  });
+  test("portrait sits fully on the upper diagonal and existing user styling wins", () => {
+    expect(diagonalFixture().cover.blocks.find((block) => block.id === "foto")?.style.hidden).toBe(true);
+    expect(diagonalFixture("images", "data:image/png;base64/test").cover.blocks.find((block) => block.id === "foto")?.style.hidden).not.toBe(true);
+    const cover = diagonalFixture().cover;
+    const [photo, top] = ["foto", "decor-diagonal-top"].map(
+      (id) => cover.blocks.find((block) => block.id === id)!,
+    );
+    const stock = applyForestFlowCoverDefaults("diagonal", photo, {}).style;
+    expect(stock).toMatchObject({ x: 20, y: 47, w: 45, ratio: 1.25, radius: 2 });
+    expect(stock.x + stock.w).toBeLessThan(top.style.w * (1 - (stock.y + stock.w * stock.ratio!) / (top.style.w * top.style.ratio!)));
+    const custom = { x: 145, w: 36, ratio: 1, radius: 999 };
+    expect(applyForestFlowCoverDefaults("diagonal", { ...photo, style: { ...photo.style, ...custom } }, { foto: custom }).style)
+      .toMatchObject(custom);
+  });
   test("all portable stress models retain native content and validated paint", () => {
     for (const kind of DIAGONAL_FIXTURES) {
       const input = diagonalFixture(kind),
@@ -93,10 +122,11 @@ describe("Diagonal authored geometry and reusable native callout surfaces", () =
         opacity: 0.92,
       });
       expect(model.cv.headerShapes?.[1]).toMatchObject({
-        xMm: 180,
-        yMm: 275,
-        widthMm: 30,
-        heightMm: 22,
+        xMm: 188,
+        yMm: 282,
+        widthMm: 22,
+        heightMm: 15,
+        opacity: 0.92,
       });
     }
     expect(buildDossierDocModel(diagonalFixture("no-motifs")).cv.headerShapes).toBeUndefined();
