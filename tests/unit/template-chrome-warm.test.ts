@@ -5,6 +5,7 @@ import {
   defaultHeaderHeightMmForTemplate,
   defaultHeaderModeForTemplate,
   resolveTemplateChromeOptions,
+  usesMeasuredWarmContactHeader,
 } from "../../src/lib/template-chrome";
 
 const warmColors = {
@@ -19,6 +20,16 @@ describe("Warm 1 dossier chrome", () => {
     expect(defaultHeaderHeightMmForTemplate("freundlich")).toBe(44);
     expect(defaultHeaderGapMmForTemplate("freundlich")).toBe(4);
     expect(defaultHeaderHeightMmForTemplate("modern")).toBeNull();
+  });
+
+  test("keeps automatic and recommended stacked Warm headers on the measured DOCX path", () => {
+    const options = { ...DEFAULT_DOSSIER_CHROME_OPTIONS, headerMode: "contact" as const };
+    expect(usesMeasuredWarmContactHeader("freundlich", options)).toBe(true);
+    expect(usesMeasuredWarmContactHeader("freundlich", { ...options, headerHeightMm: 44 })).toBe(true);
+    expect(usesMeasuredWarmContactHeader("freundlich", { ...options, headerHeightMm: 61 })).toBe(false);
+    expect(usesMeasuredWarmContactHeader("freundlich", { ...options, headerDifferentFirstPage: true })).toBe(false);
+    expect(usesMeasuredWarmContactHeader("freundlich", { ...options, headerTextLayout: "inline" })).toBe(false);
+    expect(usesMeasuredWarmContactHeader("warm2", options)).toBe(false);
   });
 
   test("preserves an explicit contact header and user geometry", () => {

@@ -28,6 +28,23 @@
   }
 }
 
+/* Below the split-view breakpoint the form is a full-width overlay.
+ * Use equal gutters even on browsers with a classic scrollbar. */
+@media (width < 768px) {
+  [data-editor-panel] {
+    border-right-width: 0;
+  }
+
+  [data-editor-panel] > aside[data-editor-form-scroll] {
+    scrollbar-gutter: stable both-edges;
+  }
+
+  [data-editor-panel] > aside[data-editor-form-scroll] > div:last-child {
+    width: 100% !important;
+    margin-inline: auto;
+  }
+}
+
 /*
  * Do not infer helper/intro chrome from DOM position.
  *

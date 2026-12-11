@@ -1,3 +1,4 @@
+import { usesMeasuredWarmContactHeader } from "@/lib/template-chrome";
 import { usesCompleteLetterFlow } from "@/components/letter/complete-body";
 import type { DocBlock, DocumentPart, Paragraph, TableBlock } from "./model";
 import type { DossierAppSnapshot } from "./source";
@@ -90,8 +91,7 @@ export function composeSourceLetterFlow(
     source.settings.chrome ?? DEFAULT_DOSSIER_CHROME_STATE,
   ).letter;
   const compact = chrome.headerMode === "compact";
-  const warmContact = template === "freundlich" && chrome.headerMode === "contact" &&
-    chrome.headerTextLayout === "stacked" && chrome.headerHeightMm === 44 && !chrome.headerDifferentFirstPage;
+  const warmContact = usesMeasuredWarmContactHeader(template, chrome);
   const incompatible = () => {
     // Rougher spacing is preferable to dropping a Brief preview the old
     // composition could export. Regular downloads stay strict.

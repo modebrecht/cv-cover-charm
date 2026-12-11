@@ -1,3 +1,4 @@
+import { usesMeasuredWarmContactHeader } from "@/lib/template-chrome";
 import { fitClassicRightPortraitName } from "./docx-next/cv-classic-portrait-name-fit";
 import { CITRUS_CV_TEXT_LIFT_MM } from "@/lib/citrus-cv-head";
 import { projectBriefSidebarContinuationCadence, projectBriefWrappedSidebarHeading, projectBriefRightSidebarOpeningHeading } from "./docx-next/cv-native-baseline";
@@ -299,8 +300,7 @@ export function buildAppDocxNextModel(
     [model.letter, profileLetter, chrome?.letter.options],
     [model.cv, profileCv, chrome?.cv.options],
   ] as const) {
-    if (profile?.owner === "freundlich" && options?.headerMode === "contact" &&
-        options.headerTextLayout === "stacked" && options.headerHeightMm === 44)
+    if (options && usesMeasuredWarmContactHeader(profile?.owner, options))
       p.pagePaintComposition = "single-asset";
   }
   if (includeCv && measured.interior?.cvPageFlow) {
