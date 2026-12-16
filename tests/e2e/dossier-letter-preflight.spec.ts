@@ -153,7 +153,7 @@ async function seedDossier(page: Page, letter: ReturnType<typeof letterPayload>)
 }
 
 async function openReview(page: Page) {
-  const card = page.getByRole("button").filter({ hasText: "Gesamtdossier herunterladen" });
+  const card = page.getByRole("button", { name: "Gesamtdossier herunterladen" });
   await expect(card).toBeVisible();
   await card.click();
   const dialog = page.getByRole("dialog", { name: "Dossier herunterladen" });
@@ -246,3 +246,31 @@ test.describe("M1 dossier sending truth", () => {
     expect((await stat(pathValue ?? "")).size).toBeGreaterThan(10_000);
   });
 });
+
+for (const viewport of [
+  { width: 360, height: 250 },
+  { width: 768, height: 1024 },
+]) {
+  test(`download dialog opens with the PDF option unobscured at ${viewport.width} px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await seedDossier(page, letterPayload(LONG_FITTING_BODY));
+    const dialog = await openReview(page);
+    const check = () =>
+      dialog.getByRole("radio", { name: /Fertiges Dossier \(PDF\)/ }).evaluate((option) => {
+        const r = option.getBoundingClientRect();
+        const top = document.elementFromPoint(r.left + r.width / 2, r.top + 5);
+        const bottom = document.elementFromPoint(r.left + r.width / 2, r.bottom - 5);
+        return option.contains(top) && option.contains(bottom);
+      });
+    await expect.poll(check).toBe(true);
+    const close = dialog.getByRole("button", { name: "Download-Dialog schliessen" });
+    await close.click();
+    await expect(dialog).toHaveCount(0);
+    await openReview(page);
+    await expect.poll(check).toBe(true);
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+  });
+}

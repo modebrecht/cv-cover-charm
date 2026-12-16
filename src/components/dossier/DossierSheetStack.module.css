@@ -131,64 +131,43 @@
   }
 }
 
-@media (min-width: 375px) {
-  .scene {
-    --paper-scale: 0.175;
-  }
-}
-
-@media (min-width: 440px) {
-  .scene {
-    --paper-scale: 0.192;
-    --fan-left: -127%;
-    --fan-right: 27%;
-  }
-}
-
+/* Scale with the available stage width, without reflowing the A4 source. */
 @media (min-width: 640px) {
   .scene {
-    --paper-scale: 0.225;
-    --fan-left: -143%;
-    --fan-right: 43%;
-    --fan-angle: 8deg;
-    height: calc(var(--sheet-height) + 4.25rem);
+    --paper-scale: min(0.39, calc((var(--scene-to-paper, 0.78) - 0.048) / 2.94));
+    --fan-left: -145%;
+    --fan-right: 45%;
+    --fan-angle: 6deg;
+    --stack-base-pitch: 9deg;
+    --stack-base-roll: -1deg;
+    height: calc(var(--sheet-height) + 5.25rem);
   }
 }
 
 @media (min-width: 900px) {
   .scene {
-    --paper-scale: 0.28;
-    --fan-left: -156%;
-    --fan-right: 56%;
-    --fan-angle: 7deg;
-    height: calc(var(--sheet-height) + 4.75rem);
+    --paper-scale: min(0.52, calc((var(--scene-to-paper, 1.08) - 0.066) / 3.28));
+    --fan-left: -160%;
+    --fan-right: 60%;
+    --fan-angle: 6deg;
+    height: calc(var(--sheet-height) + 8rem);
   }
 
   .stack {
-    translate: 0 -1rem;
-  }
-}
-
-@media (min-width: 1200px) {
-  .scene {
-    --paper-scale: 0.315;
-    --fan-left: -171%;
-    --fan-right: 71%;
-    --fan-angle: 6deg;
-    height: calc(var(--sheet-height) + 5.75rem);
+    translate: 0 -1.25rem;
   }
 }
 
 @media (min-width: 640px) and (max-height: 580px) {
   .scene {
-    --paper-scale: 0.185;
-    height: calc(var(--sheet-height) + 3.25rem);
+    --paper-scale: min(0.32, calc((var(--scene-to-paper, 0.78) - 0.048) / 3.28));
+    height: calc(var(--sheet-height) + 4.25rem);
   }
 }
 
 @media (max-width: 639px) and (orientation: portrait) {
   .scene {
-    --paper-scale: 0.227;
+    --paper-scale: min(0.37, calc((var(--scene-to-paper, 0.42) - 0.022) / 1.54));
     --fan-left: -82%;
     --fan-right: -16%;
     --fan-angle: 5deg;
@@ -209,18 +188,6 @@
 
   .right {
     --sheet-y: 8%;
-  }
-}
-
-@media (min-width: 375px) and (max-width: 639px) and (orientation: portrait) {
-  .scene {
-    --paper-scale: 0.276;
-  }
-}
-
-@media (min-width: 450px) and (max-width: 639px) and (orientation: portrait) {
-  .scene {
-    --paper-scale: 0.309;
   }
 }
 

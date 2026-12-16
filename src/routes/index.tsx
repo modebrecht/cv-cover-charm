@@ -317,7 +317,7 @@ function Start() {
         </div>
       </header>
 
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-4 px-3 py-4 sm:gap-5 sm:px-6 sm:py-8 lg:py-9">
+      <main className="mx-auto flex w-full max-w-[96rem] flex-1 flex-col gap-4 px-3 py-4 sm:gap-5 sm:px-6 sm:py-8 lg:py-9">
         <DossierSheetStack
           documents={documents}
           chromeState={chromeState}

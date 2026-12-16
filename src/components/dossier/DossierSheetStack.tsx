@@ -89,8 +89,22 @@ export function DossierSheetStack({
   chromeState: DossierChromeState;
   suspend: boolean;
 }) {
+  const sceneRef = useRef<HTMLDivElement>(null);
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
+  useEffect(() => {
+    const scene = sceneRef.current;
+    if (!scene) return;
+    const updateWidth = (width: number) => {
+      if (width > 0) {
+        scene.style.setProperty("--scene-to-paper", String(width / PAGE.WIDTH));
+      }
+    };
+    updateWidth(scene.clientWidth);
+    const observer = new ResizeObserver(([entry]) => updateWidth(entry.contentRect.width));
+    observer.observe(scene);
+    return () => observer.disconnect();
+  }, []);
   const navigate = useNavigate();
   const contactPointer = useRef<number | null>(null);
   const pointerType = useRef("");
@@ -168,6 +182,7 @@ export function DossierSheetStack({
 
   return (
     <div
+      ref={sceneRef}
       className={styles.scene}
       aria-hidden="true"
       onPointerMove={followPointer}

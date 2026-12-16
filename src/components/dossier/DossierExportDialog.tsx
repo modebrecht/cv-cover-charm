@@ -99,7 +99,7 @@ export function DossierExportDialog({
   nativePrintError,
   exportError,
 }: Props) {
-  const downloadRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const [format, setFormat] = useState<DossierExportFormat>("pdf");
   const [preflight, setPreflight] = useState<PdfPreflightResult | null>(null);
   const [overrideError, setOverrideError] = useState<string | null>(null);
@@ -177,8 +177,11 @@ export function DossierExportDialog({
   ]);
 
   useEffect(() => {
+    if (open) dialogRef.current?.focus({ preventScroll: true });
+  }, [open]);
+
+  useEffect(() => {
     if (!open) return;
-    downloadRef.current?.focus();
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape" && !busy) onClose();
     };
@@ -313,12 +316,14 @@ export function DossierExportDialog({
       }}
     >
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="dossier-export-title"
-        className="max-h-[calc(100vh-1rem)] w-full max-w-3xl overflow-y-auto rounded-xl border bg-background p-4 shadow-2xl sm:max-h-[calc(100vh-2rem)] sm:p-5"
+        className="flex max-h-[calc(100dvh-1rem)] w-full max-w-3xl flex-col overflow-hidden rounded-xl border bg-background shadow-2xl outline-none sm:max-h-[calc(100dvh-2rem)]"
       >
-        <header className="sticky top-0 z-10 -mx-4 -mt-4 flex items-start justify-between gap-3 bg-background px-4 pt-4 pb-2 sm:-mx-5 sm:-mt-5 sm:px-5 sm:pt-5">
+        <header className="flex shrink-0 items-start justify-between gap-3 border-b bg-background px-4 py-3 sm:px-5">
           <div className="min-w-0">
             <h2 id="dossier-export-title" className="text-base font-semibold">
               Dossier herunterladen
@@ -341,231 +346,240 @@ export function DossierExportDialog({
           </button>
         </header>
 
-        {formatSelectionEnabled ? (
-          <div
-            data-dossier-export-options
-            className={`mt-3 grid gap-2 ${showProjectOption ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}
-            role="radiogroup"
-            aria-label="Downloadformat"
-          >
-            {showProjectOption ? (
+        <div className="min-h-0 overflow-y-auto overscroll-contain px-4 pt-3 pb-4 sm:px-5 sm:pb-5">
+          {formatSelectionEnabled ? (
+            <div
+              data-dossier-export-options
+              className={`grid gap-2 ${showProjectOption ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}
+              role="radiogroup"
+              aria-label="Downloadformat"
+            >
+              {showProjectOption ? (
+                <button
+                  type="button"
+                  role="radio"
+                  aria-label="Projektdatei (JSON) – Projekt speichern"
+                  aria-checked={format === "json"}
+                  disabled={busy}
+                  onClick={() => setFormat("json")}
+                  className={optionClass(format === "json", busy)}
+                >
+                  <span className="flex items-center gap-3">
+                    <FileFormatIcon label="JSON" />
+                    <span className="min-w-0">
+                      <span className="block text-sm font-semibold">
+                        Projekt speichern (*.json)
+                      </span>
+                      <span className="mt-1 block text-xs text-muted-foreground">
+                        Zwischenstand
+                      </span>
+                    </span>
+                  </span>
+                </button>
+              ) : null}
               <button
                 type="button"
                 role="radio"
-                aria-label="Projektdatei (JSON) – Projekt speichern"
-                aria-checked={format === "json"}
-                disabled={busy}
-                onClick={() => setFormat("json")}
-                className={optionClass(format === "json", busy)}
+                aria-label="Fertiges Dossier (PDF)"
+                aria-checked={format === "pdf"}
+                disabled={!canDownloadPdf || busy}
+                onClick={() => setFormat("pdf")}
+                className={optionClass(format === "pdf", !canDownloadPdf || busy)}
               >
                 <span className="flex items-center gap-3">
-                  <FileFormatIcon label="JSON" />
+                  <FileFormatIcon label="PDF" />
                   <span className="min-w-0">
-                    <span className="block text-sm font-semibold">Projekt speichern (*.json)</span>
-                    <span className="mt-1 block text-xs text-muted-foreground">Zwischenstand</span>
+                    <span className="block text-sm font-semibold">Fertiges Dossier (PDF)</span>
+                    <span className="mt-1 block text-xs text-muted-foreground">
+                      {pdfCompactStatus}
+                    </span>
                   </span>
                 </span>
               </button>
-            ) : null}
-            <button
-              type="button"
-              role="radio"
-              aria-label="Fertiges Dossier (PDF)"
-              aria-checked={format === "pdf"}
-              disabled={!canDownloadPdf || busy}
-              onClick={() => setFormat("pdf")}
-              className={optionClass(format === "pdf", !canDownloadPdf || busy)}
-            >
-              <span className="flex items-center gap-3">
-                <FileFormatIcon label="PDF" />
-                <span className="min-w-0">
-                  <span className="block text-sm font-semibold">Fertiges Dossier (PDF)</span>
-                  <span className="mt-1 block text-xs text-muted-foreground">
-                    {pdfCompactStatus}
-                  </span>
-                </span>
-              </span>
-            </button>
-            <button
-              type="button"
-              role="radio"
-              aria-label="Bearbeitbares Dossier (DOCX)"
-              aria-description="Word-Datei"
-              aria-checked={format === "docx"}
-              disabled={docxBlocked}
-              onClick={() => setFormat("docx")}
-              className={optionClass(format === "docx", docxBlocked)}
-            >
-              <span className="flex items-center gap-3">
-                <FileFormatIcon label="Word" />
-                <span className="min-w-0">
-                  <span className="block text-sm font-semibold">Bearbeitbares Dossier (DOCX)</span>
-                  <span className="mt-1 block text-xs text-muted-foreground">
-                    {docxCompactStatus}
-                  </span>
-                </span>
-              </span>
-            </button>
-          </div>
-        ) : null}
-
-        <details data-dossier-export-check className="mt-3 rounded-lg border bg-muted/20">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2 text-sm font-medium [&::-webkit-details-marker]:hidden">
-            <span>{checkSummary}</span>
-            <span aria-hidden="true" className="text-muted-foreground">
-              ▾
-            </span>
-          </summary>
-          <div className="border-t px-3 py-2 text-xs leading-relaxed">
-            <ul className="space-y-1.5 text-muted-foreground">
-              {missingParts.map((part) => (
-                <li key={part}>
-                  <span className="font-medium text-foreground">{part}:</span> fehlt.
-                </li>
-              ))}
-              {letterIssueCount ? (
-                <li data-dossier-letter-readiness>
-                  <span className="font-medium text-foreground">
-                    Motivationsschreiben noch nicht versandbereit:
-                  </span>{" "}
-                  {missingLetterFields} ergänzen.
-                </li>
-              ) : null}
-              {pdfOverflowIssue ? (
-                <li
-                  data-dossier-letter-overflow={
-                    blockingIssue?.documentKind === "letter" ? true : undefined
-                  }
-                  data-dossier-pdf-blocked-document={blockingIssue?.documentKind ?? "dossier"}
-                >
-                  <span className="font-medium text-foreground">
-                    {blockedDocumentLabel} kann nicht sicher exportiert werden.
-                  </span>{" "}
-                  {letterPaginationError ??
-                    "Mindestens eine erzeugte Briefseite läuft über den nutzbaren Seitenbereich."}
-                </li>
-              ) : null}
-              {docxDesignIssue ? (
-                <li data-dossier-docx-design-issue>
-                  <span className="font-medium text-foreground">Word (DOCX):</span>{" "}
-                  {docxNext.reason}
-                </li>
-              ) : null}
-              {!blockingCount && layoutPending && canDownloadPdf ? (
-                <li>PDF: Layout wird noch geprüft.</li>
-              ) : null}
-              {coverChanged ? (
-                <li>
-                  Hinweis: Das Titelblatt wurde seit der letzten Übernahme in den Lebenslauf
-                  verändert.
-                </li>
-              ) : null}
-              {warnings?.map((warning) => (
-                <li key={warning.id}>Layout-Hinweis: {warning.message}</li>
-              ))}
-              {preflight?.issues.map((issue) => (
-                <li key={issue.code} data-pdf-advisory>
-                  {issue.message}
-                </li>
-              ))}
-              {!blockingCount && !layoutPending ? (
-                <>
-                  <li>
-                    <span className="font-medium text-foreground">PDF:</span>{" "}
-                    {preflight?.status === "pass"
-                      ? "bereit."
-                      : preflight?.status === "advisory"
-                        ? canOverride
-                          ? "Layoutwarnung vor dem Download bestätigen."
-                          : "Umbruchmessung erneut vorbereiten; diese Dossierwarnung kann nicht übergangen werden."
-                        : "Drucksatz wird geprüft oder muss korrigiert werden."}
-                  </li>
-                  {formatSelectionEnabled ? (
-                    <li>
-                      <span className="font-medium text-foreground">Word (DOCX):</span>{" "}
-                      {canDownloadDocx ? "bereit." : "noch nicht verfügbar."}
-                    </li>
-                  ) : null}
-                </>
-              ) : null}
-            </ul>
-            <p className="mt-2 border-t pt-2 text-muted-foreground">
-              Vor dem Versenden Inhalt, Rechtschreibung und Kontaktdaten selbst kontrollieren.
-            </p>
-          </div>
-        </details>
-
-        {format === "pdf" && pdfAdvisory ? (
-          <p id="dossier-pdf-advisory" className="mt-3 text-sm text-muted-foreground">
-            {pdfAdvisory.message}
-          </p>
-        ) : null}
-
-        {nativePrintUiEnabled() && onNativePrint ? (
-          <div className="mt-3 rounded-lg border px-3 py-2">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p id="native-print-help" className="text-xs text-muted-foreground">
-                Experiment · öffnet den Druckdialog. Dort «Als PDF speichern» wählen.
-              </p>
               <button
                 type="button"
-                onClick={() => void onNativePrint()}
-                disabled={pdfBlocked}
-                aria-describedby="native-print-help"
-                className="rounded-md border border-input px-3 py-2 text-sm font-medium hover:bg-accent disabled:opacity-50"
+                role="radio"
+                aria-label="Bearbeitbares Dossier (DOCX)"
+                aria-description="Word-Datei"
+                aria-checked={format === "docx"}
+                disabled={docxBlocked}
+                onClick={() => setFormat("docx")}
+                className={optionClass(format === "docx", docxBlocked)}
               >
-                {nativePrinting ? "Druckdialog wird vorbereitet…" : "Drucken / als PDF speichern"}
+                <span className="flex items-center gap-3">
+                  <FileFormatIcon label="Word" />
+                  <span className="min-w-0">
+                    <span className="block text-sm font-semibold">
+                      Bearbeitbares Dossier (DOCX)
+                    </span>
+                    <span className="mt-1 block text-xs text-muted-foreground">
+                      {docxCompactStatus}
+                    </span>
+                  </span>
+                </span>
               </button>
             </div>
-            <p className="mt-1 text-xs text-muted-foreground">
-              A4 · Skalierung 100 % · ohne Kopf-/Fusszeilen.
-            </p>
-            {nativePrintError ? (
-              <p role="alert" className="mt-2 text-sm text-destructive">
-                {nativePrintError}
+          ) : null}
+
+          <details data-dossier-export-check className="mt-3 rounded-lg border bg-muted/20">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2 text-sm font-medium [&::-webkit-details-marker]:hidden">
+              <span>{checkSummary}</span>
+              <span aria-hidden="true" className="text-muted-foreground">
+                ▾
+              </span>
+            </summary>
+            <div className="border-t px-3 py-2 text-xs leading-relaxed">
+              <ul className="space-y-1.5 text-muted-foreground">
+                {missingParts.map((part) => (
+                  <li key={part}>
+                    <span className="font-medium text-foreground">{part}:</span> fehlt.
+                  </li>
+                ))}
+                {letterIssueCount ? (
+                  <li data-dossier-letter-readiness>
+                    <span className="font-medium text-foreground">
+                      Motivationsschreiben noch nicht versandbereit:
+                    </span>{" "}
+                    {missingLetterFields} ergänzen.
+                  </li>
+                ) : null}
+                {pdfOverflowIssue ? (
+                  <li
+                    data-dossier-letter-overflow={
+                      blockingIssue?.documentKind === "letter" ? true : undefined
+                    }
+                    data-dossier-pdf-blocked-document={blockingIssue?.documentKind ?? "dossier"}
+                  >
+                    <span className="font-medium text-foreground">
+                      {blockedDocumentLabel} kann nicht sicher exportiert werden.
+                    </span>{" "}
+                    {letterPaginationError ??
+                      "Mindestens eine erzeugte Briefseite läuft über den nutzbaren Seitenbereich."}
+                  </li>
+                ) : null}
+                {docxDesignIssue ? (
+                  <li data-dossier-docx-design-issue>
+                    <span className="font-medium text-foreground">Word (DOCX):</span>{" "}
+                    {docxNext.reason}
+                  </li>
+                ) : null}
+                {!blockingCount && layoutPending && canDownloadPdf ? (
+                  <li>PDF: Layout wird noch geprüft.</li>
+                ) : null}
+                {coverChanged ? (
+                  <li>
+                    Hinweis: Das Titelblatt wurde seit der letzten Übernahme in den Lebenslauf
+                    verändert.
+                  </li>
+                ) : null}
+                {warnings?.map((warning) => (
+                  <li key={warning.id}>Layout-Hinweis: {warning.message}</li>
+                ))}
+                {preflight?.issues.map((issue) => (
+                  <li key={issue.code} data-pdf-advisory>
+                    {issue.message}
+                  </li>
+                ))}
+                {!blockingCount && !layoutPending ? (
+                  <>
+                    <li>
+                      <span className="font-medium text-foreground">PDF:</span>{" "}
+                      {preflight?.status === "pass"
+                        ? "bereit."
+                        : preflight?.status === "advisory"
+                          ? canOverride
+                            ? "Layoutwarnung vor dem Download bestätigen."
+                            : "Umbruchmessung erneut vorbereiten; diese Dossierwarnung kann nicht übergangen werden."
+                          : "Drucksatz wird geprüft oder muss korrigiert werden."}
+                    </li>
+                    {formatSelectionEnabled ? (
+                      <li>
+                        <span className="font-medium text-foreground">Word (DOCX):</span>{" "}
+                        {canDownloadDocx ? "bereit." : "noch nicht verfügbar."}
+                      </li>
+                    ) : null}
+                  </>
+                ) : null}
+              </ul>
+              <p className="mt-2 border-t pt-2 text-muted-foreground">
+                Vor dem Versenden Inhalt, Rechtschreibung und Kontaktdaten selbst kontrollieren.
               </p>
+            </div>
+          </details>
+
+          {format === "pdf" && pdfAdvisory ? (
+            <p id="dossier-pdf-advisory" className="mt-3 text-sm text-muted-foreground">
+              {pdfAdvisory.message}
+            </p>
+          ) : null}
+
+          {nativePrintUiEnabled() && onNativePrint ? (
+            <div className="mt-3 rounded-lg border px-3 py-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p id="native-print-help" className="text-xs text-muted-foreground">
+                  Experiment · öffnet den Druckdialog. Dort «Als PDF speichern» wählen.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => void onNativePrint()}
+                  disabled={pdfBlocked}
+                  aria-describedby="native-print-help"
+                  className="rounded-md border border-input px-3 py-2 text-sm font-medium hover:bg-accent disabled:opacity-50"
+                >
+                  {nativePrinting ? "Druckdialog wird vorbereitet…" : "Drucken / als PDF speichern"}
+                </button>
+              </div>
+              <p className="mt-1 text-xs text-muted-foreground">
+                A4 · Skalierung 100 % · ohne Kopf-/Fusszeilen.
+              </p>
+              {nativePrintError ? (
+                <p role="alert" className="mt-2 text-sm text-destructive">
+                  {nativePrintError}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
+
+          {exportError ? (
+            <p role="alert" className="mt-3 text-sm text-destructive">
+              {exportError}
+            </p>
+          ) : null}
+
+          <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
+            {canOverride && format === "pdf" ? (
+              <button
+                type="button"
+                onClick={overrideDownload}
+                aria-describedby="dossier-pdf-advisory"
+                className="rounded-md border border-input px-4 py-2 text-sm hover:bg-accent"
+              >
+                PDF trotzdem herunterladen
+              </button>
             ) : null}
-          </div>
-        ) : null}
-
-        {exportError ? (
-          <p role="alert" className="mt-3 text-sm text-destructive">{exportError}</p>
-        ) : null}
-
-        <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
-          {canOverride && format === "pdf" ? (
             <button
               type="button"
-              onClick={overrideDownload}
-              aria-describedby="dossier-pdf-advisory"
-              className="rounded-md border border-input px-4 py-2 text-sm hover:bg-accent"
+              onClick={() => {
+                if (format === "docx") void downloadDocxNext();
+                else void onDownload(format);
+              }}
+              disabled={downloadBlocked}
+              className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
             >
-              PDF trotzdem herunterladen
+              {actionLabel}
             </button>
+          </div>
+          {docxNextError ? (
+            <p role="alert" className="mt-2 text-sm text-destructive">
+              {docxNextError}
+            </p>
           ) : null}
-          <button
-            ref={downloadRef}
-            type="button"
-            onClick={() => {
-              if (format === "docx") void downloadDocxNext();
-              else void onDownload(format);
-            }}
-            disabled={downloadBlocked}
-            className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
-          >
-            {actionLabel}
-          </button>
+          {overrideError ? (
+            <p role="alert" className="mt-2 text-sm text-destructive">
+              {overrideError}
+            </p>
+          ) : null}
         </div>
-        {docxNextError ? (
-          <p role="alert" className="mt-2 text-sm text-destructive">
-            {docxNextError}
-          </p>
-        ) : null}
-        {overrideError ? (
-          <p role="alert" className="mt-2 text-sm text-destructive">
-            {overrideError}
-          </p>
-        ) : null}
       </div>
     </div>
   );
