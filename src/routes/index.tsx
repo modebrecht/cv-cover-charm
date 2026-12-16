@@ -1,4 +1,4 @@
-import { FileDown } from "lucide-react";
+import { ContactRound, FileText, Mail, type LucideIcon } from "lucide-react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { DossierSheetStack } from "@/components/dossier/DossierSheetStack";
 import {
@@ -18,6 +18,7 @@ import { DossierPdfCanvas } from "@/components/dossier/DossierPdfCanvas";
 import { DossierNativePrintRoot } from "@/components/dossier/DossierNativePrintRoot";
 import { useDossierNativePrint } from "@/components/dossier/useDossierNativePrint";
 import { ProjectLoadButton } from "@/components/dossier/ProjectFileControls";
+import { EditorDownloadButton } from "@/components/dossier/EditorDownloadButton";
 import { letterReadiness } from "@/components/letter/preflight";
 import type { CvLayoutWarning } from "@/components/cv/CvCanvas";
 import {
@@ -104,11 +105,13 @@ function DocumentLink({
   to,
   title,
   shortTitle,
+  icon: Icon,
   missing,
 }: {
   to: "/titelblatt" | "/lebenslauf" | "/anschreiben";
   title: string;
   shortTitle?: string;
+  icon: LucideIcon;
   missing?: string;
 }) {
   return (
@@ -116,8 +119,9 @@ function DocumentLink({
       to={to}
       aria-label={title}
       aria-describedby={missing ? "dossier-letter-missing-fields" : undefined}
-      className="group flex min-h-11 min-w-0 items-center justify-center rounded-lg border border-border/80 bg-card px-1.5 py-2 text-center text-xs font-semibold text-card-foreground shadow-xs transition-colors hover:border-primary/40 hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-3 sm:text-sm"
+      className="group flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 rounded-lg border border-border/80 bg-card px-1.5 py-2 text-center text-xs font-semibold text-card-foreground shadow-xs transition-colors hover:border-primary/40 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring min-[370px]:flex-row min-[370px]:gap-1.5 md:gap-2 md:px-3"
     >
+      <Icon aria-hidden="true" className="size-4 shrink-0 text-primary/75" />
       <span className="min-w-0">
         {shortTitle ? (
           <>
@@ -291,8 +295,8 @@ function Start() {
           <div className="flex-1">
             <ProjectLoadButton />
           </div>
-          <button
-            type="button"
+          <EditorDownloadButton
+            busy={downloading || nativePrint.printing}
             aria-label="Gesamtdossier herunterladen"
             title={
               readiness.complete
@@ -302,10 +306,8 @@ function Start() {
             aria-describedby="dossier-download-formats"
             disabled={!readiness.complete}
             onClick={openDossierReview}
-            className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
-          >
-            <FileDown aria-hidden="true" className="size-5" />
-          </button>
+            className="min-h-11 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
+          />
           <span id="dossier-download-formats" className="sr-only">
             {readiness.complete
               ? "Als PDF oder Word."
@@ -325,12 +327,13 @@ function Start() {
           aria-label="Dossierteile"
           className="mx-auto grid w-full max-w-xl grid-cols-3 gap-1.5 sm:gap-2.5"
         >
-          <DocumentLink to="/titelblatt" title="Titelblatt" />
-          <DocumentLink to="/lebenslauf" title="Lebenslauf" />
+          <DocumentLink to="/titelblatt" title="Titelblatt" icon={FileText} />
+          <DocumentLink to="/lebenslauf" title="Lebenslauf" icon={ContactRound} />
           <DocumentLink
             to="/anschreiben"
             title="Motivationsschreiben"
             shortTitle="Anschreiben"
+            icon={Mail}
             missing={missingLetterFields}
           />
         </nav>

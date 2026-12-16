@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { ArrowDown, FileDown, FileJson, FileText } from "lucide-react";
+import { FileDown, FileJson, FileText } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { docxDownloadErrorMessage, savedAppDocxNextAvailability } from "@/lib/docx-next/app-source";
 import type { DocumentPart } from "@/lib/docx-next/model";
+import { EditorDownloadButton } from "./EditorDownloadButton";
 
 type Props = {
   part: DocumentPart["id"];
@@ -81,17 +82,7 @@ export function EditorDownloadMenu({
       }}
     >
       <DropdownMenuTrigger asChild>
-        <button
-          type="button"
-          aria-label="Download"
-          title="Download"
-          aria-busy={downloading}
-          data-editor-ready={ready ? "true" : "false"}
-          className="inline-flex shrink-0 items-center gap-2 rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-        >
-          <ArrowDown className="h-5 w-5" aria-hidden="true" />
-          <span className="hidden md:inline">{downloading ? "Download…" : "Download"}</span>
-        </button>
+        <EditorDownloadButton busy={downloading} data-editor-ready={ready ? "true" : "false"} />
       </DropdownMenuTrigger>
       <DropdownMenuContent
         data-editor-download-menu
