@@ -355,6 +355,6 @@ test("a CV collision blocks PDF and identifies the CV instead of blaming the let
   await expect(
     dialog.getByRole("button", { name: "PDF herunterladen", exact: true }),
   ).toBeDisabled();
-  await dialog.getByRole("button", { name: "Zurück zum Bearbeiten" }).click();
+  await dialog.getByRole("button", { name: "Download-Dialog schliessen" }).click();
   await expectProjectCanBeSaved(page);
 });

@@ -256,7 +256,7 @@ test("mixed JSON roundtrip preserves its template and keeps the PDF fallback usa
       ["titelblatt:v3", "lebenslauf:v1", "anschreiben:v1"].map((key) => localStorage.getItem(key)),
     );
   const before = await snapshot();
-  await dialog.getByRole("button", { name: "Zurück zum Bearbeiten" }).click();
+  await dialog.getByRole("button", { name: "Download-Dialog schliessen" }).click();
   const stored = page.waitForEvent("download");
   await saveProjectFile(page);
   const backup = await stored;

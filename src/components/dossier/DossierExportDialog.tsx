@@ -1,3 +1,4 @@
+import { X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { CvLayoutWarning } from "@/components/cv/CvCanvas";
 import { letterReadiness } from "@/components/letter/preflight";
@@ -317,16 +318,28 @@ export function DossierExportDialog({
         aria-labelledby="dossier-export-title"
         className="max-h-[calc(100vh-1rem)] w-full max-w-3xl overflow-y-auto rounded-xl border bg-background p-4 shadow-2xl sm:max-h-[calc(100vh-2rem)] sm:p-5"
       >
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <h2 id="dossier-export-title" className="text-base font-semibold">
-            Dossier herunterladen
-          </h2>
-          <p className="text-xs text-muted-foreground">
-            {formatSelectionEnabled
-              ? "Nur lokal auf deinem Gerät · kein Upload."
-              : `Titelblatt · Motivationsschreiben · ${cvPageCount || "alle"} CV-Seite${cvPageCount === 1 ? "" : "n"}`}
-          </p>
-        </div>
+        <header className="sticky top-0 z-10 -mx-4 -mt-4 flex items-start justify-between gap-3 bg-background px-4 pt-4 pb-2 sm:-mx-5 sm:-mt-5 sm:px-5 sm:pt-5">
+          <div className="min-w-0">
+            <h2 id="dossier-export-title" className="text-base font-semibold">
+              Dossier herunterladen
+            </h2>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {formatSelectionEnabled
+                ? "Nur lokal auf deinem Gerät · kein Upload."
+                : `Titelblatt · Motivationsschreiben · ${cvPageCount || "alle"} CV-Seite${cvPageCount === 1 ? "" : "n"}`}
+            </p>
+          </div>
+          <button
+            type="button"
+            aria-label="Download-Dialog schliessen"
+            title="Schliessen"
+            onClick={onClose}
+            disabled={busy}
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-md bg-red-700 text-white transition-colors hover:bg-red-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <X aria-hidden="true" className="size-5" />
+          </button>
+        </header>
 
         {formatSelectionEnabled ? (
           <div
@@ -530,14 +543,6 @@ export function DossierExportDialog({
               PDF trotzdem herunterladen
             </button>
           ) : null}
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={busy}
-            className="rounded-md border border-input px-4 py-2 text-sm font-medium hover:bg-accent disabled:opacity-50"
-          >
-            Zurück zum Bearbeiten
-          </button>
           <button
             ref={downloadRef}
             type="button"
