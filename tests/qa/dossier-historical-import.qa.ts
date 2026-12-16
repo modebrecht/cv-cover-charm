@@ -140,7 +140,7 @@ for (const [index, item] of catalog.entries()) {
       await expect(wordOption()).toBeDisabled();
     }
     if (await dialog.isVisible())
-      await dialog.getByRole("button", { name: "Zurück zum Bearbeiten" }).click();
+      await dialog.getByRole("button", { name: "Download-Dialog schliessen" }).click();
     const downloading = page.waitForEvent("download");
     await saveProjectFile(page);
     const download = await downloading;

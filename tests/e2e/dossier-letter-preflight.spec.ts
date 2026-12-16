@@ -210,7 +210,7 @@ test.describe("M1 dossier sending truth", () => {
     expect(multiPath).not.toBeNull();
     expect((await stat(multiPath ?? "")).size).toBeGreaterThan(10_000);
     if (await dialog.isVisible()) {
-      await dialog.getByRole("button", { name: "Zurück zum Bearbeiten" }).click();
+      await dialog.getByRole("button", { name: "Download-Dialog schliessen" }).click();
     }
 
     await page.evaluate(

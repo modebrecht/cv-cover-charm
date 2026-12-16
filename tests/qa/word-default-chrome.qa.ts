@@ -177,7 +177,7 @@ test("Modern default chrome exports through normal PDF, Word and JSON downloads"
     }
   }
   if (await dialog.isVisible())
-    await dialog.getByRole("button", { name: "Zurück zum Bearbeiten" }).click();
+    await dialog.getByRole("button", { name: "Download-Dialog schliessen" }).click();
   const [backup] = await Promise.all([
     page.waitForEvent("download", { timeout: 90_000 }),
     saveProjectFile(page),

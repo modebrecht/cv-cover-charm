@@ -1547,7 +1547,7 @@ test("combined PDF requires explicit confirmation for the complete one-page lett
     await page.getByRole("button", { name: /Gesamtdossier herunterladen/ }).click();
     await expect(button).toBeDisabled();
     await expect(confirm).toBeEnabled();
-    await page.getByRole("button", { name: "Zurück zum Bearbeiten" }).click();
+    await page.getByRole("button", { name: "Download-Dialog schliessen" }).click();
   }
   await attach(info, {
     issues,
