@@ -76,7 +76,7 @@ export function ProjectLoadButton() {
         className="inline-flex items-center gap-2 rounded-md border border-input bg-background px-3 py-2 text-sm font-medium hover:bg-accent disabled:opacity-50"
       >
         <JsonFileIcon />
-        <span>{loading ? "Dossier wird geladen…" : "Dossier laden"}</span>
+        <span>{loading ? "Dossier wird geöffnet…" : "Dossier öffnen"}</span>
       </button>
       <input
         ref={fileInputRef}
