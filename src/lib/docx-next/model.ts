@@ -357,7 +357,13 @@ export type DocBlock =
       keepNext: boolean;
       indentMm?: number;
     }
-  | { kind: "page-break"; id: string; pageBreakBefore?: true };
+  | {
+      kind: "page-break";
+      id: string;
+      pageBreakBefore?: true;
+      /** An observed horizontal origin at an existing explicit CV seam. */
+      continuationMargin?: { leftMm: number; rightMm: number };
+    };
 export type PageMargins = { top: number; right: number; bottom: number; left: number };
 /** Nonsemantic paint only. Geometry is page-relative; user text never enters an asset. */
 export type DecorativeArtwork = {

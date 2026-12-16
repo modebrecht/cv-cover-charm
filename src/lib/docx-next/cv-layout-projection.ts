@@ -2624,3 +2624,182 @@ export function projectMeasuredLeftPortraitPracticePair(
   if(candidates.length!==1)return;
   for(const {p,inset} of candidates)p.rightIndentMm=inset*25.4/1440;
 }
+
+/** Reconcile a plain school section's observed shared date/value axis.
+ * Move left and right indents by opposite twip amounts, preserving the
+ * width and therefore both native font paths' wrap decisions. */
+export function projectMeasuredSchoolDateRail(
+  part: DocumentPart,
+  flow: NonNullable<InteriorTextMetrics["cvPageFlow"]>,
+) {
+  if(part.id!=="cv"||part.layout.mode!=="classic"||flow.pages!==1||flow.freeReference||
+      !flow.measuredBaselines?.length)return;
+  const measured=new Map(flow.measuredBaselines.map(x=>[x.id,x]));
+  if(measured.size!==flow.measuredBaselines.length)return;
+  const section=part.blocks.find(x=>x.id==="cv.section.schule");
+  if(section?.kind!=="section"||section.width!=="full"||section.startPage!==1||section.contentIndentMm)return;
+  const all=walkBlocks(section.blocks).filter(x=>x.kind==="table"&&x.id.endsWith(".dateRail"));
+  if(all.length!==2)return;
+  const fits:{row:Paragraph,original:number,target:number;rail:number}[]=[];
+  const point=72/25.4,pageWidth=part.page.widthMm-part.page.margins.left-part.page.margins.right;
+  const norm=(x:string)=>x.trim().replace(/\s+/gu," ").normalize("NFC");
+  for(const table of all){
+    if(table.kind!=="table"||table.position||table.indentMm||table.widths.length!==2||
+        !table.columnWidthsMm||table.decoration?.paddingXMm||table.rows.length!==1)return;
+    const row=table.rows[0];
+    if(row.cells.length!==2||row.cellDecorations||row.cellRowSpans||row.spanContactColumns||
+       row.cells[0].length!==1||row.cells[1].length<2||row.cells[1].length>3)return;
+    const [date]=row.cells[0], values=row.cells[1];
+    if(date.kind!=="paragraph"||date.runs.length!==1||date.indentMm||date.flowSurface)return;
+    const authoredDate=measured.get(date.id);
+    if(!authoredDate||authoredDate.lines!==1||!Number.isFinite(authoredDate.xPt)||norm(authoredDate.text)!==norm(date.runs[0].text))return;
+    const [dateMm,valMm]=tableColumnWidths(table,table.widthMm??pageWidth);
+    if(![dateMm,valMm].every(Number.isFinite)||dateMm<25||dateMm>30||valMm<125)return;
+    for(const v of values){
+      if(v.kind!=="paragraph"||v.runs.length!==1||v.align!=="left"||v.list||v.flowSurface||v.rightIndentMm||
+        Math.abs((v.indentMm??0)-5)>.05||
+        !/^cv[.]entry[.]schule:[^.]+[.](title|description|place)$/.test(v.id))return;
+      const web=measured.get(v.id);
+      if(!web||web.lines!==1||!Number.isFinite(web.xPt)||norm(web.text)!==norm(v.runs[0].text))return;
+      const sourceRail=(web.xPt!-authoredDate.xPt!)/point;
+      const target=Math.round((sourceRail-dateMm)*1440/25.4);
+      const original=Math.round(v.indentMm!*1440/25.4);
+      if(target<40||target>144||original-target<125||original-target>218)return;
+      fits.push({row:v,original,target,rail:sourceRail});
+    }
+  }
+  if(fits.length<4||Math.max(...fits.map(x=>x.rail))-Math.min(...fits.map(x=>x.rail))>.38)return;
+  const target=Math.round(fits.reduce((a,x)=>a+x.target,0)/fits.length);
+  for(const p of fits){
+    p.row.indentMm=target*25.4/1440;
+    p.row.rightIndentMm=(p.original-target)*25.4/1440;
+  }
+}
+
+/** Recover the visible left starts of a native two-page CV's dated rows.
+ * Read each authored axis separately; the date, body and headings need not
+ * have the same offset. No fixed indents or typography changes are needed. */
+export function projectObservedOpeningDatedOrigins(
+  part: DocumentPart, flow: NonNullable<InteriorTextMetrics["cvPageFlow"]>,
+) {
+  const source=flow.measuredBaselinesByPage?.[0];
+  if(part.id!=="cv"||part.layout.mode!=="classic"||flow.pages!==2||flow.freeReference||
+     flow.measuredBaselinesByPage?.length!==2||!source)return;
+  const fields=new Map(source.map(f=>[f.id,f]));
+  if(fields.size!==source.length)return;
+  const mmToPt=72/25.4, page=part.page.widthMm-part.page.margins.left-part.page.margins.right;
+  const sections=part.blocks.filter(b=>b.id==="cv.section.schule"||b.id==="cv.section.erfahrung");
+  if(sections.length!==2)return;
+  const edits: {p:Paragraph; indent:number; column:number; delta:number}[]=[];
+  const newWidths: {rail:TableBlock; dateMm:number}[]=[];
+  for(const sec of sections) {
+    if(sec.kind!=="section"||sec.width!=="full"||sec.startPage!==1||sec.contentIndentMm)return;
+    const rails=walkBlocks(sec.blocks).filter(b=>b.kind==="table"&&b.id.endsWith(".dateRail"));
+    if(rails.length!==sec.blocks.length||rails.length<1)return;
+    for(const rail of rails) {
+      if(rail.kind!=="table"||rail.position||rail.indentMm||!rail.columnWidthsMm||
+         rail.decoration?.paddingXMm!==0||rail.rows.length!==1||rail.widths.length!==2)return;
+      const row=rail.rows[0];
+      if(row.cellDecorations||row.cellRowSpans||row.spanContactColumns||row.cells.length!==2||
+         row.cells[0].length!==1||row.cells[1].length<2||row.cells[1].length>3)return;
+      const widths=tableColumnWidths(rail,rail.widthMm??page);
+      if(widths[0]<20||widths[0]>30||widths[1]<120||
+         rail.columnWidthsMm[0]!==widths[0]||rail.columnWidthsMm[1]!==null)return;
+      let dateShift=0;
+      for(const [column,paragraphs] of row.cells.entries()) for (const p of paragraphs) {
+        if(p.kind!=="paragraph"||p.align!=="left"||p.list||p.flowSurface||p.rightIndentMm||
+           !p.exactLineHeightPt||p.runs.length!==1)return;
+        const f=fields.get(p.id), run=p.runs[0], style=run.style;
+        if(!f||f.lines!==1||f.xPt==null||!f.firstWidthPt||!Number.isFinite(f.xPt)||
+           f.text.trim().normalize("NFC")!==run.text.trim().normalize("NFC"))return;
+        const actual=(part.page.margins.left+(column?widths[0]:0)+(p.indentMm??0))*mmToPt;
+        const delta=Math.round((f.xPt-actual)*20);
+        if(delta<30||delta>90)return;
+        if (column===0) {
+          // Preserve the native date lane by transferring this inset from the body cell.
+          dateShift=delta/20/mmToPt;
+          newWidths.push({rail,dateMm:widths[0]+dateShift});
+          edits.push({p,indent:(p.indentMm??0)+dateShift,column,delta});
+          continue;
+        }
+        const proposedIndent=(p.indentMm??0)+delta/20/mmToPt-dateShift;
+        if(proposedIndent<0||proposedIndent>6)return;
+        const predicted=(style.bold?cvPinnedBoldWordAdvance(run.text):cvPinnedRegularWordAdvance(run.text));
+        if(!predicted)return;
+        const capacity=(widths[column]-dateShift-proposedIndent)*mmToPt;
+        const width=Math.max(...predicted.map(f=>f.full))*Math.round(style.sizePt*2)/2*
+          (style.horizontalScalePct??100)/100+Math.max(0,style.trackingPt??0)*run.text.length;
+        if(Math.max(width*(style.italic?1.105:1),f.firstWidthPt)+3>capacity)return;
+        edits.push({p,indent:proposedIndent,column,delta});
+      }
+    }
+  }
+  if(edits.length<16)return;
+  for(const col of [0,1]) {
+    const group=edits.filter(e=>e.column===col);
+    if(!group.length||Math.max(...group.map(e=>e.delta))-Math.min(...group.map(e=>e.delta))>5)return;
+  }
+  for(const {rail,dateMm} of newWidths)rail.columnWidthsMm=[dateMm,null];
+  for(const {p,indent} of edits)p.indentMm=indent;
+}
+
+/** Keep a native practice paragraph on its two observed editable lines
+ * when the first installed face otherwise collapses the authored break. */
+export function projectObservedWidePracticeWrap(
+  part: DocumentPart, flow: NonNullable<InteriorTextMetrics["cvPageFlow"]>,
+) {
+  const page = flow.measuredBaselinesByPage?.[0];
+  if (part.id !== "cv" || part.layout.mode !== "classic" || flow.pages !== 2 ||
+      flow.freeReference || !page || !flow.naturalWrapPractice ||
+      flow.measuredBaselinesByPage?.length !== 2) return;
+  const breaks = part.blocks.flatMap((b,i) =>
+    b.kind === "page-break" && b.id === "cv.classic.page.2" ? [i] : []);
+  if (breaks.length !== 1) return;
+  const sec = part.blocks.slice(0,breaks[0]).at(-1);
+  if (sec?.kind !== "section" || sec.id !== "cv.section.erfahrung" ||
+      sec.startPage !== 1 || sec.width !== "full" || sec.contentIndentMm ||
+      sec.blocks.length < 6 || sec.blocks.length > 10) return;
+  const fields = new Map(page.map(f=>[f.id,f]));
+  if (fields.size !== page.length) return;
+  const mapped = sec.blocks.map(entry => {
+    if (entry.kind !== "entry" || entry.blocks.length !== 1) return;
+    const rail = entry.blocks[0];
+    if (rail.kind !== "table" || rail.id !== entry.id + ".dateRail" || rail.position ||
+        rail.rows.length !== 1 || rail.rows[0].cells.length !== 2 ||
+        rail.rows[0].cellDecorations || rail.rows[0].cellRowSpans ||
+        rail.rows[0].spanContactColumns || rail.rows[0].cells[1].length !== 3) return;
+    const field = rail.rows[0].cells[1].at(-1), authored = fields.get(entry.id+".description");
+    if (field?.kind !== "paragraph" || field.id !== authored?.id || !authored ||
+        field.role !== "body" || field.align !== "left" || field.runs.length !== 1 ||
+        field.list || field.flowSurface || !Number.isFinite(authored.baselinePt) ||
+        authored.text.trim() !== field.runs[0].text.trim()) return;
+    return {rail,field,authored};
+  });
+  if (mapped.some(v=>!v || ![1,2].includes(v.authored.lines))) return;
+  const wrapped = mapped.filter(v=>v?.authored.lines===2);
+  if(wrapped.length!==1) return;
+  const {rail,field,authored}=wrapped[0]!;
+  const last = mapped.at(-1)?.authored;
+  if (!last || part.page.heightMm*72/25.4-last.baselinePt-(last.lines-1)*14.55-6 < 80 ||
+      Math.round((field.exactLineHeightPt??0)*20)!==291 || field.rightIndentMm)
+    return;
+  const n = field.runs[0].style;
+  if (n.bold || n.italic || n.underline || n.allCaps || n.trackingPt ||
+      n.horizontalScalePct || n.baselineLiftHalfPt || Math.round(n.sizePt*2)!==21) return;
+  const proof = flow.naturalWrapPractice[field.id];
+  if (!proof || proof.text !== authored.text.trim() || proof.lines.length!==2 ||
+      proof.wordsPerLine[1]<2 || !proof.lines[0].withNext) return;
+  const lane = availablePracticeTrack(part,rail,field);
+  const whole = cvRegularNativeAdvance(proof.text);
+  if (!lane || !whole || whole.length!==2 || authored.firstWidthPt==null) return;
+  const lanePt = lane*72/25.4, size=10.5;
+  const least = Math.min(...whole.map(f=>f.full))*size;
+  const lo = Math.max(...proof.lines.flatMap(line=>line.nativeAdvancePerPt))*size;
+  const hi = Math.min(...proof.lines[0].withNext.nativeAdvancePerPt)*size;
+  if (lanePt<401 || lanePt>416 || least>lanePt+2 || least<lanePt-7 ||
+      Math.abs(authored.firstWidthPt-lo)>5 || hi-lo<25 || hi>=lanePt-30) return;
+  const target=hi-6;
+  const inset=lanePt-target;
+  if (inset<60 || inset>100) return;
+  field.rightIndentMm=Math.round(inset*20)*25.4/1440;
+}

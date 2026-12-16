@@ -67,6 +67,15 @@ export function alignMeasuredTwoPageOpeningGlyph(part:DocumentPart,flow:Flow,tem
     const picture=walkBlocks(opening).filter(b=>b.kind==="image");
     if(portrait ? picture.length!==1 || picture[0].id!=="cv.person.photo" : picture.length!==0)return;
   }
+  // On the paired gradients the unraised school title and its date are
+  // already on adjacent baselines. Raising only the title breaks this pair.
+  if (import.meta.env.VITE_CV_WITNESSED_PRACTICE_WRAP_PILOT === "1" &&
+      !profile.name && !portrait && entry.kind === "entry") {
+    const dates = flow.measuredBaselinesByPage[0].filter(m=>m.id===entry.id+".date");
+    const date = dates[0];
+    if (dates.length===1 && date.lines===1 && Number.isFinite(date.baselinePt) &&
+        Math.abs(observed[0].baselinePt-date.baselinePt) < 1.5) return;
+  }
   fitted.set(p,{template,lift:profile.lift,runs:new Set(p.runs)});
   for(const r of p.runs)r.style={...r.style,baselineLiftHalfPt:profile.lift};
 }

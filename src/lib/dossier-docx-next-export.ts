@@ -1,3 +1,35 @@
+import { refineMeasuredVerticalAnchor } from "./docx-next/cv-measured-vertical-anchor";
+import { alignStockMeasuredContactColumn } from "./docx-next/cv-stock-measured-contact-column";
+import { alignPlainBirthContactBaseline, matchBirthContactValueTrack } from "./docx-next/cv-birth-contact-baseline";
+import { projectEdgeOpeningContactBalance } from "./docx-next/cv-native-baseline";
+import { matchEdgeBirthLabelPitch, projectEdgeFirstPageEmailAdvance } from "./docx-next/cv-edge-email-width";
+import { restoreEdelDarkListHandoff } from "./docx-next/cv-edel-dark-list-handoff";
+import { projectAuthoredClassicOpening } from "./docx-next/cv-native-baseline";
+import { projectAuthoredLongRailWrap } from "./docx-next/cv-authored-long-rail-wrap";
+import { projectHorizonRubricLead } from "./docx-next/cv-native-baseline";
+import { projectStudioSchoolWrap } from "./docx-next/cv-studio-school-wrap";
+import { projectStudioManualBreak } from "./docx-next/cv-studio-manual-break";
+import { projectWitnessedPracticeWrap } from "./docx-next/cv-witnessed-practice-wrap";
+import { fitMeasuredGradientNearEdgeLine } from "./docx-next/cv-native-baseline";
+import { projectMeasuredGradientProseAdvance } from "./docx-next/cv-native-baseline";
+import { projectMeasuredPracticeRailPhase } from "./docx-next/cv-native-baseline";
+import { projectCitrusContactBlockSpacing, projectMeasuredBirthRowSpacing } from "./docx-next/cv-native-baseline";
+import { projectCitrusPracticeReading, projectCitrusDateInk, projectCitrusDenseOpeningSeam } from "./docx-next/cv-native-baseline";
+import { projectMeasuredOpeningLocationAdvance, projectMeasuredPracticeTitleHeight } from "./docx-next/cv-native-baseline";
+import { projectFixedCvRulePosition } from "./docx-next/cv-fixed-rule-position";
+import { projectMeasuredTwoPageEntryTitleHierarchy, stabilizeCompactLedgerRubricPitch, projectCompactLedgerEntryTitleHierarchy, projectMeasuredEdelDarkOpeningProse, projectVerifiedCvMastheadRhythm } from "./docx-next/cv-native-baseline";
+import {projectMeasuredMildDatedCompression,projectMeasuredStudioTwoPracticeTitles,projectVerifiedOpeningDomCadence} from "./docx-next/cv-native-baseline";
+import { projectMeasuredLedgerTailGaps } from "./docx-next/cv-native-baseline";
+import {projectMeasuredHobbyNumbering} from "./docx-next/cv-measured-hobby-numbering";
+import { projectMeasuredSchoolDateRail } from "./docx-next/cv-layout-projection";
+import { projectCvMeasuredRubricWidth } from "./docx-next/cv-measured-rubric-width";
+import { projectWarmLowerSpacing } from "./docx-next/cv-warm-lower-spacing";
+import { projectVerlaufBirthPhase } from "./docx-next/cv-verlauf-birth-phase";
+import { projectCitrusSectionPhase } from "./docx-next/cv-citrus-section-phase";
+import { projectStudioStockContactSpacing } from "./docx-next/cv-studio-contact-spacing";
+import {resolveCoverPalette} from "@/components/cover/template-slots";
+import {COVER_STORAGE_KEY,LETTER_STORAGE_KEY,readStoredDossierPart} from "./dossier-project";
+import {projectTerminalReferenceTrack,rebalanceMeasuredCvPracticeOpening,rebalanceMeasuredTerminalReferences,rebalanceMeasuredSidebarReferences,projectMeasuredSplitStockName,projectMeasuredFinalContactLabel,reconcileNativeReferenceNames,reconcileMeasuredCvLanguageLead} from "./docx-next/cv-native-baseline";
 import { usesMeasuredWarmContactHeader } from "@/lib/template-chrome";
 import { fitClassicRightPortraitName } from "./docx-next/cv-classic-portrait-name-fit";
 import { CITRUS_CV_TEXT_LIFT_MM } from "@/lib/citrus-cv-head";
@@ -28,15 +60,23 @@ import { projectBlockigOpeningNaturalProse } from "./docx-next/cv-layout-project
 import { projectWarmTwoIdentityLabelWidths } from "./docx-next/cv-native-baseline";
 import { projectMeasuredStockOpeningRuleStarts } from "./docx-next/cv-native-baseline";
 import { projectMonoLuxeTwoPageInlineRules } from "./docx-next/cv-native-baseline";
+import { projectDiagonalLongNameAdvance } from "./docx-next/cv-diagonal-measured-name";
 import { projectJointStockNameWidth, projectPrismPortraitNameInk, projectStockTwoPageNameInk } from "./docx-next/cv-stock-two-page-name-ink";
 import { projectEdgeContinuationSignal, projectSolarContinuationSeal } from "./docx-next/compact-chrome";
 import { projectContinuationProjectInk } from "./docx-next/cv-continuation-project-ink";
+import { projectStudioTwoMeasuredFirstOpening, projectStudioTwoMixedFirstOpening, projectStudioTwoMixedThreeLineOpening, projectStudioTwoUniformOpeningLead } from "./docx-next/cv-native-baseline";
+import { projectStudioTwoContinuationProse } from "./docx-next/cv-studio2-continuation-prose";
+import { restoreMeasuredContinuationHeadingLead } from "./docx-next/cv-continuation-heading-lead";
+import { projectStudioTwoContinuationProjectWrap } from "./docx-next/cv-continuation-project-wrap";
 import { projectJointOpeningReadingWidth, projectPlainEdelContinuationRoles, projectMeasuredProjectAdvance, projectPlainContinuationProjectOptics, projectAuroraPracticeTitleInk, projectCitrusOneLinePracticeAdvance, projectCitrusPracticeTitleDrift, projectCitrusOpeningSchoolDescription, projectNeonOpeningSchoolInk, projectDiagonalContinuationRulePaint, projectForestOpeningMetadataAdvance, projectForestContinuationReadingWidth, projectForestPairedRubricRules, projectMeasuredOpeningPracticeLead, projectTwoPageContactSchoolWindow, projectTwoPageContinuationBodyInk, projectTwoPageOpeningPracticeInk, projectNeonContinuationOptics, projectPairedOpeningRoleOptics, projectReconciledOpeningTitleAdvance, projectMeasuredOpeningDescriptionAdvance, projectMeasuredOpeningLetterSpacing, projectEdgeContinuationRulePaint } from "./docx-next/cv-native-baseline";
 import { stabilizeMeasuredBriefBirthPitch } from "./docx-next/cv-brief-birth-pitch";
 import { projectMeasuredTwoPageOpeningGap } from "./docx-next/cv-native-baseline";
 import { alignMeasuredTwoPageOpeningGlyph } from "./docx-next/cv-two-page-opening-glyph";
-import { projectContinuationBodyOrigin, projectMeasuredContinuationTopPhase, projectMeasuredContinuationReadingWidth, projectTwoPageHeroSchoolLead } from "./docx-next/cv-continuation-body-origin";
-import { projectMeasuredTwoPageTitleAdvance, projectTwoPagePracticeNativeWidth, projectMeasuredWidePracticeRows, projectEdgeAfterWidePracticeInk } from "./docx-next/cv-two-page-practice-width";
+import { projectCitrusPhysicalContinuation } from "./docx-next/citrus-p2-origin";
+import { projectStudioThreeMixedPracticePitch } from "./docx-next/cv-native-baseline";
+import { projectCitrusContinuationStart, projectContinuationBodyOrigin, projectMeasuredContinuationTopPhase, projectMeasuredContinuationReadingWidth, projectTwoPageHeroSchoolLead } from "./docx-next/cv-continuation-body-origin";
+import { planSparseSchoolDate, planDiagonalSparseNamePitch } from "./docx-next/cv-measured-sparse-school-date";
+import { projectMeasuredTwoPageTitleAdvance, projectTwoPagePracticeNativeWidth, projectMeasuredWidePracticeRows, projectEdgeAfterWidePracticeInk, projectSharedMeasuredNearEdgeProse } from "./docx-next/cv-two-page-practice-width";
 import { alignTwoPageMonoName, alignTwoPageStockContactTail, projectUniformTwoPageDatedCadence, projectDenseSingleLineOpeningCadence, projectStockIdentityAdvance, restoreTwoPageShortDatedPitch, stabilizeTwoPageDateLabel, stabilizeTwoPageOpeningRubricPitch } from "./docx-next/cv-native-baseline";
 import { projectFinalVerlaufThreeRulePhase } from "./docx-next/cv-native-baseline";
 import { projectFinalBriefFlatInlineRules } from "./docx-next/cv-native-baseline";
@@ -55,9 +95,11 @@ import { projectMeasuredRoleTitleCohort } from "./docx-next/cv-layout-projection
 import { projectStockSinglePracticeInk, projectFirstPagePracticeInkPhase, projectDenseBriefUnderfilledProse, projectReservedWideBriefProse, projectShortBriefMasonryPair } from "./docx-next/cv-layout-projection";
 import { projectMeasuredStableRightPortraitBodies } from "./docx-next/cv-layout-projection";
 import { projectStockContinuationIdentityAdvance, projectModernSidebarContinuationRulePaint, projectMeasuredModernPracticeAdvance, projectStudioContinuationStrengthAdvance, projectMeasuredNeonContinuationInset, projectSharedMultiPageCvInk, projectAuthoredTwoLinePracticeTitle, projectAuthoredOneLinePracticeFit, projectSharedSingleLineCvBaseline, projectShortCvReadingTrack, projectBriefOpeningRulePaint, projectSerioesContinuationLanguageHandoff, projectBriefContinuationRulePaint, projectStudioContinuationRubricHandoff, projectMeasuredMixedPracticeOpeningPhase, projectMeasuredPracticeRoleCadence } from "./docx-next/cv-native-baseline";
-import {projectDatedNeutralInk,projectReferenceRoleInk} from "./docx-next/cv-dated-neutral-ink";
+import {projectDatedNeutralInk,projectOpeningLocationInk,projectReferenceRoleInk,projectVerifiedSecondaryInk} from "./docx-next/cv-dated-neutral-ink";
 import { projectSidebarStrengthCadence } from "./docx-next/cv-sidebar-strength-cadence";
 import { projectClassicContactGridFit } from "./docx-next/cv-classic-contact-grid-fit";
+import { projectMeasuredContactEmail } from "./docx-next/cv-measured-contact-email";
+import { projectMeasuredColorfulWrappedName } from "./docx-next/cv-native-baseline";
 import { projectSidebarContactInk } from "./docx-next/cv-sidebar-contact-ink";
 import { fitMeasuredOpeningTwoLineLane, fitMeasuredSharedNaturalWrap, projectSidebarPracticeBreaks, projectSidebarTwoLinePitch } from "./docx-next/cv-layout-projection";
 import { projectJointClassicPracticeWrap, projectNaturalLongProseInk, projectSplitFacePracticeSeam } from "./docx-next/cv-layout-projection";
@@ -65,7 +107,10 @@ import { projectAuthoredNarrowPracticeLane } from "./docx-next/cv-layout-project
 import { projectLeftContactPhase, projectMeasuredSidebarBirthLine } from "./docx-next/cv-sidebar-opening-projection";
 import { projectEarlierClassicSchoolWindow, projectPortraitSchoolWindow } from "./docx-next/cv-native-baseline";
 import { projectMasonryLanguageInset } from "./docx-next/cv-reading-columns";
-import { projectMeasuredOpeningReadingExpansion } from "./docx-next/cv-native-baseline";
+import { projectMeasuredLedgerProjectType } from "./docx-next/cv-ledger-continuation-ink";
+import { projectObservedOpeningDatedOrigins, projectObservedWidePracticeWrap } from "./docx-next/cv-layout-projection";
+import { projectBlockigWrappedPracticeDomGrid } from "./docx-next/cv-native-baseline";
+import { projectMeasuredOpeningReadingExpansion, projectNativeObservedProseWidth, projectObservedContactValueAxis, projectHumanMeasuredOpeningName, fitHumanObservedLongOpeningName, projectHumanClassicTitle, projectEdelDarkSchoolTitleWidth, projectStockOpeningMeasuredTextWidth } from "./docx-next/cv-native-baseline";
 import { projectZoomedCvDocumentTitle } from "./docx-next/cv-zoomed-title-advance";
 import { projectMeasuredInlineCvRules, projectTerminalDatedCadence, projectDatedTitleInkHeight, projectStockTwoPageInlineRules, projectMeasuredOpeningRuleEdges, projectMeasuredContinuationReadingAdvance, projectTwoPageNarrowEmailLane, projectTwoPageContactDivider, projectSunriseSchoolAndTitleInk, projectVerlaufOpeningRuleLead, projectCitrusContinuationRuleEnd } from "./docx-next/cv-native-baseline";
 import { projectCvSidebarHeadingCadence, projectPhotoSidebarNameCadence, projectRightPhotoRubricCadence } from "./docx-next/cv-sidebar-heading-cadence";
@@ -349,7 +394,13 @@ export function buildAppDocxNextModel(
       projectMeasuredSidebarBulletPitch(model.cv, measured.interior.cvPageFlow);
     if (part === "cv" && import.meta.env.VITE_CV_FLOW_SIDEBAR_PADDED_HOBBY_LEAD_LAB === "1")
       projectMeasuredSidebarPaddedHobbyLead(model.cv, measured.interior.cvPageFlow);
-    if (part === "cv" && import.meta.env.VITE_CV_FLOW_LAB === "1")
+    const sharedClassicRhythm = !part && classicCv && measured.interior.cvPageFlow.pages === 1 &&
+      ["human","studio","freundlich","studio3","colorful","verlauf2","verlauf3","klassisch","edel","pastell","welle"].includes(String(source.cv.design.template)) &&
+      !source.cv.data.person.foto && !source.cv.design.useElements && !source.cv.design.sectionTitlePill &&
+      !source.settings.margins?.cv && source.settings.cvSectionGapMm==null &&
+      !Object.keys(source.cv.elementStyles ?? {}).length &&
+      !Object.keys(source.settings.fieldStyles ?? {}).some(id=>id.startsWith("cv."));
+    if ((part === "cv" || sharedClassicRhythm) && import.meta.env.VITE_CV_FLOW_LAB === "1")
       projectNativeCvBaselines(model.cv, measured.interior.cvPageFlow);
     if (part === "cv" && measured.interior.cvPageFlow.pages === 1 &&
         import.meta.env.VITE_CV_FLOW_MASTHEAD_SIZE_LAB === "1")
@@ -1028,6 +1079,283 @@ function projectCitrusClassicContactSpacing(source: DossierAppSnapshot, cv: Docu
   }
 }
 
+/** Final, independently witnessed refinements to the existing standalone
+ * classic CV flow. Keep the eligibility within this stage, not the exporter. */
+function applyVerifiedStandaloneCvFinishingCore(
+    cv:DocumentPart, source:DossierAppSnapshot, part:DocumentPart["id"]|undefined,
+    wordTextFont:string|undefined, flow:InteriorTextMetrics["cvPageFlow"]) {
+  if(part!=="cv" || wordTextFont!=="Trebuchet MS" || !flow || source.cv.design.paperColor)return;
+  const template=String(source.cv.design.template);
+  if (template==="studio2" && import.meta.env.VITE_CV_STUDIO_TWO_CONTINUATION_PROJECT_WRAP_PILOT==="1" &&
+      styleSafeCvForInlineRebuild(source))
+    projectStudioTwoContinuationProjectWrap(cv,flow);
+  const overrides=source.cv.design.colors??{};
+  if (template === "studio2" && import.meta.env.VITE_CV_STUDIO2_CONTINUATION_LEAD_PILOT === "1" &&
+      styleSafeCvForInlineRebuild(source,true) && !Object.keys(overrides).length &&
+      (source.cv.design.bodyScale??1) === 1 && (source.cv.design.headingScale??1) === 1)
+    restoreMeasuredContinuationHeadingLead(cv,flow);
+  if (template === "studio2" && import.meta.env.VITE_CV_STUDIO2_CONTINUATION_PROSE_PILOT === "1" &&
+      styleSafeCvForInlineRebuild(source,true) && !source.cv.design.paperColor &&
+      !Object.keys(overrides).length && (source.cv.design.bodyScale??1) === 1 &&
+      (source.cv.design.headingScale??1) === 1 && source.cv.design.sectionTitleMarginBottomPx==null)
+    projectStudioTwoContinuationProse(cv,flow);
+  if(!styleSafeCvForInlineRebuild(source)){
+    if(source.cv.data.person.foto && styleSafeCvForInlineRebuild(source,true) &&
+       import.meta.env.VITE_CV_SHARED_NEAR_EDGE_PROSE_PILOT === "1" &&
+       import.meta.env.VITE_CV_CLASSIC_PORTRAIT_BODY_WRAP_PILOT === "1" &&
+       !Object.keys(overrides).length && (source.cv.design.bodyScale??1)===1)
+      projectSharedMeasuredNearEdgeProse(cv,flow,template,true);
+    return;
+  }
+  if (flow.pages===2 && (import.meta.env.VITE_CV_OBSERVED_LOCATION_INK_PILOT==="1" ||
+    import.meta.env.VITE_CV_STOCK_SECONDARY_INK_PILOT==="1")) {
+    const defaults=resolveCoverPalette(source.cv.design.template);
+    if (Object.entries(overrides).every(([key,value])=>
+      typeof defaults[key]==="string" && value.toLowerCase()===defaults[key].toLowerCase())) {
+      if(import.meta.env.VITE_CV_OBSERVED_LOCATION_INK_PILOT==="1")
+        projectOpeningLocationInk(cv,flow.datedNeutralInk);
+      if(import.meta.env.VITE_CV_STOCK_SECONDARY_INK_PILOT==="1")
+        projectVerifiedSecondaryInk(cv,flow.datedNeutralInk);
+      if(import.meta.env.VITE_CV_SERIALIZED_SERIF_SECONDARY_INK_PILOT==="1" &&
+          ["monoLuxe","edelDark"].includes(template))
+        projectVerifiedSecondaryInk(cv,flow.datedNeutralInk,"Times New Roman");
+    }
+  }
+  if(Object.keys(overrides).length)return;
+  if(import.meta.env.VITE_CV_EDGE_WRAPPED_SCHOOL_DATE_PILOT==="1" && template==="edge" &&
+     (source.cv.design.bodyScale??1)===1)
+    planSparseSchoolDate(cv,flow)?.();
+  if(import.meta.env.VITE_CV_VIOLET_COUPLED_SPARSE_WRAP_PILOT==="1" && template==="violetPulse" &&
+     import.meta.env.VITE_CV_SHARED_NEAR_EDGE_PROSE_PILOT==="1" && (source.cv.design.bodyScale??1)===1){
+    // Either wrap can leave the neighboring entries out of phase on its own.
+    // Make the proved edits as a pair, or keep the existing document intact.
+    const applySchoolDate=planSparseSchoolDate(cv,flow);
+    if(applySchoolDate && projectSharedMeasuredNearEdgeProse(cv,flow,template,false,true,true))
+      applySchoolDate();
+  }
+  if(import.meta.env.VITE_CV_DIAGONAL_COUPLED_SPARSE_WRAP_PILOT==="1" && template==="diagonal" &&
+     import.meta.env.VITE_CV_SHARED_NEAR_EDGE_PROSE_PILOT==="1" && (source.cv.design.bodyScale??1)===1){
+    const applySchoolDate=planSparseSchoolDate(cv,flow,266);
+    const applyName=planDiagonalSparseNamePitch(cv,flow);
+    if(applySchoolDate && applyName && projectSharedMeasuredNearEdgeProse(cv,flow,template,false,true,true)){
+      applySchoolDate();
+      applyName();
+    } else if(import.meta.env.VITE_CV_DIAGONAL_DESCENDER_RAIL_PILOT==="1" &&
+        applySchoolDate && !applyName) {
+      const applyShortName=planDiagonalSparseNamePitch(cv,flow,0.7,true);
+      if(applyShortName && projectSharedMeasuredNearEdgeProse(cv,flow,template,false,true,true)) {
+        applySchoolDate();
+        applyShortName();
+      }
+    } else if(import.meta.env.VITE_CV_DIAGONAL_INDEPENDENT_RAIL_PILOT==="1") {
+      if(applySchoolDate && applyName && import.meta.env.VITE_CV_DIAGONAL_SPARSE_LEVEL_RAIL_PILOT==="1") {
+        // With no prose continuation, preserve the native opening space while
+        // keeping the adjacent school-date column wide enough in fallback fonts.
+        applySchoolDate();
+        planDiagonalSparseNamePitch(cv,flow,0.7)?.();
+      } else if(!applySchoolDate && applyName) {
+        projectSharedMeasuredNearEdgeProse(cv,flow,template,false,true,true,true);
+      }
+    }
+  }
+  if(import.meta.env.VITE_CV_BIRTH_ROW_SPACING_PILOT==="1" &&
+    ["freundlich","edel","terracotta","citrus","glow","monoLuxe","horizon","violetPulse","warm3","prism"].includes(template) &&
+    (source.cv.design.bodyScale??1)===1)
+    projectMeasuredBirthRowSpacing(cv,flow);
+  if(import.meta.env.VITE_CV_CITRUS_PRACTICE_READING_PILOT==="1" &&
+    template==="citrus" && (source.cv.design.bodyScale??1)===1)
+    projectCitrusPracticeReading(cv,flow);
+  if(import.meta.env.VITE_CV_CITRUS_DATE_INK_PILOT==="1" &&
+    template==="citrus" && (source.cv.design.bodyScale??1)===1)
+    projectCitrusDateInk(cv,flow);
+  if(import.meta.env.VITE_CV_STUDIO_TWO_PRACTICE_TITLES_PILOT==="1" &&
+    template==="studio2" && (source.cv.design.bodyScale??1)===1)
+    projectMeasuredStudioTwoPracticeTitles(cv,flow);
+  if(import.meta.env.VITE_CV_MILD_DATED_COMPRESSION_PILOT==="1" &&
+    (template==="serioes" || template==="studio") && (source.cv.design.bodyScale??1)===1)
+    projectMeasuredMildDatedCompression(cv,flow,template);
+  if(import.meta.env.VITE_CV_LEDGER_TAIL_GAPS_PILOT==="1" && template==="ledger")
+    projectMeasuredLedgerTailGaps(cv,flow);
+  if(import.meta.env.VITE_CV_BLOCKIG_WRAPPED_DOM_GRID_PILOT==="1" && template==="blockig")
+    projectBlockigWrappedPracticeDomGrid(cv,flow);
+  if(import.meta.env.VITE_CV_OPENING_DOM_CADENCE_PILOT==="1" &&
+    (template==="horizon" || template==="gallery" || template==="edge" || template==="verlauf3"))
+    projectVerifiedOpeningDomCadence(cv,flow,template);
+  if(import.meta.env.VITE_CV_MASTHEAD_RHYTHM_PILOT==="1")
+    projectVerifiedCvMastheadRhythm(cv,flow,template);
+  if(import.meta.env.VITE_CV_TWO_PAGE_ENTRY_TITLE_HIERARCHY_PILOT==="1" &&
+    template==="ledger")
+    projectMeasuredTwoPageEntryTitleHierarchy(cv,flow);
+  if(import.meta.env.VITE_CV_FIXED_RUBRIC_PITCH_PILOT==="1") {
+    if(template==="ledger" && stabilizeCompactLedgerRubricPitch(cv,flow) &&
+      import.meta.env.VITE_CV_COMPACT_LEDGER_TITLE_PILOT==="1")
+      projectCompactLedgerEntryTitleHierarchy(cv,flow);
+    if(template==="citrus")stabilizeTwoPageOpeningRubricPitch(cv,flow);
+  }
+  if(import.meta.env.VITE_CV_EDEL_DARK_OPENING_PROSE_PILOT==="1" && template==="edelDark")
+    projectMeasuredEdelDarkOpeningProse(cv,flow);
+  // Preserve the already verified title/name rhythm before transferring
+  // contact space; running earlier invalidates the masthead guard.
+  if (import.meta.env.VITE_CV_CITRUS_CONTACT_BLOCK_SPACING_PILOT === "1" &&
+      template === "citrus" && (source.cv.design.bodyScale ?? 1) === 1)
+    projectCitrusContactBlockSpacing(cv, flow);
+  if (import.meta.env.VITE_CV_MEASURED_PRACTICE_RAIL_PHASE_PILOT === "1" &&
+      (source.cv.design.bodyScale ?? 1) === 1)
+    projectMeasuredPracticeRailPhase(cv, flow, template);
+  if (import.meta.env.VITE_CV_MEASURED_GRADIENT_PROSE_ADVANCE_PILOT === "1" &&
+      template === "verlauf3" && (source.cv.design.bodyScale ?? 1) === 1)
+    projectMeasuredGradientProseAdvance(cv, flow);
+  if (template === "verlauf3" && (source.cv.design.bodyScale ?? 1) === 1) {
+    if (import.meta.env.VITE_CV_GRADIENT_OVERFLOW_LINE_FIT_PILOT === "1")
+      fitMeasuredGradientNearEdgeLine(cv, flow);
+    if (import.meta.env.VITE_CV_GRADIENT_MULTILINE_RAIL_CADENCE_PILOT === "1")
+      projectUniformTwoPageDatedCadence(cv, flow, "gradientLong");
+  }
+  if (import.meta.env.VITE_CV_COLORFUL_TWO_LINE_NAME_PILOT === "1" && template==="colorful")
+    projectMeasuredColorfulWrappedName(cv,flow);
+  if (import.meta.env.VITE_CV_SHARED_NEAR_EDGE_PROSE_PILOT === "1" &&
+      (source.cv.design.bodyScale??1)===1)
+    projectSharedMeasuredNearEdgeProse(cv,flow,template,false,
+      template==="edge" && import.meta.env.VITE_CV_SPARSE_COMPANION_PRACTICE_PILOT==="1");
+  if (import.meta.env.VITE_CV_MEASURED_SINGLE_LINE_EMAIL_PILOT === "1")
+    projectMeasuredContactEmail(cv, flow.singleLineContactEmail);
+  if (import.meta.env.VITE_CV_WITNESSED_PRACTICE_WRAP_PILOT === "1" &&
+      (source.cv.design.bodyScale ?? 1) === 1 &&
+      ["klassisch", "citrus", "studio2", "diagonal"].includes(template))
+    projectWitnessedPracticeWrap(cv, flow);
+}
+
+function applyVerifiedStandaloneCvFinishing(
+    cv:DocumentPart, source:DossierAppSnapshot, part:DocumentPart["id"]|undefined,
+    wordTextFont:string|undefined, flow:InteriorTextMetrics["cvPageFlow"]) {
+  applyVerifiedStandaloneCvFinishingCore(cv,source,part,wordTextFont,flow);
+  if(import.meta.env.VITE_CV_STUDIO_MANUAL_BREAK_PILOT==="1" && part==="cv" && flow &&
+    wordTextFont==="Trebuchet MS" && source.cv.design.template==="studio" &&
+    styleSafeCvForInlineRebuild(source,true) && source.settings.cvPhotoPlacement?.mode!=="frei" && !source.cv.design.paperColor &&
+    !Object.keys(source.cv.design.colors??{}).length && (source.cv.design.bodyScale??1)===1 &&
+    source.cv.design.sectionTitleMarginBottomPx==null)
+    projectStudioManualBreak(cv,flow);
+  if(import.meta.env.VITE_CV_STUDIO_SCHOOL_WRAP_PILOT==="1" && part==="cv" && flow &&
+    wordTextFont==="Trebuchet MS" && source.cv.design.template==="studio" &&
+    styleSafeCvForInlineRebuild(source,true) && source.settings.cvPhotoPlacement?.mode!=="frei" &&
+    !source.cv.design.paperColor && !Object.keys(source.cv.design.colors??{}).length &&
+    (source.cv.design.bodyScale??1)===1 && (source.cv.design.headingScale??1)===1 &&
+    source.cv.design.sectionTitleMarginBottomPx==null)
+    projectStudioSchoolWrap(cv,flow);
+  if(import.meta.env.VITE_CV_HORIZON_RUBRIC_LEAD_PILOT==="1" && part==="cv" && flow &&
+    wordTextFont==="Trebuchet MS" && String(source.cv.design.template)==="horizon" &&
+    styleSafeCvForInlineRebuild(source,true) && source.settings.cvPhotoPlacement?.mode!=="frei" &&
+    !source.cv.design.paperColor && !Object.keys(source.cv.design.colors??{}).length &&
+    (source.cv.design.bodyScale??1)===1 && (source.cv.design.headingScale??1)===1 &&
+    source.cv.design.sectionTitleMarginBottomPx==null)
+    projectHorizonRubricLead(cv,flow);
+  if (import.meta.env.VITE_CV_CITRUS_PHYSICAL_CONTINUATION_PILOT === "1" &&
+      part==="cv" && wordTextFont==="Trebuchet MS" && flow &&
+      source.cv.design.template==="citrus" && styleSafeCvForInlineRebuild(source,true) &&
+      !source.cv.design.paperColor && !Object.keys(source.cv.design.colors??{}).length &&
+      (source.cv.design.bodyScale??1)===1 && (source.cv.design.headingScale??1)===1 &&
+      source.cv.design.sectionTitleMarginBottomPx==null)
+    projectCitrusPhysicalContinuation(cv,flow);
+  if (import.meta.env.VITE_CV_CITRUS_DENSE_OPENING_SEAM_PILOT === "1" &&
+      part==="cv" && wordTextFont==="Trebuchet MS" && flow &&
+      source.cv.design.template==="citrus" && styleSafeCvForInlineRebuild(source,true) &&
+      !source.cv.design.paperColor && !Object.keys(source.cv.design.colors??{}).length &&
+      (source.cv.design.bodyScale??1)===1 && (source.cv.design.headingScale??1)===1 &&
+      source.cv.design.sectionTitleMarginBottomPx==null)
+    projectCitrusDenseOpeningSeam(cv,flow);
+  if (import.meta.env.VITE_CV_DIAGONAL_LONG_NAME_ADVANCE_PILOT === "1" &&
+      part==="cv" && wordTextFont==="Trebuchet MS" && flow &&
+      String(source.cv.design.template)==="diagonal" && styleSafeCvForInlineRebuild(source) &&
+      !source.cv.design.paperColor && !Object.keys(source.cv.design.colors??{}).length &&
+      (source.cv.design.bodyScale??1)===1 && (source.cv.design.headingScale??1)===1 &&
+      source.cv.design.sectionTitleMarginBottomPx==null)
+    projectDiagonalLongNameAdvance(cv,flow);
+  if (import.meta.env.VITE_CV_STUDIO3_MIXED_PRACTICE_PITCH_PILOT === "1" &&
+      part==="cv" && wordTextFont==="Trebuchet MS" && flow &&
+      String(source.cv.design.template)==="studio3" && styleSafeCvForInlineRebuild(source) &&
+      !source.cv.design.paperColor && !Object.keys(source.cv.design.colors??{}).length &&
+      (source.cv.design.bodyScale??1)===1 && (source.cv.design.headingScale??1)===1 &&
+      source.cv.design.sectionTitleMarginBottomPx==null)
+    projectStudioThreeMixedPracticePitch(cv,flow);
+
+
+
+  if (import.meta.env.VITE_CV_BIRTH_BASELINE_276_PROOF === "1" &&
+      import.meta.env.VITE_CV_BIRTH_CONTACT_276_PILOT === "all" && part==="cv" &&
+      ["brief","serioes","human","studio"].includes(String(source.cv.design.template)) &&
+      styleSafeCvForInlineRebuild(source,true) && source.settings.cvPhotoPlacement?.mode!=="frei")
+    alignPlainBirthContactBaseline(cv,String(source.cv.design.template)==="studio");
+  if (import.meta.env.VITE_CV_STUDIO2_FIRST_OPENING_PILOT !== "1" ||
+      part !== "cv" || wordTextFont !== "Trebuchet MS" || !flow ||
+      String(source.cv.design.template) !== "studio2" || source.cv.design.paperColor ||
+      !styleSafeCvForInlineRebuild(source,true) || Object.keys(source.cv.design.colors??{}).length ||
+      (source.cv.design.bodyScale??1)!==1 || (source.cv.design.headingScale??1)!==1 ||
+      source.cv.design.sectionTitleMarginBottomPx!=null) return;
+  if (import.meta.env.VITE_CV_STUDIO2_OPENING_MODEL_TRACE === "1")
+    Object.assign(globalThis, { __dotCvOpeningModelDebug: JSON.parse(JSON.stringify({cv,flow})) });
+  projectStudioTwoMeasuredFirstOpening(cv,flow,!!source.cv.data.person.foto);
+  if (import.meta.env.VITE_CV_STUDIO2_MIXED_FIRST_OPENING_PILOT === "1" &&
+      !source.cv.data.person.foto)
+    projectStudioTwoMixedFirstOpening(cv,flow);
+  if (import.meta.env.VITE_CV_STUDIO2_MIXED_THREE_OPENING_PILOT === "1" && !source.cv.data.person.foto)
+    projectStudioTwoMixedThreeLineOpening(cv,flow);
+
+  if (import.meta.env.VITE_CV_STUDIO2_UNIFORM_OPENING_PILOT === "1" && !source.cv.data.person.foto)
+    projectStudioTwoUniformOpeningLead(cv,flow);
+
+}
+
+function applyCrossTemplateRefinements(
+  cv: DocumentPart, source: DossierAppSnapshot, flow: InteriorTextMetrics["cvPageFlow"],
+  part?: DocumentPart["id"], wordTextFont?: string,
+) {
+  if (part !== "cv" || wordTextFont !== "Trebuchet MS" || !flow ||
+      !styleSafeCvForInlineRebuild(source,true) || source.cv.design.paperColor ||
+      Object.keys(source.cv.design.colors??{}).length || source.cv.data.person.foto ||
+      source.cv.design.sectionTitleMarginBottomPx!=null) return;
+  const template=String(source.cv.design.template);
+  if (import.meta.env.VITE_CV_AUTHORED_LONG_RAIL_PILOT === "1")
+    projectAuthoredLongRailWrap(cv,flow,template);
+  if (import.meta.env.VITE_CV_AUTHORED_CLASSIC_OPENING_PILOT === "1" &&
+      (template==="edge" || template==="colorful"))
+    projectAuthoredClassicOpening(cv,flow,template);
+  if (import.meta.env.VITE_CV_EDEL_DARK_LIST_HANDOFF_PILOT === "1" && template==="edelDark")
+    restoreEdelDarkListHandoff(cv,flow);
+  if (template==="edge" && import.meta.env.VITE_CV_EDGE_FIRST_EMAIL_ADVANCE_PILOT === "1")
+    projectEdgeFirstPageEmailAdvance(cv,flow);
+  if (template==="edge" && import.meta.env.VITE_CV_EDGE_BIRTH_LABEL_PITCH_PILOT === "1")
+    matchEdgeBirthLabelPitch(cv,flow);
+  if (template==="edge" && import.meta.env.VITE_CV_EDGE_OPENING_BALANCE_PILOT === "1")
+    projectEdgeOpeningContactBalance(cv,flow);
+}
+
+function captureCrossTemplateModel(
+  cv: DocumentPart, flow: InteriorTextMetrics["cvPageFlow"], part?: DocumentPart["id"],
+) {
+  if(part==="cv" && import.meta.env.VITE_CV_CROSS_TEMPLATE_PROOF==="1")
+    Object.assign(globalThis,{__dotCrossTemplateModel:{cv,flow}});
+}
+
+function applyCrossTemplateFinishing(
+  cv: DocumentPart, source: DossierAppSnapshot, part: DocumentPart["id"]|undefined,
+  wordTextFont: string|undefined, flow: InteriorTextMetrics["cvPageFlow"],
+) {
+  applyVerifiedStandaloneCvFinishing(cv,source,part,wordTextFont,flow);
+  if (part==="cv" && import.meta.env.VITE_CV_BIRTH_NATIVE_TRACK_276_PILOT==="1" &&
+      ["serioes","human","terracotta","studio"].includes(String(source.cv.design.template)) &&
+      styleSafeCvForInlineRebuild(source,true) && !source.cv.data.person.foto &&
+      (source.cv.design.bodyScale??1)===1)
+    matchBirthContactValueTrack(cv,flow);
+  applyCrossTemplateRefinements(cv,source,flow,part,wordTextFont);
+  if(part==="cv" && import.meta.env.VITE_CV_STOCK_MEASURED_CONTACT_COLUMN_PILOT==="1" &&
+     styleSafeCvForInlineRebuild(source) && (source.cv.design.bodyScale??1)===1)
+    alignStockMeasuredContactColumn(cv,flow,String(source.cv.design.template));
+  if(part==="cv" && import.meta.env.VITE_CV_MEASURED_VERTICAL_ANCHOR_PILOT==="1" &&
+     styleSafeCvForInlineRebuild(source) && (source.cv.design.bodyScale??1)===1)
+    refineMeasuredVerticalAnchor(cv,flow,String(source.cv.design.template));
+  captureCrossTemplateModel(cv,flow,part);
+}
+
 async function createDossierDocxNextFromSnapshot(
   source: DossierAppSnapshot,
   unchanged: () => void,
@@ -1339,13 +1667,21 @@ async function createDossierDocxNextFromSnapshot(
       (!source.cv.data.person.foto || classicCvPhotoPosition(source) !== "free")
         ? await captureClassicDatedEntryGaps(source).catch(() => undefined)
         : undefined;
+    const rubricPalette=source.cv.design.colors;
+    const rubricTemplate=source.cv.design.template;
+    const defaultRulePalette=["studio2","studio3"].includes(String(rubricTemplate))
+      ? resolveCoverPalette(rubricTemplate) : undefined;
+    const stockRubricPalette=Object.keys(rubricPalette).length===0 || !!defaultRulePalette &&
+      Object.entries(rubricPalette).every(([key,value]) => typeof value==="string" &&
+        typeof defaultRulePalette[key]==="string" &&
+        value.trim().toLowerCase()===defaultRulePalette[key].trim().toLowerCase());
     const reviewedStraightRules =
       (profileCv?.reviewedDefaultStraightRubricRuleLeadMm !== undefined ||
         (serioesCv && classicCv && hasReviewedDefaultOnlyStraightRubrics(source.cv.design.template))) &&
       (!hasReviewedDefaultOnlyStraightRubrics(source.cv.design.template) || source.cv.design.headingRule == null) &&
       classicChrome?.headerMode === "compact" && !classicChrome.headerDifferentFirstPage &&
       !source.settings.margins?.cv &&
-      !source.cv.design.paperColor && !Object.keys(source.cv.design.colors).length &&
+      !source.cv.design.paperColor && stockRubricPalette &&
       (source.cv.design.bodyScale ?? 1) === 1 && (source.cv.design.headingScale ?? 1) === 1 &&
       !Object.keys(source.settings.fieldStyles ?? {}).some((id) => id.startsWith("cv.")) &&
       !Object.keys(source.cv.elementStyles ?? {}).length &&
@@ -1431,7 +1767,7 @@ async function createDossierDocxNextFromSnapshot(
         (serioesCv && classicCv && hasReviewedDefaultOnlyStraightRubrics(source.cv.design.template))) &&
       classicChrome?.headerMode === "compact" && !classicChrome.headerDifferentFirstPage &&
       !source.settings.margins?.cv && !source.cv.design.paperColor &&
-      !Object.keys(source.cv.design.colors).length &&
+      stockRubricPalette &&
       (source.cv.design.headingScale ?? 1) === 1 &&
       !Object.keys(source.settings.fieldStyles ?? {}).some((id) => id.startsWith("cv.")) &&
       !Object.keys(source.cv.elementStyles ?? {}).length
@@ -2044,6 +2380,14 @@ async function createDossierDocxNextFromSnapshot(
         !Object.keys(source.settings.fieldStyles ?? {}).some(id => id.startsWith("cv.")) &&
         !Object.keys(source.cv.elementStyles ?? {}).length)
       projectTwoPageOpeningPracticeInk(model.cv, interior.cvPageFlow, "measuredDateLine");
+    if (part==="cv" && interior?.cvPageFlow && wordTextFont==="Trebuchet MS" &&
+        import.meta.env.VITE_CV_NEUTRAL_DATE_PHASE_PILOT==="1" &&
+        ["warm3","prism","orbit","ribbon"].includes(String(source.cv.design.template)) &&
+        !source.cv.data.person.foto && !source.cv.design.useElements && !source.cv.design.sectionTitlePill &&
+        !source.settings.margins?.cv && source.settings.cvSectionGapMm==null &&
+        !Object.keys(source.settings.fieldStyles??{}).some(id=>id.startsWith("cv.")) &&
+        !Object.keys(source.cv.elementStyles??{}).length)
+      projectTwoPageOpeningPracticeInk(model.cv,interior.cvPageFlow,"neutralExactDateLine");
     if (part === "cv" && interior?.cvPageFlow &&
         import.meta.env.VITE_CV_FLOW_REVIEW_NEON_CONTINUATION_OPTICS_LAB === "1" &&
         ["neon", "modern", "violetPulse", "studio3", "warm3", "ribbon", "freundlich"].includes(String(source.cv.design.template)) &&
@@ -2442,6 +2786,13 @@ async function createDossierDocxNextFromSnapshot(
         !Object.keys(source.settings.fieldStyles??{}).some(id=>id.startsWith("cv.")))
       fitMeasuredOpeningTwoLineLane(model.cv,interior.cvPageFlow);
 
+    if (part==="cv" && interior?.cvPageFlow &&
+        (repeatedRailTemplate==="glow" || repeatedRailTemplate==="forestFlow") &&
+        !source.cv.data.person.foto && !source.cv.design.useElements && !source.cv.design.sectionTitlePill &&
+        !source.settings.margins?.cv && source.settings.cvSectionGapMm==null &&
+        !Object.keys(source.cv.elementStyles??{}).length &&
+        !Object.keys(source.settings.fieldStyles??{}).some(id=>id.startsWith("cv.")))
+      projectObservedWidePracticeWrap(model.cv,interior.cvPageFlow);
     const gradientWrap=import.meta.env.VITE_CV_FLOW_GRADIENT_VARIATION_INK_LAB==="1" &&
       (repeatedRailTemplate==="verlauf2"||repeatedRailTemplate==="verlauf3") && !source.cv.data.person.foto;
     if (part==="cv" && interior?.cvPageFlow && import.meta.env.VITE_CV_FLOW_COLORFUL_WRAP_BUDGET_LAB==="1" &&
@@ -2663,7 +3014,35 @@ async function createDossierDocxNextFromSnapshot(
         !Object.keys(source.cv.elementStyles ?? {}).length &&
         !Object.keys(source.settings.fieldStyles ?? {}).some(id => id.startsWith("cv.")))
       projectMeasuredOpeningReadingExpansion(model.cv,interior.cvPageFlow,denseContinuationTemplate);
+    if (part === "cv" && interior?.cvPageFlow && wordTextFont === "Trebuchet MS" &&
+        import.meta.env.VITE_CV_OBSERVED_PROSE_WIDTH_LAB === "1" &&
+        !source.cv.data.person.foto && !source.cv.design.useElements && !source.cv.design.sectionTitlePill &&
+        !source.settings.margins?.cv && source.settings.cvSectionGapMm == null &&
+        !Object.keys(source.cv.elementStyles ?? {}).length &&
+        !Object.keys(source.settings.fieldStyles ?? {}).some(id => id.startsWith("cv.")))
+      projectNativeObservedProseWidth(model.cv,interior.cvPageFlow);
+    if (part === "cv" && source.cv.design.template === "verlauf" && interior?.cvPageFlow &&
+        !source.cv.data.person.foto && !source.cv.design.useElements && !source.cv.design.sectionTitlePill &&
+        !source.settings.margins?.cv && source.settings.cvSectionGapMm == null &&
+        !Object.keys(source.cv.elementStyles ?? {}).length &&
+        !Object.keys(source.settings.fieldStyles ?? {}).some(id => id.startsWith("cv.")))
+      projectObservedOpeningDatedOrigins(model.cv, interior.cvPageFlow);
+    if (part === "cv" && source.cv.design.template === "citrus" && interior?.cvPageFlow &&
+        !source.cv.data.person.foto && !source.cv.design.useElements && !source.cv.design.sectionTitlePill &&
+        !source.settings.margins?.cv && source.settings.cvSectionGapMm == null &&
+        !Object.keys(source.cv.elementStyles ?? {}).length &&
+        !Object.keys(source.settings.fieldStyles ?? {}).some(id => id.startsWith("cv.")))
+      projectCitrusContinuationStart(model.cv, interior.cvPageFlow);
     if (includeCv) projectCitrusClassicContactSpacing(source, model.cv);
+    if (includeCv && source.cv.design.template==="citrus" &&
+        wordTextFont==="Trebuchet MS" && interior?.cvPageFlow &&
+        !source.cv.data.person.foto && !source.cv.design.useElements &&
+        !source.cv.design.sectionTitlePill && !source.settings.margins?.cv &&
+        source.settings.cvSectionGapMm==null && (source.cv.design.bodyScale??1)===1 &&
+        !Object.keys(source.cv.elementStyles??{}).length &&
+        !Object.keys(source.settings.fieldStyles??{}).some(id=>id.startsWith("cv.")))
+      projectCitrusSectionPhase(model.cv,interior.cvPageFlow);
+
     if (includeCv && ["verlauf2", "verlauf3", "glow", "edge"].includes(String(source.cv.design.template)) &&
         source.cv.data.person.foto && !source.cv.design.useElements && !source.settings.margins?.cv &&
         !Object.keys(source.cv.elementStyles ?? {}).length &&
@@ -2691,6 +3070,160 @@ async function createDossierDocxNextFromSnapshot(
       }
     }
 
+    if (includeCv && wordTextFont === "Trebuchet MS" && interior?.cvPageFlow && !source.cv.data.person.foto &&
+        !source.cv.design.useElements && !source.cv.design.sectionTitlePill &&
+        !source.settings.margins?.cv && source.settings.cvSectionGapMm == null &&
+        !Object.keys(source.cv.elementStyles ?? {}).length &&
+        !Object.keys(source.settings.fieldStyles ?? {}).some(id => id.startsWith("cv."))) {
+      reconcileMeasuredCvLanguageLead(model.cv, interior.cvPageFlow);
+      rebalanceMeasuredCvPracticeOpening(model.cv, interior.cvPageFlow);
+      rebalanceMeasuredTerminalReferences(model.cv,interior.cvPageFlow,String(source.cv.design.template));
+      rebalanceMeasuredSidebarReferences(model.cv,interior.cvPageFlow,String(source.cv.design.template));
+      reconcileNativeReferenceNames(model.cv, interior.cvPageFlow,String(source.cv.design.template));
+      projectMeasuredSplitStockName(model.cv,interior.cvPageFlow,String(source.cv.design.template));
+      projectMeasuredFinalContactLabel(model.cv,interior.cvPageFlow,String(source.cv.design.template));
+      projectTerminalReferenceTrack(model.cv,interior.cvPageFlow,String(source.cv.design.template));
+    }
+
+    if (includeCv && String(source.cv.design.template)==="studio3" &&
+        wordTextFont==="Trebuchet MS" && interior?.cvPageFlow &&
+        !source.cv.data.person.foto && !source.cv.design.useElements &&
+        !source.settings.margins?.cv && source.settings.cvSectionGapMm==null &&
+        (source.cv.design.bodyScale??1)===1 &&
+        source.cv.design.docTitleMarginBottomPx==null &&
+        !Object.keys(source.cv.elementStyles??{}).length &&
+        !Object.keys(source.settings.fieldStyles??{}).some(id=>id.startsWith("cv.")))
+      projectStudioStockContactSpacing(model.cv, interior.cvPageFlow);
+
+
+    if (!part && String(source.cv.design.template)==="serioes" && model.cv.layout.mode==="classic" &&
+        interior?.cvPageFlow?.pages===1 && !interior.cvPageFlow.freeReference &&
+        !source.cv.data.person.foto && !source.cv.design.useElements && !source.cv.design.sectionTitlePill &&
+        !source.settings.margins?.cv && source.settings.cvSectionGapMm==null &&
+        !Object.keys(source.cv.elementStyles??{}).length &&
+        !Object.keys(source.settings.fieldStyles??{}).some(id=>id.startsWith("cv."))) {
+      const twipsPerMm=1440/25.4;
+      const headings=walkBlocks(model.cv.blocks).filter((row):row is Paragraph=>
+        row.kind==="paragraph" && row.role==="heading" &&
+        /^cv[.]section[.](schule|erfahrung|sprachen|hobbys|staerken|referenzen)[.]heading$/.test(row.id));
+      if (headings.length===6 && new Set(headings.map(row=>row.id)).size===6 &&
+          headings.every(row=>row.align==="left" && row.runs.length===1 && !row.flowSurface &&
+            Math.round(row.beforeMm*twipsPerMm)===68))
+        headings.forEach(row=>{row.beforeMm=20/twipsPerMm;});
+    }
+
+    if (!part && briefDossier && classicCv && interior?.cvPageFlow?.pages===1 &&
+        styleSafeCvForInlineRebuild(source) && !interior.cvPageFlow.freeReference &&
+        (source.cv.design.headingRule==null || source.cv.design.headingRule==="full" ||
+          source.cv.design.headingRule==="short")) {
+      projectNativeCvBaselines(model.cv,interior.cvPageFlow,true);
+      projectMeasuredInlineCvRules(model.cv,interior.cvPageFlow,true);
+    }
+
+    if (includeCv && ["verlauf2","verlauf3"].includes(String(source.cv.design.template)) &&
+        wordTextFont==="Trebuchet MS" && interior?.cvPageFlow &&
+        !source.cv.data.person.foto && !source.cv.design.useElements &&
+        !source.settings.margins?.cv && source.settings.cvSectionGapMm==null &&
+        !Object.keys(source.cv.elementStyles??{}).length &&
+        !Object.keys(source.settings.fieldStyles??{}).some(id=>id.startsWith("cv.")))
+      projectVerlaufBirthPhase(model.cv,interior.cvPageFlow);
+
+    if (includeCv && source.cv.design.template==="freundlich" && wordTextFont==="Trebuchet MS" && interior?.cvPageFlow &&
+        !source.cv.data.person.foto && !source.cv.design.useElements &&
+        !source.cv.design.sectionTitlePill && !source.settings.margins?.cv &&
+        source.settings.cvSectionGapMm==null && (source.cv.design.bodyScale??1)===1 &&
+        !Object.keys(source.cv.elementStyles??{}).length &&
+        !Object.keys(source.settings.fieldStyles??{}).some(id=>id.startsWith("cv.")))
+      projectWarmLowerSpacing(model.cv,interior.cvPageFlow);
+
+    if (includeCv && ["klassisch","edel","welle","pastell","human","serioes","gallery","freundlich","colorful","studio"].includes(String(source.cv.design.template)) &&
+        wordTextFont==="Trebuchet MS" && interior?.cvPageFlow &&
+        !source.cv.data.person.foto && !source.cv.design.useElements &&
+        !source.cv.design.sectionTitlePill && !source.settings.margins?.cv &&
+        source.settings.cvSectionGapMm==null && !Object.keys(source.cv.elementStyles??{}).length &&
+        !Object.keys(source.settings.fieldStyles??{}).some(id=>id.startsWith("cv.")))
+      projectCvMeasuredRubricWidth(model.cv,interior.cvPageFlow,String(source.cv.design.template));
+    if (includeCv && source.cv.design.template==="verlauf" && wordTextFont==="Trebuchet MS" &&
+        interior?.cvPageFlow && !source.cv.data.person.foto && !source.cv.design.useElements &&
+        !source.settings.margins?.cv && source.settings.cvSectionGapMm==null &&
+        !Object.keys(source.cv.elementStyles??{}).length &&
+        !Object.keys(source.settings.fieldStyles??{}).some(id=>id.startsWith("cv.")))
+      projectMeasuredHobbyNumbering(model.cv,interior.cvPageFlow);
+
+    if (includeCv && ["freundlich","human","serioes"].includes(String(source.cv.design.template)) &&
+        wordTextFont==="Trebuchet MS" && interior?.cvPageFlow &&
+        !source.cv.data.person.foto && !source.cv.design.useElements && !source.settings.margins?.cv &&
+        source.settings.cvSectionGapMm==null && !Object.keys(source.cv.elementStyles??{}).length &&
+        !Object.keys(source.settings.fieldStyles??{}).some(id=>id.startsWith("cv.")))
+      projectMeasuredSchoolDateRail(model.cv,interior.cvPageFlow);
+
+    if (part === "cv" && String(source.cv.design.template) === "ledger" &&
+        wordTextFont === "Trebuchet MS" && interior?.cvPageFlow &&
+        !source.cv.data.person.foto && !source.cv.design.useElements && !source.cv.design.sectionTitlePill &&
+        !source.settings.margins?.cv && source.settings.cvSectionGapMm == null &&
+        !Object.keys(source.cv.elementStyles ?? {}).length &&
+        !Object.keys(source.settings.fieldStyles ?? {}).some(id=>id.startsWith("cv.")))
+      projectMeasuredLedgerProjectType(model.cv, interior.cvPageFlow);
+
+    if (part==="cv" && interior?.cvPageFlow && wordTextFont==="Trebuchet MS" &&
+        !source.cv.data.person.foto && !source.cv.design.useElements && !source.cv.design.sectionTitlePill &&
+        !source.settings.margins?.cv && source.settings.cvSectionGapMm==null &&
+        !Object.keys(source.cv.elementStyles??{}).length &&
+        !Object.keys(source.settings.fieldStyles??{}).some(id=>id.startsWith("cv.")))
+      projectObservedContactValueAxis(model.cv,interior.cvPageFlow);
+    if (part==="cv" && String(source.cv.design.template)==="human" && interior?.cvPageFlow &&
+        wordTextFont==="Trebuchet MS" && !source.cv.data.person.foto &&
+        !source.cv.design.useElements && !source.cv.design.sectionTitlePill &&
+        !source.settings.margins?.cv && source.settings.cvSectionGapMm==null &&
+        !Object.keys(source.cv.elementStyles??{}).length &&
+        !Object.keys(source.settings.fieldStyles??{}).some(id=>id.startsWith("cv.")))
+      {
+        projectHumanMeasuredOpeningName(model.cv,interior.cvPageFlow);
+        fitHumanObservedLongOpeningName(model.cv,interior.cvPageFlow);
+        const design = source.cv.design;
+        if (!design.docTitleColor && design.docTitleFontSizePx == null &&
+            design.docTitleMarginBottomPx == null && design.docTitleBold == null &&
+            design.docTitleItalic == null && design.docTitleUnderline == null &&
+            !design.paperColor && !Object.keys(design.colors ?? {}).length)
+          projectHumanClassicTitle(model.cv, interior.cvPageFlow);
+      }
+    if (part === "cv" && String(source.cv.design.template) === "edelDark" &&
+        interior?.cvPageFlow && wordTextFont === "Trebuchet MS" &&
+        !source.cv.data.person.foto && !source.cv.design.useElements &&
+        !source.cv.design.sectionTitlePill && !source.settings.margins?.cv &&
+        source.settings.cvSectionGapMm == null &&
+        !Object.keys(source.cv.elementStyles ?? {}).length &&
+        !Object.keys(source.settings.fieldStyles ?? {}).some(id => id.startsWith("cv.")))
+      projectEdelDarkSchoolTitleWidth(model.cv, interior.cvPageFlow);
+    // Keep the existing opening widths where the measured optical balance is better.
+    if (import.meta.env.VITE_CV_SHARED_TEXT_WIDTH_PILOT==="1" && part==="cv" &&
+        !["brief","freundlich","edel","diagonal"].includes(String(source.cv.design.template)) &&
+        interior?.cvPageFlow && wordTextFont==="Trebuchet MS" &&
+        !source.cv.data.person.foto && !source.cv.design.useElements &&
+        !source.settings.margins?.cv && source.settings.cvSectionGapMm==null &&
+        !Object.keys(source.cv.elementStyles??{}).length &&
+        !Object.keys(source.settings.fieldStyles??{}).some(id=>id.startsWith("cv.")))
+      projectStockOpeningMeasuredTextWidth(model.cv,interior.cvPageFlow);
+    applyCrossTemplateFinishing(model.cv,source,part,wordTextFont,interior?.cvPageFlow);
+    if (import.meta.env.VITE_CV_MEASURED_PRACTICE_TITLE_HEIGHT_PILOT === "1" && part === "cv" &&
+        wordTextFont === "Trebuchet MS" && interior?.cvPageFlow && styleSafeCvForInlineRebuild(source))
+      projectMeasuredPracticeTitleHeight(model.cv, interior.cvPageFlow, String(source.cv.design.template));
+    if (import.meta.env.VITE_CV_FURTHER_PRACTICE_TITLE_HEIGHT_PILOT==="1" && part==="cv" &&
+        wordTextFont==="Trebuchet MS" && interior?.cvPageFlow && styleSafeCvForInlineRebuild(source) &&
+        (source.cv.design.bodyScale??1)===1)
+      projectMeasuredPracticeTitleHeight(model.cv,interior.cvPageFlow,String(source.cv.design.template),true);
+    if (import.meta.env.VITE_CV_OPENING_LOCATION_ADVANCE_PILOT === "1" && part === "cv" &&
+        interior?.cvPageFlow && wordTextFont === "Trebuchet MS" && styleSafeCvForInlineRebuild(source))
+      projectMeasuredOpeningLocationAdvance(model.cv, interior.cvPageFlow);
+
+    if (import.meta.env.VITE_CV_FIXED_RULE_POSITION_PILOT === "1" &&
+        part === "cv" && interior?.cvPageFlow && !source.cv.data.person.foto &&
+        !source.cv.design.useElements && !source.cv.design.sectionTitlePill &&
+        source.cv.design.headingRule !== "none" && source.cv.design.headingRule !== "short" &&
+        source.settings.cvSectionGapMm == null && !source.settings.margins?.cv &&
+        !Object.keys(source.cv.elementStyles ?? {}).length &&
+        !Object.keys(source.settings.fieldStyles ?? {}).some(id => id.startsWith("cv.")))
+      projectFixedCvRulePosition(model.cv, interior.cvPageFlow, String(source.cv.design.template));
     const blob = await renderDossierDocx(model, {
       part,
       wordTextFont,
@@ -2741,4 +3274,12 @@ export async function downloadSavedDossierDocxNext(
     ? { cover: "Titelblatt", letter: "Motivationsschreiben", cv: "Lebenslauf" }[part]
     : "Bewerbungsdossier";
   downloadBlob(blob, `${safeFileName(name ? `${label}-${name}` : label)}.docx`);
+}
+
+
+function styleSafeCvForInlineRebuild(source:DossierAppSnapshot, allowPortrait=false) {
+  return (allowPortrait || !source.cv.data.person.foto) && !source.cv.design.useElements && !source.cv.design.sectionTitlePill &&
+    !source.settings.margins?.cv && source.settings.cvSectionGapMm==null &&
+    !Object.keys(source.cv.elementStyles??{}).length &&
+    !Object.keys(source.settings.fieldStyles??{}).some(id=>id.startsWith("cv."));
 }

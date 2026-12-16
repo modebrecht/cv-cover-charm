@@ -1,3 +1,5 @@
+import { measureCvAuthoredLastLine } from "./docx-next/cv-studio-manual-break";
+import { cvNativeSecondaryInkRole } from "./docx-next/cv-dated-neutral-ink";
 import { measureStudioCvContactRail } from "@/lib/studio-letter-rail";
 import type { SidebarStrengthCadence } from "./docx-next/cv-sidebar-strength-cadence";
 import { CONTACT_GRID_IDS } from "./docx-next/cv-classic-contact-grid-fit";
@@ -9,7 +11,7 @@ import { CV_RIGHT_PHOTO_RUBRICS, CV_SIDEBAR_HEADING_LANES } from "./docx-next/cv
 import { measureCvMultilineReading, measureCvTwoLineReading } from "./docx-next/cv-two-line-reading.browser";
 import { measureVisibleCvText } from "./cv-measure-visible-text.browser";
 import type { CvReadingTrack } from "./cv-layout-plan";
-import { CV_WORD_MEASUREMENT_FACES as CLASSIC_WORD_MEASUREMENT_FACES, measureSingleLineCvDate } from "./docx-next/cv-date-advance.browser";
+import { CV_WORD_MEASUREMENT_FACES as CLASSIC_WORD_MEASUREMENT_FACES, measureSingleLineCvDate, measureWrappedSparseSchoolDate } from "./docx-next/cv-date-advance.browser";
 import { readCvMasonryColumns } from "./docx-next-interior-metrics.browser";
 import { hasReviewedDefaultOnlyStraightRubrics, registeredAppCvProfile } from "./docx-next/templates";
 import { createRoot } from "react-dom/client";
@@ -1036,9 +1038,23 @@ export async function captureClassicCvPageFlow(
         !Object.keys(source.cv.elementStyles ?? {}).length ? {} : undefined;
       const duplicateNaturalWrapFields = new Set<string>();
       const continuationProjectWrap: NonNullable<InteriorTextMetrics["cvPageFlow"]>["continuationProjectWrap"] =
-        naturalWrapPractice && sheets.length===2 &&
-        import.meta.env.VITE_CV_FLOW_CONTINUATION_PROJECT_INK_LAB==="1" ? {} : undefined;
+        sheets.length===2 && ((naturalWrapPractice &&
+          import.meta.env.VITE_CV_FLOW_CONTINUATION_PROJECT_INK_LAB==="1") ||
+          (useAuthored && source.settings.cvLayout==="classic" && String(source.cv.design.template)==="studio2" &&
+            import.meta.env.VITE_CV_STUDIO_TWO_CONTINUATION_PROJECT_WRAP_PILOT==="1")) ? {} : undefined;
       const duplicateProjectWrapFields = new Set<string>();
+      const studioManualBreak: NonNullable<InteriorTextMetrics["cvPageFlow"]>["studioManualBreak"] =
+        import.meta.env.VITE_CV_STUDIO_MANUAL_BREAK_PILOT==="1" && useAuthored &&
+        source.settings.cvLayout==="classic" && source.cv.design.template==="studio" &&
+        sheets.length===2 && source.settings.cvPhotoPlacement?.mode!=="frei" && !source.cv.design.useElements &&
+        !Object.keys(source.cv.elementStyles ?? {}).length &&
+        !Object.keys(source.settings.fieldStyles ?? {}).some(id=>id.startsWith("cv.")) ? {} : undefined;
+      const duplicateStudioManualBreak = new Set<string>();
+      const studioSchoolWrap: NonNullable<InteriorTextMetrics["cvPageFlow"]>["studioSchoolWrap"] =
+        import.meta.env.VITE_CV_STUDIO_SCHOOL_WRAP_PILOT==="1" && source.settings.cvLayout==="classic" &&
+        source.cv.design.template==="studio" && sheets.length===2 && !source.cv.design.useElements
+        ? {} : undefined;
+      const duplicateStudioSchool = new Set<string>();
 
       const sidebarNaturalWrapPractice: NonNullable<InteriorTextMetrics["cvPageFlow"]>["sidebarNaturalWrapPractice"] =
         useAuthored && source.settings.cvLayout !== "classic" &&
@@ -1112,6 +1128,13 @@ export async function captureClassicCvPageFlow(
           const box = node.getBoundingClientRect();
           if (!box.width || !box.height || !frame.height) continue;
           const css = getComputedStyle(node);
+          if(studioSchoolWrap && !index && /^cv[.]entry[.]schule:[^.]+[.]title$/.test(id) &&
+            Number(css.fontWeight)>=600 && css.fontStyle==="normal") {
+            const proof=measureCvAuthoredNaturalWrap(node,frame.width,true);
+            if(studioSchoolWrap[id]) {
+              delete studioSchoolWrap[id]; duplicateStudioSchool.add(id);
+            } else if(proof?.lines.length===2 && !duplicateStudioSchool.has(id))studioSchoolWrap[id]=proof;
+          }
           if (simpleDatedFlow && node.hasAttribute("data-cv-section-title") &&
               /^cv\.section\.(erfahrung|sprachen)\.heading$/.test(id)) {
             const row = node.closest<HTMLElement>("[data-cv-content-row]");
@@ -1259,6 +1282,14 @@ export async function captureClassicCvPageFlow(
                     ? { ...measured, sharedTrackingPt: tracking } : measured;
                 }
               }
+              if (studioManualBreak && !index && lines.size>=2 && lines.size<=5 &&
+                /^cv[.]entry[.]erfahrung:[^.]+[.]description$/.test(id)) {
+                const proof=measureCvAuthoredLastLine(node,frame.width);
+                if(studioManualBreak[id]){
+                  delete studioManualBreak[id];
+                  duplicateStudioManualBreak.add(id);
+                }else if(proof && !duplicateStudioManualBreak.has(id))studioManualBreak[id]=proof;
+              }
               if (continuationProjectWrap && index===1 && lines.size===2 &&
                 /^cv[.]entry[.]custom:[^.]+[.]description$/.test(id)) {
                 const m=measureCvAuthoredNaturalWrap(node,frame.width);
@@ -1340,6 +1371,14 @@ export async function captureClassicCvPageFlow(
             canvas && source.settings.cvLayout === "classic"
               ? measureSingleLineCvDate(node, canvas)
               : undefined;
+          const wrappedSchoolDate = (
+            (import.meta.env.VITE_CV_EDGE_WRAPPED_SCHOOL_DATE_PILOT==="1" &&
+              String(source.cv.design.template)==="edge") ||
+            (import.meta.env.VITE_CV_VIOLET_COUPLED_SPARSE_WRAP_PILOT==="1" &&
+              String(source.cv.design.template)==="violetPulse") ||
+            (import.meta.env.VITE_CV_DIAGONAL_COUPLED_SPARSE_WRAP_PILOT==="1" &&
+              String(source.cv.design.template)==="diagonal")) && source.settings.cvLayout==="classic" &&
+            sheets.length===2 && index===0 ? measureWrappedSparseSchoolDate(node) : undefined;
           const authoredDateColor = import.meta.env.VITE_CV_FLOW_DATE_COLOR_LAB === "1" &&
             css.opacity === "1" && css.fontWeight === "400" && dateAdvance && node.hasAttribute("data-cv-muted") &&
             !source.settings.fieldStyles?.[id] && !source.cv.elementStyles?.[id]
@@ -1352,6 +1391,7 @@ export async function captureClassicCvPageFlow(
           const metric = {
             page: index + 1,
             ...(dateAdvance ? { dateAdvance } : {}),
+            ...(wrappedSchoolDate ? { wrappedSchoolDate } : {}),
             ...(dateInk ? { dateInk } : {}),
             ...(proseAdvancePerPt && proseTrackWidthMm ? { proseAdvancePerPt, proseTrackWidthMm } : {}),
             ...(Number.isFinite(linePt) && linePt > 0 ? { linePt } : {}),
@@ -1729,7 +1769,7 @@ export async function captureClassicCvPageFlow(
                 ? node.closest("[data-cv-sidebar-content]") : null))?.getBoundingClientRect();
           const rule = node.parentElement?.querySelector("[data-cv-accent='section']");
           if (!id || !heading || !main || !rule || !frame.width || !frame.height ||
-            source.cv.design.headingRule === "short") continue;
+            (source.cv.design.headingRule === "short" && source.cv.design.template !== "brief")) continue;
           const title = node.getBoundingClientRect(), bar = rule.getBoundingClientRect();
           const style = getComputedStyle(rule), ink = colorHex(getComputedStyle(node).color);
           const color = colorHex(style.backgroundColor), opacity = Number(style.opacity);
@@ -1769,7 +1809,7 @@ export async function captureClassicCvPageFlow(
       const measuredBaselinesByPage = import.meta.env.VITE_CV_FLOW_MULTIPAGE_LAB === "1" &&
         sheets.length === 2 && (source.settings.cvLayout === "classic" || ownedSidebarContinuation) &&
         !source.cv.design.useElements && source.settings.cvSectionGapMm == null && !freeReference
-        ? measureVisibleCvText(sheets)
+        ? measureVisibleCvText(sheets, import.meta.env.VITE_CV_COLORFUL_TWO_LINE_NAME_PILOT === "1" && source.cv.design.template === "colorful")
         : undefined;
       const stockInlineRuleProjection =
         (import.meta.env.VITE_CV_FLOW_STOCK_TWO_PAGE_INLINE_RULE_LAB === "1" &&
@@ -1824,7 +1864,8 @@ export async function captureClassicCvPageFlow(
           String(source.cv.design.template) === "ledger") ||
          (import.meta.env.VITE_CV_FLOW_EDGE_CONTINUATION_RULE_PAINT_LAB === "1" &&
           String(source.cv.design.template) === "edge") ||
-         (import.meta.env.VITE_CV_FLOW_CITRUS_CONTINUATION_RUBRIC_LAB === "1" &&
+         ((import.meta.env.VITE_CV_FLOW_CITRUS_CONTINUATION_RUBRIC_LAB === "1" ||
+           import.meta.env.VITE_CV_CITRUS_PHYSICAL_CONTINUATION_PILOT === "1") &&
           source.cv.design.template === "citrus") ||
          (import.meta.env.VITE_CV_FLOW_STOCK_CONTINUATION_RULE_CENTRE_LAB === "1" &&
           String(source.cv.design.template) === "gallery") ||
@@ -2187,6 +2228,47 @@ export async function captureClassicCvPageFlow(
             fields:{...Object.fromEntries(visible.map(f=>[f.id,{text:f.text.trim()}])),
               "cv.person.geburtsdatum.label":{text:labelText}}};
         })() : undefined;
+      const singleLineContactEmail = import.meta.env.VITE_CV_MEASURED_SINGLE_LINE_EMAIL_PILOT==="1" &&
+        useAuthored && source.settings.cvLayout==="classic" && sheets.length===2 && !source.cv.data.person.foto &&
+        !source.cv.design.useElements && !freeReference &&
+        source.settings.cvSectionGapMm == null && !Object.keys(source.cv.elementStyles ?? {}).length &&
+        !Object.keys(source.settings.fieldStyles ?? {}).some(id=>id.startsWith("cv.")) ? (() => {
+          const measured=measureVisibleCvText([sheets[0]])[0];
+          const [[address,place],[phone,email],[,birth]]=CONTACT_GRID_IDS.map(
+            row=>row.map(id=>measured.find(f=>f.id===id))
+          );
+          const label=sheets[0].querySelector('[data-cv-personal-label="cv.person.geburtsdatum"]');
+          if(!address||!place||!phone||!email||!birth||!label||label.children.length||
+              email.text.length<50 || email.firstWidthPt<225 || Number(email.weight)!==400)return;
+          const visible=[address,place,phone,email,birth];
+          if(visible.some(f=>f.lines!==1||!f.text.trim())||
+             Math.abs(address.xPt-phone.xPt)>.45||
+             Math.abs(place.xPt-email.xPt)>.45||Math.abs(place.xPt-birth.xPt)>.45||
+             Math.abs(address.baselinePt-place.baselinePt)>.45||
+             Math.abs(phone.baselinePt-email.baselinePt)>.45)return;
+          const labelText=label.textContent?.trim();
+          if(!labelText)return;
+          const sheet=sheets[0], rect=sheet.getBoundingClientRect();
+          const card=sheet.querySelector<HTMLElement>('[data-cv-main] [data-cv-header]');
+          const firstRubric=sheet.querySelector<HTMLElement>('[data-dossier-field-id="cv.section.schule.heading"]');
+          const authoredCard=card && firstRubric && rect.width>0 && rect.height>0 &&
+            source.cv.design.template==="colorful" ? (() => {
+              const bounds=card.getBoundingClientRect(), css=getComputedStyle(card);
+              const rail=parseFloat(css.borderLeftWidth);
+              const y=(v:number)=>(v-rect.top)*297/rect.height;
+              const x=(v:number)=>(v-rect.left)*210/rect.width;
+              if(!Number.isFinite(rail) || rail<=0 || css.borderLeftStyle!=="solid" ||
+                  !card.querySelector('[data-dossier-field-id="cv.person.email"]') ||
+                  getComputedStyle(card,"::before").backgroundImage==="none")return;
+              return {leftMm:x(bounds.left),topMm:y(bounds.top),bottomMm:y(bounds.bottom),
+                railMm:rail*210/rect.width,birthInkBottomMm:birth.lastBottomPt*25.4/72,
+                firstHeadingTopMm:y(firstRubric.getBoundingClientRect().top)};
+            })() : undefined;
+          return {leftPt:address.xPt,offsetPt:place.xPt-address.xPt,emailWidthPt:email.firstWidthPt,
+            ...(authoredCard ? {authoredCard} : {}),
+            fields:{...Object.fromEntries(visible.map(f=>[f.id,{text:f.text.trim()}])),
+              "cv.person.geburtsdatum.label":{text:labelText}}};
+        })() : undefined;
       const classicMeasuredContactTrack = import.meta.env.VITE_CV_FLOW_CLASSIC_MEASURED_CONTACT_TRACK_LAB === "1" &&
         useAuthored && source.settings.cvLayout === "classic" && sheets.length <= 2 && canvas &&
         (!source.cv.data.person.foto ||
@@ -2403,17 +2485,28 @@ export async function captureClassicCvPageFlow(
         })() : undefined;
       const roleInk = import.meta.env.VITE_CV_FLOW_REFERENCE_ROLE_INK_LAB === "1";
       const placeInk = import.meta.env.VITE_CV_FLOW_DATED_NEUTRAL_INK_LAB === "1";
-      const datedNeutralInk = (roleInk || placeInk) && !freeReference && !source.cv.design.useElements && source.settings.cvSectionGapMm == null &&
+      const secondaryInk = import.meta.env.VITE_CV_STOCK_SECONDARY_INK_PILOT === "1";
+      const datedNeutralInk = (roleInk || placeInk || secondaryInk) && !freeReference && !source.cv.design.useElements && source.settings.cvSectionGapMm == null &&
         !Object.keys(source.cv.elementStyles ?? {}).length &&
         !Object.keys(source.settings.fieldStyles ?? {}).some(id=>id.startsWith("cv."))
         ? (measuredBaselinesByPage ?? (measuredBaselines ? [measuredBaselines] : measureVisibleCvText(sheets)))
           .flatMap(page => page.filter(row =>
             placeInk && /^cv\.entry\.(schule|erfahrung):.+\.(date|place)$/.test(row.id) ||
-            roleInk && /^cv\.entry\.referenzen:[^.]+\.role$/.test(row.id)))
+            roleInk && /^cv\.entry\.referenzen:[^.]+\.role$/.test(row.id) ||
+            secondaryInk && cvNativeSecondaryInkRole.test(row.id)))
         : undefined;
+      // Separately captured sidebar rhythm: this does not enable unrelated classic CV projections.
+      const terminalSidebarBaselines = source.cv.design.template==="terracotta" &&
+        source.settings.cvLayout==="sidebar" && sheets.length===1 && !freeReference &&
+        !source.cv.data.person.foto && !source.cv.design.useElements &&
+        source.settings.cvSectionGapMm==null &&
+        !Object.keys(source.cv.elementStyles??{}).length &&
+        !Object.keys(source.settings.fieldStyles??{}).some(k=>k.startsWith("cv."))
+        ? measureVisibleCvText(sheets)[0] : undefined;
       return {
         pages: sheets.length,
         fields,
+        ...(terminalSidebarBaselines?.length ? {terminalSidebarBaselines} : {}),
         ...(String(source.cv.design.template) === "studio"
           ? { studioCvContactRail: measureStudioCvContactRail(sheets[0]) }
           : {}),
@@ -2459,6 +2552,7 @@ export async function captureClassicCvPageFlow(
         ...(sidebarTwoPageOpeningPitch ? { sidebarTwoPageOpeningPitch } : {}),
         ...(classicCompactNamePitch ? { classicCompactNamePitch } : {}),
         ...(classicGridFit ? { classicGridFit } : {}),
+        ...(singleLineContactEmail ? { singleLineContactEmail } : {}),
         ...(classicMeasuredContactTrack ? { classicMeasuredContactTrack } : {}),
         ...(denseClassicName ? { denseClassicName } : {}),
         ...(datedValueTracks && Object.keys(datedValueTracks).length ? { datedValueTracks } : {}),
@@ -2482,6 +2576,12 @@ export async function captureClassicCvPageFlow(
         ...(sidebarTwoLinePractice && Object.keys(sidebarTwoLinePractice).length
           ? { sidebarTwoLinePractice } : {}),
         ...(naturalWrapPractice && !freeReference && Object.keys(naturalWrapPractice).length ? { naturalWrapPractice } : {}),
+        ...(import.meta.env.VITE_CV_HORIZON_RUBRIC_LEAD_PILOT==="1" &&
+          String(source.cv.design.template)==="horizon" && source.settings.cvLayout==="classic" &&
+          sheets.length===1 && !source.cv.design.useElements && !freeReference
+          ? {horizonRubricLead:measureVisibleCvText(sheets)[0]} : {}),
+        ...(studioSchoolWrap && !freeReference && Object.keys(studioSchoolWrap).length ? { studioSchoolWrap } : {}),
+        ...(studioManualBreak && !freeReference && Object.keys(studioManualBreak).length ? { studioManualBreak } : {}),
         ...(continuationProjectWrap && !freeReference && Object.keys(continuationProjectWrap).length ? { continuationProjectWrap } : {}),
         ...(sidebarNaturalWrapPractice && !freeReference && Object.keys(sidebarNaturalWrapPractice).length
           ? { sidebarNaturalWrapPractice } : {}),

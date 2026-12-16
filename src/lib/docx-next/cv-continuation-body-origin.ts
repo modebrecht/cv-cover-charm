@@ -1,3 +1,5 @@
+import { planCvNaturalWrap } from "../cv-natural-wrap-plan";
+import { CITRUS_CV_TEXT_LIFT_MM } from "../citrus-cv-head";
 import { cvPinnedRegularWordAdvance } from "./cv-regular-advance";
 import { walkBlocks, type DocumentPart, type Paragraph, type TableBlock } from "./model";
 import { tableColumnWidths } from "./layouts";
@@ -137,6 +139,66 @@ export function projectContinuationBodyOrigin(part: DocumentPart, flow: Flow) {
 /** The hero templates' first-page school block sits measured high, whereas
  * practice rows already sit in their intended lane. Transfer only a bounded
  * part of the neighbouring gap; do not touch the continuation geometry. */
+function fitVerlaufSchoolDescription(
+  part:DocumentPart, school: Extract<DocumentPart["blocks"][number], {kind:"section"}>,
+  fields: NonNullable<Flow["measuredBaselinesByPage"]>[number],
+) {
+  const entry=school.blocks[0];
+  const table=entry?.kind==="entry" && entry.blocks.length===1 ? entry.blocks[0] : undefined;
+  if(table?.kind!=="table" || !table.id.endsWith(".dateRail") || table.position || table.indentMm ||
+     table.rows.length!==1 || table.rows[0].cells.length!==2 || table.rows[0].cells[1].length!==3 ||
+     table.rows[0].cellRowSpans || table.rows[0].cellDecorations || !table.columnWidthsMm) return false;
+  const row=table.rows[0].cells[1][2];
+  if(row.kind!=="paragraph" || !row.id.endsWith(".description") || row.align!=="left" ||
+     row.list || row.flowSurface || row.fieldControls || row.controlPlacement || row.rightIndentMm ||
+     row.runs.length!==1 || Math.abs((row.exactLineHeightPt??0)-13.15)>.06) return false;
+  const f=fields.find(g=>g.id===row.id), run=row.runs[0], style=run.style;
+  if(!f || f.lines!==2 || !f.firstLineWords || !f.firstWidthPt ||
+     !f.secondWidthPt || !f.authoredLanePt || f.text!==run.text ||
+     style.bold || style.italic || style.underline || style.allCaps || style.trackingPt ||
+     style.horizontalScalePct || style.baselineLiftHalfPt ||
+     !/^(Arial|Trebuchet MS)$/.test(style.font) || Math.round(style.sizePt*2)!==21 ||
+     !/^[\p{L}\p{M}0-9 ’'(),.;:–-]+$/u.test(run.text)) return false;
+  const width=part.page.widthMm-part.page.margins.left-part.page.margins.right;
+  const physical=table.widthMm??width;
+  const [date,track]=tableColumnWidths(table,physical);
+  const lane=(track-2*(table.decoration?.paddingXMm??2)-(row.indentMm??0))*72/25.4;
+  if(!Number.isFinite(physical)||physical>width+.01||!date||lane<380||lane>420||
+     Math.abs(lane-f.authoredLanePt)>20) return false;
+  const words=run.text.split(" ");
+  if(words.some(w=>!w) || f.firstLineWords<3 || f.firstLineWords>words.length-3) return false;
+  const widths=(s:string)=>{
+    const a=cvPinnedRegularWordAdvance(s);
+    return a ? [a[0].full,a[1].full] as const : undefined;
+  };
+  const lines=[words.slice(0,f.firstLineWords).join(" "),words.slice(f.firstLineWords).join(" ")];
+  const a=widths(lines[0]),b=widths(lines[1]),extended=lines[0]+" "+words[f.firstLineWords];
+  const c=widths(extended);
+  if(!a || !b || !c) return false;
+  const size=10.5;
+  const greedy=(face:0|1,capacity:number)=>{
+    let s=words[0], count=1;
+    for(const word of words.slice(1)){
+      const joined=s+" "+word, w=widths(joined)?.[face];
+      if(w===undefined)return;
+      if(w*size>capacity){s=word;count++;}else s=joined;
+    }
+    return count;
+  };
+  if(([0,1] as const).some(face=>[-1,0,1].some(g=>greedy(face,lane+g)!==3)))return false;
+  const plan=planCvNaturalWrap({nativeFontSizePt:size,nativeLanePt:lane,sourceLanePt:f.authoredLanePt,lines:[
+    {graphemes:lines[0].length,authoredAdvancePt:f.firstWidthPt,nativeAdvancePerPt:a,
+      withNext:{graphemes:extended.length,nativeAdvancePerPt:c}},
+    {graphemes:lines[1].length,authoredAdvancePt:f.secondWidthPt,nativeAdvancePerPt:b},
+  ]});
+  if(!plan || plan.horizontalScalePct<90 || plan.rightInsetTwips>30 ||
+     plan.maxLineAdvanceErrorPt>20)return false;
+  run.style={...style,horizontalScalePct:plan.horizontalScalePct,
+    ...(plan.trackingTwips?{trackingPt:plan.trackingTwips/20}:{})};
+  if(plan.rightInsetTwips)row.rightIndentMm=mm(plan.rightInsetTwips);
+  return true;
+}
+
 export function projectTwoPageHeroSchoolLead(part:DocumentPart,flow:Flow,template:string) {
   if(part.id!=="cv" || part.layout.mode!=="classic" || flow.pages!==2 ||
      flow.freeReference || flow.measuredBaselinesByPage?.length!==2)return;
@@ -167,8 +229,30 @@ export function projectTwoPageHeroSchoolLead(part:DocumentPart,flow:Flow,templat
     if(Math.abs(effective-profile.expected[i])>6)return;
   }
   if(practice.heading!.beforeMm<mm(profile.practice)+1.5)return;
-  school.heading!.beforeMm+=mm(profile.school);
-  practice.heading!.beforeMm-=mm(profile.practice);
+  // Where the authored school block is longer than the native leading
+  // would suggest, transfer room from the following gap, not to the page.
+  const fields=first.filter(f=>f.id.startsWith("cv.entry.schule:"));
+  const schoolBaseline=first.find(f=>f.id===school.heading?.id)?.baselinePt;
+  const practiceBaseline=first.find(f=>f.id===practice.heading?.id)?.baselinePt;
+  const safeExtra=template==="verlauf" && schoolBaseline!==undefined && practiceBaseline!==undefined &&
+    fields.length===4 && fields.every(f=>Number.isFinite(f.baselinePt)) &&
+    practice.heading!.beforeMm>=mm(profile.practice+100)+.4 &&
+    practice.heading!.beforeMm+(practice.heading!.flowSurface?.spacingOwner
+      ? 0 : practice.heading!.flowSurface!.paddingYMm)>=mm(profile.practice+100)+1.4;
+  const single=import.meta.env.VITE_CV_VERLAUF_SCHOOL_WINDOW_PILOT === "1" &&
+    safeExtra && schoolBaseline!==undefined && practiceBaseline!==undefined &&
+    practiceBaseline-schoolBaseline>=60 && practiceBaseline-schoolBaseline<=70 &&
+    fields.every(f=>f.lines===1) && fields.some(f=>f.id.endsWith(".description")&&
+      f.baselinePt>=schoolBaseline+40&&f.baselinePt<=practiceBaseline-14);
+  const wrapped=import.meta.env.VITE_CV_VERLAUF_WRAPPED_SCHOOL_PILOT === "1" &&
+    safeExtra && schoolBaseline!==undefined && practiceBaseline!==undefined &&
+    practiceBaseline-schoolBaseline>=72 && practiceBaseline-schoolBaseline<=82 &&
+    fields.filter(f=>f.lines===2).length===1 &&
+    (flow.pageInkBottomMm?.[0]??Infinity)+5<part.page.heightMm-part.page.margins.bottom &&
+    fitVerlaufSchoolDescription(part,school,fields);
+  const extra=single||wrapped?100:0;
+  school.heading!.beforeMm+=mm(profile.school+extra);
+  practice.heading!.beforeMm-=mm(profile.practice+extra);
 }
 
 /** In the short continuation shared by these stock styles the first rubric
@@ -254,4 +338,67 @@ export function projectMeasuredContinuationReadingWidth(part:DocumentPart,flow:F
         })) for (const x of lists) x.pct -= 2;
   }
   for(const {row,pct}of edits)row.runs[0].style={...row.runs[0].style,horizontalScalePct:pct};
+}
+
+/** Reserves the start-of-page whitespace of Citrus's editable continuation.
+ * It belongs to the first paragraph after the page break, not to the header or
+ * to every section. Skip a tightly packed or externally styled continuation. */
+export function projectCitrusContinuationStart(part: DocumentPart, flow: Flow) {
+  if (part.id !== "cv" || part.layout.mode !== "classic" || flow.pages !== 2 ||
+      flow.freeReference || flow.measuredBaselinesByPage?.length !== 2) return;
+  const seams = part.blocks.flatMap((block, i) =>
+    block.kind === "page-break" && block.pageBreakBefore && block.id === "cv.classic.page.2" ? [i] : []);
+  if (seams.length !== 1) return;
+  const start = part.blocks[seams[0] + 1];
+  const heading = start?.kind === "section" && start.width === "full" && !start.contentIndentMm
+    ? start.heading : undefined;
+  if (!heading || heading.runs.length !== 1 || heading.align !== "left" ||
+      heading.list || heading.fieldControls || heading.controlPlacement) return;
+  const first = flow.measuredBaselinesByPage[1].find(field => field.id === heading.id);
+  const inkBottom = flow.pageInkBottomMm?.[1];
+  if (!first || first.lines !== 1 || !Number.isFinite(first.baselinePt) ||
+      first.baselinePt * 25.4 / 72 < 26 || first.baselinePt * 25.4 / 72 > 31 ||
+      normalized(first.text).toLocaleUpperCase("de-CH") !== normalized(heading.runs[0].text).toLocaleUpperCase("de-CH") ||
+      inkBottom === undefined || !Number.isFinite(inkBottom) ||
+      inkBottom + 7 > part.page.heightMm - part.page.margins.bottom) return;
+  heading.beforeMm += mm(168);
+  // A long name retains the opening margin. A flowing DOCX section inherits
+  // that margin on page 2, so consume just the extra continuation lead.
+  if (import.meta.env.VITE_CV_CITRUS_LONG_NAME_FIT_PILOT === "1" &&
+      import.meta.env.VITE_CV_CITRUS_SOFT_HEAD_LAB === "1" &&
+      import.meta.env.VITE_CV_CITRUS_HEADER_BREATHING_ROOM_LAB === "1" &&
+      !part.layout.pagination && Math.abs(part.page.margins.top - 23) <= .05 &&
+      first.baselinePt >= 77 && first.baselinePt <= 80 &&
+      heading.beforeMm >= CITRUS_CV_TEXT_LIFT_MM + .5) {
+    const name = walkBlocks(part.blocks.slice(0,seams[0])).find(b => b.id === "cv.person.name");
+    const nameProof = flow.measuredBaselinesByPage[0].find(f => f.id === "cv.person.name");
+    if (name?.kind === "paragraph" && nameProof?.lines === 1 &&
+        name.runs.map(r=>r.text).join("") === nameProof.text &&
+        Array.from(nameProof.text).length > 32 && Array.from(nameProof.text).length <= 60)
+      heading.beforeMm -= CITRUS_CV_TEXT_LIFT_MM;
+  }
+
+  // Writer's fixed-line surface paints below the authored reading centre
+  // after the page-break reserve. Offset only matching measured hairlines.
+  // Do not change the section heading or paragraph again.
+  const rails = flow.measuredContinuationRuleGeometry;
+  if (!rails) return;
+  for (const block of part.blocks.slice(seams[0] + 1)) {
+    if (block.kind !== "section" || block.width !== "full" || block.contentIndentMm ||
+        !block.heading || block.heading.runs.length !== 1) continue;
+    const row = block.heading;
+    const surface = row.flowSurface;
+    const rule = surface?.rule;
+    const observed = rails[row.id];
+    if (!surface || !rule || !observed?.surface.rule ||
+        !Number.isFinite(observed.centrePt) || surface.fillOpacity !== 0 ||
+        surface.gradientFill || surface.outlineMm || surface.radiusMm ||
+        rule.color !== observed.surface.rule.color ||
+        Math.abs(rule.heightMm - observed.surface.rule.heightMm) > .06 ||
+        normalized(observed.text).toLocaleUpperCase("de-CH") !==
+          normalized(row.runs[0].text).toLocaleUpperCase("de-CH")) continue;
+    const offset = (rule.opticalOffsetMm ?? 0) - 0.75;
+    if (Math.abs(offset) > (surface.heightMm - rule.heightMm) / 2) continue;
+    surface.rule = {...rule, opticalOffsetMm: offset};
+  }
 }

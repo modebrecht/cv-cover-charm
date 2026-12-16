@@ -3,7 +3,11 @@ import { tableColumnWidths } from "./layouts";
 import { cvRegularNativeAdvance } from "./cv-regular-advance";
 import type { InteriorTextMetrics } from "./interior-metrics";
 import { walkBlocks, type DocumentPart, type Paragraph } from "./model";
-import { applyOpeningRoleOptics, canApplyOpeningRoleOptics } from "./cv-opening-role-optics";
+import { applyOpeningRoleOptics, canApplyOpeningRoleOptics, validOpeningRoleOptics } from "./cv-opening-role-optics";
+import { validOpeningPracticeInk } from "./cv-opening-practice-ink";
+import { validPairedOpeningPracticeWidth } from "./cv-paired-opening-practice-width";
+import { validMeasuredRailPhase } from "./cv-measured-rail-phase";
+import { validSharedSingleLineLift } from "./cv-shared-single-line-ink";
 import { twips } from "./xml";
 
 type Flow=NonNullable<InteriorTextMetrics["cvPageFlow"]>;
@@ -51,6 +55,44 @@ export function validSunriseNarrowTailInk(row: Paragraph): boolean {
 }
 const normalize=(s:string)=>s.normalize("NFKC").replace(/[\s\u00ad\u200b]/g,"");
 
+type PracticeSample=NonNullable<Flow["measuredBaselinesByPage"]>[number][number];
+
+function fitWitnessedSunriseLine(
+  row:Paragraph, place:Paragraph, sample:PracticeSample|undefined,
+  preceding:PracticeSample|undefined, capacity:number, needed:number[],
+) {
+  const run=row.runs[0], style=run.style;
+  const authored=sample?.firstWidthPt, cadence=(sample?.baselinePt??NaN)-(preceding?.baselinePt??NaN);
+  if(!sample || sample.lines!==1 || preceding?.lines!==1 || cadence<16.3 || cadence>16.9 ||
+     !Number.isFinite(cadence) || normalize(sample.text)!==normalize(run.text) ||
+     normalize(preceding.text)!==normalize(place.runs.map(r=>r.text).join("")) ||
+     authored===undefined || !Number.isFinite(authored) || capacity<405 || capacity>412 ||
+     authored<386 || authored>capacity-6 || capacity-authored>20 ||
+     needed.length!==2 || needed.some(w=>!Number.isFinite(w)||w<=capacity+4) ||
+     style.font!=="Arial" || Math.round(style.sizePt*2)!==24 ||
+     style.bold || style.italic || style.underline || style.allCaps || style.backgroundColor ||
+     style.trackingPt || style.baselineLiftHalfPt || style.horizontalScalePct!==undefined ||
+     row.role!=="body" || row.align!=="left" || row.list || row.flowSurface ||
+     row.leadingRule || row.bottomRule || row.ruleColor || row.fieldControls || row.controlPlacement ||
+     Math.round((row.exactLineHeightPt??0)*20)!==291 ||
+     !/^[\p{L}\p{M}0-9 .,;:’'-]{55,95}$/u.test(run.text) ||
+     /[\u0300-\u036f]/u.test(run.text))return;
+  const gaps=Array.from(run.text).length-1;
+  let best:{row:Paragraph;pct:number;trackingTwips:number;cost:number}|undefined;
+  for(let pct=90;pct<=94;pct++)for(const trackingTwips of [0,-1,-2]){
+    const widths=needed.map(w=>w*pct/100+gaps*trackingTwips/20);
+    if(widths.some(w=>w>capacity-1.5 || w<authored*.945))continue;
+    const cost=Math.max(...widths.map(w=>Math.abs(w-authored)))+Math.abs(trackingTwips)*.25;
+    if(!best || cost<best.cost)best={row,pct,trackingTwips,cost};
+  }
+  return best;
+}
+
+function applyWitnessedSunriseFit(q:{row:Paragraph;pct:number;trackingTwips:number}) {
+  const {row,pct,trackingTwips}=q, run=row.runs[0];
+  run.style={...run.style,horizontalScalePct:pct,...(trackingTwips?{trackingPt:trackingTwips/20}:{})};
+}
+
 /** The browser's first-page plan proved a single line, but a native face can
  * wrap its final word in the fixed date lane. Fit that one editable run to
  * both pinned font advances without changing the lane or the text. */
@@ -68,12 +110,15 @@ export function projectTwoPagePracticeNativeWidth(part:DocumentPart,flow:Flow,ta
   if(proof.size!==measured.length)return;
   const physical=part.page.widthMm-part.page.margins.left-part.page.margins.right;
   const edits:{row:Paragraph;pct:number;tailLift?:-1}[]=[];
+  const interiorEdits:{row:Paragraph;pct:number;trackingTwips:number}[]=[];
   for(const entry of practice.blocks) {
     const rail=entry.kind==="entry"&&entry.blocks.length===1?entry.blocks[0]:undefined;
     if(rail?.kind!=="table" || rail.id!==entry.id+".dateRail" || rail.position || rail.bodyBoundary ||
        rail.rows.length!==1 || rail.rows[0].cellDecorations || rail.rows[0].cellRowSpans ||
        rail.rows[0].cells.length!==2 || rail.rows[0].cells[1].length!==3) return;
-    if (tailProof && entry !== practice.blocks.at(-1)) continue;
+    const isInterior=tailProof && entry!==practice.blocks.at(-1);
+    if(isInterior && (import.meta.env.VITE_CV_SUNRISE_INTERIOR_PROSE_FIT_PILOT!=="1" ||
+        !sunriseTailOptics || practice.blocks.length!==8 || part.page.heightMm!==297)) continue;
     const row=rail.rows[0].cells[1][2];
     if(row.kind!=="paragraph" || row.id!==entry.id+".description" || row.runs.length!==1 ||
        row.list || row.flowSurface || row.leadingRule || row.bottomRule || !row.exactLineHeightPt) return;
@@ -91,6 +136,14 @@ export function projectTwoPagePracticeNativeWidth(part:DocumentPart,flow:Flow,ta
     if(nominal<10 || nominal>12 || capacity<360 || capacity>440 ||
        needed.some(n=>!Number.isFinite(n)||n<=capacity+4))continue;
     const fitted=Math.floor(100*(capacity-1.5)/Math.max(...needed));
+    if(isInterior) {
+      const place=rail.rows[0].cells[1][1];
+      if(place.kind==="paragraph" && place.id===entry.id+".place") {
+        const fit=fitWitnessedSunriseLine(row,place,sample,proof.get(place.id),capacity,needed);
+        if(fit)interiorEdits.push(fit);
+      }
+      continue;
+    }
     // For the witnessed end of these fixed two-page native rails, the
     // confirmed Writer-safe 89% fit preserves the final browser text line.
     // The unkerned font maximum slightly overestimates this narrow wrap seam.
@@ -112,6 +165,27 @@ export function projectTwoPagePracticeNativeWidth(part:DocumentPart,flow:Flow,ta
       place.kind === "paragraph" && place.id === entry.id + ".place" && preceding?.lines === 1 &&
       cadence >= 16.3 && cadence <= 16.9 ? -1 as const : undefined;
     edits.push({row,pct,tailLift});
+  }
+  if(interiorEdits.length===1)applyWitnessedSunriseFit(interiorEdits[0]);
+  if(tailProof && sunriseTailOptics && part.page.heightMm===297 &&
+     import.meta.env.VITE_CV_SUNRISE_SCHOOL_PROSE_FIT_PILOT==="1") {
+    const school=part.blocks.slice(0,seam).find(b=>b.id==="cv.section.schule");
+    const entry=school?.kind==="section" && school.width==="full" && !school.contentIndentMm &&
+      school.blocks.length===1 ? school.blocks[0] : undefined;
+    const rail=entry?.kind==="entry" && entry.blocks.length===1?entry.blocks[0]:undefined;
+    if(rail?.kind==="table" && rail.id===entry?.id+".dateRail" && !rail.position && !rail.bodyBoundary &&
+       rail.rows.length===1 && rail.rows[0].cells.length===2 && rail.rows[0].cells[1].length===3 &&
+       !rail.rows[0].cellDecorations && !rail.rows[0].cellRowSpans) {
+      const [,place,row]=rail.rows[0].cells[1];
+      if(row.kind==="paragraph" && row.id===entry?.id+".description" && row.runs.length===1 &&
+         place.kind==="paragraph" && place.id===entry?.id+".place") {
+        const cap=(twips(tableColumnWidths(rail,rail.widthMm??physical)[1])-
+          2*twips(rail.decoration?.paddingXMm??2)-twips(row.indentMm??0)-twips(row.rightIndentMm??0))/20;
+        const advance=cvRegularNativeAdvance(row.runs[0].text,49)?.map(f=>f.full*12);
+        const q=advance&&fitWitnessedSunriseLine(row,place,proof.get(row.id),proof.get(place.id),cap,advance);
+        if(q)applyWitnessedSunriseFit(q);
+      }
+    }
   }
   if(edits.length<1 || edits.length>2)return;
   for(const {row,pct,tailLift}of edits) {
@@ -295,4 +369,150 @@ export function projectEdgeAfterWidePracticeInk(part: DocumentPart, flow: Flow) 
   if(matches.length<5)return;
   applyOpeningRoleOptics(name,nameProof);
   for(const {p,proof} of matches)applyOpeningRoleOptics(p,proof);
+}
+
+type NearEdgeProof = {template:string; text:string; run:NativeRun; pitch:number; indent:number;
+  lift:number; width:number; trackingTwips:number};
+const verifiedNearEdgeProse=new WeakMap<Paragraph,NearEdgeProof>();
+
+// Width tuning may supersede the earlier *width* proof, never the measured
+// optical baseline entry. Bind the unchanged lift and new width to this row.
+export function validSharedNearEdgeProseInk(row:Paragraph, template:string|undefined) {
+  const q=verifiedNearEdgeProse.get(row), run=row.runs[0];
+  if(!q || q.template!==template || row.runs.length!==1 || run!==q.run || run.text!==q.text ||
+     !/^cv[.]entry[.](schule|erfahrung):[^.]+[.]description$/.test(row.id) || row.role!=="body" ||
+     row.align!=="left" || row.list || row.flowSurface || row.bottomRule || row.leadingRule ||
+     row.ruleColor || row.fieldControls || row.controlPlacement || row.rightIndentMm ||
+     twips(row.indentMm??0)!==q.indent || Math.round((row.exactLineHeightPt??0)*20)!==q.pitch)
+    return false;
+  const s=run.style;
+  return Math.round(s.sizePt*2)===24 && /^(Arial|Trebuchet MS)$/.test(s.font) && !s.bold &&
+    !s.italic && !s.underline && !s.allCaps && !s.backgroundColor && s.baselineLiftHalfPt===q.lift &&
+    s.horizontalScalePct===q.width && Math.round((s.trackingPt??0)*20)===q.trackingTwips &&
+    q.width>=90 && q.width<=94 && q.trackingTwips>=-2 && q.trackingTwips<=0;
+}
+
+/** Match an independently observed one-line classic prose field. A pinned
+ * face may otherwise wrap and displace the whole rest of the page. This uses
+ * the actual late native date rail, keeps editable text and all dimensions,
+ * and never squeezes text that the browser itself wrapped. */
+export function projectSharedMeasuredNearEdgeProse(part:DocumentPart,flow:Flow,template:string, portraitMode=false, sparseNeighbors=false, singleSparseEdit=false, allowShortSchoolRow=false) {
+  if(!["edge","violetPulse","diagonal"].includes(template) || part.id!=="cv" ||
+     part.layout.mode!=="classic" || part.page.heightMm!==297 || flow.freeReference ||
+     flow.pages!==2 || flow.measuredBaselinesByPage?.length!==2) return;
+  const cut=part.blocks.findIndex(b=>b.kind==="page-break" && b.id==="cv.classic.page.2" && b.pageBreakBefore);
+  if(cut<0 || part.blocks.filter(b=>b.kind==="page-break").length!==1)return;
+  const before=part.blocks.slice(0,cut);
+  const blocks=walkBlocks(before), pictures=blocks.filter(b=>b.kind==="image");
+  if(blocks.some(b=>b.kind==="paragraph-frame") || pictures.length!==(portraitMode?1:0))return;
+  if(portraitMode){
+    const [pic]=pictures;
+    const heading=flow.measuredBaselinesByPage[0].find(b=>b.id==="cv.section.schule.heading");
+    const title=flow.measuredBaselinesByPage[0].find(b=>b.id==="cv.documentTitle");
+    if(pic.id!=="cv.person.photo" || before[0]!==pic || pic.placement!=="left" ||
+       pic.coordinateOrigin!=="content" || pic.verticalOrigin || pic.nativeOwner || pic.wrapMode ||
+       pic.standalonePageAnchor || pic.measuredPageAnchor || pic.yMm!==0 || !pic.frame ||
+       pic.widthMm<28 || pic.widthMm>31 || pic.frame.heightRatio<1.24 || pic.frame.heightRatio>1.26 ||
+       pic.frame.borderWidthMm<0 || pic.frame.borderWidthMm>.6 ||
+       !Number.isFinite(pic.verticalWrapGapMm) || pic.verticalWrapGapMm!<0 || pic.verticalWrapGapMm!>1.3 ||
+       heading?.lines!==1 || title?.lines!==1 || !heading.sizePt ||
+       !Number.isFinite(heading.baselinePt) || !Number.isFinite(title.baselinePt) ||
+       Math.abs(part.page.margins.top-24)>.25 || Math.abs(title.baselinePt-82)>.9)return;
+    // The standard left wrap remains above the full-width school rail.
+    // Include border, vertical clearance and a margin for native rounding.
+    const portraitBottomPt=(part.page.margins.top+pic.widthMm*pic.frame.heightRatio+
+      2*pic.frame.borderWidthMm+pic.verticalWrapGapMm!)*72/25.4;
+    if(heading.baselinePt-heading.sizePt<portraitBottomPt+5)return;
+  }
+  const school=before.find(b=>b.id==="cv.section.schule");
+  const practice=before.find(b=>b.id==="cv.section.erfahrung");
+  if(school?.kind!=="section" || practice?.kind!=="section" ||
+     before.indexOf(practice)!==before.indexOf(school)+1 ||
+     school.blocks.length!==1 || practice.blocks.length<6 || practice.blocks.length>10 ||
+     school.width!=="full" || practice.width!=="full" || school.contentIndentMm ||
+     practice.contentIndentMm) return;
+  const samples=flow.measuredBaselinesByPage[0], byId=new Map(samples.map(r=>[r.id,r]));
+  if(byId.size!==samples.length)return;
+  const pageWidth=part.page.widthMm-part.page.margins.left-part.page.margins.right;
+  const edits:{row:Paragraph;pct:number;trackingTwips:number;cost:number}[]=[];
+  let sparse=0;
+  for(const entry of [...school.blocks,...practice.blocks]){
+    const rail=entry.kind==="entry" && entry.blocks.length===1 ? entry.blocks[0] : undefined;
+    if(rail?.kind!=="table" || rail.id!==entry.id+".dateRail" || rail.position || rail.bodyBoundary ||
+       rail.rows.length!==1 || rail.rows[0].cells.length!==2 ||
+       rail.rows[0].minimumHeightMm || rail.rows[0].cellRowSpans || rail.rows[0].cellDecorations ||
+       rail.rows[0].spanContactColumns || !rail.columnWidthsMm)return;
+    const [calendar,body]=rail.rows[0].cells;
+    if(body.length!==3){
+      // A date can be the tallest part of a sparse row. Do not touch that
+      // row; recognise it only to evaluate a separate full-width prose line.
+      const [date]=calendar, [title]=body;
+      const d=byId.get(entry.id+".date"), t=byId.get(entry.id+".title");
+      if(!sparseNeighbors || portraitMode || calendar.length!==1 || body.length!==1 ||
+         date.kind!=="paragraph" || title.kind!=="paragraph" ||
+         date.id!==entry.id+".date" || title.id!==entry.id+".title" ||
+         !d || (d.lines<2 && !(allowShortSchoolRow && entry===school.blocks[0] && d.lines===1)) || d.lines>4 || t?.lines!==1 ||
+         normalize(d.text)!==normalize(date.runs.map(r=>r.text).join("")) ||
+         normalize(t.text)!==normalize(title.runs.map(r=>r.text).join("")) ||
+         ++sparse>3)return;
+      continue;
+    }
+    const [,place,row]=body;
+    if(place.kind!=="paragraph" || place.id!==entry.id+".place" || row.kind!=="paragraph" ||
+       row.id!==entry.id+".description")return;
+    const sample=byId.get(row.id), prior=byId.get(place.id);
+    // A separately authored multi-line field cannot be fitted here. Its local
+    // paragraph settings must not veto a proven fit on another full-width row.
+    if(sample && sample.lines>1 &&
+       normalize(sample.text)===normalize(row.runs.map(r=>r.text).join("")))continue;
+    if(row.runs.length!==1 || row.role!=="body" ||
+       row.align!=="left" || row.controlPlacement || row.fieldControls || row.list || row.flowSurface ||
+       row.leadingRule || row.bottomRule || row.ruleColor || row.rightIndentMm ||
+       ![291,292].includes(Math.round((row.exactLineHeightPt??0)*20)))return;
+    if(!sample || sample.lines!==1 || !prior || prior.lines!==1 ||
+       !Number.isFinite(sample.baselinePt) || !Number.isFinite(prior.baselinePt)) continue;
+    const r=row.runs[0], sty=r.style, authored=sample.firstWidthPt, old=sty.horizontalScalePct??100;
+    if(sty.font!=="Arial" || sty.bold || sty.italic || sty.underline || sty.allCaps ||
+       sty.backgroundColor || sty.trackingPt || Math.abs(sty.baselineLiftHalfPt??0)>4 ||
+       Math.round(sty.sizePt*2)!==24 || old<92 || old>118 ||
+       authored===undefined || !Number.isFinite(authored) || authored<386 ||
+       normalize(sample.text)!==normalize(r.text) ||
+       normalize(prior.text)!==normalize(place.runs.map(z=>z.text).join("")) ||
+       !/^[\p{L}\p{M}0-9 .,;:’'-]{55,95}$/u.test(r.text) || /[\u0300-\u036f]/u.test(r.text))
+      continue;
+    const cadence=sample.baselinePt-prior.baselinePt;
+    if(cadence<16.3 || cadence>16.9 || !Number.isFinite(sample.xPt))continue;
+    const [date,lane]=tableColumnWidths(rail,rail.widthMm??pageWidth-(rail.indentMm??0));
+    const pad=rail.decoration?.paddingXMm??2;
+    const cap=(twips(lane)-2*twips(pad)-twips(row.indentMm??0))/20;
+    const x=(part.page.margins.left+(rail.indentMm??0)+date+pad+(row.indentMm??0))*72/25.4;
+    const needed=cvRegularNativeAdvance(r.text,49)?.map(f=>f.full*12);
+    if(!needed || cap<405 || cap>412 || cap-authored<5 || cap-authored>20 ||
+       Math.abs(x-sample.xPt!)>2.5 ||
+       Math.max(...needed.map(w=>w*old/100))<=cap+4)continue;
+    const gaps=Array.from(r.text).length-1;
+    let best:{row:Paragraph;pct:number;trackingTwips:number;cost:number}|undefined;
+    for(let pct=90;pct<=Math.min(94,old-1);pct++)for(const trackingTwips of [0,-1,-2]){
+      const widths=needed.map(w=>w*pct/100+gaps*trackingTwips/20);
+      if(widths.some(w=>w>cap-1.5 || w<authored*.945))continue;
+      const cost=Math.max(...widths.map(w=>Math.abs(w-authored)))+Math.abs(trackingTwips)*.25;
+      if(!best || cost<best.cost)best={row,pct,trackingTwips,cost};
+    }
+    if(best)edits.push(best);
+  }
+  if(edits.length>5 || (singleSparseEdit && (edits.length!==1 || sparse===0)))return;
+  let changed=false;
+  for(const q of edits) {
+    const {row,pct,trackingTwips}=q, run=row.runs[0], lift=run.style.baselineLiftHalfPt;
+    if(lift!==undefined) {
+      if(!(validOpeningRoleOptics(row,template) || validOpeningPracticeInk(row) ||
+           validPairedOpeningPracticeWidth(row,template) || validMeasuredRailPhase(row,template) ||
+           validSharedSingleLineLift(row)))continue;
+      verifiedNearEdgeProse.set(row,{template, text:run.text, run, lift, width:pct, trackingTwips,
+        pitch:Math.round((row.exactLineHeightPt??0)*20),indent:twips(row.indentMm??0)});
+    }
+    applyWitnessedSunriseFit(q);
+    changed=true;
+  }
+  return changed;
 }

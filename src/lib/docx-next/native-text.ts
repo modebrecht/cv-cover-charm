@@ -1,3 +1,5 @@
+import { provenNarrowMeasuredStockName } from "./cv-measured-stock-name";
+import { provenNarrowContactEmail } from "./cv-measured-contact-email";
 import { provenBlockigContinuationWidth } from "./cv-gallery-continuation-ink";
 import { provenEdgeContinuationRun } from "./cv-edge-continuation-text";
 import { provenPairedOpeningPracticeRun } from "./cv-paired-opening-practice-width";
@@ -33,7 +35,7 @@ function runProperties(style: TextRun["style"], minHorizontalScale = 90): string
 
   return `<w:rPr><w:rFonts w:ascii="${xml(style.font)}" w:hAnsi="${xml(style.font)}"/><w:b w:val="${style.bold ? 1 : 0}"/><w:i w:val="${style.italic ? 1 : 0}"/>${style.allCaps !== undefined ? `<w:caps w:val="${style.allCaps ? 1 : 0}"/>` : ""}<w:color w:val="${xml(style.color)}"/>${style.trackingPt !== undefined ? `<w:spacing w:val="${Math.round(style.trackingPt * 20)}"/>` : ""}${style.horizontalScalePct === undefined ? "" : `<w:w w:val="${style.horizontalScalePct}"/>`}${style.kerning === undefined ? "" : `<w:kern w:val="${style.kerning ? 0 : 32767}"/>`}${style.baselineLiftHalfPt === undefined ? "" : `<w:position w:val="${style.baselineLiftHalfPt}"/>`}<w:sz w:val="${Math.round(style.sizePt * 2)}"/><w:szCs w:val="${Math.round(style.sizePt * 2)}"/><w:u w:val="${style.underline ? "single" : "none"}"/>${style.backgroundColor ? `<w:shd w:val="clear" w:color="auto" w:fill="${style.backgroundColor}"/>` : ""}</w:rPr>`;
 }
-function run(value: TextRun): string {
+function run(value: TextRun, p: Paragraph): string {
   const tokens = value.text
     .replace(/\r/g, "")
     .split(/(\n|\t)/)
@@ -45,7 +47,7 @@ function run(value: TextRun): string {
           : `<w:t xml:space="preserve">${xml(token)}</w:t>`,
     )
     .join("");
-  return `<w:r>${runProperties(value.style, (provenMeasuredColorfulRun(value) || provenPairedOpeningPracticeRun(value)) ? 88 : (provenTwoPageNarrowPracticeRun(value) || provenEdgeContinuationRun(value) || provenBlockigContinuationWidth(value)) ? 89 : 90)}${tokens}</w:r>`;
+  return `<w:r>${runProperties(value.style, provenNarrowMeasuredStockName(value,p) || provenNarrowContactEmail(value,p) ? 85 : (provenMeasuredColorfulRun(value) || provenPairedOpeningPracticeRun(value)) ? 88 : (provenTwoPageNarrowPracticeRun(value) || provenEdgeContinuationRun(value) || provenBlockigContinuationWidth(value)) ? 89 : 90)}${tokens}</w:r>`;
 }
 export function paragraph(
   value: Paragraph,
@@ -85,7 +87,7 @@ export function paragraph(
     ? `<w:tabs>${value.tabStopsMm.map((pos) => `<w:tab w:val="left" w:pos="${twips(pos)}"/>`).join("")}</w:tabs>`
     : "";
   const runs = value.runs
-    .map((r) => (value.fieldControls && r.fieldId ? control(r.fieldId, run(r)) : run(r)))
+    .map((r) => (value.fieldControls && r.fieldId ? control(r.fieldId, run(r,value)) : run(r,value)))
     .join("");
   const markerStyle = value.authoredListTabMm && value.runs[0] ? {
     ...value.runs[0].style, horizontalScalePct: undefined, trackingPt: undefined, baselineLiftHalfPt: undefined,

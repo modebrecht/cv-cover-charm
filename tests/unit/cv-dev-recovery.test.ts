@@ -90,11 +90,11 @@ test("demo CV no longer adds a redundant subtitle below the candidate name", () 
   expect(DEMO_CV.person.untertitel).toBe("");
 });
 
-test("optional personal details are separate, left-aligned and not prefilled", () => {
+test("optional personal details are left-aligned and not prefilled", () => {
   expect(DEMO_CV.person.nationalitaet).toBe("");
   expect(canvas).not.toContain('angaben.join(" · ")');
   expect(canvas).toContain("const angaben = cvPersonalInfoRows(p)");
-  expect(canvas).toContain("{personalInfoRows()}");
+  expect(canvas).toContain("personalInfoRows(personalStyle, false, birthWithContact ? contactStyle : undefined)");
   expect(canvas).toContain('textAlign: "left"');
   expect(route).toContain('order={editorSectionOrder("person")}');
   expect(route).toContain("order={editorSectionOrder(key)}");

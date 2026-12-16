@@ -61,6 +61,8 @@ export type DossierChromeOptions = {
 export type DossierChromeState = {
   version: 1;
   sync: boolean;
+  /** Transient DOCX export reserve; not accepted from persisted settings. */
+  nativeCvReserve?: { headerHeightMm: 4; headerGapMm: 4 };
   shared: DossierChromeOptions;
   cv: DossierChromeOptions;
   letter: DossierChromeOptions;

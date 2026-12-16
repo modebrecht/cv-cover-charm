@@ -1,5 +1,12 @@
+import { validMeasuredVerticalAnchor } from "./cv-measured-vertical-anchor";
+import { validProvedBirthContactCadence } from "./cv-birth-contact-baseline";
+import { validMeasuredRailPhase } from "./cv-measured-rail-phase";
+import { validCitrusDateInk } from "./cv-citrus-date-ink";
+import { validCitrusPracticeReading } from "./cv-citrus-practice-reading";
+import { validMeasuredBirthLabel } from "./cv-measured-birth-label";
+import { validMeasuredStockName } from "./cv-measured-stock-name";
 import { validMeasuredTailOptics } from "./cv-measured-tail-optics";
-import { validSunriseNarrowTailInk } from "./cv-two-page-practice-width";
+import { validSharedNearEdgeProseInk, validSunriseNarrowTailInk } from "./cv-two-page-practice-width";
 import { validEdgeContinuationText } from "./cv-edge-continuation-text";
 import { validGalleryContinuationInk } from "./cv-gallery-continuation-ink";
 import { validPairedOpeningPracticeWidth } from "./cv-paired-opening-practice-width";
@@ -17,7 +24,7 @@ import { validContinuationBodyListTab } from "./cv-continuation-body-origin";
 import { validPairedContactInk } from "./cv-paired-contact-ink";
 import { validNeonContactInk } from "./cv-neon-contact-ink";
 import { validMeasuredContinuationListIndent } from "./cv-continuation-list-indent";
-import { validLedgerContinuationBullet, validLedgerExtraText } from "./cv-ledger-continuation-ink";
+import { validLedgerContinuationBullet, validLedgerExtraText, validMeasuredLedgerProjectType } from "./cv-ledger-continuation-ink";
 import { validMeasuredBriefContactBand } from "./cv-brief-contact-optical-band";
 import { validModernClassicMastheadInk } from "./cv-modern-classic-masthead-ink";
 import { validSharedSingleLineLift } from "./cv-shared-single-line-ink";
@@ -524,18 +531,26 @@ export function validateDossierDocModel(model: DossierDocModel): void {
               (!Number.isInteger(run.style.baselineLiftHalfPt) || part.id !== "cv" ||
                 block.exactLineHeightPt === undefined || (block.list && !(model.exportPart==="cv" && part.layout.mode==="classic" && validStockFollowup(block,model.templateId)) && !(model.exportPart==="cv" && part.layout.mode==="classic" && validRepeatedRailReading(block,model.templateId)) && !validAuthoredListTrack(block) && !(model.exportPart==="cv" && part.layout.mode==="classic" && validDenseContinuationRole(block,model.templateId)) && !(model.exportPart==="cv" && part.layout.mode==="classic" && validGalleryContinuationInk(block,model.templateId)) && !(model.exportPart === "cv" && part.layout.mode === "classic" && validNeonContinuationOptics(block, model.templateId)) && !(model.exportPart==="cv" && part.layout.mode==="classic" && validContinuationBodyInk(block)) && !(model.exportPart==="cv" && model.templateId==="ledger" && part.layout.mode==="classic" && validLedgerContinuationBullet(block))) || block.flowSurface ||
                 !(
-                  validAuthoredListTrack(block) || (model.exportPart==="cv" && model.templateId==="ledger" && part.layout.mode==="classic" && validLedgerContinuationBullet(block)) ||
+                  (model.exportPart==="cv" && (validMeasuredVerticalAnchor(part,block,run) || validProvedBirthContactCadence(part,block,run))) ||
+                  validMeasuredBirthLabel(block,run,model.templateId) || validMeasuredStockName(block,model.templateId) || validAuthoredListTrack(block) || (model.exportPart==="cv" && model.templateId==="ledger" && part.layout.mode==="classic" && validLedgerContinuationBullet(block)) ||
                   (model.exportPart === "cv" && validSharedSingleLineLift(block)) ||
+                  (model.exportPart === "cv" && part.layout.mode === "classic" &&
+                    validMeasuredRailPhase(block, model.templateId)) ||
+                  (model.exportPart === "cv" && model.templateId === "citrus" &&
+                    (validCitrusPracticeReading(block) || validCitrusDateInk(block))) ||
                   (model.exportPart === "cv" && part.layout.mode === "classic" &&
                     validStockTwoPageNameInk(block, model.templateId ?? "")) ||
                   (model.exportPart === "cv" && part.layout.mode === "classic" &&
                     validJointStockNameWidth(block, model.templateId ?? "")) ||
                   (model.exportPart === "cv" && part.layout.mode === "classic" && validContinuationBodyInk(block)) ||
-                  (model.exportPart === "cv" && part.layout.mode === "classic" && validMeasuredTailOptics(block,model.templateId)) ||
+                  (part.layout.mode === "classic" && (validMeasuredTailOptics(block,"citrus") ||
+                    model.exportPart === "cv" && validMeasuredTailOptics(block,model.templateId))) ||
                   (model.exportPart==="cv" && part.layout.mode==="classic" && validRepeatedRailReading(block,model.templateId)) ||
                   (model.exportPart === "cv" && part.layout.mode === "classic" &&
                     validPairedOpeningPracticeWidth(block, model.templateId)) ||
                   (model.exportPart === "cv" && part.layout.mode === "classic" && validOpeningPracticeInk(block)) ||
+                  (model.exportPart === "cv" && part.layout.mode === "classic" &&
+                    validSharedNearEdgeProseInk(block, model.templateId)) ||
                   (model.exportPart === "cv" && model.templateId === "sunrise" &&
                     part.layout.mode === "classic" && validSunriseNarrowTailInk(block)) ||
                   (model.exportPart==="cv" && part.layout.mode==="classic" && validDenseContinuationRole(block,model.templateId)) ||
@@ -549,7 +564,7 @@ export function validateDossierDocModel(model: DossierDocModel): void {
                   (model.exportPart==="cv" && part.layout.mode==="classic" &&
                     validTwoPageOpeningGlyph(block,run,model.templateId ?? "")) ||
                   (model.exportPart==="cv" && model.templateId==="ledger" &&
-                    part.layout.mode==="classic" && validLedgerExtraText(block)) ||
+                    part.layout.mode==="classic" && (validLedgerExtraText(block) || validMeasuredLedgerProjectType(block))) ||
                   (model.exportPart === "cv" && part.layout.mode==="classic" &&
                     validPairedContactInk(block, model.templateId)) ||
                   (model.exportPart === "cv" && model.templateId==="neon" &&

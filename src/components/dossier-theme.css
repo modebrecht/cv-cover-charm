@@ -186,6 +186,13 @@
   hyphens: none !important;
 }
 
+/* Keep extended date ranges in their own column instead of spilling over
+ * the adjacent entry title. Compact one-line dates retain their cadence. */
+[data-dossier-document="cv"] [data-cv-entry] > [data-cv-wrap-date] {
+  white-space: pre-line;
+  overflow-wrap: anywhere !important;
+}
+
 /* -------------------------------------------------------------------------- */
 /* Accent language                                                            */
 /* -------------------------------------------------------------------------- */

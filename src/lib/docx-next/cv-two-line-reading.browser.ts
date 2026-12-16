@@ -1,5 +1,6 @@
 import type { CvNaturalWrapLine } from "../cv-natural-wrap-plan";
 import type { CvTwoLineReadingTrack } from "../cv-layout-plan";
+import { cvPinnedBoldWordAdvance } from "./cv-bold-advance";
 import { cvRegularNativeAdvance } from "./cv-regular-advance";
 import { CV_WORD_MEASUREMENT_FACES } from "./cv-date-advance.browser";
 
@@ -158,7 +159,7 @@ export type CvAuthoredNaturalWrap = {
 /** One visible CSS paragraph owns the natural lines, encoded as metrics and
  * word counts rather than materialized line breaks in the DOCX. */
 export function measureCvAuthoredNaturalWrap(
-  node: HTMLElement, sheetWidthPx: number,
+  node: HTMLElement, sheetWidthPx: number, bold = false,
 ): CvAuthoredNaturalWrap | undefined {
   if (node.childNodes.length !== 1 || node.firstChild?.nodeType !== Node.TEXT_NODE ||
       !Number.isFinite(sheetWidthPx) || sheetWidthPx <= 0) return;
@@ -187,7 +188,7 @@ export function measureCvAuthoredNaturalWrap(
       rows.some((row) => row.words.length < 2) ||
       rows.flatMap((row) => row.words).join(" ") !== text) return;
   const advance = (value: string) => {
-    const a = cvRegularNativeAdvance(value, 10);
+    const a = bold ? cvPinnedBoldWordAdvance(value,1) : cvRegularNativeAdvance(value, 10);
     return a?.length === 2 ? [a[0].full, a[1].full] as const : undefined;
   };
   const lines: CvNaturalWrapLine[] = [];

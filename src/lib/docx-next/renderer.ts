@@ -1126,7 +1126,9 @@ export async function renderDossierDocx(
     return reference;
   }
   function section(part: DocumentPart, planned: PlannedSection): string {
-    const m = part.page.margins;
+    const m = planned.continuationMargin
+      ? {...part.page.margins,left:planned.continuationMargin.leftMm,right:planned.continuationMargin.rightMm}
+      : part.page.margins;
     let references = "";
     // Even empty headers/footers explicitly break inheritance between dossier parts.
     references += chrome(part, "header");
@@ -1190,10 +1192,13 @@ export async function renderDossierDocx(
           ? emptyParagraph
           : "";
       return (
+        // The old explicit break had a one-point paragraph on the second
+        // sheet. Keep that lead so a horizontal correction leaves Y unchanged.
+        (planned.continuationLead ? '<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr></w:p>' : '') +
         content +
         closingFrameBoundary +
         (index < physicalSections.length - 1
-          ? `<w:p><w:pPr>${section(part, planned)}</w:pPr></w:p>`
+          ? `<w:p><w:pPr>${planned.compactSectionEnd ? '<w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/>' : ""}${section(part, planned)}</w:pPr></w:p>`
           : section(part, planned))
       );
     })

@@ -337,13 +337,29 @@ export function CvCanvas({
     { key: "contact", left: p.telefon, right: p.email },
   ].filter(({ left, right }) => Boolean(left || right));
   const angaben = cvPersonalInfoRows(p);
+  // #276: use the contact styling for the birth date, not a separate block.
+  const birthContactPilot = import.meta.env.VITE_CV_BIRTH_CONTACT_276_PILOT;
+  const birthWithContact = (birthContactPilot === "all" ||
+    (birthContactPilot === "1" && design.template === "neon")) &&
+    angaben[0]?.key === "geburtsdatum";
+  const neonContactLift = birthWithContact && design.template === "neon" && contactPairs.length > 0 && layout === "classic"
+    ? ({ position: "relative", top: "-1.2mm" } satisfies React.CSSProperties) : undefined;
+
   const personalInfoColons = design.personalInfoColons !== false;
   const personalInfoAligned = design.personalInfoAligned !== false;
   const sidebarBirthUnit = import.meta.env.VITE_CV_FLOW_BIRTH_DATE_UNIT_LAB === "1" &&
     personalInfoAligned && angaben.length === 1 && angaben[0]?.key === "geburtsdatum" &&
     /^\d{1,2}\.\d{1,2}\.\d{4}$/.test(angaben[0].value.trim());
+  // A full-width contact grid must have room for the same regular
+  // birth-date label in the editable export. Keep one shared value column
+  // for address, phone and date, instead of indenting only the date.
+  const sharedContactTrack = import.meta.env.VITE_CV_BIRTH_TRACK_276_PILOT === "1" &&
+    birthWithContact && layout === "classic" && contactPairs.length === 2 &&
+    angaben.length === 1 && (design.bodyScale ?? 1) === 1 &&
+    ["serioes", "human", "terracotta", "studio"].includes(String(design.template));
+  const contactLabelTrack = sharedContactTrack ? "minmax(30.5mm, max-content)" : "max-content";
   const personalInfoGridStyle = personalInfoAligned
-    ? { display: "grid", gridTemplateColumns: "max-content minmax(0, 1fr)", columnGap: "2.5mm" }
+    ? { display: "grid", gridTemplateColumns: `${contactLabelTrack} minmax(0, 1fr)`, columnGap: "2.5mm" }
     : undefined;
   const contactRows = (cellStyle: React.CSSProperties = {}) =>
     contactPairs.map(({ key, left, right }) => {
@@ -429,11 +445,13 @@ export function CvCanvas({
   const personalInfoRows = (
     cellStyle: React.CSSProperties = {},
     keepCompleteDate = false,
+    birthStyle?: React.CSSProperties,
   ) =>
-    angaben.map((row) =>
-      personalInfoAligned ? (
+    angaben.map((row) => {
+      const rowStyle = birthStyle && row.key === "geburtsdatum" ? birthStyle : cellStyle;
+      return personalInfoAligned ? (
         <Fragment key={row.key}>
-          <span style={cellStyle} data-cv-personal-label={CV_PERSON_FIELD_IDS[row.key]}>
+          <span style={rowStyle} data-cv-personal-label={CV_PERSON_FIELD_IDS[row.key]}>
             {row.label}
             {personalInfoColons ? ":" : ""}
           </span>
@@ -441,7 +459,7 @@ export function CvCanvas({
             data-dossier-field-id={CV_PERSON_FIELD_IDS[row.key]}
             data-cv-personal-value={row.key}
             style={{
-              ...cellStyle,
+              ...rowStyle,
               minWidth: 0,
               overflowWrap: keepCompleteDate ? "normal" : "anywhere",
               ...(keepCompleteDate ? { whiteSpace: "nowrap" } : {}),
@@ -455,21 +473,34 @@ export function CvCanvas({
           key={row.key}
           data-dossier-field-id={CV_PERSON_FIELD_IDS[row.key]}
           data-cv-personal-value={row.key}
-          style={cellStyle}
+          style={rowStyle}
         >
           {row.label}
           {personalInfoColons ? ":" : ""} {row.value}
         </div>
-      ),
-    );
+      );
+    });
   const contactDetailRows = (
     contactStyle: React.CSSProperties = {},
     personalStyle: React.CSSProperties = {},
     gapMm = 1.35,
-  ) => (
+  ) => {
+    // Replace the old pre-birth gap with a little breathing room below the
+    // contact details. It is not part of the address/date cadence.
+    function lineMm(style: React.CSSProperties) {
+      if (typeof style.fontSize !== "string" || !style.fontSize.endsWith("pt") ||
+          typeof style.lineHeight !== "number") return undefined;
+      const mm = parseFloat(style.fontSize) * style.lineHeight * 25.4 / 72;
+      return Number.isFinite(mm) ? mm : undefined;
+    }
+    const newLine = lineMm(contactStyle), oldLine = lineMm(personalStyle);
+    const endspace = import.meta.env.VITE_CV_BIRTH_CONTACT_ENDSPACE_PROOF === "1" &&
+      ["brief","human","studio"].includes(String(design.template)) && birthWithContact && contactPairs.length > 0 && newLine !== undefined && oldLine !== undefined
+      ? Math.max(0, Math.min(gapMm, gapMm - (newLine - oldLine))) : 0;
+    return (
     <>
       {contactPairs.length > 0 && contactRows(contactStyle)}
-      {contactPairs.length > 0 && angaben.length > 0 && (
+      {contactPairs.length > 0 && angaben.length > 0 && !birthWithContact && (
         <div
           aria-hidden
           data-cv-contact-grid-gap
@@ -479,9 +510,12 @@ export function CvCanvas({
           }}
         />
       )}
-      {angaben.length > 0 && personalInfoRows(personalStyle)}
+      {angaben.length > 0 && personalInfoRows(personalStyle, false, birthWithContact ? contactStyle : undefined)}
+      {endspace > 0 && <div aria-hidden data-cv-contact-endspace
+        style={{ gridColumn: personalInfoAligned ? "1 / -1" : undefined, height: `${endspace}mm` }} />}
     </>
-  );
+    );
+  };
   const nameSize = smartNameSize(name, layout) * TYPE_BASE * titleScale;
   const infoMirrored = infoPosition === "mirrored";
   const physicalContentBox = <T extends { left: number; right: number }>(logicalBox: T): T =>
@@ -759,6 +793,8 @@ export function CvCanvas({
         <div
           data-dossier-field-id={`${fieldBase}.date`}
           data-cv-date
+          data-cv-wrap-date={import.meta.env.VITE_CV_CLASSIC_DATE_WRAP_PILOT === "1" &&
+            layout === "classic" && (Array.from(zeit.trim()).length > 15 || /[\r\n]/.test(zeit)) ? "" : undefined}
           data-cv-flow-lead="cell"
           data-cv-rail
           data-cv-muted
@@ -1154,7 +1190,7 @@ export function CvCanvas({
               <img src={p.foto ?? undefined} alt="" style={dossierPhotoCropStyle(photoStyle)} />
             </div>
           )}
-          <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ flex: 1, minWidth: 0, ...neonContactLift }}>
             {docTitle(pal.muted)}
             <div
               data-cv-name
@@ -1379,7 +1415,7 @@ export function CvCanvas({
               <img src={p.foto ?? undefined} alt="" style={dossierPhotoCropStyle(photoStyle)} />
             </div>
           )}
-          <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ flex: 1, minWidth: 0, ...neonContactLift }}>
             {withName && docTitle(pal.muted)}
             {withName && (
               <div
@@ -2956,19 +2992,21 @@ export function CvCanvas({
                     )}
                     {angaben.length > 0 && (
                       <div
-                        data-cv-date
-                        data-cv-muted
+                        data-cv-date={birthWithContact ? undefined : true}
+                        data-cv-muted={birthWithContact ? undefined : true}
                         data-cv-personal-info
                         style={{
-                          marginTop: sidePlan.compact ? "1.2mm" : "2mm",
-                          color: side.muted,
+                          marginTop: birthWithContact ? undefined : sidePlan.compact ? "1.2mm" : "2mm",
+                          color: birthWithContact ? undefined : side.muted,
                           ...personalInfoGridStyle,
                           ...(sidebarBirthUnit ? {
                             display: "flex", flexWrap: "wrap", columnGap: "2.5mm",
                           } : {}),
                         }}
                       >
-                        {sidebarBirthUnit ? personalInfoRows({}, true) : <>{personalInfoRows()}</>}
+                        {sidebarBirthUnit
+                          ? personalInfoRows(birthWithContact ? { color: side.muted } : {}, true, birthWithContact ? { color: side.ink } : undefined)
+                          : personalInfoRows(birthWithContact ? { color: side.muted } : {}, false, birthWithContact ? { color: side.ink } : undefined)}
                       </div>
                     )}
                   </div>

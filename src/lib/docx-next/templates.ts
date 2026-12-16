@@ -7,6 +7,7 @@ import {
   WARM_SUN_CURVE, WARM_RING_CURVE,
 } from "@/lib/warm-interior-sun";
 import { BRIEF_CHROME_COLORS } from "@/lib/dossier-chrome-colors";
+import { dossierThemeForFamily } from "@/lib/dossier-theme";
 import { NEON_INTERIOR } from "@/lib/neon-interior";
 import type { SourceCompactBandPolicy } from "./compact-chrome";
 import type { Alignment, DecorativeShape, PageMargins } from "./model";
@@ -2665,10 +2666,13 @@ export const FOREST_FLOW: TemplateDefinition = {
         {
           shape: "rect",
           xFraction: 0,
-          widthFraction: 10 / 210,
+          // The screenshot/export edge is just inside the nominal 10 mm CSS rail.
+          widthFraction: 9.875 / 210,
           topMm: 0,
           heightMm: 297,
           fillSlot: "primary",
+          // Same blend as the CV motif surface in dossier-theme.css.
+          opacity: dossierThemeForFamily("executive").backgroundIntensity,
         },
       ],
       motifs: [
@@ -5014,7 +5018,7 @@ export const PASTELL: TemplateDefinition = {
   id: "pastell",
   regularSameTemplateDossier: { owner: "pastell" },
   appCoverFont: {
-    owner: "pastell", font: "times", measureCssRoles: true,
+    owner: "pastell", font: "times",
     structuralMotifs: RAHMEN_COVER_RAILS.map(({ x, y, w, h }) => ({
       shape: "rect", xFraction: x / 210, widthFraction: w / 210,
       topMm: y, heightMm: h, fillSlot: "primary",
@@ -5420,6 +5424,7 @@ export const STUDIO: TemplateDefinition = {
     appClassicFlow: {
       reviewedDefaultDatedWindow: { from: "practice", leadTwips: 12 },
       reviewedDefaultRubricPaintOffsetPt: 1,
+      useResolvedMotifAccent: true,
       reviewedDefaultRubricCasing: "caps",
       measureDefaultEntryAdvance: true,
       reviewedEntryAdvanceMaxPct: 129,
@@ -6496,7 +6501,13 @@ export const VERLAUF: TemplateDefinition = {
       softGradientRubric: true,
       singleReferenceFlow: true,
       motifGroupColorSlots: ["primary", "secondary"],
-      baseMotifs: VERLAUF_CARD,
+      baseMotifs: [
+        ...VERLAUF_CARD.map((motif) => motif === SOFT_CARD
+          ? { ...motif, repeat: "first" as const } : motif),
+        // Match the square, full-width reading plane of the Web follow-up page.
+        { shape: "rect", xFraction: 0, widthFraction: 1, topMm: 10, heightMm: 277,
+          fillSlot: "sheet", repeat: "continuation", paintLayer: 3 },
+      ],
       motifs: [],
     },
   },

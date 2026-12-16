@@ -52,18 +52,22 @@ export type InteriorTextMetrics = {
     }[];
     rightPortraitPracticeInk?: { id: string; text: string; lines: number; sizePt: number; toLastOriginPt?: number }[];
     /** Laboratory proof from the same visible page topology, never persisted in a project. */
-    measuredBaselines?: { id: string; text: string; lines: number; baselinePt: number; xPt?: number; sizePt?: number; firstWidthPt?: number; toLastOriginPt?: number; firstLineWords?: number }[];
+    measuredBaselines?: { weight?: string; color?: string; rubricInk?: import("./cv-measured-rubric-width").MeasuredRubricInk; id: string; text: string; lines: number; baselinePt: number; xPt?: number; sizePt?: number; firstWidthPt?: number; toLastOriginPt?: number; firstLineWords?: number; referenceWordStarts?: import("./cv-measured-reference-name").ReferenceWordStart[] }[];
+    terminalSidebarBaselines?: {id:string; text:string; lines:number; baselinePt:number; xPt?:number}[];
     measuredRuleGeometry?: Record<string, { text: string; centrePt?: number; surface: NonNullable<Paragraph["flowSurface"]> }>;
     measuredContinuationRuleGeometry?: Record<string, { text: string; centrePt?: number; surface: NonNullable<Paragraph["flowSurface"]> }>;
     measuredOpeningRuleGeometry?: Record<string, { text: string; centrePt?: number; surface: NonNullable<Paragraph["flowSurface"]> }>;
-    measuredBaselinesByPage?: {
+    measuredBaselinesByPage?: { weight?: string; color?: string; rubricInk?: import("./cv-measured-rubric-width").MeasuredRubricInk;
       id: string; text: string; lines: number; baselinePt: number;
-      leadingPx?: number; sizePx?: number; sizePt?: number; xPt?: number; firstWidthPt?: number; toLastOriginPt?: number; firstLineWords?: number;
+      leadingPx?: number; sizePx?: number; sizePt?: number; xPt?: number; firstWidthPt?: number; toLastOriginPt?: number; firstLineWords?: number; lastBottomPt?: number; firstTopPt?: number; sectionMarginTopMm?: number; firstNameLineEnd?: number; secondWidthPt?: number; authoredLanePt?: number;
     }[][];
     twoLinePractice?: Record<string, import("../cv-layout-plan").CvTwoLineReadingTrack>;
     rightSidebarProse?: Record<string, import("../cv-layout-plan").CvTwoLineReadingTrack>;
     sidebarTwoLinePractice?: Record<string, import("../cv-layout-plan").CvTwoLineReadingTrack>;
     naturalWrapPractice?: Record<string, import("./cv-two-line-reading.browser").CvAuthoredNaturalWrap>;
+    horizonRubricLead?: {id:string;text:string;lines:number;baselinePt:number}[];
+    studioSchoolWrap?: Record<string, import("./cv-two-line-reading.browser").CvAuthoredNaturalWrap>;
+    studioManualBreak?: Record<string, import("./cv-studio-manual-break").CvAuthoredLastLine>;
     continuationProjectWrap?: Record<string, import("./cv-two-line-reading.browser").CvAuthoredNaturalWrap>;
     sidebarStrengthCadence?: import("./cv-sidebar-strength-cadence").SidebarStrengthCadence;
     sidebarContactInk?: import("./cv-sidebar-contact-ink").CvContactInk;
@@ -106,6 +110,7 @@ export type InteriorTextMetrics = {
     singleLineTitleTracks?: Record<string, import("./cv-layout-projection").CvSingleLineTitleTrack>;
     denseClassicName?: import("./cv-layout-projection").CvDenseClassicName;
     classicGridFit?: import("./cv-classic-contact-grid-fit").ClassicGridFitProof;
+    singleLineContactEmail?: import("./cv-measured-contact-email").SingleLineContactEmailProof;
     classicMeasuredContactTrack?: { alignedByName?: true;
       leftPt: number; offsetPt: number; fields: Record<string, { text: string; advancePerPt: number; baselinePt?: number }> };
     classicMastheadPitch?: import("./cv-classic-masthead-pitch").ClassicMastheadPitch;
@@ -133,6 +138,7 @@ export type InteriorTextMetrics = {
         labelWidthMm?: number;
         /** Maximum measured advance of a one-line date, in points per point of font size. */
         dateAdvance?: CvDateAdvance;
+        wrappedSchoolDate?: import("./cv-date-advance.browser").CvWrappedSchoolDate;
         dateInk?: { text: string; hex: string };
         proseAdvancePerPt?: number;
         proseTrackWidthMm?: number;

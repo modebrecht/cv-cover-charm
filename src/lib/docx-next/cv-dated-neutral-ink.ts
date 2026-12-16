@@ -62,3 +62,64 @@ export function projectReferenceRoleInk(part: DocumentPart, ink?: CvDatedNeutral
     r.style={...s,color:"5D5D5D"};
   }
 }
+
+/** Date face and location paint are independent authored choices. A legacy
+ * italic or accented date must not darken a verified neutral location. */
+export function projectOpeningLocationInk(part: DocumentPart, ink?: CvDatedNeutralInk[]): void {
+  if (part.id !== "cv" || part.layout.mode !== "classic" || !ink?.length) return;
+  const pattern = /^cv\.entry\.(schule|erfahrung):[^.]+\.place$/u;
+  const locations = new Map<string, CvDatedNeutralInk | null>();
+  for (const f of ink)
+    if (pattern.test(f.id)) locations.set(f.id, locations.has(f.id) ? null : f);
+  for (const section of part.blocks) {
+    if (section.kind !== "section" || section.startPage !== 1 || section.width !== "full" ||
+        !["cv.section.schule", "cv.section.erfahrung"].includes(section.id)) continue;
+    for (const row of walkBlocks(section.blocks)) {
+      if (row.kind !== "paragraph" || !pattern.test(row.id) || row.role !== "body" ||
+          row.runs.length !== 1 || row.fieldControls || row.controlPlacement || row.list || row.flowSurface)
+        continue;
+      const proof = locations.get(row.id);
+      const run = row.runs[0], s = run.style;
+      if (!proof || proof.lines !== 1 || proof.weight !== "400" || !neutral.test(proof.color) ||
+          proof.text !== run.text || /[\t\r\n]/u.test(run.text) || s.color !== "111111" ||
+          s.bold || s.italic || s.underline || s.backgroundColor || s.allCaps ||
+          !/^(Arial|Trebuchet MS)$/u.test(s.font)) continue;
+      run.style = { ...s, color: "5D5D5D" };
+    }
+  }
+}
+
+
+export const cvNativeSecondaryInkRole =
+  /^cv\.entry\.(?:(?:schule|erfahrung|custom):[^.]+\.place|sprachen:[^.]+\.level|referenzen:[^.]+\.role)$/u;
+
+/** Preserve the authored hierarchy of plain secondary fields without changing
+ * pagination, native editability, or weights inherited from the template. */
+export function projectVerifiedSecondaryInk(part: DocumentPart, ink?: CvDatedNeutralInk[],
+    serializedSerif?: "Times New Roman"): void {
+  if (part.id !== "cv" || part.layout.mode !== "classic" || !ink?.length) return;
+  const proofs = new Map<string, CvDatedNeutralInk | null>();
+  for (const f of ink)
+    if (cvNativeSecondaryInkRole.test(f.id)) proofs.set(f.id, proofs.has(f.id) ? null : f);
+
+  const rows = walkBlocks(part.blocks);
+  for (const p of rows) {
+    const proof = proofs.get(p.id);
+    if (!proof || proof.lines !== 1 || proof.weight !== "400" || !neutral.test(proof.color) ||
+        rows.some(other => other !== p && other.id === p.id) ||
+        p.kind !== "paragraph" || p.role !== "body" || p.runs.length !== 1 ||
+        p.align !== "left" || p.list || p.flowSurface || p.fieldControls || p.controlPlacement)
+      continue;
+    // Its validated native baseline depends on the original text colour.
+    if (p.serioesContinuationLanguageLead) continue;
+    const r = p.runs[0], s = r.style;
+    // The standalone exporter casts these two stock serif profiles to
+    // Trebuchet; the authored neutral hierarchy must survive that cast.
+    if (serializedSerif && (!/^cv\.entry\.(erfahrung:[^.]+\.place|sprachen:[^.]+\.level)$/u.test(p.id) ||
+        s.font!==serializedSerif)) continue;
+    if (r.text !== proof.text || !r.text.trim() || /[\r\n\t]/u.test(r.text) ||
+        s.color !== "111111" || s.bold || s.italic || s.underline || s.backgroundColor ||
+        s.allCaps || (!/^(Arial|Trebuchet MS)$/u.test(s.font) && s.font!==serializedSerif)) continue;
+    r.style = { ...s, color: "5D5D5D" };
+  }
+}

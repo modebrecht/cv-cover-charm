@@ -1,3 +1,8 @@
+import type { InteriorTextMetrics } from "./interior-metrics";
+import { tableColumnWidths } from "./layouts";
+import { walkBlocks, type DocumentPart } from "./model";
+import { cvPinnedBoldWordAdvance } from "./cv-bold-advance";
+import { cvPinnedRegularWordAdvance } from "./cv-regular-advance";
 import type { Paragraph } from "./model";
 import { twips } from "./xml";
 
@@ -99,4 +104,83 @@ export function applyLedgerCustomContinuationTail(rows:readonly ExtraWitness[],
     p.authoredListTabMm=tab*25.4/1440;
     p.runs[0].style={...p.runs[0].style,horizontalScalePct:width};
   }
+}
+
+type ProjectOptics = { text: string; pitch: number; sizePt: number; width: number };
+const projectOptics = new WeakMap<Paragraph, ProjectOptics>();
+
+/** The reviewed stock project table keeps its line boxes. Improve legibility
+ * only when all four editable lines fit both native faces, and preserve
+ * their horizontal advances while changing glyph height. */
+export function projectMeasuredLedgerProjectType(
+  part: DocumentPart,
+  flow: NonNullable<InteriorTextMetrics["cvPageFlow"]>,
+) {
+  const page = flow.measuredBaselinesByPage?.[1];
+  if (part.id !== "cv" || part.layout.mode !== "classic" || flow.pages !== 2 ||
+      flow.freeReference || flow.measuredBaselinesByPage?.length !== 2 || !page) return;
+  const seams = part.blocks.flatMap((b,i)=>b.kind==="page-break" && b.id==="cv.classic.page.2" ? [i] : []);
+  if (seams.length !== 1) return;
+  const tail=part.blocks.slice(seams[0]+1);
+  const tables=walkBlocks(tail).filter(b=>b.kind==="table" &&
+    /^cv\.entry\.custom:[^.]+\.dateRail$/.test(b.id));
+  if(tables.length!==1)return;
+  const table=tables[0];
+  if(table.kind!=="table"||table.position||table.indentMm||table.widths.length!==2||
+     table.rows.length!==1||table.decoration?.paddingXMm!==0)return;
+  const row=table.rows[0];
+  if(row.cells.length!==2||row.cells[0].length!==1||row.cells[1].length!==3||
+     row.cellDecorations||row.cellRowSpans||row.spanContactColumns)return;
+  const point=72/25.4;
+  const tracks=tableColumnWidths(table, table.widthMm ??
+    part.page.widthMm-part.page.margins.left-part.page.margins.right);
+  if(tracks[0]<22||tracks[0]>29||tracks[1]<128)return;
+  const authored=new Map(page.map(m=>[m.id,m]));
+  if(authored.size!==page.length)return;
+  const spec=[
+    {role:"date", pitch:239, min:95,max:108, delta:.5, italic:true,bold:false},
+    {role:"title",pitch:281, min:113,max:129, delta:1.5,italic:false,bold:true},
+    {role:"place",pitch:249, min:96,max:120, delta:.5,italic:false,bold:false},
+    {role:"description",pitch:263, min:100,max:119, delta:1,italic:false,bold:false},
+  ];
+  const edits:{p:Paragraph;proof:ProjectOptics}[]=[];
+  const data=row.cells.flat();
+  for(const [i,v] of spec.entries()){
+    const p=data[i];
+    if(p?.kind!=="paragraph"||p.id!==table.id.slice(0,-9)+"."+v.role||
+       p.role!=="body"||p.align!=="left"||p.runs.length!==1||p.list||p.flowSurface||
+       p.rightIndentMm||p.beforeMm||!p.exactLineHeightPt||
+       Math.round(p.exactLineHeightPt*20)!==v.pitch)return;
+    const s=p.runs[0].style,text=p.runs[0].text;
+    const originalScale=s.horizontalScalePct??100;
+    if(Math.round(s.sizePt*2)!==19||originalScale<v.min||originalScale>v.max||
+       !!s.bold!==v.bold||!!s.italic!==v.italic||s.underline||s.allCaps||s.backgroundColor||s.trackingPt||
+       s.baselineLiftHalfPt!==undefined||!/^Arial$|^Trebuchet MS$/.test(s.font)||/[\t\r\n]/.test(text))return;
+    const measure=authored.get(p.id);
+    if(!measure||measure.lines!==1||measure.text.trim().normalize("NFC")!==text.trim().normalize("NFC")||
+       !measure.sizePx||measure.sizePx*.75<9.5+v.delta+0.2||!measure.firstWidthPt||
+       !Number.isFinite(measure.baselinePt)||measure.baselinePt<180||measure.baselinePt>680)return;
+    const lane=(tracks[i===0?0:1]-(p.indentMm??0))*point;
+    const widths=v.bold?cvPinnedBoldWordAdvance(text):cvPinnedRegularWordAdvance(text);
+    if(!widths||widths.length!==2)return;
+    const sizePt=9.5+v.delta,width=Math.round(originalScale*9.5/sizePt);
+    if(width<90||width>129||sizePt*1.16>p.exactLineHeightPt||
+       Math.abs(sizePt*width/(9.5*originalScale)-1)>.01)return;
+    const envelope=Math.max(...widths.map(f=>f.full))*sizePt*width/100*(v.italic?1.11:1);
+    if(Math.max(envelope,measure.firstWidthPt)+5>lane)return;
+    edits.push({p,proof:{text,pitch:v.pitch,sizePt,width}});
+  }
+  for(const {p,proof} of edits){
+    projectOptics.set(p,Object.freeze(proof));
+    p.runs[0].style={...p.runs[0].style,sizePt:proof.sizePt,horizontalScalePct:proof.width,baselineLiftHalfPt:1};
+  }
+}
+
+export function validMeasuredLedgerProjectType(p:Paragraph) {
+  const proof=projectOptics.get(p),r=p.runs[0];
+  return Boolean(proof && /^cv\.entry\.custom:[^.]+\.(date|title|place|description)$/.test(p.id) &&
+    p.role==="body"&&p.align==="left"&&p.runs.length===1&&!p.list&&!p.flowSurface&&
+    !p.rightIndentMm&&!p.beforeMm&&p.exactLineHeightPt&&Math.round(p.exactLineHeightPt*20)===proof.pitch&&
+    r.text===proof.text&&r.style.sizePt===proof.sizePt&&r.style.horizontalScalePct===proof.width&&
+    r.style.baselineLiftHalfPt===1);
 }

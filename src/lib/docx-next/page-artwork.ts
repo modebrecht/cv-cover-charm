@@ -293,8 +293,12 @@ export function nativeA4QuietSharedCompactBand(
       group.some(l=>l.id===prefix+".wash:"+suffix&&l.shape==="path"&&Boolean(l.path)&&
         l.xMm===0&&l.yMm===0&&l.widthMm===210&&l.heightMm===4&&l.fill?.color==="FFFDF9"&&
         Number.isFinite(l.opacity)&&l.opacity>0&&l.opacity<=.2&&!l.stroke.widthMm&&!l.blurMm&&!l.clipFrame));
-  if(!aurora&&!orbit&&!prism&&!citrus)return layers;
-  return layers.map(l=>l===band?{...l,heightMm:l.heightMm+.25}:l);
+  // Petrol uses the plain 90-degree default profile. When all three
+  // resolved fills coincide this is its flat stock cap, not a user gradient.
+  const petrol=import.meta.env.VITE_CV_PETROL_FLAT_CAP_PILOT==="1" &&
+    group.length===1 && sharedStops(90,67);
+  if(!aurora&&!orbit&&!prism&&!citrus&&!petrol)return layers;
+  return layers.map(l=>l===band?{...l,heightMm:l.heightMm+(petrol ? .375 : .25)}:l);
 }
 
 /** Flatten only decorative geometry, avoiding importer ordering between independent page anchors. */

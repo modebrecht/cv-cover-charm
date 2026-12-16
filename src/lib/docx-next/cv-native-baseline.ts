@@ -1,6 +1,13 @@
+import { phaseProfiles, applyMeasuredRailPhase, canApplyMeasuredRailPhase, type MeasuredRailPhase } from "./cv-measured-rail-phase";
+import { planCitrusDateInk, applyCitrusDateInk } from "./cv-citrus-date-ink";
+import { planCitrusPracticeReading, applyCitrusPracticeReading } from "./cv-citrus-practice-reading";
+import { planLedgerTailGapReduction } from "./cv-ledger-tail-gaps";
+import { applyMeasuredBirthLabel } from "./cv-measured-birth-label";
+import { applyMeasuredStockName } from "./cv-measured-stock-name";
+import { fitMeasuredReferenceName, expandMeasuredCompactReferenceName, fitMildMeasuredReferenceName } from "./cv-measured-reference-name";
 import { planPlainProjectAdvance, planMeasuredProjectAdvance } from "./cv-plain-project-advance";
 import { applyStockFollowup, canProjectStockFollowup, countStockFollowup, matchStockFollowup, isGradientFollowup, type StockFollowup } from "./cv-stock-followup-ink";
-import { setMeasuredColorfulRun } from "./cv-two-page-practice-width";
+import { setMeasuredColorfulRun, provenMeasuredColorfulRun, provenTwoPageNarrowPracticeRun } from "./cv-two-page-practice-width";
 import { applyRepeatedRailReading, canApplyRepeatedRailReading } from "./cv-repeated-rail-reading";
 import { applyOpeningRoleOptics, canApplyOpeningRoleOptics, type OpeningRole } from "./cv-opening-role-optics";
 import { applyNeonContinuationOptics, canApplyNeonContinuationOptics, withoutContinuationOrdinal } from "./cv-neon-continuation-optics";
@@ -1866,6 +1873,147 @@ export function projectStockClassicNameInk(part: DocumentPart, flow: Flow, portr
   for (const r of name.runs) r.style={...r.style,baselineLiftHalfPt:-shift};
 }
 
+
+/** Keep the school title within its authored lane in the decorated Edel
+ * Dark CV. Existing line box and native alignment remain unchanged. */
+export function projectEdelDarkSchoolTitleWidth(part: DocumentPart, flow: Flow): void {
+  if (part.id !== "cv" || part.layout.mode !== "classic" || flow.pages !== 2 ||
+      flow.freeReference || flow.measuredBaselinesByPage?.length !== 2) return;
+  const seam = part.blocks.findIndex(b => b.kind === "page-break" && b.id === "cv.classic.page.2");
+  if (seam < 1) return;
+  const opening = part.blocks.slice(0,seam);
+  const school = opening.find(b => b.id === "cv.section.schule");
+  if (school?.kind !== "section" || school.width !== "full" || school.blocks.length !== 1 ||
+      walkBlocks(opening).some(b => b.kind === "image")) return;
+  const item = school.blocks[0];
+  if (item.kind !== "entry") return;
+  const row = walkBlocks(item.blocks).find(b => b.id === item.id + ".title");
+  if (row?.kind !== "paragraph" || row.runs.length !== 1 || row.align !== "left" || row.list ||
+      row.flowSurface || Math.round((row.exactLineHeightPt ?? 0) * 20) !== 312) return;
+  const fields = flow.measuredBaselinesByPage[0], authored = fields.find(f => f.id === row.id);
+  const run = row.runs[0], st = run.style;
+  if (!authored || authored.lines !== 1 || !authored.firstWidthPt ||
+      normalize(authored.text) !== normalize(run.text) || st.sizePt !== 10.5 ||
+      !st.bold || st.allCaps || st.italic || st.underline || st.trackingPt || st.backgroundColor ||
+      st.baselineLiftHalfPt != null || st.horizontalScalePct !== 129) return;
+  const advance = cvPinnedBoldWordAdvance(run.text);
+  if (!advance) return;
+  const target = authored.firstWidthPt, current = 129;
+  const unscaled = advance.map(face => face.full * st.sizePt);
+  const fit = Math.round(target * 100 / unscaled[0]);
+  if (target < 115 || fit < 115 || fit > 123 || unscaled.some(w =>
+      w * current / 100 < target + 4 || w * current / 100 > target + 34 ||
+      Math.abs(w * fit / 100 - target) > Math.abs(w * current / 100 - target) - 2)) return;
+  const geometry = measureNativeFlow({...part,blocks:opening},new Map(fields.map(f => [f.id,f])),true);
+  const position = geometry?.fields.get(row.id);
+  const lane = position?.laneWidthMm;
+  if (!lane || unscaled.some(w => w * current / 100 + 5 > lane * 72 / 25.4)) return;
+  run.style = {...st,horizontalScalePct:fit};
+  // Both supported faces showed the same residual on this fixed line box.
+  // Use the visible DOM baseline, not the PDF's selectable-text overlay.
+  if (import.meta.env.VITE_CV_EDEL_DARK_SCHOOL_GRID_PILOT !== "1" || !position) return;
+  const boxBaselinePt = position.baseline / 20;
+  const residualPt = boxBaselinePt - authored.baselinePt;
+  if (residualPt < .95 || residualPt > 1.32 || position.pitch !== 312) return;
+  applyVerifiedSharedSingleLineLift(row, {text:authored.text,
+    authoredBaselinePt:authored.baselinePt, boxBaselinePt,
+    pitchTwips:position.pitch, originalHalfPt:0});
+}
+
+/** Match the small Human CV eyebrow without altering its editable line box.
+ * The browser renders the default heading in spaced uppercase muted text. */
+export function projectHumanClassicTitle(part: DocumentPart, flow: Flow): void {
+  if (part.id !== "cv" || part.layout.mode !== "classic" || flow.pages !== 2 ||
+      flow.freeReference || flow.measuredBaselinesByPage?.length !== 2) return;
+  const seam = part.blocks.findIndex(b => b.kind === "page-break" && b.id === "cv.classic.page.2");
+  if (seam < 1) return;
+  const blocks = walkBlocks(part.blocks.slice(0,seam));
+  if (blocks.some(b => b.kind === "image")) return;
+  const title = blocks.find(b => b.id === "cv.documentTitle");
+  const observed = flow.measuredBaselinesByPage[0].find(b => b.id === "cv.documentTitle");
+  if (title?.kind !== "paragraph" || title.role !== "title" || title.align !== "left" ||
+      title.runs.length !== 1 || !title.exactLineHeightPt || title.rightIndentMm ||
+      !observed || observed.lines !== 1 || !observed.firstWidthPt ||
+      observed.firstWidthPt < 75 || observed.firstWidthPt > 105) return;
+  const run = title.runs[0], st = run.style;
+  if (run.text !== "Lebenslauf" || normalize(observed.text) !== normalize(run.text) ||
+      st.sizePt !== 13.5 || !st.bold || st.italic || st.underline || st.allCaps ||
+      st.backgroundColor || st.trackingPt || st.baselineLiftHalfPt != null) return;
+  run.style = { ...st, color: "757575", allCaps: true, trackingPt: 1 };
+}
+
+/** Retain the fixed title line and contact rhythm when the native Human
+ * name glyphs are undersized. Derive the fallback-safe width from the
+ * actual authored name, not a fixed name string or manually fitted title. */
+export function projectHumanMeasuredOpeningName(part:DocumentPart,flow:Flow) {
+  const page=flow.measuredBaselinesByPage?.[0];
+  if(part.id!=="cv"||part.layout.mode!=="classic"||flow.pages!==2||
+     flow.freeReference||!page||flow.measuredBaselinesByPage?.length!==2)return;
+  const seam=part.blocks.findIndex(b=>b.kind==="page-break"&&b.id==="cv.classic.page.2");
+  if(seam<0)return;
+  const all=walkBlocks(part.blocks.slice(0,seam));
+  if(all.some(b=>b.kind==="image"))return;
+  const para=all.find(b=>b.id==="cv.person.name");
+  if(para?.kind!=="paragraph"||para.role!=="heading"||para.align!=="left"||
+     para.list||para.flowSurface||![1,3].includes(para.runs.length)||para.rightIndentMm||
+     Math.round((para.exactLineHeightPt??0)*20)!==601)return;
+  const text=para.runs.map(r=>r.text).join("");
+  if(para.runs.some(({style})=>Math.round(style.sizePt*2)!==48||!style.bold||style.italic||style.allCaps||
+     style.underline||style.backgroundColor||style.trackingPt||style.horizontalScalePct||
+     style.baselineLiftHalfPt!==undefined||!/^Arial$|^Trebuchet MS$/.test(style.font)))return;
+  const source=page.find(f=>f.id==="cv.person.name"),addr=page.find(f=>f.id==="cv.person.address");
+  if(!source||!addr||source.lines!==1||addr.lines!==1||normalize(source.text)!==normalize(text)||
+     !source.firstWidthPt||!source.sizePt||source.sizePt<30||
+     source.xPt==null||addr.xPt==null||Math.abs(addr.xPt-source.xPt)>.4||
+     addr.baselinePt-source.baselinePt<20)return;
+  const advance=cvPinnedBoldWordAdvance(text);
+  if(!advance||advance.length!==2)return;
+  const target=27, expected=advance[0].full*target;
+  const scale=Math.round(source.firstWidthPt*100/expected);
+  const available=(part.page.widthMm-part.page.margins.left-part.page.margins.right-(para.indentMm??0))*72/25.4;
+  if(scale<93||scale>106||Math.abs(source.firstWidthPt-expected*scale/100)>1.25||
+     Math.abs(source.firstWidthPt-advance[0].full*24)<6||
+     advance.some(a=>Math.max(a.full*24,a.full*target*scale/100)+9>available)||
+     source.firstWidthPt+9>available)return;
+  for(const run of para.runs)run.style={...run.style,sizePt:target,horizontalScalePct:scale};
+}
+
+/** When the author has one measured name line, do not let a wider native
+ * font create a second header line and move every subsequent entry. */
+export function fitHumanObservedLongOpeningName(part:DocumentPart,flow:Flow) {
+  const page=flow.measuredBaselinesByPage?.[0];
+  if(part.id!=="cv"||part.layout.mode!=="classic"||flow.pages!==2||
+     flow.freeReference||!page||flow.measuredBaselinesByPage?.length!==2)return;
+  const seam=part.blocks.findIndex(b=>b.kind==="page-break"&&b.id==="cv.classic.page.2");
+  if(seam<0)return;
+  const all=walkBlocks(part.blocks.slice(0,seam));
+  if(all.some(b=>b.kind==="image"))return;
+  const title=all.find(b=>b.id==="cv.person.name");
+  if(title?.kind!=="paragraph"||title.role!=="heading"||title.align!=="left"||
+     title.list||title.flowSurface||![1,3].includes(title.runs.length)||
+     Math.round((title.exactLineHeightPt??0)*20)!==480)return;
+  const text=title.runs.map(r=>r.text).join("");
+  if(title.runs.some(({style})=>Math.round(style.sizePt*2)!==48||!style.bold||style.italic||style.allCaps||
+     style.underline||style.backgroundColor||style.trackingPt||style.horizontalScalePct||
+     style.baselineLiftHalfPt!==undefined||!/^Arial$|^Trebuchet MS$/.test(style.font)))return;
+  const phrase=page.find(f=>f.id==="cv.person.name");
+  if(!phrase||phrase.lines!==1||!phrase.firstWidthPt||normalize(phrase.text)!==normalize(text))return;
+  const authoredWidthPt=phrase.firstWidthPt;
+  const advance=cvPinnedBoldWordAdvance(text,18);
+  if(!advance||advance.length!==2)return;
+  const lane=(part.page.widthMm-part.page.margins.left-part.page.margins.right-
+      (title.indentMm??0)-(title.rightIndentMm??0))*72/25.4;
+  if(!Number.isFinite(lane)||lane<420||authoredWidthPt<lane*.72||
+    authoredWidthPt+8>lane||advance[0].full*24<lane+4)return;
+  const options=[24,23.5,23,22.5,22].flatMap(size=>{
+    const pct=Math.round(100*authoredWidthPt/(advance[0].full*size));
+    if(pct<90||pct>100||advance.some(a=>a.full*size*pct/100+8>lane))return [];
+    return [{size,pct}];
+  });
+  const next=options[0];
+  if(!next)return;
+  for(const r of title.runs)r.style={...r.style,sizePt:next.size,horizontalScalePct:next.pct};
+}
 /** Reconcile shrunken native name ink without changing the story height.
  * The editable name retains its paragraph, font, size, and wrap geometry. */
 export function projectMeasuredCompactNameInk(part: DocumentPart, flow: Flow) {
@@ -2915,6 +3063,72 @@ export function projectMeasuredPairedContactTracks(
       left.runs[0].style={...left.runs[0].style,sizePt:size,
         ...(pct<100?{horizontalScalePct:pct}:{})};
     }
+    right.indentMm=asMm(-delta);
+    right.rightIndentMm=asMm(delta);
+  }
+}
+
+/** Keep the three values on the measured right-hand axis without moving a
+ * table edge or changing line heights. Verify clearance on both native faces. */
+export function projectObservedContactValueAxis(part:DocumentPart,flow:Flow) {
+  const first=flow.measuredBaselinesByPage?.[0];
+  if(part.id!=="cv"||part.layout.mode!=="classic"||flow.pages!==2||!first||
+     flow.freeReference||flow.measuredBaselinesByPage?.length!==2)return;
+  const seam=part.blocks.findIndex(b=>b.kind==="page-break"&&b.id==="cv.classic.page.2");
+  if(seam<0)return;
+  const opening=part.blocks.slice(0,seam);
+  if(walkBlocks(opening).some(b=>b.kind==="image"))return;
+  const section=opening.find(b=>b.id==="cv.section.person");
+  const grid=section?.kind==="section"&&section.width==="full"&&section.blocks.length===1
+    ?section.blocks[0]:undefined;
+  if(grid?.kind!=="table"||grid.id!=="cv.person.contact"||!grid.widthMm||grid.position||
+     grid.decoration?.borderWidthMm||grid.decoration?.paddingXMm||
+     grid.widths.length!==2||grid.rows.length!==3)return;
+  const matches=new Map(first.map(f=>[f.id,f]));
+  if(matches.size!==first.length)return;
+  const street=matches.get("cv.person.address"), city=matches.get("cv.person.place");
+  if(!street||!city||street.xPt==null||city.xPt==null||street.lines!==1||city.lines!==1)return;
+  const measuredOffset=city.xPt-street.xPt;
+  const [leftMm,rightMm]=tableColumnWidths(grid,grid.widthMm);
+  const delta=Math.round(leftMm*72/25.4*20)-Math.round(measuredOffset*20);
+  if(!Number.isFinite(delta)||delta<35||delta>95||measuredOffset<65||measuredOffset>86)return;
+  const jobs:{left:Paragraph;right:Paragraph;labelWidth:number}[]=[];
+  for(const [i,[k,v]] of [["address","place"],["phone","email"],["geburtsdatum.label","geburtsdatum"]].entries()){
+    const row=grid.rows[i];
+    if(row.spanContactColumns||row.cellDecorations||row.cellRowSpans||
+       row.cells.length!==2||row.cells.some(c=>c.length!==1))return;
+    const [l,r]=row.cells.map(c=>c[0]);
+    if(l.kind!=="paragraph"||r.kind!=="paragraph"||
+       l.id!=="cv.person."+k||r.id!=="cv.person."+v||
+       [l,r].some(p=>p.runs.length!==1||p.align!=="left"||p.indentMm||p.rightIndentMm||p.flowSurface||
+         p.list||(!p.exactLineHeightPt&&!p.minimumLineHeightPt)))return;
+    const lt=l.runs[0],rt=r.runs[0], lm=matches.get(l.id),rm=matches.get(r.id);
+    if(!rm||rm.lines!==1||rm.xPt==null||Math.abs(rm.xPt-city.xPt)>.35||
+       normalize(rt.text)!==normalize(rm.text)||!rm.firstWidthPt||
+       (i<2?(!lm||lm.lines!==1||lm.xPt==null||Math.abs(lm.xPt-street.xPt)>.35||
+         normalize(lt.text)!==normalize(lm.text)||!lm.firstWidthPt):lt.text!=="Geburtsdatum:"))return;
+    const estimate=(a:typeof lt)=>{
+      if(a.style.bold||a.style.italic||a.style.underline||a.style.allCaps||a.style.backgroundColor||
+         a.style.trackingPt||!/^Arial$|^Trebuchet MS$/.test(a.style.font))return;
+      const metrics=cvRegularNativeAdvance(a.text,8);
+      const size=Math.round(a.style.sizePt*2)/2;
+      if(!metrics||metrics.length!==2||size<9.5||size>12)return;
+      return Math.max(...metrics.map(f=>f.full))*size;
+    };
+    const leftFull=estimate(lt),rightFull=estimate(rt);
+    if(!leftFull||!rightFull)return;
+    const leftScale=lt.style.horizontalScalePct??100,rightScale=rt.style.horizontalScalePct??100;
+    const leftLimit=measuredOffset-2.25;
+    if(rightFull*rightScale/100>rightMm*72/25.4-4||
+       rm.firstWidthPt>rightMm*72/25.4-4)return;
+    const labelWidth=i===2?Math.min(leftScale,Math.floor(leftLimit*100/leftFull)):leftScale;
+    if(labelWidth<90||leftFull*labelWidth/100>leftLimit||
+       (i<2&&lm!.firstWidthPt!>leftLimit))return;
+    jobs.push({left:l,right:r,labelWidth});
+  }
+  for(const {left,right,labelWidth} of jobs){
+    if(labelWidth!==(left.runs[0].style.horizontalScalePct??100))
+      left.runs[0].style={...left.runs[0].style,horizontalScalePct:labelWidth};
     right.indentMm=asMm(-delta);
     right.rightIndentMm=asMm(delta);
   }
@@ -5647,6 +5861,7 @@ export function projectUniformTwoPageDatedCadence(part:DocumentPart,flow:Flow,te
     template==="studio3"?{lines:1,after:9,low:46,high:59,cap:53,minInk:225,maxInk:255,minRecovery:110}:
     template==="citrus"?{lines:1,after:0,low:14,high:17,cap:12,minInk:200,maxInk:230,minRecovery:72}:
     template==="terracottaQuiet"?{lines:2,after:5,low:18,high:29,cap:22,minInk:260,maxInk:278,minRecovery:100}:
+    template==="gradientLong"?{lines:2,after:5,low:27,high:41,cap:37,minInk:245,maxInk:285,minRecovery:130}:
     undefined;
   if(!profile||part.id!=="cv"||part.layout.mode!=="classic"||flow.pages!==2||
      flow.freeReference||flow.measuredBaselinesByPage?.length!==2)return false;
@@ -5668,7 +5883,17 @@ export function projectUniformTwoPageDatedCadence(part:DocumentPart,flow:Flow,te
   const current=measureNativeFlow(shadow,proof);
   if(!current)return false;
   const rows:{id:string;authored:number;native:number;after:number;tail:Paragraph}[]=[];
-  for(const e of section.blocks){
+  const allowLastWrappedTitle = template==="gallery" &&
+    import.meta.env.VITE_CV_GALLERY_LAST_TITLE_CADENCE_PILOT === "1";
+  const allowSingleWrappedTitle=(template==="gallery" &&
+    import.meta.env.VITE_CV_GALLERY_SINGLE_WRAPPED_TITLE_CADENCE_PILOT === "1") ||
+    (template==="studio3" &&
+      import.meta.env.VITE_CV_STUDIO_THREE_WRAPPED_TITLE_CADENCE_PILOT === "1");
+  let wrappedTitleCount=0;
+  let gradientMultiLine=0, gradientThreeLine=0, citrusTwoLine=0;
+  const citrusWrap = template==="citrus" &&
+    import.meta.env.VITE_CV_CITRUS_TWO_DESCRIPTION_CADENCE_PILOT === "1";
+  for(const [entryIndex,e] of section.blocks.entries()){
     const t=e.kind==="entry"&&e.blocks.length===1?e.blocks[0]:undefined;
     if(t?.kind!=="table"||t.id!==e.id+".dateRail"||t.position||t.bodyBoundary||
        t.compactReadingBoundaries!=="one-twip"||t.rows.length!==1||
@@ -5677,8 +5902,22 @@ export function projectUniformTwoPageDatedCadence(part:DocumentPart,flow:Flow,te
     if(date.length!==1||body.length!==3)return false;
     for(const [i,p]of [...date,...body].entries()){
       const f=proof.get(p.id);
+      // One measured two-line title is safe only if the remaining pitch and
+      // bottom-fit proofs hold. This does not apply or change any line wrap.
+      const wrappedTitle=i===1 && f?.lines===2 &&
+        (allowSingleWrappedTitle || (allowLastWrappedTitle && entryIndex===section.blocks.length-1));
+      // With two measured wraps, keep the same row-flow, fitted prose,
+      // physical bottom and page-seam checks. Never affect a three-line title.
+      const wrapLimit = template==="studio3" &&
+        import.meta.env.VITE_CV_STUDIO_THREE_TWO_WRAPPED_TITLES_PILOT === "1" ? 2 : 1;
+      if(wrappedTitle && ++wrappedTitleCount>wrapLimit)return false;
+      const gradientDescription=template==="gradientLong" && i===3 && !!f && f.lines>=1 && f.lines<=3;
+      const citrusDescription = citrusWrap && i===3 && f?.lines===2;
+      if(citrusDescription && ++citrusTwoLine>2)return false;
+      if(gradientDescription && f.lines>1){gradientMultiLine++;if(f.lines===3)gradientThreeLine++;}
       if(p.kind!=="paragraph"||p.id!==e.id+"."+["date","title","place","description"][i]||
-         !f||f.lines!==(i===3?profile.lines:1)||p.runs.length!==1||!p.exactLineHeightPt||
+         !f||(!wrappedTitle && !gradientDescription && !citrusDescription && f.lines!==(i===3?profile.lines:1))||
+         p.runs.length!==1||!p.exactLineHeightPt||
          p.list||p.flowSurface||normalize(f.text)!==normalize(p.runs[0].text)||
          /[\r\n]/.test(p.runs[0].text))return false;
     }
@@ -5687,6 +5926,7 @@ export function projectUniformTwoPageDatedCadence(part:DocumentPart,flow:Flow,te
     rows.push({id:title.id,authored:proof.get(title.id)!.baselinePt*20,native:native.baseline,
       after:tail.afterMm,tail});
   }
+  if(template==="gradientLong" && (gradientMultiLine<4 || gradientThreeLine!==1))return false;
   const missing=rows.slice(0,-1).map((r,i)=>Math.round((rows[i+1].authored-r.authored)-
     (rows[i+1].native-r.native)));
   const min=Math.min(...missing), max=Math.max(...missing);
@@ -6295,6 +6535,7 @@ const openingPracticeInkCohorts = {
   narrowEarlyDate: { date: -3, place: -1, description: -2 },
   sunriseStock: { date: -1, place: -1, description: -1 },
   measuredDateLine: { date: -2 },
+  neutralExactDateLine: { date: -2 },
   studio3Description: { description: -2 },
   horizonDescription: { description: -1 },
   auroraDescription: { description: 1 },
@@ -6352,7 +6593,15 @@ export function projectTwoPageOpeningPracticeInk(
           f.firstWidthPt > native.laneWidthMm * 72 / 25.4 - 4 ||
           Math.abs(native.baseline - f.baselinePt * 20) > 150) continue;
       const style = p.runs[0]?.style;
-      const dateProfile = cohort === "measuredDateLine";
+      const neutralLine=cohort==="neutralExactDateLine";
+      const dateProfile = cohort === "measuredDateLine" || neutralLine;
+      if(neutralLine) {
+        const delta=native.baseline/20-f.baselinePt;
+        if(role!=="date" || !style || style.italic || style.bold || style.trackingPt ||
+          style.color!=="5D5D5D" || style.horizontalScalePct || Math.round(style.sizePt*2)!==20 ||
+          f.weight!=="400" || f.color!=="rgb(93, 93, 93)" || native.pitch!==239 ||
+          delta < -1.7 || delta > -.65) continue;
+      }
       if (dateProfile && (role !== "date" || !style || style.bold || style.trackingPt ||
           ![238,239,264].includes(native.pitch) ||
           Math.abs(native.baseline / 20 - f.baselinePt) > 4 ||
@@ -6541,11 +6790,14 @@ export function projectPairedOpeningRoleOptics(part: DocumentPart, flow: Flow, c
     // Match the stock evidence before changing run phase. Line boxes,
     // run width, automatic wrapping and text content remain shared.
     const descriptions = page.filter(f => /^cv\.entry\.erfahrung:[^.]+\.description$/.test(f.id));
-    if (descriptions.length !== 8 || descriptions.length !== practice.blocks.length) return;
-    const observed = descriptions.filter(f => f.lines === profile.lines).sort((a,b) => a.baselinePt-b.baselinePt);
-    if (observed.length !== profile.selection) return;
+    if (descriptions.length !== practice.blocks.length) return;
+    const studioOneLine = cohort === "studio" && descriptions.every(f => f.lines === 1);
+    if (!studioOneLine && descriptions.length !== 8) return;
+    const observedLines = studioOneLine ? 1 : profile.lines;
+    const observed = descriptions.filter(f => f.lines === observedLines).sort((a,b) => a.baselinePt-b.baselinePt);
+    if (observed.length !== (studioOneLine ? descriptions.length : profile.selection)) return;
     const span = observed.at(-1)!.baselinePt - observed[0].baselinePt;
-    if (!Number.isFinite(span) || span < 270 || span > 530) return;
+    if (!Number.isFinite(span) || span < (studioOneLine ? 240 : 270) || span > 530) return;
     const cohortRows = observed.flatMap((f, index) => {
       const field = native.fields.get(f.id);
       if (!field || field.pitch !== profile.pitch || !field.laneWidthMm ||
@@ -6557,10 +6809,16 @@ export function projectPairedOpeningRoleOptics(part: DocumentPart, flow: Flow, c
       if (preceding && (f.baselinePt - preceding.baselinePt < 32 ||
         f.baselinePt - preceding.baselinePt > 90)) return [];
       const phase = (f.baselinePt - observed[0].baselinePt) / span;
-      const proof = { cohort, text, pitch: field.pitch, observedLines: profile.lines,
-        oldLift: style.baselineLiftHalfPt, oldWidth: style.horizontalScalePct,
-        lift: Math.max(profile.min, Math.min(profile.max, Math.round(profile.intercept + phase * profile.extent))),
-        factor: 100 };
+      if (studioOneLine && (!/^(Arial|Trebuchet MS)$/.test(style.font) || style.sizePt !== 10.5 ||
+        style.baselineLiftHalfPt !== undefined || style.bold || style.trackingPt ||
+        (style.horizontalScalePct ?? 100) > 103)) return [];
+      // Studio's measured one-line descriptions use an exact editable line
+      // box. The stock native baseline sits low against the rendered ink;
+      // raise only the regular run, without changing the line box or width.
+      const lift = studioOneLine ? 2
+        : Math.max(profile.min, Math.min(profile.max, Math.round(profile.intercept + phase * profile.extent)));
+      const proof = { cohort, text, pitch: field.pitch, observedLines,
+        oldLift: style.baselineLiftHalfPt, oldWidth: style.horizontalScalePct, lift, factor: 100 };
       return canApplyOpeningRoleOptics(p, proof.lift ? proof : { ...proof, lift: 1 }) ? [{ p, proof }] : [];
     });
     if (cohortRows.length === observed.length)
@@ -6658,6 +6916,20 @@ export function projectPairedOpeningRoleOptics(part: DocumentPart, flow: Flow, c
         if (role === "title") adjustment = [phase > 0.42 ? -1 : 0, 96];
         if (role === "place") adjustment = [phase < 0.23 ? 1 : phase > 0.76 ? -1 : 0, 96];
       }
+    }
+    if (import.meta.env.VITE_CV_EDGE_SCHOOL_ADVANCE_PILOT==="1" && cohort==="edge" &&
+        match?.[1]==="schule" && match[2]==="description" && f?.lines===1 &&
+        p.runs.length===1 && style && !style.bold && !style.trackingPt &&
+        style.horizontalScalePct===99 && style.baselineLiftHalfPt===undefined &&
+        line?.pitch===291 && line.laneWidthMm && Math.round(style.sizePt*2)===24 &&
+        Number.isFinite(f.firstWidthPt) && f.firstWidthPt!>=105 &&
+        normalize(f.text)===normalize(p.runs[0].text)) {
+      const nativeWidths=cvRegularNativeAdvance(p.runs[0].text,22)?.map(x=>x.full*12);
+      const observed=f.firstWidthPt!;
+      const room=line.laneWidthMm*(72/25.4);
+      if (nativeWidths?.length===2 && nativeWidths.every(w=>w*.99-observed>=7 &&
+        w*.99-observed<=24 && w*.95>=observed+.4 && w*.99<room-12))
+        adjustment=[-2,96];
     }
     if (!adjustment) continue;
     const [lift, scale] = adjustment;
@@ -6990,6 +7262,49 @@ export function projectMeasuredOpeningDescriptionAdvance(
     for (const {p,proof} of additions) applyOpeningRoleOptics(p,proof);
 }
 
+
+// Reconcile the line advance to the authored browser geometry while preserving
+// editable native prose and providing enough headroom for the fallback font.
+export function projectNativeObservedProseWidth(part: DocumentPart, flow: Flow): void {
+  const page = flow.measuredBaselinesByPage?.[0];
+  if (part.id !== "cv" || part.layout.mode !== "classic" || !page ||
+      flow.pages !== 2 || flow.measuredBaselinesByPage?.length !== 2 || flow.freeReference) return;
+  const seams = part.blocks.flatMap((b,i) => b.kind === "page-break" ? [i] : []);
+  if (seams.length !== 1 || part.blocks[seams[0]].id !== "cv.classic.page.2") return;
+  const opening = part.blocks.slice(0,seams[0]), practice = opening.at(-1);
+  if (practice?.kind !== "section" || practice.id !== "cv.section.erfahrung" ||
+      practice.width !== "full" || practice.startPage !== 1 || practice.contentIndentMm ||
+      walkBlocks(opening).some(b => b.kind === "image" || b.kind === "paragraph-frame")) return;
+  const authored = new Map(page.map(f=>[f.id,f]));
+  if (authored.size !== page.length) return;
+  const native = measureNativeFlow({...part,blocks:opening},authored,true);
+  if (!native || native.bottom > twips(part.page.heightMm-4)) return;
+  for (const f of page) {
+    if (!/^cv\.entry\.erfahrung:[^.]+\.description$/.test(f.id) || f.lines !== 1 ||
+        !f.toLastOriginPt || f.toLastOriginPt < 130 || !f.firstWidthPt ||
+        f.firstWidthPt <= f.toLastOriginPt) continue;
+    const sample=native.fields.get(f.id), row=sample?.row, run=row?.runs[0], style=run?.style;
+    if (!sample?.laneWidthMm || !row || row.runs.length!==1 || row.role!=="body" ||
+        row.align!=="left" || !run || !style || normalize(run.text)!==normalize(f.text) ||
+        Math.abs(sample.baseline/20-f.baselinePt)>8 || style.bold || style.italic ||
+        style.underline || style.allCaps || style.trackingPt || /[\t\r\n]/.test(run.text)) continue;
+    const size=Math.round(style.sizePt*2)/2, scale=style.horizontalScalePct??100;
+    if (scale<88 || scale>108 || size<9.5 || size>12.5) continue;
+    const metrics=cvRegularNativeAdvance(run.text);
+    if (!metrics || metrics.length!==2) continue;
+    const [trebuchet,noto]=metrics, prefix=trebuchet.prefix*size*scale/100;
+    const preferred=100*f.toLastOriginPt/(trebuchet.prefix*size);
+    if (Math.abs(preferred-scale)<2 || Math.abs(preferred-scale)>8) continue;
+    const next=Math.max(90,Math.min(106,scale+Math.round(Math.max(-4,Math.min(4,preferred-scale)))));
+    if(next===scale || next<scale && preferred>=scale)continue;
+    // The column's content box is wider than the actual paragraph.
+    // A per-entry display indent or right-wrap owner consumes that room.
+    const lane=(sample.laneWidthMm-(row.indentMm??0)-(row.rightIndentMm??0))*72/25.4-12;
+    if (f.firstWidthPt>lane || [trebuchet,noto].some(m=>m.full*size*Math.max(next,scale)/100>lane) ||
+        Math.abs(trebuchet.prefix*size*next/100-f.toLastOriginPt) >= Math.abs(prefix-f.toLastOriginPt)-1) continue;
+    run.style={...style,horizontalScalePct:next};
+  }
+}
 /** Match one-line editable text by its measured prefix advance. Don't stretch
  * individual glyphs or touch the layout: both supported Writer faces must
  * benefit from the same small spacing change, with room left in the cell. */
@@ -7061,12 +7376,12 @@ export function projectForestPairedRubricRules(part: DocumentPart, flow: Flow, o
     if (b.kind!=="section" || b.width!=="full" || b.startPage!==1 || b.contentIndentMm || !b.heading) continue;
     const row=b.heading, g=observed[row.id], f=authored.get(row.id);
     const rail=g?.surface.rule, exact=native.fields.get(row.id), lead=row.leadingRule;
-    if (!g || !f || !rail || !exact || !lead || row.flowSurface || row.measuredInlineRule ||
+    if (!g || !f || !rail || !exact || row.flowSurface || row.measuredInlineRule ||
         row.bottomRule || row.ruleColor || row.align!=="left" || row.runs.length!==1 || row.list ||
         f.lines!==1 || g.centrePt===undefined ||
         normalize(g.text)!==normalize(f.text) || normalize(row.runs[0].text)!==normalize(f.text)) continue;
     const indent=row.indentMm??0, right=row.rightIndentMm??0;
-    const beforeText=lead.widthMm+lead.gapMm;
+    const beforeText=lead ? lead.widthMm+lead.gapMm : 0;
     const width=part.page.widthMm-part.page.margins.left-part.page.margins.right-indent-right;
     const authoredStart=g.surface.widthMm+rail.gapMm-beforeText;
     const authoredEnd=g.surface.rowWidthMm-beforeText, end=Math.min(authoredEnd,width);
@@ -7075,22 +7390,22 @@ export function projectForestPairedRubricRules(part: DocumentPart, flow: Flow, o
     // while the editable heading's measured line begins after that lead.
     const y=withinLine+asMm(exact.originalBefore);
     const run=row.runs[0], style=run.style;
-    const pinned=opening && style.bold && !style.italic && !style.allCaps
+    const pinned=style.bold && !style.italic && !style.allCaps
       ? cvPinnedBoldWordAdvance(run.text,4) : undefined;
     const reserved=pinned
       ? Math.max(...pinned.map(face=>face.full)) *
           (Math.round(style.sizePt*2)/2) * (style.horizontalScalePct??100)/100 * 25.4/72 +
         Math.max(0,Array.from(run.text).length-1) * Math.round((style.trackingPt??0)*20)/20 * 25.4/72
       : nativeTextWidthMm(row);
-    const start=Math.max(authoredStart,reserved+1.3);
+    const start=Math.max(authoredStart,reserved+1.3,lead ? 16 : 20);
     if (![start,end,width,y,reserved].every(Number.isFinite) ||
         Math.abs(width-authoredEnd)>1.25 || withinLine<0 || withinLine+rail.heightMm>g.surface.heightMm+0.7 || y+rail.heightMm>8 ||
         rail.heightMm<.14 || rail.heightMm>.6 || rail.opacity<.1 || rail.opacity>1 ||
         start-authoredStart>5 || start<16 || end-start<45) continue;
     marks.push({row,rule:{xMm:start,yMm:y,widthMm:end-start,heightMm:rail.heightMm,
-      color:rail.color,opacity:rail.opacity*.66,pairedForestLeading:true as const}});
+      color:rail.color,opacity:rail.opacity*.66,...(lead ? {pairedForestLeading:true as const} : {})}});
   }
-  if (marks.length!==Object.keys(observed).length || marks.length<2) return;
+  if (marks.length<1) return;
   for (const {row,rule} of marks) row.measuredInlineRule=rule;
 }
 
@@ -8616,4 +8931,2248 @@ export function measuredOpeningReadingExpansionFactor(
       Math.abs(x.full*next/current-full)>full-x.full-1.2 ||
       Math.abs(x.prefix*next/current-prefix)>prefix-x.prefix-1)) return;
   return next;
+}
+
+/**
+ * Align a terminal, measured reference group without changing its font, rule,
+ * row pitch, or the total whitespace reserved to it. Use only height already
+ * owned by the heading, since overlapping Word paragraph gaps collapse.
+ */
+export function rebalanceMeasuredTerminalReferences(part:DocumentPart, flow:Flow, profile:string) {
+  if(profile!=="citrus"||part.id!=="cv"||part.layout.mode!=="classic"||flow.pages!==1||
+    flow.freeReference||!flow.measuredBaselines?.length) return;
+  const authored=new Map(flow.measuredBaselines.map(a=>[a.id,a]));
+  if(authored.size!==flow.measuredBaselines.length) return;
+  const sections=part.blocks.filter(b=>b.id==="cv.section.referenzen");
+  const section=sections[0], terminal=part.blocks.at(-1);
+  if(sections.length!==1||section?.kind!=="section"||section!==terminal||section.startPage!==1||
+    section.width!=="full"||section.blocks.length!==1||!section.heading) return;
+  const entry=section.blocks[0];
+  if(entry.kind!=="entry"||entry.keepTogether||entry.blocks.length<3||entry.blocks.length>4||
+    !entry.blocks.every(b=>b.kind==="paragraph")) return;
+  const targets=[section.heading,...entry.blocks];
+  const model=measureNativeFlow(part,authored,true);
+  if(!model) return;
+  const lanes=targets.map((row,i)=>{
+    const measured=authored.get(row.id), native=model.fields.get(row.id);
+    if(!measured||!native||native.row!==row||row.align!=="left"||row.runs.length!==1||row.list||
+      (i>0&&(row.flowSurface||!row.exactLineHeightPt||!/^cv[.]entry[.]referenzen:[^.]+[.](name|role|phone|email|contact)$/.test(row.id)))||
+      measured.lines!==1||!Number.isFinite(measured.baselinePt)||
+      normalize(measured.text)!==normalize(row.runs[0].text))return;
+    return {row, native, drift:native.baseline-measured.baselinePt*20};
+  });
+  if(lanes.some(a=>!a))return;
+  const heading=lanes[0]!, name=lanes[1]!, ending=lanes.at(-1)!;
+  if(heading.row.role!=="heading"||!heading.row.keepNext||
+     !name.row.id.endsWith(".name")||typeof heading.native.laneWidthMm!=="number"||
+     heading.drift<75||heading.drift>180||name.drift<75||name.drift>200||
+     Math.abs(heading.drift-name.drift)>55||ending.drift<25||ending.drift>220)return;
+  const owned=heading.native.originalBefore-heading.native.previousAfter;
+  const shift=Math.min(owned, Math.floor(Math.min(heading.drift,name.drift)*.35),45);
+  if(shift<23||twips(heading.row.beforeMm)<shift)return;
+  const oldLead=heading.row.beforeMm, oldEnd=ending.row.afterMm;
+  heading.row.beforeMm=asMm(twips(oldLead)-shift);
+  ending.row.afterMm=asMm(twips(oldEnd)+shift);
+  const reflow=measureNativeFlow(part,authored,true);
+  if(!reflow||Math.abs(reflow.bottom-model.bottom)>2||
+    lanes.some(q=>!q||Math.abs((reflow.fields.get(q.row.id)?.baseline??Infinity)-q.native.baseline+shift)>2)){
+    heading.row.beforeMm=oldLead;
+    ending.row.afterMm=oldEnd;
+  }
+}
+
+export function projectMeasuredFinalContactLabel(part:DocumentPart,flow:Flow,profile:string){
+  if(!["human","serioes","studio"].includes(profile)||part.id!=="cv"||part.layout.mode!=="classic"||
+     flow.pages!==1||flow.freeReference||!flow.measuredBaselines?.length)return;
+  const section=part.blocks.find(q=>q.id==="cv.section.person");
+  const t=section?.kind==="section"&&section.blocks.length===1?section.blocks[0]:undefined;
+  if(t?.kind!=="table"||t.id!=="cv.person.contact"||t.position||t.rows.length!==3)return;
+  const last=t.rows[2];
+  if(last.cells.length!==2||last.cellDecorations||last.cellRowSpans||last.spanContactColumns||
+    last.cells.some(x=>x.length!==1||x[0].kind!=="paragraph"))return;
+  const l=last.cells[0][0],v=last.cells[1][0];
+  if(l.kind!=="paragraph"||v.kind!=="paragraph"||!t.widthMm)return;
+  const a=new Map(flow.measuredBaselines.map(q=>[q.id,q]));
+  if(a.size!==flow.measuredBaselines.length)return;
+  const birth=a.get(v.id), mail=a.get("cv.person.email");
+  const model=measureNativeFlow(part,a,true);
+  const l0=model?.fields.get(l.id),v0=model?.fields.get(v.id);
+  if(!birth||!mail||birth.lines!==1||mail.lines!==1||!l0||!v0||
+    birth.baselinePt-mail.baselinePt<14||birth.baselinePt-mail.baselinePt>20||
+    !l0.laneWidthMm||!v.runs[0])return;
+  applyMeasuredBirthLabel(l,v,{profile,driftPt:l0.baseline/20-birth.baselinePt,
+    valueDriftPt:v0.baseline/20-birth.baselinePt,labelLaneMm:l0.laneWidthMm,
+    previewText:birth.text,valueText:v.runs[0].text,rowPitchPt:l.exactLineHeightPt??l.minimumLineHeightPt??NaN});
+}
+export function projectMeasuredSplitStockName(part:DocumentPart, flow:Flow, profile:string){
+  if(!["colorful","neon","verlauf","citrus","studio","studio3"].includes(profile)||part.id!=="cv"||
+     part.layout.mode!=="classic"||flow.pages!==1||flow.freeReference||!flow.measuredBaselines?.length)return;
+  const a=new Map(flow.measuredBaselines.map(x=>[x.id,x]));
+  if(a.size!==flow.measuredBaselines.length)return;
+  const name=a.get("cv.person.name"), title=a.get("cv.documentTitle"), address=a.get("cv.person.address");
+  if(!name||!title||!address||[name,title,address].some(x=>x.lines!==1||!Number.isFinite(x.baselinePt+x.xPt!))||
+    Math.abs(name.xPt!-title.xPt!)>.5||Math.abs(name.xPt!-address.xPt!)>.5||!name.sizePt||
+    name.referenceWordStarts?.length!==1||name.referenceWordStarts[0].offset!==name.text.indexOf(" ")+1||
+    address.baselinePt-name.baselinePt<18||address.baselinePt-name.baselinePt>40)return;
+  const model=measureNativeFlow(part,a,true);
+  const n=model?.fields.get(name.id), nativeAddr=model?.fields.get(address.id);
+  if(!n||!nativeAddr||nativeAddr.baseline-n.baseline<18*20||!n.laneWidthMm||n.row.runs.length!==3)return;
+  const style=n.row.runs[0].style;
+  applyMeasuredStockName(n.row,{profile,text:name.text,targetWordPt:name.referenceWordStarts[0].advancePt,
+    authoredSizePt:name.sizePt,nativeNamePt:Math.round(style.sizePt*2)/2,
+    trackingPt:Math.round((style.trackingPt??0)*20)/20,
+    nativeBaselinePt:n.baseline/20,authoredBaselinePt:name.baselinePt,availablePt:n.laneWidthMm*72/25.4});
+}
+/** The sidebar's heading clearance is owned by its preceding full-width
+ * practice table. Transfer only that owned spacing, keeping the same lane
+ * endpoint and leaving the earlier practice body at its authored position. */
+export function rebalanceMeasuredSidebarReferences(part:DocumentPart,flow:Flow,profile:string) {
+  if(profile!=="terracotta"||part.id!=="cv"||part.layout.mode!=="sidebar"||flow.pages!==1||
+     flow.freeReference||!flow.terminalSidebarBaselines?.length) return;
+  const table=part.blocks[0];
+  if(part.blocks.length!==1||table?.kind!=="table"||table.id!=="cv.sidebar"||table.rows.length!==1)return;
+  const main=table.rows[0].cells.find(cell=>cell.at(-1)?.id==="cv.section.referenzen");
+  const ref=main?.at(-1), practice=main?.at(-2);
+  if(!main||ref?.kind!=="section"||practice?.kind!=="section"||practice.id!=="cv.section.erfahrung"||
+    ref.startPage!==1||ref.width!=="full"||!ref.heading||ref.heading.role!=="heading"||
+    ref.heading.flowSurface?.spacingOwner!=="previous-block"||ref.heading.beforeMm!==0||ref.blocks.length!==1)return;
+  const sourceEntry=practice.blocks.at(-1), pair=ref.blocks[0];
+  if(sourceEntry?.kind!=="entry"||sourceEntry.keepTogether||sourceEntry.blocks.length!==1||
+     pair.kind!=="table"||pair.rows.length!==1||!pair.id.startsWith("cv.section.referenzen.pair:"))return;
+  const prev=sourceEntry.blocks[0], content=pair.rows[0].cells.flat();
+  if(prev.kind!=="table"||prev.position||!prev.id.endsWith(".dateRail")||
+    content.length!==1||content[0].kind!=="entry")return;
+  const entry=content[0];
+  if(entry.keepTogether||entry.blocks.length!==3||!entry.blocks.every(b=>b.kind==="paragraph"))return;
+  const targets=[ref.heading,...entry.blocks];
+  const authored=new Map(flow.terminalSidebarBaselines.map(q=>[q.id,q]));
+  if(authored.size!==flow.terminalSidebarBaselines.length)return;
+  const model=measureNativeFlow(part,authored,true);
+  if(!model)return;
+  const rows=targets.map((row,i)=>{
+    const native=model.fields.get(row.id), witness=authored.get(row.id);
+    if(!native||native.row!==row||!witness||witness.lines!==1||!Number.isFinite(witness.baselinePt)||
+      row.runs.length!==1||row.align!=="left"||row.list||
+      normalize(row.runs[0].text)!==normalize(witness.text)||
+      (i>0&&(!row.exactLineHeightPt||row.flowSurface)))return;
+    return {row,native,drift:native.baseline-witness.baselinePt*20};
+  });
+  if(rows.some(x=>!x))return;
+  const heading=rows[0]!,name=rows[1]!,end=rows.at(-1)!;
+  const oldBefore=prev.afterMm??0, oldEnd=pair.afterMm??0, owned=twips(oldBefore);
+  if(!name.row.id.endsWith(".name")||owned<58||owned>155||
+    Math.abs(heading.native.previousAfter-owned)>2||
+    heading.drift<70||heading.drift>230||name.drift<60||name.drift>230||
+    Math.abs(heading.drift-name.drift)>65||end.drift<20||end.drift>250)return;
+  const shift=Math.min(owned-20,Math.round(Math.min(heading.drift,name.drift)*.39),50);
+  if(shift<35)return;
+  prev.afterMm=asMm(owned-shift);
+  pair.afterMm=asMm(twips(oldEnd)+shift);
+  const rerender=measureNativeFlow(part,authored,true);
+  if(!rerender||Math.abs(rerender.bottom-model.bottom)>2||
+    rows.some(q=>!q||Math.abs((rerender.fields.get(q.row.id)?.baseline??Infinity)-q.native.baseline+shift)>2)){
+    prev.afterMm=oldBefore;
+    pair.afterMm=oldEnd;
+  }
+}
+
+/** Match the terminal reference track to the measured single-page CV.
+ * Only the last section owns the added clearance; no preceding rubric moves.
+ * Both font paths must retain enough space for the full editable name. */
+export function projectTerminalReferenceTrack(part:DocumentPart,flow:Flow,profile:string) {
+  if(!["blockig","studio2","glow","sonne","citrus"].includes(profile)||
+      part.id!=="cv"||part.layout.mode!=="classic"||flow.pages!==1||flow.freeReference||
+      !flow.measuredBaselines?.length)return;
+  const last=part.blocks.at(-1);
+  const heading=last?.kind==="section"?last.heading:undefined;
+  if(last?.id!=="cv.section.referenzen"||last.kind!=="section"||last.width!=="full"||last.startPage!==1||
+     !heading||heading.role!=="heading"||heading.align!=="left"||heading.runs.length!==1||
+     last.blocks.length!==1)return;
+  const para=walkBlocks(last.blocks).filter((p):p is Paragraph=>p.kind==="paragraph");
+  const name=para.find(r=>/^cv[.]entry[.]referenzen:[^.]+[.]name$/.test(r.id));
+  if(!name||para.length<3||para.length>4||para[0]!==name||name.align!=="left"||name.runs.length!==1||
+     !name.exactLineHeightPt||name.list||name.flowSurface||name.controlPlacement||name.fieldControls)return;
+  const run=name.runs[0], h=heading.runs[0], vs=run.style;
+  if(!vs.bold||vs.allCaps||vs.italic||vs.underline||vs.backgroundColor||vs.trackingPt||
+     vs.horizontalScalePct!==undefined||vs.baselineLiftHalfPt!==undefined||
+     run.text!==run.text.trim()||/[^\S ]| {2,}/u.test(run.text)||run.text.length<8||run.text.length>42)return;
+  const map=new Map(flow.measuredBaselines.map(x=>[x.id,x]));
+  if(map.size!==flow.measuredBaselines.length)return;
+  const ha=map.get(heading.id), na=map.get(name.id);
+  const words=[...run.text.matchAll(/\S+/gu)];
+  if(!ha||!na||ha.lines!==1||na.lines!==1||!Number.isFinite(ha.baselinePt+na.baselinePt)||
+     na.text!==run.text||normalize(ha.text)!==normalize(h.text)||
+     words.length!==3||na.referenceWordStarts?.length!==2||
+     na.referenceWordStarts.some((q,i)=>q.offset!==words[i+1].index||!Number.isFinite(q.advancePt)||
+       q.advancePt<12||q.advancePt>100))return;
+  const model=measureNativeFlow(part,map,true);
+  const h0=model?.fields.get(heading.id), n0=model?.fields.get(name.id);
+  if(!model||!h0||!n0||!n0.laneWidthMm||n0.laneWidthMm<45||
+      model.bottom+140>twips(part.page.heightMm-part.page.margins.bottom-6))return;
+  const point=Math.round(vs.sizePt*2)/2;
+  if(point<9.5||point>14)return;
+  const hd=h0.baseline/20-ha.baselinePt, nd=n0.baseline/20-na.baselinePt;
+  const window=na.referenceWordStarts[1];
+  const width=cvPinnedBoldWordAdvance(run.text,1);
+  const origin=cvPinnedBoldWordAdvance(run.text.slice(0,window.offset),1);
+  if(!width||!origin)return;
+  const dx=origin[0].full*point-window.advancePt, room=n0.laneWidthMm*72/25.4;
+  let fit=100, add=0, nameStep=0;
+  if((profile==="blockig"||profile==="studio2")&&hd>=-10&&hd<=-3.6&&nd>=-12&&nd<=-3.4&&dx>=4&&dx<=14){
+    fit=dx>=6?90:92;
+    add=profile==="blockig"?Math.round(Math.min(104,Math.max(78,-14*hd))):Math.round(Math.min(70,Math.max(44,-10*hd)));
+  }else if(profile==="glow"&&hd>=-10&&hd<=-3.5&&nd>=-11&&nd<=-3.4&&dx>=-7&&dx<=1.5){
+    add=Math.round(Math.min(72,Math.max(66,-10*hd)));
+  }else if(profile==="sonne"&&nd>=-10&&nd<=-3&&dx>=0&&dx<=8){
+    fit=dx>=2.6?96:100;nameStep=35;
+  }else if(profile==="citrus"&&nd>=2.8&&nd<=10&&dx>=-10&&dx<=-1.5){
+    fit=109;
+  }else return;
+  if(width.some(q=>q.full*point*fit/100+7>room))return;
+  const oldLead=heading.beforeMm, oldName=name.beforeMm;
+  heading.beforeMm=asMm(twips(oldLead)+add);
+  name.beforeMm=asMm(twips(oldName)+nameStep);
+  const projected=measureNativeFlow(part,map,true);
+  if(!projected||projected.bottom-model.bottom>add+nameStep+2||
+      [...model.fields].some(([id,b])=>id!==heading.id&&!para.some(q=>q.id===id)&&
+        projected.fields.get(id)?.baseline!==b.baseline)){
+    heading.beforeMm=oldLead;name.beforeMm=oldName;return;
+  }
+  if(profile==="citrus"){
+    useMeasuredTailOptics(name,"citrus",na.text,Math.round(name.exactLineHeightPt*20));
+  }else if(fit!==100)run.style={...vs,horizontalScalePct:fit};
+}
+
+/** Width calibration for known, pure single-line editable reference names. */
+export function reconcileNativeReferenceNames(part: DocumentPart, flow: Flow, profile?:string): void {
+  if (part.id !== "cv" || part.layout.mode !== "classic" || flow.pages !== 1 ||
+      flow.freeReference || !flow.measuredBaselines?.length) return;
+  const authored = new Map(flow.measuredBaselines.map(field => [field.id, field]));
+  if (authored.size !== flow.measuredBaselines.length) return;
+  const native = measureNativeFlow(part, authored, true);
+  if (!native) return;
+  for (const [id, geo] of native.fields) {
+    if (!/^cv[.]entry[.]referenzen:[^.]+[.]name$/.test(id)) continue;
+    const row = geo.row, proof = authored.get(id), run = row.runs[0];
+    if (!proof || proof.lines !== 1 || !proof.referenceWordStarts?.length ||
+        proof.text !== run?.text || !geo.laneWidthMm || !row.exactLineHeightPt ||
+        row.role !== "body" || row.align !== "left" || row.runs.length !== 1 ||
+        row.list || row.flowSurface || row.controlPlacement || row.fieldControls ||
+        Math.abs(geo.baseline / 20 - proof.baselinePt) > 5) continue;
+    const old = run.style;
+    if (!old.bold || old.italic || old.underline || old.allCaps || old.backgroundColor ||
+        old.trackingPt || old.horizontalScalePct !== undefined) continue;
+    const witness = {text: proof.text, starts: proof.referenceWordStarts,
+      widthPt: proof.firstWidthPt ?? NaN, sizePt: proof.sizePt ?? NaN};
+    const size = Math.round(old.sizePt * 2) / 2;
+    const pct = fitMeasuredReferenceName(witness,size,geo.laneWidthMm) ??
+      expandMeasuredCompactReferenceName(witness,size,geo.laneWidthMm) ??
+      (profile==="neon"||profile==="verlauf" ? fitMildMeasuredReferenceName(witness,size,geo.laneWidthMm) : undefined);
+    if (pct !== undefined) run.style = {...old, horizontalScalePct: pct};
+  }
+}
+
+/** Recover an opening lead after contact without shifting the language and
+ * later sections, by transferring measured pre-language whitespace. */
+export function rebalanceMeasuredCvPracticeOpening(part: DocumentPart, flow: Flow): void {
+  if (part.id !== "cv" || part.layout.mode !== "classic" || flow.pages !== 1 ||
+      flow.freeReference || !flow.measuredBaselines?.length ||
+      walkBlocks(part.blocks).some(b => b.kind === "image" || b.kind === "page-break")) return;
+  const authored = new Map(flow.measuredBaselines.map(f => [f.id, f]));
+  if (authored.size !== flow.measuredBaselines.length ||
+      flow.measuredBaselines.some(f => !Number.isFinite(f.baselinePt))) return;
+  const order = ["schule", "erfahrung", "sprachen"];
+  const sections = order.map(role => part.blocks.findIndex(b => b.id === "cv.section."+role));
+  if (sections[0] < 0 || !sections.every((index,i) => index === sections[0]+i)) return;
+  const baseline = measureNativeFlow(part, authored);
+  if (!baseline) return;
+  function headingAt(index: number, role: string) {
+    const section = part.blocks[index];
+    const id = "cv.section."+role+".heading";
+    const target = authored.get(id);
+    const field = baseline?.fields.get(id);
+    if (section.kind !== "section" || section.width !== "full" || section.startPage !== 1 ||
+        section.heading !== field?.row || !field || !target || target.lines !== 1 ||
+        field.row.runs.length !== 1 || field.row.role !== "heading" || field.row.align !== "left" ||
+        field.row.list || field.row.measuredInlineRule ||
+        normalize(target.text) !== normalize(field.row.runs[0].text)) return;
+    return field;
+  }
+
+  const school = headingAt(sections[0], "schule");
+  const practice = headingAt(sections[1], "erfahrung");
+  const language = headingAt(sections[2], "sprachen");
+  if (!school || !practice || !language || !school.row.keepNext || !language.row.keepNext ||
+      school.previousAfter < 180 || school.previousAfter > 550 ||
+      school.previousAfter - school.originalBefore < 70 ||
+      language.originalBefore - language.previousAfter < 90 ||
+      language.originalBefore > 160) return;
+  const rows = [...baseline.fields].filter(([id,f]) =>
+    /^cv[.](section[.](schule|erfahrung)[.]heading|entry[.](schule|erfahrung):)/.test(id) &&
+    f.baseline >= school.baseline && f.baseline < language.baseline);
+  if (rows.length < 8 || rows.length > 30) return;
+  const leads = rows.map(([id, field]) => {
+    const a = authored.get(id);
+    if (!a || a.lines !== 1 || normalize(a.text) !== normalize(field.row.runs.map(r=>r.text).join(""))) return NaN;
+    return a.baselinePt * TWIPS_PER_POINT - field.baseline;
+  });
+  if (leads.some(n => !Number.isFinite(n) || n < 45 || n > 230) ||
+      leads.filter(n => n >= 115).length < 4) return;
+
+  // Preserve semantic decoration padding. Transfer only the explicit
+  // paragraph spacing, not padding owned by the rubric surface.
+  const gap = Math.min(75, Math.round(Math.min(...leads) * .8),
+    language.originalBefore - language.previousAfter - 20, twips(language.row.beforeMm));
+  if (gap < 35) return;
+  const previousSchool = school.row.beforeMm, previousLanguage = language.row.beforeMm;
+  school.row.beforeMm = asMm(twips(previousSchool) + school.previousAfter - school.originalBefore + gap);
+  language.row.beforeMm = asMm(twips(previousLanguage) - gap);
+  const adjusted = measureNativeFlow(part, authored);
+  if (!adjusted || Math.abs(adjusted.bottom - baseline.bottom) > 1 ||
+      [...baseline.fields].some(([id, old]) => {
+        const now = adjusted.fields.get(id);
+        const early = old.baseline >= school.baseline && old.baseline < language.baseline;
+        const target = authored.get(id);
+        return !now || Math.abs(now.baseline - old.baseline - (early ? gap : 0)) > 1 ||
+          (early && (!target || target.lines !== 1 ||
+            Math.abs(target.baselinePt * TWIPS_PER_POINT - now.baseline) >
+              Math.abs(target.baselinePt * TWIPS_PER_POINT - old.baseline)));
+      })) {
+    school.row.beforeMm = previousSchool;
+    language.row.beforeMm = previousLanguage;
+  }
+}
+
+/** Shorten a single proven surplus before languages without changing the
+ * preceding entries or the pitch of any later line. */
+export function reconcileMeasuredCvLanguageLead(part: DocumentPart, flow: Flow): void {
+  if (part.id!=="cv" || part.layout.mode!=="classic" || flow.pages!==1 ||
+      flow.freeReference || !flow.measuredBaselines?.length ||
+      part.blocks.some(b=>b.kind==="page-break")) return;
+  const proof=flow.measuredBaselines, authored=new Map(proof.map(f=>[f.id,f]));
+  if (authored.size!==proof.length || proof.some(f=>!Number.isFinite(f.baselinePt))) return;
+  const native=measureNativeFlow(part,authored,true);
+  if (!native) return;
+  const id="cv.section.sprachen.heading", h=native.fields.get(id), web=authored.get(id);
+  if (!h || !web || web.lines!==1 || h.row.role!=="heading" || h.row.align!=="left" ||
+      h.row.list || h.row.runs.length!==1 || h.row.measuredInlineRule || !h.row.keepNext ||
+      normalize(web.text)!==normalize(h.row.runs[0].text) || h.row.beforeMm<=0) return;
+  const amount=h.originalBefore-h.previousAfter;
+  if (amount<35 || amount>75 || amount>twips(h.row.beforeMm)) return;
+  const tail=proof.filter(f=>f.baselinePt>=web.baselinePt);
+  const prev=proof.filter(f=>f.baselinePt<web.baselinePt).sort((a,b)=>b.baselinePt-a.baselinePt)[0];
+  if (!prev?.id.startsWith("cv.entry.erfahrung:") || prev.lines!==1 || web.baselinePt-prev.baselinePt<10 ||
+      ![/^cv[.]entry[.]sprachen:[^.]+[.]name$/, /^cv[.]entry[.]hobbys:[^.]+$/,
+        /^cv[.]section[.](hobbys|staerken|referenzen)[.]heading$/].every(p=>tail.filter(t=>p.test(t.id)).length>=2))
+    return;
+  const samples=tail.flatMap(field=>{
+    const row=native.fields.get(field.id);
+    return row&&field.lines===1&&normalize(field.text)===normalize(row.row.runs.map(r=>r.text).join(""))
+      ? [{field,row,error:row.baseline-field.baselinePt*TWIPS_PER_POINT}] : [];
+  });
+  if (samples.length!==tail.length || samples.length<10 || samples.some(x=>x.error<amount*.6||x.error>210) ||
+      samples.filter(x=>x.error>=95).length<5)return;
+  const before=h.row.beforeMm;
+  h.row.beforeMm=asMm(Math.round(twips(before)-amount));
+  const repaired=measureNativeFlow(part,authored,true),oldPrev=native.fields.get(prev.id);
+  if (!repaired || !oldPrev || repaired.fields.get(prev.id)?.baseline!==oldPrev.baseline ||
+      Math.abs(repaired.bottom-native.bottom+amount)>1 ||
+      samples.some(({field,row,error})=>{
+        const next=repaired.fields.get(field.id);
+        return !next || Math.abs(row.baseline-next.baseline-amount)>1 ||
+          Math.abs(next.baseline-field.baselinePt*TWIPS_PER_POINT)>Math.abs(error)+.1;
+      })) h.row.beforeMm=before;
+}
+
+/** Reconcile one-line editable school and practice text to browser advances.
+ * Keep page breaks, font and point size unchanged; skip any row for which
+ * either native font has insufficient room at both widths. */
+export function projectStockOpeningMeasuredTextWidth(part: DocumentPart, flow: Flow): void {
+  const page=flow.measuredBaselinesByPage?.[0];
+  if (part.id!=="cv" || part.layout.mode!=="classic" || flow.freeReference ||
+      flow.pages!==2 || flow.measuredBaselinesByPage?.length!==2 || !page) return;
+  const seam=part.blocks.findIndex(b=>b.kind==="page-break" && b.id==="cv.classic.page.2");
+  if (seam<0) return;
+  const opening=part.blocks.slice(0,seam);
+  if (walkBlocks(opening).some(b=>b.kind==="image" || b.kind==="paragraph-frame")) return;
+  const fields=new Map(page.map(f=>[f.id,f]));
+  if (fields.size!==page.length) return;
+  const native=measureNativeFlow({...part,blocks:opening},fields,true);
+  if (!native || native.bottom>twips(part.page.heightMm-4)) return;
+  for (const [id,field] of fields) {
+    if (!/^cv\.entry\.(schule|erfahrung):[^.]+\.(title|description)$/.test(id) ||
+        field.lines!==1 || !field.toLastOriginPt || field.toLastOriginPt<50 ||
+        !field.firstWidthPt || field.firstWidthPt<field.toLastOriginPt) continue;
+    const sample=native.fields.get(id), row=sample?.row, run=row?.runs[0], style=run?.style;
+    if (!sample?.laneWidthMm || !row || row.runs.length!==1 || row.list || (row.align && row.align!=="left") ||
+        !run || !style || style.italic || style.allCaps || style.underline ||
+        style.baselineLiftHalfPt !== undefined || provenMeasuredColorfulRun(run) ||
+        provenTwoPageNarrowPracticeRun(run) ||
+        run.text!==field.text || run.text!==run.text.trim() ||
+        /[\r\n\t]/.test(run.text) || run.text.length<20) continue;
+    const sizes=style.bold?cvPinnedBoldWordAdvance(run.text,4):cvPinnedRegularWordAdvance(run.text);
+    if (!sizes || sizes.length!==2) continue;
+    const [trebuchet,noto]=sizes;
+    const size=Math.round(style.sizePt*2)/2, old=style.horizontalScalePct??100;
+    const track=(style.trackingPt??0)*(Array.from(run.text).length-1);
+    const goal=field.toLastOriginPt, advance=trebuchet.prefix*size;
+    if (advance<50 || Math.abs(advance*old/100+track-goal)<1.25) continue;
+    const width=Math.round(100*(goal-track)/advance);
+    if (width===old || Math.abs(width-old)>8 || width<90 || width>122) continue;
+    const lane=(sample.laneWidthMm-(row.indentMm??0)-(row.rightIndentMm??0))*72/25.4-6;
+    if (field.firstWidthPt>lane || [trebuchet,noto].some(face=>
+        face.full*size*Math.max(width,old)/100+Math.max(0,track)>lane)) continue;
+    run.style={...style,horizontalScalePct:width};
+  }
+}
+
+/** Match the authored rhythm between the last groups of a compact Ledger
+ * page. Subtract only surplus section gaps; preserve native line boxes,
+ * editability, column widths, and all preceding rows. */
+export function projectMeasuredLedgerTailGaps(part: DocumentPart, flow: Flow): boolean {
+  const proof = flow.measuredBaselines;
+  const ink = flow.pageInkBottomMm?.[0];
+  if (part.id !== "cv" || part.layout.mode !== "classic" || flow.pages !== 1 ||
+      flow.freeReference || !proof?.length || ink == null || ink < 270 || ink > 291)
+    return false;
+  const [language, group, reference] = part.blocks.slice(-3);
+  if (language?.kind !== "section" || language.id !== "cv.section.sprachen" ||
+      language.width !== "full" || !language.heading || group?.kind !== "group" ||
+      group.id !== "cv.reading-columns:cv.section.hobbys|cv.section.staerken.flow" ||
+      group.startPage !== 1 || group.blocks.length !== 1 ||
+      reference?.kind !== "section" || reference.id !== "cv.section.referenzen" ||
+      reference.width !== "full" || !reference.heading)
+    return false;
+  const table = group.blocks[0];
+  if (table.kind !== "table" || table.position || table.rows.length !== 1 ||
+      table.rows[0].cellRowSpans || table.rows[0].spanContactColumns ||
+      table.rows[0].cells.length !== 3 || table.rows[0].cells[1].length)
+    return false;
+  const [a, b] = [table.rows[0].cells[0], table.rows[0].cells[2]];
+  if (a.length !== 1 || b.length !== 1 || a[0].kind !== "section" ||
+      b[0].kind !== "section" || a[0].id !== "cv.section.hobbys" ||
+      b[0].id !== "cv.section.staerken" || !a[0].heading || !b[0].heading)
+    return false;
+
+  const heads = [language.heading, a[0].heading, b[0].heading, reference.heading] as const;
+  if (heads.some(p => p.runs.length !== 1 || p.role !== "heading" ||
+      p.align !== "left" || p.list || p.ruleColor || p.bottomRule || p.measuredInlineRule ||
+      !p.flowSurface || p.flowSurface.variant || p.flowSurface.spacingOwner ||
+      p.flowSurface.paddingXMm !== 0 || p.flowSurface.paddingYMm !== 0 ||
+      p.flowSurface.fillOpacity !== 0 || p.flowSurface.outlineMm !== 0 ||
+      p.flowSurface.ink !== "1F2937" || twips(p.beforeMm) !== 85 ||
+      p.exactLineHeightPt !== undefined))
+    return false;
+
+  const map = new Map(proof.map(p => [p.id, p]));
+  if (map.size !== proof.length) return false;
+  const plan = measureNativeFlow(part, map);
+  if (!plan || !Number.isFinite(plan.bottom)) return false;
+  const authored = heads.map(h => map.get(h.id));
+  const native = heads.map(h => plan.fields.get(h.id));
+  for (let i = 0; i < heads.length; i++) {
+    const p = authored[i], m = native[i];
+    if (!p || !m || p.lines !== 1 || !Number.isFinite(p.baselinePt) ||
+        normalize(p.text) !== normalize(heads[i].runs[0].text) || m.previousAfter > 4)
+      return false;
+  }
+  const t = authored.map(p => p!.baselinePt * 20);
+  const p = native.map(n => n!.baseline);
+  if (Math.abs(t[1] - t[2]) > 3 || Math.abs(p[1] - p[2]) > 3 ||
+      Math.abs(t[0] - p[0]) > 55)
+    return false;
+  const estimate = planLedgerTailGapReduction([t[0], t[1], t[3]], [p[0], p[1], p[3]]);
+  if (!estimate) return false;
+
+  const [paired, preceding] = estimate;
+  const old = heads.map(h => h.beforeMm);
+  for (const i of [1, 2, 3]) heads[i].beforeMm = asMm(85 - (i === 3 ? preceding : paired));
+  const after = measureNativeFlow(part, map);
+  const moves = [0, paired, paired, paired + preceding];
+  const fit = after && Math.abs(plan.bottom - after.bottom - moves[3]) <= 2 &&
+    heads.every((h, i) =>
+      Math.abs(p[i] - (after.fields.get(h.id)?.baseline ?? Infinity) - moves[i]) <= 2);
+  if (!fit) {
+    heads.forEach((h, i) => { h.beforeMm = old[i]; });
+    return false;
+  }
+  return true;
+}
+
+/** Keep the two-line practice prose on the measured opening baseline grid.
+ * This changes glyph position only, never line pitch, wrap or table height. */
+export function projectBlockigWrappedPracticeDomGrid(part: DocumentPart, flow: Flow): void {
+  const page = flow.measuredBaselinesByPage?.[0];
+  if (part.id !== "cv" || part.layout.mode !== "classic" || flow.pages !== 2 ||
+      flow.freeReference || !page || flow.measuredBaselinesByPage?.length !== 2) return;
+  const split = part.blocks.findIndex(b=>b.kind==="page-break" && b.id==="cv.classic.page.2");
+  if (split<0 || part.blocks.slice(split+1).some(b=>b.kind==="page-break")) return;
+  const preceding = part.blocks.slice(0,split), practice = preceding.at(-1);
+  if (practice?.kind !== "section" || practice.id !== "cv.section.erfahrung" ||
+      practice.width !== "full" || practice.startPage !== 1 || practice.contentIndentMm ||
+      practice.blocks.length !== 8 || walkBlocks(preceding).some(b=>b.kind==="image" || b.kind==="paragraph-frame"))
+    return;
+  const authored = new Map(page.map(f=>[f.id,f]));
+  if (authored.size!==page.length) return;
+  const native=measureNativeFlow({...part,blocks:preceding},authored,true);
+  if (!native || native.bottom>twips(part.page.heightMm-5))return;
+  const items = practice.blocks.map((entry,i)=>{
+    const table=entry.kind==="entry" && entry.blocks.length===1 ? entry.blocks[0] : undefined;
+    if (table?.kind!=="table" || table.id!==entry.id+".dateRail" || table.position ||
+      table.bodyBoundary || table.compactReadingBoundaries!=="one-twip" || table.rows.length!==1 ||
+      table.rows[0].cells.length!==2 || table.rows[0].cellDecorations || table.rows[0].cellRowSpans)
+      return;
+    const [date,content]=table.rows[0].cells, [title,place,row]=content;
+    if(date.length!==1 || content.length!==3 || title?.kind!=="paragraph" ||
+      place?.kind!=="paragraph" || row?.kind!=="paragraph" || row.id!==entry.id+".description" ||
+      title.id!==entry.id+".title" || place.id!==entry.id+".place" || row.runs.length!==1)return;
+    const geom=native.fields.get(row.id), f=authored.get(row.id), a=authored.get(title.id), b=authored.get(place.id);
+    const s=row.runs[0].style;
+    if(!geom || geom.row!==row || !geom.laneWidthMm || geom.pitch!==291 || !f || !a || !b ||
+      a.lines!==1 || b.lines!==1 || f.lines!==(i<2?1:2) || f.text!==row.runs[0].text ||
+      ![a.baselinePt,b.baselinePt,f.baselinePt,a.xPt,b.xPt,f.xPt].every(Number.isFinite) ||
+      Math.abs(a.xPt!-f.xPt!)>.3 || Math.abs(b.xPt!-f.xPt!)>.3 ||
+      Math.abs(b.baselinePt-a.baselinePt-14.35)>.8 ||
+      Math.abs(f.baselinePt-b.baselinePt-16.62)>.30 ||
+      Math.round(s.sizePt*2)!==24 || (s.horizontalScalePct??100)<90)
+      return;
+    return {row, f, geom, residual:geom.baseline/20-f.baselinePt};
+  });
+  if (items.some(x=>!x))return;
+  const runs=items.filter((x):x is NonNullable<typeof x>=>!!x);
+  if (runs[0].residual<-.55 || runs[0].residual>-.35 ||
+    runs.some((x,i)=>i>0 && (runs[i-1].residual-x.residual<.08 || runs[i-1].residual-x.residual>.18)))
+    return;
+  const plan=runs.filter(x=>x.f.lines===2).map(x=>{
+    const lift=-Math.max(1,Math.min(2,Math.round(2*(-x.residual-.11))));
+    return {row:x.row,witness:{text:x.f.text,pitch:x.geom.pitch,lift}};
+  });
+  if (plan.length!==6 || plan.some(({row,witness})=>!canApplyOpeningPracticeInk(row,witness)))return;
+  for (const {row,witness} of plan)applyOpeningPracticeInk(row,witness);
+}
+
+/** Align isolated editable glyphs on stock opening rails whose line rhythm
+ * tracks the browser. Preserve line boxes and bypass differently inset rows. */
+export function projectVerifiedOpeningDomCadence(part:DocumentPart,flow:Flow,
+    profile:"horizon"|"gallery"|"edge"|"verlauf3"):void {
+  const page=flow.measuredBaselinesByPage?.[0];
+  if(part.id!=="cv" || part.layout.mode!=="classic" || flow.pages!==2 ||
+     !page || flow.measuredBaselinesByPage?.length!==2 || flow.freeReference) return;
+  const seam=part.blocks.findIndex(b=>b.kind==="page-break"&&b.id==="cv.classic.page.2");
+  if(seam<1 || part.blocks.slice(seam+1).some(b=>b.kind==="page-break"))return;
+  const opening=part.blocks.slice(0,seam), practice=opening.at(-1);
+  const school=opening.find(b=>b.id==="cv.section.schule");
+  if(school?.kind!=="section" || school.width!=="full" || school.blocks.length!==1 ||
+    practice?.kind!=="section" || practice.id!=="cv.section.erfahrung" ||
+    practice.width!=="full" || practice.startPage!==1 || practice.contentIndentMm ||
+    practice.blocks.length!==8 || walkBlocks(opening).some(b=>b.kind==="image" || b.kind==="paragraph-frame"))return;
+  const authored=new Map(page.map(v=>[v.id,v]));
+  if(authored.size!==page.length)return;
+  const native=measureNativeFlow({...part,blocks:opening},authored,true);
+  if(!native || native.bottom>twips(part.page.heightMm-5))return;
+  const all=practice.blocks.map(e=>{
+    const tbl=e.kind==="entry" && e.blocks.length===1 ? e.blocks[0] : undefined;
+    if(tbl?.kind!=="table" || tbl.id!==e.id+".dateRail" || tbl.position || tbl.bodyBoundary ||
+      tbl.compactReadingBoundaries!=="one-twip" || tbl.rows.length!==1 ||
+      tbl.rows[0].cells.length!==2 || tbl.rows[0].cellDecorations || tbl.rows[0].cellRowSpans)return;
+    const [date,rows]=tbl.rows[0].cells;
+    const [title,place,desc]=rows;
+    if(date.length!==1 || rows.length!==3 || title?.kind!=="paragraph" || place?.kind!=="paragraph" ||
+       desc?.kind!=="paragraph" || title.id!==e.id+".title" || place.id!==e.id+".place" ||
+       desc.id!==e.id+".description")return;
+    const tf=authored.get(title.id),df=authored.get(desc.id),t=native.fields.get(title.id),d=native.fields.get(desc.id);
+    if(!tf || !df || !t || !d || t.row!==title || d.row!==desc || !t.laneWidthMm || tf.lines!==1 ||
+      ![1,2].includes(df.lines) || tf.text!==title.runs[0]?.text || df.text!==desc.runs[0]?.text ||
+      !Number.isFinite(tf.baselinePt+df.baselinePt+(tf.xPt??NaN)+(df.xPt??NaN)) ||
+      Math.abs(tf.xPt!-df.xPt!)>.3 || t.pitch!==(profile==="verlauf3"?312:310) ||
+      d.pitch!==(profile==="verlauf3"?292:291))return;
+    return {title,desc,tf,df,t,d,residual:t.baseline/20-tf.baselinePt};
+  });
+  if(all.some(r=>!r))return;
+  const rail=all.filter((r):r is NonNullable<typeof r>=>!!r);
+  const start=rail[0].residual,step=(start-rail.at(-1)!.residual)/7;
+  const expectedStart=profile==="horizon"?0:profile==="gallery"?0:profile==="edge"?-.76:.35;
+  const expectedStep=profile==="gallery"?.025:profile==="verlauf3"?.185:.138;
+  if(Math.abs(start-expectedStart)>.13 || Math.abs(step-expectedStep)>.018 ||
+    rail.some((x,i)=>Math.abs(x.residual-(start-step*i))>.085))return;
+  const schoolEntry=school.blocks[0];
+  if(schoolEntry.kind!=="entry")return;
+  for (const kind of ["title","description"] as const) {
+    const id=schoolEntry.id+"."+kind;
+    const p=native.fields.get(id),f=authored.get(id);
+    if(!p || !f || f.lines!==1 || (p.row.runs[0]?.style.baselineLiftHalfPt??0)!==0)continue;
+    if(profile==="edge" || profile==="verlauf3")continue;
+    const res=p.baseline/20-f.baselinePt;
+    const expected=kind==="title"?-.764:-1.039;
+    if(Math.abs(res-expected)>.13)continue;
+    applyVerifiedSharedSingleLineLift(p.row,{text:f.text,authoredBaselinePt:f.baselinePt,
+      boxBaselinePt:p.baseline/20,pitchTwips:p.pitch,originalHalfPt:0});
+  }
+  if(profile==="gallery")return;
+  const proposals=rail.flatMap(({title,desc,tf,df,t,d,residual},i)=>{
+    if(t.laneWidthMm!<148.5 || t.laneWidthMm!>149.7)return [];
+    const cushion=profile==="verlauf3"?.09:.145;
+    const safeMagnitude=-residual-cushion;
+    const offsets=[];
+    if(safeMagnitude>.375 && safeMagnitude<1.07){
+      const lift=-Math.min(2,Math.round(2*safeMagnitude));
+      offsets.push({row:title,proof:{text:tf.text,pitch:t.pitch,lift}});
+    }
+    if((profile==="horizon" || profile==="verlauf3") && df.lines===2 &&
+       rail.filter(r=>r.df.lines===2).length===1 && i>=3){
+      const descMagnitude=-(d.baseline/20-df.baselinePt)-cushion;
+      if(descMagnitude>.52 && descMagnitude<1.28){
+        const lift=-Math.min(2,Math.round(2*descMagnitude));
+        offsets.push({row:desc,proof:{text:df.text,pitch:d.pitch,lift}});
+      }
+    }
+    return offsets;
+  }).filter(({row,proof})=>canApplyOpeningPracticeInk(row,proof));
+  for(const {row,proof} of proposals)applyOpeningPracticeInk(row,proof);
+}
+
+/** Move the native title and name line boxes inside the existing masthead,
+ * instead of moving their glyphs independently. Transfer any released lead
+ * to the following gap; contact and all later page space stay unchanged. */
+export function projectVerifiedCvMastheadRhythm(
+    part: DocumentPart, flow: Flow, template: string): void {
+  const profiles: Readonly<Record<string,readonly number[]>>={
+    serioes:[365,601,30,142,1.158,-6.609,36.957,21.389,44,24],
+    studio:[365,577,150,142,1.158,-.82,36.207,20.979,20,24],
+    citrus:[445,580,143,522,3.586,-3.198,41.584,36.266,50,84],
+    verlauf2:[405,755,150,12,2.008,3.275,40.483,24.142,-26,46],
+    verlauf3:[405,755,150,12,2.008,3.275,40.483,24.142,-26,46],
+    ledger:[365,580,54,128,1.158,-5.5,36.207,20.979,30,24],
+  };
+  const stock=Object.hasOwn(profiles,template)?profiles[template]:undefined;
+  const page=flow.measuredBaselinesByPage?.[0];
+  if(!stock || part.id!=="cv" || part.layout.mode!=="classic" || flow.pages!==2 ||
+    flow.freeReference || !page || flow.measuredBaselinesByPage?.length!==2)return;
+  const seam=part.blocks.findIndex(b=>b.kind==="page-break" && b.id==="cv.classic.page.2");
+  if(seam<4 || part.blocks.filter(b=>b.kind==="page-break").length!==1)return;
+  const opening=part.blocks.slice(0,seam);
+  const [title,name,contact]=opening;
+  if (title?.kind!=="paragraph" || title.id!=="cv.documentTitle" || title.role!=="title" ||
+    name?.kind!=="paragraph" || name.id!=="cv.person.name" || name.role!=="heading" ||
+    contact?.kind!=="section" || contact.id!=="cv.section.person" ||
+    walkBlocks(opening).some(b=>b.kind==="image" || b.kind==="paragraph-frame"))return;
+  if ([title,name].some(p=>p.align!=="left" || p.beforeMm!==0 || p.list || p.flowSurface ||
+    p.leadingRule || p.bottomRule || p.ruleColor || p.fieldControls || p.controlPlacement ||
+    p.runs.some(r=>r.style.italic || r.style.underline || r.style.backgroundColor)))return;
+  const [titlePitch,namePitch,titleGap,nameGap,oldTitleDelta,oldNameDelta,titleToName,nameToContact,transfer,reduction]=stock;
+  if (title.runs.length!==1 || name.runs.length!==3 || name.runs[1].text!==" " ||
+    Math.round((title.exactLineHeightPt??0)*20)!==titlePitch ||
+    Math.round((name.exactLineHeightPt??0)*20)!==namePitch ||
+    twips(title.afterMm)!==titleGap || twips(name.afterMm)!==nameGap)return;
+  const owned=new Map(page.map(f=>[f.id,f]));
+  if(owned.size!==page.length)return;
+  const a=owned.get(title.id),b=owned.get(name.id),c=owned.get("cv.person.address");
+  if(!a || !b || !c || [a,b,c].some(f=>f.lines!==1 ||
+    !Number.isFinite(f.baselinePt+(f.xPt??NaN)+(f.firstWidthPt??NaN))) ||
+    normalize(a.text)!==normalize(title.runs[0].text) || b.text!==name.runs.map(r=>r.text).join("") ||
+    b.text.length<7 || b.text.length>24 || /[\t\r\n]/u.test(b.text) ||
+    b.firstWidthPt!<90 || b.firstWidthPt!>195 ||
+    Math.abs(a.xPt!-b.xPt!)>.25 || Math.abs(c.xPt!-b.xPt!)>.25 ||
+    Math.abs(b.baselinePt-a.baselinePt-titleToName)>.28 ||
+    Math.abs(c.baselinePt-b.baselinePt-nameToContact)>.32)return;
+  const model={...part,blocks:opening};
+  const base=measureNativeFlow(model,owned,true);
+  const x=base?.fields.get(title.id),y=base?.fields.get(name.id),z=base?.fields.get(c.id);
+  if(!base || !x || !y || !z || y.previousAfter!==titleGap || y.originalBefore ||
+    Math.abs(x.baseline/20-a.baselinePt-oldTitleDelta)>.16 ||
+    Math.abs(y.baseline/20-b.baselinePt-oldNameDelta)>.21 ||
+    (titlePitch-reduction)/20<title.runs[0].style.sizePt+3 ||
+    nameGap-transfer<3 || titleGap+transfer+reduction<3)return;
+  const prior={titleExact:title.exactLineHeightPt,titleAfter:title.afterMm,nameAfter:name.afterMm};
+  title.exactLineHeightPt=(titlePitch-reduction)/20;
+  title.afterMm=asMm(titleGap+reduction+transfer);
+  name.afterMm=asMm(nameGap-transfer);
+  const check=measureNativeFlow(model,owned,true);
+  const expectShift=(id:string,twipShift:number)=>
+    Math.abs((check?.fields.get(id)?.baseline??Infinity)-(base.fields.get(id)?.baseline??-Infinity)-twipShift)<=1;
+  if (!check || Math.abs(check.bottom-base.bottom)>1 || !expectShift(title.id,-reduction*.8) ||
+    !expectShift(name.id,transfer) || [...base.fields.keys()].some(id=>
+      id!==title.id && id!==name.id && !expectShift(id,0))){
+    title.exactLineHeightPt=prior.titleExact;
+    title.afterMm=prior.titleAfter;
+    name.afterMm=prior.nameAfter;
+  }
+}
+
+/** Increase reading size on a measured, short first-page prose track without
+ * changing its advances, editable text, exact line boxes or page owner. */
+export function projectMeasuredEdelDarkOpeningProse(
+    part: DocumentPart, flow: Flow):void {
+  const page=flow.measuredBaselinesByPage?.[0];
+  if(part.id!=="cv" || part.layout.mode!=="classic" || flow.pages!==2 ||
+    flow.freeReference || !page || flow.measuredBaselinesByPage?.length!==2)return;
+  const seam=part.blocks.findIndex(b=>b.kind==="page-break"&&b.id==="cv.classic.page.2");
+  if(seam<1 || part.blocks.filter(b=>b.kind==="page-break").length!==1)return;
+  const opening=part.blocks.slice(0,seam),practice=opening.at(-1);
+  const school=opening.find(b=>b.id==="cv.section.schule");
+  if(school?.kind!=="section" || school.width!=="full" || school.blocks.length!==1 ||
+    practice?.kind!=="section" || practice.id!=="cv.section.erfahrung" || practice.width!=="full" ||
+    practice.startPage!==1 || practice.contentIndentMm || practice.blocks.length!==8 ||
+    walkBlocks(opening).some(b=>b.kind==="image" || b.kind==="paragraph-frame"))return;
+  const observed=new Map(page.map(f=>[f.id,f]));
+  if(observed.size!==page.length)return;
+  const native=measureNativeFlow({...part,blocks:opening},observed,true);
+  if(!native || native.bottom>twips(part.page.heightMm-4))return;
+  const plan: {p:Paragraph; width:number}[]=[];
+  for(const e of [...school.blocks,...practice.blocks]){
+    const table=e.kind==="entry" && e.blocks.length===1 ? e.blocks[0] : undefined;
+    if(table?.kind!=="table" || table.id!==e.id+".dateRail" || table.position ||
+      table.bodyBoundary || table.compactReadingBoundaries!=="one-twip" || table.rows.length!==1 ||
+      table.rows[0].cells.length!==2 || table.rows[0].cellDecorations || table.rows[0].cellRowSpans)return;
+    const [date,body]=table.rows[0].cells, p=body[2];
+    if(date.length!==1 || body.length!==3 || p?.kind!=="paragraph" || p.id!==e.id+".description" ||
+      p.role!=="body" || p.align!=="left" || p.list || p.flowSurface || p.fieldControls || p.controlPlacement ||
+      p.leadingRule || p.bottomRule || p.runs.length!==1)return;
+    const g=native.fields.get(p.id), f=observed.get(p.id);
+    const {text,style:s}=p.runs[0];
+    const current=s.horizontalScalePct??100;
+    if(!g || g.pitch!==292 || !g.laneWidthMm || !f || f.lines!==1 ||
+      f.text!==text || !f.sizePt || f.sizePt<11.7 || f.sizePt>12.05 ||
+      !f.firstWidthPt || f.firstWidthPt<45 || !f.toLastOriginPt ||
+      Math.round(s.sizePt*2)!==21 || s.bold || s.italic || s.underline || s.allCaps ||
+      s.backgroundColor || s.trackingPt || /[\t\r\n]/u.test(text) ||
+      s.baselineLiftHalfPt!==(e.id.startsWith("cv.entry.schule:")?2:1) ||
+      !/^(Trebuchet MS|Arial|Times New Roman)$/u.test(s.font) || current<99 || current>113)continue;
+    const width=Math.round(current*21/23);
+    const lane=(g.laneWidthMm-(p.indentMm??0)-(p.rightIndentMm??0))*72/25.4;
+    if(width<90 || width>103 || Math.abs(width*23/(current*21)-1)>.0065 ||
+      f.firstWidthPt>lane+.3)continue;
+    const faces=cvRegularNativeAdvance(text,12);
+    if(!faces || faces.some(face=>Math.max(face.full*10.5*current/100,face.full*11.5*width/100)>lane-4))continue;
+    plan.push({p,width});
+  }
+  if(plan.length<7)return;
+  for(const {p,width} of plan){
+    const r=p.runs[0];
+    r.style={...r.style,sizePt:11.5,horizontalScalePct:width};
+  }
+}
+
+/** A compressed line box need not collapse the title and its description
+ * into the same visual weight. Restore the measured title hierarchy only
+ * in the proven single-sheet native date-rail shape. Keep all flow space. */
+export function projectCompactLedgerEntryTitleHierarchy(
+    part: DocumentPart, flow: Flow): void {
+  const samples=flow.measuredBaselines;
+  if(part.id!=="cv" || part.layout.mode!=="classic" || flow.pages!==1 ||
+    flow.freeReference || !samples?.length ||
+    walkBlocks(part.blocks).some(b=>b.kind==="image" || b.kind==="page-break"))return;
+  const authored=new Map(samples.map(s=>[s.id,s]));
+  if(authored.size!==samples.length)return;
+  const school=part.blocks.find(b=>b.id==="cv.section.schule");
+  const practice=part.blocks.find(b=>b.id==="cv.section.erfahrung");
+  if(school?.kind!=="section" || practice?.kind!=="section" ||
+     [school,practice].some(s=>s.width!=="full" || s.contentIndentMm || s.startPage!==1) ||
+     school.blocks.length!==1 || practice.blocks.length<8 || practice.blocks.length>13)return;
+  const native=measureNativeFlow(part,authored,true);
+  if(!native)return;
+  const titles: Paragraph[]=[];
+  for (const e of [...school.blocks,...practice.blocks]) {
+    const rail=e.kind==="entry" && e.blocks.length===1 ? e.blocks[0]:undefined;
+    if(rail?.kind!=="table" || rail.id!==e.id+".dateRail" || rail.position ||
+      rail.bodyBoundary || rail.rows.length!==1 || rail.rows[0].cells.length!==2 ||
+      rail.rows[0].cellDecorations || rail.rows[0].cellRowSpans)return;
+    const [date,body]=rail.rows[0].cells;
+    const p=body[0], description=body.find(b=>b.id===e.id+".description");
+    if(date.length!==1 || p?.kind!=="paragraph" || p.id!==e.id+".title" ||
+      description?.kind!=="paragraph" ||
+      p.role!=="body" || p.align!=="left" || p.list || p.flowSurface ||
+      p.fieldControls || p.controlPlacement || p.leadingRule || p.bottomRule ||
+      p.runs.length!==1)return;
+    const a=authored.get(p.id), g=native.fields.get(p.id);
+    const {text,style}=p.runs[0];
+    if (!a || a.text!==text || a.lines!==1 || !a.sizePt || a.sizePt<11.4 || a.sizePt>11.8 ||
+      !a.firstWidthPt || a.firstWidthPt<58 || a.firstWidthPt>170 ||
+      !g?.laneWidthMm || g.pitch!==236 || !Number.isFinite(a.baselinePt) ||
+      Math.abs(g.baseline/20-a.baselinePt)>4.5 ||
+      Math.round(style.sizePt*2)!==16 || !style.bold || style.italic || style.underline || style.allCaps ||
+      style.backgroundColor || style.trackingPt || style.baselineLiftHalfPt ||
+      (style.horizontalScalePct??100)!==100 ||
+      !/^(Trebuchet MS|Arial)$/u.test(style.font) || /[\t\r\n]/u.test(text))return;
+    const width=(g.laneWidthMm-(p.indentMm??0)-(p.rightIndentMm??0))*72/25.4;
+    const advances=cvPinnedBoldWordAdvance(text);
+    if(!advances || advances.some(f=>f.full*9.5*.96>width-12) || a.firstWidthPt>width-12)return;
+    titles.push(p);
+  }
+  for(const p of titles) {
+    const r=p.runs[0];
+    r.style={...r.style,sizePt:9.5,horizontalScalePct:96};
+  }
+}
+
+/** Compact Ledger uses "at least" headings among otherwise exact rows.
+ * A substitution can make each minimum heading taller, pushing every later
+ * date and reference down. Fix the slot, not the font or background. */
+export function stabilizeCompactLedgerRubricPitch(
+    part: DocumentPart, flow: Flow) {
+  const measured=flow.measuredBaselines ?? flow.measuredBaselinesByPage?.[0];
+  if(part.id!=="cv" || part.layout.mode!=="classic" || flow.pages!==1 ||
+    flow.freeReference || !measured?.length)return;
+  const blocks=walkBlocks(part.blocks);
+  if(blocks.some(b=>b.kind==="page-break" || b.kind==="image" || b.kind==="paragraph-frame"))return;
+  const practice=blocks.find(b=>b.id==="cv.section.erfahrung");
+  if(practice?.kind!=="section" || practice.blocks.length<8 || practice.blocks.length>13)return;
+  const observed=new Map(measured.map(m=>[m.id,m]));
+  if(observed.size!==measured.length)return;
+  const stock=["schule","erfahrung","sprachen","hobbys","staerken","referenzen"]
+    .map(key=>"cv.section."+key+".heading");
+  const headings=blocks.filter((b): b is Paragraph=>b.kind==="paragraph" &&
+    /^cv\.section\.[^.]+\.heading$/.test(b.id));
+  if(headings.length!==stock.length || new Set(headings.map(p=>p.id)).size!==stock.length ||
+    headings.some(p=>!stock.includes(p.id)))return;
+  for(const p of headings){
+    const sample=observed.get(p.id), run=p.runs[0], style=run?.style;
+    if(!sample || !style || p.runs.length!==1 || p.role!=="heading" || p.align!=="left" ||
+       p.list || p.fieldControls || p.controlPlacement || p.exactLineHeightPt!==undefined ||
+       Math.round((p.minimumLineHeightPt??0)*20)!==202 || Math.round(style.sizePt*2)!==19 ||
+       !style.bold || style.italic || style.underline || style.backgroundColor ||
+       sample.lines!==1 || !sample.sizePt || sample.sizePt<10.3 || sample.sizePt>10.7 ||
+       !sample.firstWidthPt || sample.firstWidthPt<38 || sample.firstWidthPt>160 ||
+       !Number.isFinite(sample.baselinePt) || normalize(sample.text)!==normalize(run.text))return;
+  }
+  for(const p of headings){
+    delete p.minimumLineHeightPt;
+    p.exactLineHeightPt=10.5;
+  }
+  return true;
+}
+
+/** Restore the visual hierarchy of measured bold entry titles without
+ * changing the exact native line slot or its editable text width. */
+export function projectMeasuredTwoPageEntryTitleHierarchy(
+    part: DocumentPart, flow: Flow): void {
+  const page=flow.measuredBaselinesByPage?.[0];
+  if(part.id!=="cv" || part.layout.mode!=="classic" || flow.pages!==2 ||
+    flow.freeReference || flow.measuredBaselinesByPage?.length!==2 || !page?.length)return;
+  const seam=part.blocks.findIndex(b=>b.kind==="page-break" && b.id==="cv.classic.page.2");
+  if(seam<1 || part.blocks.filter(b=>b.kind==="page-break").length!==1)return;
+  const opening=part.blocks.slice(0,seam);
+  const school=opening.find(b=>b.id==="cv.section.schule");
+  const practice=opening.find(b=>b.id==="cv.section.erfahrung");
+  if(school?.kind!=="section" || school.width!=="full" || school.blocks.length!==1 ||
+    practice?.kind!=="section" || practice.width!=="full" || practice.startPage!==1 ||
+    practice.contentIndentMm || practice.blocks.length<7 || practice.blocks.length>10 ||
+    walkBlocks(opening).some(b=>b.kind==="image" || b.kind==="paragraph-frame"))return;
+  const observed=new Map(page.map(f=>[f.id,f]));
+  if(observed.size!==page.length)return;
+  const native=measureNativeFlow({...part,blocks:opening},observed,true);
+  if(!native)return;
+  const plan: {p:Paragraph; sizePt:number; width:number}[]=[];
+  for(const entry of [...school.blocks,...practice.blocks]){
+    const rail=entry.kind==="entry" && entry.blocks.length===1 ? entry.blocks[0]:undefined;
+    if(rail?.kind!=="table" || rail.id!==entry.id+".dateRail" || rail.position ||
+      rail.bodyBoundary || rail.rows.length!==1 || rail.rows[0].cells.length!==2 ||
+      rail.rows[0].cellDecorations || rail.rows[0].cellRowSpans ||
+      rail.rows[0].cells[0].length!==1)return;
+    const p=rail.rows[0].cells[1][0];
+    if(p?.kind!=="paragraph" || p.id!==entry.id+".title" || p.role!=="body" ||
+      p.align!=="left" || p.list || p.flowSurface || p.fieldControls || p.controlPlacement ||
+      p.leadingRule || p.bottomRule || p.runs.length!==1 || !p.exactLineHeightPt)return;
+    const {text,style}=p.runs[0];
+    const f=observed.get(p.id), g=native.fields.get(p.id);
+    if(!g?.laneWidthMm || !f || f.lines!==1 || f.text!==text || !f.sizePt ||
+      !f.firstWidthPt || f.firstWidthPt<58 || f.firstWidthPt>210 ||
+      !style.bold || style.italic || style.underline || style.allCaps || style.backgroundColor ||
+      Math.abs(style.trackingPt??0)>.1 || /[\t\r\n]/u.test(text) ||
+      !/^(Trebuchet MS|Arial)$/u.test(style.font))continue;
+    const old=Math.round(style.sizePt*2)/2, intended=old+1.5;
+    const initial=style.horizontalScalePct??100;
+    const width=Math.round(initial*old/intended);
+    if(old<10 || old>11.5 || initial<99 || initial>124 || width<90 || width>120 ||
+      f.sizePt-old<2.15 || f.sizePt<intended || g.pitch-intended*20<36 ||
+      Math.abs(width*intended/(initial*old)-1)>.008)continue;
+    const lane=(g.laneWidthMm-(p.indentMm??0)-(p.rightIndentMm??0))*72/25.4;
+    const limits=cvPinnedBoldWordAdvance(text);
+    if(!limits || f.firstWidthPt>lane-8 || limits.some(v=>v.full*Math.max(intended*width,old*initial)/100>lane-14))continue;
+    plan.push({p,sizePt:intended,width});
+  }
+  if(plan.length<6)return;
+  for(const {p,sizePt,width} of plan){
+    const r=p.runs[0];
+    r.style={...r.style,sizePt,horizontalScalePct:width};
+  }
+}
+
+/** Parent-layout-independent width fit for compact ordinary location lines.
+ * The proof uses the existing browser measurement and the narrower of the
+ * two supported Word advances. Never widen or change font size/pagination. */
+export function projectMeasuredOpeningLocationAdvance(part: DocumentPart, flow: Flow) {
+  const page = flow.measuredBaselinesByPage?.[0];
+  if (part.id !== "cv" || part.layout.mode !== "classic" || flow.pages !== 2 ||
+      flow.freeReference || flow.measuredBaselinesByPage?.length !== 2 || !page?.length) return;
+  const seams = part.blocks.flatMap((b,i)=>b.kind === "page-break" ? [i] : []);
+  if (seams.length !== 1) return;
+  const seam = part.blocks[seams[0]];
+  if (seam.kind !== "page-break" || seam.id !== "cv.classic.page.2" || !seam.pageBreakBefore) return;
+  const opening = part.blocks.slice(0,seams[0]);
+  if (walkBlocks(opening).some(b => b.kind === "image" || b.kind === "paragraph-frame")) return;
+  const owners = opening.filter(b => b.kind === "section" && b.id === "cv.section.erfahrung");
+  const [owner] = owners;
+  if (owners.length !== 1 || owner.kind !== "section" || owner.width !== "full" ||
+      owner.startPage !== 1 || owner.contentIndentMm || owner.blocks.length < 4) return;
+  const proof = new Map(page.map(f => [f.id, f]));
+  if (proof.size !== page.length) return;
+  const rendered = measureNativeFlow({ ...part, blocks: opening }, proof, true);
+  if (!rendered || rendered.bottom > twips(part.page.heightMm - 4)) return;
+  const edits: { run: Paragraph["runs"][number]; width: number }[] = [];
+  for (const row of walkBlocks(owner.blocks)) {
+    if (row.kind !== "paragraph" || !/^cv[.]entry[.]erfahrung:[^.]+[.]place$/.test(row.id) ||
+        row.role !== "body" || row.align !== "left" || row.runs.length !== 1 || row.list ||
+        row.flowSurface || row.fieldControls || row.controlPlacement || row.rightIndentMm ||
+        !row.exactLineHeightPt) continue;
+    const run = row.runs[0], s = run.style;
+    const native = rendered.fields.get(row.id), observed = proof.get(row.id);
+    if (!native?.laneWidthMm || !observed || observed.lines !== 1 || observed.text !== run.text ||
+        !observed.firstWidthPt || observed.firstWidthPt < 24 || observed.firstWidthPt > 95 ||
+        s.bold || s.italic || s.allCaps || s.underline || s.backgroundColor || s.trackingPt ||
+        !/^(Arial|Trebuchet MS)$/.test(s.font) || !/^(111111|5D5D5D)$/.test(s.color) ||
+        !/^[\p{L}][\p{L} .’'\-]{4,24}$/u.test(run.text)) continue;
+    const size = Math.round(s.sizePt * 2) / 2, old = s.horizontalScalePct ?? 100;
+    if (size < 10.5 || size > 11.5 || old < 100 || old > 110) continue;
+    const faces = cvPinnedRegularWordAdvance(run.text);
+    if (!faces || faces.length !== 2) continue;
+    const nativeWidths = faces.map(f => f.full * size * old / 100);
+    const target = observed.firstWidthPt, minimum = Math.min(...nativeWidths);
+    if (minimum < target * 1.025 || minimum - target < .9 || minimum > target * 1.22) continue;
+    const width = Math.max(92, old - 7, Math.ceil(old * target / minimum));
+    if (old - width < 2) continue;
+    const lane = (native.laneWidthMm - (row.indentMm ?? 0)) * 72 / 25.4;
+    if (nativeWidths.some(w => w > lane - 12)) continue;
+    edits.push({ run, width });
+  }
+  if (edits.length < 4) return;
+  for (const { run, width } of edits)
+    run.style = { ...run.style, horizontalScalePct: width };
+}
+
+/** Reconcile undersized editable station headings by transferring a small
+ * amount of their existing horizontal scale into glyph height. The four
+ * profiles below have independent native fallback and line-box evidence.
+ * The standalone caller guarantees the native renderer emits Trebuchet even
+ * when a registered profile still carries a nominal serif style upstream. */
+export function projectMeasuredPracticeTitleHeight(part: DocumentPart, flow: Flow, template: string,
+    furtherOpticalHeight = false) {
+  const original = {
+    aurora: { from: 10.5, to: 11.5, pitch: 281 },
+    monoLuxe: { from: 10.5, to: 12, pitch: 310 },
+    gallery: { from: 11.5, to: 12.5, pitch: 310 },
+    edelDark: { from: 10.5, to: 12, pitch: 312 },
+  } as const;
+  const taller = {
+    colorful: { from: 11.5, to: 12.5, pitch: 310 },
+    verlauf2: { from: 11.5, to: 12.5, pitch: 312 },
+    verlauf3: { from: 11.5, to: 12.5, pitch: 312 },
+    edelDark: { from: 12, to: 13, pitch: 312 },
+  } as const;
+  const profiles = furtherOpticalHeight ? taller : original;
+  if (!Object.hasOwn(profiles, template)) return;
+  const profile = (profiles as Readonly<Record<string,{from:number;to:number;pitch:number}>>)[template];
+  const page = flow.measuredBaselinesByPage?.[0];
+  if (part.id !== "cv" || part.layout.mode !== "classic" || flow.pages !== 2 ||
+    flow.freeReference || flow.measuredBaselinesByPage?.length !== 2 || !page?.length) return;
+  const breaks = part.blocks.flatMap((b,i) => b.kind === "page-break" ? [i] : []);
+  if (breaks.length !== 1) return;
+  const seam = part.blocks[breaks[0]];
+  if (seam.kind !== "page-break" || seam.id !== "cv.classic.page.2" || !seam.pageBreakBefore) return;
+  const first = part.blocks.slice(0,breaks[0]);
+  if (walkBlocks(first).some(b => b.kind === "image" || b.kind === "paragraph-frame")) return;
+  const [section,duplicate] = first.filter(b => b.id === "cv.section.erfahrung");
+  if (section?.kind !== "section" || duplicate || section.width !== "full" ||
+    section.startPage !== 1 || section.contentIndentMm || section.blocks.length < 5) return;
+  const authors = new Map(page.map(f => [f.id, f]));
+  if (authors.size !== page.length) return;
+  // A wrapped heading introduces a different vertical cadence, including
+  // in earlier rows. Leave the typography of that cohort unchanged unless
+  // the wrapped layout has independent structural proof.
+  const titles=walkBlocks(section.blocks).filter(p=>p.kind==="paragraph" &&
+    /^cv[.]entry[.]erfahrung:[^.]+[.]title$/.test(p.id));
+  if (titles.length<5 || titles.some(p=>authors.get(p.id)?.lines!==1)) return;
+
+  const geometry = measureNativeFlow({ ...part, blocks:first }, authors, true);
+  if (!geometry || geometry.bottom > twips(part.page.heightMm - 4)) return;
+  const plan: { run: Paragraph["runs"][number]; width: number }[] = [];
+  for (const block of walkBlocks(section.blocks)) {
+    if (block.kind !== "paragraph" || !/^cv[.]entry[.]erfahrung:[^.]+[.]title$/.test(block.id) ||
+      block.role !== "body" || block.align !== "left" || block.runs.length !== 1 ||
+      block.list || block.fieldControls || block.controlPlacement || block.flowSurface ||
+      block.leadingRule || block.bottomRule || block.rightIndentMm || !block.exactLineHeightPt) continue;
+    const r = block.runs[0], s=r.style, f=authors.get(block.id), g=geometry.fields.get(block.id);
+    if (!f || !g?.laneWidthMm || f.lines !== 1 || f.text !== r.text || !f.firstWidthPt ||
+      f.firstWidthPt < 68 || f.firstWidthPt > 205 || !f.sizePt || f.sizePt-profile.to<.65 ||
+      r.text!==r.text.trim() || /[\t\r\n]/.test(r.text) || !s.bold || s.italic ||
+      s.underline || s.allCaps || s.backgroundColor || Math.abs(s.trackingPt??0)>.15 ||
+      Math.abs(s.baselineLiftHalfPt??0)>1 ||
+      (!/^(Trebuchet MS|Arial)$/.test(s.font) &&
+        !(s.font==="Times New Roman" && ["monoLuxe","edelDark"].includes(template))) ||
+      Math.round(s.sizePt*2)/2!==profile.from || g.pitch !== profile.pitch ||
+      profile.pitch-profile.to*20<36) continue;
+    const initial=s.horizontalScalePct??100;
+    const width=Math.round(initial*profile.from/profile.to);
+    if (initial<100 || initial>118 || width<90 || width>=initial ||
+      Math.abs(profile.to*width/(profile.from*initial)-1)>.008) continue;
+    const fits=cvPinnedBoldWordAdvance(r.text);
+    if (!fits) continue;
+    const edge=(g.laneWidthMm-(block.indentMm??0))*72/25.4;
+    const track=Math.max(0,s.trackingPt??0)*Array.from(r.text).length;
+    if (f.firstWidthPt>edge-10 || fits.some(v=>
+      v.full*Math.max(profile.from*initial,profile.to*width)/100+track > edge-12)) continue;
+    plan.push({run: r, width});
+  }
+  if (plan.length<5) return;
+  for (const {run,width} of plan) run.style={...run.style,sizePt:profile.to,horizontalScalePct:width};
+}
+
+/** Correct an increasing row gap only when the complete two-page opening
+ * reproduces the measured one-line date/title/place/description cadence.
+ * Move no seam, text or font; the correction is smaller than one point
+ * per three rows. The browser shape and the native room both remain intact. */
+export function projectMeasuredMildDatedCompression(
+    part: DocumentPart, flow: Flow, template: "serioes" | "studio",
+): boolean {
+  const measured = flow.measuredBaselinesByPage?.[0];
+  if (part.id !== "cv" || part.layout.mode !== "classic" || flow.pages !== 2 ||
+      flow.freeReference || flow.measuredBaselinesByPage?.length !== 2 ||
+      !measured || part.page.heightMm !== 297) return false;
+  const cut = part.blocks.findIndex(block =>
+    block.kind === "page-break" && block.id === "cv.classic.page.2" && block.pageBreakBefore);
+  if (cut < 1 || part.blocks.slice(cut + 1).some(block => block.kind === "page-break")) return false;
+  const opening = part.blocks.slice(0, cut);
+  const section = opening.at(-1);
+  if (section?.kind !== "section" || section.id !== "cv.section.erfahrung" ||
+      section.width !== "full" || section.startPage !== 1 || section.contentIndentMm ||
+      section.blocks.length !== 8 || walkBlocks(opening).some(
+        block => block.kind === "image" || block.kind === "paragraph-frame")) return false;
+  const proof = new Map(measured.map(row => [row.id, row]));
+  if (proof.size !== measured.length) return false;
+  const shadow = { ...part, blocks: opening };
+  const native = measureNativeFlow(shadow, proof);
+  if (!native || native.bottom > twips(part.page.heightMm - 5)) return false;
+  const rows: { tail: Paragraph; native: number; authored: number; after: number }[] = [];
+  const roles = ["date", "title", "place", "description"];
+  for (const entry of section.blocks) {
+    const rail = entry.kind === "entry" && entry.blocks.length === 1 ? entry.blocks[0] : undefined;
+    if (rail?.kind !== "table" || rail.id !== entry.id + ".dateRail" || rail.position ||
+        rail.bodyBoundary || rail.compactReadingBoundaries !== "one-twip" ||
+        rail.rows.length !== 1 || rail.rows[0].cells.length !== 2 ||
+        rail.rows[0].cellDecorations || rail.rows[0].cellRowSpans) return false;
+    const [date, body] = rail.rows[0].cells;
+    const tail = body[2];
+    if (date.length !== 1 || body.length !== 3 || tail?.kind !== "paragraph" ||
+        twips(tail.afterMm) !== 34 || Math.round((tail.exactLineHeightPt ?? 0) * 20) !== 263)
+      return false;
+    for (const [i, p] of [...date, ...body].entries()) {
+      const f = proof.get(p.id);
+      if (p.kind !== "paragraph" || p.id !== entry.id + "." + roles[i] ||
+          !f || f.lines !== 1 || !Number.isFinite(f.baselinePt) ||
+          p.runs.length !== 1 || !p.exactLineHeightPt ||
+          p.list || p.flowSurface || p.controlPlacement ||
+          /[\r\n\t]/.test(p.runs[0].text) ||
+          normalize(f.text) !== normalize(p.runs[0].text)) return false;
+    }
+    const measuredTail = native.fields.get(tail.id);
+    if (!measuredTail) return false;
+    rows.push({
+      tail, native: measuredTail.baseline, authored: proof.get(tail.id)!.baselinePt * 20,
+      after: tail.afterMm,
+    });
+  }
+  const residual = rows.map(row => row.native - row.authored);
+  const steps = residual.slice(1).map((v, i) => Math.round(v - residual[i]));
+  const stable = steps.filter(value => value >= 5 && value <= 8);
+  if (stable.length < 6 || residual.at(-1)! - residual[0] < 29 ||
+      residual.at(-1)! - residual[0] > 57) return false;
+  const shave = template === "serioes" ? 3 : 2;
+  for (const row of rows.slice(0, -1)) row.tail.afterMm = row.after - asMm(shave);
+  const projected = measureNativeFlow(shadow, proof);
+  const end = rows.at(-1)!;
+  const fitted = projected?.fields.get(end.tail.id)?.baseline;
+  if (!projected || fitted === undefined || projected.bottom > native.bottom ||
+      Math.abs(end.native - end.authored) - Math.abs(fitted - end.authored) < 10) {
+    for (const row of rows.slice(0, -1)) row.tail.afterMm = row.after;
+    return false;
+  }
+  return true;
+}
+
+/** Match an observed over-wide one-line Studio 2 title. Native line heights,
+ * date rail, order and editable text remain as authored. */
+export function projectMeasuredStudioTwoPracticeTitles(part: DocumentPart, flow: Flow): void {
+  const page = flow.measuredBaselinesByPage?.[0];
+  if (part.id !== "cv" || part.layout.mode !== "classic" || flow.pages !== 2 ||
+      flow.freeReference || flow.measuredBaselinesByPage?.length !== 2 || !page) return;
+  const seam = part.blocks.findIndex(block => block.kind === "page-break" &&
+    block.id === "cv.classic.page.2" && block.pageBreakBefore);
+  if (seam < 1 || part.blocks.slice(seam+1).some(block=>block.kind==="page-break")) return;
+  const first = part.blocks.slice(0, seam);
+  const practice = first.at(-1);
+  if (practice?.kind!=="section" || practice.id!=="cv.section.erfahrung" ||
+      practice.width!=="full" || practice.startPage!==1 || practice.contentIndentMm ||
+      practice.blocks.length!==8 || walkBlocks(first).some(b=>b.kind==="image" || b.kind==="paragraph-frame"))
+    return;
+  const authored=new Map(page.map(f=>[f.id,f]));
+  if (authored.size!==page.length) return;
+  const measured=measureNativeFlow({...part,blocks:first},authored,true);
+  if(!measured || measured.bottom>twips(part.page.heightMm-5)) return;
+  const plan:{p:Paragraph;w:Parameters<typeof plannedSharedSingleLineLift>[1];tracking:number}[]=[];
+  for(const e of practice.blocks) {
+    const table=e.kind==="entry" && e.blocks.length===1 ? e.blocks[0] : undefined;
+    if(table?.kind!=="table" || table.id!==e.id+".dateRail" || table.position ||
+       table.bodyBoundary || table.compactReadingBoundaries!=="one-twip" || table.rows.length!==1 ||
+       table.rows[0].cells.length!==2 || table.rows[0].cellDecorations || table.rows[0].cellRowSpans ||
+       table.rows[0].cells[1].length!==3) return;
+    const p=table.rows[0].cells[1][0];
+    if(p?.kind!=="paragraph" || p.id!==e.id+".title" || p.runs.length!==1 ||
+       p.role!=="body" || p.align!=="left" || p.flowSurface || p.list || p.fieldControls ||
+       p.controlPlacement || p.bottomRule || p.ruleColor || twips(p.indentMm ?? 0)!==283 || p.rightIndentMm ||
+       Math.round((p.exactLineHeightPt??0)*20)!==268 || twips(p.afterMm)!==28) return;
+    const r=p.runs[0], s=r.style, f=authored.get(p.id), g=measured.fields.get(p.id);
+    if(!f || !g?.laneWidthMm || g.row!==p || g.pitch!==268 || f.lines!==1 ||
+       normalize(r.text)!==normalize(f.text) || !r.text.trim() || /[\r\n\t]/.test(r.text) ||
+       !Number.isFinite(f.baselinePt) || !f.firstWidthPt || f.firstWidthPt<68 || f.firstWidthPt>170 ||
+       Math.round(s.sizePt*2)!==22 || s.horizontalScalePct!==90 || s.baselineLiftHalfPt ||
+       s.trackingPt || !s.bold || s.italic || s.underline || s.allCaps || s.backgroundColor) return;
+    const metric=cvPinnedBoldWordAdvance(r.text);
+    if(!metric || metric.length!==2) return;
+    const capacity=(g.laneWidthMm-5)*72/25.4-12;
+    const values=metric.map(m=>m.full*11*.90);
+    if(Math.max(...values,f.firstWidthPt)>capacity) return;
+    const nativeWidth=values[0];
+    const geometry=nativeWidth/f.firstWidthPt;
+    const letterGaps = Array.from(r.text).length-1;
+    const tracking=geometry>=1.025 && geometry<=1.14 && letterGaps>=12 &&
+      nativeWidth-.15*letterGaps>=f.firstWidthPt*.98 &&
+      Math.min(...values)-.15*letterGaps>=f.firstWidthPt*.91 ? -.15 : 0;
+    plan.push({p,tracking,w:{text:r.text,authoredBaselinePt:f.baselinePt,boxBaselinePt:g.baseline/20,
+      pitchTwips:g.pitch,originalHalfPt:0}});
+  }
+  if(plan.filter(p=>p.tracking===-.15).length<5) return;
+  for(const job of plan) {
+    const {p,tracking,w}=job;
+    if (tracking) p.runs[0].style={...p.runs[0].style,trackingPt:tracking};
+    // Use the existing individually witnessed renderer validation for a
+    // lift. It leaves nearly coincident rows unchanged.
+    if(plannedSharedSingleLineLift(p,w)===1)applyVerifiedSharedSingleLineLift(p,w);
+  }
+}
+
+/** Preserve normal page geometry while bringing stock Citrus practice
+ * titles/body up to a legible optical height at the same native advance. */
+export function projectCitrusPracticeReading(part: DocumentPart, flow: Flow) {
+  const page=flow.measuredBaselinesByPage?.[0];
+  if (part.id!=="cv" || part.layout.mode!=="classic" || part.page.heightMm!==297 ||
+      flow.pages!==2 || flow.freeReference || flow.measuredBaselinesByPage?.length!==2 ||
+      !page?.length) return;
+  const cut=part.blocks.findIndex(b=>b.kind==="page-break" && b.id==="cv.classic.page.2" && b.pageBreakBefore);
+  if (cut<1 || part.blocks.slice(cut+1).some(b=>b.kind==="page-break")) return;
+  const opening=part.blocks.slice(0,cut), section=opening.at(-1);
+  if (section?.kind!=="section" || section.id!=="cv.section.erfahrung" || section.startPage!==1 ||
+      section.width!=="full" || section.contentIndentMm || section.blocks.length!==8 ||
+      walkBlocks(opening).some(b=>b.kind==="image" || b.kind==="paragraph-frame")) return;
+  const authors=new Map(page.map(f=>[f.id,f]));
+  if (authors.size!==page.length) return;
+  const native=measureNativeFlow({...part,blocks:opening},authors,true);
+  if (!native || native.bottom>twips(part.page.heightMm-5)) return;
+  const plan:{row:Paragraph; witness:NonNullable<ReturnType<typeof planCitrusPracticeReading>>}[]=[];
+  let prevTitle:number|undefined;
+  let prevDescriptionLines=1, wrapped=0;
+  const wrap = import.meta.env.VITE_CV_CITRUS_TWO_DESCRIPTION_CADENCE_PILOT === "1";
+  for (const entry of section.blocks) {
+    const t=entry.kind==="entry" && entry.blocks.length===1 ? entry.blocks[0] : undefined;
+    if (t?.kind!=="table" || t.id!==entry.id+".dateRail" || t.position || t.bodyBoundary ||
+        t.compactReadingBoundaries!=="one-twip" || t.rows.length!==1 || t.rows[0].cells.length!==2 ||
+        t.rows[0].cells[0].length!==1 || t.rows[0].cells[1].length!==3 || t.rows[0].cellDecorations ||
+        t.rows[0].cellRowSpans) return;
+    for (const [i,role] of [[0,"title"],[2,"description"]] as const) {
+      const row=t.rows[0].cells[1][i];
+      if (row?.kind!=="paragraph" || row.id!==entry.id+"."+role) return;
+      const a=authors.get(row.id), g=native.fields.get(row.id);
+      if (!a || !g?.laneWidthMm || g.row!==row || row.runs.length!==1 ||
+          (i===2 && twips(row.afterMm)===0 && entry!==section.blocks.at(-1))) return;
+      if (i===0) {
+        const extra = wrap && prevDescriptionLines===2 ? 12.71 : 0;
+        if (prevTitle!==undefined && (a.baselinePt-prevTitle-extra<42.5 ||
+            a.baselinePt-prevTitle-extra>43.25))return;
+        prevTitle=a.baselinePt;
+      } else {
+        prevDescriptionLines=a.lines;
+        // Only the pre-existing native font fit owns the wrapped line;
+        // this pass can still restore ink height on adjacent one-line rows.
+        if(wrap && a.lines===2) {
+          if(++wrapped>2 || normalize(a.text)!==normalize(row.runs[0].text) ||
+            Math.round((row.exactLineHeightPt??0)*20)!==254 || row.list || row.flowSurface ||
+            /[\r\n]/.test(row.runs[0].text))return;
+          continue;
+        }
+      }
+      const size=Math.round(row.runs[0].style.sizePt*2)/2;
+      const topside=g.pitch/20-(size+1);
+      if(topside<2.1)return;
+      const adv=(i===0?cvPinnedBoldWordAdvance:cvPinnedRegularWordAdvance)(row.runs[0].text);
+      const w=planCitrusPracticeReading(row,a,(g.laneWidthMm-(row.indentMm??0))*72/25.4,adv);
+      if(!w)return;
+      plan.push({row,witness:w});
+    }
+  }
+  for(const {row,witness} of plan)applyCitrusPracticeReading(row,witness);
+}
+
+/** Transfer the authored dark, upright date hierarchy without borrowing
+ * room from the practice title or changing page breaks. */
+export function projectCitrusDateInk(part:DocumentPart,flow:Flow) {
+  const a=flow.measuredBaselinesByPage?.[0];
+  if (part.id!=="cv" || part.layout.mode!=="classic" || part.page.heightMm!==297 ||
+      flow.pages!==2 || flow.freeReference || flow.measuredBaselinesByPage?.length!==2 || !a) return;
+  const breakAt=part.blocks.findIndex(b=>b.kind==="page-break" && b.id==="cv.classic.page.2" && b.pageBreakBefore);
+  if(breakAt<1||part.blocks.slice(breakAt+1).some(b=>b.kind==="page-break"))return;
+  const opening=part.blocks.slice(0,breakAt), section=opening.at(-1);
+  if(section?.kind!=="section" || section.id!=="cv.section.erfahrung" || section.startPage!==1 ||
+     section.width!=="full" || section.contentIndentMm || section.blocks.length!==8 ||
+     walkBlocks(opening).some(b=>b.kind==="image" || b.kind==="paragraph-frame"))return;
+  const map=new Map(a.map(f=>[f.id,f]));
+  if(map.size!==a.length)return;
+  const g=measureNativeFlow({...part,blocks:opening},map,true);
+  if(!g || g.bottom>twips(part.page.heightMm-5))return;
+  const plan:{r:Paragraph;m:NonNullable<ReturnType<typeof planCitrusDateInk>>}[]=[];
+  let prev:number|undefined;
+  for(const entry of section.blocks){
+    const table=entry.kind==="entry" && entry.blocks.length===1 ? entry.blocks[0]:undefined;
+    if(table?.kind!=="table" || table.id!==entry.id+".dateRail" || table.position || table.bodyBoundary ||
+       table.compactReadingBoundaries!=="one-twip" || table.rows.length!==1 ||
+       table.rows[0].cells.length!==2 || table.rows[0].cells[0].length!==1 ||
+       table.rows[0].cellDecorations || table.rows[0].cellRowSpans || table.decoration?.paddingXMm!==0)return;
+    const row=table.rows[0].cells[0][0];
+    if(row?.kind!=="paragraph" || row.id!==entry.id+".date")return;
+    const f=map.get(row.id),o=g.fields.get(row.id);
+    if(!f || !o?.laneWidthMm || o.row!==row)return;
+    const delta=o.baseline/20-f.baselinePt;
+    if(prev!==undefined && (prev-delta<.10 || prev-delta>.25))return;
+    prev=delta;
+    const m=planCitrusDateInk(row,f,o.baseline/20,o.laneWidthMm*72/25.4);
+    if(!m)return;
+    plan.push({r:row,m});
+  }
+  for(const {r,m} of plan)applyCitrusDateInk(r,m);
+}
+
+/** The final contact row carries the same editable label and value in both
+ * outputs. Move part of its existing lead below the row to match the
+ * authored baseline, without borrowing space from the school section. */
+export function projectMeasuredBirthRowSpacing(part: DocumentPart, flow: Flow) {
+  const page=flow.measuredBaselinesByPage?.[0];
+  if (part.id!=="cv" || part.layout.mode!=="classic" || flow.pages!==2 ||
+      flow.freeReference || flow.measuredBaselinesByPage?.length!==2 ||
+      part.page.heightMm!==297 || !page?.length) return;
+  const seam=part.blocks.findIndex(b=>b.kind==="page-break" && b.id==="cv.classic.page.2" && b.pageBreakBefore);
+  if (seam<1 || part.blocks.slice(seam+1).some(b=>b.kind==="page-break")) return;
+  const opening=part.blocks.slice(0,seam);
+  if(walkBlocks(opening).some(b=>b.kind==="image" || b.kind==="paragraph-frame")) return;
+  const [section,duplicate]=opening.filter(b=>b.id==="cv.section.person");
+  const table=section?.kind==="section" && !duplicate && section.startPage===1 &&
+    section.width==="full" && section.blocks.length===1 ? section.blocks[0]:undefined;
+  if (table?.kind!=="table" || table.id!=="cv.person.contact" || table.position || table.bodyBoundary ||
+      table.rows.length!==3 || table.rows.some(r=>r.cellRowSpans || r.cellDecorations ||
+        r.spanContactColumns || r.cells.length!==2)) return;
+  const last=table.rows[2];
+  if (last.cells.some(c=>c.length!==1)) return;
+  const [label,value]=last.cells.map(c=>c[0]);
+  if (label?.kind!=="paragraph" || value?.kind!=="paragraph" ||
+      label.id!=="cv.person.geburtsdatum.label" || value.id!=="cv.person.geburtsdatum" ||
+      !value.exactLineHeightPt ||
+      [label,value].some(p=>p.role!=="body" || p.align!=="left" || p.runs.length!==1 ||
+        p.list || p.flowSurface || p.fieldControls || p.controlPlacement || p.bottomRule ||
+        p.ruleColor || p.leadingRule || p.afterMm!==0 || ![68,69,76].includes(twips(p.beforeMm)) ||
+        !Number.isFinite(p.exactLineHeightPt??p.minimumLineHeightPt) ||
+        Boolean(p.runs[0]?.style.baselineLiftHalfPt) || p.runs[0]?.style.bold ||
+        p.runs[0]?.style.italic || p.runs[0]?.style.backgroundColor)) return;
+  if (twips(label.beforeMm)!==twips(value.beforeMm) || label.runs[0].text!=="Geburtsdatum:" ||
+      !/^[0-9]{1,2}\.[0-9]{1,2}\.[0-9]{4}$/u.test(value.runs[0].text)) return;
+  const authored=new Map(page.map(p=>[p.id,p]));
+  if (authored.size!==page.length) return;
+  const date=authored.get(value.id);
+  if (!date || date.lines!==1 || normalize(date.text)!==normalize(value.runs[0].text) ||
+      !Number.isFinite(date.baselinePt) || !date.firstWidthPt) return;
+  const shadow={...part,blocks:opening};
+  const prior=measureNativeFlow(shadow,authored,true);
+  const y=prior?.fields.get(value.id), l=prior?.fields.get(label.id);
+  if (!prior || !y?.laneWidthMm || !l?.laneWidthMm || ![267,268,297,298].includes(y.pitch) ||
+      Math.abs(l.baseline-y.baseline)>55 || date.firstWidthPt+8>y.laneWidthMm*72/25.4) return;
+  const residual=y.baseline-date.baselinePt*20;
+  if (residual<47 || residual>143) return;
+  const transfer=60;
+  const originals=[{p:label,before:label.beforeMm},{p:value,before:value.beforeMm}];
+  for(const {p,before} of originals){p.beforeMm=asMm(twips(before)-transfer);p.afterMm=asMm(transfer);}
+  const next=measureNativeFlow(shadow,authored,true);
+  const after=next?.fields.get(value.id)?.baseline;
+  const samePace=!!next && Math.abs(next.bottom-prior.bottom)<=1 &&
+    [...prior.fields.entries()].every(([id,f]) => {
+      if(id===label.id||id===value.id)return true;
+      const z=next.fields.get(id);
+      return !!z&&Math.abs(f.baseline-z.baseline)<=1;
+    });
+  if (!samePace || after===undefined || Math.abs(after-y.baseline+transfer)>1 ||
+      Math.abs(after-date.baselinePt*20)>Math.abs(residual)-35) {
+    for(const {p,before} of originals){p.beforeMm=before;p.afterMm=0;}
+  }
+}
+
+/** Keep the editable Citrus contact block together. Use existing space
+ * beneath the heading to align the contact rows with the authored flow,
+ * compensating before the first body heading so later sections do not move. */
+export function projectCitrusContactBlockSpacing(part: DocumentPart, flow: Flow) {
+  const page = flow.measuredBaselinesByPage?.[0];
+  if (part.id !== "cv" || part.layout.mode !== "classic" || flow.pages !== 2 ||
+      flow.freeReference || part.page.heightMm !== 297 || !page?.length) return;
+  const seam = part.blocks.findIndex(b => b.kind === "page-break" &&
+    b.id === "cv.classic.page.2" && b.pageBreakBefore);
+  if (seam < 1) return;
+  const opening = part.blocks.slice(0, seam);
+  const all = walkBlocks(opening);
+  if (all.some(b => b.kind === "image" || b.kind === "paragraph-frame")) return;
+  const [section, duplicate] = opening.filter(b => b.id === "cv.section.person");
+  const table = section?.kind === "section" && !duplicate &&
+    section.startPage === 1 && section.width === "full" && section.blocks.length === 1
+    ? section.blocks[0] : undefined;
+  const name = all.find(b => b.id === "cv.person.name");
+  const first = all.find(b => b.kind === "paragraph" &&
+    /^cv\.section\.(?!person\.)[^.]+\.heading$/.test(b.id));
+  if (table?.kind !== "table" || table.id !== "cv.person.contact" || table.position ||
+      table.bodyBoundary || table.rows.length !== 3 ||
+      table.rows.some(r => r.cellRowSpans || r.cellDecorations || r.spanContactColumns ||
+        r.cells.length !== 2 || r.cells.some(c => c.length !== 1)) ||
+      name?.kind !== "paragraph" || name.runs.length < 1 || name.runs.length > 5 || name.flowSurface ||
+      name.bottomRule || name.ruleColor || first?.kind !== "paragraph" ||
+      (first.flowSurface?.paddingYMm ?? 0) !== 0 || first.flowSurface?.spacingOwner ||
+      first.ruleColor || twips(name.afterMm) < 300 ||
+      twips(first.beforeMm) < 100) return;
+  const contact = table.rows.flatMap(r => r.cells.map(c => c[0]));
+  const roles = [
+    "cv.person.address", "cv.person.place", "cv.person.phone", "cv.person.email",
+    "cv.person.geburtsdatum.label", "cv.person.geburtsdatum",
+  ];
+  if (!contact.every((p, i): p is Paragraph => p.kind === "paragraph" &&
+      p.id === roles[i] && p.runs.length === 1 && !p.flowSurface &&
+      !p.bottomRule && !p.ruleColor && !!p.exactLineHeightPt && p.align === "left")) return;
+  const [address, place, phone, email, label, date] = contact;
+  if (contact.slice(0, 4).some(p => p.beforeMm || p.afterMm) ||
+      [label, date].some(p => twips(p.afterMm) !== 60) ||
+      !/^[0-9]{1,2}\.[0-9]{1,2}\.[0-9]{4}$/u.test(date.runs[0].text)) return;
+  const authored = new Map(page.map(p => [p.id, p]));
+  const shadow = {...part, blocks: opening};
+  const prior = measureNativeFlow(shadow, authored, true);
+  if (!prior || authored.size !== page.length || authored.get(name.id)?.lines !== 1 ||
+      normalize(authored.get(name.id)?.text ?? "") !== normalize(name.runs.map(r => r.text).join(""))) return;
+  for (const [p, adjustment] of [[address, 80], [place, 80], [phone, 80], [email, 80], [date, 60]] as const) {
+    const baseline = authored.get(p.id), field = prior.fields.get(p.id);
+    if (!baseline || !field?.laneWidthMm || baseline.lines !== 1 ||
+        normalize(baseline.text) !== normalize(p.runs[0].text) ||
+        !baseline.firstWidthPt || baseline.firstWidthPt + 8 > field.laneWidthMm * 72 / 25.4 ||
+        !Number.isFinite(baseline.baselinePt)) return;
+    const diff = field.baseline - baseline.baselinePt * 20;
+    if (!(diff >= adjustment * .65 && diff <= adjustment + 90)) return;
+  }
+  const edits = [
+    {p:name, k:"afterMm", delta:-80}, {p:first, k:"beforeMm", delta:80},
+    {p:label, k:"beforeMm", delta:20}, {p:label, k:"afterMm", delta:-20},
+    {p:date, k:"beforeMm", delta:20}, {p:date, k:"afterMm", delta:-20},
+  ] as const;
+  const originals = edits.map(({p, k}) => p[k]);
+  edits.forEach(({p,k,delta}, i) => { p[k] = asMm(twips(originals[i]) + delta); });
+  const after = measureNativeFlow(shadow, authored, true);
+  const preserved = !!after && Math.abs(after.bottom-prior.bottom) <= 1 &&
+    prior.fields.size === after.fields.size &&
+    [...prior.fields].every(([id, before]) => {
+      const expected = id === label.id || id === date.id ? 60 : roles.includes(id) ? 80 : 0;
+      const n = after.fields.get(id);
+      return !!n && n.pitch === before.pitch && n.laneWidthMm === before.laneWidthMm &&
+        Math.abs(n.baseline - before.baseline + expected) <= 1;
+    });
+  if (!preserved) edits.forEach(({p,k}, i) => { p[k] = originals[i]; });
+}
+
+/** Align an entire measured practice rail without altering line boxes.
+ * A shared displacement is allowed only on an intact, single-line cohort;
+ * word wrapping or a different pagination silently leaves the old layout. */
+export function projectMeasuredPracticeRailPhase(part: DocumentPart, flow: Flow, template: string) {
+  const profile = Object.hasOwn(phaseProfiles, template) ? phaseProfiles[template] : undefined;
+  const page = flow.measuredBaselinesByPage?.[0];
+  if (!profile || part.id !== "cv" || part.layout.mode !== "classic" ||
+      flow.pages !== 2 || flow.freeReference || flow.measuredBaselinesByPage?.length !== 2 ||
+      part.page.heightMm !== 297 || !page?.length) return;
+  const seam = part.blocks.findIndex(b => b.kind === "page-break" &&
+    b.id === "cv.classic.page.2" && b.pageBreakBefore);
+  if (seam < 1 || part.blocks.slice(seam + 1).some(b => b.kind === "page-break")) return;
+  const opening = part.blocks.slice(0, seam);
+  if (walkBlocks(opening).some(b => b.kind === "paragraph-frame" || b.kind === "image")) return;
+  const [section, duplicate] = opening.filter(b => b.id === "cv.section.erfahrung");
+  if (section?.kind !== "section" || duplicate || section.width !== "full" ||
+      section.startPage !== 1 || section.contentIndentMm) return;
+  const authors = new Map(page.map(f => [f.id, f]));
+  if (authors.size !== page.length) return;
+  const bars = section.blocks.filter(b => b.kind === "entry");
+  const rows = walkBlocks(section.blocks).filter((b): b is Paragraph =>
+    b.kind === "paragraph" && openingPracticeInkRole(b.id) === profile.role);
+  if (rows.length < 5 || rows.length !== bars.length || rows.length > 10 ||
+      bars.some(entry => !rows.some(row => row.id === entry.id + "." + profile.role))) return;
+  const g = measureNativeFlow({...part, blocks: opening}, authors, true);
+  if (!g || g.bottom > twips(part.page.heightMm - 4)) return;
+  const planned: Array<{row: Paragraph; witness: MeasuredRailPhase}> = [];
+  for (const row of rows) {
+    const f = authors.get(row.id), n = g.fields.get(row.id), run = row.runs[0];
+    if (!f || !n?.laneWidthMm || !run || f.lines !== 1 || f.text !== run.text ||
+        !f.firstWidthPt || f.firstWidthPt > (n.laneWidthMm - (row.indentMm ?? 0)) * 72 / 25.4 - 5 ||
+        Math.round(run.style.sizePt * 2) !== profile.size || n.pitch !== profile.pitch ||
+        !Number.isFinite(f.baselinePt) || row.runs.length !== 1) return;
+    const before = run.style.baselineLiftHalfPt ?? 0;
+    const delta = n.baseline / 20 - before / 2 - f.baselinePt;
+    const witness: MeasuredRailPhase = {template, role: profile.role, text: f.text,
+      pitch: n.pitch, sizeHalfPt: profile.size, beforeHalfPt: before,
+      measurePt: delta, adjustmentHalfPt: profile.step};
+    if (!canApplyMeasuredRailPhase(row, witness)) return;
+    planned.push({row, witness});
+  }
+  for (const {row, witness} of planned) applyMeasuredRailPhase(row, witness);
+}
+
+/** The gradient date rail can render its editable prose wider in both native
+ * faces than the measured browser line. Recover part of that distance only
+ * when both face models agree, with no changes to paragraph boxes or text. */
+export function projectMeasuredGradientProseAdvance(part:DocumentPart, flow:Flow) {
+  const page=flow.measuredBaselinesByPage?.[0];
+  if(part.id!=="cv" || part.layout.mode!=="classic" || part.page.heightMm!==297 ||
+     flow.pages!==2 || flow.freeReference || flow.measuredBaselinesByPage?.length!==2 || !page) return;
+  const seam=part.blocks.findIndex(b=>b.kind==="page-break" && b.id==="cv.classic.page.2" && b.pageBreakBefore);
+  if(seam<1 || part.blocks.slice(seam+1).some(b=>b.kind==="page-break")) return;
+  const opening=part.blocks.slice(0,seam),practice=opening.at(-1);
+  if(practice?.kind!=="section" || practice.id!=="cv.section.erfahrung" ||
+     practice.width!=="full" || practice.startPage!==1 || practice.contentIndentMm ||
+     practice.blocks.length<6 || practice.blocks.length>10 ||
+     walkBlocks(opening).some(b=>b.kind==="image" || b.kind==="paragraph-frame")) return;
+  const evidence=new Map(page.map(f=>[f.id,f]));
+  if(evidence.size!==page.length)return;
+  const g=measureNativeFlow({...part,blocks:opening},evidence,true);
+  if(!g || g.bottom>twips(part.page.heightMm-4))return;
+  const set: Array<{run:Paragraph["runs"][number];pct:number}>= [];
+  for(const e of practice.blocks){
+    const t=e.kind==="entry" && e.blocks.length===1 ? e.blocks[0] : undefined;
+    if(t?.kind!=="table" || t.id!==e.id+".dateRail" || t.position || t.bodyBoundary ||
+       t.compactReadingBoundaries!=="one-twip" || t.rows.length!==1 || t.rows[0].cells.length!==2 ||
+       t.rows[0].cells[0].length!==1 || t.rows[0].cells[1].length!==3 ||
+       t.rows[0].cellDecorations || t.rows[0].cellRowSpans)return;
+    const p=t.rows[0].cells[1][2];
+    if(p.kind!=="paragraph" || p.id!==e.id+".description" || p.role!=="body" ||
+       p.align!=="left" || p.runs.length!==1 || p.list || p.flowSurface || p.ruleColor ||
+       p.fieldControls || p.controlPlacement || p.leadingRule || p.bottomRule)return;
+    const f=evidence.get(p.id), n=g.fields.get(p.id), run=p.runs[0], s=run.style;
+    const size=Math.round(s.sizePt*2)/2, w=s.horizontalScalePct??100;
+    if(!f || !n?.laneWidthMm || f.lines!==1 || f.text!==run.text ||
+       !f.firstWidthPt || f.firstWidthPt<315 || f.firstWidthPt>385 ||
+       !f.sizePt || f.sizePt<11.65 || f.sizePt>12.10 ||
+       n.pitch!==292 || size!==12 || s.baselineLiftHalfPt!==-1 ||
+       !Number.isInteger(w) || w<91 || w>105 || s.bold || s.italic || s.underline ||
+       s.allCaps || s.backgroundColor || Math.abs(s.trackingPt??0)>.001 ||
+       !/^[^\r\n\t]{40,125}$/u.test(run.text))continue;
+    const faces=cvRegularNativeAdvance(run.text,40);
+    if(!faces || faces.length!==2)continue;
+    const native=faces.map(x=>x.full*size*w/100);
+    const capacity=(n.laneWidthMm-(p.indentMm??0)-(p.rightIndentMm??0))*72/25.4;
+    if(native.some(x=>x>capacity+1 || x-f.firstWidthPt!<4) || f.firstWidthPt>capacity-5)continue;
+    const ratio=f.firstWidthPt/Math.min(...native);
+    if(ratio<.92 || ratio>.990)continue;
+    const proposed=Math.max(90, Math.round(w*Math.pow(ratio,.75)));
+    if(proposed>=w || w-proposed>5 || native.some(x=>x*proposed/w>capacity-3 ||
+       Math.abs(x*proposed/w-f.firstWidthPt!)>Math.abs(x-f.firstWidthPt!)-1))continue;
+    set.push({run,pct:proposed});
+  }
+  if(set.length<3)return;
+  for(const {run,pct} of set)run.style={...run.style,horizontalScalePct:pct};
+}
+
+/** Preserve single-line prose measured at the far edge of the gradient rail.
+ * The proof covers both fixed native faces and never squeezes a browser wrap. */
+export function fitMeasuredGradientNearEdgeLine(part:DocumentPart,flow:Flow) {
+  const page=flow.measuredBaselinesByPage?.[0];
+  if(part.id!=="cv" || part.layout.mode!=="classic" || flow.pages!==2 ||
+     flow.freeReference || flow.measuredBaselinesByPage?.length!==2 || !page)return;
+  const cut=part.blocks.findIndex(b=>b.kind==="page-break"&&b.pageBreakBefore&&b.id==="cv.classic.page.2");
+  if(cut<1 || part.blocks.slice(cut+1).some(b=>b.kind==="page-break"))return;
+  const practice=part.blocks[cut-1];
+  if(practice?.kind!=="section" || practice.id!=="cv.section.erfahrung" ||
+     practice.startPage!==1 || practice.width!=="full" || practice.contentIndentMm ||
+     practice.blocks.length!==8)return;
+  const g=new Map(page.map(f=>[f.id,f]));
+  const size=part.page.widthMm-part.page.margins.left-part.page.margins.right;
+  const plan:Array<{run:Paragraph["runs"][number]; width:number}>=[];
+  if(g.size!==page.length)return;
+  for(const e of practice.blocks){
+    const t=e.kind==="entry"&&e.blocks.length===1?e.blocks[0]:undefined;
+    if(t?.kind!=="table"||t.id!==e.id+".dateRail"||t.position||t.bodyBoundary||
+       t.rows.length!==1||t.rows[0].cells.length!==2||t.rows[0].cellDecorations||
+       t.rows[0].cellRowSpans||t.rows[0].cells[1].length!==3)return;
+    const row=t.rows[0].cells[1][2];
+    if(row.kind!=="paragraph"||row.id!==e.id+".description")return;
+    const a=g.get(row.id),r=row.runs[0],s=r?.style;
+    if(a?.lines!==1 || !a.firstWidthPt || a.firstWidthPt<=401 || a.firstWidthPt>=405 ||
+       row.role!=="body" || row.align!=="left" || row.runs.length!==1 || row.fieldControls ||
+       row.flowSurface || row.controlPlacement || row.list || row.ruleColor || row.bottomRule ||
+       row.leadingRule || row.rightIndentMm || Math.round((row.exactLineHeightPt??0)*20)!==292 ||
+       !s || s.bold || s.italic || s.underline || s.allCaps || s.backgroundColor ||
+       s.baselineLiftHalfPt || s.trackingPt || s.horizontalScalePct!==undefined ||
+       Math.round(s.sizePt*2)!==24 || a.text!==r.text || !/^[^\t\r\n]{48,125}$/u.test(a.text))continue;
+    const [,cell]=tableColumnWidths(t,t.widthMm??size-(t.indentMm??0));
+    const pad=t.decoration?.paddingXMm??2;
+    const box=(twips(cell)-twips(row.indentMm??0)-2*twips(pad))/20;
+    if(box<405 || box>410 || a.firstWidthPt>box+1)return;
+    const models=cvRegularNativeAdvance(r.text,48)?.map(x=>x.full*12);
+    if(!models || models.some(x=>x<box+6) || models[0]<a.firstWidthPt+10)continue;
+    const maximum=Math.max(...models);
+    const width=Math.floor((box-2)*100/maximum);
+    if(width<88 || width>90 || models.some(x=>x*width/100<a.firstWidthPt!*.945))continue;
+    plan.push({run:r,width});
+  }
+  if(plan.length!==1)return;
+  // This checked run uses the existing narrow editable-prose serializer proof.
+  setMeasuredColorfulRun(plan[0].run,plan[0].width);
+}
+
+/** Match the browser's natural hyphen/word break without inserting a hard
+ * break into the editable name. Transfer space within the name row only
+ * if the text in every subsequent row keeps its prior baseline. */
+export function projectMeasuredColorfulWrappedName(part:DocumentPart, flow:Flow) {
+  const observed=flow.measuredBaselinesByPage?.[0];
+  if(part.id!=="cv" || part.layout.mode!=="classic" || flow.pages!==2 ||
+     flow.freeReference || !observed || flow.measuredBaselinesByPage?.length!==2) return;
+  const seam=part.blocks.findIndex(b=>b.kind==="page-break" && b.id==="cv.classic.page.2");
+  if(seam<=0 || part.blocks.slice(seam+1).some(b=>b.kind==="page-break"))return;
+  const opening=part.blocks.slice(0,seam);
+  if(walkBlocks(opening).some(b=>b.kind==="image" || b.kind==="paragraph-frame"))return;
+  const row=opening.find(b=>b.id==="cv.person.name");
+  const f=observed.find(g=>g.id==="cv.person.name");
+  if(row?.kind!=="paragraph" || row.role!=="heading" || row.align!=="left" || row.list ||
+     row.flowSurface || row.bottomRule || row.controlPlacement || row.runs.length!==3 ||
+     row.runs[1].text!==" " || !row.exactLineHeightPt || !f || f.lines!==2 ||
+     f.firstNameLineEnd===undefined || !Number.isInteger(f.firstNameLineEnd) ||
+     !f.firstWidthPt || f.firstWidthPt<200 || f.firstWidthPt>320 ||
+     !f.sizePt || f.sizePt<22 || f.sizePt>27) return;
+  const text=row.runs.map(r=>r.text).join("");
+  if(text!==f.text || text.length<29 || text.length>65 || !/^[\p{L}\p{M} .’'-]+$/u.test(text))return;
+  const prefix=text.slice(0,f.firstNameLineEnd).trimEnd(), suffix=text.slice(f.firstNameLineEnd);
+  if(!prefix || suffix!==suffix.trim() || !suffix || !/[- ]$/u.test(text.slice(0,f.firstNameLineEnd)))return;
+  const token=suffix.match(/^[\p{L}\p{M}’']+-?/u)?.[0];
+  if(!token)return;
+  const sty=row.runs[0].style;
+  const size=Math.round(sty.sizePt*2)/2, tracking=Math.round((sty.trackingPt??0)*20)/20;
+  if(size<20 || size>23 || tracking<-.75 || tracking>.01 ||
+     row.runs.some(r=>!r.style.bold || r.style.italic || r.style.allCaps || r.style.underline ||
+       r.style.horizontalScalePct || r.style.baselineLiftHalfPt || r.style.backgroundColor ||
+       r.style.sizePt!==sty.sizePt || r.style.trackingPt!==sty.trackingPt ||
+       !/^(Arial|Trebuchet MS)$/u.test(r.style.font)))return;
+  const widths=(s:string)=>cvPinnedBoldWordAdvance(s)?.map(v=>v.full*size+tracking*Array.from(s).length);
+  const ext=prefix.endsWith("-") ? prefix+token : prefix+" "+token;
+  const a=widths(prefix), b=widths(ext), c=widths(suffix), d=widths(text);
+  if(!a || !b || !c || !d)return;
+  const min=Math.max(...a,...c)+3, max=Math.min(...b)-3;
+  const span=(part.page.widthMm-part.page.margins.left-part.page.margins.right-(row.indentMm??0))*72/25.4;
+  const priorWidth=span-(row.rightIndentMm??0)*72/25.4;
+  const capacity=Math.round((min+max)*10)/20;
+  if(min>=max || capacity<215 || capacity>330 || capacity>priorWidth-30 ||
+     d.some(v=>v>priorWidth-2) || Math.abs(capacity-f.firstWidthPt)>22) return;
+  const lookup=new Map(observed.map(z=>[z.id,z]));
+  if(lookup.size!==observed.length)return;
+  const shadow={...part,blocks:opening};
+  const before=measureNativeFlow(shadow,lookup,true);
+  const previous=before?.fields.get(row.id);
+  if(!before || !previous || before.bottom>twips(part.page.heightMm-5))return;
+  const delta=Math.round(f.baselinePt*20-previous.baseline);
+  if(delta<45 || delta>170)return;
+  const transfer=Math.min(105,Math.round(delta*.88),twips(row.afterMm)-22);
+  if(transfer<35)return;
+  const previousProps={rightIndentMm:row.rightIndentMm,beforeMm:row.beforeMm,afterMm:row.afterMm};
+  row.rightIndentMm=asMm(Math.round((span-capacity)*20));
+  row.beforeMm=asMm(Math.max(previous.previousAfter,previous.originalBefore)+transfer);
+  row.afterMm=asMm(twips(row.afterMm)-transfer);
+  const after=measureNativeFlow(shadow,lookup,true);
+  if(!after || Math.abs(after.bottom-before.bottom)>1 ||
+     after.fields.size!==before.fields.size ||
+     [...before.fields].some(([id,g])=>{
+       const v=after.fields.get(id);
+       return !v || Math.abs(v.baseline-g.baseline-(id===row.id?transfer:0))>1;
+     })) Object.assign(row,previousProps);
+}
+
+/** Calibrate only a witnessed, regular first-sheet practice run. A portrait
+ * can shift the whole block as well as its row pitch; require independent
+ * school and practice ink evidence before moving the opening. */
+export function projectStudioTwoMeasuredFirstOpening(part:DocumentPart,flow:Flow,portrait:boolean) {
+  const page=flow.measuredBaselinesByPage?.[0], bottom=flow.pageInkBottomMm?.[0];
+  if (part.id!=="cv" || part.layout.mode!=="classic" || part.page.heightMm!==297 ||
+      flow.pages!==2 || flow.measuredBaselinesByPage?.length!==2 || flow.freeReference ||
+      !page?.length || !Number.isFinite(bottom)) return;
+  const seam=part.blocks.findIndex(b=>b.kind==="page-break");
+  if (seam<1 || part.blocks[seam].id!=="cv.classic.page.2" ||
+      part.blocks.slice(seam+1).some(b=>b.kind==="page-break")) return;
+  const opening=part.blocks.slice(0,seam);
+  const practice=opening.at(-1), school=opening.find(b=>b.id==="cv.section.schule");
+  const contact=opening.find(b=>b.id==="cv.section.person");
+  if (practice?.kind!=="section" || practice.id!=="cv.section.erfahrung" || practice.width!=="full" ||
+      practice.contentIndentMm || practice.blocks.length<6 || practice.blocks.length>12 ||
+      school?.kind!=="section" || school.width!=="full" || school.blocks.length!==1 ||
+      contact?.kind!=="section" || !school.heading || !practice.heading ||
+      contact.blocks.length!==1 || contact.blocks[0].kind!=="table") return;
+  const table=contact.blocks[0];
+  const authored=new Map(page.map(f=>[f.id,f]));
+  if (authored.size!==page.length) return;
+  const shadow={...part,blocks:opening};
+  const native=measureNativeFlow(shadow,authored);
+  if (!native) return;
+  const get=(p:Paragraph)=>{
+    const f=authored.get(p.id);
+    const n=native.fields.get(p.id);
+    if(!f || n?.row!==p || !Number.isFinite(f.baselinePt) || p.runs.length!==1 ||
+      normalize(p.runs[0].text)!==normalize(f.text) || p.list) return;
+    return {f,n,w:f.baselinePt*20};
+  };
+  const rows: {desired:number; current:number; last:Paragraph}[]=[];
+  for(const e of practice.blocks) {
+    const rail=e.kind==="entry"&&e.blocks.length===1?e.blocks[0]:undefined;
+    if(rail?.kind!=="table" || rail.id!==e.id+".dateRail" || rail.position || rail.bodyBoundary ||
+        rail.compactReadingBoundaries!=="one-twip" || rail.rows.length!==1 ||
+        rail.rows[0].cellDecorations || rail.rows[0].cellRowSpans) return;
+    const [dates,body]=rail.rows[0].cells;
+    if(dates?.length!==1 || body?.length!==3) return;
+    const controls=[...dates,...body];
+    for(const [i,p] of controls.entries()) {
+      if(p.kind!=="paragraph" || p.id!==e.id+[".date",".title",".place",".description"][i] ||
+          !p.exactLineHeightPt || p.flowSurface || /[\r\n]/.test(p.runs[0]?.text??""))return;
+      const prev=get(p);
+      if(!prev || prev.f.lines!==(i===3?2:1))return;
+    }
+    const title=get(body[0] as Paragraph)!;
+    rows.push({desired:title.w,current:title.n.baseline,last:body[2] as Paragraph});
+  }
+  const increases=rows.slice(0,-1).map((r,i)=>Math.round(rows[i+1].desired-r.desired-(rows[i+1].current-r.current)));
+  const min=Math.min(...increases), max=Math.max(...increases);
+  if (min<6 || max>36 || max-min>4) return;
+  const oldTitleError=rows[0].desired-rows[0].current;
+  let lead=0;
+  if(portrait) {
+    const h=get(school.heading), p=get(practice.heading);
+    if(!h || !p || h.f.lines!==1 || p.f.lines!==1 ||
+      !table.afterMm || h.n.previousAfter!==twips(table.afterMm) || h.n.previousAfter<h.n.originalBefore ||
+      oldTitleError<twips(1.3) || oldTitleError>twips(2.8) || min<24) return;
+    const openingDeficit=Math.min(h.w-h.n.baseline,p.w-p.n.baseline,oldTitleError);
+    if (openingDeficit<twips(1.3))return;
+    lead=Math.min(twips(2.1),Math.round(openingDeficit));
+  } else if (Math.abs(oldTitleError)>twips(0.7) || max>14) return;
+  // Preserve room for the explicit page break and alternate font ink. The
+  // authored bottom and the predicted native footprint bound different risks.
+  const grew=increases.reduce((a,b)=>a+b,lead);
+  const seamLimit=twips(part.page.heightMm-part.page.margins.bottom-2);
+  if(native.bottom+grew>seamLimit || bottom!>part.page.heightMm-6) return;
+  if(lead) table.afterMm=asMm(twips(table.afterMm??0)+lead);
+  for(const [i,r] of rows.slice(0,-1).entries()) r.last.afterMm=asMm(twips(r.last.afterMm)+increases[i]);
+}
+
+/** Recover only the surplus inter-entry spacing at a witnessed, almost-full
+ * Citrus page-one seam. The next page, typography and page margins stay put. */
+export function projectCitrusDenseOpeningSeam(part: DocumentPart, flow: Flow) {
+  const a=flow.measuredBaselinesByPage?.[0], ink=flow.pageInkBottomMm?.[0];
+  if(part.id!=="cv" || part.layout.mode!=="classic" || part.layout.pagination ||
+     part.page.heightMm!==297 || flow.pages!==2 || flow.freeReference ||
+     flow.measuredBaselinesByPage?.length!==2 || !a || ink===undefined || !Number.isFinite(ink) ||
+     ink<282 || ink>291) return false;
+  const i=part.blocks.findIndex(b=>b.kind==="page-break");
+  const seam=part.blocks[i];
+  if(seam?.kind!=="page-break" || seam.id!=="cv.classic.page.2" ||
+     !seam.pageBreakBefore || seam.continuationMargin ||
+     part.blocks.slice(i+1).some(b=>b.kind==="page-break"))return false;
+  const head=part.blocks.slice(0,i), section=head.at(-1);
+  if(section?.kind!=="section" || section.id!=="cv.section.erfahrung" ||
+     section.startPage!==1 || section.width!=="full" || section.contentIndentMm ||
+     section.blocks.length<9 || section.blocks.length>11 ||
+     walkBlocks(head).some(b=>b.kind==="image" || b.kind==="paragraph-frame")) return false;
+  const proof=new Map(a.map(f=>[f.id,f]));
+  if(proof.size!==a.length)return false;
+  const estimate=measureNativeFlow({...part,blocks:head},proof);
+  if(!estimate)return false;
+  const rows:{title:string; prose:Paragraph; after:number; baseline:number}[]=[];
+  for(const b of section.blocks) {
+    const t=b.kind==="entry" && b.blocks.length===1 ? b.blocks[0] : undefined;
+    if(t?.kind!=="table" || t.id!==b.id+".dateRail" || t.position || t.bodyBoundary ||
+       t.compactReadingBoundaries!=="one-twip" || t.rows.length!==1 ||
+       t.rows[0].cellDecorations || t.rows[0].cellRowSpans ||
+       t.rows[0].cells.length!==2 || t.rows[0].cells[0].length!==1 ||
+       t.rows[0].cells[1].length!==3) return false;
+    const [date]=t.rows[0].cells[0], [title,place,prose]=t.rows[0].cells[1];
+    const all=[date,title,place,prose];
+    for(const [j,p] of all.entries()) {
+      const f=proof.get(p.id);
+      if(p.kind!=="paragraph" || !f || !Number.isFinite(f.baselinePt) ||
+         p.id!==b.id+"."+["date","title","place","description"][j] ||
+         f.lines!==(j===3?2:1) || p.runs.length!==1 || !p.exactLineHeightPt ||
+         p.list || p.flowSurface || !p.runs[0].text.trim() ||
+         normalize(f.text)!==normalize(p.runs[0].text)) return false;
+    }
+    if(prose.kind!=="paragraph")return false;
+    const after=twips(prose.afterMm);
+    if(after<18 || after>26)return false;
+    rows.push({title:title.id,prose,after,baseline:proof.get(title.id)!.baselinePt*20});
+  }
+  const deltas=rows.slice(0,-1).map((r,i)=>{
+    const u=estimate.fields.get(r.title)?.baseline, v=estimate.fields.get(rows[i+1].title)?.baseline;
+    return u===undefined || v===undefined ? NaN : (v-u)-(rows[i+1].baseline-r.baseline);
+  });
+  const min=Math.min(...deltas),max=Math.max(...deltas);
+  if(!Number.isFinite(min) || min<3 || max>14 || max-min>4 ||
+     estimate.bottom < twips(part.page.heightMm-part.page.margins.bottom-5) ||
+     estimate.bottom > twips(part.page.heightMm-part.page.margins.bottom+2)) return false;
+  // The Word table ending also consumes space. Allow a modest reserve beyond
+  // the measured repeated pitch error, without changing any text line boxes.
+  const active=rows.slice(0,-1);
+  const limit=twips(part.page.heightMm-part.page.margins.bottom-1);
+  const reservePerGap=Math.ceil((estimate.bottom-limit)/active.length);
+  const correction=Math.max(8,Math.round((min+max)/2)+2,reservePerGap);
+  if(correction>12)return false;
+  for(const r of active)r.prose.afterMm=asMm(r.after-correction);
+  const compact=measureNativeFlow({...part,blocks:head},proof);
+  const gained=estimate.bottom-(compact?.bottom??estimate.bottom);
+  if(!compact || Math.abs(gained-correction*active.length)>2 ||
+     compact.bottom>limit){
+    for(const r of active)r.prose.afterMm=asMm(r.after);
+    return false;
+  }
+  return true;
+}
+
+/** For the six-to-seven entry Studio 3 stock opening, restore only the
+ * measured practice-to-practice whitespace. Text, line breaks, later groups
+ * and the authoritative authored page seam remain native and editable. */
+export function projectStudioThreeMixedPracticePitch(part: DocumentPart, flow: Flow):boolean {
+  const a=flow.measuredBaselinesByPage?.[0], ink=flow.pageInkBottomMm?.[0];
+  if(part.id!=="cv" || part.layout.mode!=="classic" || part.page.heightMm!==297 ||
+    flow.pages!==2 || flow.freeReference || flow.measuredBaselinesByPage?.length!==2 ||
+    !a || ink===undefined || !Number.isFinite(ink) || ink<269 || ink>278 ||
+    part.page.heightMm-part.page.margins.bottom-ink<11) return false;
+  const cut=part.blocks.findIndex(b=>b.kind==="page-break");
+  const seam=part.blocks[cut];
+  if(seam?.kind!=="page-break" || seam.id!=="cv.classic.page.2" ||
+     !seam.pageBreakBefore || seam.continuationMargin ||
+     part.blocks.slice(cut+1).some(b=>b.kind==="page-break"))return false;
+  const head=part.blocks.slice(0,cut);
+  const section=head.find(b=>b.id==="cv.section.erfahrung");
+  if(section?.kind!=="section" || section.width!=="full" || section.startPage!==1 ||
+     section.contentIndentMm || section.blocks.length<5 || section.blocks.length>7 ||
+     !section.heading || section.heading.id!=="cv.section.erfahrung.heading" ||
+     walkBlocks(head).some(b=>b.kind==="image" || b.kind==="paragraph-frame")) return false;
+  const proof=new Map(a.map(f=>[f.id,f]));
+  if(proof.size!==a.length)return false;
+  const old=measureNativeFlow({...part,blocks:head},proof);
+  if(!old)return false;
+  const rows:{title:string;description:Paragraph;target:number}[]=[];
+  let singles=0, doubles=0;
+  for (const e of section.blocks) {
+    const t=e.kind==="entry"&&e.blocks.length===1?e.blocks[0]:undefined;
+    if(t?.kind!=="table" || t.id!==e.id+".dateRail" || t.position || t.bodyBoundary ||
+      t.compactReadingBoundaries!=="one-twip" || t.rows.length!==1 ||
+      t.rows[0].cellDecorations || t.rows[0].cellRowSpans || t.rows[0].minimumHeightMm!==undefined ||
+      t.rows[0].cells.length!==2 || t.rows[0].cells[0].length!==1 ||
+      t.rows[0].cells[1].length!==3)return false;
+    const [date]=t.rows[0].cells[0], [title,place,description]=t.rows[0].cells[1];
+    for(const [j,p] of [date,title,place,description].entries()){
+      const f=proof.get(p.id);
+      if(p.kind!=="paragraph" || !f || p.id!==e.id+"."+["date","title","place","description"][j] ||
+        !Number.isFinite(f.baselinePt) || (j===3 ? ![1,2].includes(f.lines):f.lines!==1) ||
+        p.runs.length!==1 || normalize(f.text)!==normalize(p.runs[0].text) ||
+        Math.round((p.exactLineHeightPt??0)*20)!==[248,268,248,263][j] ||
+        p.beforeMm || p.list || p.flowSurface || p.ruleColor || p.leadingRule || p.bottomRule ||
+        twips(p.afterMm)!==[28,0,28,0][j])return false;
+      if(j===3){if(f.lines===1)singles++;else doubles++;}
+    }
+    if(description.kind!=="paragraph")return false;
+    rows.push({title:title.id,description,target:proof.get(title.id)!.baselinePt*20});
+  }
+  if(!singles || !doubles || doubles<2)return false;
+  const gaps=rows.slice(0,-1).map((r,i)=>{
+    const u=old.fields.get(r.title)?.baseline,v=old.fields.get(rows[i+1].title)?.baseline;
+    return u===undefined || v===undefined ? NaN : rows[i+1].target-r.target-(v-u);
+  });
+  const low=Math.min(...gaps), high=Math.max(...gaps);
+  if(!Number.isFinite(low)||low<47||high>72||high-low>8)return false;
+  const restore=Math.min(62,Math.round(low));
+  for(const row of rows.slice(0,-1))row.description.afterMm=asMm(restore);
+  const next=measureNativeFlow({...part,blocks:head},proof), last=rows.at(-1)!;
+  const pre=old.fields.get(last.title)?.baseline,post=next?.fields.get(last.title)?.baseline;
+  if(!next || pre===undefined || post===undefined ||
+     Math.abs(next.bottom-old.bottom-restore*(rows.length-1))>1 ||
+     next.bottom>twips(part.page.heightMm-part.page.margins.bottom-5) ||
+     Math.abs(pre-last.target)-Math.abs(post-last.target)<twips(3)){
+    for(const row of rows.slice(0,-1))row.description.afterMm=0;
+    return false;
+  }
+  return true;
+}
+
+/** A tight one-page Horizon CV can lose a little whitespace at each rubric.
+ * Restore measured vertical rubric lead, not text, a section's membership,
+ * or font sizes. Verify the shared page budget before adopting the plan. */
+export function projectHorizonRubricLead(part:DocumentPart, flow:Flow):boolean {
+  const all=flow.horizonRubricLead, ink=flow.pageInkBottomMm?.[0];
+  if(part.id!=="cv" || part.layout.mode!=="classic" || flow.pages!==1 || flow.freeReference ||
+    !flow.tightPages?.includes(1) || !all?.length || ink===undefined || !Number.isFinite(ink) ||
+    ink<270 || ink>287 || part.page.heightMm!==297 ||
+    part.page.heightMm-part.page.margins.bottom-ink<3.75 ||
+    part.blocks.some(b=>b.kind==="page-break" || b.kind==="parallel-flow" || b.kind==="paragraph-frame"))
+    return false;
+  const sections=part.blocks.filter(b=>b.kind==="section" && b.id!=="cv.section.person");
+  const wanted=["cv.section.schule","cv.section.erfahrung","cv.section.sprachen",
+    "cv.section.hobbys","cv.section.staerken","cv.section.referenzen"];
+  if(sections.length!==wanted.length+1 || sections.slice(0,-1).some((s,i)=>s.id!==wanted[i]) ||
+    !/^cv[.]section[.]custom:[^.]+$/.test(sections.at(-1)?.id??"") ||
+    sections.some(b=>b.kind!=="section" || b.width!=="full" || b.startPage!==1 || b.contentIndentMm))return false;
+  const [school,practice,,,,reference,project]=sections;
+  if(school.kind!=="section" || school.blocks.length!==1 || practice.kind!=="section" ||
+    practice.blocks.length<2 || practice.blocks.length>4 || reference.kind!=="section" ||
+    project.kind!=="section" || project.blocks.length!==1)return false;
+  const hasManualLines=walkBlocks(practice.blocks).some(b=>b.kind==="paragraph" &&
+    b.id.endsWith(".description") && b.runs.length===1 &&
+    b.runs[0].text.includes("\n"));
+  if(!hasManualLines)return false;
+  const authored=new Map(all.map(x=>[x.id,x]));
+  if(authored.size!==all.length || all.some(f=>!Number.isFinite(f.baselinePt) || !Number.isInteger(f.lines) || f.lines>5))
+    return false;
+  const prior=measureNativeFlow(part,authored);
+  if(!prior)return false;
+  const targets=sections.map(s=>authored.get(s.id+".heading"));
+  if(targets.some(t=>!t || t.lines!==1))return false;
+  const goal=targets as Authored[];
+  const rows=goal.map(t=>prior.fields.get(t.id));
+  if(rows.some((f,i)=>!f || normalize(f.row.runs.map(r=>r.text).join(""))!==normalize(goal[i].text) ||
+    f.row.align!=="left" || f.row.runs.length!==1 || f.row.list ||
+    (f.row.flowSurface && (f.row.flowSurface.paddingXMm || f.row.flowSurface.paddingYMm ||
+      f.row.flowSurface.fillOpacity || f.row.flowSurface.outlineMm ||
+      !f.row.flowSurface.rule || f.row.flowSurface.rule.heightMm<0.4 || f.row.flowSurface.rule.heightMm>0.8)) ||
+    f.row.bottomRule || f.row.leadingRule || f.row.beforeMm>1.75))return false;
+  const last=goal.at(-1)!;
+  const deficit=last.baselinePt*20-prior.fields.get(last.id)!.baseline;
+  if(deficit<twips(7) || deficit>twips(20))return false;
+  const changes=new Map<Paragraph,number>();
+  let next=prior;
+  let total=0;
+  for(const target of goal) {
+    const f=next.fields.get(target.id)!;
+    const need=target.baselinePt*20-f.baseline;
+    if(need<twips(0.45))continue;
+    const increment=Math.min(twips(3.2),Math.round((need-twips(1.4))*.8));
+    if(increment<=0)continue;
+    const gap=Math.max(0,f.previousAfter-f.originalBefore);
+    const before=f.row.beforeMm;
+    f.row.beforeMm=asMm(f.originalBefore+gap+increment);
+    const trial=measureNativeFlow(part,authored);
+    if(!trial || trial.bottom>twips(part.page.heightMm-part.page.margins.bottom-4.75) ||
+      total+increment>twips(12.5)){
+      f.row.beforeMm=before; continue;
+    }
+    changes.set(f.row,before);next=trial;total+=increment;
+  }
+  const final=last.baselinePt*20-next.fields.get(last.id)!.baseline;
+  if(changes.size<4 || deficit-Math.abs(final)<twips(5) || final<twips(-0.5)){
+    for(const [p,before] of changes)p.beforeMm=before;
+    return false;
+  }
+  return true;
+}
+
+/** Correct the measured first physical sheet of the long reserved classic
+ * application flow. Edge loses the same gap at each table boundary; Verlauf
+ * already has the right row pitch but starts the entire body too early. */
+export function projectAuthoredClassicOpening(part: DocumentPart, flow: Flow, profile: "edge"|"colorful"){
+  const witness=flow.measuredBaselinesByPage?.[0];
+  const ink=flow.pageInkBottomMm?.[0];
+  if (part.id!=="cv" || part.layout.mode!=="classic" || part.page.heightMm!==297 ||
+      flow.pages!==2 || flow.measuredBaselinesByPage?.length!==2 ||
+      flow.freeReference || !witness?.length || !Number.isFinite(ink)) return;
+  const seam=part.blocks.findIndex(b=>b.kind==="page-break");
+  if(seam<0 || part.blocks[seam].id!=="cv.classic.page.2" ||
+     part.blocks.slice(seam+1).some(b=>b.kind==="page-break"))return;
+  const opening=part.blocks.slice(0,seam);
+  const education=opening.find(x=>x.id==="cv.section.schule");
+  const practice=opening.at(-1);
+  if(education?.kind!=="section"||education.width!=="full"||!education.heading||
+     education.contentIndentMm||education.blocks.length!==1||
+     practice?.kind!=="section"||practice.id!=="cv.section.erfahrung"||
+     practice.width!=="full"||practice.contentIndentMm||!practice.heading||
+     practice.blocks.length<7||practice.blocks.length>11)return;
+  const author=new Map(witness.map(x=>[x.id,x]));
+  if(author.size!==witness.length)return;
+  const native=measureNativeFlow({...part,blocks:opening},author);
+  if(!native)return;
+  const inspect=(p:Paragraph,max:number)=>{
+    const f=author.get(p.id), n=native.fields.get(p.id);
+    if(!f || n?.row!==p || p.runs.length!==1 || !Number.isFinite(f.baselinePt) ||
+       f.lines<1||f.lines>max||p.list||normalize(f.text)!==normalize(p.runs[0].text))return;
+    return {f,n,delta:f.baselinePt*20-n.baseline};
+  };
+  const school=inspect(education.heading,1), jobs=inspect(practice.heading,1);
+  if(!school||!jobs)return;
+  const pitch:{offset:number;tail:Paragraph}[]=[];
+  let wrappedTitles=0,wrappedProse=0;
+  for(const entry of practice.blocks){
+    const rail=entry.kind==="entry"&&entry.blocks.length===1?entry.blocks[0]:undefined;
+    if(rail?.kind!=="table" || rail.id!==entry.id+".dateRail" || rail.position ||
+       rail.bodyBoundary || rail.compactReadingBoundaries!=="one-twip"||
+       rail.rows.length!==1||rail.rows[0].cells.length!==2||rail.rows[0].cellDecorations||
+       rail.rows[0].cellRowSpans)return;
+    const [dates,body]=rail.rows[0].cells;
+    if(dates?.length!==1||body?.length!==3)return;
+    const paragraphs=[dates[0],...body];
+    let delta:number|undefined;
+    for(const [i,p] of paragraphs.entries()){
+      if(p.kind!=="paragraph"||p.id!==entry.id+[".date",".title",".place",".description"][i]||
+         !p.exactLineHeightPt||p.flowSurface||p.beforeMm||
+         /[\r\n]/.test(p.runs[0]?.text??""))return;
+      const v=inspect(p,[1,2,1,4][i]);if(!v)return;
+      if(i===1){delta=v.delta;if(v.f.lines===2)wrappedTitles++;}
+      if(i===3&&v.f.lines>=3)wrappedProse++;
+    }
+    if(delta===undefined)return;
+    pitch.push({offset:delta,tail:body[2] as Paragraph});
+  }
+  const paperEnd=part.page.heightMm-part.page.margins.bottom;
+  if(ink!>paperEnd-5)return;
+  if(profile==="edge"){
+    // The compact, text-only Edge sheet can lose a quarter millimetre per
+    // dated row even though its title and most descriptions fit on one line.
+    // Only change each observed gap; leave the contact, first row and seam.
+    if(import.meta.env.VITE_CV_EDGE_SHORT_RAIL_PITCH_PILOT==="1" &&
+       wrappedTitles===0 && wrappedProse===0 && pitch.length>=9 && ink!>=250 &&
+       Math.abs(school.delta)<=twips(.32) && Math.abs(jobs.delta)<=twips(.32) &&
+       Math.abs(pitch[0].offset)<=twips(.42)){
+      const widths=pitch.slice(0,-1).map((row,i)=>Math.round(pitch[i+1].offset-row.offset));
+      if(Math.min(...widths)>=12 && Math.max(...widths)<=16 &&
+         Math.max(...widths)-Math.min(...widths)<=3 &&
+         pitch.slice(0,-1).every(p=>twips(p.tail.afterMm)>=22 && twips(p.tail.afterMm)<=25)){
+        const add=widths.reduce((a,b)=>a+b,0);
+        if(native.bottom+add<twips(paperEnd-5)){
+          widths.forEach((g,i)=>{pitch[i].tail.afterMm=asMm(twips(pitch[i].tail.afterMm)+g);});
+          return;
+        }
+      }
+    }
+    if(wrappedTitles<2||wrappedProse<2||
+       Math.abs(school.delta)>twips(.55)||Math.abs(jobs.delta)>twips(.55)||
+       Math.abs(pitch[0].offset)>twips(.65))return;
+    const gaps=pitch.slice(0,-1).map((row,i)=>Math.round(pitch[i+1].offset-row.offset));
+    if(Math.min(...gaps)<twips(.48)||Math.max(...gaps)>twips(.68)||
+       Math.max(...gaps)-Math.min(...gaps)>twips(.11))return;
+    const total=gaps.reduce((a,b)=>a+b,0);
+    if(native.bottom+total>twips(paperEnd-5))return;
+    gaps.forEach((g,i)=>{pitch[i].tail.afterMm=asMm(twips(pitch[i].tail.afterMm)+g);});
+    return;
+  }
+  if(!wrappedTitles||!wrappedProse||
+     school.delta<twips(3.5)||school.delta>twips(5.2)||jobs.delta<twips(2.8)||jobs.delta>twips(4.6)||
+     school.n.previousAfter>school.n.originalBefore||
+     Math.abs(jobs.delta-school.delta)>twips(1.4)||
+     pitch.some(r=>Math.abs(r.offset-jobs.delta)>twips(.75))||
+     Math.max(...pitch.map(x=>x.offset))-Math.min(...pitch.map(x=>x.offset))>twips(.55))return;
+  const carry=Math.round((school.delta+jobs.delta)/2);
+  if(native.bottom+carry>twips(paperEnd-5))return;
+  education.heading.beforeMm=asMm(twips(education.heading.beforeMm)+carry);
+}
+
+/** Restore authored gaps, not font sizes, in a mixed-line Studio 2 practice
+ * opening. Absolute heading leads and the relative table pitch must each be
+ * witnessed on the same page before editing the native story. */
+export function projectStudioTwoMixedFirstOpening(part: DocumentPart, flow: Flow) {
+  const fields = flow.measuredBaselinesByPage?.[0];
+  const ink = flow.pageInkBottomMm?.[0];
+  if (part.id !== "cv" || part.layout.mode !== "classic" || part.page.heightMm !== 297 ||
+      flow.pages !== 2 || flow.measuredBaselinesByPage?.length !== 2 ||
+      flow.freeReference || !fields?.length || !Number.isFinite(ink)) return;
+  const seam = part.blocks.findIndex(b => b.kind === "page-break");
+  if (seam < 0 || part.blocks[seam].id !== "cv.classic.page.2" ||
+      part.blocks.slice(seam + 1).some(b => b.kind === "page-break")) return;
+  const opening = part.blocks.slice(0, seam);
+  const school = opening.find(b => b.id === "cv.section.schule");
+  const contact = opening.find(b => b.id === "cv.section.person");
+  const experience = opening.at(-1);
+  if (school?.kind !== "section" || school.width !== "full" || school.blocks.length !== 1 ||
+      !school.heading || school.contentIndentMm || contact?.kind !== "section" ||
+      contact.blocks.length !== 1 || contact.blocks[0].kind !== "table" ||
+      experience?.kind !== "section" || experience.id !== "cv.section.erfahrung" ||
+      experience.width !== "full" || experience.contentIndentMm || !experience.heading ||
+      experience.blocks.length < 6 || experience.blocks.length > 11) return;
+  const contactTable = contact.blocks[0], authored = new Map(fields.map(f => [f.id, f]));
+  if (authored.size !== fields.length) return;
+  const measure = () => measureNativeFlow({...part, blocks: opening}, authored);
+  const native = measure();
+  if (!native) return;
+  const match = (p: Paragraph) => {
+    const f = authored.get(p.id), n = native.fields.get(p.id);
+    return f && n?.row === p && Number.isFinite(f.baselinePt) && !p.list &&
+      p.runs.length === 1 && normalize(f.text) === normalize(p.runs[0].text)
+      ? { f, n, expected: f.baselinePt * TWIPS_PER_POINT } : undefined;
+  };
+  const schoolHeading = match(school.heading), practiceHeading = match(experience.heading);
+  if (!schoolHeading || !practiceHeading || schoolHeading.f.lines !== 1 ||
+      practiceHeading.f.lines !== 1 || !contactTable.afterMm ||
+      schoolHeading.n.previousAfter !== twips(contactTable.afterMm) ||
+      schoolHeading.n.previousAfter < schoolHeading.n.originalBefore ||
+      practiceHeading.n.previousAfter !== 0 || practiceHeading.n.originalBefore !== 0) return;
+  const schoolDeficit = Math.round(schoolHeading.expected - schoolHeading.n.baseline);
+  const practiceDeficit = Math.round(practiceHeading.expected - practiceHeading.n.baseline);
+  const secondLead = practiceDeficit - schoolDeficit;
+  if (schoolDeficit < twips(2.9) || schoolDeficit > twips(4.7) ||
+      secondLead < twips(1.1) || secondLead > twips(2.25)) return;
+  const rows: {expected: number; baseline: number; last: Paragraph}[] = [];
+  let mixed = false, ordinary = 0;
+  for (const entry of experience.blocks) {
+    const rail = entry.kind === "entry" && entry.blocks.length === 1 ? entry.blocks[0] : undefined;
+    if (rail?.kind !== "table" || rail.id !== entry.id + ".dateRail" || rail.position ||
+        rail.bodyBoundary || rail.compactReadingBoundaries !== "one-twip" ||
+        rail.rows.length !== 1 || rail.rows[0].cellDecorations || rail.rows[0].cellRowSpans) return;
+    const [dates, body] = rail.rows[0].cells;
+    if (dates?.length !== 1 || body?.length !== 3) return;
+    const run = [dates[0], ...body];
+    const matches: NonNullable<ReturnType<typeof match>>[] = [];
+    for (const [i, p] of run.entries()) {
+      if (p.kind !== "paragraph" || p.id !== entry.id + [".date", ".title", ".place", ".description"][i] ||
+          !p.exactLineHeightPt || p.flowSurface || /[\r\n]/.test(p.runs[0]?.text ?? "")) return;
+      const text = match(p), limit = [1,2,1,4][i];
+      if (!text || text.f.lines < 1 || text.f.lines > limit) return;
+      matches.push(text);
+    }
+    const title = matches[1], desc = matches[3];
+    if (title.f.lines === 2 && desc.f.lines >= 3) mixed = true;
+    if (title.f.lines === 1 && desc.f.lines === 2) ordinary++;
+    rows.push({expected: title.expected, baseline: title.n.baseline, last: body[2] as Paragraph});
+  }
+  if (!mixed || ordinary < 4) return;
+  const firstRailDeficit = rows[0].expected - rows[0].baseline;
+  if (Math.abs(firstRailDeficit - practiceDeficit) > twips(.45)) return;
+  const rowDeficits = rows.slice(0, -1).map((r, i) =>
+    Math.round(rows[i + 1].expected - r.expected - (rows[i + 1].baseline - r.baseline)));
+  if (Math.min(...rowDeficits) < twips(.42) || Math.max(...rowDeficits) > twips(.67) ||
+      Math.max(...rowDeficits) - Math.min(...rowDeficits) > twips(.13)) return;
+  const total = practiceDeficit + rowDeficits.reduce((a,b) => a+b,0);
+  const foot = part.page.heightMm - part.page.margins.bottom;
+  if (native.bottom + total > twips(foot - 6) || ink! > foot - 8) return;
+  contactTable.afterMm = asMm(twips(contactTable.afterMm) + schoolDeficit);
+  experience.heading.beforeMm = asMm(secondLead);
+  for (const [i,r] of rows.slice(0,-1).entries()) r.last.afterMm = asMm(twips(r.last.afterMm) + rowDeficits[i]);
+}
+
+/** A long opening may already have the correct row-to-row rhythm but begin
+ * too early. Separate this from the accumulating row-pitch profile. Restore
+ * only the spacing after the native contact table, leaving every row intact. */
+export function projectStudioTwoUniformOpeningLead(part: DocumentPart, flow: Flow) {
+  const pageOne = flow.measuredBaselinesByPage?.[0];
+  const bottom = flow.pageInkBottomMm?.[0];
+  if (part.id !== "cv" || part.layout.mode !== "classic" || part.page.heightMm !== 297 ||
+      flow.pages !== 2 || flow.measuredBaselinesByPage?.length !== 2 || flow.freeReference ||
+      !pageOne?.length || !Number.isFinite(bottom)) return;
+  const seam = part.blocks.findIndex(b => b.kind === "page-break");
+  if (seam < 0 || part.blocks[seam].id !== "cv.classic.page.2" ||
+      part.blocks.slice(seam + 1).some(b => b.kind === "page-break")) return;
+  const opening = part.blocks.slice(0, seam);
+  const contact = opening.find(b => b.id === "cv.section.person");
+  const edu = opening.find(b => b.id === "cv.section.schule");
+  const practices = opening.at(-1);
+  if (contact?.kind !== "section" || contact.blocks.length !== 1 ||
+      contact.blocks[0].kind !== "table" || edu?.kind !== "section" ||
+      edu.width !== "full" || edu.contentIndentMm || edu.blocks.length !== 1 || !edu.heading ||
+      practices?.kind !== "section" || practices.id !== "cv.section.erfahrung" ||
+      practices.width !== "full" || practices.contentIndentMm || !practices.heading ||
+      practices.blocks.length < 6 || practices.blocks.length > 10) return;
+  const authored = new Map(pageOne.map(f => [f.id,f]));
+  if (authored.size !== pageOne.length) return;
+  const native = measureNativeFlow({...part,blocks:opening},authored);
+  if (!native) return;
+  const table = contact.blocks[0];
+  const stable = (p: Paragraph, max: number) => {
+    const f = authored.get(p.id), n = native.fields.get(p.id);
+    if (!f || n?.row !== p || f.lines < 1 || f.lines > max || p.list ||
+        p.runs.length !== 1 || normalize(f.text) !== normalize(p.runs[0].text) ||
+        !Number.isFinite(f.baselinePt)) return;
+    return {f,n,deficit:f.baselinePt*TWIPS_PER_POINT-n.baseline};
+  };
+  const school = stable(edu.heading,1), work = stable(practices.heading,1);
+  if (!school || !work || !table.afterMm ||
+      school.n.previousAfter !== twips(table.afterMm) ||
+      school.n.originalBefore > school.n.previousAfter ||
+      school.deficit < twips(2) || school.deficit > twips(5) ||
+      work.deficit < twips(1.1) || work.deficit > twips(4.8) ||
+      Math.abs(school.deficit-work.deficit) > twips(2)) return;
+  const deficits: number[] = [];
+  let wrapped = 0;
+  for (const entry of practices.blocks) {
+    const rail = entry.kind === "entry" && entry.blocks.length === 1 ? entry.blocks[0] : undefined;
+    if (rail?.kind !== "table" || rail.id !== entry.id + ".dateRail" || rail.position ||
+        rail.bodyBoundary || rail.compactReadingBoundaries !== "one-twip" ||
+        rail.rows.length !== 1 || rail.rows[0].cellDecorations || rail.rows[0].cellRowSpans) return;
+    const [date, body] = rail.rows[0].cells;
+    if (date?.length !== 1 || body?.length !== 3) return;
+    const row = [date[0],...body];
+    for (const [i,p] of row.entries()) {
+      if (p.kind !== "paragraph" || p.id !== entry.id + [".date",".title",".place",".description"][i] ||
+          !p.exactLineHeightPt || p.flowSurface || /[\r\n]/.test(p.runs[0]?.text ?? "")) return;
+      const current = stable(p,[1,2,1,4][i]);
+      if (!current) return;
+      if (i === 3 && current.f.lines >= 3) wrapped++;
+      if (i === 1) deficits.push(current.deficit);
+    }
+  }
+  if (wrapped < 4 || Math.max(...deficits) - Math.min(...deficits) > twips(.7) ||
+      deficits.some(x => Math.abs(x - work.deficit) > twips(.7))) return;
+  // A conservative shared translation does not touch custom spacing or page ownership.
+  const lead = Math.round((school.deficit + Math.max(...deficits))/2);
+  const paperEnd = part.page.heightMm - part.page.margins.bottom;
+  if (lead < twips(1.6) || lead > twips(4.4) ||
+      native.bottom + lead > twips(paperEnd-4) || bottom! > paperEnd-4.5) return;
+  table.afterMm = asMm(twips(table.afterMm) + lead);
+}
+
+/** Restore the native opening when several three-line descriptions share
+ * a dated-row cadence and the existing practice-heading lead is too large.
+ * Change only the measured contact/rubric/row spacing; never resize text. */
+export function projectStudioTwoMixedThreeLineOpening(part: DocumentPart, flow: Flow) {
+  const fields = flow.measuredBaselinesByPage?.[0];
+  const ink = flow.pageInkBottomMm?.[0];
+  if (part.id !== "cv" || part.layout.mode !== "classic" || part.page.heightMm !== 297 ||
+      flow.pages !== 2 || flow.measuredBaselinesByPage?.length !== 2 ||
+      flow.freeReference || !fields?.length || !Number.isFinite(ink)) return;
+  const seam = part.blocks.findIndex(b => b.kind === "page-break");
+  if (seam < 0 || part.blocks[seam].id !== "cv.classic.page.2" ||
+      part.blocks.slice(seam + 1).some(b => b.kind === "page-break")) return;
+  const opening = part.blocks.slice(0, seam);
+  const school = opening.find(b => b.id === "cv.section.schule");
+  const contact = opening.find(b => b.id === "cv.section.person");
+  const experience = opening.at(-1);
+  if (school?.kind !== "section" || school.width !== "full" || school.blocks.length !== 1 ||
+      !school.heading || school.contentIndentMm || contact?.kind !== "section" ||
+      contact.blocks.length !== 1 || contact.blocks[0].kind !== "table" ||
+      experience?.kind !== "section" || experience.id !== "cv.section.erfahrung" ||
+      experience.width !== "full" || experience.contentIndentMm || !experience.heading ||
+      experience.blocks.length < 6 || experience.blocks.length > 11) return;
+  const contactTable = contact.blocks[0], authored = new Map(fields.map(f => [f.id, f]));
+  if (authored.size !== fields.length) return;
+  const measure = () => measureNativeFlow({...part, blocks: opening}, authored);
+  const native = measure();
+  if (!native) return;
+  const match = (p: Paragraph) => {
+    const f = authored.get(p.id), n = native.fields.get(p.id);
+    return f && n?.row === p && Number.isFinite(f.baselinePt) && !p.list &&
+      p.runs.length === 1 && normalize(f.text) === normalize(p.runs[0].text)
+      ? { f, n, expected: f.baselinePt * TWIPS_PER_POINT } : undefined;
+  };
+  const schoolHeading = match(school.heading), practiceHeading = match(experience.heading);
+  if (!schoolHeading || !practiceHeading || schoolHeading.f.lines !== 1 ||
+      practiceHeading.f.lines !== 1 || !contactTable.afterMm ||
+      schoolHeading.n.previousAfter !== twips(contactTable.afterMm) ||
+      schoolHeading.n.previousAfter < schoolHeading.n.originalBefore ||
+      practiceHeading.n.previousAfter !== 0 ||
+      practiceHeading.n.originalBefore !== twips(experience.heading.beforeMm) ||
+      experience.heading.beforeMm < 2.7 || experience.heading.beforeMm > 3.4) return;
+  const schoolDeficit = Math.round(schoolHeading.expected - schoolHeading.n.baseline);
+  const practiceDeficit = Math.round(practiceHeading.expected - practiceHeading.n.baseline);
+  const secondLead = practiceDeficit - schoolDeficit;
+  if (schoolDeficit < twips(2.9) || schoolDeficit > twips(4.7) ||
+      secondLead < -twips(1.95) || secondLead > -twips(.9)) return;
+  const rows: {expected: number; baseline: number; last: Paragraph}[] = [];
+  let mixed = false, ordinary = 0;
+  for (const entry of experience.blocks) {
+    const rail = entry.kind === "entry" && entry.blocks.length === 1 ? entry.blocks[0] : undefined;
+    if (rail?.kind !== "table" || rail.id !== entry.id + ".dateRail" || rail.position ||
+        rail.bodyBoundary || rail.compactReadingBoundaries !== "one-twip" ||
+        rail.rows.length !== 1 || rail.rows[0].cellDecorations || rail.rows[0].cellRowSpans) return;
+    const [dates, body] = rail.rows[0].cells;
+    if (dates?.length !== 1 || body?.length !== 3) return;
+    const run = [dates[0], ...body];
+    const matches: NonNullable<ReturnType<typeof match>>[] = [];
+    for (const [i, p] of run.entries()) {
+      if (p.kind !== "paragraph" || p.id !== entry.id + [".date", ".title", ".place", ".description"][i] ||
+          !p.exactLineHeightPt || p.flowSurface || /[\r\n]/.test(p.runs[0]?.text ?? "")) return;
+      const text = match(p), limit = [1,2,1,4][i];
+      if (!text || text.f.lines < 1 || text.f.lines > limit) return;
+      matches.push(text);
+    }
+    const title = matches[1], desc = matches[3];
+    if (title.f.lines === 2 && desc.f.lines >= 3) mixed = true;
+    if (title.f.lines === 1 && desc.f.lines === 3) ordinary++;
+    rows.push({expected: title.expected, baseline: title.n.baseline, last: body[2] as Paragraph});
+  }
+  if (!mixed || ordinary < 4) return;
+  const firstRailDeficit = rows[0].expected - rows[0].baseline;
+  if (Math.abs(firstRailDeficit - practiceDeficit) > twips(.45)) return;
+  const rowDeficits = rows.slice(0, -1).map((r, i) =>
+    Math.round(rows[i + 1].expected - r.expected - (rows[i + 1].baseline - r.baseline)));
+  if (Math.min(...rowDeficits) < twips(.42) || Math.max(...rowDeficits) > twips(.67) ||
+      Math.max(...rowDeficits) - Math.min(...rowDeficits) > twips(.13)) return;
+  const total = practiceDeficit + rowDeficits.reduce((a,b) => a+b,0);
+  const foot = part.page.heightMm - part.page.margins.bottom;
+  if (native.bottom + total > twips(foot - 4) || ink! > foot - 4.5) return;
+  contactTable.afterMm = asMm(twips(contactTable.afterMm) + schoolDeficit);
+  experience.heading.beforeMm = asMm(twips(experience.heading.beforeMm) + secondLead);
+  for (const [i,r] of rows.slice(0,-1).entries()) r.last.afterMm = asMm(twips(r.last.afterMm) + rowDeficits[i]);
+}
+
+/** Edge keeps native contact lines and the first two sections in separate
+ * editable blocks. Transfer only existing space around the contact table,
+ * following the measured author baselines without moving the practice story. */
+export function projectEdgeOpeningContactBalance(part: DocumentPart, flow: Flow) {
+  const proof=flow.measuredBaselinesByPage?.[0], ink=flow.pageInkBottomMm?.[0];
+  if (part.id!=="cv" || part.layout.mode!=="classic" || flow.pages!==2 ||
+      flow.freeReference || flow.measuredBaselinesByPage?.length!==2 ||
+      ink==null || !Number.isFinite(ink) || ink<220 || ink>242 || !proof?.length) return;
+  const take=part.blocks.findIndex(b=>b.kind==="page-break");
+  if(take<4 || part.blocks[take].id!=="cv.classic.page.2" ||
+     part.blocks.slice(take+1).some(b=>b.kind==="page-break")) return;
+  const head=part.blocks.slice(0,take), [title,name,c,s,j]=head;
+  if(head.length!==5 || title.kind!=="paragraph" || title.id!=="cv.documentTitle" ||
+     name.kind!=="paragraph" || name.id!=="cv.person.name" ||
+     twips(name.afterMm)<138 || twips(name.afterMm)>145 ||
+     c.kind!=="section" || c.id!=="cv.section.person" || c.blocks.length!==1 ||
+     s.kind!=="section" || s.id!=="cv.section.schule" || !s.heading || s.blocks.length!==1 ||
+     j.kind!=="section" || j.id!=="cv.section.erfahrung" || !j.heading || j.blocks.length<7 || j.blocks.length>9 ||
+     twips(s.heading.beforeMm)!==0 || twips(j.heading.beforeMm)!==90 ||
+     [s,j].some(block=>block.contentIndentMm || block.width!=="full")) return;
+  const table=c.blocks[0];
+  if (table.kind!=="table" || table.id!=="cv.person.contact" || table.position ||
+      table.bodyBoundary || table.rows.length!==3 || table.widths.length!==2 ||
+      table.rows.some(r=>r.cells.length!==2 || r.cells.some(cell=>cell.length!==1))) return;
+  const ids=["cv.person.address","cv.person.place","cv.person.phone","cv.person.email","cv.person.geburtsdatum"];
+  const m=new Map(proof.map(f=>[f.id,f]));
+  const sample=ids.map(id=>m.get(id));
+  if(m.size!==proof.length || sample.some(f=>!f || f.lines!==1 || !Number.isFinite(f.baselinePt))) return;
+  const shadow={...part,blocks:head}, initial=measureNativeFlow(shadow,m);
+  if(!initial) return;
+  const read=(id:string)=>{
+    const word=initial.fields.get(id), web=m.get(id);
+    return word&&web&&Number.isFinite(web.baselinePt) ? web.baselinePt*20-word.baseline : NaN;
+  };
+  const [a,b,d,f,g]=ids.map(read);
+  if([a,b,d,f,g].some(v=>!Number.isFinite(v)) ||
+      [a,b].some(v=>v < -24 || v > -16) || [d,f].some(v=>v < -45 || v > -33) || g < -80 || g > -65 ||
+      read(s.heading.id) < 12 || read(s.heading.id) > 25 ||
+      Math.abs(read(j.heading.id))>5) return;
+  const original=[name.afterMm,s.heading.beforeMm,j.heading.beforeMm];
+  name.afterMm=asMm(twips(name.afterMm)-20);
+  s.heading.beforeMm=asMm(30);
+  j.heading.beforeMm=asMm(80);
+  const next=measureNativeFlow(shadow,m);
+  const unchanged=next && Math.abs(next.bottom-initial.bottom)<=1 &&
+    [...initial.fields].every(([id,field])=>{
+      const lift=next.fields.get(id);
+      const block=field.lineTop;
+      const schoolStart=initial.fields.get(s.heading!.id)!.lineTop;
+      const jobsStart=initial.fields.get(j.heading!.id)!.lineTop;
+      const expected=id.startsWith("cv.person.")&&id!=="cv.person.name"?-20:
+         block>=schoolStart&&block<jobsStart?10:0;
+      return lift && Math.abs(lift.baseline-field.baseline-expected)<=1;
+    });
+  if(!unchanged) [name.afterMm,s.heading.beforeMm,j.heading.beforeMm]=original;
 }

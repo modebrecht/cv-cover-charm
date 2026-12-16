@@ -110,6 +110,8 @@ export type CvSidebarTextMetrics = {
       readingPlane: { color: string; opacity: number };
     }
   >;
+  /** Cove's compact CSS paints beyond its ordinary four-millimetre node. */
+  compactCoveCap?: { widthMm: number; heightMm: number; radiusMm: number; color: string; opacity: number };
   /** Header paint is also sampled for contact mode; measured headers own its output. */
   compactChrome: {
     header: {

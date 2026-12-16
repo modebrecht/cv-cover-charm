@@ -555,6 +555,8 @@ export function buildDossierDocModel(
               cvVariant === "sidebar" && capturedSidebarMetrics?.physical)))))
   )
     throw Error("DOCX Next source compact chrome requires a declared authored candidate");
+  const measuredCoveSidebarChrome = exportPart === "cv" &&
+    cvVariant === "sidebar" && !!twoPageMembership && !!capturedSidebarMetrics?.compactCoveCap;
   const sourceCompactBands = options.compactChromeComposition === "source-bands";
   if (
     capturedSidebarMetrics?.contactHeaders &&
@@ -2620,6 +2622,7 @@ export function buildDossierDocModel(
       if (!warmFooter) band("footer", footerHeight);
       if (
         bandPolicy && !warmContact &&
+        !(scope === "cv" && measuredCoveSidebarChrome && firstMode === "compact" && continuationMode === "compact") &&
         !(sourceCompactBands && (scope === "letter" ? appLetterProfile : appCvProfile))
       )
         composeHeaderBands(
@@ -2960,12 +2963,17 @@ export function buildDossierDocModel(
               ...CITRUS_LETTER_HEAD, fillSlot: "citrusHeadStart", endSlot: "citrusHeadEnd",
               repeat: "first" as const, paintLayer: 2 },
           ]
-        : citrus ? fixedStationery.map(motif =>
+        : citrus ? fixedStationery.flatMap(motif =>
             motif.fillSlot === "primary" && motif.topMm === 0 && motif.heightMm === 297
-              ? { ...motif, repeat: "first" as const, ...CITRUS_CV_HEAD,
-                  fillSlot: "citrusHeadStart", endSlot: "citrusHeadEnd" }
-              : motif.repeat === "first" && motif.topMm === CITRUS_CV_HEAD.heightMm
-                ? { ...motif, cornerRadiiMm: undefined } : motif)
+              ? [
+                  { ...motif, repeat: "first" as const, ...CITRUS_CV_HEAD,
+                    fillSlot: "citrusHeadStart", endSlot: "citrusHeadEnd" },
+                  // The first-page replacement must not remove the narrow
+                  // gradient visible above and below the continuation plane.
+                  { ...motif, repeat: "continuation" as const },
+                ]
+              : [motif.repeat === "first" && motif.topMm === CITRUS_CV_HEAD.heightMm
+                ? { ...motif, cornerRadiiMm: undefined } : motif])
           : fixedStationery;
       // Blending each input colour with the same underlay commutes with
       // composing the gradient group. Keep the opaque writing card outside it.

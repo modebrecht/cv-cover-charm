@@ -667,6 +667,25 @@ export async function captureCvSidebarTextMetrics(
         borderMm,
         borderColor: rgb(zone === "header" ? css.borderBottomColor : css.borderTopColor),
       };
+      if (zone === "header" && captureTwoPages && !contactHeaders && String(source.cv.design.template) === "cove" &&
+        import.meta.env.VITE_CV_TWO_SIDEBAR_AURORA_COVE_PILOT === "1" &&
+        import.meta.env.VITE_CV_COVE_SIDEBAR_CHROME_PILOT === "1" &&
+        el.closest('[data-dossier-template-chrome="cove"][data-dossier-header-custom-surface="false"]')) {
+        const pre = getComputedStyle(el, "::before"), cap = getComputedStyle(el, "::after");
+        const baseMm = mm(number(pre.height)), heightMm = mm(number(cap.height));
+        const widthMm = mm(number(cap.width)), radiusMm = mm(number(cap.borderBottomLeftRadius));
+        const opacity = Number(cap.opacity);
+        if (pre.content === '""' && cap.content === '""' && pre.position === "absolute" &&
+          cap.position === "absolute" && cap.right === "0px" && cap.top === "0px" &&
+          Math.abs(baseMm-8)<0.06 && Math.abs(heightMm-baseMm)<0.05 &&
+          Math.abs(widthMm-48)<0.1 && Math.abs(radiusMm-8)<0.06 &&
+          opacity > 0 && opacity <= 1 && result.compactChrome.header.borderMm === 0 &&
+          sidebarPaint(pre.backgroundColor).alpha === 1 && sidebarPaint(cap.backgroundColor).alpha === 1) {
+          result.compactChrome.header.heightMm = baseMm;
+          result.compactChrome.header.color = rgb(pre.backgroundColor);
+          result.compactCoveCap = { widthMm, heightMm, radiusMm, color: rgb(cap.backgroundColor), opacity };
+        }
+      }
     }
     if (!result.fields["cv.person.name"]) throw Error("DOCX Next: Sidebar-Schriftwerte fehlen.");
     return result;

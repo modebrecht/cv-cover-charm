@@ -78,6 +78,31 @@ export function readCvMasonryColumns(host: HTMLElement): NonNullable<InteriorTex
 
 /** Render the actual Web chrome from the captured saved inputs. No PDF canvas,
  * screenshot text, cached rectangles, synthetic font substitution or model XML. */
+/** Keep measurement and serialization on the reviewed Citrus template when
+ * the Word-font measurement clone alone wraps a long name. This never
+ * changes the editor; require a real single-line read inside the band. */
+function fitCitrusNameInMeasurement(el: HTMLElement, page: DOMRect, surface: DOMRect): DOMRect | undefined {
+  const css = getComputedStyle(el), size = parseFloat(css.fontSize);
+  const range = document.createRange();
+  range.selectNodeContents(el);
+  const lineRects = () => [...range.getClientRects()].filter(r=>r.width>0&&r.height>0);
+  const before = lineRects();
+  if (!Number.isFinite(size) || size<28 || size>42 ||
+      before.length !== 2 || el.getBoundingClientRect().bottom - surface.top > 31)
+    return;
+  const prior = el.getAttribute("style");
+  for (let step=1;step<=8;step++) {
+    const px = size - step*2/3;
+    el.style.setProperty("font-size", `${px}px`, "important");
+    const after = lineRects(), rect = el.getBoundingClientRect();
+    if (after.length===1 && Math.abs(parseFloat(getComputedStyle(el).fontSize)-px)<.05 &&
+        rect.top>=page.top && rect.bottom<=surface.top+.5 &&
+        after[0].left>=page.left+1 && after[0].right<=page.right-3)
+      return rect;
+  }
+  if (prior === null) el.removeAttribute("style"); else el.setAttribute("style",prior);
+}
+
 export async function captureInteriorTextMetrics(
   source: DossierAppSnapshot,
   profile: string,
@@ -610,7 +635,7 @@ export async function captureInteriorTextMetrics(
           continue;
         const text = (el.textContent ?? "").trim();
         if (!text || !briefFontTextSupported(text)) continue;
-        const rect = el.getBoundingClientRect();
+        let rect = el.getBoundingClientRect();
         if (rect.width <= 0 || rect.height <= 0) continue;
         if (authoredRubrics) {
           const page = el.closest("[data-cv-page]")?.getBoundingClientRect();
@@ -618,8 +643,19 @@ export async function captureInteriorTextMetrics(
           if (authoredCv?.measuredTitleOnPaper) {
             if (!page || !surface || rect.top < surface.top - 0.5 || rect.bottom > surface.bottom + 0.5)
               throw Error("DOCX Next: Der CV-Titel passt nicht vollständig auf die Schreibfläche.");
-          } else if (!page || !surface || rect.bottom > surface.top + 0.5)
-            throw Error("DOCX Next: Der CV-Titel passt nicht vollständig auf seine dunkle Fläche.");
+          } else if (!page || !surface || rect.bottom > surface.top + 0.5) {
+            const proof = import.meta.env.VITE_CV_CITRUS_LONG_NAME_FIT_PILOT === "1" &&
+              id === "cv.person.name" && authoredCv?.owner === "citrus" &&
+              source.settings.cvLayout === "classic" && page && surface &&
+              text.length >= 30 && text.length <= 60 && !source.cv.data.person.foto &&
+              !source.cv.design.useElements && !source.cv.data.person.nameStyle?.fontSizePt &&
+              !Object.keys(source.settings.fieldStyles ?? {}).some(k=>k.startsWith("cv.")) &&
+              !Object.keys(source.cv.elementStyles ?? {}).length
+                ? fitCitrusNameInMeasurement(el,page,surface) : undefined;
+            if (!proof)
+              throw Error("DOCX Next: Der CV-Titel passt nicht vollständig auf seine dunkle Fläche.");
+            rect=proof;
+          }
         }
         const css = getComputedStyle(el);
         const sizePx = parseFloat(css.fontSize);

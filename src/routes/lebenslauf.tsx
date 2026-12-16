@@ -5,7 +5,7 @@ import { DEFAULT_DOSSIER_PHOTO_STYLE } from "@/lib/dossier-photo";
 import { resetCvPhotoPlacement } from "@/components/cv/photo-place";
 import { clearCvTextAlignment } from "@/components/cv/text-alignment";
 import { restoreEdelCvRasterChrome } from "@/lib/pdf-edel-chrome";
-import {captureVisibleCvPageRaster, CvRasterCaptureError} from "@/lib/cv-pdf-raster-ink";
+import {captureVisibleCvPageRaster, CvRasterCaptureError, pinCvRasterRetryPage} from "@/lib/cv-pdf-raster-ink";
 import { CoverElementImport } from "@/components/dossier/CoverElementImport";
 import { copyCoverElements, coverCopyChoices } from "@/components/dossier/cover-element-copy";
 import { importDossierProjectSafely } from "@/lib/dossier-import";
@@ -971,12 +971,13 @@ function Lebenslauf() {
       for (let i = 0; i < pages.length; i++) {
         const checkElements =
           design.useElements && elements.length ? pdfVisualCloneGuard(pages[i]) : null;
-        const capture = () => renderPdfRaster(html2canvas, pages[i], {
+        const capture = (recovery?:"pin-offscreen-page") => renderPdfRaster(html2canvas, pages[i], {
           scale: PDF.SCALE,
           backgroundColor: "#ffffff",
           useCORS: true,
           onclone: async (_clonedDocument, clonedPage) => {
             normalizeCssZoomForHtml2Canvas(clonedPage);
+            if(recovery==="pin-offscreen-page")pinCvRasterRetryPage(clonedPage);
             checkSidebar(clonedPage, i);
             await checkElements?.(clonedPage);
             if (import.meta.env.VITE_CV_EDEL_STATIONERY_PARITY_LAB === "1")
@@ -984,7 +985,7 @@ function Lebenslauf() {
           },
         });
         const canvas = import.meta.env.VITE_CV_FAIL_CLOSED_EMPTY_RASTER_LAB === "1"
-          ? await captureVisibleCvPageRaster(pages[i],new Set(cvPdfPageTextSnapshot(pages[i]).map(f=>f.id)),capture)
+          ? await captureVisibleCvPageRaster(pages[i],new Set(cvPdfPageTextSnapshot(pages[i]).map(f=>f.id)),capture,true)
           : await capture();
         emitPdfRasterCanvasDiagnostic(canvas, pages[i]);
         if (i > 0) pdf.addPage();

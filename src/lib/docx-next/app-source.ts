@@ -265,7 +265,14 @@ export function assertAppDocxNextSource(
           !(reviewedDossier && source.cv.design.template === "terracotta" &&
             source.settings.cvLayout === "sidebar" && !source.cv.design.useElements) &&
           !(part === "cv" &&
-            REVIEWED_STANDALONE_SIDEBARS.has(source.cv.design.template) &&
+            (REVIEWED_STANDALONE_SIDEBARS.has(source.cv.design.template) ||
+              (import.meta.env.VITE_CV_TWO_SIDEBAR_AURORA_COVE_PILOT === "1" &&
+               ["aurora","cove"].includes(source.cv.design.template) &&
+               hasExplicitSecondCvPage(source.cv) &&
+               !source.settings.margins?.cv &&
+               !source.cv.design.paperColor && !Object.keys(source.cv.design.colors).length &&
+               !Object.keys(source.settings.fieldStyles??{}).some(id=>id.startsWith("cv.")) &&
+               !Object.keys(source.cv.elementStyles??{}).length)) &&
             source.settings.cvLayout === "sidebar" && !source.cv.design.useElements)
         : source.cv.design.template !== "modern" ||
           (source.settings.cvLayout !== "sidebar" &&
@@ -566,6 +573,8 @@ function prepareAppWordLayout(source: DossierAppSnapshot, part?: DocumentPart["i
     if (!includes(scope) || !chrome) continue;
     const id = source[scope].design.template;
     if (id !== "citrus" && (scope !== "cv" || !["neon", "verlauf"].includes(id))) continue;
+    if (scope==="letter" && id==="citrus" && chrome.sync && includes("cv") &&
+        ["citrus","neon","verlauf"].includes(String(source.cv.design.template))) continue;
     const options = chrome.sync ? chrome.shared : chrome[scope];
     if (
       options.headerMode === "compact" &&
@@ -575,10 +584,18 @@ function prepareAppWordLayout(source: DossierAppSnapshot, part?: DocumentPart["i
       !options.borderEnabled &&
       !options.headerContentOffsetYMm
     ) {
-      Object.assign(options, { headerHeightMm: 4, headerGapMm: 4 });
-      if (source.settings.flowPageTops) {
-        delete source.settings.flowPageTops[scope];
-        if (chrome.sync && includes("letter") && includes("cv")) source.settings.flowPageTops = {};
+      if (scope === "cv" && chrome.sync && includes("letter") && includes("cv") &&
+          ["neon", "verlauf", "citrus"].includes(id)) {
+        // Keep shared palette and contact resolution, but never make the
+        // compact CV's native reserve the measured start of the letter.
+        chrome.nativeCvReserve = { headerHeightMm: 4, headerGapMm: 4 };
+        if (source.settings.flowPageTops) delete source.settings.flowPageTops.cv;
+      } else {
+        Object.assign(options, { headerHeightMm: 4, headerGapMm: 4 });
+        if (source.settings.flowPageTops) {
+          delete source.settings.flowPageTops[scope];
+          if (chrome.sync && includes("letter") && includes("cv")) source.settings.flowPageTops = {};
+        }
       }
     }
   }

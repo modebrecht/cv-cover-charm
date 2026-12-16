@@ -7,9 +7,32 @@ export type PlannedSection = {
   columns: { count: 1 | 2 | 3; gapMm: number };
   breakBefore: "nextPage" | "continuous";
   logicalStart: boolean;
+  continuationMargin?: { leftMm: number; rightMm: number };
+  compactSectionEnd?: true;
+  continuationLead?: true;
 };
 /** Physical Word sections preserve logical dossier parts and native column flow. */
 export function planPartSections(part: DocumentPart): PlannedSection[] {
+  const seams=part.blocks.flatMap((b,index)=>b.kind==="page-break"&&b.continuationMargin ? [{b,index}] : []);
+  if(seams.length) {
+    const [{b,index}]=seams;
+    const margin=b.continuationMargin!;
+    if(part.id!=="cv" || part.layout.mode!=="classic" || !b.pageBreakBefore ||
+        seams.length!==1 || b.id!=="cv.classic.page.2" || index<1 ||
+        index>=part.blocks.length-1 || ![margin.leftMm,margin.rightMm].every(Number.isFinite) ||
+        Math.min(margin.leftMm,margin.rightMm)<15 ||
+        Math.abs(margin.leftMm+margin.rightMm-part.page.margins.left-part.page.margins.right)>.03 ||
+        walkBlocks(part.blocks).some(c=>c.kind==="column-flow") ||
+        walkBlocks(part.blocks).filter(c=>c.kind==="page-break").length!==1)
+      throw new Error("DOCX Next invalid measured continuation margin.");
+    return [{
+      id:part.id+".flow:0",blocks:part.blocks.slice(0,index),
+      columns:{count:1,gapMm:0},logicalStart:true,breakBefore:"nextPage",compactSectionEnd:true,
+    },{
+      id:part.id+".flow:1",blocks:part.blocks.slice(index+1),
+      columns:{count:1,gapMm:0},logicalStart:false,breakBefore:"nextPage",continuationMargin:margin,continuationLead:true,
+    }];
+  }
   const result: PlannedSection[] = [];
   let normal: DocBlock[] = [];
   const add = (blocks: DocBlock[], count: 1 | 2 | 3, gapMm = 0) => {

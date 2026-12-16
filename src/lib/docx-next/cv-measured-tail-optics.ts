@@ -1,6 +1,6 @@
 import type { Paragraph } from "./model";
 
-type Template = "diagonal" | "sunrise";
+type Template = "diagonal" | "sunrise" | "citrus";
 type Pose = readonly [halfSize: number, priorWidth: number, priorLift: number, width: number, lift: number, bold: boolean];
 const presets: Readonly<Record<Template, Readonly<Record<string, Pose>>>> = {
   diagonal: {
@@ -12,6 +12,9 @@ const presets: Readonly<Record<Template, Readonly<Record<string, Pose>>>> = {
     "custom.title": [28,94,0,90,1,true],
     "custom.place": [23,100,0,99,2,false],
     "custom.description": [24,95,0,92,1,false],
+  },
+  citrus: {
+    "referenzen.name": [19,100,0,109,3,true],
   },
   sunrise: {
     "sprachen.name": [21,116,0,112,-3,true],

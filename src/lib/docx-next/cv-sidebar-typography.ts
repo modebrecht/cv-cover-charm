@@ -648,6 +648,19 @@ export function applyCvSidebarTypography(
   }
   // App compact bands span both tracks and paint above the Sidebar surface.
   part.artwork.push(...paint);
+  const coveCap = metrics.compactCoveCap;
+  if (coveCap && !contactHeaders && part.layout.mode === "sidebar" && part.page.widthMm === 210 &&
+    Math.abs(coveCap.widthMm-48)<0.1 && Math.abs(coveCap.heightMm-8)<0.06 &&
+    Math.abs(coveCap.radiusMm-8)<0.06 && coveCap.opacity>0 && coveCap.opacity<=1 &&
+    /^[A-F0-9]{6}$/.test(coveCap.color)) {
+    part.headerShapes = [...(part.headerShapes ?? []), {
+      kind: "decorative-shape", id: "cv.compact.header.cove-cap", semanticText: false,
+      shape: "rect", xMm: part.page.widthMm-coveCap.widthMm, yMm: 0,
+      widthMm: coveCap.widthMm, heightMm: coveCap.heightMm,
+      radiusMm: 0, cornerRadiiMm: [0,0,0,coveCap.radiusMm], opacity: coveCap.opacity,
+      fill: { color: coveCap.color }, stroke: {color: coveCap.color,widthMm: 0}, paintLayer: 41,
+    }];
+  }
   part.artwork.forEach((a) => {
     // The full-page paper must sit below the motif, reading plane and rail.
     if (a.id === "cv.artwork.paper") a.paintLayer = 0;

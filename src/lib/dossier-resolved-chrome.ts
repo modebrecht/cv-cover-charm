@@ -50,16 +50,17 @@ export function resolveDossierChromeSnapshot(
       document?.design.chromeContent,
       defaultTitle,
     );
-    const options = withDossierChromeDocumentContent(
-      resolveTemplateChromeOptions(
-        document?.design.template ?? "brief",
-        document?.design.colors ?? {},
-        resolveDossierChromePalette(
-          { letter: real.letter?.design, cv: real.cv?.design },
-          state,
-          scope,
-        ),
+    const resolved=resolveTemplateChromeOptions(
+      document?.design.template ?? "brief",
+      document?.design.colors ?? {},
+      resolveDossierChromePalette(
+        { letter: real.letter?.design, cv: real.cv?.design },
+        state,
+        scope,
       ),
+    );
+    const options=withDossierChromeDocumentContent(
+      scope==="cv"&&state.nativeCvReserve ? {...resolved,...state.nativeCvReserve} : resolved,
       content,
     );
     return {
