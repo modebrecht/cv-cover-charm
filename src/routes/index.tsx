@@ -1,4 +1,4 @@
-import { ChevronRight, Download } from "lucide-react";
+import { Download } from "lucide-react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { DossierSheetStack } from "@/components/dossier/DossierSheetStack";
 import {
@@ -8,7 +8,6 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
-  type ReactNode,
 } from "react";
 import { ThemeToggle } from "@/components/cover/ThemeToggle";
 import {
@@ -100,211 +99,44 @@ function dossierReadiness(documents: DossierDocuments): DossierReadiness {
 
 const formatMissingItems = new Intl.ListFormat("de-CH");
 
-/** Eine Kachel pro Dossierteil für den direkten Einstieg. */
-function DocumentCard({
+/** Kompakte Direkteinstiege unter dem Dossier. */
+function DocumentLink({
   to,
   title,
+  shortTitle,
   missing,
-  art,
 }: {
   to: "/titelblatt" | "/lebenslauf" | "/anschreiben";
   title: string;
+  shortTitle?: string;
   missing?: string;
-  art: ReactNode;
 }) {
   return (
     <Link
       to={to}
-      className="group flex min-w-0 items-center gap-3 rounded-xl border border-border/80 bg-card p-3 text-left shadow-sm transition-colors hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:flex-col md:items-stretch md:gap-0 md:p-0"
+      aria-label={title}
+      aria-describedby={missing ? "dossier-letter-missing-fields" : undefined}
+      className="group flex min-h-11 min-w-0 items-center justify-center rounded-lg border border-border/80 bg-card px-1.5 py-2 text-center text-xs font-semibold text-card-foreground shadow-xs transition-colors hover:border-primary/40 hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-3 sm:text-sm"
     >
-      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-muted/50 p-1.5 md:h-36 md:w-full md:rounded-none md:rounded-t-xl md:border-b md:border-border/70 md:p-3">
-        {art}
-      </div>
-      <div className="flex min-w-0 flex-1 items-center gap-2 md:p-4">
-        <div className="min-w-0 flex-1">
-          <span className="block break-words text-base font-semibold tracking-tight">{title}</span>
-          {missing && <span className="text-xs text-muted-foreground">Fehlt: {missing}</span>}
-        </div>
-        <ChevronRight
-          aria-hidden="true"
-          className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-primary"
-        />
-      </div>
+      <span className="min-w-0">
+        {shortTitle ? (
+          <>
+            <span className="sm:hidden">{shortTitle}</span>
+            <span className="hidden sm:inline">{title}</span>
+          </>
+        ) : (
+          title
+        )}
+        {missing ? (
+          <span
+            id="dossier-letter-missing-fields"
+            className="mt-0.5 block break-words text-xs font-normal text-muted-foreground"
+          >
+            Fehlt: {missing}
+          </span>
+        ) : null}
+      </span>
     </Link>
-  );
-}
-
-/** Miniatur eines Titelblatts: grosse Fläche, wenig Text. */
-function CoverArt() {
-  return (
-    <svg viewBox="0 0 74 105" className="h-full w-auto drop-shadow-md" aria-hidden="true">
-      <rect
-        width="74"
-        height="105"
-        rx="2"
-        fill="var(--color-background)"
-        stroke="var(--color-border)"
-      />
-      <circle cx="52" cy="24" r="14" fill="var(--color-primary)" opacity="0.15" />
-      <circle cx="52" cy="24" r="9" fill="var(--color-primary)" opacity="0.55" />
-      <rect x="10" y="52" width="12" height="2.4" rx="1.2" fill="var(--color-primary)" />
-      <rect x="10" y="59" width="44" height="6" rx="1" fill="var(--color-foreground)" />
-      <rect
-        x="10"
-        y="69"
-        width="26"
-        height="3"
-        rx="1"
-        fill="var(--color-foreground)"
-        opacity="0.6"
-      />
-      <rect
-        x="10"
-        y="88"
-        width="22"
-        height="2"
-        rx="1"
-        fill="var(--color-foreground)"
-        opacity="0.3"
-      />
-      <rect
-        x="10"
-        y="92"
-        width="18"
-        height="2"
-        rx="1"
-        fill="var(--color-foreground)"
-        opacity="0.3"
-      />
-      <rect
-        x="44"
-        y="88"
-        width="20"
-        height="2"
-        rx="1"
-        fill="var(--color-foreground)"
-        opacity="0.3"
-      />
-      <rect
-        x="44"
-        y="92"
-        width="16"
-        height="2"
-        rx="1"
-        fill="var(--color-foreground)"
-        opacity="0.3"
-      />
-    </svg>
-  );
-}
-
-/** Miniatur eines Lebenslaufs: viel Text, blasser Hintergrund. */
-function CvArt() {
-  return (
-    <svg viewBox="0 0 74 105" className="h-full w-auto drop-shadow-md" aria-hidden="true">
-      <rect
-        width="74"
-        height="105"
-        rx="2"
-        fill="var(--color-background)"
-        stroke="var(--color-border)"
-      />
-      <circle cx="60" cy="16" r="10" fill="var(--color-primary)" opacity="0.12" />
-      <circle cx="13" cy="15" r="7" fill="var(--color-primary)" opacity="0.5" />
-      <rect x="24" y="11" width="26" height="4" rx="1" fill="var(--color-foreground)" />
-      <rect
-        x="24"
-        y="18"
-        width="18"
-        height="2.4"
-        rx="1"
-        fill="var(--color-foreground)"
-        opacity="0.5"
-      />
-      {[30, 50, 70].map((y) => (
-        <g key={y}>
-          <rect x="10" y={y} width="14" height="2.4" rx="1.2" fill="var(--color-primary)" />
-          {[0, 5, 10].map((d) => (
-            <rect
-              key={d}
-              x="10"
-              y={y + 6 + d}
-              width={d === 10 ? 38 : 54}
-              height="2"
-              rx="1"
-              fill="var(--color-foreground)"
-              opacity="0.35"
-            />
-          ))}
-        </g>
-      ))}
-    </svg>
-  );
-}
-
-/** Miniatur eines Motivationsschreibens: klare Briefstruktur und viel Fliesstext. */
-function LetterArt() {
-  return (
-    <svg viewBox="0 0 74 105" className="h-full w-auto drop-shadow-md" aria-hidden="true">
-      <rect
-        width="74"
-        height="105"
-        rx="2"
-        fill="var(--color-background)"
-        stroke="var(--color-border)"
-      />
-      <rect x="8" y="8" width="58" height="6" rx="1" fill="var(--color-primary)" opacity="0.18" />
-      <rect x="10" y="10" width="22" height="2" rx="1" fill="var(--color-primary)" />
-      <rect
-        x="10"
-        y="23"
-        width="24"
-        height="2"
-        rx="1"
-        fill="var(--color-foreground)"
-        opacity="0.3"
-      />
-      <rect
-        x="10"
-        y="27"
-        width="20"
-        height="2"
-        rx="1"
-        fill="var(--color-foreground)"
-        opacity="0.3"
-      />
-      <rect
-        x="44"
-        y="34"
-        width="20"
-        height="2"
-        rx="1"
-        fill="var(--color-foreground)"
-        opacity="0.3"
-      />
-      <rect
-        x="10"
-        y="43"
-        width="42"
-        height="3"
-        rx="1"
-        fill="var(--color-foreground)"
-        opacity="0.75"
-      />
-      {[53, 58, 63, 71, 76, 81].map((y, index) => (
-        <rect
-          key={y}
-          x="10"
-          y={y}
-          width={index === 2 || index === 5 ? 42 : 54}
-          height="2"
-          rx="1"
-          fill="var(--color-foreground)"
-          opacity="0.32"
-        />
-      ))}
-      <rect x="10" y="92" width="18" height="2" rx="1" fill="var(--color-primary)" opacity="0.7" />
-    </svg>
   );
 }
 
@@ -464,24 +296,27 @@ function Start() {
         <ThemeToggle />
       </header>
 
-      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-5 px-4 py-5 sm:justify-center sm:gap-7 sm:px-6 sm:py-10">
+      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-4 px-3 py-4 sm:gap-5 sm:px-6 sm:py-8 lg:py-9">
         <DossierSheetStack
           documents={documents}
           chromeState={chromeState}
           suspend={reviewOpen || downloading}
         />
-        <nav aria-label="Dossierteile" className="grid grid-cols-1 gap-2.5 md:grid-cols-3 md:gap-4">
-          <DocumentCard to="/titelblatt" title="Titelblatt" art={<CoverArt />} />
-          <DocumentCard to="/lebenslauf" title="Lebenslauf" art={<CvArt />} />
-          <DocumentCard
+        <nav
+          aria-label="Dossierteile"
+          className="mx-auto grid w-full max-w-xl grid-cols-3 gap-1.5 sm:gap-2.5"
+        >
+          <DocumentLink to="/titelblatt" title="Titelblatt" />
+          <DocumentLink to="/lebenslauf" title="Lebenslauf" />
+          <DocumentLink
             to="/anschreiben"
             title="Motivationsschreiben"
+            shortTitle="Anschreiben"
             missing={missingLetterFields}
-            art={<LetterArt />}
           />
         </nav>
 
-        <div className="flex flex-col items-start gap-2">
+        <div className="flex flex-col items-center gap-1.5 text-center">
           <button
             type="button"
             disabled={!readiness.complete}
@@ -491,7 +326,7 @@ function Start() {
                 : "dossier-download-formats dossier-download-hint"
             }
             onClick={openDossierReview}
-            className="inline-flex min-h-11 w-full items-center justify-center gap-2.5 rounded-md bg-primary px-3 py-2 text-left text-sm font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground sm:w-auto"
+            className="inline-flex min-h-11 items-center justify-center gap-2.5 rounded-lg bg-primary px-3.5 py-2 text-left text-sm font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
           >
             <Download aria-hidden="true" className="h-4 w-4" />
             <span className="flex min-w-0 flex-col items-start gap-0.5">
