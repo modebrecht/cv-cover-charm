@@ -1,3 +1,4 @@
+import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CoverCanvas } from "@/components/cover/CoverCanvas";
 import { DEMO_DATA } from "@/components/cover/types";
@@ -27,6 +28,26 @@ const exampleLetter = letterPdfDocumentFromSaved({
   design: { template: exampleTemplate },
 });
 const ignore = () => {};
+const sheetRoutes = { cover: "/titelblatt", cv: "/lebenslauf", letter: "/anschreiben" } as const;
+type SheetPart = keyof typeof sheetRoutes;
+const tapSlop = 9;
+
+function partAt(scene: HTMLDivElement, x: number, y: number): SheetPart | null {
+  // The top hit can be the 3D parent rather than the painted paper.
+  for (const hit of scene.ownerDocument.elementsFromPoint(x, y)) {
+    const sheet = hit.closest<HTMLElement>("[data-stack-part]");
+    const part = sheet?.dataset.stackPart;
+    if (
+      sheet &&
+      scene.contains(sheet) &&
+      (part === "cover" || part === "cv" || part === "letter")
+    ) {
+      return part;
+    }
+  }
+  return null;
+}
+
 const paperSize = {
   "--paper-width": `${PAGE.WIDTH}px`,
   "--paper-height": `${PAGE.HEIGHT}px`,
@@ -39,7 +60,7 @@ function Sheet({
   children,
 }: {
   position: "left" | "right" | "front";
-  part: "cover" | "cv" | "letter";
+  part: SheetPart;
   source: "saved" | "example";
   children: ReactNode;
 }) {
@@ -52,7 +73,7 @@ function Sheet({
   );
 }
 
-/** First pages of the saved project in a separate, non-interactive preview. */
+/** Read-only first pages. Pointing at a sheet previews it; a tap opens its editor. */
 export function DossierSheetStack({
   documents,
   chromeState,
@@ -68,11 +89,27 @@ export function DossierSheetStack({
 }) {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
+  const navigate = useNavigate();
   const contactPointer = useRef<number | null>(null);
+  const press = useRef<{
+    id: number;
+    part: SheetPart;
+    x: number;
+    y: number;
+    dragged: boolean;
+  } | null>(null);
+  const activate = useRef<SheetPart | null>(null);
 
   const followPointer = (event: PointerEvent<HTMLDivElement>) => {
     if (!event.isPrimary) return;
     if (event.pointerType !== "mouse" && event.pointerId !== contactPointer.current) return;
+    const origin = press.current;
+    if (
+      origin?.id === event.pointerId &&
+      Math.hypot(event.clientX - origin.x, event.clientY - origin.y) > tapSlop
+    ) {
+      origin.dragged = true;
+    }
     const scene = event.currentTarget;
     const bounds = scene.getBoundingClientRect();
     if (!bounds.width || !bounds.height) return;
@@ -89,12 +126,9 @@ export function DossierSheetStack({
 
     // Touch implicitly captures the first target. Hit-test the actual point so a
     // horizontal drag can still bring a different sheet to the front.
-    const sheet = scene.ownerDocument
-      .elementsFromPoint(event.clientX, event.clientY)
-      .map((element) => element.closest<HTMLElement>("[data-stack-part]"))
-      .find((element) => element !== null && scene.contains(element));
-    if (sheet?.dataset.stackPart) {
-      scene.dataset.activeSheet = sheet.dataset.stackPart;
+    const part = partAt(scene, event.clientX, event.clientY);
+    if (part) {
+      scene.dataset.activeSheet = part;
     } else if (event.pointerType === "mouse") {
       delete scene.dataset.activeSheet;
     }
@@ -134,16 +168,52 @@ export function DossierSheetStack({
       aria-hidden="true"
       onPointerMove={followPointer}
       onPointerDown={(event) => {
-        if (!event.isPrimary || event.pointerType === "mouse") return;
-        contactPointer.current = event.pointerId;
-        followPointer(event);
+        activate.current = null;
+        press.current = null;
+        if (!event.isPrimary || event.button !== 0) return;
+        const part = partAt(event.currentTarget, event.clientX, event.clientY);
+        if (part) {
+          press.current = {
+            id: event.pointerId,
+            part,
+            x: event.clientX,
+            y: event.clientY,
+            dragged: false,
+          };
+        }
+        if (event.pointerType !== "mouse") {
+          contactPointer.current = event.pointerId;
+          followPointer(event);
+        }
       }}
       onPointerUp={(event) => {
+        const origin = press.current;
+        press.current = null;
+        if (
+          event.isPrimary &&
+          origin?.id === event.pointerId &&
+          !origin.dragged &&
+          Math.hypot(event.clientX - origin.x, event.clientY - origin.y) <= tapSlop
+        ) {
+          activate.current = origin.part;
+        }
         if (event.pointerType !== "mouse") resetPointer(event);
       }}
-      onPointerCancel={resetPointer}
+      onClick={() => {
+        const part = activate.current;
+        activate.current = null;
+        if (part) void navigate({ to: sheetRoutes[part] });
+      }}
+      onPointerCancel={(event) => {
+        press.current = null;
+        activate.current = null;
+        resetPointer(event);
+      }}
       onLostPointerCapture={resetPointer}
-      onPointerLeave={resetPointer}
+      onPointerLeave={(event) => {
+        press.current = null;
+        resetPointer(event);
+      }}
       data-dossier-sheet-stack
       style={paperSize}
     >
