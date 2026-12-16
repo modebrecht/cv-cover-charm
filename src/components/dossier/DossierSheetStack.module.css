@@ -8,13 +8,15 @@
   perspective: 70rem;
   isolation: isolate;
   overflow: clip;
+  touch-action: pan-y pinch-zoom;
 }
 
 .stack {
   position: relative;
   width: min(100%, 42rem);
   height: var(--sheet-height);
-  transform: rotateX(14deg) rotateZ(-3deg);
+  transform: translate(var(--stack-pan-x, 0px), var(--stack-pan-y, 0px))
+    rotateX(calc(14deg + var(--stack-pitch, 0deg))) rotateY(var(--stack-yaw, 0deg)) rotateZ(-3deg);
   transform-style: preserve-3d;
 }
 
@@ -24,6 +26,12 @@
   width: var(--sheet-width);
   height: var(--sheet-height);
   border-radius: 2px;
+  transform: translate3d(
+      var(--sheet-x),
+      calc(var(--sheet-y) + var(--sheet-lift, 0px)),
+      calc(var(--sheet-z) + var(--sheet-depth, 0px))
+    )
+    rotateZ(var(--sheet-angle)) scale(var(--sheet-emphasis, 1));
   box-shadow:
     0 0 0 1px rgb(25 30 48 / 0.09),
     0 10px 18px rgb(25 30 48 / 0.18);
@@ -35,6 +43,7 @@
   overflow: clip;
   border-radius: inherit;
   background: white;
+  pointer-events: none;
 }
 
 .paper {
@@ -45,15 +54,58 @@
 }
 
 .left {
-  transform: translate3d(-130%, 4%, -1.2rem) rotateZ(-12deg);
+  --sheet-x: -130%;
+  --sheet-y: 4%;
+  --sheet-z: -1.2rem;
+  --sheet-angle: -12deg;
 }
 
 .right {
-  transform: translate3d(28%, 6%, -1.5rem) rotateZ(13deg);
+  --sheet-x: 28%;
+  --sheet-y: 6%;
+  --sheet-z: -1.5rem;
+  --sheet-angle: 13deg;
 }
 
 .front {
-  transform: translate3d(-50%, -3%, 0.8rem);
+  --sheet-x: -50%;
+  --sheet-y: -3%;
+  --sheet-z: 0.8rem;
+  --sheet-angle: 0deg;
+}
+
+.scene[data-active-sheet="cv"] .left,
+.scene[data-active-sheet="letter"] .right,
+.scene[data-active-sheet="cover"] .front {
+  box-shadow:
+    0 0 0 1px rgb(25 30 48 / 0.14),
+    0 14px 24px rgb(25 30 48 / 0.24);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stack {
+    transition: transform 150ms ease-out;
+  }
+
+  .stack > div {
+    transition:
+      transform 180ms ease-out,
+      box-shadow 180ms ease-out;
+  }
+
+  .scene[data-active-sheet="cv"] .left,
+  .scene[data-active-sheet="letter"] .right,
+  .scene[data-active-sheet="cover"] .front {
+    --sheet-lift: -5px;
+    --sheet-depth: 3rem;
+    --sheet-emphasis: 1.035;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stack {
+    transform: rotateX(14deg) rotateZ(-3deg);
+  }
 }
 
 @media (min-width: 375px) {
