@@ -1,5 +1,6 @@
 import { ChevronRight, Download } from "lucide-react";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import stackStyles from "@/components/dossier/DossierSheetStack.module.css";
 import {
   useCallback,
   useEffect,
@@ -464,6 +465,19 @@ function Start() {
       </header>
 
       <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-5 px-4 py-5 sm:justify-center sm:gap-7 sm:px-6 sm:py-10">
+        <div className={stackStyles.scene} aria-hidden="true" data-dossier-sheet-stack>
+          <div className={stackStyles.stack}>
+            <div className={stackStyles.left}>
+              <CvArt />
+            </div>
+            <div className={stackStyles.right}>
+              <LetterArt />
+            </div>
+            <div className={stackStyles.front}>
+              <CoverArt />
+            </div>
+          </div>
+        </div>
         <nav aria-label="Dossierteile" className="grid grid-cols-1 gap-2.5 md:grid-cols-3 md:gap-4">
           <DocumentCard to="/titelblatt" title="Titelblatt" art={<CoverArt />} />
           <DocumentCard to="/lebenslauf" title="Lebenslauf" art={<CvArt />} />
