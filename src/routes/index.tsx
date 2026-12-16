@@ -1,4 +1,4 @@
-import { Download } from "lucide-react";
+import { FileDown } from "lucide-react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { DossierSheetStack } from "@/components/dossier/DossierSheetStack";
 import {
@@ -285,15 +285,34 @@ function Start() {
 
   return (
     <div className="flex min-h-screen flex-col bg-gradient-to-b from-background via-background to-muted/20">
-      <header className="flex items-center gap-3 border-b border-border/70 bg-background/95 px-4 py-3 shadow-sm backdrop-blur sm:px-6">
-        <div className="min-w-0 flex-1">
-          <h1 className="truncate text-sm font-semibold sm:text-base">Bewerbungsdossier</h1>
-          <p className="hidden truncate text-xs text-muted-foreground sm:block">
-            Für die Lehrstellenbewerbung in der Schweiz
-          </p>
+      <header className="border-b border-border/70 bg-background/95 shadow-sm backdrop-blur">
+        <div className="mx-auto flex w-full max-w-6xl items-center gap-2 px-3 py-2.5 sm:px-6">
+          <h1 className="sr-only">Bewerbungsdossier</h1>
+          <div className="flex-1">
+            <ProjectLoadButton />
+          </div>
+          <button
+            type="button"
+            aria-label="Gesamtdossier herunterladen"
+            title={
+              readiness.complete
+                ? "Gesamtdossier als PDF oder Word herunterladen"
+                : "Zum Herunterladen alle drei Dokumente ausfüllen."
+            }
+            aria-describedby="dossier-download-formats"
+            disabled={!readiness.complete}
+            onClick={openDossierReview}
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
+          >
+            <FileDown aria-hidden="true" className="size-5" />
+          </button>
+          <span id="dossier-download-formats" className="sr-only">
+            {readiness.complete
+              ? "Als PDF oder Word."
+              : "Zum Herunterladen alle drei Dokumente ausfüllen."}
+          </span>
+          <ThemeToggle />
         </div>
-        <ProjectLoadButton />
-        <ThemeToggle />
       </header>
 
       <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-4 px-3 py-4 sm:gap-5 sm:px-6 sm:py-8 lg:py-9">
@@ -315,36 +334,6 @@ function Start() {
             missing={missingLetterFields}
           />
         </nav>
-
-        <div className="flex flex-col items-center gap-1.5 text-center">
-          <button
-            type="button"
-            disabled={!readiness.complete}
-            aria-describedby={
-              readiness.complete
-                ? "dossier-download-formats"
-                : "dossier-download-formats dossier-download-hint"
-            }
-            onClick={openDossierReview}
-            className="inline-flex min-h-11 items-center justify-center gap-2.5 rounded-lg bg-primary px-3.5 py-2 text-left text-sm font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
-          >
-            <Download aria-hidden="true" className="h-4 w-4" />
-            <span className="flex min-w-0 flex-col items-start gap-0.5">
-              <span>Gesamtdossier herunterladen</span>
-              <span aria-hidden="true" className="text-xs opacity-90">
-                PDF oder Word
-              </span>
-            </span>
-          </button>
-          <span id="dossier-download-formats" className="sr-only">
-            Als PDF oder Word.
-          </span>
-          {!readiness.complete && (
-            <p id="dossier-download-hint" className="text-xs text-muted-foreground">
-              Zum Herunterladen alle drei Dokumente ausfüllen.
-            </p>
-          )}
-        </div>
 
         {dossierNote ? (
           <p role="status" className="text-xs leading-relaxed text-muted-foreground">

@@ -178,19 +178,19 @@
 
 @media (max-width: 639px) and (orientation: portrait) {
   .scene {
-    --paper-scale: 0.189;
-    --fan-left: -98%;
-    --fan-right: -2%;
-    --fan-angle: 7deg;
+    --paper-scale: 0.227;
+    --fan-left: -82%;
+    --fan-right: -16%;
+    --fan-angle: 5deg;
     --stack-base-pitch: 7deg;
     --stack-base-roll: -1.5deg;
-    height: calc(var(--sheet-height) + 3.75rem);
+    height: calc(var(--sheet-height) + 5.25rem);
     border-radius: 1rem;
   }
 
   .left,
   .right {
-    --sheet-size: 0.88;
+    --sheet-size: 0.82;
   }
 
   .left {
@@ -204,13 +204,13 @@
 
 @media (min-width: 375px) and (max-width: 639px) and (orientation: portrait) {
   .scene {
-    --paper-scale: 0.222;
+    --paper-scale: 0.276;
   }
 }
 
 @media (min-width: 450px) and (max-width: 639px) and (orientation: portrait) {
   .scene {
-    --paper-scale: 0.256;
+    --paper-scale: 0.309;
   }
 }
 
