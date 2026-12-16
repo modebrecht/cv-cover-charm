@@ -325,7 +325,7 @@ function Start() {
         />
         <nav
           aria-label="Dossierteile"
-          className="mx-auto grid w-full max-w-xl grid-cols-3 gap-1.5 sm:gap-2.5"
+          className="mx-auto grid w-full max-w-xl select-none grid-cols-3 gap-1.5 sm:gap-2.5"
         >
           <DocumentLink to="/titelblatt" title="Titelblatt" icon={FileText} />
           <DocumentLink to="/lebenslauf" title="Lebenslauf" icon={ContactRound} />
