@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CoverCanvas } from "@/components/cover/CoverCanvas";
 import { DEMO_DATA } from "@/components/cover/types";
 import { CvCanvas } from "@/components/cv/CvCanvas";
@@ -16,7 +16,7 @@ import {
   type LetterPdfDocument,
 } from "@/lib/dossier-pdf-document";
 import { resolveDossierChromeSnapshot } from "@/lib/dossier-resolved-chrome";
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties, PointerEvent, ReactNode } from "react";
 import styles from "./DossierSheetStack.module.css";
 
 const exampleTemplate = "studio3";
@@ -45,7 +45,7 @@ function Sheet({
 }) {
   return (
     <div className={styles[position]} data-stack-part={part} data-stack-source={source}>
-      <div className={styles.frame}>
+      <div className={styles.frame} inert>
         <div className={styles.paper}>{children}</div>
       </div>
     </div>
@@ -68,6 +68,47 @@ export function DossierSheetStack({
 }) {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
+  const contactPointer = useRef<number | null>(null);
+
+  const followPointer = (event: PointerEvent<HTMLDivElement>) => {
+    if (!event.isPrimary) return;
+    if (event.pointerType !== "mouse" && event.pointerId !== contactPointer.current) return;
+    const scene = event.currentTarget;
+    const bounds = scene.getBoundingClientRect();
+    if (!bounds.width || !bounds.height) return;
+
+    // The tracking area is untransformed, so the tilt cannot move its own origin.
+    const normal = (offset: number, size: number) =>
+      Math.max(-1, Math.min(1, (offset / size) * 2 - 1));
+    const x = normal(event.clientX - bounds.left, bounds.width);
+    const y = normal(event.clientY - bounds.top, bounds.height);
+    scene.style.setProperty("--stack-pan-x", `${x * 8}px`);
+    scene.style.setProperty("--stack-pan-y", `${y * 5}px`);
+    scene.style.setProperty("--stack-pitch", `${y * -5}deg`);
+    scene.style.setProperty("--stack-yaw", `${x * 7}deg`);
+
+    // Touch implicitly captures the first target. Hit-test the actual point so a
+    // horizontal drag can still bring a different sheet to the front.
+    const sheet = scene.ownerDocument
+      .elementsFromPoint(event.clientX, event.clientY)
+      .map((element) => element.closest<HTMLElement>("[data-stack-part]"))
+      .find((element) => element !== null && scene.contains(element));
+    if (sheet?.dataset.stackPart) {
+      scene.dataset.activeSheet = sheet.dataset.stackPart;
+    } else if (event.pointerType === "mouse") {
+      delete scene.dataset.activeSheet;
+    }
+  };
+
+  const resetPointer = (event: PointerEvent<HTMLDivElement>) => {
+    if (!event.isPrimary) return;
+    const scene = event.currentTarget;
+    contactPointer.current = null;
+    delete scene.dataset.activeSheet;
+    for (const property of ["--stack-pan-x", "--stack-pan-y", "--stack-pitch", "--stack-yaw"]) {
+      scene.style.removeProperty(property);
+    }
+  };
 
   const cover = documents.cover ?? exampleCover;
   const cv = documents.cv ?? exampleCv;
@@ -91,7 +132,18 @@ export function DossierSheetStack({
     <div
       className={styles.scene}
       aria-hidden="true"
-      inert
+      onPointerMove={followPointer}
+      onPointerDown={(event) => {
+        if (!event.isPrimary || event.pointerType === "mouse") return;
+        contactPointer.current = event.pointerId;
+        followPointer(event);
+      }}
+      onPointerUp={(event) => {
+        if (event.pointerType !== "mouse") resetPointer(event);
+      }}
+      onPointerCancel={resetPointer}
+      onLostPointerCapture={resetPointer}
+      onPointerLeave={resetPointer}
       data-dossier-sheet-stack
       style={paperSize}
     >
