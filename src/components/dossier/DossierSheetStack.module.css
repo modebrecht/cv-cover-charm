@@ -66,6 +66,13 @@
   transform-origin: top left;
 }
 
+.unscaledSheet {
+  position: fixed;
+  top: 0;
+  left: -10000px;
+  pointer-events: none;
+}
+
 .left {
   --sheet-x: var(--fan-left);
   --sheet-y: 4%;
@@ -215,7 +222,8 @@
 }
 
 @media print {
-  .scene {
+  .scene,
+  .unscaledSheet {
     display: none;
   }
 }

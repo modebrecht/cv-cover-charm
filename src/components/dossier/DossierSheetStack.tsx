@@ -19,6 +19,7 @@ import {
 import { resolveDossierChromeSnapshot } from "@/lib/dossier-resolved-chrome";
 import type { CSSProperties, PointerEvent, ReactNode } from "react";
 import styles from "./DossierSheetStack.module.css";
+import { DossierStackPage, type StackDocumentPart } from "./DossierStackPage";
 
 const exampleTemplate = "studio3";
 const exampleCover = coverPdfDocumentFromSaved({ data: DEMO_DATA, template: exampleTemplate });
@@ -29,7 +30,7 @@ const exampleLetter = letterPdfDocumentFromSaved({
 });
 const ignore = () => {};
 const sheetRoutes = { cover: "/titelblatt", cv: "/lebenslauf", letter: "/anschreiben" } as const;
-type SheetPart = keyof typeof sheetRoutes;
+type SheetPart = StackDocumentPart;
 const tapSlop = 9;
 
 function partAt(scene: HTMLDivElement, x: number, y: number): SheetPart | null {
@@ -67,7 +68,7 @@ function Sheet({
   return (
     <div className={styles[position]} data-stack-part={part} data-stack-source={source}>
       <div className={styles.frame} inert>
-        <div className={styles.paper}>{children}</div>
+        <DossierStackPage part={part}>{children}</DossierStackPage>
       </div>
     </div>
   );
