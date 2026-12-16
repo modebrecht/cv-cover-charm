@@ -32,6 +32,7 @@ const ignore = () => {};
 const sheetRoutes = { cover: "/titelblatt", cv: "/lebenslauf", letter: "/anschreiben" } as const;
 type SheetPart = StackDocumentPart;
 const tapSlop = 9;
+const maxTouchTapDuration = 450;
 
 function partAt(scene: HTMLDivElement, x: number, y: number): SheetPart | null {
   // The top hit can be the 3D parent rather than the painted paper.
@@ -92,12 +93,14 @@ export function DossierSheetStack({
   useEffect(() => setMounted(true), []);
   const navigate = useNavigate();
   const contactPointer = useRef<number | null>(null);
+  const pointerType = useRef("");
   const press = useRef<{
     id: number;
     part: SheetPart;
     x: number;
     y: number;
     dragged: boolean;
+    time: number;
   } | null>(null);
   const activate = useRef<SheetPart | null>(null);
 
@@ -172,6 +175,7 @@ export function DossierSheetStack({
         activate.current = null;
         press.current = null;
         if (!event.isPrimary || event.button !== 0) return;
+        pointerType.current = event.pointerType;
         const part = partAt(event.currentTarget, event.clientX, event.clientY);
         if (part) {
           press.current = {
@@ -180,6 +184,7 @@ export function DossierSheetStack({
             x: event.clientX,
             y: event.clientY,
             dragged: false,
+            time: event.timeStamp,
           };
         }
         if (event.pointerType !== "mouse") {
@@ -194,6 +199,7 @@ export function DossierSheetStack({
           event.isPrimary &&
           origin?.id === event.pointerId &&
           !origin.dragged &&
+          (event.pointerType === "mouse" || event.timeStamp - origin.time <= maxTouchTapDuration) &&
           Math.hypot(event.clientX - origin.x, event.clientY - origin.y) <= tapSlop
         ) {
           activate.current = origin.part;
@@ -204,6 +210,14 @@ export function DossierSheetStack({
         const part = activate.current;
         activate.current = null;
         if (part) void navigate({ to: sheetRoutes[part] });
+      }}
+      onContextMenu={(event) => {
+        // A long touch is for inspecting the lifted page, not the browser's
+        // selection/callout menu. Leave ordinary right clicks alone.
+        if (pointerType.current !== "touch" && pointerType.current !== "pen") return;
+        event.preventDefault();
+        press.current = null;
+        activate.current = null;
       }}
       onPointerCancel={(event) => {
         press.current = null;
