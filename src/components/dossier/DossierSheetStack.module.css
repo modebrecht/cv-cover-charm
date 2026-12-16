@@ -1,0 +1,62 @@
+.scene {
+  display: grid;
+  place-items: center;
+  height: clamp(7.5rem, 25vw, 13rem);
+  perspective: 56rem;
+  isolation: isolate;
+}
+
+.stack {
+  --sheet-height: clamp(5.25rem, 19vw, 9.5rem);
+  position: relative;
+  width: min(100%, 26rem);
+  height: var(--sheet-height);
+  transform: rotateX(19deg) rotateZ(-4deg);
+  transform-style: preserve-3d;
+}
+
+.stack > div {
+  position: absolute;
+  left: 50%;
+  height: 100%;
+  aspect-ratio: 74 / 105;
+  line-height: 0;
+}
+
+.stack svg {
+  width: 100%;
+  height: 100%;
+  /* The sheets stay legible in all UI themes, like the exported documents. */
+  --color-background: #fffefd;
+  --color-border: #c7c8d2;
+  --color-foreground: #232439;
+  filter: drop-shadow(0 9px 12px rgb(21 24 53 / 0.24));
+}
+
+.left {
+  transform: translate3d(-112%, 4%, -1rem) rotateZ(-14deg);
+}
+
+.right {
+  transform: translate3d(16%, 10%, -1.5rem) rotateZ(15deg);
+}
+
+.front {
+  transform: translate3d(-50%, -2%, 1.15rem);
+}
+
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .stack {
+    transition: transform 300ms ease-out;
+  }
+
+  .scene:hover .stack {
+    transform: rotateX(11deg) rotateZ(-2deg);
+  }
+}
+
+@media print {
+  .scene {
+    display: none;
+  }
+}
