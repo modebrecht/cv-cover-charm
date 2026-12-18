@@ -43,3 +43,8 @@ footer { color: #455569 }
   .paper { margin: 0; print-color-adjust: exact; -webkit-print-color-adjust: exact }
   .paper + .paper { break-before: page }
 }
+
+.pdf-export-frame { position: fixed; top: 0; left: 0; z-index: -1; pointer-events: none;
+  width: 210mm; container-type: inline-size }
+.pdf-export-frame .paper { margin: 0 }
+@media print { .pdf-export-frame { display: none } }

@@ -16,10 +16,13 @@ try {
   const page = readFileSync(join(root,"standalone","index.html"),"utf8");
   const tag = '<html lang="de-CH">';
   if (!page.includes(tag)) throw new Error("Standalone entry changed: cannot enable native DOCX.");
-  writeFileSync(join(stage,"index.html"),page.replace(tag,'<html lang="de-CH" data-native-docx="enabled">'));
+  writeFileSync(join(stage,"index.html"),page.replace(tag,'<html lang="de-CH" data-native-docx="enabled" data-browser-pdf="enabled">'));
   const built=spawnSync(process.execPath,[join(root,"scripts/standalone/build-native-docx-probe.mjs"),join(stage,"native-docx.mjs")],{cwd:root,stdio:"inherit"});
   if (built.error) throw built.error;
   if(built.status!==0) throw new Error("Failed to build static Word engine.");
+  const pdf=spawnSync(process.execPath,[join(root,"scripts/standalone/build-browser-pdf.mjs"),join(stage,"browser-pdf.mjs")],{cwd:root,stdio:"inherit"});
+  if (pdf.error) throw pdf.error;
+  if (pdf.status!==0) throw new Error("Failed to build static PDF engine.");
   if (existsSync(output)) throw new Error("Output already exists: " + output);
   renameSync(stage,output);
   console.log("Static beta package built: " + output);

@@ -63,3 +63,16 @@ node scripts/standalone/test-package-docx.mjs http://127.0.0.1:8000/bo/ /tmp/mod
 Der zusätzliche Beta-Knopf ist nur bei einem vollständigen Modern-Dossier aktiv; gemischte Vorlagen bleiben unverändert. Der Adapter übernimmt jetzt gespeicherte Kopf-/Fusszeilen, Ränder, CV-Layout, Seitenwahl, Rubrikzuordnung, Textausrichtung und Fotoeinstellungen. Noch nicht übernommen sind insbesondere projektspezifische Schriftstile und die vermessenen Zeilen- und Seitenumbrüche des Produktions-Editors.
 
 Geprüft: tatsächliches Paket per HTTP unter `/bo/` bei 390 px gestartet, Mischdossier blockiert, Modern-Beispiel bearbeitet, DOCX aus dem sichtbaren Knopf heruntergeladen und ZIP geprüft. 3 native Dokumentabschnitte und 6 eingebettete Medien; geänderter Berufstext blieb erhalten. Kein externer Request. Gespiegelte Sidebar und 25-mm-Briefrand am Adapter geprüft. LibreOffice zeigt 4 A4-Seiten, visuell geprüft. Kein Deployment, kein Microsoft-Word- oder 2-mm-Abgleich. Nächster Schritt: direkte PDF-Ausgabe und Referenzvergleich mit der bestehenden App.
+
+### PDF-Direktdownload (Modern-Beta)
+
+Das Paket baut zusätzlich ein lokales PDF-Modul aus den im Projekt bereits verwendeten Versionen `jspdf@4.2.1` und `html2canvas-pro@2.3.0`. Diese Pakete müssen lokal beim Paketbau installiert sein. Dafür kann auch ein separater Node-Modulordner mit `NODE_PATH` angegeben werden. Der Host benötigt weiterhin nur die statischen Dateien. Die PDF-Bibliothek lädt erst beim Klick. Die CSP erlaubt das von html2canvas-pro erzeugte Stylesheet über dessen festen Hash und einen gleichursprünglichen Basis-URL für den Klon; ausgehende Verbindungen bleiben blockiert.
+
+Der PDF-Knopf nutzt die statische A4-Ansicht in voller A4-Breite, unabhängig von der Gerätebreite. Längere Teile werden an freien Stellen umgebrochen; bei mehr als fünf Seiten pro Teil oder einem nicht trennbaren, zu hohen Abschnitt verweist die App auf den Browserdruck. Das Direkt-PDF enthält gerasterte Seiten, keinen markierbaren Text. Für markierbaren Text bleibt die Druckfunktion. Die Rasterausgabe ist nicht mit der Original-PDF-Engine gleichzusetzen und löst die 2-mm-Abnahme nicht ein.
+
+```sh
+node scripts/standalone/test-package-pdf.mjs http://127.0.0.1:8000/bo/ /tmp/modern-beta.pdf
+pdfinfo /tmp/modern-beta.pdf
+```
+
+Geprüft: Chromium bei 390 px unter `/bo/`; Modern-Beispiel bearbeitet und über den sichtbaren Knopf heruntergeladen. Vier A4-Seiten, alle visuell geprüft. Gemischte Vorlagen blockiert, Überlänge ohne Datei abgefangen, kein ausgehender Request und keine Browserfehler; der Word-Download funktioniert weiterhin. Nächster Schritt: Modern-Geometrie und Darstellung aus Main übernehmen und die erste Vorlage messen. Weiterhin 0/39 vollständig portiert.

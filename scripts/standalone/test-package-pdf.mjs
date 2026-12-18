@@ -1,0 +1,44 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {pathToFileURL} from 'node:url';
+import {resolve} from 'node:path';
+const [origin,file]=process.argv.slice(2);
+if(!origin?.endsWith('/') || !file) throw new Error('Usage: node scripts/standalone/test-package-pdf.mjs <static-URL-ending-in-slash> <output.pdf>');
+const {chromium}=await import(process.env.PLAYWRIGHT_MODULE
+  ? pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href : 'playwright');
+const b=await chromium.launch(process.env.CHROMIUM_BIN ? {executablePath:process.env.CHROMIUM_BIN} : {});
+try{
+const p=await b.newPage({viewport:{width:390,height:844}});
+const requests=[],errs=[];
+p.on('request',r=>requests.push(r.url()));p.on('pageerror',e=>errs.push(e.message));
+p.on('console',m=>{if(['error','warning'].includes(m.type())) errs.push(m.text())});
+await p.goto(origin);
+const button=p.locator('#browser-pdf');
+assert.equal(await button.isVisible(),true);
+assert.equal(await button.isEnabled(),false);
+const fixture=JSON.parse(readFileSync(new URL('../../tests/fixtures/import/modern-sidebar-from-23okt.json',import.meta.url),'utf8'));
+const importProject=payload=>p.locator('#load').setInputFiles({name:'local.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(payload))});
+await importProject({...fixture,letter:{...fixture.letter,design:{...fixture.letter.design,template:'citrus'}}});
+assert.equal(await button.isEnabled(),false);
+await importProject(fixture);
+assert.equal(await button.isEnabled(),true);
+await p.locator('#cover-beruf').fill('Informatikerin EFZ');
+const [download]=await Promise.all([p.waitForEvent('download'),button.click()]);
+assert.equal(download.suggestedFilename(),'cvcc-modern-dossier-beta.pdf');
+await download.saveAs(file);
+await p.getByText('PDF erstellt.').waitFor();
+const longer=structuredClone(fixture);
+delete longer.letter.data.importedBody;
+delete longer.letter.data.richTextHtml;
+longer.letter.data.bodyMode='plain';
+longer.letter.data.text=Array.from({length:250},(_,i)=>'Absatz '+i+': Das ist eine Testzeile.').join('\n\n');
+await importProject(longer);
+let extraDownloads=0;
+p.on('download',()=>extraDownloads++);
+await button.click();
+await p.getByText('Limit von fünf Seiten').waitFor();
+assert.equal(extraDownloads,0);
+assert.deepEqual(errs,[]);
+assert.equal(requests.filter(url=>!url.startsWith(origin)&&!url.startsWith('data:')&&!url.startsWith('blob:')).length,0);
+console.log('PASS: mobile subfolder, mixed template blocked, PDF downloaded, overflow refused, no outbound requests.');
+}finally{await b.close();}

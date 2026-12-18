@@ -20,11 +20,16 @@ const nativeDocx = document.querySelector("#native-docx");
 const hasNativePackage = document.documentElement.dataset.nativeDocx === "enabled";
 nativeDocx.hidden = !hasNativePackage;
 let nativeBusy = false;
+const browserPdf = document.querySelector("#browser-pdf");
+const hasBrowserPdf = document.documentElement.dataset.browserPdf === "enabled";
+browserPdf.hidden = !hasBrowserPdf;
+let pdfBusy = false;
 function refreshPreview() {
   const count = renderDocuments(preview,project) || 0;
   print.disabled = count === 0;
   docx.disabled = count === 0;
   nativeDocx.disabled = !hasNativePackage || count !== 3 || nativeBusy;
+  browserPdf.disabled = !hasBrowserPdf || count !== 3 || pdfBusy;
   previewNote.hidden = count === 0;
 }
 print.addEventListener("click",()=>{ if(!print.disabled) window.print(); });
@@ -108,6 +113,28 @@ docx.addEventListener("click", () => {
     const bytes = createModernTextDocx(project);
     saveDownload(new Blob([bytes],{type:DOCX_MIME}),"cvcc-modern-textentwurf.docx");
   } catch (error) { announce(error.message); }
+});
+browserPdf.addEventListener("click", async () => {
+  if (browserPdf.disabled) return;
+  const selected = project;
+  const revision = loadRevision;
+  pdfBusy = true;
+  browserPdf.disabled = true;
+  announce("PDF wird im Browser erstellt …");
+  try {
+    const {renderBrowserPdf} = await import("./browser-pdf.mjs");
+    if (selected !== project || revision !== loadRevision) return;
+    const blob = await renderBrowserPdf(preview);
+    if (selected !== project || revision !== loadRevision) return;
+    saveDownload(blob,"cvcc-modern-dossier-beta.pdf");
+    announce("PDF erstellt. Dargestellter Text ist im Direktdownload nicht markierbar.");
+  } catch (error) {
+    if (selected === project && revision === loadRevision)
+      announce("PDF-Direktdownload: " + error.message);
+  } finally {
+    pdfBusy = false;
+    refreshPreview();
+  }
 });
 nativeDocx.addEventListener("click", async () => {
   if (nativeDocx.disabled || nativeBusy) return;
