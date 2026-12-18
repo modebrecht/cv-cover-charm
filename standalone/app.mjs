@@ -1,3 +1,4 @@
+import {createModernTextDocx,DOCX_MIME} from "./docx.mjs";
 import {renderDocuments} from "./document-view.mjs";
 import {parseProject,setText,serializeProject} from "./project.mjs";
 
@@ -14,9 +15,11 @@ const schemas = [
 const preview = document.querySelector("#preview");
 const previewNote = document.querySelector("#preview-note");
 const print = document.querySelector("#print");
+const docx = document.querySelector("#docx");
 function refreshPreview() {
   const count = renderDocuments(preview,project) || 0;
   print.disabled = count === 0;
+  docx.disabled = count === 0;
   previewNote.hidden = count === 0;
 }
 print.addEventListener("click",()=>{ if(!print.disabled) window.print(); });
@@ -83,14 +86,23 @@ input.addEventListener("change", async () => {
     if (revision === loadRevision) input.value = "";
   }
 });
-download.addEventListener("click", () => {
-  if (!project) return;
-  const url = URL.createObjectURL(new Blob([serializeProject(project)],{type:"application/json"}));
+function saveDownload(blob,filename) {
+  const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = "cvcc-dossier.json";
+  link.download = filename;
   link.click();
   setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+download.addEventListener("click", () => {
+  if (project) saveDownload(new Blob([serializeProject(project)],{type:"application/json"}),"cvcc-dossier.json");
+});
+docx.addEventListener("click", () => {
+  if (docx.disabled) return;
+  try {
+    const bytes = createModernTextDocx(project);
+    saveDownload(new Blob([bytes],{type:DOCX_MIME}),"cvcc-modern-textentwurf.docx");
+  } catch (error) { announce(error.message); }
 });
 try {
   const saved = localStorage.getItem(storageKey);

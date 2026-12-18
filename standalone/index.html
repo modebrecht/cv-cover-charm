@@ -17,10 +17,11 @@
 <input type="file" id="load" accept=".json,application/json">
 <button type="button" id="download" disabled>Dossier-JSON speichern</button>
 <button type="button" id="print" disabled>Drucken / als PDF speichern</button>
+<button type="button" id="docx" disabled>Modern als Word-Textentwurf</button>
 <p id="status" role="status"></p>
 </section>
 <div id="documents"></div>
-<aside id="preview-note" hidden>Erste A4-Ansicht für Modern, noch nicht mit der Originalvorlage abgeglichen. Nur Dokumente mit Modern werden hier gedruckt.</aside>
+<aside id="preview-note" hidden>Erste A4-Ansicht für Modern, noch nicht mit der Originalvorlage abgeglichen. Druck und Word-Textentwurf enthalten nur Dokumente mit Modern. Word übernimmt noch keine Fotos, Rich-Text-Formatierung und Vorlagepositionen.</aside>
 <div id="preview" aria-label="A4-Ansicht"></div>
-<footer>Direkter PDF-Download, Word-Export und die restlichen Vorlagen sind noch nicht umgesetzt.</footer>
+<footer>Direkter PDF-Download, vorlagentreuer Word-Export und die restlichen Vorlagen sind noch nicht umgesetzt.</footer>
 </main><script type="module" src="./app.mjs"></script></body></html>

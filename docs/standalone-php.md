@@ -29,3 +29,9 @@ Ein uploadfähiger Ordner, der direkt in einem Unterverzeichnis eines gewöhnlic
 Modern-Dossiers haben eine erste statische A4-Ansicht für Titelblatt, Lebenslauf und Motivationsschreiben. Änderungen an den verfügbaren Feldern erscheinen sofort. Die Druckfunktion nutzt die Browserfunktion „Als PDF speichern“, keinen direkten PDF-Download. Anders gewählte Vorlagen bleiben im Dossier-JSON erhalten und werden nicht als Modern ausgegeben.
 
 Geprüft: acht Modultests und Chromium im Unterordner bei 390 und 1280 px; Beispiel geladen, Feld bearbeitet, Druck als PDF mit drei A4-Seiten, Text pro Seite extrahiert, Seiten visuell geprüft. Keine externen Ressourcen beim Beispiel. Keine Aussage zur 2-mm-Übereinstimmung: Vorlagentreue, vollständig editierbarer DOCX und formatierter Brieftext sind noch offen. Nächster Schritt ist der native DOCX-Prototyp aus dem gemeinsamen Dokumentmodell, danach Vergleich mit der echten Modern-Vorlage.
+
+### Dritter Zwischenstand: nativer Word-Textentwurf
+
+Der Browser erzeugt für Modern einen echten DOCX-Textentwurf aus demselben Dokumentmodell. Vorhandene andere Vorlagen werden nicht ausgegeben. Der Export ist bewusst als Textentwurf benannt: Fotos, Rich-Text-Formatierung, Gestaltung und freie Positionen sind noch nicht übertragen. Der bestehende ZIP-Schreiber wurde ohne TypeScript oder Abhängigkeiten in die statische Version übernommen.
+
+Geprüft: 10 Modultests, bei 390 px Dossier lokal geöffnet, Text geändert und DOCX heruntergeladen; keine externen Requests. ZIP-Integrität geprüft und einen nativen Absatz bearbeitet, gespeichert und wieder geöffnet. LibreOffice rendert das Beispieldossier auf drei A4-Seiten; alle drei gerenderten Seiten visuell geprüft. Microsoft Word nicht getestet. Nächster Schritt: echte Modern-Geometrie und Typografie aus dem Original übernehmen und DOCX und Web damit abgleichen. Noch 0/39 Vorlagen vollständig portiert.
