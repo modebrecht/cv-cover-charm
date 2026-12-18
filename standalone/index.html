@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; connect-src data:">
 <link rel="stylesheet" href="./app.css">
 <title>CV Cover Charm Standalone</title>
 </head>
@@ -18,6 +18,7 @@
 <button type="button" id="download" disabled>Dossier-JSON speichern</button>
 <button type="button" id="print" disabled>Drucken / als PDF speichern</button>
 <button type="button" id="docx" disabled>Modern als Word-Textentwurf</button>
+<button type="button" id="native-docx" hidden disabled>Modern als Word (mit Gestaltung, Beta)</button>
 <p id="status" role="status"></p>
 </section>
 <div id="documents"></div>

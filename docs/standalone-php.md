@@ -48,3 +48,18 @@ node scripts/standalone/test-native-docx-probe.mjs /tmp/cvcc-native-docx.mjs /tm
 ```
 
 Geprüft: 216 Eingabemodule ohne UI-Framework; statischer Chromium-Test mit bereits eingechecktem vollständigem Modern-Sidebar-JSON, ohne ausgehende Anfragen. Ergebnis mit 3 Word-Dokumentabschnitten, 84 nativen Textläufen und 6 Medienobjekten (Fotos und Gestaltung), ZIP-Integrität bestanden. LibreOffice zeigt 4 A4-Seiten; alle vier angesehen. Der Lebenslauf verteilt sich auf zwei Seiten und der Test ist kein Paritätsnachweis oder Microsoft-Word-Test. Zehn bisherige Standalone-Modultests bleiben grün. Nächster Schritt: Portabler Projektstatus → Original-Engine ohne UI-Messungen; erst anschliessend den Word-Download umhängen und gegen Main vergleichen.
+
+### Statisches Beta-Paket mit Original-Word-Renderer
+
+`standalone/` bleibt ein direkt lauffähiger Basis-Prototyp. Für das Beta-Paket mit Original-Word-Renderer einmal lokal aus demselben Branch kompilieren. Nur den Ausgabeordner hochladen; er enthält ausschliesslich HTML, CSS und JavaScript und benötigt auf dem Hosting weder Node noch PHP oder Konfiguration für Server-Routen. Der Word-Renderer wird erst beim Klick geladen.
+
+```sh
+node scripts/standalone/package-static.mjs /tmp/cvcc-package/bo
+python -m http.server 8000 --directory /tmp/cvcc-package
+# In einem zweiten Terminal (lokale Testwerkzeuge Playwright/Chromium):
+node scripts/standalone/test-package-docx.mjs http://127.0.0.1:8000/bo/ /tmp/modern-beta.docx
+```
+
+Der zusätzliche Beta-Knopf ist nur bei einem vollständigen Modern-Dossier aktiv; gemischte Vorlagen bleiben unverändert. Der Adapter übernimmt jetzt gespeicherte Kopf-/Fusszeilen, Ränder, CV-Layout, Seitenwahl, Rubrikzuordnung, Textausrichtung und Fotoeinstellungen. Noch nicht übernommen sind insbesondere projektspezifische Schriftstile und die vermessenen Zeilen- und Seitenumbrüche des Produktions-Editors.
+
+Geprüft: tatsächliches Paket per HTTP unter `/bo/` bei 390 px gestartet, Mischdossier blockiert, Modern-Beispiel bearbeitet, DOCX aus dem sichtbaren Knopf heruntergeladen und ZIP geprüft. 3 native Dokumentabschnitte und 6 eingebettete Medien; geänderter Berufstext blieb erhalten. Kein externer Request. Gespiegelte Sidebar und 25-mm-Briefrand am Adapter geprüft. LibreOffice zeigt 4 A4-Seiten, visuell geprüft. Kein Deployment, kein Microsoft-Word- oder 2-mm-Abgleich. Nächster Schritt: direkte PDF-Ausgabe und Referenzvergleich mit der bestehenden App.

@@ -1,0 +1,28 @@
+import { spawnSync } from "node:child_process";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = fileURLToPath(new URL("../../",import.meta.url));
+const arg = process.argv[2];
+if (!arg) throw new Error("Usage: node scripts/standalone/package-static.mjs <new-output-directory>");
+const output = resolve(arg);
+if (existsSync(output)) throw new Error("Output must not exist: " + output);
+mkdirSync(dirname(output),{recursive:true});
+const stage = mkdtempSync(join(dirname(output),".cvcc-static-"));
+try {
+  for(const file of ["app.css","app.mjs","project.mjs","document-model.mjs","document-view.mjs","docx.mjs","zip.mjs"])
+    copyFileSync(join(root,"standalone",file),join(stage,file));
+  const page = readFileSync(join(root,"standalone","index.html"),"utf8");
+  const tag = '<html lang="de-CH">';
+  if (!page.includes(tag)) throw new Error("Standalone entry changed: cannot enable native DOCX.");
+  writeFileSync(join(stage,"index.html"),page.replace(tag,'<html lang="de-CH" data-native-docx="enabled">'));
+  const built=spawnSync(process.execPath,[join(root,"scripts/standalone/build-native-docx-probe.mjs"),join(stage,"native-docx.mjs")],{cwd:root,stdio:"inherit"});
+  if (built.error) throw built.error;
+  if(built.status!==0) throw new Error("Failed to build static Word engine.");
+  if (existsSync(output)) throw new Error("Output already exists: " + output);
+  renameSync(stage,output);
+  console.log("Static beta package built: " + output);
+} finally {
+  rmSync(stage,{recursive:true,force:true});
+}

@@ -16,10 +16,15 @@ const preview = document.querySelector("#preview");
 const previewNote = document.querySelector("#preview-note");
 const print = document.querySelector("#print");
 const docx = document.querySelector("#docx");
+const nativeDocx = document.querySelector("#native-docx");
+const hasNativePackage = document.documentElement.dataset.nativeDocx === "enabled";
+nativeDocx.hidden = !hasNativePackage;
+let nativeBusy = false;
 function refreshPreview() {
   const count = renderDocuments(preview,project) || 0;
   print.disabled = count === 0;
   docx.disabled = count === 0;
+  nativeDocx.disabled = !hasNativePackage || count !== 3 || nativeBusy;
   previewNote.hidden = count === 0;
 }
 print.addEventListener("click",()=>{ if(!print.disabled) window.print(); });
@@ -103,6 +108,27 @@ docx.addEventListener("click", () => {
     const bytes = createModernTextDocx(project);
     saveDownload(new Blob([bytes],{type:DOCX_MIME}),"cvcc-modern-textentwurf.docx");
   } catch (error) { announce(error.message); }
+});
+nativeDocx.addEventListener("click", async () => {
+  if (nativeDocx.disabled || nativeBusy) return;
+  const selected = project;
+  const revision = loadRevision;
+  nativeBusy = true;
+  nativeDocx.disabled = true;
+  announce("Word-Dossier wird im Browser erstellt …");
+  try {
+    const module = await import("./native-docx.mjs");
+    const blob = await module.renderModernSidebarProbe(selected);
+    if (selected !== project || revision !== loadRevision) return;
+    saveDownload(blob,"cvcc-modern-dossier-beta.docx");
+    announce("Word-Dossier erstellt. Das Layout ist noch nicht abgenommen.");
+  } catch (error) {
+    if (selected === project && revision === loadRevision)
+      announce("Word-Export fehlgeschlagen: " + error.message);
+  } finally {
+    nativeBusy = false;
+    refreshPreview();
+  }
 });
 try {
   const saved = localStorage.getItem(storageKey);
