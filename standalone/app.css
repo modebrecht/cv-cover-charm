@@ -49,3 +49,11 @@ footer { color: #455569 }
 .pdf-export-frame .paper { margin: 0 }
 @media print { .pdf-export-frame { display: none } }
 .paper-cover-authored { display:block; padding:0; overflow:hidden }
+
+.paper-cv-authored { display:grid; grid-template-columns:minmax(0,1fr); padding:0 }
+.cv-authored-rail { position:absolute; pointer-events:none }
+.cv-authored-story { grid-area:1 / 1; position:relative; box-sizing:border-box; align-self:start; min-width:0; display:flow-root }
+.cv-authored-story .paper-rubric { margin:var(--cv-section-gap) 0 0 }
+.cv-authored-story .paper-rubric:first-child { margin-top:0 }
+.cv-authored-story .paper-rubric .paper-label { font-size:var(--cv-heading-size); color:var(--cv-heading); text-align:left }
+.cv-authored-photo { position:relative; break-inside:avoid }

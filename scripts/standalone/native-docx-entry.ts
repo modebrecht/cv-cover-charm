@@ -1,5 +1,17 @@
 /** Isolated native export, with no dependency on React or editor browser state. */
 import {resolveLayout} from "../../src/components/cover/resolve";
+import {cvFrameFor} from "../../src/components/cv/archetype";
+import {cvSidebarGeometry,cvSidebarPhotoWidthMm} from "../../src/components/cv/sidebar-geometry";
+import {resolveDossierChromeSnapshot} from "../../src/lib/dossier-resolved-chrome";
+import {resolveCvPalette} from "../../src/components/cv/cv-paper";
+import {onColorRoles} from "../../src/components/cv/palette";
+import {sidebarPlan,cvVisualPolicy} from "../../src/components/cv/intelligence";
+import {DEFAULT_CV_PLACEMENTS,cvSectionLayout,cvSectionOrder,isCustomSectionKey} from "../../src/components/cv/types";
+import {resolveCvPhotoPosition} from "../../src/components/cv/photo-place";
+import {dossierPhotoRatio,dossierPhotoCropStyle} from "../../src/lib/dossier-photo";
+import {cvPersonalInfoLines} from "../../src/lib/cv-personal-info";
+import {dossierInteriorColors} from "../../src/components/cover/fresh-template-registry";
+import {defaultCvLayoutForTemplate,normalizeCvSectionGapMm} from "../../src/components/cv/layout";
 import {normalizedCoverLabels} from "../../src/components/cover/presentation";
 import {resolveColor} from "../../src/components/cover/layouts";
 import {FONT_STACKS} from "../../src/components/cover/types";
@@ -95,5 +107,59 @@ export function modernAuthoredCover(raw: unknown) {
           : line.map(seg=>({...seg,color:seg.color ? resolveColor(seg.color,colors) : undefined}))),
       };
     }),
+  };
+}
+
+// One A4 coordinate system for the standalone CV and Main, with no React store.
+export function modernAuthoredCv(project: Parameters<typeof modernSidebarProbeSnapshot>[0] | null) {
+  if (!project) return null;
+  const cv = cvPdfDocumentFromSaved(project.cv);
+  if (cv?.design.template !== "modern") return null;
+  const state = (project.cv as {portableState?:PortableCvState}).portableState;
+  const layout = state?.layout ?? defaultCvLayoutForTemplate("modern");
+  if (layout !== "modern" && layout !== "executive") return null;
+  const mirrored = state?.infoPosition === "mirrored" ||
+    (state?.infoPosition === undefined && state?.mirrored === true);
+  const side = mirrored ? "right" : "left";
+  const frame = cvFrameFor("modern");
+  const chrome = resolveDossierChromeSnapshot({
+    cv, cover:coverPdfDocumentFromSaved(project.cover), letter:letterPdfDocumentFromSaved(project.letter),
+  },normalizeDossierChromeState(project.chrome ?? dossierChromeStateFromLegacyLetter(project.letter))).cv.options;
+  const savedMargins = normalizeDossierPageMarginsState(project.pageMargins);
+  const design = {...cv.design,colors:dossierInteriorColors("modern",cv.design.colors)};
+  const p = cv.data.person;
+  const person = cvSectionLayout(cv.data,"person");
+  const custom = cvSectionOrder(cv.data)[0] !== "person" ||
+    person.page !== 1 || person.width !== "full" || person.positioning !== "flow" || person.packing !== "rows";
+  const place = normalizeCvPhotoPlacement(state?.photoPlacement);
+  const position = resolveCvPhotoPosition(place,{template:"modern",layout:"modern",legacyMirrored:mirrored});
+  const sidebarPhoto = !!p.foto && !custom && position === side;
+  const shape = normalizeDossierPhotoStyle(state?.photoStyle);
+  const sidebar = sidebarPlan(cv.data);
+  const palette = resolveCvPalette(design);
+  const tint = cvVisualPolicy("modern","modern",design.bgOpacity).sidebarTint;
+  const area = design.colors.primary || design.colors.accent || palette.accent;
+  const railColors = frame.id === "column" ? onColorRoles(area,design.colors.accent) :
+    {...palette,bg:palette.paper};
+  const placements = {...DEFAULT_CV_PLACEMENTS};
+  for (const [key,value] of Object.entries(state?.placements ?? {})) {
+    if ((value === "side" || value === "main") && (Object.hasOwn(placements,key) || isCustomSectionKey(key)))
+      Object.assign(placements,{[key]:value});
+  }
+  return {
+    geometry:cvSidebarGeometry(frame,0,design.sidebarPct,chrome,
+      {pageMargins:savedMargins.cv ?? null,continuationTopMarginMm:null},side,sidebarPhoto,custom),
+    placements, palette, railColors, tint, fullRail:frame.id === "column",
+    font: FONT_STACKS[design.font ?? "sans"], headingScale:design.headingScale ?? 1,
+    bodyScale:design.bodyScale ?? 1, titleScale:design.titleScale ?? 1,
+    sideBody:(sidebar.veryCompact ? 8.7 : sidebar.compact ? 9.1 : 9.5)*1.2*(design.bodyScale ?? 1),
+    sideLine:sidebar.veryCompact ? 1.3 : sidebar.compact ? 1.4 : 1.5,
+    sectionGap:normalizeCvSectionGapMm(state?.sectionGapMm), alignment:state?.textAlign === "justify" ? "justify" : "left",
+    personalInfo:cvPersonalInfoLines(p,design),
+    photo:{position:sidebarPhoto ? "sidebar" : position === "free" ? "free" : "main",
+      src:p.foto,shape:shape.shape,ratio:dossierPhotoRatio(shape.shape),crop:dossierPhotoCropStyle(shape),
+      width:sidebarPhoto ? cvSidebarPhotoWidthMm(frame,design.sidebarPct,sidebar.veryCompact) : place.widthMm,
+      sideGap:sidebar.compact ? 3.8 : 5.3,
+      x:place.xMm,y:place.yMm,borderWidth:shape.borderWidth,borderColor:place.frameColor},
   };
 }

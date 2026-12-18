@@ -1,6 +1,8 @@
 import {modernDocuments} from "./document-model.mjs";
 import {paintAuthoredCover} from "./authored-cover.mjs";
 
+import {paintAuthoredCv} from "./authored-cv.mjs";
+
 function node(tag, className, content) {
   const el = document.createElement(tag);
   if (className) el.className = className;
@@ -17,7 +19,7 @@ function group(parent,css,label,rows) {
   for(const row of rows) line(el,"p","paper-line",row);
   parent.append(el);
 }
-export function renderDocuments(container, project, authoredCover) {
+export function renderDocuments(container, project, authoredCover, authoredCv) {
   container.replaceChildren();
   const docs = modernDocuments(project);
   container.hidden = docs.length === 0;
@@ -26,6 +28,11 @@ export function renderDocuments(container, project, authoredCover) {
     page.dataset.document = data.kind;
     if (data.kind === "cover" && authoredCover) {
       paintAuthoredCover(page,authoredCover);
+      container.append(page);
+      continue;
+    }
+    if (data.kind === "cv" && authoredCv) {
+      paintAuthoredCv(page,data,authoredCv);
       container.append(page);
       continue;
     }

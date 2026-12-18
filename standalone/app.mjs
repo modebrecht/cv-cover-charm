@@ -22,7 +22,7 @@ nativeDocx.hidden = !hasNativePackage;
 let nativeBusy = false;
 let engine;
 const originalRenderer = () => engine ??= import("./native-docx.mjs");
-let coverLayout;
+let coverLayout, cvLayout;
 let coverLoadPending = false;
 const browserPdf = document.querySelector("#browser-pdf");
 const hasBrowserPdf = document.documentElement.dataset.browserPdf === "enabled";
@@ -30,15 +30,18 @@ browserPdf.hidden = !hasBrowserPdf;
 let pdfBusy = false;
 function refreshPreview() {
   const selected = project;
-  if (hasNativePackage && selected?.cover?.template === "modern" && !coverLayout && !coverLoadPending) {
+  if (hasNativePackage && (selected?.cover?.template === "modern" || selected?.cv?.design?.template === "modern") && !coverLayout && !coverLoadPending) {
     coverLoadPending = true;
-    originalRenderer().then(module=>{ coverLayout = module.modernAuthoredCover; refreshPreview(); })
+    originalRenderer().then(module=>{ coverLayout = module.modernAuthoredCover; cvLayout = module.modernAuthoredCv; refreshPreview(); })
       .catch(()=>{ announce("Das ursprüngliche Titelblattlayout konnte nicht geladen werden."); });
   }
   let coverModel;
   try { coverModel = coverLayout?.(selected?.cover); }
   catch { announce("Das gespeicherte Titelblattlayout konnte nicht übernommen werden."); }
-  const count = renderDocuments(preview,selected,coverModel) || 0;
+  let cvModel;
+  try { cvModel = cvLayout?.(selected); }
+  catch { announce("Das gespeicherte Lebenslauflayout konnte nicht übernommen werden."); }
+  const count = renderDocuments(preview,selected,coverModel,cvModel) || 0;
   print.disabled = count === 0;
   docx.disabled = count === 0;
   nativeDocx.disabled = !hasNativePackage || count !== 3 || nativeBusy;

@@ -12,3 +12,16 @@ Object.assign(window,{renderReferenceCover(raw:unknown){
   root.render(<CoverCanvas {...cover} selected={null} onSelect={()=>{}} onMove={()=>{}}
     editable={false} manageGlobalTemplateScope={false}/>);
 }});
+
+import {DossierPdfCanvas} from "../../src/components/dossier/DossierPdfCanvas";
+import {cvPdfDocumentFromSaved,letterPdfDocumentFromSaved} from "../../src/lib/dossier-pdf-document";
+import {storeDossierProject,type DossierProject} from "../../src/lib/dossier-project";
+import {normalizeDossierChromeState} from "../../src/lib/dossier-chrome";
+
+Object.assign(window,{renderReferenceCv(project:DossierProject){
+  storeDossierProject(project);
+  const cv=cvPdfDocumentFromSaved(project.cv);
+  if (!cv) throw new Error("Invalid reference CV.");
+  root.render(<DossierPdfCanvas cover={null} letter={letterPdfDocumentFromSaved(project.letter)} cv={cv}
+    chromeState={normalizeDossierChromeState(project.chrome)}/>);
+}});

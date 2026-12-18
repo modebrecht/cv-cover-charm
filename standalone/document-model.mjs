@@ -46,6 +46,7 @@ export function modernCv(part) {
   const order = new Set([...list(d.sectionOrder),...sections.keys()]);
   return {kind:"cv",theme:theme(part),title:d.titel === undefined ? "Lebenslauf" : text(d.titel),
     name:name(p),subtitle:text(p.untertitel),photo:photo(p.foto),
+    contactAddress:lines([p.adresse,p.plzOrt,p.telefon,p.email]),contactLabel:text(d.labels?.kontakt)||"Kontakt",
     contact:[...contact(p),...lines([p.geburtsort,p.heimatort,p.nationalitaet])],
     sections:[...order].flatMap(key=>sections.has(key) ? [sections.get(key)] : [])};
 }

@@ -88,3 +88,15 @@ node scripts/standalone/test-cover-against-main.mjs http://127.0.0.1:8000/bo/
 ```
 
 Nächster Schritt: Für den Modern-Lebenslauf die gespeicherte Sidebar (Breite, Seite, Rubrikzuordnung) und Original-Satzspiegel übernehmen und dieselbe Referenzmethode auf den CV ausweiten.
+
+### Modern-Lebenslauf: Sidebar und Satzspiegel
+
+Für Modern mit Sidebar verwendet das statische Paket jetzt die Original-Berechnungen für Schiene und Hauptspalte. Es übernimmt gespeicherte Sidebar-Breite, Spiegelung, Grundfarben und Rubrikzuordnung sowie Fotoform und Ausschnitt. Das Geburtsdatum läuft als normale Zeile im Kontaktblock. Andere CV-Layouts behalten den vereinfachten Beta-Renderer.
+
+Gegen Main geprüft: Standard-Sidebar links bei 390 px sowie auf 36 % verbreitert und gespiegelt bei 1280 px. X, Y und Breite von Sidebar und Hauptspalte: 12/12 Werte innerhalb 2 mm (maximal 0,049 mm). Die Rubrik Sprachen wechselte mit ihrer gespeicherten Zuordnung den Bereich. Beide Browser-Downloads und 10 Modultests bestanden. Das Beispiel-PDF hat drei Seiten; CV-Seite visuell geprüft. Der Test umfasst den Satzspiegel der ersten CV-Seite, nicht alle Textpositionen, keine Produktions-Paginierung und keine Word-Parität. Weiterhin 0/39 vollständige Vorlagen abgenommen.
+
+```sh
+node scripts/standalone/test-cv-against-main.mjs http://127.0.0.1:8000/bo/
+```
+
+Als Nächstes: die originale Brief-Geometrie für Modern übernehmen und den Vergleich aus der Web-Ansicht auf die exportierten Seiten erweitern.
