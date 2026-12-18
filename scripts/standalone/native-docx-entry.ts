@@ -163,3 +163,47 @@ export function modernAuthoredCv(project: Parameters<typeof modernSidebarProbeSn
       x:place.xMm,y:place.yMm,borderWidth:shape.borderWidth,borderColor:place.frameColor},
   };
 }
+
+import {letterPageGeometry,visibleLetterAttachments} from "../../src/components/letter/layout-system";
+import {letterRichHtml} from "../../src/components/letter/rich-text";
+import {usesCompleteLetterFlow} from "../../src/components/letter/complete-body";
+import {resolveLetterPalette,resolveLetterPaperColor} from "../../src/components/letter/letter-paper";
+import {effectiveDossierFont} from "../../src/lib/dossier-theme";
+import {dossierChromePaletteDefaults} from "../../src/lib/dossier-chrome-colors";
+import {dossierHeaderVisualHeightMmForOptions} from "../../src/lib/dossier-chrome";
+import {
+  normalizeLetterSpacingMm,DEFAULT_LETTER_CLOSING_GAP_MM,DEFAULT_LETTER_SIGNATURE_GAP_MM,
+} from "../../src/components/letter/types";
+import {normalizeLetterImageGeometry} from "../../src/components/letter/letter-image-geometry";
+
+export function modernAuthoredLetter(project: Parameters<typeof modernSidebarProbeSnapshot>[0] | null) {
+  if (!project) return null;
+  const letter=letterPdfDocumentFromSaved(project.letter);
+  if (letter?.design.template !== "modern") return null;
+  const {data}=letter;
+  const design={...letter.design,colors:dossierInteriorColors("modern",letter.design.colors)};
+  const {options:chrome,contact,content:chromeContent}=resolveDossierChromeSnapshot({
+    letter,cover:coverPdfDocumentFromSaved(project.cover),cv:cvPdfDocumentFromSaved(project.cv),
+  },normalizeDossierChromeState(project.chrome ?? dossierChromeStateFromLegacyLetter(project.letter))).letter;
+  const geometry=letterPageGeometry(data,design,{
+    pageMargins:normalizeDossierPageMarginsState(project.pageMargins).letter ?? null,
+    chromeOptions:chrome,pageIndex:0,finalPage:true,
+  });
+  const defaults=dossierChromePaletteDefaults("modern",design.colors);
+  const header=chrome.headerBackgroundColor ?? defaults.header;
+  const footer=chrome.footerBackgroundColor ?? defaults.footer;
+  const attachments=data.showBeilagen !== false ? visibleLetterAttachments(data) : [];
+  return {
+    data,design,chrome,contact,chromeContent,geometry,
+    palette:resolveLetterPalette(design),paper:resolveLetterPaperColor(design),
+    font:effectiveDossierFont("modern",design.fontOverride),fonts:FONT_STACKS,
+    headerHeight:dossierHeaderVisualHeightMmForOptions(chrome,0),
+    header,footer,headerInk:chrome.headerTextColor ?? onColorRoles(header).ink,
+    footerInk:chrome.footerTextColor ?? onColorRoles(footer).ink,
+    richBody:letterRichHtml(data.richTextHtml,data.text),
+    complete:usesCompleteLetterFlow(data),attachments,
+    closingGap:normalizeLetterSpacingMm(data.grussAbstandMm,DEFAULT_LETTER_CLOSING_GAP_MM),
+    signatureGap:normalizeLetterSpacingMm(data.unterschriftAbstandMm,DEFAULT_LETTER_SIGNATURE_GAP_MM),
+    images:(data.images ?? []).map(image=>({...image,box:normalizeLetterImageGeometry(image,geometry.content.width)})),
+  };
+}

@@ -1,0 +1,163 @@
+const mm = n => `${n*100/210}cqw`;
+const pt = n => mm(n*25.4/72);
+function element(tag,klass,text) {
+  const node=document.createElement(tag);
+  if (klass) node.className=klass;
+  if (text) node.textContent=text;
+  return node;
+}
+function block(parent,id,values,style={}) {
+  const div=element("div");
+  div.dataset.letterBlock=id;
+  for (const text of values) if (text?.trim()) div.append(element("div",null,text));
+  Object.assign(div.style,style);
+  parent.append(div);
+  return div;
+}
+function surface(el,base,secondary) {
+  el.style.backgroundColor=base;
+  if (/^#[a-f0-9]{6}$/i.test(base) && /^#[a-f0-9]{6}$/i.test(secondary ?? ""))
+    el.style.backgroundImage=`linear-gradient(90deg,${base},${secondary})`;
+}
+function typography(el,type,fonts,defaults={}) {
+  const {fontSize,font,color,weight,align}=defaults;
+  Object.assign(el.style,{
+    ...(type?.fontSizePt || fontSize ? {fontSize:pt(type?.fontSizePt ?? fontSize)} : {}),
+    ...(fonts[type?.font ?? font] ? {fontFamily:fonts[type?.font ?? font]} : {}),
+    ...(type?.color || color ? {color:type?.color ?? color} : {}),
+    fontWeight:type?.bold === undefined ? (weight ?? "normal") : type.bold ? "bold" : "normal",
+    fontStyle:type?.italic ? "italic" : "normal",textDecoration:type?.underline ? "underline" : "none",
+    ...(align ? {textAlign:align} : {}),
+  });
+}
+function divider(parent,color) {
+  const rule=element("hr","letter-authored-divider");
+  rule.style.borderColor=color;
+  parent.append(rule);
+}
+function paintChrome(page,letter) {
+  const {geometry,chrome,contact,chromeContent,headerHeight,fonts}=letter;
+  const {content}=geometry;
+  const inset=`0 ${mm(content.right)} 0 ${mm(content.left)}`;
+  if (geometry.effectiveHeaderMode !== "none") {
+    const header=element("div","letter-authored-chrome letter-authored-header");
+    surface(header,letter.header,chrome.headerGradientColor);
+    header.style.height=mm(headerHeight);
+    header.style.padding=inset;
+    if (chrome.borderEnabled) header.style.borderBottom=`${mm(chrome.borderWidthMm)} solid ${chrome.borderColor ?? letter.palette.accent}`;
+    if (geometry.effectiveHeaderMode === "contact") {
+      const stacked=chrome.headerTextLayout === "stacked";
+      const fields=[
+        chrome.headerShowName && contact.name,
+        chrome.headerShowAddress && contact.address,chrome.headerShowAddress && contact.place,
+        chrome.headerShowPhone && contact.phone,chrome.headerShowEmail && contact.email,
+      ].filter(Boolean);
+      const separator={slash:" / ",pipe:" | ",space:"   ",dot:" · ",icons:" · "}[chrome.headerInlineSeparator] ?? " · ";
+      const info=block(header,"header",stacked ? fields : [fields.join(separator)],{
+        fontSize:pt(chrome.headerFontSizePt ?? (stacked ? 8 : 8.5)),
+        fontFamily:fonts[chrome.headerFontOverride ?? chrome.textFont] ?? letter.font,
+        color:letter.headerInk,lineHeight:stacked ? 1.08 : 1.18,
+        transform:`translateY(${mm(chrome.headerContentOffsetYMm ?? 0)})`,
+      });
+      if (stacked && chrome.headerShowName && contact.name && info.firstElementChild) info.firstElementChild.style.fontWeight="700";
+    }
+    if (chromeContent.headerTitle || chromeContent.headerText) {
+      block(header,"header-custom",[chromeContent.headerTitle,chromeContent.headerText],{color:letter.headerInk,fontSize:pt(9)});
+    }
+    page.append(header);
+  }
+  if (geometry.effectiveFooterMode !== "none") {
+    const footer=element("div","letter-authored-chrome letter-authored-footer");
+    surface(footer,letter.footer,chrome.footerGradientColor);
+    footer.style.height=mm(geometry.footer.height);
+    footer.style.padding=inset;
+    footer.style.color=letter.footerInk;
+    footer.style.fontSize=pt(chrome.footerFontSizePt ?? 8);
+    if (chrome.borderEnabled) footer.style.borderTop=`${mm(chrome.borderWidthMm)} solid ${chrome.borderColor ?? letter.palette.accent}`;
+    if (geometry.footer.showAttachments) block(footer,"attachments",["Beilagen",...letter.attachments]);
+    else block(footer,"footer",[chromeContent.footerText || contact.name]);
+    page.append(footer);
+  }
+}
+
+export function paintAuthoredLetter(page,letter) {
+  const {data,design,chrome,geometry,palette,font,fonts}=letter;
+  page.classList.add("paper-letter-authored");
+  page.style.backgroundColor=letter.paper;
+  page.style.color=palette.ink;
+  page.style.fontFamily=font;
+  const {content}=geometry;
+  const text=element("div","letter-authored-text");
+  text.dataset.letterRegion="text";
+  Object.assign(text.style,{marginLeft:mm(content.left),width:mm(content.width),
+    marginTop:mm(content.top),marginBottom:mm(content.bottom),fontSize:pt(10.5),lineHeight:1.48});
+  const integrated=geometry.effectiveHeaderMode === "contact";
+  if (!integrated) {
+    const sender=block(text,"sender",[data.absenderName,data.absenderAdresse,data.absenderPlzOrt,data.absenderTelefon,data.absenderEmail],{
+      transform:`translateY(${mm(chrome.headerContentOffsetYMm ?? 0)})`,lineHeight:1.45,
+    });
+    typography(sender,design.senderTypography,fonts,{fontSize:9.5,align:design.senderAlign});
+    if (design.ruleAfterSender) divider(text,palette.accent);
+  }
+  const recipient=block(text,"recipient",[data.empfaengerFirma,data.empfaengerName,data.empfaengerAdresse,data.empfaengerPlzOrt],{
+    minHeight:mm(24),marginTop:mm(integrated ? 1 : 6),lineHeight:1.45,
+    transform:`translateY(${mm(chrome.letterRecipientOffsetYMm ?? 0)})`,
+  });
+  typography(recipient,design.recipientTypography,fonts,{fontSize:10,align:design.recipientAlign});
+  if (design.ruleAfterRecipient) divider(text,palette.accent);
+  const date=block(text,"date",[[data.ort,data.datum].filter(Boolean).join(", ")],{marginTop:mm(4),lineHeight:1.45});
+  typography(date,null,fonts,{fontSize:design.dateFontSizePt ?? 9.5,font:design.dateFont,color:palette.muted,align:design.dateAlign});
+  const subject=block(text,"subject",[data.betreff],{marginTop:mm(7),lineHeight:1.25});
+  typography(subject,design.subjectTypography,fonts,{fontSize:12,weight:600});
+  if (design.ruleAfterSubject) divider(text,palette.accent);
+  else {
+    const gap=element("div");
+    gap.style.height=mm(8);
+    text.append(gap);
+  }
+  if (!letter.complete) {
+    const salutation=block(text,"salutation",[data.anrede],{marginBottom:mm(5)});
+    typography(salutation,null,fonts,{fontSize:design.salutationFontSizePt,font:design.salutationFont});
+  }
+  for (const item of letter.images) {
+    if (!/^data:image\/(?:png|jpe?g|webp);base64,[a-z0-9+/]+=*$/i.test(item.src ?? "")) continue;
+    const image=element("img");
+    image.src=item.src;
+    image.alt=item.alt ?? "";
+    image.style.width=mm(item.box.widthMm);
+    if (item.box.placement === "free") {
+      Object.assign(image.style,{position:"absolute",left:mm(item.box.xMm),top:mm(item.box.topMm)});
+    } else {
+      image.style.float=item.box.placement;
+      image.style.margin=`${mm(item.box.topMm)} ${mm(3)} ${mm(3)}`;
+    }
+    text.append(image);
+  }
+  const body=element("div","letter-authored-body");
+  body.dataset.letterBlock="body";
+  typography(body,null,fonts,{fontSize:design.bodyFontSizePt ?? 10.5,font:design.bodyFont});
+  // The original formatter allowlists elements and attributes. Reapply its
+  // normalized inline colors through CSSOM so the strict CSP stays in place.
+  const parsed=document.createElement("template");
+  parsed.innerHTML=letter.richBody;
+  for (const span of parsed.content.querySelectorAll("[style]")) {
+    const color=span.dataset.letterTextColor;
+    span.removeAttribute("style");
+    if (color && CSS.supports("color",color)) span.style.color=color;
+  }
+  body.append(parsed.content);
+  text.append(body);
+  if (!letter.complete) {
+    const closing=block(text,"closing",[data.gruss],{marginTop:mm(letter.closingGap)});
+    typography(closing,null,fonts,{fontSize:design.closingFontSizePt,font:design.closingFont});
+    const signature=block(text,"signature",[data.unterschrift || data.absenderName],{marginTop:mm(letter.signatureGap)});
+    typography(signature,null,fonts,{fontSize:design.signatureFontSizePt,font:design.signatureFont,weight:500});
+  }
+  if (letter.attachments.length && geometry.requestedFooterMode !== "attachments") {
+    const attachments=block(text,"attachments",["Beilagen",...letter.attachments],{marginTop:mm(9),lineHeight:1.45});
+    typography(attachments,null,fonts,{fontSize:design.attachmentsFontSizePt ?? 10,font:design.attachmentsFont});
+    attachments.firstElementChild.style.fontWeight="600";
+  }
+  paintChrome(page,letter);
+  page.append(text);
+}

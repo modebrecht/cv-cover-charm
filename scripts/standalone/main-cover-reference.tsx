@@ -25,3 +25,13 @@ Object.assign(window,{renderReferenceCv(project:DossierProject){
   root.render(<DossierPdfCanvas cover={null} letter={letterPdfDocumentFromSaved(project.letter)} cv={cv}
     chromeState={normalizeDossierChromeState(project.chrome)}/>);
 }});
+
+Object.assign(window,{renderReferenceLetter(project:DossierProject){
+  storeDossierProject(project);
+  const letter=letterPdfDocumentFromSaved(project.letter);
+  if (!letter) throw new Error("Invalid reference letter.");
+  const cover=coverPdfDocumentFromSaved(project.cover);
+  const cv=cvPdfDocumentFromSaved(project.cv);
+  root.render(<DossierPdfCanvas cover={cover} letter={letter} cv={cv}
+    chromeState={normalizeDossierChromeState(project.chrome)}/>);
+}});

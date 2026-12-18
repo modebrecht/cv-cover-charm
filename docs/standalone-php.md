@@ -100,3 +100,13 @@ node scripts/standalone/test-cv-against-main.mjs http://127.0.0.1:8000/bo/
 ```
 
 Als Nächstes: die originale Brief-Geometrie für Modern übernehmen und den Vergleich aus der Web-Ansicht auf die exportierten Seiten erweitern.
+
+### Modern-Motivationsschreiben: Satzspiegel und Empfängerblock
+
+Modern verwendet jetzt auch für das Motivationsschreiben die Original-Seitengeometrie. Kontaktkopf, Empfänger, Datum, Betreff und Haupttext werden separat gesetzt; gespeicherte Ränder, Schriftrollen und grundlegende Textformatierungen (z. B. fett, kursiv, Farben) bleiben im Browser nutzbar. Der vorhandene sichere Brief-Formatter wird wiederverwendet. Das Layout bleibt ohne serverseitige Laufzeit oder React im Paket.
+
+Geprüft gegen Main: Standardränder bei 390 px und gespeicherte benutzerdefinierte Ränder bei 1280 px. Je 12/12 Positions- und Breitenwerte von Satzspiegel, Empfänger, Datum und Betreff innerhalb 2 mm (maximal 0,057 mm); verglichene Texte identisch. Beide Browser-Downloads und 10 Modultests bestanden. Die Briefseite des PDF wurde visuell geprüft. **Wichtiger offener Befund:** PDF hat 3 A4-Seiten, DOCX unter LibreOffice 4. Die drei Teilmessungen in der Web-Ansicht sind gut, aber keine vollständige 2-mm-Abnahme: 0/39 vollständige Dossiers. Nächster Schritt: die zusätzliche DOCX-Seite anhand der erzeugten Seiten eingrenzen und Web/PDF/DOCX zuerst für diese Modern-Datei abgleichen.
+
+```sh
+node scripts/standalone/test-letter-against-main.mjs http://127.0.0.1:8000/bo/
+```
