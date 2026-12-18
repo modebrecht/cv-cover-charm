@@ -20,16 +20,29 @@ const nativeDocx = document.querySelector("#native-docx");
 const hasNativePackage = document.documentElement.dataset.nativeDocx === "enabled";
 nativeDocx.hidden = !hasNativePackage;
 let nativeBusy = false;
+let engine;
+const originalRenderer = () => engine ??= import("./native-docx.mjs");
+let coverLayout;
+let coverLoadPending = false;
 const browserPdf = document.querySelector("#browser-pdf");
 const hasBrowserPdf = document.documentElement.dataset.browserPdf === "enabled";
 browserPdf.hidden = !hasBrowserPdf;
 let pdfBusy = false;
 function refreshPreview() {
-  const count = renderDocuments(preview,project) || 0;
+  const selected = project;
+  if (hasNativePackage && selected?.cover?.template === "modern" && !coverLayout && !coverLoadPending) {
+    coverLoadPending = true;
+    originalRenderer().then(module=>{ coverLayout = module.modernAuthoredCover; refreshPreview(); })
+      .catch(()=>{ announce("Das ursprüngliche Titelblattlayout konnte nicht geladen werden."); });
+  }
+  let coverModel;
+  try { coverModel = coverLayout?.(selected?.cover); }
+  catch { announce("Das gespeicherte Titelblattlayout konnte nicht übernommen werden."); }
+  const count = renderDocuments(preview,selected,coverModel) || 0;
   print.disabled = count === 0;
   docx.disabled = count === 0;
   nativeDocx.disabled = !hasNativePackage || count !== 3 || nativeBusy;
-  browserPdf.disabled = !hasBrowserPdf || count !== 3 || pdfBusy;
+  browserPdf.disabled = !hasBrowserPdf || count !== 3 || !coverModel || pdfBusy;
   previewNote.hidden = count === 0;
 }
 print.addEventListener("click",()=>{ if(!print.disabled) window.print(); });
@@ -144,7 +157,7 @@ nativeDocx.addEventListener("click", async () => {
   nativeDocx.disabled = true;
   announce("Word-Dossier wird im Browser erstellt …");
   try {
-    const module = await import("./native-docx.mjs");
+    const module = await originalRenderer();
     const blob = await module.renderModernSidebarProbe(selected);
     if (selected !== project || revision !== loadRevision) return;
     saveDownload(blob,"cvcc-modern-dossier-beta.docx");

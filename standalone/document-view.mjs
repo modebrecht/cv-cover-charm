@@ -1,4 +1,5 @@
 import {modernDocuments} from "./document-model.mjs";
+import {paintAuthoredCover} from "./authored-cover.mjs";
 
 function node(tag, className, content) {
   const el = document.createElement(tag);
@@ -16,13 +17,18 @@ function group(parent,css,label,rows) {
   for(const row of rows) line(el,"p","paper-line",row);
   parent.append(el);
 }
-export function renderDocuments(container, project) {
+export function renderDocuments(container, project, authoredCover) {
   container.replaceChildren();
   const docs = modernDocuments(project);
   container.hidden = docs.length === 0;
   for(const data of docs) {
     const page = node("article","paper paper-"+data.kind);
     page.dataset.document = data.kind;
+    if (data.kind === "cover" && authoredCover) {
+      paintAuthoredCover(page,authoredCover);
+      container.append(page);
+      continue;
+    }
     for(const [key,value] of Object.entries(data.theme)) page.style.setProperty("--"+key,value);
     line(page,"p","paper-eyebrow",data.eyebrow);
     if(data.photo) {

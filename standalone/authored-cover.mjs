@@ -1,0 +1,116 @@
+// Paper coordinates and text styles are resolved by the original module.
+// CSS container units preserve A4 proportions as the available width changes.
+const mm = value => `${value*100/210}cqw`;
+const pt = value => mm(value*25.4/72);
+const radius = n => n >= 999 ? "9999px" : mm(n ?? 0);
+const validPhoto = url => typeof url === "string" &&
+  /^data:image\/(?:png|jpe?g|webp);base64,[a-z0-9+/]+=*$/i.test(url);
+
+function picture(frame, source, style, alt) {
+  const size = Math.max(1,style.imgZoom ?? 1);
+  frame.style.overflow = "hidden";
+  const image = document.createElement("img");
+  image.alt = alt;
+  image.src = source;
+  Object.assign(image.style,{
+    position:"absolute",width:`${100*size}%`,height:`${100*size}%`,
+    left:`${-(size-1)*(style.imgX ?? 50)}%`,top:`${-(size-1)*(style.imgY ?? 50)}%`,
+    objectFit:"cover",
+  });
+  frame.append(image);
+}
+function marker(list,index) {
+  return list === "bullet" ? "• " : list === "dash" ? "– " : list === "number" ? `${index+1}. ` : "";
+}
+
+export function paintAuthoredCover(page, model) {
+  page.classList.add("paper-cover-authored");
+  page.style.backgroundColor = model.colors.bg;
+  for (const block of model.blocks) {
+    const st = block.style;
+    if (st.hidden) continue;
+    const el = document.createElement("div");
+    el.dataset.coverBlock = block.id;
+    const layer = block.custom ? (st.layer === "back" ? 1 : 7) : 5;
+    Object.assign(el.style,{
+      position:"absolute",top:mm(block.y),left:mm(st.x),width:mm(st.w),
+      zIndex:layer,opacity:st.opacity,boxSizing:"border-box",
+    });
+    if (block.kind === "shape") {
+      const stroke = st.strokeWidth ?? 0.8;
+      const gradient = st.gradFrom && CSS.supports("color",st.gradFrom) && CSS.supports("color",st.gradTo)
+        ? `linear-gradient(${st.gradAngle ?? 135}deg,${st.gradFrom} ${st.gradStart ?? 0}%,${st.gradTo} ${st.gradEnd ?? 100}%)` : null;
+      const height = block.shape === "line" ? Math.max(stroke,0.2) : st.w*(st.ratio ?? 1);
+      el.style.height = mm(height);
+      if (block.shape === "path") {
+        const ns = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(ns,"svg");
+        svg.setAttribute("viewBox","0 0 100 100");
+        svg.setAttribute("preserveAspectRatio","none");
+        Object.assign(svg.style,{display:"block",width:"100%",height:"100%"});
+        const path = document.createElementNS(ns,"path");
+        path.setAttribute("d",block.path ?? "");
+        path.style.fill = st.fill ?? "none";
+        path.style.stroke = st.color;
+        path.setAttribute("stroke-width",String(stroke/Math.max(st.w,1)*100));
+        svg.append(path);
+        el.append(svg);
+      } else {
+        if (gradient) el.style.backgroundImage = gradient;
+        el.style.backgroundColor = block.shape === "line" ? st.color : (st.fill ?? "transparent");
+        if (block.shape !== "line" && stroke > 0) el.style.border = `${mm(stroke)} solid ${st.color}`;
+        el.style.borderRadius = block.shape === "circle" ? "9999px" : mm(st.bgRadius >= 999 ? 0 : st.bgRadius);
+      }
+    } else if (block.kind === "photo" || block.kind === "image") {
+      const photo = block.kind === "photo";
+      const src = photo ? model.photo : block.src;
+      el.style.height = mm(st.w*(st.ratio ?? 1));
+      el.style.borderRadius = radius(st.radius);
+      if (validPhoto(src)) {
+        picture(el,src,st,photo ? "Bewerbungsfoto" : "");
+        if (st.borderWidth > 0) el.style.boxShadow = `0 0 0 ${mm(st.borderWidth)} ${st.borderColor}`;
+      } else if (photo && model.initials && !src) {
+        el.textContent = model.initials;
+        Object.assign(el.style,{
+          display:"grid",placeItems:"center",color:st.color,backgroundColor:st.fill ?? "transparent",
+          fontFamily:st.fontFamily,fontSize:pt(Math.max(14,st.w*0.42)*model.fontScale),
+          fontWeight:Math.max(400,st.weight),
+        });
+      } else continue;
+    } else if (block.kind === "text") {
+      if (!block.lines.length && !validPhoto(block.src)) continue;
+      Object.assign(el.style,{
+        fontSize:pt(block.size),lineHeight:st.lineHeight,color:st.color,textAlign:st.align,
+        fontWeight:st.weight,fontStyle:st.italic ? "italic" : "normal",
+        textDecoration:st.underline ? "underline" : "none",textTransform:st.uppercase ? "uppercase" : "none",
+        letterSpacing:`${st.tracking}em`,fontFamily:st.fontFamily,whiteSpace:"pre-wrap",
+        minHeight:mm(Math.max(st.h ?? 0,validPhoto(block.src) ? st.w*(st.ratio ?? 0.6) : 0)),
+      });
+      if (st.borderWidth > 0 || validPhoto(block.src)) {
+        el.style.padding = `${mm(st.padY)} ${mm(st.padX)}`;
+        el.style.borderRadius = mm(st.boxRadius ?? 0);
+        if (st.borderWidth > 0) el.style.border = `${mm(st.borderWidth)} solid ${st.borderColor}`;
+        if (validPhoto(block.src)) picture(el,block.src,st,"");
+      }
+      block.lines.forEach((line,i)=>{
+        const row = document.createElement("div");
+        if (validPhoto(block.src)) row.style.position = "relative";
+        const text = st.bg ? document.createElement("span") : row;
+        if (text !== row) {
+          Object.assign(text.style,{display:"inline-block",backgroundColor:st.bg,padding:`${mm(st.padY)} ${mm(st.padX)}`,borderRadius:radius(st.bgRadius)});
+          row.append(text);
+        }
+        text.append(marker(st.list,i));
+        for (const segment of line) {
+          const span = document.createElement("span");
+          span.textContent = segment.t;
+          if (segment.color) span.style.color = segment.color;
+          if (segment.weight) span.style.fontWeight = segment.weight;
+          text.append(span);
+        }
+        el.append(row);
+      });
+    } else continue;
+    page.append(el);
+  }
+}

@@ -1,4 +1,8 @@
 /** Isolated native export, with no dependency on React or editor browser state. */
+import {resolveLayout} from "../../src/components/cover/resolve";
+import {normalizedCoverLabels} from "../../src/components/cover/presentation";
+import {resolveColor} from "../../src/components/cover/layouts";
+import {FONT_STACKS} from "../../src/components/cover/types";
 import { createDossierDocxNextBlob } from "../../src/lib/docx-next/export";
 import {
   coverPdfDocumentFromSaved,
@@ -63,4 +67,33 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   });
   if (issues.length) throw new Error("Failed dossier decoration: " + issues.join(", "));
   return blob;
+}
+
+// Use the same saved-project normalization and text measurements as Main.
+// The DOM painter remains independent of React.
+export function modernAuthoredCover(raw: unknown) {
+  const cover = coverPdfDocumentFromSaved(raw);
+  if (cover?.template !== "modern") return null;
+  const colors = cover.colors.coverPaper
+    ? {...cover.colors,bg:cover.colors.coverPaper} : cover.colors;
+  const blocks = normalizedCoverLabels(cover.blocks, cover.data.labelKontakt);
+  const metrics = resolveLayout(blocks,cover.fontScale);
+  return {
+    colors, photo:cover.data.foto, fontScale:cover.fontScale,
+    initials:[cover.data.vorname,cover.data.nachname].map(v=>v?.[0] ?? "").join("").toUpperCase(),
+    blocks:blocks.map(block=>{
+      const {y,size} = metrics[block.id];
+      const st = block.style;
+      return {
+        ...block,y,size,
+        style:{...st,fontFamily:FONT_STACKS[st.font],color:resolveColor(st.color,colors),
+          bg:st.bg ? resolveColor(st.bg,colors) : null, fill:st.fill ? resolveColor(st.fill,colors) : null,
+          borderColor:resolveColor(st.borderColor ?? st.color,colors),
+          gradFrom:st.gradFrom ? resolveColor(st.gradFrom,colors) : null,
+          gradTo:st.gradFrom ? resolveColor(st.gradTo ?? st.gradFrom,colors) : null},
+        lines:block.lines.map(line=>typeof line === "string" ? [{t:line}]
+          : line.map(seg=>({...seg,color:seg.color ? resolveColor(seg.color,colors) : undefined}))),
+      };
+    }),
+  };
 }

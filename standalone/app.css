@@ -48,3 +48,4 @@ footer { color: #455569 }
   width: 210mm; container-type: inline-size }
 .pdf-export-frame .paper { margin: 0 }
 @media print { .pdf-export-frame { display: none } }
+.paper-cover-authored { display:block; padding:0; overflow:hidden }

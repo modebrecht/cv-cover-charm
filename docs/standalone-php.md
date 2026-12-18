@@ -76,3 +76,15 @@ pdfinfo /tmp/modern-beta.pdf
 ```
 
 Geprüft: Chromium bei 390 px unter `/bo/`; Modern-Beispiel bearbeitet und über den sichtbaren Knopf heruntergeladen. Vier A4-Seiten, alle visuell geprüft. Gemischte Vorlagen blockiert, Überlänge ohne Datei abgefangen, kein ausgehender Request und keine Browserfehler; der Word-Download funktioniert weiterhin. Nächster Schritt: Modern-Geometrie und Darstellung aus Main übernehmen und die erste Vorlage messen. Weiterhin 0/39 vollständig portiert.
+
+### Erstes Layout gegen Main geprüft: Modern-Titelblatt
+
+Das Beta-Paket rendert das Modern-Titelblatt jetzt aus der Original-Normalisierung und denselben gemessenen Text- und Ankerpositionen wie Main. Das statische HTML zeichnet die Elemente ohne React. Das gilt für die Web-Ansicht, den Browserdruck und den PDF-Direktdownload; die alte Annäherung bleibt nur im unkompilierten Prototyp. Vorlagenspezifisches CSS, eingebettete Schriftprofile und frei gezeichnete Verläufe sind noch nicht vollständig abgeglichen.
+
+Verglichen mit dem unveränderten Main-Renderer (`edd62e18933c26670f22901b2b19057d7240ae53`): je 8/8 Textblöcke bei 390 und 1280 px innerhalb 2 mm, grösste Abweichung von X, Y oder Breite 0,097 mm. Die Texte waren identisch. Das ist ein Vergleich der Web-Ansicht eines Titelblatts, **keine** PDF-/DOCX-Paritätsmessung und weiterhin 0/39 vollständige Vorlagen. Vier PDF-Seiten als A4 bestätigt, das neue Titelblatt gerendert und visuell geprüft. Browser-Downloads und zehn Modultests bestanden. Der Test nutzt die Main-App-Abhängigkeiten nur lokal; sie sind nicht Teil des statischen Pakets.
+
+```sh
+node scripts/standalone/test-cover-against-main.mjs http://127.0.0.1:8000/bo/
+```
+
+Nächster Schritt: Für den Modern-Lebenslauf die gespeicherte Sidebar (Breite, Seite, Rubrikzuordnung) und Original-Satzspiegel übernehmen und dieselbe Referenzmethode auf den CV ausweiten.
