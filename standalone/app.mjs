@@ -1,3 +1,4 @@
+import {renderDocuments} from "./document-view.mjs";
 import {parseProject,setText,serializeProject} from "./project.mjs";
 
 const storageKey = "cvcc-standalone:v1:" + new URL("./", location.href).pathname;
@@ -10,6 +11,15 @@ const schemas = [
   ["cv", "Lebenslauf", [["Vorname","person","vorname"],["Nachname","person","nachname"],["Adresse","person","adresse"],["Geburtsdatum","person","geburtsdatum"]]],
   ["letter", "Motivationsschreiben", [["Absender","absenderName"],["Betrieb","empfaengerFirma"],["Betreff","betreff"],["Brieftext","text"]]],
 ];
+const preview = document.querySelector("#preview");
+const previewNote = document.querySelector("#preview-note");
+const print = document.querySelector("#print");
+function refreshPreview() {
+  const count = renderDocuments(preview,project) || 0;
+  print.disabled = count === 0;
+  previewNote.hidden = count === 0;
+}
+print.addEventListener("click",()=>{ if(!print.disabled) window.print(); });
 let project = null;
 let loadRevision = 0;
 const announce = message => { status.textContent = message; };
@@ -20,6 +30,7 @@ function saveLocal(next, message) {
 }
 function render() {
   documents.replaceChildren();
+  refreshPreview();
   download.disabled = project === null;
   if (!project) return;
   for (const [part,title,fields] of schemas) {
@@ -50,7 +61,7 @@ function render() {
         continue;
       }
       field.addEventListener("input", () => {
-        try { saveLocal(setText(project,part,path,field.value),"Änderung im Browser gespeichert."); }
+        try { saveLocal(setText(project,part,path,field.value),"Änderung im Browser gespeichert."); refreshPreview(); }
         catch (error) { announce(error.message); }
       });
     }

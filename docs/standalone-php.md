@@ -23,3 +23,9 @@ Ein uploadfähiger Ordner, der direkt in einem Unterverzeichnis eines gewöhnlic
 - Dossier-JSON v1 lässt sich lokal öffnen und erneut herunterladen. Erste Textfelder in allen drei Dossierteilen sind bearbeitbar. Einstellungen, unbekannte Felder, Formatierung und nicht bearbeitete Daten bleiben im JSON erhalten. Der Browserentwurf hat einen separaten Speicherschlüssel.
 - Geprüft: vier Modultests (`node --test tests/standalone/project.test.mjs`) und Chromium bei 390 px auf einem statisch ausgelieferten Unterordner. Ein Beispieldossier geöffnet, ein Feld bearbeitet, ungültige Datei abgewiesen, neu geladen und die heruntergeladene JSON-Datei mit dem Original verglichen.
 - Noch offen: vollständige Importvalidierung, neues Dossier und vollständige Editoren, A4-Vorschau mit echten Vorlagen, direkter PDF- und DOCX-Export sowie Abnahme aller Vorlagen. Nächster Schritt: mit der Modern-Vorlage einen vollständigen Testfall für alle drei A4-Dokumente bauen. Noch kein Deployment.
+
+### Zweiter Zwischenstand: Modern-A4-Prototyp
+
+Modern-Dossiers haben eine erste statische A4-Ansicht für Titelblatt, Lebenslauf und Motivationsschreiben. Änderungen an den verfügbaren Feldern erscheinen sofort. Die Druckfunktion nutzt die Browserfunktion „Als PDF speichern“, keinen direkten PDF-Download. Anders gewählte Vorlagen bleiben im Dossier-JSON erhalten und werden nicht als Modern ausgegeben.
+
+Geprüft: acht Modultests und Chromium im Unterordner bei 390 und 1280 px; Beispiel geladen, Feld bearbeitet, Druck als PDF mit drei A4-Seiten, Text pro Seite extrahiert, Seiten visuell geprüft. Keine externen Ressourcen beim Beispiel. Keine Aussage zur 2-mm-Übereinstimmung: Vorlagentreue, vollständig editierbarer DOCX und formatierter Brieftext sind noch offen. Nächster Schritt ist der native DOCX-Prototyp aus dem gemeinsamen Dokumentmodell, danach Vergleich mit der echten Modern-Vorlage.

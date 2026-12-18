@@ -1,0 +1,74 @@
+const list = value => Array.isArray(value) ? value : [];
+const record = value => value && typeof value === "object" && !Array.isArray(value) ? value : {};
+const text = value => typeof value === "string" ? value.trim() : "";
+const lines = values => values.map(text).filter(Boolean);
+const name = data => lines([data.vorname, data.nachname]).join(" ");
+const contact = data => lines([data.adresse, data.plzOrt, data.telefon, data.email, data.geburtsdatum]);
+const entry = row => lines([row?.zeit, row?.titel, row?.ort, row?.beschreibung]);
+const hex = (value, fallback) => /^#[0-9a-f]{6}$/i.test(text(value)) ? text(value) : fallback;
+const photo = value => /^data:image\/(?:png|jpeg|webp);base64,[a-z0-9+/]+=*$/i.test(text(value))
+  ? text(value) : "";
+
+function theme(part, cover = false) {
+  const colors = record(cover ? part.colors?.modern : part.design?.colors);
+  return { primary: hex(colors.primary, "#111827"), accent: hex(colors.accent, "#f43f5e"),
+    background: hex(colors.bg, "#fafafa") };
+}
+
+export function modernCover(part) {
+  const d = record(part.data);
+  return { kind:"cover", theme:theme(part,true), title:text(d.beruf), name:name(d),
+    label:text(d.kicker), eyebrow:d.hideDefaultEyebrow ? "" : text(d.eyebrow),
+    start:text(d.lehrbeginn), contactLabel:text(d.labelKontakt) || "Kontakt",
+    contact:contact(d), photo:photo(d.foto), recipientLabel:text(d.labelEmpfaenger) || "An",
+    recipient:d.showBetriebOnCover ? lines([d.lehrbetrieb,d.ansprechperson,d.betriebAdresse]) : [],
+    attachments:d.showBeilagenOnCover === false ? []
+      : lines(Array.isArray(d.beilagen) ? d.beilagen : ["Motivationsschreiben","Lebenslauf","Zeugnis"]) };
+}
+
+export function modernCv(part) {
+  const d = record(part.data), p = record(d.person);
+  const sections = new Map();
+  const add = (key, label, rows) => {
+    const visible = rows.filter(row=>row.length);
+    if (visible.length && !d.hidden?.[key]) sections.set(key,{key,label:text(d.labels?.[key]) || label,rows:visible});
+  };
+  add("schule","Schulbildung",list(d.schule).map(entry));
+  add("erfahrung","Praktika",list(d.erfahrung).map(entry));
+  add("sprachen","Sprachen",list(d.sprachen).map(row=>lines([row?.name,row?.niveau])));
+  add("hobbys","Hobbys",list(d.hobbys).map(value=>lines([value])));
+  add("staerken","Stärken",list(d.staerken).map(value=>lines([value])));
+  add("referenzen","Referenzen",list(d.referenzen).map(row=>lines([row?.name,row?.funktion,row?.kontakt,row?.email,row?.zusatz])));
+  for(const section of list(d.customSections)) {
+    const id = text(section?.id);
+    if(id) add("custom:"+id,text(section?.title)||"Weitere Angaben",list(section?.entries).map(entry));
+  }
+  const order = new Set([...list(d.sectionOrder),...sections.keys()]);
+  return {kind:"cv",theme:theme(part),title:d.titel === undefined ? "Lebenslauf" : text(d.titel),
+    name:name(p),subtitle:text(p.untertitel),photo:photo(p.foto),
+    contact:[...contact(p),...lines([p.geburtsort,p.heimatort,p.nationalitaet])],
+    sections:[...order].flatMap(key=>sections.has(key) ? [sections.get(key)] : [])};
+}
+
+export function modernLetter(part) {
+  const d = record(part.data);
+  const imported = typeof d.importedBody?.text === "string";
+  const unified = d.bodyMode === "unified-v1" || imported;
+  return {kind:"letter",theme:theme(part),title:text(d.betreff),name:text(d.absenderName),
+    contact:lines([d.absenderAdresse,d.absenderPlzOrt,d.absenderTelefon,d.absenderEmail]),
+    recipient:lines([d.empfaengerFirma,d.empfaengerName,d.empfaengerAdresse,d.empfaengerPlzOrt]),
+    date:lines([d.ort,d.datum]).join(", "),
+    body:unified ? lines([imported ? d.importedBody.text : d.text])
+      : lines([d.anrede,d.text,d.gruss,d.unterschrift])};
+}
+
+// Never represent an unported design as Modern. Saved selections stay untouched.
+export function modernDocuments(project) {
+  if (!project) return [];
+  return [["cover",modernCover],["cv",modernCv],["letter",modernLetter]].flatMap(([key,build])=>{
+    const part = project[key];
+    const variant = (key === "cover" ? part?.template : part?.design?.template)
+      ?? project.cover?.template;
+    return part && variant === "modern" ? [build(part)] : [];
+  });
+}

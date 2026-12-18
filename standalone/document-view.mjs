@@ -1,0 +1,68 @@
+import {modernDocuments} from "./document-model.mjs";
+
+function node(tag, className, content) {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (content) el.textContent = content;
+  return el;
+}
+function line(parent,tag,css,content) {
+  if (content) parent.append(node(tag,css,content));
+}
+function group(parent,css,label,rows) {
+  if (!rows.length) return;
+  const el = node("div",css);
+  line(el,"h3","paper-label",label);
+  for(const row of rows) line(el,"p","paper-line",row);
+  parent.append(el);
+}
+export function renderDocuments(container, project) {
+  container.replaceChildren();
+  const docs = modernDocuments(project);
+  container.hidden = docs.length === 0;
+  for(const data of docs) {
+    const page = node("article","paper paper-"+data.kind);
+    page.dataset.document = data.kind;
+    for(const [key,value] of Object.entries(data.theme)) page.style.setProperty("--"+key,value);
+    line(page,"p","paper-eyebrow",data.eyebrow);
+    if(data.photo) {
+      const image = node("img","paper-photo");
+      image.alt = "Bewerbungsfoto";
+      image.src = data.photo;
+      page.append(image);
+    }
+    if(data.kind === "cover") {
+      const hero = node("header","paper-cover-hero");
+      line(hero,"p","paper-label",data.label);
+      line(hero,"h2","paper-title",data.title);
+      line(hero,"p","paper-name",data.name);
+      line(hero,"p","paper-start",data.start);
+      page.append(hero);
+      const footer = node("div","paper-cover-footer");
+      group(footer,"paper-contact",data.contactLabel,data.contact);
+      group(footer,"paper-attachments","Beilagen",data.attachments);
+      group(footer,"paper-recipient",data.recipientLabel,data.recipient);
+      page.append(footer);
+    } else {
+      line(page,"h2","paper-title",data.kind === "cv" ? data.title : "");
+      line(page,"p","paper-name",data.name);
+      line(page,"p","paper-line",data.subtitle);
+      group(page,"paper-contact","",data.contact);
+      if(data.kind === "cv") {
+        for(const section of data.sections) {
+          const block = node("div","paper-rubric");
+          line(block,"h3","paper-label",section.label);
+          for(const row of section.rows) group(block,"paper-row","",row);
+          page.append(block);
+        }
+      } else {
+        group(page,"paper-recipient","",data.recipient);
+        line(page,"p","paper-date",data.date);
+        line(page,"h2","paper-subject",data.title);
+        for(const chunk of data.body) line(page,"p","paper-body",chunk);
+      }
+    }
+    container.append(page);
+  }
+  return docs.length;
+}

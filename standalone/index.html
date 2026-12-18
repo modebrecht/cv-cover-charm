@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'">
 <link rel="stylesheet" href="./app.css">
 <title>CV Cover Charm Standalone</title>
 </head>
@@ -16,8 +16,11 @@
 <label for="load">Dossier-JSON öffnen</label>
 <input type="file" id="load" accept=".json,application/json">
 <button type="button" id="download" disabled>Dossier-JSON speichern</button>
+<button type="button" id="print" disabled>Drucken / als PDF speichern</button>
 <p id="status" role="status"></p>
 </section>
 <div id="documents"></div>
-<footer>Dieser Stand zeigt die importierten Grundfelder. Vorlagenlayout und PDF-/Word-Export sind noch nicht umgesetzt.</footer>
+<aside id="preview-note" hidden>Erste A4-Ansicht für Modern, noch nicht mit der Originalvorlage abgeglichen. Nur Dokumente mit Modern werden hier gedruckt.</aside>
+<div id="preview" aria-label="A4-Ansicht"></div>
+<footer>Direkter PDF-Download, Word-Export und die restlichen Vorlagen sind noch nicht umgesetzt.</footer>
 </main><script type="module" src="./app.mjs"></script></body></html>

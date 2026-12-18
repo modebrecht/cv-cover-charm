@@ -11,3 +11,35 @@ textarea { min-height: 8rem }
 button { margin-top: .75rem; padding: .55rem 1rem; border: 0; border-radius: .5rem; background: #254e80; color: white }
 button:disabled { background: #667381 }
 footer { color: #455569 }
+#preview-note { margin-bottom: .75rem; color: #455569 }
+#preview { width: min(100%, 210mm); container-type: inline-size; margin-inline: auto }
+.paper { box-sizing: border-box; min-height: calc(297 / 210 * 100cqw); position: relative;
+  margin: 0 0 1rem; padding: 9.52cqw; background: var(--background); color: var(--primary);
+  font-family: "Trebuchet MS", Arial, sans-serif; font-size: 1.85cqw; overflow-wrap: anywhere }
+.paper-title { font-size: 4.6cqw; line-height: 1.12; margin-bottom: .6em }
+.paper-name { font-size: 3.3cqw; font-weight: bold; line-height: 1.2; margin-bottom: .4em }
+.paper-label { font-size: 2.2cqw; margin: 0 0 .45em; line-height: 1.25 }
+.paper-line { margin: 0; white-space: pre-wrap }
+.paper-photo { float: right; aspect-ratio: 1; width: 24.76cqw; border-radius: 50%;
+  object-fit: cover; margin: 1cqw 0 3cqw 3cqw; box-shadow: 0 0 0 3cqw color-mix(in srgb, var(--accent) 10%, transparent) }
+.paper-cover { display: flex; flex-direction: column }
+.paper-cover .paper-photo { position: absolute; left: 61.4%; top: 15.8%; margin: 0 }
+.paper-cover-hero { padding-top: 49cqw }
+.paper-cover .paper-title { font-size: 6.2cqw }
+.paper-cover-footer { margin-top: auto; padding-top: 7cqw; display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr)); gap: 2cqw }
+.paper-cover-footer .paper-line,.paper-start { font-size: 2.35cqw }
+.paper-contact,.paper-recipient,.paper-date,.paper-rubric,.paper-row { margin-bottom: 1em }
+.paper-rubric { clear: both }
+.paper-row { break-inside: avoid }
+.paper-label,.paper-subject { break-after: avoid }
+.paper-subject { margin-bottom: .7em; font-size: 2.5cqw }
+.paper-body { white-space: pre-wrap; orphans: 2; widows: 2 }
+@page { size: A4; margin: 0 }
+@media print {
+  :root, body, main { background: white; margin: 0; padding: 0; max-width: none }
+  main > :not(#preview) { display: none !important }
+  #preview { width: 210mm; margin: 0 }
+  .paper { margin: 0; print-color-adjust: exact; -webkit-print-color-adjust: exact }
+  .paper + .paper { break-before: page }
+}
