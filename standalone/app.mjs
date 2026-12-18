@@ -1,0 +1,91 @@
+import {parseProject,setText,serializeProject} from "./project.mjs";
+
+const storageKey = "cvcc-standalone:v1:" + new URL("./", location.href).pathname;
+const input = document.querySelector("#load");
+const download = document.querySelector("#download");
+const status = document.querySelector("#status");
+const documents = document.querySelector("#documents");
+const schemas = [
+  ["cover", "Titelblatt", [["Vorname","vorname"],["Nachname","nachname"],["Beruf","beruf"],["Lehrbetrieb","lehrbetrieb"]]],
+  ["cv", "Lebenslauf", [["Vorname","person","vorname"],["Nachname","person","nachname"],["Adresse","person","adresse"],["Geburtsdatum","person","geburtsdatum"]]],
+  ["letter", "Motivationsschreiben", [["Absender","absenderName"],["Betrieb","empfaengerFirma"],["Betreff","betreff"],["Brieftext","text"]]],
+];
+let project = null;
+let loadRevision = 0;
+const announce = message => { status.textContent = message; };
+function saveLocal(next, message) {
+  project = next;
+  try { localStorage.setItem(storageKey, serializeProject(project)); announce(message); }
+  catch { announce("Browser-Speicher nicht verfügbar oder voll. Sichere deinen Stand als JSON."); }
+}
+function render() {
+  documents.replaceChildren();
+  download.disabled = project === null;
+  if (!project) return;
+  for (const [part,title,fields] of schemas) {
+    if (!Object.hasOwn(project,part)) continue;
+    const section = document.createElement("section");
+    const heading = document.createElement("h2");
+    heading.textContent = title;
+    section.append(heading);
+    for (const [label,...path] of fields) {
+      const parent = path.slice(0,-1).reduce((obj,key) => obj?.[key], project[part].data);
+      if (!parent || typeof parent !== "object" || Array.isArray(parent)) continue;
+      const value = parent[path.at(-1)];
+      if (value !== undefined && typeof value !== "string") continue;
+      const isBody = part === "letter" && path[0] === "text";
+      const field = document.createElement(isBody ? "textarea" : "input");
+      field.id = [part,...path].join("-");
+      field.value = isBody && typeof parent.importedBody?.text === "string"
+        ? parent.importedBody.text : value ?? "";
+      const caption = document.createElement("label");
+      caption.htmlFor = field.id;
+      caption.textContent = label;
+      section.append(caption,field);
+      if (isBody && (parent.richTextHtml || parent.importedBody || parent.bodyMode === "imported-unified-v1")) {
+        field.readOnly = true;
+        const warning = document.createElement("small");
+        warning.textContent = "Der formatierte oder importierte Brief bleibt in der JSON-Datei unverändert.";
+        section.append(warning);
+        continue;
+      }
+      field.addEventListener("input", () => {
+        try { saveLocal(setText(project,part,path,field.value),"Änderung im Browser gespeichert."); }
+        catch (error) { announce(error.message); }
+      });
+    }
+    documents.append(section);
+  }
+}
+input.addEventListener("change", async () => {
+  const revision = ++loadRevision;
+  const file = input.files?.[0];
+  if (!file) return;
+  try {
+    const next = parseProject(await file.text());
+    if (revision !== loadRevision) return;
+    saveLocal(next,"Dossier geöffnet.");
+    render();
+  } catch (error) {
+    if (revision === loadRevision) announce(error.message + " Der offene Entwurf wurde nicht verändert.");
+  } finally {
+    if (revision === loadRevision) input.value = "";
+  }
+});
+download.addEventListener("click", () => {
+  if (!project) return;
+  const url = URL.createObjectURL(new Blob([serializeProject(project)],{type:"application/json"}));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "cvcc-dossier.json";
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+});
+try {
+  const saved = localStorage.getItem(storageKey);
+  if (saved !== null) {
+    project = parseProject(saved);
+    announce("Gespeichertes Dossier geladen.");
+  }
+} catch { announce("Der lokale Entwurf konnte nicht geöffnet werden."); }
+render();

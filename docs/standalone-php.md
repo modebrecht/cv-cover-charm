@@ -17,4 +17,9 @@ Ein uploadfähiger Ordner, der direkt in einem Unterverzeichnis eines gewöhnlic
 - Gegen die aktuelle Main-Version vergleichen: alle Vorlagen, gleiche Seitenzahl und keine abgeschnittenen Inhalte; Web/PDF/DOCX mit derselben 2-mm-Messung prüfen. Repräsentative DOCX-Dateien zusätzlich in Microsoft Word bearbeiten.
 - Keine Änderungen an dev, render oder main und kein Deployment aus diesem Branch ohne separate Freigabe.
 
-**Stand:** Branch und Migrationsplan vorhanden. Die App selbst ist noch nicht portiert oder auf statischem Hosting getestet.
+## Entwicklungsstand
+
+- `standalone/` enthält einen statischen Einstieg ohne Framework. Nur dessen Dateien sind für den Host bestimmt. Die bestehenden App-Dateien im Repo bleiben die Referenz, nicht Teil des Uploads.
+- Dossier-JSON v1 lässt sich lokal öffnen und erneut herunterladen. Erste Textfelder in allen drei Dossierteilen sind bearbeitbar. Einstellungen, unbekannte Felder, Formatierung und nicht bearbeitete Daten bleiben im JSON erhalten. Der Browserentwurf hat einen separaten Speicherschlüssel.
+- Geprüft: vier Modultests (`node --test tests/standalone/project.test.mjs`) und Chromium bei 390 px auf einem statisch ausgelieferten Unterordner. Ein Beispieldossier geöffnet, ein Feld bearbeitet, ungültige Datei abgewiesen, neu geladen und die heruntergeladene JSON-Datei mit dem Original verglichen.
+- Noch offen: vollständige Importvalidierung, neues Dossier und vollständige Editoren, A4-Vorschau mit echten Vorlagen, direkter PDF- und DOCX-Export sowie Abnahme aller Vorlagen. Nächster Schritt: mit der Modern-Vorlage einen vollständigen Testfall für alle drei A4-Dokumente bauen. Noch kein Deployment.

@@ -1,0 +1,13 @@
+:root { font-family: system-ui, sans-serif; color: #192435; background: #f3f6fa; line-height: 1.5 }
+body { margin: 0 }
+main { max-width: 57rem; margin: auto; padding: clamp(1rem, 4vw, 3rem) }
+h1, h2, p { margin-top: 0 }
+.eyebrow { font-size: .78rem; font-weight: 700; letter-spacing: .1em; color: #314f7c }
+section { background: white; padding: 1.25rem; margin-bottom: 1rem; border: 1px solid #d8e2ef; border-radius: .9rem }
+label { display: block; font-weight: 600; margin-top: .65rem }
+input, textarea, button { font: inherit }
+input, textarea { width: 100%; max-width: 100%; box-sizing: border-box; padding: .5rem; color: inherit }
+textarea { min-height: 8rem }
+button { margin-top: .75rem; padding: .55rem 1rem; border: 0; border-radius: .5rem; background: #254e80; color: white }
+button:disabled { background: #667381 }
+footer { color: #455569 }
