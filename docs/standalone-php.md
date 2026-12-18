@@ -35,3 +35,16 @@ Geprüft: acht Modultests und Chromium im Unterordner bei 390 und 1280 px; Beisp
 Der Browser erzeugt für Modern einen echten DOCX-Textentwurf aus demselben Dokumentmodell. Vorhandene andere Vorlagen werden nicht ausgegeben. Der Export ist bewusst als Textentwurf benannt: Fotos, Rich-Text-Formatierung, Gestaltung und freie Positionen sind noch nicht übertragen. Der bestehende ZIP-Schreiber wurde ohne TypeScript oder Abhängigkeiten in die statische Version übernommen.
 
 Geprüft: 10 Modultests, bei 390 px Dossier lokal geöffnet, Text geändert und DOCX heruntergeladen; keine externen Requests. ZIP-Integrität geprüft und einen nativen Absatz bearbeitet, gespeichert und wieder geöffnet. LibreOffice rendert das Beispieldossier auf drei A4-Seiten; alle drei gerenderten Seiten visuell geprüft. Microsoft Word nicht getestet. Nächster Schritt: echte Modern-Geometrie und Typografie aus dem Original übernehmen und DOCX und Web damit abgleichen. Noch 0/39 Vorlagen vollständig portiert.
+
+### Vorlagentreuer DOCX: bestehende Engine statt Neuentwicklung
+
+Der vollständige Produktions-Einstieg hängt an React für Browser-Messungen. Sein unabhängiger DOCX-Renderer und die Original-Designmodelle lassen sich dagegen ohne UI-Framework als Browser-Modul bauen. Der Entwicklungsversuch unter `scripts/standalone/` prüft, dass kein React, TanStack, JSX und keine externen Modulimporte im kompilierten Modul landen. Das Modul wird nicht ausgeliefert, ist noch nicht mit dem Editor verbunden, und setzt für den Versuch das Modern-Sidebar-Profil. Einstellungen wie Seitenränder, Chrome und zusätzliche Layout-Overrides werden vom Adapter noch nicht vollständig übertragen.
+
+Reproduzieren: Lokal esbuild 0.28.2 (Pfad optional über ESBUILD_BIN) und Playwright/Chromium bereitstellen. Node und diese Entwicklungswerkzeuge werden nur zum Entwickeln und Testen benötigt, nie auf dem Webhosting.
+
+```sh
+node scripts/standalone/build-native-docx-probe.mjs /tmp/cvcc-native-docx.mjs
+node scripts/standalone/test-native-docx-probe.mjs /tmp/cvcc-native-docx.mjs /tmp/cvcc-modern.docx
+```
+
+Geprüft: 216 Eingabemodule ohne UI-Framework; statischer Chromium-Test mit bereits eingechecktem vollständigem Modern-Sidebar-JSON, ohne ausgehende Anfragen. Ergebnis mit 3 Word-Dokumentabschnitten, 84 nativen Textläufen und 6 Medienobjekten (Fotos und Gestaltung), ZIP-Integrität bestanden. LibreOffice zeigt 4 A4-Seiten; alle vier angesehen. Der Lebenslauf verteilt sich auf zwei Seiten und der Test ist kein Paritätsnachweis oder Microsoft-Word-Test. Zehn bisherige Standalone-Modultests bleiben grün. Nächster Schritt: Portabler Projektstatus → Original-Engine ohne UI-Messungen; erst anschliessend den Word-Download umhängen und gegen Main vergleichen.
