@@ -6,10 +6,10 @@ import {createServer} from "vite";
 import tailwindcss from "@tailwindcss/vite";
 
 const root=fileURLToPath(new URL("../../",import.meta.url));
-import {captureModernWebAnchors} from "./modern-anchor-probes.mjs";
+import {captureModernWebAnchors,screenshotModernWebSheets} from "./modern-anchor-probes.mjs";
 import {modernQaFixture} from "./modern-qa-fixture.mjs";
 
-const [target,pdfTarget,variant,anchorTarget]=process.argv.slice(2);
+const [target,pdfTarget,variant,anchorTarget,webImagePrefix]=process.argv.slice(2);
 if (!target) throw new Error("Pass a path for the Main reference DOCX.");
 const fixture=modernQaFixture(variant);
 const server=await createServer({
@@ -30,7 +30,7 @@ const {chromium}=await import(process.env.PLAYWRIGHT_MODULE
 const browser=await chromium.launch(process.env.CHROMIUM_BIN?{executablePath:process.env.CHROMIUM_BIN}:{});
 try {
   await server.listen();
-  const ref=await browser.newPage({viewport:{width:1280,height:920}});
+  const ref=await browser.newPage({viewport:{width:1280,height:920},deviceScaleFactor:webImagePrefix ? 2 : 1});
   const errors=[];
   ref.on("pageerror",e=>errors.push(e.message));
   await ref.route("**/*",r=>r.request().url().startsWith("http://127.0.0.1:18660/")?r.continue():r.abort());
@@ -46,6 +46,7 @@ try {
   }));
   if (anchorTarget) writeFileSync(anchorTarget,
     JSON.stringify(await captureModernWebAnchors(ref,"main"),null,2)+"\n");
+  if (webImagePrefix) await screenshotModernWebSheets(ref,"main",webImagePrefix);
   const bytes=await ref.evaluate(async()=>{
     const {createSavedDossierDocxNext}=await import("/src/lib/dossier-docx-next-export.ts");
     const {blob}=await createSavedDossierDocxNext();

@@ -237,3 +237,25 @@ Der normale Modern-Sans-Lebenslauf übernimmt jetzt im editierbaren Export die S
 Im 24-Anker-Test gegen Main-DOCX jetzt **20/24** statt 11/24 innerhalb 2 mm: alle acht eindeutigen Anker der Hauptspalte plus Geburtsdatum. Die Datumsschiene trifft die drei eindeutigen Eintragstitel horizontal; die letzte Referenznummer liegt 0,57 mm neben Main-DOCX statt rund 35 mm. Standalone Web ↔ DOCX: 14/24 statt 10/24. Main Web ↔ Main DOCX wurde neu als Kontrollvergleich aufgenommen und erreicht selbst nur 12/24; bei «Arbeitet gern im Team» liegen die beiden Main-Wege rund 11 mm auseinander. Eine einzige Standalone-Position kann nicht gleichzeitig im 2-mm-Fenster zu beiden liegen. Deshalb den Sidebar-Befund getrennt behandeln statt die Web-Ansicht weg von ihrer Main-Referenz zu verschieben.
 
 Neuer Prüf-Schalter: `--require-cv-main-docx-main-column`. Fünf DOCX-Testvarianten in LibreOffice und zehn Node-Tests bestanden; Standard-CV visuell geprüft. Seitenzahlen für Standard, eigene Ränder und lange Variante bleiben 3/3/4. Nächster Schritt: tatsächlichen Browser-PDF-Export mit sichtbaren Ankern verifizieren, danach verbleibende Funktionslücken (u. a. mehrseitige Web-Ansicht und Editieren) priorisieren. Microsoft Word Desktop nicht geprüft, 0/39 vollständig abgenommen.
+
+### Modern: tatsächlichen Browser-PDF-Download ohne OCR vermessen
+
+Für das gleiche Standarddossier prüft der Test jetzt die sichtbaren Textausschnitte im tatsächlich heruntergeladenen PDF. Ein Browser-Screenshot liefert die Vergleichsausschnitte, die PDF-Seite wird davon unabhängig gerendert. Der Test sucht die Textausschnitte in einem begrenzten Umfeld auf derselben A4-Seite und misst die Verschiebung. Unsichere Treffer zählen nicht als bestanden. Die Bildsuche dient nur zur Positionsbestimmung und bewertet keine Buchstabenkanten als Layoutfehler. Kontrollfälle mit positiven und negativen Beispielen prüfen unter anderem Verschiebung, unsichtbaren Inhalt und doppelte Treffer.
+
+| Vergleich für das Standarddossier | Innerhalb 2 mm |
+| --- | ---: |
+| Standalone Web ↔ Standalone PDF | 23/24 |
+| Main PDF ↔ Standalone PDF | 23/24 |
+| Main DOCX ↔ Standalone DOCX (LibreOffice) | 20/24 |
+| Standalone PDF ↔ Standalone DOCX (LibreOffice) | 14/24 |
+
+«Primarschule» bleibt bei allen Vergleichen mehrdeutig. Im eigenen Web↔PDF-Vergleich lag die grösste gemessene Abweichung bei 0,34 mm. Der separat bei 390 px ausgelöste Download erreichte ebenfalls 23/24 gegen den Desktop-Web-Referenzstand. Die gerenderten Downloads sind dabei nicht pixelgleich. Noch keine vollständige Template-/Word-Abnahme (0/39); nächster Schritt: PDFs und Web-Ansicht bei mehrseitigen Lebensläufen angleichen, dann den Editor von der bestehenden JSON-Kopie zum vollständigen Dossier-Workflow ausbauen.
+
+```sh
+node scripts/standalone/report-main-pagination.mjs /tmp/main.docx /tmp/main.pdf standard /tmp/main-web.json /tmp/main-shot
+node scripts/standalone/report-static-pagination.mjs http://127.0.0.1:8000/bo/ /tmp/static standard /tmp/static-web.json /tmp/static-shot
+python scripts/standalone/measure-modern-raster.py /tmp/main-web.json /tmp/main-shot /tmp/main.pdf /tmp/main-raster.json
+python scripts/standalone/measure-modern-raster.py /tmp/static-web.json /tmp/static-shot /tmp/static.pdf /tmp/static-raster.json
+# Nach derselben LibreOffice-Konvertierung wie oben:
+python scripts/standalone/measure-modern-anchors.py /tmp/main-web.json /tmp/static-web.json /tmp/writer/main.pdf /tmp/writer/static.pdf /tmp/modern-full.json --main-raster /tmp/main-raster.json --standalone-raster /tmp/static-raster.json --require-standalone-web-pdf-parity
+```

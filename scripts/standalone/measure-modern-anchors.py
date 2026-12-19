@@ -81,6 +81,26 @@ def compare(expected, actual):
     }
 
 
+def read_raster(path, web):
+    """Use observed shifts, never an unverified DOM proxy for the PDF."""
+    docs={kind: {"pages":web[kind]["pages"],"matches":dict.fromkeys(web[kind]["matches"])} for kind in PARTS}
+    for row in json.loads(path.read_text())["rows"]:
+        part,anchor=row["part"],row["anchor"]
+        if docs[part]["matches"][anchor] is not None:
+            raise ValueError(f"Duplicate raster record: {part}/{anchor}")
+        witnesses=web[part]["matches"][anchor]
+        pdf=[]
+        if "distance_mm" in row:
+            if len(witnesses)!=1 or row["web_position"]!={key:witnesses[0][key] for key in ("page","x","y")}:
+                raise ValueError(f"Raster report has a different Web witness: {part}/{anchor}")
+            witness=witnesses[0]
+            pdf=[{"page":witness["page"],"x":witness["x"]+row["dx_mm"],"y":witness["y"]+row["dy_mm"]}]
+        docs[part]["matches"][anchor]=pdf
+    if any(rows is None for doc in docs.values() for rows in doc["matches"].values()):
+        raise ValueError("Incomplete PDF witness report")
+    return docs
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("main_web", "standalone_web", "main_writer_pdf", "standalone_writer_pdf", "report"):
@@ -93,6 +113,9 @@ def main():
                         help="Fail when a measured CV main-column anchor moves more than 2 mm from Main DOCX")
     parser.add_argument("--require-cv-main-web-parity", action="store_true",
                         help="Fail if a located CV Web anchor differs by more than 2 mm from Main")
+    parser.add_argument("--main-raster", type=Path)
+    parser.add_argument("--standalone-raster", type=Path)
+    parser.add_argument("--require-standalone-web-pdf-parity", action="store_true")
     args = parser.parse_args()
     main_web = json.loads(args.main_web.read_text())
     standalone_web = json.loads(args.standalone_web.read_text())
@@ -106,10 +129,25 @@ def main():
         "main_docx_vs_standalone_docx": compare(main_docx, standalone_docx),
         "standalone_web_vs_standalone_docx": compare(standalone_web, standalone_docx),
     }
+    if args.standalone_raster:
+        static_pdf=read_raster(args.standalone_raster,standalone_web)
+        report["standalone_web_vs_standalone_pdf"]=compare(standalone_web,static_pdf)
+        report["standalone_pdf_vs_standalone_docx"]=compare(static_pdf,standalone_docx)
+        if args.main_raster:
+            main_pdf=read_raster(args.main_raster,main_web)
+            report["main_web_vs_main_pdf_reference"]=compare(main_web,main_pdf)
+            report["main_pdf_vs_standalone_pdf"]=compare(main_pdf,static_pdf)
+    elif args.main_raster or args.require_standalone_web_pdf_parity:
+        parser.error("Pass --standalone-raster for PDF comparison")
     args.report.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
     for name, result in report.items():
         print(f"{name}: {result['within_2mm']}/{result['total']} ≤2 mm; "
               f"{result['located_in_both']} unambiguous correspondences")
+    if args.require_standalone_web_pdf_parity:
+        rows=report["standalone_web_vs_standalone_pdf"]["rows"]
+        if len(rows)!=24 or any(row["status"]!="pass"
+            and not (row["anchor"]=="Primarschule" and row["status"]=="missing") for row in rows):
+            raise SystemExit(f"Standalone visible-PDF anchor regression: {rows}")
     if args.require_cv_main_docx_main_column:
         probes = {"Familie", "Schulbildung", "Sekundarschule", "Schnupperlehre Informatik",
                   "Schnupperlehre Mediamatik", "Referenzen", "Klassenlehrer", "079 555 12 34"}
@@ -130,7 +168,7 @@ def main():
             raise SystemExit(f"Cover anchor regression: {cover}")
     if args.require_letter_parity:
         for name, result in report.items():
-            if name == "main_web_vs_main_docx_reference":
+            if name.endswith("_reference") or "pdf" in name:
                 continue
             letter = [row for row in result["rows"] if row["part"] == "letter"]
             if len(letter) != 6 or any(row["status"] != "pass" for row in letter):
