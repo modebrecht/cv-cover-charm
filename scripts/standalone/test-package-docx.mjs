@@ -49,6 +49,9 @@ for (const [selector,ext] of [['#native-docx','docx'],['#browser-pdf','pdf']]) {
   assert.equal(result.suggestedFilename(),"cvcc-dossier-beta."+ext);
   await result.saveAs(file.replace(/\.docx$/,'-mixed.'+ext));
 }
+// Browser print keeps searchable text for position comparison with Writer.
+await p.evaluate(()=>document.fonts.ready.then(()=>true));
+await p.pdf({path:file.replace(/\.docx$/,'-mixed-print.pdf'),printBackground:true,preferCSSPageSize:true});
 const settings=await p.evaluate(async project=>{
  const {modernSidebarProbeSnapshot}=await import('./native-docx.mjs');
  const a=modernSidebarProbeSnapshot(project);

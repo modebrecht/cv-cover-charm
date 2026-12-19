@@ -697,16 +697,21 @@ export function composeAuthoredCover(
           const right = left + paperCard.widthFraction * page.widthMm;
           const top = paperCard.topMm;
           const bottom = top + paperCard.heightMm;
-          const inset = Math.max(0, ...(paperCard.cornerRadiiMm ?? []));
-          return { left, right, top, bottom, inset, color: paperCard.fillSlot };
+          const radii = paperCard.cornerRadiiMm ?? [0, 0, 0, 0];
+          return { left, right, top, bottom, radii, color: paperCard.fillSlot };
         })();
         const onCard = card && textLeft < card.right && textRight > card.left &&
           pos.y < card.bottom && pos.y + height > card.top;
         if (onCard && card) {
-          if (textLeft < card.left || textRight > card.right ||
-            pos.y < card.top || pos.y + height > card.bottom ||
-            ((pos.y < card.top + card.inset || pos.y + height > card.bottom - card.inset) &&
-              (textLeft < card.left + card.inset || textRight > card.right - card.inset)) || overlaps.length)
+          // Check each corner of the measured text rectangle against the
+          // actual rounded contour, not its smaller square safe area.
+          const inCorner = (dx:number,dy:number,r:number) =>
+            Math.hypot(Math.max(0,r-dx),Math.max(0,r-dy)) <= r;
+          const l=textLeft-card.left, r=card.right-textRight;
+          const t=pos.y-card.top, b=card.bottom-pos.y-height;
+          if (Math.min(l,r,t,b)<0 || overlaps.length ||
+            !inCorner(l,t,card.radii[0]) || !inCorner(r,t,card.radii[1]) ||
+            !inCorner(r,b,card.radii[2]) || !inCorner(l,b,card.radii[3]))
             throw Error("DOCX Next: Transparenter Titelblatttext schneidet den Kartenrand: " + id);
           textPaper = context.color(cover.colors[card.color], textPaper ?? "FFFFFF");
         } else {

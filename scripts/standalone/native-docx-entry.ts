@@ -1,7 +1,7 @@
 import {CITRUS_COVER_CARD} from "../../src/lib/citrus-cv-head";
 import {templateSupported} from "../../standalone/template-support.mjs";
 /** Isolated native export, with no dependency on React or editor browser state. */
-import {captureCoverTextMetrics,resolveLayout} from "../../src/components/cover/resolve";
+import {captureCoverAnchorFlow,captureCoverTextMetrics,resolveLayout} from "../../src/components/cover/resolve";
 import {cvFrameFor} from "../../src/components/cv/archetype";
 import {cvSidebarGeometry,cvSidebarPhotoWidthMm} from "../../src/components/cv/sidebar-geometry";
 import {resolveDossierChromeSnapshot} from "../../src/lib/dossier-resolved-chrome";
@@ -16,12 +16,12 @@ import {cvBodyData} from "../../src/lib/dossier-body-contact";
 import {cvPersonalInfoLines} from "../../src/lib/cv-personal-info";
 import {dossierInteriorColors} from "../../src/components/cover/fresh-template-registry";
 import {defaultCvLayoutForTemplate,normalizeCvSectionGapMm} from "../../src/components/cv/layout";
-import {normalizedCoverLabels} from "../../src/components/cover/presentation";
+import {normalizedCoverLabels,coverTextPresentationForDocx} from "../../src/components/cover/presentation";
 import {resolveColor} from "../../src/components/cover/layouts";
 import {FONT_STACKS} from "../../src/components/cover/types";
 import { sourceLetterFlowInputIssue } from "../../src/lib/docx-next/letter-source-flow";
 import { authoredCoverMeasurementBlocks } from "../../src/lib/docx-next/cover-authored";
-import { captureCoverBadgeAdvances, captureCoverHeaderRailAdvances } from "../../src/lib/docx-next/cover-badges.browser";
+import { captureCoverBadgeAdvances, captureCoverHeaderRailAdvances, captureUnwrappedCoverInkWidths } from "../../src/lib/docx-next/cover-badges.browser";
 import { prepareBriefFontProfile } from "../../src/lib/docx-next/brief-fonts.browser";
 import { buildDossierDocModel } from "../../src/lib/docx-next/build-model";
 import { alignModernNativeCv } from "./modern-native-cv-spacing";
@@ -98,6 +98,15 @@ async function measureSupportedNativeCover(cover:DossierAppSnapshot["cover"]) {
     try {
       fonts.verify();
       const packet=captureCoverTextMetrics(measured,cover.fontScale,fonts.profile);
+      if (cover.template === "citrus") {
+        // Citrus uses the same measured anchor flow and ink envelopes as Main.
+        packet.anchorFlow=captureCoverAnchorFlow(blocks,cover.fontScale);
+        const inkBlocks=blocks.map(block=>{
+          const {style,paintOpacity}=coverTextPresentationForDocx(block,cover.template,cover.colors);
+          return {...block,style:{...style,opacity:style.opacity*paintOpacity}};
+        });
+        captureUnwrappedCoverInkWidths(inkBlocks,packet);
+      }
       captureCoverBadgeAdvances(blocks,cover.template,cover.colors,packet);
       captureCoverHeaderRailAdvances(blocks,cover.template,packet);
       return packet;
