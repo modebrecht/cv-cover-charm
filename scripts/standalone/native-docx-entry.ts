@@ -1,5 +1,5 @@
 /** Isolated native export, with no dependency on React or editor browser state. */
-import {resolveLayout} from "../../src/components/cover/resolve";
+import {captureCoverTextMetrics,resolveLayout} from "../../src/components/cover/resolve";
 import {cvFrameFor} from "../../src/components/cv/archetype";
 import {cvSidebarGeometry,cvSidebarPhotoWidthMm} from "../../src/components/cv/sidebar-geometry";
 import {resolveDossierChromeSnapshot} from "../../src/lib/dossier-resolved-chrome";
@@ -18,6 +18,9 @@ import {normalizedCoverLabels} from "../../src/components/cover/presentation";
 import {resolveColor} from "../../src/components/cover/layouts";
 import {FONT_STACKS} from "../../src/components/cover/types";
 import { sourceLetterFlowInputIssue } from "../../src/lib/docx-next/letter-source-flow";
+import { authoredCoverMeasurementBlocks } from "../../src/lib/docx-next/cover-authored";
+import { captureCoverBadgeAdvances, captureCoverHeaderRailAdvances } from "../../src/lib/docx-next/cover-badges.browser";
+import { prepareBriefFontProfile } from "../../src/lib/docx-next/brief-fonts.browser";
 import { buildDossierDocModel } from "../../src/lib/docx-next/build-model";
 import { walkBlocks } from "../../src/lib/docx-next/model";
 import { renderDossierDocx } from "../../src/lib/docx-next/renderer";
@@ -79,6 +82,30 @@ export function modernSidebarProbeSnapshot(project: {
   };
 }
 
+async function measureModernNativeCover(cover:DossierAppSnapshot["cover"]) {
+  if (cover.template !== "modern" || cover.customFieldIds?.length) return undefined;
+  const blocks=normalizedCoverLabels(cover.blocks,cover.data.labelKontakt);
+  const measured=authoredCoverMeasurementBlocks(blocks,cover);
+  const visible=measured.filter(block=>!block.style.hidden && block.kind==="text" &&
+    (cover.data.showBetriebOnCover!==false || !["empfaenger","anTitel"].includes(block.id)) &&
+    (cover.data.showBeilagenOnCover!==false || !["beilagen","beilagenTitel"].includes(block.id)));
+  try {
+    const fonts=await prepareBriefFontProfile(visible,[400,600,650,700,800]);
+    try {
+      fonts.verify();
+      const packet=captureCoverTextMetrics(measured,cover.fontScale,fonts.profile);
+      captureCoverBadgeAdvances(blocks,cover.template,cover.colors,packet);
+      captureCoverHeaderRailAdvances(blocks,cover.template,packet);
+      return packet;
+    } finally {
+      fonts.dispose();
+    }
+  } catch {
+    // Unsupported font/text combinations keep the existing editable export.
+    return undefined;
+  }
+}
+
 export async function renderModernSidebarProbe(project: Parameters<typeof modernSidebarProbeSnapshot>[0]) {
   const issues: string[] = [];
   const source = modernSidebarProbeSnapshot(project);
@@ -104,12 +131,25 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     const top=letter.geometry.content.top;
     source.settings.flowPageTops={letter:{firstMm:top,continuationMm:top}};
   }
-  const model = buildDossierDocModel(source, {
-    ...(sharedSidebar ? {cvSidebarComposition:"shared-body-stories"} : {}),
-    ...(sharedLetter ? {letterFlowComposition:"source-lines-with-recipient-guard"} : {}),
-  });
+  let coverMetrics=await measureModernNativeCover(source.cover);
+  const nativeOptions={
+    ...(sharedSidebar ? {cvSidebarComposition:"shared-body-stories" as const} : {}),
+    ...(sharedLetter ? {letterFlowComposition:"source-lines-with-recipient-guard" as const} : {}),
+  };
+  const model = (() => {
+    if (coverMetrics) {
+      try {
+        return buildDossierDocModel(source,{...nativeOptions,coverComposition:"authored-frames",
+          coverBadgePlacement:"body",coverTextMetrics:coverMetrics});
+      } catch {
+        // Authored frames reject unsupported combinations before writing.
+        coverMetrics=undefined;
+      }
+    }
+    return buildDossierDocModel(source,nativeOptions);
+  })();
   const unexpected=model.issues.filter(issue=>!sharedLetter || issue.code!=="letter-source-flow-unaccepted");
-  if ((sharedLetter || sharedSidebar) && unexpected.length)
+  if ((sharedLetter || sharedSidebar || coverMetrics) && unexpected.length)
     throw new Error("DOCX Next: " + unexpected.map(issue=>issue.message).join(" "));
   const cv = model.cv;
   if(sharedSidebar) {
@@ -204,7 +244,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       reserve(cv.firstFooter ?? [],footerDistanceMm));
   }
   const blob = await renderDossierDocx(model, {
-    allowUnacceptedModelIssues:sharedSidebar || sharedLetter,
+    allowUnacceptedModelIssues:sharedSidebar || sharedLetter || !!coverMetrics,
     onDecorationFailure: (id) => issues.push(id),
   });
   if (issues.length) throw new Error("Failed dossier decoration: " + issues.join(", "));

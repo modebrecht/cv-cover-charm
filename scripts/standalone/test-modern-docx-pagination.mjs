@@ -16,10 +16,15 @@ try{
   ],{stdio:"pipe",timeout:60_000});
   const pdf=join(work,basename(input,".docx")+".pdf");
   const readPage=i=>execFileSync("pdftotext",["-layout","-f",String(i),"-l",String(i),pdf,"-"],{encoding:"utf8"});
-  assert(["standard","long","margins"].includes(variant));
+  assert(["standard","long","margins","cover-hidden","cabin","no-header"].includes(variant));
   const pages=variant === "long" ? 4 : 3;
   assert.match(execFileSync("pdfinfo",[pdf],{encoding:"utf8"}),new RegExp(`^Pages:\\s+${pages}\\s*$`,"m"));
-  assert.match(readPage(1),/BEWERBUNG/);
+  const cover=readPage(1);
+  assert.match(cover,/BEWERBUNG/);
+  if (variant === "cover-hidden") {
+    assert.doesNotMatch(cover,/Beilagen|Zeugnis|Herr Thomas Weber/i);
+    assert.match(cover,/Dorfstrasse 12/);
+  }
   assert.match(readPage(2),/Informatik/);
   const allCvPages=Array.from({length:pages-2},(_,i)=>readPage(i+3));
   const text=allCvPages.join("\n");

@@ -15,6 +15,11 @@ export function modernQaFixture(variant="standard") {
     fixture.cv.data.person.adresse="Neu: Rosenweg 15";
     return fixture;
   }
+  if(variant==="cover-hidden") {
+    fixture.cover.data.showBeilagenOnCover=false;
+    fixture.cover.data.showBetriebOnCover=false;
+    return fixture;
+  }
   if(variant==="no-header") {
     fixture.chrome.shared.headerMode="none";
     return fixture;
