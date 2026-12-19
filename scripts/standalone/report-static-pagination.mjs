@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
+import {writeFileSync} from "node:fs";
+import {captureModernWebAnchors} from "./modern-anchor-probes.mjs";
 import {resolve} from "node:path";
 import {pathToFileURL} from "node:url";
 import {modernQaFixture} from "./modern-qa-fixture.mjs";
 
-const [url,output,variant]=process.argv.slice(2);
+const [url,output,variant,anchorTarget]=process.argv.slice(2);
 if (!url?.endsWith("/") || !output) throw new Error("Pass the static subfolder URL and an output prefix.");
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE
   ? pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href : "playwright");
@@ -21,6 +23,8 @@ try {
     name:"fixture.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(fixture)),
   });
   await page.locator('[data-document="cv"] .cv-authored-story[data-cv-story="main"]').waitFor();
+  if (anchorTarget) writeFileSync(anchorTarget,
+    JSON.stringify(await captureModernWebAnchors(page,"standalone"),null,2)+"\n");
   const practice=page.locator('[data-document="cv"] [data-cv-section="erfahrung"] .paper-row');
   assert.equal(await practice.count(),fixture.cv.data.erfahrung.length);
   assert((await practice.last().textContent()).includes(fixture.cv.data.erfahrung.at(-1).titel));

@@ -191,3 +191,23 @@ Vergleich desselben Rand-Beispiels: Main Web/PDF/DOCX 3/3/3; Standalone Browser-
 Die zusätzliche Seite entstand durch grössere native Zwischenräume, den 12-mm-Fusszeileneinzug und zusätzliche Word-Absätze im verschachtelten Tabellenrahmen einer einzelnen Referenz. Der normale Modern-Sidebar-Export übernimmt nun die Zwischenräume von Main für die Sidebar und die datierten Zeilen. Einzelne Referenzen benötigen keinen Tabellenrahmen mehr; gepaarte Referenzen bleiben gepaart. Die einfache Standard-Fusszeile bleibt editierbar und sitzt näher am Papierrand; eine individuell eingestellte Fusszeile behält ihren bisherigen Abstand. Schriftgrössen und Seitenränder werden beim Fix nicht herabgesetzt.
 
 Geprüft im statisch gehosteten Paket: eigene Ränder 3 Seiten im Browser-PDF und neu 3 statt 4 im editierten Dateiformat DOCX (mit LibreOffice geöffnet). Letzte Stärken, Name und Nummer der Referenz und beide Schnupperlehren vollständig auf der Lebenslaufseite; Seite visuell geprüft. Standard-DOCX 3, langes DOCX 4 Seiten; alle 12 Stationen behalten Datum, Ort und Beschreibung auf derselben Seite. 10 Node-Tests grün. Das entspricht der bekannten Main-Seitenzahl für alle drei Beispiele, aber noch keiner vollständigen 2-mm-Abnahme. Nächster Schritt: dokumentübergreifender Positionsvergleich auf denselben Textankern und anschliessend die verbleibenden Web-/Export-Paritätslücken gezielt beheben. Microsoft Word Desktop weiterhin nicht geprüft; 0/39 vollständig abgenommen.
+
+### Erster reproduzierbarer 2-mm-Positionsvergleich für Modern
+
+Gleicher synthetischer Standard-Datensatz auf Standalone und dem unveränderten Main-Renderer (`edd62e18`). Gemessen wurde der Anfang von 24 fest vorgegebenen Textankern auf A4, mit maximal 2 mm Luftlinie. Web-Daten kommen aus sichtbaren Browser-Textfeldern, DOCX-Daten aus Textboxen der von LibreOffice gerenderten Datei. Fehlende oder mehrdeutige Anker bleiben im Nenner. Die Browser-PDFs wurden ebenfalls heruntergeladen, enthalten aber ein Rasterbild: Sie wurden hier **nicht** per OCR bewertet. Der Vergleich ist eine Diagnose und kein Ersatz für die vollständige Abnahme.
+
+| Vergleich | Innerhalb 2 mm | Eindeutig gefunden |
+| --- | ---: | ---: |
+| Main Web ↔ Standalone Web | 12/24 | 23/24 |
+| Main DOCX ↔ Standalone DOCX | 1/24 | 23/24 |
+| Standalone Web ↔ Standalone DOCX | 0/24 | 23/24 |
+
+Die gleiche Seitenzahl verdeckt noch sichtbare Abstände: Die geprüften Titelblatt-/Briefanker treffen in der Web-Ansicht 11/11. Im Lebenslauf summiert sich der Abstand bis zur letzten Referenz auf rund 39 mm. Im DOCX sitzt die Briefanschrift rund 41 mm tiefer als auf Main und der Kontaktblock auf dem Titelblatt rund 38 mm höher. Nächster Schritt: die DOCX-Briefanschrift zuerst an die bereits passende Web-Geometrie anbinden, danach Titelblatt und Lebenslauf. Abnahme weiterhin 0/39.
+
+```sh
+node scripts/standalone/report-main-pagination.mjs /tmp/main.docx /tmp/main.pdf standard /tmp/main-web.json
+node scripts/standalone/report-static-pagination.mjs http://127.0.0.1:8000/bo/ /tmp/static standard /tmp/static-web.json
+mkdir -p /tmp/writer
+soffice --headless --convert-to pdf --outdir /tmp/writer /tmp/main.docx /tmp/static.docx
+python scripts/standalone/measure-modern-anchors.py /tmp/main-web.json /tmp/static-web.json /tmp/writer/main.pdf /tmp/writer/static.pdf /tmp/modern-anchors.json
+```

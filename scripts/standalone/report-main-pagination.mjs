@@ -6,9 +6,10 @@ import {createServer} from "vite";
 import tailwindcss from "@tailwindcss/vite";
 
 const root=fileURLToPath(new URL("../../",import.meta.url));
+import {captureModernWebAnchors} from "./modern-anchor-probes.mjs";
 import {modernQaFixture} from "./modern-qa-fixture.mjs";
 
-const [target,pdfTarget,variant]=process.argv.slice(2);
+const [target,pdfTarget,variant,anchorTarget]=process.argv.slice(2);
 if (!target) throw new Error("Pass a path for the Main reference DOCX.");
 const fixture=modernQaFixture(variant);
 const server=await createServer({
@@ -43,6 +44,8 @@ try {
     cv:Number(document.querySelector("[data-dossier-cv-ready]").getAttribute("data-dossier-cv-page-count")),
     letter:document.querySelectorAll("#root [data-letter-page]").length,
   }));
+  if (anchorTarget) writeFileSync(anchorTarget,
+    JSON.stringify(await captureModernWebAnchors(ref,"main"),null,2)+"\n");
   const bytes=await ref.evaluate(async()=>{
     const {createSavedDossierDocxNext}=await import("/src/lib/dossier-docx-next-export.ts");
     const {blob}=await createSavedDossierDocxNext();
