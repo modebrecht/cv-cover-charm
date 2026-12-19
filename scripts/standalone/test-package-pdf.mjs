@@ -48,6 +48,8 @@ const [longDownload]=await Promise.all([p.waitForEvent('download'),button.click(
 await longDownload.saveAs(file.replace(/\.pdf$/,'-long.pdf'));
 await sheets.last().waitFor();
 await p.pdf({path:file.replace(/\.pdf$/,'-print.pdf'),preferCSSPageSize:true,printBackground:true});
+const [longDocx]=await Promise.all([p.waitForEvent('download'),p.locator('#native-docx').click()]);
+await longDocx.saveAs(file.replace(/\.pdf$/,'-long.docx'));
 console.log('Modern letter pages: '+letterCount);
 longer.letter.data.text=Array.from({length:250},(_,i)=>'Absatz '+i+': Das ist eine Testzeile.').join('\n\n');
 await importProject(longer);
