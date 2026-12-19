@@ -237,8 +237,20 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       // physical origin without double-counting the template's native reserve.
       // Keep enough room for native header text (including any long lines).
       const width=cv.page.widthMm-cv.page.margins.left-cv.page.margins.right;
+      const opening=surface.chromePages[0];
+      const header=opening.chrome;
+      // Default stacked contact is vertically centered in the browser band.
+      // Do not override any authored position or custom heading; measure the saved font size.
+      if (!header.headerDifferentFirstPage && header.headerTextLayout==="stacked" &&
+          !header.headerContentOffsetYMm &&
+          !opening.chromeContent.headerTitle && !opening.chromeContent.headerText &&
+          cv.header.length>0) {
+        const textHeight=chromeTextHeight(cv.header,width);
+        cv.page.headerDistanceMm=Math.min(cv.page.headerDistanceMm,
+          Math.max(1,(opening.headerHeight-textHeight)/2));
+      }
       const reserve=(rows:typeof cv.header)=>cv.page.headerDistanceMm+
-        chromeTextHeight(rows,width,1.4)+(surface.chromePages[0].chrome.headerGapMm ?? 4);
+        chromeTextHeight(rows,width,1.4)+(header.headerGapMm ?? 4);
       const continuation=Math.max(surface.continuationGeometry.mainText.topMm,reserve(cv.header));
       const first=Math.max(surface.mainText.topMm,reserve(cv.firstHeader ?? cv.header));
       if (first>=continuation && first<cv.page.margins.top) {

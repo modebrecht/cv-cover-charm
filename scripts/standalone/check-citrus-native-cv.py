@@ -46,6 +46,7 @@ with fitz.open(args.writer_pdf) as pdf:
     assert len(title) == len(birth) == len(value) == 1
     email = cv.search_for("lea.mueller@example.ch")
     assert len(email) == 1
+    assert email[0].y0 * 25.4 / 72 < 34, "Stacked contact should sit inside the top band"
     assert (title[0].y0 - email[0].y1) * 25.4 / 72 >= 4, "Native header and body must not collide"
     assert birth[0].y0 * 25.4 / 72 < 95, "Avoid reserving the contact band twice"
     assert abs(title[0].x0 - birth[0].x0) * 25.4 / 72 < 2, "Birth label follows the CV title edge"
