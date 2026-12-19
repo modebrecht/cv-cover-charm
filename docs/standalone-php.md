@@ -131,3 +131,14 @@ node scripts/standalone/report-main-pagination.mjs /tmp/main-reference.docx /tmp
 soffice --headless --convert-to pdf --outdir /tmp/docx-reference /tmp/main-reference.docx
 pdfinfo /tmp/docx-reference/main-reference.pdf
 ```
+
+### Modern-Standarddossier: zusätzliche DOCX-Seite beseitigt
+
+Für den normalen Modern-Sidebar-Lebenslauf übernimmt der statische DOCX-Export den berechneten Beginn des Web-Satzspiegels, statt den Kopfbereich zusätzlich zu reservieren. Am unteren Rand behält er Platz für die native Fusszeile. Abweichende Layouts, freie Fotopositionen und explizite Folgeseitenränder bleiben unverändert.
+
+Geprüft: Modern-Standarddossier hat im PDF und im editierbaren DOCX wieder je drei A4-Seiten. Seite 3 enthält weiterhin Stärken und Referenzen und wurde in der LibreOffice-Ausgabe visuell geprüft. Der neue Seitentest prüft Seitenzahl und Text; er ist keine 2-mm-Messung. Positionen in der Sidebar und das Layout von längeren CVs sind noch nicht abgenommen. Word Desktop ungeprüft, weiterhin **0/39 vollständig abgenommen**.
+
+```sh
+node scripts/standalone/test-package-docx.mjs http://127.0.0.1:8000/bo/ /tmp/modern.docx
+node scripts/standalone/test-modern-docx-pagination.mjs /tmp/modern.docx
+```

@@ -15,7 +15,9 @@ import {defaultCvLayoutForTemplate,normalizeCvSectionGapMm} from "../../src/comp
 import {normalizedCoverLabels} from "../../src/components/cover/presentation";
 import {resolveColor} from "../../src/components/cover/layouts";
 import {FONT_STACKS} from "../../src/components/cover/types";
-import { createDossierDocxNextBlob } from "../../src/lib/docx-next/export";
+import { buildDossierDocModel } from "../../src/lib/docx-next/build-model";
+import { renderDossierDocx } from "../../src/lib/docx-next/renderer";
+import { chromeTextHeight } from "../../src/lib/docx-next/template-composition";
 import {
   coverPdfDocumentFromSaved,
   cvPdfDocumentFromSaved,
@@ -74,7 +76,29 @@ export function modernSidebarProbeSnapshot(project: {
 
 export async function renderModernSidebarProbe(project: Parameters<typeof modernSidebarProbeSnapshot>[0]) {
   const issues: string[] = [];
-  const blob = await createDossierDocxNextBlob(modernSidebarProbeSnapshot(project), {
+  const source = modernSidebarProbeSnapshot(project);
+  const geometry = modernAuthoredCv(project)?.geometry;
+  const model = buildDossierDocModel(source);
+  const cv = model.cv;
+  // Align the Modern sidebar's body to the authored page, not the older
+  // template's base margins plus a second reserve for the same chrome.
+  // Leave alternate layouts, explicit continuation leads and free photos on
+  // the original native path until their coordinate handling is verified.
+  if (geometry && source.settings.cvContinuationTopMarginMm === undefined &&
+    !cv.layout.pagination && source.settings.cvPhotoPlacement?.mode !== "frei") {
+    const {margins, footerDistanceMm, widthMm} = cv.page;
+    const width = widthMm - margins.left - margins.right;
+    const body = geometry.mainText;
+    const reserve = (rows: typeof cv.header, inset: number) =>
+      rows.some(row=>row.runs.some(run=>run.text.trim()))
+        ? Math.max(0,inset) + chromeTextHeight(rows,width,1.4) + 2 : 0;
+    // Native footers may wrap differently from Web. Keep their own reserve
+    // but do not add it to the already-resolved Web bottom margin.
+    margins.top = body.topMm;
+    margins.bottom = Math.max(body.bottomMm,reserve(cv.footer,footerDistanceMm),
+      reserve(cv.firstFooter ?? [],footerDistanceMm));
+  }
+  const blob = await renderDossierDocx(model, {
     onDecorationFailure: (id) => issues.push(id),
   });
   if (issues.length) throw new Error("Failed dossier decoration: " + issues.join(", "));
