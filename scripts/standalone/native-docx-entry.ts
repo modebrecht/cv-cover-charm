@@ -253,6 +253,21 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
         letter.geometry.footer.height + 1,inset + reserve + 1);
     }
   }
+  if (source.cover.template==="citrus" && coverMetrics?.blocks.beruf?.lines===1) {
+    const title=source.cover.blocks.find(block=>block.id==="beruf");
+    const frame=model.cover.blocks.find(block=>block.id==="cover.profession.frame");
+    if (title?.kind==="text" && title.style.align==="center" && !title.style.bg &&
+        frame?.kind==="paragraph-frame" && frame.paragraphs.length===1 &&
+        frame.paragraphs[0].align==="center" && frame.paragraphs[0].runs.length===1) {
+      const run=frame.paragraphs[0].runs[0];
+      const authoredTracking=title.style.tracking*run.style.sizePt;
+      // The typed cover painter uses the saved tracking; the native role had
+      // widened it. Restore the narrower source spacing only in a measured
+      // single-line frame so neither the reserved height nor wrapping grows.
+      if (Number.isFinite(authoredTracking) && authoredTracking<(run.style.trackingPt ?? 0))
+        run.style.trackingPt=authoredTracking;
+    }
+  }
   const cv = model.cv;
   if (source.cv.design.template==="citrus" && cvSectionOrder(data)[0]==="person") {
     const surface=supportedAuthoredCv(project);

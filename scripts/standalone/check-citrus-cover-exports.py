@@ -18,5 +18,5 @@ with fitz.open(args.web) as web, fitz.open(args.writer) as writer:
         dx = (b[0].x0 - a[0].x0) * 25.4 / 72
         dy = (b[0].y0 - a[0].y0) * 25.4 / 72
         print(f"{label}: x {dx:+.2f} mm, y {dy:+.2f} mm, 2D {math.hypot(dx, dy):.2f} mm")
-        if abs(dy) > 2:
-            raise SystemExit(f"Vertical regression: {label}")
+        if math.hypot(dx, dy) > 2:
+            raise SystemExit(f"Position exceeds 2 mm: {label}")
