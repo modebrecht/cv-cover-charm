@@ -15,9 +15,9 @@ try{
     "--headless","--convert-to","pdf","--outdir",work,resolve(input),
   ],{stdio:"pipe",timeout:60_000});
   const pdf=join(work,basename(input,".docx")+".pdf");
-  const readPage=i=>execFileSync("pdftotext",["-f",String(i),"-l",String(i),pdf,"-"],{encoding:"utf8"});
+  const readPage=i=>execFileSync("pdftotext",["-layout","-f",String(i),"-l",String(i),pdf,"-"],{encoding:"utf8"});
   assert(["standard","long","margins"].includes(variant));
-  const pages=variant === "standard" ? 3 : 4;
+  const pages=variant === "long" ? 4 : 3;
   assert.match(execFileSync("pdfinfo",[pdf],{encoding:"utf8"}),new RegExp(`^Pages:\\s+${pages}\\s*$`,"m"));
   assert.match(readPage(1),/BEWERBUNG/);
   assert.match(readPage(2),/Informatik/);
@@ -27,6 +27,9 @@ try{
   assert.match(text,/Arbeitet gern im Team/);
   assert.match(text,/Referenzen/);
   assert.match(text,/Herr Thomas Weber/);
+  assert.match(text,/Klassenlehrer, Schulhaus Zentrum/);
+  assert.match(text,/079 555 12 34/);
+  assert.match(text,/Lernt schnell Neues/);
   if(variant==="long"){
     const titles=allCvPages.flatMap(p=>[...p.matchAll(/Praxisstation (\d+)/g)].map(match=>+match[1]));
     assert.deepEqual(titles,Array.from({length:12},(_,i)=>i+1));

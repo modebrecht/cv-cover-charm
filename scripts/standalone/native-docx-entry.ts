@@ -81,7 +81,8 @@ export function modernSidebarProbeSnapshot(project: {
 export async function renderModernSidebarProbe(project: Parameters<typeof modernSidebarProbeSnapshot>[0]) {
   const issues: string[] = [];
   const source = modernSidebarProbeSnapshot(project);
-  const geometry = modernAuthoredCv(project)?.geometry;
+  const authored = modernAuthoredCv(project);
+  const geometry = authored?.geometry;
   const data = source.cv.data;
   const ordinaryFlow = cvSectionOrder(data).every(key => {
     const section = cvSectionLayout(data,key);
@@ -97,6 +98,61 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   if(sharedSidebar) {
     if (model.issues.length)
       throw new Error("DOCX Next: " + model.issues.map(issue=>issue.message).join(" "));
+    const plan = sidebarPlan(data);
+    const sidebar = cv.blocks.find(block=>block.kind==="table" && block.id==="cv.sidebar");
+    if (sidebar?.kind==="table") {
+      const row = sidebar.rows[0];
+      const sideIndex = cv.layout.side === "right" ? 2 : 0;
+      const side = walkBlocks(row.cells[sideIndex]);
+      for (const field of side) {
+        if (field.kind!=="paragraph") continue;
+        if (/^cv\.section\.(sprachen|hobbys|staerken)\.heading$/.test(field.id)) {
+          field.beforeMm=plan.veryCompact?3.2:plan.compact?4.1:5.2;
+          if (source.cv.design.sectionTitleMarginBottomPx === undefined)
+            field.afterMm=plan.veryCompact ? 1.2 : plan.compact ? 1.5 : 1.9;
+        }
+        if (/^cv\.entry\.sprachen:.*\.name$/.test(field.id) && field.keepNext) field.afterMm=.2;
+        if (/^cv\.entry\.sprachen:.*\.level$/.test(field.id))
+          field.afterMm=plan.veryCompact?1.1:plan.compact?1.5:1.9;
+        if (field.id.startsWith("cv.entry.hobbys:"))
+          field.afterMm=plan.veryCompact ? .8 : plan.compact ? 1.05 : 1.35;
+        if (field.id.startsWith("cv.entry.staerken:"))
+          field.afterMm=plan.veryCompact ? .9 : plan.compact ? 1.15 : 1.45;
+      }
+      for (const section of walkBlocks(row.cells[2-sideIndex])) {
+        if(section.kind!=="section" || section.id!=="cv.section.referenzen") continue;
+        section.blocks=section.blocks.flatMap(block=>{
+          if(block.kind!=="table" || !block.id.startsWith("cv.section.referenzen.pair:") ||
+            block.rows.length!==1 || block.rows[0].cells.length!==1) return [block];
+          // A single reference is already full width. Do not emit a nested
+          // table and its two mandatory blank Word paragraphs for one card.
+          return block.rows[0].cells[0];
+        });
+      }
+      const main=walkBlocks(row.cells[2-sideIndex]);
+      const referencesAtEnd=main.filter(block=>block.kind==="section").at(-1)?.id==="cv.section.referenzen";
+      const lastReference=main.filter(block=>block.kind==="entry" && block.id.startsWith("cv.entry.referenzen:")).at(-1);
+      for (const entry of main) {
+        if (entry.kind!=="entry" || !entry.id.startsWith("cv.entry.referenzen:") ||
+          !entry.blocks.every(block=>block.kind==="paragraph")) continue;
+        for (const [i,field] of entry.blocks.entries()) {
+          if (field.kind!=="paragraph") continue;
+          // Keep spacing between cards, but not after the last body line.
+          field.afterMm=i===entry.blocks.length-1
+            ? (referencesAtEnd && lastReference===entry ? 0 : 2.1)
+            : field.id.endsWith(".name") ? .3 : field.id.endsWith(".role") ? .35 : 0;
+          field.keepNext=i<entry.blocks.length-1;
+        }
+      }
+    }
+    const footer = authored?.chromePages[0];
+    if (footer?.chrome.footerMode==="compact" && footer.chrome.footerHeightMm === null &&
+      footer.chrome.footerFontSizePt === null && !footer.chromeContent.footerTitle && !footer.chromeContent.footerText &&
+      !footer.chrome.footerContentOffsetYMm && cv.footer.length===1) {
+      // Native compact identity text belongs next to the paper edge, just as
+      // its browser band does; the legacy 12 mm inset steals body space.
+      cv.page.footerDistanceMm=2;
+    }
     for (const entry of walkBlocks(cv.blocks)) {
       if (entry.kind !== "entry" || !/^cv\.entry\.(schule|erfahrung):/.test(entry.id)) continue;
       // Short dated entries should not lose their opening date across a page.
@@ -109,7 +165,8 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       if (!date.id.endsWith(".date") || !body[0].id.endsWith(".title")) continue;
       entry.blocks = [{
         kind:"table", id:entry.id+".dateTrack", widths:[1,1], columnWidthsMm:[27,null],
-        rows:[{cells:[[date],body],keepTogether:true}],
+        rows:[{cells:[[date],body.map((field,i) => i===body.length-1
+          ? {...field,afterMm:2.4} : field)],keepTogether:true}],
       }];
     }
   }
