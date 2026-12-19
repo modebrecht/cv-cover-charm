@@ -84,6 +84,7 @@ with fitz.open(args.writer_pdf) as pdf:
                 assert math.hypot(native[0].x0-browser[0].x0,
                                   native[0].y0-browser[0].y0) * 25.4 / 72 < 2, text
             for text in (
+                "Geburtsdatum", "14.03.2010",
                 "Primarschule Hubersdorf", "Schnupperlehre Informatik", "Schnupperlehre Mediamatik",
                 "Muttersprache", "Volleyball im Verein", "Arbeitet gern im Team",
                 "Referenzen", "Klassenlehrer", "079 555 12 34",

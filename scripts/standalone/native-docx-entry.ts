@@ -408,6 +408,40 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
           if (block.kind!=="table" || !["cv.person.contact","cv.person.details"].includes(block.id)) continue;
           block.widthMm=textWidth;
           block.indentMm=photo.placement==="left" ? rail : 0;
+          if (stockBody && surface?.tighterHeader && !surface.bodyContact.length &&
+              block.id==="cv.person.details" && block.rows.length===1 &&
+              block.rows[0].cells.length===2 && block.rows[0].cells.every(cell=>cell.length===1) &&
+              block.decoration && normalizeCvPhotoPlacement(source.settings.cvPhotoPlacement).mode==="auto") {
+            const [[label],[value]]=block.rows[0].cells;
+            if (label.kind==="paragraph" && label.id==="cv.person.geburtsdatum.label" &&
+                value.kind==="paragraph" && value.id==="cv.person.geburtsdatum" &&
+                label.runs.length===1 && value.runs.length===1 &&
+                /^\d{1,2}\.\d{1,2}\.\d{4}$/.test(value.runs[0].text.trim())) {
+              const sizePt=10.7;
+              const canvas=document.createElement("canvas").getContext("2d");
+              if (canvas) {
+                canvas.font=`400 ${sizePt}pt ${FONT_STACKS[surface.font]}`;
+                // Allow native font substitution without splitting the label.
+                const labelMm=canvas.measureText(label.runs[0].text+" ").width*25.4/96+2;
+                if (labelMm>5 && labelMm<textWidth-18) {
+                  // Keep both editable fields, but make the single birth date
+                  // read as a contact line rather than a distant value column.
+                  block.columnWidthsMm=[labelMm,null];
+                  block.decoration={...block.decoration,paddingXMm:0};
+                  const name=cv.blocks.find(item=>item.id==="cv.person.name");
+                  const transfer=name?.kind==="paragraph" && name.afterMm===1.5 &&
+                    !surface.nameStyle?.fontSizePt && !source.cv.data.person.untertitel ? .75 : 0;
+                  if (name?.kind==="paragraph") name.afterMm-=transfer;
+                  for (const paragraph of [label,value]) {
+                    paragraph.runs[0].style.sizePt=sizePt;
+                    // Transfer gap beneath the row, preserving the following
+                    // rubrics' start and the clearance under the portrait.
+                    paragraph.afterMm+=transfer;
+                  }
+                }
+              }
+            }
+          }
         }
       }
     }
