@@ -59,7 +59,7 @@ export function paginateModernCv(page, pageHeight, pageLimit) {
         if (!fits(story)) throw overflow();
         continue;
       }
-      const heading = block.querySelector(":scope > .paper-label");
+      const heading = block.querySelector(":scope > :is(.paper-label,[data-cv-rubric-row])");
       let group;
       for (const [i,row] of rows.entries()) {
         if (!group) {

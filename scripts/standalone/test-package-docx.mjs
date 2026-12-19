@@ -57,6 +57,7 @@ await citrusCv.last().filter({hasText:"Klassenlehrer"}).waitFor();
 assert.equal(await citrusCv.count(),1);
 assert.equal(await citrusCv.first().locator('[data-cv-story]').count(),1);
 assert.equal(await citrusCv.locator('.citrus-cv-pill').count(),0);
+assert.ok(await citrusCv.locator('[data-cv-accent="section"]').count()>0);
 await p.waitForFunction(()=>!document.querySelector("#native-docx").disabled && !document.querySelector("#browser-pdf").disabled);
 for (const [selector,ext] of [['#native-docx','docx'],['#browser-pdf','pdf']]) {
   const [result]=await Promise.all([p.waitForEvent('download',{timeout:15000}).catch(async error=>{console.error(await p.locator("#status").textContent());throw error}),p.locator(selector).click()]);
@@ -84,6 +85,11 @@ const [longCitrusDocx]=await Promise.all([p.waitForEvent('download',{timeout:150
   p.locator('#native-docx').click()]);
 await longCitrusDocx.saveAs(file.replace(/\.docx$/,'-citrus-long.docx'));
 await p.pdf({path:file.replace(/\.docx$/,'-citrus-long-print.pdf'),printBackground:true,preferCSSPageSize:true});
+const noRules=structuredClone(citrus);
+noRules.cv.design.headingRule='none';
+await importProject(noRules);
+await citrusCv.last().filter({hasText:"Klassenlehrer"}).waitFor();
+assert.equal(await citrusCv.locator('[data-cv-accent="section"]').count(),0);
 citrus.cv.portableState.layout='modern';
 await importProject(citrus);
 await p.waitForFunction(()=>document.querySelector("#native-docx").disabled && document.querySelector("#browser-pdf").disabled);

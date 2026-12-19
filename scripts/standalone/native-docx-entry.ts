@@ -9,7 +9,7 @@ import {resolveDossierChromeSnapshot} from "../../src/lib/dossier-resolved-chrom
 import {resolveCvPalette} from "../../src/components/cv/cv-paper";
 import {onColorRoles} from "../../src/components/cv/palette";
 import {sidebarPlan,smartNameSize,cvVisualPolicy} from "../../src/components/cv/intelligence";
-import {DEFAULT_CV_PLACEMENTS,CV_DOC_TITLE_DEFAULTS,normalizeCvStructuredRowLayout,cvSectionLayout,cvSectionOrder,isCustomSectionKey} from "../../src/components/cv/types";
+import {DEFAULT_CV_PLACEMENTS,CV_DOC_TITLE_DEFAULTS,normalizeCvStructuredRowLayout,resolveCvHeadingRule,cvSectionLayout,cvSectionOrder,isCustomSectionKey} from "../../src/components/cv/types";
 import {resolveCvPhotoPosition} from "../../src/components/cv/photo-place";
 import {dossierPhotoRatio,dossierPhotoCropStyle} from "../../src/lib/dossier-photo";
 import {dossierContactFromCv} from "../../src/lib/dossier-contact-data";
@@ -800,7 +800,7 @@ export function supportedAuthoredCv(project: Parameters<typeof modernSidebarProb
     chromePages:[chromePage(0),chromePage(1)],
     bodyContact:[body.adresse,body.plzOrt,body.telefon,body.email].map(v=>v.trim()).filter(Boolean),
     personalInfo:cvPersonalInfoLines(p,design),contactVisible:!cv.data.hidden?.kontakt,
-    headingStyle:dossierThemeFor("citrus").headingStyle,
+    headingStyle:dossierThemeFor("citrus").headingStyle,headingRule:resolveCvHeadingRule(design),
     sectionTitle:{sizePx:design.sectionTitleFontSizePx,gapPx:design.sectionTitleMarginBottomPx,
       bold:design.sectionTitleBold,italic:design.sectionTitleItalic,underline:design.sectionTitleUnderline,color:design.sectionTitleColor},
     titleVisible:design.showDocumentTitle!==false,titleSizePx:design.docTitleFontSizePx ?? CV_DOC_TITLE_DEFAULTS.fontSizePx,

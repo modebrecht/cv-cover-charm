@@ -40,7 +40,23 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false) {
       marginBottom:Number.isFinite(custom.gapPx)
         ? px(Math.max(0,Math.min(100,custom.gapPx))*d) : mm(citrus ? .27 : .6*d),
     });
-    block.append(heading);
+    if (citrus && cv.headingRule==="full") {
+      const headingRow=node("div","citrus-cv-rubric-row");
+      headingRow.dataset.cvRubricRow="";
+      heading.dataset.cvSectionTitle="";
+      const rule=node("span","citrus-cv-rubric-rule");
+      rule.dataset.cvAccent="section";
+      rule.setAttribute("aria-hidden","true");
+      rule.style.backgroundColor=custom.color ?? cv.palette.accent;
+      // The wrapper owns the existing vertical rhythm; the rule must not
+      // reserve extra page height or split away from the heading.
+      headingRow.style.marginTop=heading.style.marginTop;
+      headingRow.style.marginBottom=heading.style.marginBottom;
+      heading.style.marginTop="0";
+      heading.style.marginBottom="0";
+      headingRow.append(heading,rule);
+      block.append(headingRow);
+    } else block.append(heading);
   }
   for (const [i,row] of lines.entries()) {
     const group = node("div","paper-row");
@@ -287,7 +303,7 @@ export function paintCitrusCv(page,data,cv) {
     const label=group.querySelector(".paper-label");
     if (label) {
       if (cv.rubric.pill) label.classList.add("citrus-cv-pill");
-      label.style.marginLeft=mm(cv.rubric.horizontalMm);
+      (label.closest("[data-cv-rubric-row]") ?? label).style.marginLeft=mm(cv.rubric.horizontalMm);
     }
     for (const row of group.querySelectorAll(".paper-row")) row.style.marginLeft=mm(cv.rubric.contentIndentMm);
     story.append(group);

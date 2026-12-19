@@ -136,3 +136,14 @@ footer { color: #455569 }
 .paper-citrus-cv .citrus-cv-language { line-height:calc(var(--citrus-body-scale,1) * 4.44 * 100cqw / 210); display:grid }
 .paper-citrus-cv .citrus-cv-language > :first-child { font-weight:650 }
 .paper-citrus-cv .citrus-cv-bullet { line-height:calc(var(--citrus-body-scale,1) * 4.48 * 100cqw / 210); gap:calc(2.34 * 100cqw / 210) }
+
+/* Citrus uses Main's heading + remaining-width separator. Paper-relative
+   units keep the same proportions in the responsive A4 preview and export. */
+.citrus-cv-rubric-row {
+  display:flex; align-items:center; gap:calc(2.2 * 100cqw / 210);
+}
+.citrus-cv-rubric-row [data-cv-section-title] { flex:0 1 auto; min-width:0 }
+.citrus-cv-rubric-row [data-cv-accent="section"] {
+  display:block; flex:1 0 calc(4 * 100cqw / 210); min-width:calc(4 * 100cqw / 210);
+  height:calc(.495 * 100cqw / 210); border-radius:999px; opacity:.72;
+}
