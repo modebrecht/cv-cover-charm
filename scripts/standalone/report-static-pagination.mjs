@@ -5,13 +5,13 @@ import {resolve} from "node:path";
 import {pathToFileURL} from "node:url";
 import {modernQaFixture} from "./modern-qa-fixture.mjs";
 
-const [url,output,variant,anchorTarget,webImagePrefix]=process.argv.slice(2);
+const [url,output,variant,anchorTarget,webImagePrefix,viewportWidth]=process.argv.slice(2);
 if (!url?.endsWith("/") || !output) throw new Error("Pass the static subfolder URL and an output prefix.");
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE
   ? pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href : "playwright");
 const browser=await chromium.launch(process.env.CHROMIUM_BIN?{executablePath:process.env.CHROMIUM_BIN}:{});
 try {
-  const page=await browser.newPage({viewport:{width:webImagePrefix ? 1280 : 390,height:844},deviceScaleFactor:webImagePrefix ? 2 : 1});
+  const page=await browser.newPage({viewport:{width:viewportWidth ? Number(viewportWidth) : (webImagePrefix ? 1280 : 390),height:844},deviceScaleFactor:webImagePrefix ? 2 : 1});
   const errors=[],outbound=[];
   page.on("pageerror",e=>errors.push(e.message));
   page.on("request",r=>{
@@ -22,7 +22,7 @@ try {
   await page.locator("#load").setInputFiles({
     name:"fixture.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(fixture)),
   });
-  await page.locator('[data-document="cv"] .cv-authored-story[data-cv-story="main"]').waitFor();
+  await page.locator('#preview [data-document="cv"][data-cv-pagination="ready"]').first().waitFor();
   if (anchorTarget) writeFileSync(anchorTarget,
     JSON.stringify(await captureModernWebAnchors(page,"standalone"),null,2)+"\n");
   if (webImagePrefix) await screenshotModernWebSheets(page,"standalone",webImagePrefix);
@@ -42,34 +42,28 @@ try {
   assert.equal(columns.date,fixture.cv.data.erfahrung[0].zeit);
   assert.equal(columns.title,fixture.cv.data.erfahrung[0].titel);
   if (variant === "long" || variant === "margins") {
-    const fragments=await page.evaluate(async () => {
-      const {paginateModernCv}=await import("./browser-pdf.mjs");
-      const frame=document.createElement("div");
-      frame.className="pdf-export-frame";
-      const cv=document.querySelector('#preview [data-document="cv"]').cloneNode(true);
-      frame.append(cv);
-      document.body.append(frame);
-      try {
-        await document.fonts.ready;
-        for (const img of cv.querySelectorAll("img")) await img.decode();
-        const storyText=(pages,side,selector)=>pages.flatMap(page=>[...
-          page.querySelectorAll(`[data-cv-story="${side}"] ${selector}`)].map(node=>node.textContent));
-        const roles=["side","main"];
-        const snapshot=pages=>roles.flatMap(side=>[".paper-row",".paper-label"].map(selector=>storyText(pages,side,selector)));
-        const before=snapshot([cv]);
-        const height=Math.ceil(frame.getBoundingClientRect().width*297/210);
-        const pages=cv.getBoundingClientRect().height<=height ? [cv] : paginateModernCv(cv,height,5);
-        return {before,after:snapshot(pages),count:pages.length,heights:pages.map(p=>p.getBoundingClientRect().height),
-          height,sideCounts:pages.map(p=>storyText([p],"side",".paper-row").length)};
-      }finally{frame.remove();}
-    });
+    const fragments=await page.evaluate(async fixture => {
+      const {renderDocuments}=await import("./document-view.mjs");
+      const {modernAuthoredCv}=await import("./native-docx.mjs");
+      const raw=document.createElement("div");
+      renderDocuments(raw,fixture,null,modernAuthoredCv(fixture),null);
+      const storyText=(pages,side,selector)=>pages.flatMap(page=>[...
+        page.querySelectorAll(`[data-cv-story="${side}"] ${selector}`)].map(node=>node.textContent));
+      const snapshot=pages=>["side","main"].flatMap(side=>[".paper-row",".paper-label"]
+        .map(selector=>storyText(pages,side,selector)));
+      const pages=[...document.querySelectorAll('#preview [data-document="cv"]')];
+      return {before:snapshot([...raw.querySelectorAll('[data-document="cv"]')]),after:snapshot(pages),
+        count:pages.length,heights:pages.map(p=>p.getBoundingClientRect().height*210/p.getBoundingClientRect().width),
+        sideCounts:pages.map(p=>storyText([p],"side",".paper-row").length),pageNumbers:pages.map(p=>+p.dataset.cvPage)};
+    },fixture);
     assert.deepEqual(fragments.after,fragments.before);
     assert.equal(fragments.count,variant === "long" ? 2 : 1);
-    assert(fragments.heights.every(h=>h<=fragments.height));
+    assert.deepEqual(fragments.pageNumbers,Array.from({length:fragments.count},(_,i)=>i+1));
+    assert(fragments.heights.every(h=>Math.abs(h-297)<=1),JSON.stringify(fragments.heights));
     if (variant === "long") assert(fragments.sideCounts[0]>0 && fragments.sideCounts[1]===0,JSON.stringify(fragments.sideCounts));
   }
   const authoredCv=page.locator('[data-document="cv"]');
-  const cvHeader=authoredCv.locator('.letter-authored-header');
+  const cvHeader=authoredCv.first().locator('.letter-authored-header');
   const bodyContact=await authoredCv.locator('[data-cv-section="kontakt"]').textContent();
   if (variant === "no-header") {
     assert.equal(await cvHeader.count(),0);

@@ -1,4 +1,5 @@
 import {createModernTextDocx,DOCX_MIME} from "./docx.mjs";
+import {paginateVisibleModernCv} from "./paginate-modern-cv.mjs";
 import {renderDocuments} from "./document-view.mjs";
 import {parseProject,setText,serializeProject} from "./project.mjs";
 
@@ -14,6 +15,7 @@ const schemas = [
 ];
 const preview = document.querySelector("#preview");
 const previewNote = document.querySelector("#preview-note");
+const cvPagesNote = document.querySelector("#cv-pages-note");
 const print = document.querySelector("#print");
 const docx = document.querySelector("#docx");
 const nativeDocx = document.querySelector("#native-docx");
@@ -45,6 +47,13 @@ function refreshPreview() {
   try { letterModel = letterLayout?.(selected); }
   catch { announce("Das gespeicherte Brieflayout konnte nicht übernommen werden."); }
   const count = renderDocuments(preview,selected,coverModel,cvModel,letterModel) || 0;
+  cvPagesNote.hidden=true;
+  const cvSheet=preview.querySelector('[data-document="cv"][data-cv-continuation]');
+  if (cvSheet) paginateVisibleModernCv(cvSheet).catch(() => {
+    if (cvSheet.parentElement!==preview) return;
+    cvPagesNote.textContent="Der Lebenslauf passt nicht in die automatische A4-Einteilung. Alle Einträge bleiben unten sichtbar.";
+    cvPagesNote.hidden=false;
+  });
   print.disabled = count === 0;
   docx.disabled = count === 0;
   nativeDocx.disabled = !hasNativePackage || count !== 3 || nativeBusy;

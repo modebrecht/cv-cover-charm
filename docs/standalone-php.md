@@ -259,3 +259,15 @@ python scripts/standalone/measure-modern-raster.py /tmp/static-web.json /tmp/sta
 # Nach derselben LibreOffice-Konvertierung wie oben:
 python scripts/standalone/measure-modern-anchors.py /tmp/main-web.json /tmp/static-web.json /tmp/writer/main.pdf /tmp/writer/static.pdf /tmp/modern-full.json --main-raster /tmp/main-raster.json --standalone-raster /tmp/static-raster.json --require-standalone-web-pdf-parity
 ```
+
+### Mehrseitiger Modern-Lebenslauf auch in der Web-Ansicht
+
+Web-Ansicht und direkter PDF-Download verwenden jetzt dieselbe A4-Seiteneinteilung. Die beiden CV-Spalten fliessen unabhängig; ein ganzer Eintrag wechselt auf die nächste Seite, und eine Rubriküberschrift bleibt beim ersten Eintrag. Die Einteilung wird mit festem A4-Satzspiegel berechnet, nicht aus der Breite des Handys geraten. Sie wird nach Änderungen neu bestimmt. Passt ein einzelner Block nicht auf eine Seite, warnt die Web-Ansicht und zeigt weiterhin den vollständigen Inhalt. Der native DOCX-Export bleibt unverändert.
+
+Getestet: 12 Praxisstationen und alle Rubriken bleiben in derselben Reihenfolge; zwei sichtbare CV-Seiten und vier PDF-Seiten bei 390 und 1280 px. Die letzte Seite des direkten PDFs mit den letzten Praktika und Referenzen visuell geprüft. Auch der Chrome-Druck ergibt vier Seiten; die letzte Praxisstation ist als Text extrahierbar. Nach zwei raschen Änderungen bleibt nur der aktuelle Name sichtbar. Der Test mit einem überlangen Eintrag zeigt den vollständigen Text samt Warnung. Standard/eigene CV-Ränder behalten je drei Seiten. Drei DOCX-Seitentests in LibreOffice und zehn Node-Tests grün.
+
+Noch offen: Web-Seitenwechsel für lange Anschreiben, kompletter Editor einschliesslich Neu-Erstellung, weitere Vorlagen und Microsoft Word Desktop. Nächster Schritt: Modern ohne bestehende JSON-Datei anlegen und als JSON/PDF/DOCX speichern. 0/39 vollständig abgenommen.
+
+```sh
+node scripts/standalone/test-visible-cv-pages.mjs http://127.0.0.1:8000/bo/ /tmp/modern-print.pdf
+```

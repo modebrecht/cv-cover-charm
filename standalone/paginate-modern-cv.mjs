@@ -1,4 +1,5 @@
 const mm = value => `${value*100/210}cqw`;
+export const CV_PAGE_LIMIT=5;
 const overflow = () => new Error("Ein Lebenslauf-Abschnitt passt nicht vollständig auf eine A4-Seite. Nutze «Drucken / als PDF speichern».");
 
 // The rail and main content are independent stories, not stripes from one
@@ -78,4 +79,55 @@ export function paginateModernCv(page, pageHeight, pageLimit) {
     }
   }
   return pages;
+}
+
+
+// Measure independent of phone width or transient preview scale. Export and Web
+// use the same A4 frame and the same page break code.
+export function createA4MeasureFrame() {
+  const frame=document.createElement("div");
+  frame.className="pdf-export-frame";
+  frame.setAttribute("aria-hidden","true");
+  frame.inert=true;
+  return frame;
+}
+
+export async function settleA4Frame(frame) {
+  await Promise.all([...frame.querySelectorAll("img")].map(image=>image.decode()));
+  await document.fonts.ready;
+  const width=Math.round(frame.getBoundingClientRect().width);
+  return {width,a4Height:Math.ceil(width*297/210)};
+}
+
+export async function paginateVisibleModernCv(cv) {
+  const parent=cv.parentElement;
+  if (!parent || !cv.dataset.cvContinuation) return;
+  cv.dataset.cvPagination="pending";
+  const frame=createA4MeasureFrame();
+  const clone=cv.cloneNode(true);
+  frame.append(clone);
+  document.body.append(frame);
+  try {
+    const {a4Height}=await settleA4Frame(frame);
+    if (!cv.isConnected || cv.parentElement!==parent) return;
+    if (Math.ceil(clone.getBoundingClientRect().height)<=a4Height) {
+      cv.dataset.cvPagination="ready";
+      cv.dataset.cvPage="1";
+      return;
+    }
+    const pages=paginateModernCv(clone,a4Height,CV_PAGE_LIMIT);
+    for (const [index,page] of pages.entries()) {
+      page.dataset.cvPagination="ready";
+      page.dataset.cvPage=String(index+1);
+      page.setAttribute("aria-label",`Lebenslauf, Seite ${index+1} von ${pages.length}`);
+    }
+    cv.replaceWith(...pages);
+  } catch (error) {
+    if (cv.isConnected && cv.parentElement===parent) {
+      cv.dataset.cvPagination="unpaged";
+      throw error;
+    }
+  } finally {
+    frame.remove();
+  }
 }
