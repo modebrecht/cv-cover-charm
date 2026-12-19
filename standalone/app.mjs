@@ -151,6 +151,82 @@ function renderCvList(key, label, fields) {
   draw();
   return details;
 }
+const PHOTO_TYPES = "image/jpeg,image/png,image/webp";
+async function readLocalPhoto(file) {
+  if (!PHOTO_TYPES.split(",").includes(file.type) || !file.size || file.size > 20 * 1024 * 1024)
+    throw new Error("Wähle ein JPG-, PNG- oder WebP-Foto bis 20 MB.");
+  // Decode a local object URL, not an external URL. Canvas strips metadata.
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = url;
+    try { await img.decode(); }
+    catch { throw new Error("Dieses Foto konnte nicht gelesen werden."); }
+    const longest = Math.max(img.naturalWidth,img.naturalHeight);
+    if (!longest || img.naturalWidth * img.naturalHeight > 65_000_000)
+      throw new Error("Dieses Foto ist zu gross. Wähle eine kleinere Bilddatei.");
+    const scale = Math.min(1,1200 / longest);
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1,Math.round(img.naturalWidth * scale));
+    canvas.height = Math.max(1,Math.round(img.naturalHeight * scale));
+    const ctx = canvas.getContext("2d",{alpha:false});
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(img,0,0,canvas.width,canvas.height);
+    return canvas.toDataURL("image/jpeg",.88);
+  } finally { URL.revokeObjectURL(url); }
+}
+function renderPhotoPicker(part) {
+  const group = document.createElement("div");
+  const label = document.createElement("label");
+  const picker = document.createElement("input");
+  picker.type = "file";
+  picker.id = part + "-photo";
+  picker.accept = PHOTO_TYPES;
+  label.htmlFor = picker.id;
+  label.textContent = "Bewerbungsfoto";
+  const note = document.createElement("small");
+  note.id = part + "-photo-note";
+  note.textContent = "JPG, PNG oder WebP. Das Bild bleibt in deinem Browser.";
+  picker.setAttribute("aria-describedby",note.id);
+  const remove = document.createElement("button");
+  remove.type = "button";
+  remove.textContent = "Foto entfernen";
+  const target = () => part === "cv" ? project?.cv?.data?.person : project?.cover?.data;
+  const update = () => remove.disabled = !target()?.foto;
+  function changePhoto(foto) {
+    const data = project[part].data;
+    const next = part === "cv" ? {...data,person:{...data.person,foto}} : {...data,foto};
+    saveLocal({...project,[part]:{...project[part],data:next}},
+      foto ? "Foto im Browser gespeichert." : "Foto entfernt.");
+    update();
+    refreshPreview();
+  }
+  let photoRevision = 0;
+  picker.addEventListener("change",async () => {
+    const file = picker.files?.[0];
+    if (!file) return;
+    const revision = ++photoRevision;
+    const currentDossier = loadRevision;
+    const isCurrent = () => revision === photoRevision && currentDossier === loadRevision && group.isConnected;
+    picker.value = "";
+    remove.disabled = false; // Also allows cancelling a decode in progress.
+    try {
+      const foto = await readLocalPhoto(file);
+      if (isCurrent()) changePhoto(foto);
+    } catch(error) {
+      if (isCurrent()) { update(); announce(error.message + " Das bisherige Foto bleibt erhalten."); }
+    }
+  });
+  remove.addEventListener("click",() => {
+    ++photoRevision;
+    if (target()?.foto) changePhoto(null);
+    else update();
+  });
+  update();
+  group.append(label,picker,note,document.createElement("br"),remove);
+  return group;
+}
 function render() {
   documents.replaceChildren();
   refreshPreview();
@@ -187,6 +263,9 @@ function render() {
         try { saveLocal(setText(project,part,path,field.value),"Änderung im Browser gespeichert."); refreshPreview(); }
         catch (error) { announce(error.message); }
       });
+    }
+    if (part === "cover" || (part === "cv" && project.cv.data.person && typeof project.cv.data.person === "object" && !Array.isArray(project.cv.data.person))) {
+      section.append(renderPhotoPicker(part));
     }
     if (part === "cv") for (const [key,[label,fields]] of Object.entries(CV_LISTS)) {
       section.append(renderCvList(key,label,fields));

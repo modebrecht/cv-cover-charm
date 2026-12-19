@@ -289,3 +289,9 @@ node scripts/standalone/test-new-modern-dossier.mjs http://127.0.0.1:8000/bo/ /t
 - Schulbildung, Praktika, Sprachen, Hobbys, Stärken und Referenzen lassen sich ohne JSON-Vorlage erfassen, bearbeiten, verschieben und entfernen. Änderungen werden lokal gespeichert. Strukturierte IDs und unbekannte Felder bleiben erhalten; ältere positionsbasierte Hobbys-/Stärken-IDs wandern mit ihren Zeilen.
 - Geprüft: 12 Komponententests und 390-px-Browsertest (alle sechs Rubriken, Verschieben/Entfernen, Reload, JSON, Web-Ansicht, PDF/DOCX-Download ohne externe Requests). PDF und in LibreOffice geöffnete DOCX je drei Seiten; alle sechs Testeinträge sind im nativen DOCX enthalten. Word Desktop und volle Vorlagen-Abnahme bleiben offen (0/39).
 - Als Nächstes lokale Fotoauswahl ohne Versand mit Vorschau, gespeichertem JSON und Export prüfen.
+
+### Bewerbungsfotos lokal wählen, ersetzen und entfernen
+
+- Titelblatt und Lebenslauf bekommen je eine eigene Fotoauswahl (JPG, PNG, WebP, bis 20 MB). Der Browser verkleinert grosse Bilder auf maximal 1’200 Pixel Kantenlänge und speichert ein JPEG ohne Metadaten. Ein nicht lesbares Bild ersetzt nichts. Kein Upload.
+- Geprüft: 12 Tests sowie 390-px-Browsertest mit zwei verschiedenen synthetischen Fotos, Fehlerversuch, Browser-Neuladen, JSON und unabhängigem Entfernen des CV-Fotos. Beide Fotos wurden auf der richtigen Seite im gerenderten PDF und im aus LibreOffice gerenderten DOCX nachgewiesen. Beide Dossiers hatten drei Seiten; keine externen Requests. Word Desktop und vollständige Vorlagenabnahme weiterhin offen (0/39).
+- Nächster Schritt: mehrseitige Motivationsschreiben in der Web-Ansicht und im PDF konsistent umbrechen.

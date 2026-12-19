@@ -62,6 +62,22 @@ try {
   await hobbies.locator('[data-row="1"]').getByRole("button",{name:"Nach oben"}).click();
   assert.equal(await page.locator("#cv-hobbys-0-line").inputValue(),"Zeichnen");
   await hobbies.locator('[data-row="0"]').getByRole("button",{name:"Entfernen"}).click();
+  const photoPayload=async (color)=>Buffer.from(await page.evaluate(color=>{
+    const canvas=document.createElement("canvas");
+    canvas.width=1500; canvas.height=1800;
+    const context=canvas.getContext("2d");
+    context.fillStyle=color;
+    context.fillRect(0,0,1500,1800);
+    context.fillStyle="#fff";
+    context.fillRect(600,680,300,400);
+    return canvas.toDataURL("image/png").split(",")[1];
+  },color),"base64");
+  await page.locator("#cover-photo").setInputFiles({name:"cover.png",mimeType:"image/png",buffer:await photoPayload("#ec09a9")});
+  await page.locator('#preview [data-document="cover"] img').waitFor();
+  await page.locator("#cv-photo").setInputFiles({name:"cv.png",mimeType:"image/png",buffer:await photoPayload("#07b954")});
+  await page.locator('#preview [data-document="cv"] img').waitFor();
+  await page.locator("#cv-photo").setInputFiles({name:"invalid.png",mimeType:"image/png",buffer:Buffer.from("not an image")});
+  await page.getByText("Dieses Foto konnte nicht gelesen werden. Das bisherige Foto bleibt erhalten.").waitFor();
   await page.reload();
   for (const [field,text] of Object.entries(fields)) assert.equal(await page.locator(field).inputValue(),text);
   await page.locator('#preview [data-cv-pagination="ready"]').waitFor();
@@ -79,6 +95,15 @@ try {
     }
     assert.equal(saved.cv.data[key].length,1);
   }
+  const photos=[saved.cover.data.foto,saved.cv.data.person.foto];
+  assert.notEqual(photos[0],photos[1]);
+  for (const [index,part] of ["cover","cv"].entries()) {
+    const img=page.locator(`#preview [data-document="${part}"] img`).first();
+    await img.waitFor();
+    assert.equal(await img.getAttribute("src"),photos[index]);
+    assert.match(photos[index],/^data:image\/jpeg;base64,/);
+    assert.deepEqual(await img.evaluate(async img=>{await img.decode();return [img.naturalWidth,img.naturalHeight];}),[1000,1200]);
+  }
   const cvPreview=await page.locator('#preview [data-document="cv"]').allTextContents();
   for (const token of ["Sekundarschule Testtal","Schnuppertag Testwerk","Spanisch","Modellflug","Sorgfältiges Arbeiten","Jan Testperson"])
     assert.ok(cvPreview.join(" ").includes(token),token);
@@ -86,6 +111,10 @@ try {
   await clickDownload("#browser-pdf","pdf");
   await clickDownload("#native-docx","docx");
 
+  await page.locator('#cv-photo').locator("..").getByRole("button",{name:"Foto entfernen"}).click();
+  await page.reload();
+  await page.locator('#preview [data-document="cover"] img').waitFor();
+  assert.equal(await page.locator('#preview [data-document="cv"] img').count(),0);
   await page.locator("#new").click();
   await page.locator("#new-dossier-cancel").click();
   assert.equal(await page.locator("#cover-vorname").inputValue(),"Mira");
