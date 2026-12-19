@@ -1,0 +1,46 @@
+"""Check the editable Citrus date rail and its placement in a Writer PDF.
+
+Inputs: the -citrus.docx from test-package-docx.mjs and its Writer PDF.
+"""
+import argparse
+import xml.etree.ElementTree as ET
+from zipfile import ZipFile
+
+import fitz
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("docx")
+parser.add_argument("writer_pdf")
+args = parser.parse_args()
+ns = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
+with ZipFile(args.docx) as archive:
+    xml = ET.fromstring(archive.read("word/document.xml"))
+
+def word_text(element):
+    return " ".join(t.text or "" for t in element.findall(".//w:t", ns))
+
+for date, title in [
+    ("2023 – heute", "Sekundarschule, Niveau A"),
+    ("Sept. 2026", "Schnupperlehre Informatik"),
+]:
+    rows = [r for r in xml.findall(".//w:tr", ns)
+            if date in word_text(r) and title in word_text(r)]
+    assert any(any(date in word_text(a) and title in word_text(b)
+                   for a, b in zip(cells, cells[1:]))
+               for cells in (r.findall("w:tc", ns) for r in rows)), (date, title)
+
+with fitz.open(args.writer_pdf) as pdf:
+    assert len(pdf) == 4, "Citrus standard fixture has four pages in Writer"
+    cv = pdf[2]
+    for date, title in [
+        ("2023 – heute", "Sekundarschule, Niveau A"),
+        ("Sept. 2026", "Schnupperlehre Informatik"),
+    ]:
+        dates, titles = cv.search_for(date), cv.search_for(title)
+        assert len(dates) == len(titles) == 1, (date, title)
+        assert dates[0].x1 < titles[0].x0, (date, title)
+        assert abs(dates[0].y0 - titles[0].y0) * 25.4 / 72 < 2, (date, title)
+    assert "Geburtsdatum" in cv.get_text()
+    assert "Klassenlehrer, Schulhaus Zentrum" in pdf[3].get_text()
+
+print("Two editable date/title rows verified in XML and in Writer; four pages, birthdate and references retained.")

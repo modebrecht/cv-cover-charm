@@ -175,6 +175,10 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       }
       const letter=buildDossierDocModel(source,{exportPart:"letter"});
       const cv=buildDossierDocModel(source,{exportPart:"cv",
+        ...(source.cv.design.template==="citrus" && cvSectionOrder(data)[0]==="person" ? {
+          cvContentComposition:"reading-rows" as const,
+          compactCvReadingBoundaries:true,
+        } : {}),
         ...(sharedSidebar ? {cvSidebarComposition:"shared-body-stories" as const} : {}),
         ...(alignNativeCv && authored?.photo.position==="sidebar" ? {cvPhotoComposition:"ordinary-picture" as const} : {}),
       });
