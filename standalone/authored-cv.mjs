@@ -80,6 +80,7 @@ function photoElement(photo) {
 export function paintAuthoredCv(page,data,cv) {
   page.classList.add("paper-cv-authored");
   page.dataset.cvSide = cv.geometry.side;
+  page.dataset.cvContinuation = JSON.stringify(cv.continuationGeometry);
   page.style.backgroundColor = cv.palette.paper;
   page.style.color = cv.palette.ink;
   page.style.fontFamily = cv.font;

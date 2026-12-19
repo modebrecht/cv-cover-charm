@@ -1,6 +1,9 @@
 import html2canvas from "html2canvas-pro";
 import {jsPDF} from "jspdf";
 
+import {paginateModernCv} from "./paginate-modern-cv.mjs";
+export {paginateModernCv};
+
 const PAGE_LIMIT = 5;
 
 // Break in whitespace rather than through letters or photographs.
@@ -61,7 +64,10 @@ export async function renderBrowserPdf(preview) {
     const width = Math.round(frame.getBoundingClientRect().width);
     const a4Height = Math.ceil(width*297/210);
     const margin = Math.round(width*12/210);
-    const jobs = pages.map(page=>{
+    const exportPages = pages.flatMap(page => page.dataset.cvContinuation &&
+        Math.ceil(page.getBoundingClientRect().height)>a4Height
+      ? paginateModernCv(page,a4Height,PAGE_LIMIT) : [page]);
+    const jobs = exportPages.map(page=>{
       const height = Math.ceil(page.getBoundingClientRect().height);
       if (height > a4Height*PAGE_LIMIT)
         throw new Error("Das Dokument überschreitet das Limit von fünf Seiten. Nutze «Drucken / als PDF speichern».");

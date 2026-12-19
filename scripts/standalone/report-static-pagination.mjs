@@ -36,6 +36,33 @@ try {
   assert(Math.abs(columns.dateWidth-23)<0.1 && Math.abs(columns.gap-4)<0.1,JSON.stringify(columns));
   assert.equal(columns.date,fixture.cv.data.erfahrung[0].zeit);
   assert.equal(columns.title,fixture.cv.data.erfahrung[0].titel);
+  if (variant === "long" || variant === "margins") {
+    const fragments=await page.evaluate(async () => {
+      const {paginateModernCv}=await import("./browser-pdf.mjs");
+      const frame=document.createElement("div");
+      frame.className="pdf-export-frame";
+      const cv=document.querySelector('#preview [data-document="cv"]').cloneNode(true);
+      frame.append(cv);
+      document.body.append(frame);
+      try {
+        await document.fonts.ready;
+        for (const img of cv.querySelectorAll("img")) await img.decode();
+        const storyText=(pages,side,selector)=>pages.flatMap(page=>[...
+          page.querySelectorAll(`[data-cv-story="${side}"] ${selector}`)].map(node=>node.textContent));
+        const roles=["side","main"];
+        const snapshot=pages=>roles.flatMap(side=>[".paper-row",".paper-label"].map(selector=>storyText(pages,side,selector)));
+        const before=snapshot([cv]);
+        const height=Math.ceil(frame.getBoundingClientRect().width*297/210);
+        const pages=paginateModernCv(cv,height,5);
+        return {before,after:snapshot(pages),count:pages.length,heights:pages.map(p=>p.getBoundingClientRect().height),
+          height,sideCounts:pages.map(p=>storyText([p],"side",".paper-row").length)};
+      }finally{frame.remove();}
+    });
+    assert.deepEqual(fragments.after,fragments.before);
+    assert.equal(fragments.count,2);
+    assert(fragments.heights.every(h=>h<=fragments.height));
+    if (variant === "long") assert(fragments.sideCounts[0]>0 && fragments.sideCounts[1]===0,JSON.stringify(fragments.sideCounts));
+  }
   for (const [id,extension] of [["#native-docx","docx"],["#browser-pdf","pdf"]]) {
     await page.locator(id+":enabled").waitFor();
     const [download]=await Promise.all([page.waitForEvent("download"),page.locator(id).click()]);

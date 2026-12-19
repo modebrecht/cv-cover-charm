@@ -32,6 +32,9 @@ import { cvWordLayout } from "../../src/lib/docx-next/layouts";
 import type { PortableCvState } from "../../src/components/cv/portable-state";
 import type { DossierAppSnapshot } from "../../src/lib/docx-next/source";
 
+const millimetres = (v: unknown) => typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 120
+    ? v : undefined;
+
 export function modernSidebarProbeSnapshot(project: {
   kind?: unknown; version?: unknown; cover?: unknown; cv?: unknown; letter?: unknown;
   chrome?: unknown; pageMargins?: unknown;
@@ -54,8 +57,6 @@ export function modernSidebarProbeSnapshot(project: {
       (["kontakt","schule","erfahrung","sprachen","hobbys","staerken","referenzen"].includes(key) ||
         key.startsWith("custom:")),
   );
-  const millimetres = (v: unknown) => typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 120
-    ? v : undefined;
   return {
     ...toDossierSource(cover, letter, cv),
     settings: {
@@ -173,6 +174,9 @@ export function modernAuthoredCv(project: Parameters<typeof modernSidebarProbeSn
   return {
     geometry:cvSidebarGeometry(frame,0,design.sidebarPct,chrome,
       {pageMargins:savedMargins.cv ?? null,continuationTopMarginMm:null},side,sidebarPhoto,custom),
+    continuationGeometry:cvSidebarGeometry(frame,1,design.sidebarPct,chrome,
+      {pageMargins:savedMargins.cv ?? null,continuationTopMarginMm:millimetres(state?.continuationTopMarginMm ?? state?.continuationGapMm) ?? null},
+      side,false,custom),
     placements, palette, railColors, tint, fullRail:frame.id === "column",
     languages:cv.data.sprachen.map(row=>({name:row.name.trim(),level:row.niveau.trim()}))
       .filter(row=>row.name || row.level),
