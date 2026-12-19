@@ -22,6 +22,7 @@ import { authoredCoverMeasurementBlocks } from "../../src/lib/docx-next/cover-au
 import { captureCoverBadgeAdvances, captureCoverHeaderRailAdvances } from "../../src/lib/docx-next/cover-badges.browser";
 import { prepareBriefFontProfile } from "../../src/lib/docx-next/brief-fonts.browser";
 import { buildDossierDocModel } from "../../src/lib/docx-next/build-model";
+import { alignModernNativeCv } from "./modern-native-cv-spacing";
 import { walkBlocks } from "../../src/lib/docx-next/model";
 import { renderDossierDocx } from "../../src/lib/docx-next/renderer";
 import { chromeTextHeight } from "../../src/lib/docx-next/template-composition";
@@ -119,6 +120,12 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   });
   const sharedSidebar = ordinaryFlow && !!geometry && source.settings.cvLayout === "sidebar" &&
     source.settings.cvContinuationTopMarginMm === undefined && source.settings.cvPhotoPlacement?.mode !== "frei";
+  const cvDesign=source.cv.design;
+  const alignNativeCv=sharedSidebar && cvDesign.font==="sans" && !cvDesign.useElements &&
+    !cvDesign.sectionTitlePill && !cvDesign.sectionTitleOffsetMm && !cvDesign.sectionContentIndentMm &&
+    !cvDesign.sectionTitleFontSizePx && cvDesign.sectionTitleMarginBottomPx===undefined &&
+    !Object.keys(source.cv.elementStyles ?? {}).length &&
+    !Object.keys(source.settings.fieldStyles ?? {}).some(id=>id.startsWith("cv."));
   const letter=modernAuthoredLetter(project);
   const sharedLetter=letter?.geometry.effectiveHeaderMode==="contact" &&
     !letter.chrome.letterRecipientOffsetYMm && !letter.chrome.headerContentOffsetYMm &&
@@ -134,6 +141,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   let coverMetrics=await measureModernNativeCover(source.cover);
   const nativeOptions={
     ...(sharedSidebar ? {cvSidebarComposition:"shared-body-stories" as const} : {}),
+    ...(alignNativeCv && authored?.photo.position==="sidebar" ? {cvPhotoComposition:"ordinary-picture" as const} : {}),
     ...(sharedLetter ? {letterFlowComposition:"source-lines-with-recipient-guard" as const} : {}),
   };
   const model = (() => {
@@ -225,6 +233,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       }];
     }
   }
+  if (alignNativeCv && authored) alignModernNativeCv(cv,authored);
   // Align the Modern sidebar's body to the authored page, not the older
   // template's base margins plus a second reserve for the same chrome.
   // Leave alternate layouts, explicit continuation leads and free photos on

@@ -89,6 +89,8 @@ def main():
                         help="Fail if any of the six Letter anchors move more than 2 mm")
     parser.add_argument("--require-cover-main-parity", action="store_true",
                         help="Fail if any of the five cover anchors differ by more than 2 mm from Main DOCX")
+    parser.add_argument("--require-cv-main-docx-main-column", action="store_true",
+                        help="Fail when a measured CV main-column anchor moves more than 2 mm from Main DOCX")
     parser.add_argument("--require-cv-main-web-parity", action="store_true",
                         help="Fail if a located CV Web anchor differs by more than 2 mm from Main")
     args = parser.parse_args()
@@ -99,6 +101,7 @@ def main():
     main_docx = read_writer(args.main_writer_pdf, main_web)
     standalone_docx = read_writer(args.standalone_writer_pdf, main_web)
     report = {
+        "main_web_vs_main_docx_reference": compare(main_web, main_docx),
         "main_web_vs_standalone_web": compare(main_web, standalone_web),
         "main_docx_vs_standalone_docx": compare(main_docx, standalone_docx),
         "standalone_web_vs_standalone_docx": compare(standalone_web, standalone_docx),
@@ -107,6 +110,13 @@ def main():
     for name, result in report.items():
         print(f"{name}: {result['within_2mm']}/{result['total']} ≤2 mm; "
               f"{result['located_in_both']} unambiguous correspondences")
+    if args.require_cv_main_docx_main_column:
+        probes = {"Familie", "Schulbildung", "Sekundarschule", "Schnupperlehre Informatik",
+                  "Schnupperlehre Mediamatik", "Referenzen", "Klassenlehrer", "079 555 12 34"}
+        rows = [row for row in report["main_docx_vs_standalone_docx"]["rows"]
+                if row["part"] == "cv" and row["anchor"] in probes]
+        if len(rows) != len(probes) or any(row["status"] != "pass" for row in rows):
+            raise SystemExit(f"CV DOCX main-column anchor regression: {rows}")
     if args.require_cv_main_web_parity:
         cv = [row for row in report["main_web_vs_standalone_web"]["rows"] if row["part"] == "cv"]
         allowed_ambiguity = {"Primarschule"}
@@ -120,6 +130,8 @@ def main():
             raise SystemExit(f"Cover anchor regression: {cover}")
     if args.require_letter_parity:
         for name, result in report.items():
+            if name == "main_web_vs_main_docx_reference":
+                continue
             letter = [row for row in result["rows"] if row["part"] == "letter"]
             if len(letter) != 6 or any(row["status"] != "pass" for row in letter):
                 raise SystemExit(f"{name}: Letter anchor regression: {letter}")
