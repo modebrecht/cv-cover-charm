@@ -35,7 +35,7 @@ function divider(parent,color) {
   rule.style.borderColor=color;
   parent.append(rule);
 }
-function paintChrome(page,letter) {
+export function paintChrome(page,letter) {
   const {geometry,chrome,contact,chromeContent,headerHeight,fonts}=letter;
   const {content}=geometry;
   const inset=`0 ${mm(content.right)} 0 ${mm(content.left)}`;
@@ -49,7 +49,8 @@ function paintChrome(page,letter) {
       const stacked=chrome.headerTextLayout === "stacked";
       const fields=[
         chrome.headerShowName && contact.name,
-        chrome.headerShowAddress && contact.address,chrome.headerShowAddress && contact.place,
+        !letter.reducedContact && chrome.headerShowAddress && contact.address,
+        !letter.reducedContact && chrome.headerShowAddress && contact.place,
         chrome.headerShowPhone && contact.phone,chrome.headerShowEmail && contact.email,
       ].filter(Boolean);
       const separator={slash:" / ",pipe:" | ",space:"   ",dot:" · ",icons:" · "}[chrome.headerInlineSeparator] ?? " · ";
@@ -61,7 +62,7 @@ function paintChrome(page,letter) {
       });
       if (stacked && chrome.headerShowName && contact.name && info.firstElementChild) info.firstElementChild.style.fontWeight="700";
     }
-    if (chromeContent.headerTitle || chromeContent.headerText) {
+    if (!letter.reducedContact && (chromeContent.headerTitle || chromeContent.headerText)) {
       block(header,"header-custom",[chromeContent.headerTitle,chromeContent.headerText],{color:letter.headerInk,fontSize:pt(9)});
     }
     page.append(header);

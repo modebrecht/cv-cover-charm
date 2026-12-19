@@ -1,3 +1,5 @@
+import {paintChrome} from "./authored-letter.mjs";
+
 const mm = value => `${value*100/210}cqw`;
 const pt = value => mm(value*25.4/72);
 function node(tag,klass,text) {
@@ -81,6 +83,12 @@ export function paintAuthoredCv(page,data,cv) {
   page.classList.add("paper-cv-authored");
   page.dataset.cvSide = cv.geometry.side;
   page.dataset.cvContinuation = JSON.stringify(cv.continuationGeometry);
+  // Keep the alternate chrome in inert markup until a PDF page actually needs it.
+  const continuationChrome=document.createElement("template");
+  continuationChrome.dataset.cvContinuationChrome="";
+  paintChrome(continuationChrome.content,cv.chromePages[1]);
+  page.append(continuationChrome);
+  paintChrome(page,cv.chromePages[0]);
   page.style.backgroundColor = cv.palette.paper;
   page.style.color = cv.palette.ink;
   page.style.fontFamily = cv.font;
@@ -127,7 +135,7 @@ export function paintAuthoredCv(page,data,cv) {
     main.append(name);
   }
   if (data.subtitle) main.append(node("p","paper-line",data.subtitle));
-  const contact = [...data.contactAddress,...cv.personalInfo];
+  const contact = [...cv.bodyContact,...cv.personalInfo];
   const owner = key => cv.placements[key] === "side" ? side : main;
   if (contact.length) owner("kontakt").append(cvGroup(data.contactLabel,[contact],"kontakt"));
   for (const section of data.sections) {

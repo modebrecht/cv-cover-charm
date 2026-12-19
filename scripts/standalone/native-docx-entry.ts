@@ -9,6 +9,8 @@ import {sidebarPlan,cvVisualPolicy} from "../../src/components/cv/intelligence";
 import {DEFAULT_CV_PLACEMENTS,cvSectionLayout,cvSectionOrder,isCustomSectionKey} from "../../src/components/cv/types";
 import {resolveCvPhotoPosition} from "../../src/components/cv/photo-place";
 import {dossierPhotoRatio,dossierPhotoCropStyle} from "../../src/lib/dossier-photo";
+import {dossierContactFromCv} from "../../src/lib/dossier-contact-data";
+import {cvBodyData} from "../../src/lib/dossier-body-contact";
 import {cvPersonalInfoLines} from "../../src/lib/cv-personal-info";
 import {dossierInteriorColors} from "../../src/components/cover/fresh-template-registry";
 import {defaultCvLayoutForTemplate,normalizeCvSectionGapMm} from "../../src/components/cv/layout";
@@ -178,9 +180,9 @@ export function modernAuthoredCv(project: Parameters<typeof modernSidebarProbeSn
     (state?.infoPosition === undefined && state?.mirrored === true);
   const side = mirrored ? "right" : "left";
   const frame = cvFrameFor("modern");
-  const chrome = resolveDossierChromeSnapshot({
+  const {options:chrome,contact,content:chromeContent} = resolveDossierChromeSnapshot({
     cv, cover:coverPdfDocumentFromSaved(project.cover), letter:letterPdfDocumentFromSaved(project.letter),
-  },normalizeDossierChromeState(project.chrome ?? dossierChromeStateFromLegacyLetter(project.letter))).cv.options;
+  },normalizeDossierChromeState(project.chrome ?? dossierChromeStateFromLegacyLetter(project.letter))).cv;
   const savedMargins = normalizeDossierPageMarginsState(project.pageMargins);
   const design = {...cv.design,colors:dossierInteriorColors("modern",cv.design.colors)};
   const p = cv.data.person;
@@ -202,12 +204,37 @@ export function modernAuthoredCv(project: Parameters<typeof modernSidebarProbeSn
     if ((value === "side" || value === "main") && (Object.hasOwn(placements,key) || isCustomSectionKey(key)))
       Object.assign(placements,{[key]:value});
   }
+  const {person:bodyPerson}=cvBodyData(cv.data,chrome);
+  const localContact=dossierContactFromCv(cv.data);
+  const cvContact={...contact};
+  for (const key of ["name","address","place","phone","email"] as const) {
+    if (localContact[key]) cvContact[key]=localContact[key];
+  }
+  const defaults=dossierChromePaletteDefaults("modern",design.colors);
+  const header=chrome.headerBackgroundColor ?? defaults.header;
+  const footer=chrome.footerBackgroundColor ?? defaults.footer;
+  const chromePage=(index:number)=>({
+    chrome,contact:cvContact,chromeContent,header,footer,fonts:FONT_STACKS,palette,
+    font:FONT_STACKS[design.font ?? "sans"],
+    headerInk:chrome.headerTextColor ?? onColorRoles(header).ink,
+    footerInk:chrome.footerTextColor ?? onColorRoles(footer).ink,
+    headerHeight:dossierHeaderVisualHeightMmForOptions(chrome,index),
+    reducedContact:hasReducedContinuationHeader(chrome,index),
+    geometry:{
+      effectiveHeaderMode:effectiveDossierHeaderModeForOptions(chrome,index),
+      effectiveFooterMode:chrome.footerMode,
+      content:{left:savedMargins.cv?.left ?? 14,right:savedMargins.cv?.right ?? 14},
+      footer:{height:dossierFooterVisualHeightMmForOptions(chrome),showAttachments:false},
+    },
+  });
   return {
     geometry:cvSidebarGeometry(frame,0,design.sidebarPct,chrome,
       {pageMargins:savedMargins.cv ?? null,continuationTopMarginMm:null},side,sidebarPhoto,custom),
     continuationGeometry:cvSidebarGeometry(frame,1,design.sidebarPct,chrome,
       {pageMargins:savedMargins.cv ?? null,continuationTopMarginMm:millimetres(state?.continuationTopMarginMm ?? state?.continuationGapMm) ?? null},
       side,false,custom),
+    chromePages:[chromePage(0),chromePage(1)],
+    bodyContact:[bodyPerson.adresse,bodyPerson.plzOrt,bodyPerson.telefon,bodyPerson.email].map(value=>value.trim()).filter(Boolean),
     placements, palette, railColors, tint, fullRail:frame.id === "column",
     languages:cv.data.sprachen.map(row=>({name:row.name.trim(),level:row.niveau.trim()}))
       .filter(row=>row.name || row.level),
@@ -237,7 +264,7 @@ import {usesCompleteLetterFlow} from "../../src/components/letter/complete-body"
 import {resolveLetterPalette,resolveLetterPaperColor} from "../../src/components/letter/letter-paper";
 import {effectiveDossierFont} from "../../src/lib/dossier-theme";
 import {dossierChromePaletteDefaults} from "../../src/lib/dossier-chrome-colors";
-import {dossierHeaderVisualHeightMmForOptions} from "../../src/lib/dossier-chrome";
+import {dossierHeaderVisualHeightMmForOptions,dossierFooterVisualHeightMmForOptions,effectiveDossierHeaderModeForOptions,hasReducedContinuationHeader} from "../../src/lib/dossier-chrome";
 import {
   normalizeLetterSpacingMm,DEFAULT_LETTER_CLOSING_GAP_MM,DEFAULT_LETTER_SIGNATURE_GAP_MM,
 } from "../../src/components/letter/types";

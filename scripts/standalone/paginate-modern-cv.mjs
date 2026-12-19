@@ -14,6 +14,8 @@ export function paginateModernCv(page, pageHeight, pageLimit) {
     width:mm(geometry.rail.widthMm), bottom:mm(geometry.rail.bottomMm),
   });
   continuation.append(rail);
+  const chrome = page.querySelector(":scope > template[data-cv-continuation-chrome]");
+  if (chrome) continuation.append(chrome.content.cloneNode(true));
   for (const story of stories) {
     const next = story.cloneNode(false);
     const side = story.dataset.cvStory === "side";

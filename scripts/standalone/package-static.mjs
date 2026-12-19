@@ -13,6 +13,9 @@ const stage = mkdtempSync(join(dirname(output),".cvcc-static-"));
 try {
   for(const file of ["app.css","app.mjs","project.mjs","document-model.mjs","document-view.mjs","authored-cover.mjs","authored-cv.mjs","authored-letter.mjs","docx.mjs","zip.mjs"])
     copyFileSync(join(root,"standalone",file),join(stage,file));
+  mkdirSync(join(stage,"fonts"));
+  for (const file of ["Cabin-Regular.ttf","Cabin-Bold.ttf","Cabin-Italic.ttf","Cabin-BoldItalic.ttf","Cabin-OFL.txt"])
+    copyFileSync(join(root,"public","fonts",file),join(stage,"fonts",file));
   const page = readFileSync(join(root,"standalone","index.html"),"utf8");
   const tag = '<html lang="de-CH">';
   if (!page.includes(tag)) throw new Error("Standalone entry changed: cannot enable native DOCX.");

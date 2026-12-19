@@ -53,15 +53,40 @@ try {
         const snapshot=pages=>roles.flatMap(side=>[".paper-row",".paper-label"].map(selector=>storyText(pages,side,selector)));
         const before=snapshot([cv]);
         const height=Math.ceil(frame.getBoundingClientRect().width*297/210);
-        const pages=paginateModernCv(cv,height,5);
+        const pages=cv.getBoundingClientRect().height<=height ? [cv] : paginateModernCv(cv,height,5);
         return {before,after:snapshot(pages),count:pages.length,heights:pages.map(p=>p.getBoundingClientRect().height),
           height,sideCounts:pages.map(p=>storyText([p],"side",".paper-row").length)};
       }finally{frame.remove();}
     });
     assert.deepEqual(fragments.after,fragments.before);
-    assert.equal(fragments.count,2);
+    assert.equal(fragments.count,variant === "long" ? 2 : 1);
     assert(fragments.heights.every(h=>h<=fragments.height));
     if (variant === "long") assert(fragments.sideCounts[0]>0 && fragments.sideCounts[1]===0,JSON.stringify(fragments.sideCounts));
+  }
+  const authoredCv=page.locator('[data-document="cv"]');
+  const cvHeader=authoredCv.locator('.letter-authored-header');
+  const bodyContact=await authoredCv.locator('[data-cv-section="kontakt"]').textContent();
+  if (variant === "no-header") {
+    assert.equal(await cvHeader.count(),0);
+    assert.match(bodyContact,/Dorfstrasse 12/);
+  } else {
+    const expected=variant === "local-contact" ? /Neu: Rosenweg 15/ : /Dorfstrasse 12/;
+    assert.match(await cvHeader.textContent(),expected);
+    assert.doesNotMatch(bodyContact,expected);
+    if (variant === "local-contact") assert.doesNotMatch(await cvHeader.textContent(),/Dorfstrasse 12/);
+  }
+  assert.match(bodyContact,/14\.03\.2010/);
+  if (variant === "cabin") {
+    const cv=page.locator('[data-document="cv"]');
+    assert.match(await cv.evaluate(e=>getComputedStyle(e).fontFamily),/^Cabin,/);
+    const loaded=await page.evaluate(async()=>{
+      const shapes=["400","700","italic 400","italic 700"];
+      return Promise.all(shapes.map(async shape=>{
+        const faces=await document.fonts.load(shape+' 12pt Cabin',"ÄäÖöÜüé");
+        return faces.length===1 && faces[0].status==="loaded";
+      }));
+    });
+    assert.deepEqual(loaded,[true,true,true,true]);
   }
   for (const [id,extension] of [["#native-docx","docx"],["#browser-pdf","pdf"]]) {
     await page.locator(id+":enabled").waitFor();
