@@ -85,7 +85,12 @@ with fitz.open(args.writer_pdf) as pdf:
                                   native[0].y0-browser[0].y0) * 25.4 / 72 < 2, text
             word_reference, web_reference = cv.search_for("Referenzen"), web_cv.search_for("Referenzen")
             assert len(word_reference) == len(web_reference) == 1
-            assert abs(word_reference[0].y0 - web_reference[0].y0) * 25.4 / 72 < 15, "Body rhythm before references"
+            assert abs(word_reference[0].y0 - web_reference[0].y0) * 25.4 / 72 < 5, "Body rhythm before references"
+            for text in ("Schnupperlehre Mediamatik", "Muttersprache"):
+                native, browser = cv.search_for(text), web_cv.search_for(text)
+                assert len(native) == len(browser) == 1, text
+                assert math.hypot(native[0].x0-browser[0].x0,
+                                  native[0].y0-browser[0].y0) * 25.4 / 72 < 2, text
             word_rubric, web_rubric = cv.search_for("Schulbildung"), web_cv.search_for("Schulbildung")
             assert len(word_rubric) == len(web_rubric) == 1
             assert math.hypot(word_rubric[0].x0 - web_rubric[0].x0,

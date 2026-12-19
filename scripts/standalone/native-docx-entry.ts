@@ -302,13 +302,19 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
             row.minimumLineHeightPt!==undefined || row.lineHeight!==1.2) continue;
         // The browser body uses roughly 4.5–5 mm rows. Use relative Word
         // leading, never a fixed height, so larger glyphs and wraps still fit.
-        if (/^cv\.section\.(schule|erfahrung|sprachen|hobbys|staerken|referenzen)\.heading$/.test(row.id))
+        if (/^cv\.section\.(schule|erfahrung|sprachen|hobbys|staerken|referenzen)\.heading$/.test(row.id)) {
           row.lineHeight=1.03;
-        else if (/^cv\.entry\.(sprachen|hobbys|staerken|referenzen):/.test(row.id) ||
-                 row.listGroupId==="cv.section.hobbys.list" || row.listGroupId==="cv.section.staerken.list")
+          // Match the Web's default lead between ordinary body sections.
+          if (row.id!=="cv.section.schule.heading" && row.beforeMm===1.2) row.beforeMm=.73;
+        } else if (/^cv\.entry\.(sprachen|hobbys|staerken|referenzen):/.test(row.id) ||
+                 row.listGroupId==="cv.section.hobbys.list" || row.listGroupId==="cv.section.staerken.list") {
           row.lineHeight=1.02;
-        else if (/^cv\.entry\.(schule|erfahrung):/.test(row.id))
-          row.lineHeight=1.07;
+          if ((/^cv\.entry\.sprachen:/.test(row.id) || row.listGroupId==="cv.section.hobbys.list" ||
+               row.listGroupId==="cv.section.staerken.list") && row.afterMm===.6) row.afterMm=.315;
+        } else if (/^cv\.entry\.(schule|erfahrung):/.test(row.id)) {
+          row.lineHeight=1;
+          if (row.afterMm===.6) row.afterMm=.315;
+        }
       }
     }
     const photo=cv.blocks.find(block=>block.kind==="image" && block.id==="cv.person.photo");
