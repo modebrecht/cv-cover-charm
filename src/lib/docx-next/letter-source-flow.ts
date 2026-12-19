@@ -183,7 +183,19 @@ export function composeSourceLetterFlow(
   part.page.margins.right = right;
   // A painted compact footer already occupies its source band. Empty Word
   // footer stories must not keep the larger legacy text-footer reserve.
-  if (chrome.footerMode === "compact" && !part.footer.length && !part.firstFooter?.length) {
+  // Citrus also uses this band for a single editable name. Only reclaim the
+  // old reserve when the native text fits without overriding authored settings.
+  const citrusNameFooter =
+    citrusContact && chrome.footerMode === "compact" &&
+    chrome.footerHeightMm == null && !chrome.footerContentOffsetYMm &&
+    !part.firstFooter?.length && part.footer.length === 1 &&
+    part.footer[0].runs.some((run) => run.text.trim()) &&
+    part.footer[0].runs.every((run) => !/[\n\t]/.test(run.text)) &&
+    nativeTextHeightMm(part.footer, width) <= bottom;
+  if (
+    (chrome.footerMode === "compact" && !part.footer.length && !part.firstFooter?.length) ||
+    citrusNameFooter
+  ) {
     part.page.margins.bottom = bottom;
     part.page.footerDistanceMm = 0;
   }

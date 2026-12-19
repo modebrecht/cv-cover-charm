@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Compare the long-letter browser test printout with its DOCX rendered in LibreOffice."""
+import argparse
 import math
 import re
 import subprocess
-import sys
 from pathlib import Path
 
 
@@ -59,10 +59,32 @@ def compare_positions(web_path, docx_path):
     print(f"{len(distances)}/40 paragraph anchors within 2 mm; max {max(distances):.2f} mm.")
 
 
+def verify_citrus_footer(path, indices):
+    import fitz
+
+    mm = 25.4 / 72
+    with fitz.open(path) as pdf:
+        for index in indices:
+            page = pdf[index-1]
+            names = [box for box in page.search_for("Lea Müller")
+                     if (page.rect.y1 - box.y0) * mm < 8]
+            assert len(names) == 1, (path, index, "expected one compact footer name")
+            assert names[0].y1 <= page.rect.y1, (path, index, "footer name clipped")
+            body = [box for n in range(1, 41)
+                    for box in page.search_for(f"Absatz Test {n:02}:")]
+            assert max(box.y1 for box in body) < names[0].y0, (path, index, "footer overlaps body")
+
+
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
-        sys.exit("Usage: check-long-letter-exports.py <Web print.pdf> <LibreOffice rendered DOCX.pdf>")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("web_print", type=Path)
+    parser.add_argument("writer_pdf", type=Path)
+    parser.add_argument("--citrus", action="store_true")
+    args = parser.parse_args()
     # Web editor order is cover/CV/letter. The editable export follows Main.
-    verify(Path(sys.argv[1]), [3, 4, 5])
-    verify(Path(sys.argv[2]), [2, 3, 4])
-    compare_positions(Path(sys.argv[1]), Path(sys.argv[2]))
+    verify(args.web_print, [3, 4, 5])
+    verify(args.writer_pdf, [2, 3, 4])
+    compare_positions(args.web_print, args.writer_pdf)
+    if args.citrus:
+        verify_citrus_footer(args.web_print, [3, 4, 5])
+        verify_citrus_footer(args.writer_pdf, [2, 3, 4])

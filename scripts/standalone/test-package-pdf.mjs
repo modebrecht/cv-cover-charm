@@ -1,9 +1,11 @@
+import {citrusQaFixture} from "./citrus-qa-fixture.mjs";
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {resolve} from 'node:path';
-const [origin,file]=process.argv.slice(2);
-if(!origin?.endsWith('/') || !file) throw new Error('Usage: node scripts/standalone/test-package-pdf.mjs <static-URL-ending-in-slash> <output.pdf>');
+const [origin,file,variant]=process.argv.slice(2);
+if(!origin?.endsWith('/') || !file || (variant && variant !== 'citrus'))
+  throw new Error('Usage: node scripts/standalone/test-package-pdf.mjs <static-URL-ending-in-slash> <output.pdf> [citrus]');
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE
   ? pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href : 'playwright');
 const b=await chromium.launch(process.env.CHROMIUM_BIN ? {executablePath:process.env.CHROMIUM_BIN} : {});
@@ -27,7 +29,7 @@ const [download]=await Promise.all([p.waitForEvent('download'),button.click()]);
 assert.equal(download.suggestedFilename(),'cvcc-modern-dossier-beta.pdf');
 await download.saveAs(file);
 await p.getByText('PDF erstellt.').waitFor();
-const longer=structuredClone(fixture);
+const longer=variant === "citrus" ? citrusQaFixture() : structuredClone(fixture);
 delete longer.letter.data.importedBody;
 delete longer.letter.data.richTextHtml;
 delete longer.letter.data.bodyMode;
@@ -50,7 +52,7 @@ await sheets.last().waitFor();
 await p.pdf({path:file.replace(/\.pdf$/,'-print.pdf'),preferCSSPageSize:true,printBackground:true});
 const [longDocx]=await Promise.all([p.waitForEvent('download'),p.locator('#native-docx').click()]);
 await longDocx.saveAs(file.replace(/\.pdf$/,'-long.docx'));
-console.log('Modern letter pages: '+letterCount);
+console.log((variant || 'Modern')+' letter pages: '+letterCount);
 longer.letter.data.text=Array.from({length:250},(_,i)=>'Absatz '+i+': Das ist eine Testzeile.').join('\n\n');
 await importProject(longer);
 let extraDownloads=0;
