@@ -17,6 +17,7 @@ import {defaultCvLayoutForTemplate,normalizeCvSectionGapMm} from "../../src/comp
 import {normalizedCoverLabels} from "../../src/components/cover/presentation";
 import {resolveColor} from "../../src/components/cover/layouts";
 import {FONT_STACKS} from "../../src/components/cover/types";
+import { sourceLetterFlowInputIssue } from "../../src/lib/docx-next/letter-source-flow";
 import { buildDossierDocModel } from "../../src/lib/docx-next/build-model";
 import { walkBlocks } from "../../src/lib/docx-next/model";
 import { renderDossierDocx } from "../../src/lib/docx-next/renderer";
@@ -91,13 +92,27 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   });
   const sharedSidebar = ordinaryFlow && !!geometry && source.settings.cvLayout === "sidebar" &&
     source.settings.cvContinuationTopMarginMm === undefined && source.settings.cvPhotoPlacement?.mode !== "frei";
-  const model = buildDossierDocModel(source, sharedSidebar ? {
-    cvSidebarComposition:"shared-body-stories",
-  } : {});
+  const letter=modernAuthoredLetter(project);
+  const sharedLetter=letter?.geometry.effectiveHeaderMode==="contact" &&
+    !letter.chrome.letterRecipientOffsetYMm && !letter.chrome.headerContentOffsetYMm &&
+    !letter.chromeContent.headerTitle && !letter.chromeContent.headerText &&
+    letter.chrome.headerDifferentFirstPage===false &&
+    !sourceLetterFlowInputIssue(source,"modern");
+  if (sharedLetter) {
+    // The contact group already reserves the Web header zone. A native
+    // paragraph has its own ink lead, so no second recipient inset is needed.
+    const top=letter.geometry.content.top;
+    source.settings.flowPageTops={letter:{firstMm:top,continuationMm:top}};
+  }
+  const model = buildDossierDocModel(source, {
+    ...(sharedSidebar ? {cvSidebarComposition:"shared-body-stories"} : {}),
+    ...(sharedLetter ? {letterFlowComposition:"source-lines-with-recipient-guard"} : {}),
+  });
+  const unexpected=model.issues.filter(issue=>!sharedLetter || issue.code!=="letter-source-flow-unaccepted");
+  if ((sharedLetter || sharedSidebar) && unexpected.length)
+    throw new Error("DOCX Next: " + unexpected.map(issue=>issue.message).join(" "));
   const cv = model.cv;
   if(sharedSidebar) {
-    if (model.issues.length)
-      throw new Error("DOCX Next: " + model.issues.map(issue=>issue.message).join(" "));
     const plan = sidebarPlan(data);
     const sidebar = cv.blocks.find(block=>block.kind==="table" && block.id==="cv.sidebar");
     if (sidebar?.kind==="table") {
@@ -189,7 +204,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       reserve(cv.firstFooter ?? [],footerDistanceMm));
   }
   const blob = await renderDossierDocx(model, {
-    allowUnacceptedModelIssues:sharedSidebar,
+    allowUnacceptedModelIssues:sharedSidebar || sharedLetter,
     onDecorationFailure: (id) => issues.push(id),
   });
   if (issues.length) throw new Error("Failed dossier decoration: " + issues.join(", "));

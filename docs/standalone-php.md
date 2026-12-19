@@ -211,3 +211,9 @@ mkdir -p /tmp/writer
 soffice --headless --convert-to pdf --outdir /tmp/writer /tmp/main.docx /tmp/static.docx
 python scripts/standalone/measure-modern-anchors.py /tmp/main-web.json /tmp/static-web.json /tmp/writer/main.pdf /tmp/writer/static.pdf /tmp/modern-anchors.json
 ```
+
+### Modern-Anschreiben: Briefanschrift im nativen DOCX angeglichen
+
+Bei einem einfachen Modern-Anschreiben mit Kontaktkopf übernimmt der native Export nun den Seitenbeginn aus derselben Geometrie wie die Web-Ansicht. Der Kontaktkopf reserviert den Platz bereits; der alte zusätzliche Empfänger-Einzug fällt dort weg. Die Main-Komposition für den einfachen Brief setzt die Zeilenabstände und den mitwachsenden Empfängerblock. Text und Felder bleiben editierbar. Rich Text, eigene Typografie, freie Bilder oder abweichende Kopfeinstellungen behalten den bisherigen Exportweg.
+
+Gleicher Standard-Datensatz nachgemessen (in LibreOffice): Die Adresse ist statt rund 41 mm noch 0,88 mm von Main entfernt. Alle 6 Briefanker liegen sowohl gegen Main-DOCX als auch innerhalb Standalone Web ↔ DOCX im 2-mm-Fenster (max. 1,67 mm bzw. 0,44 mm). Den Test sichert neu `--require-letter-parity`. Das gesamte kleine Stichprobenpanel verbessert sich im Vergleich DOCX ↔ Main von 1/24 auf 7/24; Standalone Web ↔ DOCX von 0/24 auf 6/24. Standard, eigene CV-Ränder und langer CV behalten 3/3/4 Seiten; Variante ohne Kontaktkopf und jene mit Cabin blieben exportierbar. Briefseite visuell geprüft, zehn Node-Tests grün. Raster-PDF, Microsoft Word Desktop und alle übrigen Anker sind nicht damit abgenommen. Nächstes Ziel: der tiefe Kontakt-/Beilagenblock des Main-Titelblatts im Standalone-DOCX. Weiterhin 0/39 vollständig abgenommen.

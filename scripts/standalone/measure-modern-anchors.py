@@ -85,6 +85,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("main_web", "standalone_web", "main_writer_pdf", "standalone_writer_pdf", "report"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--require-letter-parity", action="store_true",
+                        help="Fail if any of the six Letter anchors move more than 2 mm")
     args = parser.parse_args()
     main_web = json.loads(args.main_web.read_text())
     standalone_web = json.loads(args.standalone_web.read_text())
@@ -101,6 +103,11 @@ def main():
     for name, result in report.items():
         print(f"{name}: {result['within_2mm']}/{result['total']} ≤2 mm; "
               f"{result['located_in_both']} unambiguous correspondences")
+    if args.require_letter_parity:
+        for name, result in report.items():
+            letter = [row for row in result["rows"] if row["part"] == "letter"]
+            if len(letter) != 6 or any(row["status"] != "pass" for row in letter):
+                raise SystemExit(f"{name}: Letter anchor regression: {letter}")
 
 
 if __name__ == "__main__":
