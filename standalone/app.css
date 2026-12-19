@@ -76,3 +76,12 @@ footer { color: #455569 }
 .letter-authored-body [data-list="dash"]::before { content:"– " }
 .letter-authored-body [data-list="plus"]::before { content:"+ " }
 .letter-authored-body [data-list="dot"]::before { content:"· " }
+
+/* A4 roles from the authored Modern main-column entry, not viewport values. */
+.cv-authored-dated { display:grid; grid-template-columns:calc(23 * 100cqw / 210) minmax(0,1fr);
+  gap:calc(4 * 100cqw / 210); margin-bottom:calc(2.4 * 100cqw / 210) }
+.cv-authored-dated [data-cv-entry="date"] { padding-top:calc(.45 * 100cqw / 210); line-height:1.35 }
+.cv-authored-dated [data-cv-entry="title"] { font-weight:700; line-height:1.2 }
+.cv-authored-dated [data-cv-entry="place"] { margin-top:calc(.35 * 100cqw / 210); line-height:1.3 }
+.cv-authored-dated [data-cv-entry="description"] { margin-top:calc(.75 * 100cqw / 210); line-height:1.35 }
+.cv-authored-bullet { display:flex; gap:calc(1.7 * 100cqw / 210) }

@@ -174,10 +174,18 @@ export function modernAuthoredCv(project: Parameters<typeof modernSidebarProbeSn
     geometry:cvSidebarGeometry(frame,0,design.sidebarPct,chrome,
       {pageMargins:savedMargins.cv ?? null,continuationTopMarginMm:null},side,sidebarPhoto,custom),
     placements, palette, railColors, tint, fullRail:frame.id === "column",
+    languages:cv.data.sprachen.map(row=>({name:row.name.trim(),level:row.niveau.trim()}))
+      .filter(row=>row.name || row.level),
     font: FONT_STACKS[design.font ?? "sans"], headingScale:design.headingScale ?? 1,
     bodyScale:design.bodyScale ?? 1, titleScale:design.titleScale ?? 1,
     sideBody:(sidebar.veryCompact ? 8.7 : sidebar.compact ? 9.1 : 9.5)*1.2*(design.bodyScale ?? 1),
     sideLine:sidebar.veryCompact ? 1.3 : sidebar.compact ? 1.4 : 1.5,
+    sideSmall:(sidebar.veryCompact ? 8.2 : sidebar.compact ? 8.6 : 9.1)*1.2*(design.bodyScale ?? 1),
+    sideGaps:{
+      sprachen:sidebar.veryCompact ? 1.1 : sidebar.compact ? 1.5 : 1.9,
+      staerken:sidebar.veryCompact ? .9 : sidebar.compact ? 1.15 : 1.45,
+      hobbys:sidebar.veryCompact ? .8 : sidebar.compact ? 1.05 : 1.35,
+    },
     sectionGap:normalizeCvSectionGapMm(state?.sectionGapMm), alignment:state?.textAlign === "justify" ? "justify" : "left",
     personalInfo:cvPersonalInfoLines(p,design),
     photo:{position:sidebarPhoto ? "sidebar" : position === "free" ? "free" : "main",

@@ -24,6 +24,18 @@ try {
   const practice=page.locator('[data-document="cv"] [data-cv-section="erfahrung"] .paper-row');
   assert.equal(await practice.count(),fixture.cv.data.erfahrung.length);
   assert((await practice.last().textContent()).includes(fixture.cv.data.erfahrung.at(-1).titel));
+  const columns=await practice.first().evaluate(row=>{
+    const paper=row.closest(".paper").getBoundingClientRect();
+    const date=row.querySelector('[data-cv-entry="date"]');
+    const title=row.querySelector('[data-cv-entry="title"]');
+    if (!date || !title) throw new Error("Missing dated practice layout");
+    const a=date.getBoundingClientRect(), b=title.getBoundingClientRect();
+    return {dateWidth:a.width*210/paper.width,gap:(b.left-a.right)*210/paper.width,
+      date:date.textContent,title:title.textContent};
+  });
+  assert(Math.abs(columns.dateWidth-23)<0.1 && Math.abs(columns.gap-4)<0.1,JSON.stringify(columns));
+  assert.equal(columns.date,fixture.cv.data.erfahrung[0].zeit);
+  assert.equal(columns.title,fixture.cv.data.erfahrung[0].titel);
   for (const [id,extension] of [["#native-docx","docx"],["#browser-pdf","pdf"]]) {
     await page.locator(id+":enabled").waitFor();
     const [download]=await Promise.all([page.waitForEvent("download"),page.locator(id).click()]);

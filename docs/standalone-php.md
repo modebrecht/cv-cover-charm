@@ -161,3 +161,9 @@ Im langen Beispiel sind alle zwölf Praxisstationen im Standalone-DOCX vorhanden
 node scripts/standalone/report-static-pagination.mjs http://127.0.0.1:8000/bo/ /tmp/standalone-long long
 node scripts/standalone/report-main-pagination.mjs /tmp/main-long.docx /tmp/main-long.pdf long
 ```
+
+### Modern: Einträge und Sidebar näher an Main gesetzt
+
+Schulbildung und Praktika verwenden in der Hauptspalte eine eigene Datumsspalte (23 mm) mit 4 mm Abstand zum Eintrag. Titel, Ort und Beschreibung haben getrennte Schriftrollen. Ein leeres Datum lässt die Eintragsspalte unverändert. Die Sidebar übernimmt bei Sprachen, Hobbys und Stärken die abgestuften Zeilenabstände von Main.
+
+Im statischen Browserpaket geprüft: Datumsspalte und Abstand innerhalb 0,1 mm ihrer Sollwerte, Eintragstexte unverändert, alle zwölf Praktika des langen Testdossiers vorhanden. Standard-PDF weiterhin 3 Seiten, langer CV 4, eigene Ränder 4. Das native DOCX-Standarddossier besteht den LibreOffice-Seitentest weiterhin. Die Positionsverbesserungen betreffen die Web-Ansicht und den direkten Browser-PDF-Download; native Word-Typografie wurde nicht geändert. Die Seitenzahl mit benutzerdefinierten Rändern und die abweichenden Fortsetzungsseiten sind noch offen. Nächster Schritt: Seitenwechsel pro Textspalte anstelle des gemeinsamen Bildschnitts. Abnahme 0/39.

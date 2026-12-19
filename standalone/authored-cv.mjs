@@ -6,13 +6,60 @@ function node(tag,klass,text) {
   if (text) el.textContent = text;
   return el;
 }
-function cvGroup(title,lines,key) {
+function cvGroup(title,lines,key,dated,cv,sidebar=false) {
   const block = node("div","paper-rubric");
   block.dataset.cvSection = key;
   if (title) block.append(node("h3","paper-label",title));
-  for (const row of lines) {
+  for (const [i,row] of lines.entries()) {
     const group = node("div","paper-row");
-    for (const text of row) group.append(node("p","paper-line",text));
+    const fields=dated?.[i];
+    if (fields) {
+      // Main's dated rows use a 23 mm date column and a 4 mm gutter.
+      // Keep the slot even when the date is empty, so other fields never
+      // shift left or masquerade as dates.
+      group.classList.add("cv-authored-dated");
+      const body=node("div","cv-authored-entry-body");
+      const date=node("p","paper-line",fields.date);
+      date.dataset.cvEntry="date";
+      Object.assign(date.style,{fontSize:pt(9.3*1.2*cv.bodyScale),color:cv.palette.muted});
+      for (const [role,size] of [["title",11.4],["place",9.7],["description",9.9]]) {
+        if (!fields[role]) continue;
+        const field=node("p","paper-line",fields[role]);
+        field.dataset.cvEntry=role;
+        field.style.fontSize=pt(size*1.2*cv.bodyScale);
+        if (role==="place") field.style.color=cv.palette.muted;
+        body.append(field);
+      }
+      group.append(date,body);
+    } else if (sidebar && Object.hasOwn(cv.sideGaps,key) && key !== "sprachen") {
+      group.style.marginBottom=mm(cv.sideGaps[key]);
+      if (key==="staerken") {
+        group.classList.add("cv-authored-bullet");
+        const bullet=node("span","","•");
+        bullet.setAttribute("aria-hidden","true");
+        bullet.style.color=cv.railColors.accent;
+        group.append(bullet);
+      }
+      for (const text of row) {
+        const line=node("p","paper-line",text);
+        Object.assign(line.style,{fontSize:pt(cv.sideBody-.2),lineHeight:key==="staerken"?1.34:1.36});
+        group.append(line);
+      }
+    } else if (sidebar && key==="sprachen" && cv.languages?.[i]) {
+      const language=cv.languages[i];
+      group.style.marginBottom=mm(cv.sideGaps.sprachen);
+      group.style.lineHeight="1.32";
+      if (language.name) {
+        const field=node("p","paper-line",language.name);
+        Object.assign(field.style,{fontSize:pt(cv.sideBody+.1),fontWeight:"700"});
+        group.append(field);
+      }
+      if (language.level) {
+        const field=node("p","paper-line",language.level);
+        Object.assign(field.style,{fontSize:pt(cv.sideSmall),color:cv.railColors.muted,marginTop:mm(.2)});
+        group.append(field);
+      }
+    } else for (const text of row) group.append(node("p","paper-line",text));
     block.append(group);
   }
   return block;
@@ -82,6 +129,10 @@ export function paintAuthoredCv(page,data,cv) {
   const contact = [...data.contactAddress,...cv.personalInfo];
   const owner = key => cv.placements[key] === "side" ? side : main;
   if (contact.length) owner("kontakt").append(cvGroup(data.contactLabel,[contact],"kontakt"));
-  for (const section of data.sections) owner(section.key).append(cvGroup(section.label,section.rows,section.key));
+  for (const section of data.sections) {
+    const story=owner(section.key);
+    story.append(cvGroup(section.label,section.rows,section.key,
+      story===main ? section.datedRows : undefined,cv,story===side));
+  }
   page.append(railPaint,side,main);
 }

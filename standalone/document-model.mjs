@@ -33,8 +33,13 @@ export function modernCv(part) {
     const visible = rows.filter(row=>row.length);
     if (visible.length && !d.hidden?.[key]) sections.set(key,{key,label:text(d.labels?.[key]) || label,rows:visible});
   };
-  add("schule","Schulbildung",list(d.schule).map(entry));
-  add("erfahrung","Praktika",list(d.erfahrung).map(entry));
+  for (const [key,label] of [["schule","Schulbildung"],["erfahrung","Praktika"]]) {
+    const entries=list(d[key]).filter(row=>entry(row).length);
+    add(key,label,entries.map(entry));
+    if (sections.has(key)) sections.get(key).datedRows=entries.map(row=>({
+      date:text(row.zeit),title:text(row.titel),place:text(row.ort),description:text(row.beschreibung),
+    }));
+  }
   add("sprachen","Sprachen",list(d.sprachen).map(row=>lines([row?.name,row?.niveau])));
   add("hobbys","Hobbys",list(d.hobbys).map(value=>lines([value])));
   add("staerken","Stärken",list(d.staerken).map(value=>lines([value])));

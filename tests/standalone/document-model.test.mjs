@@ -16,6 +16,7 @@ test("CV follows saved order, deduplicates sections, skips hidden and empty rows
     customSections:[{id:"projects",title:"Projekte",entries:[{titel:"Website"}]}]}});
   assert.deepEqual(cv.sections.map(s=>s.label),["Praktika","Projekte","Schulen"]);
   assert.deepEqual(cv.sections.at(-1).rows,[["Sek A"]]);
+  assert.deepEqual(cv.sections.at(-1).datedRows,[{date:"",title:"Sek A",place:"",description:""}]);
   assert.deepEqual(cv.contact,["01.01.2010"]);
 });
 test("old and unified letter modes show each paragraph once",()=>{
