@@ -110,3 +110,21 @@ footer { color: #455569 }
 .cv-edit-list textarea { min-height: 4rem }
 .cv-row-actions { display: flex; flex-wrap: wrap; gap: .5rem }
 .cv-row-actions button { padding-inline: .65rem }
+
+/* Citrus Classic: one reading column and a warm first-sheet surface. */
+.paper-citrus-cv { background:#fffdf9 linear-gradient(160deg,var(--citrus-primary,#fb7185),var(--citrus-secondary,#fbbf24)) }
+.citrus-cv-surface { position:absolute; inset:calc(46 * 100cqw / 210) 0 0; pointer-events:none;
+  border-top-left-radius:calc(16 * 100cqw / 210); background:#fffdf9;
+  background-image:radial-gradient(circle at 94% 8%,rgba(251,113,133,.16),transparent calc(31 * 100cqw / 210)),
+    radial-gradient(circle at 9% 98%,rgba(251,191,36,.13),transparent calc(38 * 100cqw / 210)) }
+.paper-citrus-cv-next .citrus-cv-surface { inset:calc(10 * 100cqw / 210) 0; border-radius:0; background:#fffdf9 }
+.citrus-cv-header { display:flex; align-items:flex-start; gap:calc(7 * 100cqw / 210); max-width:calc(152 * 100cqw / 210); margin-bottom:calc(8 * 100cqw / 210) }
+.citrus-cv-header .cv-authored-photo { flex:none }
+.citrus-cv-identity { flex:1; min-width:0 }
+.citrus-cv-label { color:#6f3540; text-transform:uppercase; letter-spacing:.12em }
+.citrus-cv-name { margin:0; color:#3f1d2b; line-height:1.02; letter-spacing:-.025em; overflow-wrap:anywhere }
+.citrus-cv-subtitle { margin:calc(1.15 * 100cqw / 210) 0 0; font-weight:600; color:#7b3c45 }
+.citrus-cv-contact { margin-top:calc(2.5 * 100cqw / 210); font-size:calc(9.7 * 25.4 * 100cqw / 72 / 210); line-height:1.38 }
+.paper-citrus-cv .cv-authored-dated { grid-template-columns:calc(33 * 100cqw / 210) minmax(0,1fr); margin-bottom:calc(2.9 * 100cqw / 210) }
+.paper-citrus-cv .cv-authored-dated [data-cv-entry="date"] { font-weight:650 }
+.paper-citrus-cv .citrus-cv-pill { display:inline-block; padding:calc(1 * 100cqw / 210) calc(3 * 100cqw / 210); border-radius:999px; background:#f9ebdf }

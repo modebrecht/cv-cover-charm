@@ -2,7 +2,7 @@ import {CITRUS_COVER_CARD} from "../../src/lib/citrus-cv-head";
 import {templateSupported} from "../../standalone/template-support.mjs";
 /** Isolated native export, with no dependency on React or editor browser state. */
 import {captureCoverAnchorFlow,captureCoverTextMetrics,resolveLayout} from "../../src/components/cover/resolve";
-import {cvFrameFor} from "../../src/components/cv/archetype";
+import {cvContentBox,cvFrameFor} from "../../src/components/cv/archetype";
 import {cvSidebarGeometry,cvSidebarPhotoWidthMm} from "../../src/components/cv/sidebar-geometry";
 import {resolveDossierChromeSnapshot} from "../../src/lib/dossier-resolved-chrome";
 import {resolveCvPalette} from "../../src/components/cv/cv-paper";
@@ -36,6 +36,7 @@ import {
 import { toDossierSource } from "../../src/lib/docx-next/source-adapter";
 import { normalizeDossierPageMarginsState } from "../../src/lib/dossier-page-margins";
 import { dossierChromeStateFromLegacyLetter, normalizeDossierChromeState } from "../../src/lib/dossier-chrome";
+import {resolveCvRubricOptions} from "../../src/components/cv/citrus-rubric";
 import { normalizeCvPhotoPlacement } from "../../src/components/cv/photo-place";
 import { normalizeDossierPhotoStyle } from "../../src/lib/dossier-photo";
 import { cvWordLayout } from "../../src/lib/docx-next/layouts";
@@ -60,7 +61,9 @@ export function modernSidebarProbeSnapshot(project: {
     throw new Error("Eine Vorlage dieses Dossiers ist noch nicht für den Word-Export verfügbar.");
   const rawCv = project.cv as { portableState?: PortableCvState };
   const portable = rawCv.portableState;
-  const layout = portable?.layout ?? "modern";
+  const layout = portable?.layout ?? (cv.design.template==="citrus" ? "classic" : "modern");
+  if (cv.design.template==="citrus" && !citrusClassicSupported(cv,portable))
+    throw new Error("Citrus unterstützt in dieser Beta den klassischen Lebenslauf ohne frei platzierte Elemente.");
   if (!["classic", "modern", "executive", "minimal", "timeline", "editorial"].includes(layout))
     throw new Error("Unbekanntes Lebenslauf-Layout.");
   const savedPlacements = Object.entries(portable?.placements ?? {}).filter(
@@ -158,7 +161,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     ...(sharedLetter ? {letterFlowComposition:"source-lines-with-recipient-guard" as const} : {}),
   };
   const model = (() => {
-    if (mixed) {
+    if (mixed || source.cv.design.template==="citrus") {
       // Main composes each mixed dossier part natively. Reuse the Modern
       // cover/CV options and apply the same CV spacing below.
       let cover;
@@ -491,5 +494,79 @@ export function modernAuthoredLetter(project: Parameters<typeof modernSidebarPro
     closingGap:normalizeLetterSpacingMm(data.grussAbstandMm,DEFAULT_LETTER_CLOSING_GAP_MM),
     signatureGap:normalizeLetterSpacingMm(data.unterschriftAbstandMm,DEFAULT_LETTER_SIGNATURE_GAP_MM),
     images:(data.images ?? []).map(image=>({...image,box:normalizeLetterImageGeometry(image,geometry.content.width)})),
+  };
+}
+
+type SavedCv = NonNullable<ReturnType<typeof cvPdfDocumentFromSaved>>;
+
+function citrusClassicSupported(cv:SavedCv,state?:PortableCvState) {
+  return (state?.layout ?? "classic")==="classic" && !cv.design.useElements &&
+    normalizeCvPhotoPlacement(state?.photoPlacement).mode!=="frei" &&
+    cvSectionOrder(cv.data).every(key=>{
+      const sec=cvSectionLayout(cv.data,key);
+      return sec.page===1 && sec.positioning==="flow" && sec.width==="full" && sec.packing==="rows";
+    });
+}
+
+export function supportedAuthoredCv(project: Parameters<typeof modernSidebarProbeSnapshot>[0] | null) {
+  const cv=project && cvPdfDocumentFromSaved(project.cv);
+  if (!project || !cv || cv.design.template!=="citrus") return modernAuthoredCv(project);
+  const state=(project.cv as {portableState?:PortableCvState}).portableState;
+  if (!citrusClassicSupported(cv,state)) return null;
+  const cover=coverPdfDocumentFromSaved(project.cover);
+  const citrusColors={primary:"#fb7185",secondary:"#fbbf24",bg:"#fffdf9",ink:"#3f1d2b"};
+  const colors={...citrusColors,...(cover?.template==="citrus" ? cover.colors : {}),...cv.design.colors};
+  const design={...cv.design,colors};
+  const {options:chrome,contact,content:chromeContent}=resolveDossierChromeSnapshot({
+    cv,cover,letter:letterPdfDocumentFromSaved(project.letter),
+  },normalizeDossierChromeState(project.chrome ?? dossierChromeStateFromLegacyLetter(project.letter))).cv;
+  const saved=normalizeDossierPageMarginsState(project.pageMargins);
+  const margins={pageMargins:saved.cv ?? null,continuationTopMarginMm:millimetres(state?.continuationTopMarginMm ?? state?.continuationGapMm) ?? null};
+  const cvBox=(index:number)=>{
+    const box=cvContentBox(cvFrameFor("citrus"),index,"classic",undefined,chrome,margins);
+    const leftMm=index===0 ? 20 : box.left;
+    return {leftMm,widthMm:210-leftMm-(index===0 ? 20 : box.right),topMm:box.top,bottom:index===0 ? 15 : box.bottom};
+  };
+  const p=cv.data.person;
+  const {person:body}=cvBodyData(cv.data,chrome);
+  const palette=resolveCvPalette(design);
+  const font=effectiveDossierFont("citrus",design.font);
+  const defaults=dossierChromePaletteDefaults("citrus",colors);
+  const header=chrome.headerBackgroundColor ?? defaults.header;
+  const footer=chrome.footerBackgroundColor ?? defaults.footer;
+  const chromePage=(index:number)=>({
+    chrome,contact,chromeContent,header,footer,fonts:FONT_STACKS,palette,font,
+    headerInk:chrome.headerTextColor ?? onColorRoles(header).ink,
+    footerInk:chrome.footerTextColor ?? onColorRoles(footer).ink,
+    headerHeight:dossierHeaderVisualHeightMmForOptions(chrome,index),
+    reducedContact:hasReducedContinuationHeader(chrome,index),
+    geometry:{
+      effectiveHeaderMode:effectiveDossierHeaderModeForOptions(chrome,index),
+      effectiveFooterMode:chrome.footerMode,
+      content:{left:saved.cv?.left ?? 20,right:saved.cv?.right ?? 20},
+      footer:{height:dossierFooterVisualHeightMmForOptions(chrome),showAttachments:false},
+    },
+  });
+  const shape=normalizeDossierPhotoStyle(state?.photoStyle);
+  const photoPlace=normalizeCvPhotoPlacement(state?.photoPlacement);
+  const position=resolveCvPhotoPosition(photoPlace,{template:"citrus",layout:"classic",legacyMirrored:state?.infoPosition==="mirrored" || state?.mirrored===true});
+  return {
+    template:"citrus",palette,colors,font,mainText:cvBox(0),continuationGeometry:{mainText:cvBox(1)},
+    chromePages:[chromePage(0),chromePage(1)],
+    bodyContact:[body.adresse,body.plzOrt,body.telefon,body.email].map(v=>v.trim()).filter(Boolean),
+    personalInfo:cvPersonalInfoLines(p,design),contactVisible:!cv.data.hidden?.kontakt,
+    headingStyle:dossierThemeFor("citrus").headingStyle,
+    sectionTitle:{sizePx:design.sectionTitleFontSizePx,gapPx:design.sectionTitleMarginBottomPx,
+      bold:design.sectionTitleBold,italic:design.sectionTitleItalic,underline:design.sectionTitleUnderline,color:design.sectionTitleColor},
+    titleVisible:design.showDocumentTitle!==false,titleSizePx:design.docTitleFontSizePx ?? CV_DOC_TITLE_DEFAULTS.fontSizePx,
+    titleGapPx:design.docTitleMarginBottomPx ?? CV_DOC_TITLE_DEFAULTS.marginBottomPx,
+    namePt:p.nameStyle?.fontSizePt ?? smartNameSize([p.vorname,p.nachname].filter(Boolean).join(" "),"classic")*1.2*(design.titleScale ?? 1),
+    nameStyle:p.nameStyle,alignment:state?.textAlign==="justify"?"justify":"left",
+    rubric:resolveCvRubricOptions(design),bodyScale:design.bodyScale ?? 1,headingScale:design.headingScale ?? 1,
+    familyLayouts:Object.fromEntries((cv.data.customSections ?? []).filter(section=>section.preset==="familie")
+      .map(section=>["custom:"+section.id,normalizeCvStructuredRowLayout(section.rowLayout)])),
+    sectionGap:normalizeCvSectionGapMm(state?.sectionGapMm),
+    photo:{src:p.foto,shape:shape.shape,width:photoPlace.widthMm,ratio:dossierPhotoRatio(shape.shape),crop:dossierPhotoCropStyle(shape),
+      borderWidth:shape.borderWidth,borderColor:photoPlace.frameColor,position},
   };
 }

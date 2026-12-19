@@ -209,3 +209,64 @@ export function paintAuthoredCv(page,data,cv) {
   }
   page.append(railPaint,side,main);
 }
+
+export function paintCitrusCv(page,data,cv) {
+  page.classList.add("paper-cv-authored","paper-citrus-cv");
+  const art=node("div","citrus-cv-surface");
+  art.setAttribute("aria-hidden","true");
+  page.append(art);
+  page.dataset.cvContinuation=JSON.stringify(cv.continuationGeometry);
+  const continuation=document.createElement("template");
+  continuation.dataset.cvContinuationChrome="";
+  paintChrome(continuation.content,cv.chromePages[1]);
+  page.append(continuation);
+  paintChrome(page,cv.chromePages[0]);
+  page.style.fontFamily=cv.font;
+  page.style.color=cv.palette.ink;
+  page.style.setProperty("--citrus-primary",cv.colors.primary);
+  page.style.setProperty("--citrus-secondary",cv.colors.secondary);
+  const story=node("div","cv-authored-story");
+  story.dataset.cvStory="main";
+  const box=cv.mainText;
+  Object.assign(story.style,{marginLeft:mm(box.leftMm),width:mm(box.widthMm),paddingTop:mm(box.topMm),
+    paddingBottom:mm(box.bottom),fontSize:pt(11.4*cv.bodyScale),lineHeight:1.35,textAlign:cv.alignment});
+  story.style.setProperty("--cv-heading",cv.palette.accent);
+  const header=node("header","citrus-cv-header");
+  const photo=photoElement(cv.photo);
+  if (photo) {
+    if (cv.photo.position==="right") header.style.flexDirection="row-reverse";
+    header.append(photo);
+  }
+  const identity=node("div","citrus-cv-identity");
+  if (data.title && cv.titleVisible) {
+    const title=node("h2","citrus-cv-label",data.title);
+    Object.assign(title.style,{fontSize:px(cv.titleSizePx),marginBottom:px(cv.titleGapPx)});
+    identity.append(title);
+  }
+  if (data.name) {
+    const name=node("p","citrus-cv-name",data.name);
+    Object.assign(name.style,{fontSize:pt(cv.namePt),
+      fontWeight:cv.nameStyle?.bold===undefined?"750":cv.nameStyle.bold?"700":"400",
+      fontStyle:cv.nameStyle?.italic?"italic":"normal",textDecoration:cv.nameStyle?.underline?"underline":"none"});
+    identity.append(name);
+  }
+  if (data.subtitle) identity.append(node("p","citrus-cv-subtitle",data.subtitle));
+  if (cv.contactVisible && (cv.bodyContact.length || cv.personalInfo.length)) {
+    const contact=node("div","citrus-cv-contact");
+    for (const value of [...cv.bodyContact,...cv.personalInfo]) contact.append(node("p","paper-line",value));
+    identity.append(contact);
+  }
+  header.append(identity);
+  story.append(header);
+  for (const section of data.sections) {
+    const group=cvGroup(section.label,section.rows,section.key,section.datedRows,cv);
+    const label=group.querySelector(".paper-label");
+    if (label) {
+      if (cv.rubric.pill) label.classList.add("citrus-cv-pill");
+      label.style.marginLeft=mm(cv.rubric.horizontalMm);
+    }
+    for (const row of group.querySelectorAll(".paper-row")) row.style.marginLeft=mm(cv.rubric.contentIndentMm);
+    story.append(group);
+  }
+  page.append(story);
+}

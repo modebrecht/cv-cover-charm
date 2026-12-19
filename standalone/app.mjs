@@ -43,9 +43,9 @@ browserPdf.hidden = !hasBrowserPdf;
 let pdfBusy = false;
 function refreshPreview() {
   const selected = project;
-  if (hasNativePackage && (templateSupported("cover",selected?.cover?.template) || selected?.cv?.design?.template === "modern" || templateSupported("letter",selected?.letter?.design?.template)) && !coverLayout && !coverLoadPending) {
+  if (hasNativePackage && (templateSupported("cover",selected?.cover?.template) || templateSupported("cv",selected?.cv?.design?.template) || templateSupported("letter",selected?.letter?.design?.template)) && !coverLayout && !coverLoadPending) {
     coverLoadPending = true;
-    originalRenderer().then(module=>{ coverLayout = module.modernAuthoredCover; cvLayout = module.modernAuthoredCv; letterLayout = module.modernAuthoredLetter; refreshPreview(); })
+    originalRenderer().then(module=>{ coverLayout = module.modernAuthoredCover; cvLayout = module.supportedAuthoredCv; letterLayout = module.modernAuthoredLetter; refreshPreview(); })
       .catch(()=>{ announce("Das ursprüngliche Titelblattlayout konnte nicht geladen werden."); });
   }
   let coverModel;
@@ -59,6 +59,7 @@ function refreshPreview() {
   catch { announce("Das gespeicherte Brieflayout konnte nicht übernommen werden."); }
   const allSupported = templateSupported("cover",selected?.cover?.template) &&
     templateSupported("cv",selected?.cv?.design?.template) &&
+    (selected?.cv?.design?.template !== "citrus" || !!cvModel) &&
     templateSupported("letter",selected?.letter?.design?.template);
   const count = renderDocuments(preview,selected,coverModel,cvModel,letterModel) || 0;
   cvPagesNote.hidden=true;

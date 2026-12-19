@@ -52,6 +52,28 @@ for (const [selector,ext] of [['#native-docx','docx'],['#browser-pdf','pdf']]) {
 // Browser print keeps searchable text for position comparison with Writer.
 await p.evaluate(()=>document.fonts.ready.then(()=>true));
 await p.pdf({path:file.replace(/\.docx$/,'-mixed-print.pdf'),printBackground:true,preferCSSPageSize:true});
+const citrus=structuredClone(mixed);
+citrus.cv.design.template='citrus';
+citrus.cv.design.colors={primary:'#b94a60',secondary:'#efa63a',accent:'#914658',ink:'#3f1d2b',bg:'#fffdf9'};
+citrus.cv.data.titel='Citrus Lebenslauf Test';
+citrus.cv.design.showDocumentTitle=true;
+citrus.cv.portableState.layout='classic';
+await importProject(citrus);
+const citrusCv=p.locator('#preview [data-document="cv"][data-template="citrus"]');
+await citrusCv.getByText('Citrus Lebenslauf Test',{exact:true}).waitFor();
+await citrusCv.last().filter({hasText:"Klassenlehrer"}).waitFor();
+assert.equal(await citrusCv.count(),2);
+assert.equal(await citrusCv.first().locator('[data-cv-story]').count(),1);
+assert.equal(await citrusCv.locator('.citrus-cv-pill').count(),0);
+await p.waitForFunction(()=>!document.querySelector("#native-docx").disabled && !document.querySelector("#browser-pdf").disabled);
+for (const [selector,ext] of [['#native-docx','docx'],['#browser-pdf','pdf']]) {
+  const [result]=await Promise.all([p.waitForEvent('download',{timeout:15000}).catch(async error=>{console.error(await p.locator("#status").textContent());throw error}),p.locator(selector).click()]);
+  await result.saveAs(file.replace(/\.docx$/,'-citrus.'+ext));
+}
+citrus.cv.portableState.layout='modern';
+await importProject(citrus);
+await p.waitForFunction(()=>document.querySelector("#native-docx").disabled && document.querySelector("#browser-pdf").disabled);
+assert.equal(await citrusCv.count(),0);
 const settings=await p.evaluate(async project=>{
  const {modernSidebarProbeSnapshot}=await import('./native-docx.mjs');
  const a=modernSidebarProbeSnapshot(project);

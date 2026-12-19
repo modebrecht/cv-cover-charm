@@ -2,7 +2,7 @@ import {previewDocuments} from "./document-model.mjs";
 import {paintAuthoredCover} from "./authored-cover.mjs";
 
 import {paintAuthoredLetter} from "./authored-letter.mjs";
-import {paintAuthoredCv} from "./authored-cv.mjs";
+import {paintAuthoredCv,paintCitrusCv} from "./authored-cv.mjs";
 
 function node(tag, className, content) {
   const el = document.createElement(tag);
@@ -22,7 +22,7 @@ function group(parent,css,label,rows) {
 }
 export function renderDocuments(container, project, authoredCover, authoredCv, authoredLetter) {
   container.replaceChildren();
-  const docs = previewDocuments(project,authoredLetter,authoredCover);
+  const docs = previewDocuments(project,authoredLetter,authoredCover,authoredCv);
   container.hidden = docs.length === 0;
   for(const data of docs) {
     const page = node("article","paper paper-"+data.kind);
@@ -34,7 +34,7 @@ export function renderDocuments(container, project, authoredCover, authoredCv, a
       continue;
     }
     if (data.kind === "cv" && authoredCv) {
-      paintAuthoredCv(page,data,authoredCv);
+      (data.template==="citrus" ? paintCitrusCv : paintAuthoredCv)(page,data,authoredCv);
       container.append(page);
       continue;
     }

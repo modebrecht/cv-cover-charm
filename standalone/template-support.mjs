@@ -1,5 +1,5 @@
 // Allowlist per document. Never present a fallback design as a supported one.
-const templates = {cover:["modern","citrus"],cv:["modern"],letter:["modern","citrus"]};
+const templates = {cover:["modern","citrus"],cv:["modern","citrus"],letter:["modern","citrus"]};
 
 export function templateSupported(part, id) {
   return Object.hasOwn(templates,part) && templates[part].includes(id);
