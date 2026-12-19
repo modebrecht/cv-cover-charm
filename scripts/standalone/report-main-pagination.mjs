@@ -1,14 +1,16 @@
 import assert from "node:assert/strict";
-import {readFileSync,writeFileSync} from "node:fs";
+import {writeFileSync} from "node:fs";
 import {join,resolve} from "node:path";
 import {fileURLToPath,pathToFileURL} from "node:url";
 import {createServer} from "vite";
 import tailwindcss from "@tailwindcss/vite";
 
 const root=fileURLToPath(new URL("../../",import.meta.url));
-const [target,pdfTarget]=process.argv.slice(2);
+import {modernQaFixture} from "./modern-qa-fixture.mjs";
+
+const [target,pdfTarget,variant]=process.argv.slice(2);
 if (!target) throw new Error("Pass a path for the Main reference DOCX.");
-const fixture=JSON.parse(readFileSync(join(root,"tests/fixtures/import/modern-sidebar-from-23okt.json"),"utf8"));
+const fixture=modernQaFixture(variant);
 const server=await createServer({
   root,mode:"production",configFile:false,optimizeDeps:{noDiscovery:true,include:["react","react-dom","react-dom/client","react/jsx-runtime","react/jsx-dev-runtime","lucide-react","jspdf","html2canvas-pro"]},resolve:{alias:{"@":join(root,"src")}},
   esbuild:{jsx:"automatic"},
@@ -33,7 +35,6 @@ try {
   await ref.route("**/*",r=>r.request().url().startsWith("http://127.0.0.1:18660/")?r.continue():r.abort());
   await ref.goto("http://127.0.0.1:18660/__main-cover");
   await ref.waitForFunction(()=>window.renderReferenceLetter);
-  fixture.cover.data.beruf="Informatikerin EFZ";
   await ref.evaluate(project=>window.renderReferenceLetter(project),fixture);
   await ref.locator('[data-dossier-cv-ready="true"]').waitFor({state:"attached"});
   await ref.locator('[data-letter-document-root][data-letter-pagination-ready="true"]').waitFor({state:"attached"});

@@ -142,3 +142,22 @@ Geprüft: Modern-Standarddossier hat im PDF und im editierbaren DOCX wieder je d
 node scripts/standalone/test-package-docx.mjs http://127.0.0.1:8000/bo/ /tmp/modern.docx
 node scripts/standalone/test-modern-docx-pagination.mjs /tmp/modern.docx
 ```
+
+### Modern: Export-Reihenfolge und längere Dossiers
+
+Der direkte Browser-PDF-Download übernimmt die Reihenfolge des Main-Exports und des editierbaren DOCX: Titelblatt, Motivationsschreiben, Lebenslauf. Die Reihenfolge in der Bearbeitungsansicht bleibt unverändert.
+
+Zwei zusätzliche reproduzierbare Beispiele mit Main (`edd62e18`) verglichen. DOCX-Seitenzahl jeweils aus LibreOffice, nicht Microsoft Word Desktop:
+
+| Modern-Beispiel | Main Web / PDF / DOCX | Standalone PDF / DOCX |
+| --- | --- | --- |
+| Zwölf Praxisstationen | 4 / 4 / 4 | 4 / 5 |
+| Benutzerdefinierte CV-Ränder | 3 / 3 / 3 | 4 / 4 |
+
+Im langen Beispiel sind alle zwölf Praxisstationen im Standalone-DOCX vorhanden; die letzte und die Referenzen stehen auf Seite 5. Im Browser-PDF folgen Praxisstationen 5 bis 12 und die Referenzen auf Seite 4. Bei den benutzerdefinierten Rändern ist die Zusatzseite in beiden Formaten keine Leerseite. Die Abweichung betrifft also nicht nur DOCX. Nächster Ansatz: für den mehrseitigen Modern-CV die beiden Textspalten anhand derselben Seitengeometrie wie Main umbrechen, statt die lange Browser-Ansicht als Streifen zu schneiden. Weiterhin 0/39 vollständig abgenommen.
+
+```sh
+# Optionales letztes Argument: standard, long oder margins.
+node scripts/standalone/report-static-pagination.mjs http://127.0.0.1:8000/bo/ /tmp/standalone-long long
+node scripts/standalone/report-main-pagination.mjs /tmp/main-long.docx /tmp/main-long.pdf long
+```

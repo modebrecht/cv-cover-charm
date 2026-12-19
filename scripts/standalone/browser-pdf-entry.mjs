@@ -46,8 +46,12 @@ export async function renderBrowserPdf(preview) {
   frame.className = "pdf-export-frame";
   frame.setAttribute("aria-hidden", "true");
   frame.inert = true;
-  const pages = [...preview.children].map(page => page.cloneNode(true));
-  if (pages.length !== 3 || pages.map(page => page.dataset.document).join(",") !== "cover,cv,letter")
+  // The editor can present CV before Letter. Export in the same order
+  // as Main and the native Word dossier, independent of the editor order.
+  const children = [...preview.children];
+  const pages = ["cover","letter","cv"].map(kind=>
+    children.find(page=>page.dataset.document===kind)?.cloneNode(true));
+  if (children.length !== 3 || pages.some(page=>!page))
     throw new Error("Für den Direktdownload müssen alle drei Dokumente Modern verwenden.");
   frame.append(...pages);
   document.body.append(frame);
