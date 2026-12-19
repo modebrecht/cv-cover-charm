@@ -44,6 +44,10 @@ with fitz.open(args.writer_pdf) as pdf:
     birth = cv.search_for("Geburtsdatum")
     value = cv.search_for("14.03.2010")
     assert len(title) == len(birth) == len(value) == 1
+    email = cv.search_for("lea.mueller@example.ch")
+    assert len(email) == 1
+    assert (title[0].y0 - email[0].y1) * 25.4 / 72 >= 4, "Native header and body must not collide"
+    assert birth[0].y0 * 25.4 / 72 < 95, "Avoid reserving the contact band twice"
     assert abs(title[0].x0 - birth[0].x0) * 25.4 / 72 < 2, "Birth label follows the CV title edge"
     assert birth[0].x1 < value[0].x0 and abs(birth[0].y0 - value[0].y0) * 25.4 / 72 < 2
     assert "Klassenlehrer, Schulhaus Zentrum" in pdf[3].get_text()

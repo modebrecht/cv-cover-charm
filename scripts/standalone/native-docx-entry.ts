@@ -27,6 +27,7 @@ import { buildDossierDocModel } from "../../src/lib/docx-next/build-model";
 import { alignModernNativeCv } from "./modern-native-cv-spacing";
 import { walkBlocks } from "../../src/lib/docx-next/model";
 import { renderDossierDocx } from "../../src/lib/docx-next/renderer";
+import { applyFlowPageTops } from "../../src/lib/docx-next/continuation-margin";
 import { chromeTextHeight } from "../../src/lib/docx-next/template-composition";
 import {
   coverPdfDocumentFromSaved,
@@ -228,6 +229,22 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   }
   const cv = model.cv;
   if (source.cv.design.template==="citrus" && cvSectionOrder(data)[0]==="person") {
+    const surface=supportedAuthoredCv(project);
+    if (surface && "template" in surface && !source.settings.margins?.cv &&
+        source.settings.cvContinuationTopMarginMm===undefined &&
+        surface.chromePages[0].geometry.effectiveHeaderMode==="contact") {
+      // The Web surface has already reserved the contact band. Reuse its
+      // physical origin without double-counting the template's native reserve.
+      // Keep enough room for native header text (including any long lines).
+      const width=cv.page.widthMm-cv.page.margins.left-cv.page.margins.right;
+      const reserve=(rows:typeof cv.header)=>cv.page.headerDistanceMm+
+        chromeTextHeight(rows,width,1.4)+(surface.chromePages[0].chrome.headerGapMm ?? 4);
+      const continuation=Math.max(surface.continuationGeometry.mainText.topMm,reserve(cv.header));
+      const first=Math.max(surface.mainText.topMm,reserve(cv.firstHeader ?? cv.header));
+      if (first>=continuation && first<cv.page.margins.top) {
+        applyFlowPageTops(cv,{firstMm:first,continuationMm:continuation});
+      }
+    }
     const photo=cv.blocks.find(block=>block.kind==="image" && block.id==="cv.person.photo");
     const personal=cv.blocks.find(block=>block.kind==="section" && block.id==="cv.section.person");
     if (photo?.kind==="image" && personal?.kind==="section" &&
