@@ -16,6 +16,7 @@ import {normalizedCoverLabels} from "../../src/components/cover/presentation";
 import {resolveColor} from "../../src/components/cover/layouts";
 import {FONT_STACKS} from "../../src/components/cover/types";
 import { buildDossierDocModel } from "../../src/lib/docx-next/build-model";
+import { walkBlocks } from "../../src/lib/docx-next/model";
 import { renderDossierDocx } from "../../src/lib/docx-next/renderer";
 import { chromeTextHeight } from "../../src/lib/docx-next/template-composition";
 import {
@@ -79,8 +80,37 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   const issues: string[] = [];
   const source = modernSidebarProbeSnapshot(project);
   const geometry = modernAuthoredCv(project)?.geometry;
-  const model = buildDossierDocModel(source);
+  const data = source.cv.data;
+  const ordinaryFlow = cvSectionOrder(data).every(key => {
+    const section = cvSectionLayout(data,key);
+    return section.page === 1 && section.positioning === "flow" &&
+      section.width === "full" && section.packing === "rows";
+  });
+  const sharedSidebar = ordinaryFlow && !!geometry && source.settings.cvLayout === "sidebar" &&
+    source.settings.cvContinuationTopMarginMm === undefined && source.settings.cvPhotoPlacement?.mode !== "frei";
+  const model = buildDossierDocModel(source, sharedSidebar ? {
+    cvSidebarComposition:"shared-body-stories",
+  } : {});
   const cv = model.cv;
+  if(sharedSidebar) {
+    if (model.issues.length)
+      throw new Error("DOCX Next: " + model.issues.map(issue=>issue.message).join(" "));
+    for (const entry of walkBlocks(cv.blocks)) {
+      if (entry.kind !== "entry" || !/^cv\.entry\.(schule|erfahrung):/.test(entry.id)) continue;
+      // Short dated entries should not lose their opening date across a page.
+      // A long description still needs to flow rather than force an oversized row.
+      const lines = entry.blocks.filter(b=>b.kind==="paragraph");
+      const content = lines.flatMap(line=>line.runs.map(run=>run.text)).join(" ");
+      if (lines.length < 2 || lines.length !== entry.blocks.length || content.length > 300 ||
+        /[\r\n]/.test(content) || lines.some(line=>line.align!==lines[0].align)) continue;
+      const [date, ...body] = lines;
+      if (!date.id.endsWith(".date") || !body[0].id.endsWith(".title")) continue;
+      entry.blocks = [{
+        kind:"table", id:entry.id+".dateTrack", widths:[1,1], columnWidthsMm:[27,null],
+        rows:[{cells:[[date],body],keepTogether:true}],
+      }];
+    }
+  }
   // Align the Modern sidebar's body to the authored page, not the older
   // template's base margins plus a second reserve for the same chrome.
   // Leave alternate layouts, explicit continuation leads and free photos on
@@ -100,6 +130,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       reserve(cv.firstFooter ?? [],footerDistanceMm));
   }
   const blob = await renderDossierDocx(model, {
+    allowUnacceptedModelIssues:sharedSidebar,
     onDecorationFailure: (id) => issues.push(id),
   });
   if (issues.length) throw new Error("Failed dossier decoration: " + issues.join(", "));

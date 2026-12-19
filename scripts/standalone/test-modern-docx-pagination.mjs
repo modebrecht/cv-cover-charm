@@ -6,7 +6,7 @@ import {basename,join,resolve} from "node:path";
 import {pathToFileURL} from "node:url";
 
 // Run on the synthetic dossier from test-package-docx; only local QA tools.
-const [input]=process.argv.slice(2);
+const [input,variant="standard"]=process.argv.slice(2);
 if(!input || !input.endsWith(".docx")) throw new Error("Pass the Modern fixture export (.docx).");
 const work=mkdtempSync(join(tmpdir(),"cvcc-lo-"));
 try{
@@ -16,15 +16,29 @@ try{
   ],{stdio:"pipe",timeout:60_000});
   const pdf=join(work,basename(input,".docx")+".pdf");
   const readPage=i=>execFileSync("pdftotext",["-f",String(i),"-l",String(i),pdf,"-"],{encoding:"utf8"});
-  assert.match(execFileSync("pdfinfo",[pdf],{encoding:"utf8"}),/^Pages:\s+3\s*$/m);
+  assert(["standard","long","margins"].includes(variant));
+  const pages=variant === "standard" ? 3 : 4;
+  assert.match(execFileSync("pdfinfo",[pdf],{encoding:"utf8"}),new RegExp(`^Pages:\\s+${pages}\\s*$`,"m"));
   assert.match(readPage(1),/BEWERBUNG/);
   assert.match(readPage(2),/Informatik/);
-  const cv=readPage(3);
-  assert.match(cv,/Stärken/);
-  assert.match(cv,/Arbeitet gern im Team/);
-  assert.match(cv,/Referenzen/);
-  assert.match(cv,/Herr Thomas Weber/);
-  console.log("PASS: one editable page per document in LibreOffice; CV strengths and references retained.");
+  const allCvPages=Array.from({length:pages-2},(_,i)=>readPage(i+3));
+  const text=allCvPages.join("\n");
+  assert.match(text,/Stärken/);
+  assert.match(text,/Arbeitet gern im Team/);
+  assert.match(text,/Referenzen/);
+  assert.match(text,/Herr Thomas Weber/);
+  if(variant==="long"){
+    const titles=allCvPages.flatMap(p=>[...p.matchAll(/Praxisstation (\d+)/g)].map(match=>+match[1]));
+    assert.deepEqual(titles,Array.from({length:12},(_,i)=>i+1));
+    for (const page of allCvPages) {
+      const count=re=>[...page.matchAll(re)].length;
+      const entries=count(/Praxisstation \d+/g);
+      assert.equal(count(/Sept\. 2026/g),entries);
+      assert.equal(count(/Beispiel AG, Hubersdorf/g),entries);
+      assert.equal(count(/Support, kleine Automatisierungen mit Python/g),entries);
+    }
+  }
+  console.log(`PASS: ${variant}, ${pages} LibreOffice pages; CV text and dated entries retained.`);
 }finally{
   rmSync(work,{recursive:true,force:true});
 }
