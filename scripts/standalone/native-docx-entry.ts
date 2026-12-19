@@ -159,6 +159,26 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   const unexpected=model.issues.filter(issue=>!sharedLetter || issue.code!=="letter-source-flow-unaccepted");
   if ((sharedLetter || sharedSidebar || coverMetrics) && unexpected.length)
     throw new Error("DOCX Next: " + unexpected.map(issue=>issue.message).join(" "));
+  if (sharedLetter && letter && letter.geometry.effectiveFooterMode==="compact" &&
+      !letter.chrome.footerContentOffsetYMm && !letter.chrome.footerHeightMm &&
+      !letter.chrome.footerFontSizePt && !letter.chromeContent.footerTitle && !letter.chromeContent.footerText) {
+    const part=model.letter;
+    const footerStories=[part.footer,part.firstFooter ?? []];
+    const isDefaultIdentity=footerStories.every(rows=>rows.length<=1 &&
+      rows.every(row=>row.id==="letter.footer.content" && row.runs.length===1 &&
+        row.runs[0].text===letter.contact.name && row.runs[0].text.length<=60 &&
+        !/[\r\n\t]/.test(row.runs[0].text)));
+    if (isDefaultIdentity) {
+      // Put the editable short identity next to the paper edge, as in the
+      // browser. Reserve sufficient space for its native line above it.
+      const inset=1;
+      const reserve=Math.max(...footerStories.map(rows=>
+        chromeTextHeight(rows,letter.geometry.content.width,1.4)));
+      part.page.footerDistanceMm=inset;
+      part.page.margins.bottom=Math.max(letter.geometry.content.bottom,
+        letter.geometry.footer.height + 1,inset + reserve + 1);
+    }
+  }
   const cv = model.cv;
   if(sharedSidebar) {
     const plan = sidebarPlan(data);

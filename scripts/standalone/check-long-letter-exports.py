@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Compare the long-letter browser test printout with its DOCX rendered in LibreOffice."""
+import math
 import re
 import subprocess
 import sys
@@ -29,9 +30,39 @@ def verify(path, expected_pages):
                                for index, group in groups))
 
 
+def anchors(path, indices):
+    # PyMuPDF is a local QA dependency, not part of the hosted app.
+    import fitz
+
+    with fitz.open(path) as pdf:
+        result = {}
+        for ordinal, index in enumerate(indices):
+            page = pdf[index-1]
+            for number in range(1,41):
+                boxes = page.search_for(f"Absatz Test {number:02}:")
+                if boxes:
+                    assert len(boxes) == 1 and number not in result, (path, number)
+                    result[number] = (ordinal,boxes[0].x0,boxes[0].y0)
+    assert len(result) == 40, (path, len(result))
+    return result
+
+
+def compare_positions(web_path, docx_path):
+    web = anchors(web_path,[3,4,5])
+    docx = anchors(docx_path,[2,3,4])
+    distances = []
+    for number,(page,x,y) in web.items():
+        other_page,other_x,other_y = docx[number]
+        assert page == other_page, (number, "different relative letter page")
+        distances.append(math.hypot(x-other_x,y-other_y)*25.4/72)
+    assert max(distances) <= 2, ("anchor distance in mm",max(distances))
+    print(f"{len(distances)}/40 paragraph anchors within 2 mm; max {max(distances):.2f} mm.")
+
+
 if __name__ == "__main__":
     if len(sys.argv) != 3:
         sys.exit("Usage: check-long-letter-exports.py <Web print.pdf> <LibreOffice rendered DOCX.pdf>")
     # Web editor order is cover/CV/letter. The editable export follows Main.
     verify(Path(sys.argv[1]), [3, 4, 5])
     verify(Path(sys.argv[2]), [2, 3, 4])
+    compare_positions(Path(sys.argv[1]), Path(sys.argv[2]))
