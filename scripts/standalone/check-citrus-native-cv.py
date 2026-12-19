@@ -40,7 +40,12 @@ with fitz.open(args.writer_pdf) as pdf:
         assert len(dates) == len(titles) == 1, (date, title)
         assert dates[0].x1 < titles[0].x0, (date, title)
         assert abs(dates[0].y0 - titles[0].y0) * 25.4 / 72 < 2, (date, title)
-    assert "Geburtsdatum" in cv.get_text()
+    title = cv.search_for("Citrus Lebenslauf Test")
+    birth = cv.search_for("Geburtsdatum")
+    value = cv.search_for("14.03.2010")
+    assert len(title) == len(birth) == len(value) == 1
+    assert abs(title[0].x0 - birth[0].x0) * 25.4 / 72 < 2, "Birth label follows the CV title edge"
+    assert birth[0].x1 < value[0].x0 and abs(birth[0].y0 - value[0].y0) * 25.4 / 72 < 2
     assert "Klassenlehrer, Schulhaus Zentrum" in pdf[3].get_text()
 
-print("Two editable date/title rows verified in XML and in Writer; four pages, birthdate and references retained.")
+print("Two editable date/title rows verified in XML and in Writer; four pages, birthdate aligned to CV title, references retained.")

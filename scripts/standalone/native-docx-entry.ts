@@ -227,6 +227,26 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     }
   }
   const cv = model.cv;
+  if (source.cv.design.template==="citrus" && cvSectionOrder(data)[0]==="person") {
+    const photo=cv.blocks.find(block=>block.kind==="image" && block.id==="cv.person.photo");
+    const personal=cv.blocks.find(block=>block.kind==="section" && block.id==="cv.section.person");
+    if (photo?.kind==="image" && personal?.kind==="section" &&
+        (photo.placement==="left" || photo.placement==="right")) {
+      // Word's floating portrait wraps paragraphs but not inline tables.
+      // Reserve the same portrait rail for the editable personal details.
+      const inset=photo.placement==="left" ? photo.leftInsetMm : photo.rightInsetMm;
+      const rail=photo.widthMm+(photo.gapMm ?? 0)+(inset ?? 0)+(photo.frame?.borderWidthMm ?? 0)/2;
+      const textWidth=cv.page.widthMm-cv.page.margins.left-cv.page.margins.right-
+        (personal.contentIndentMm ?? 0)-rail;
+      if (textWidth>=45) {
+        for (const block of personal.blocks) {
+          if (block.kind!=="table" || !["cv.person.contact","cv.person.details"].includes(block.id)) continue;
+          block.widthMm=textWidth;
+          block.indentMm=photo.placement==="left" ? rail : 0;
+        }
+      }
+    }
+  }
   if(sharedSidebar) {
     const plan = sidebarPlan(data);
     const sidebar = cv.blocks.find(block=>block.kind==="table" && block.id==="cv.sidebar");
