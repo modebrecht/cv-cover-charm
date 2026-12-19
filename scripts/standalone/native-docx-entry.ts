@@ -236,6 +236,22 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       const box=surface.mainText;
       cv.page.margins.left=box.leftMm;
       cv.page.margins.right=cv.page.widthMm-box.leftMm-box.widthMm;
+      const {chrome,chromeContent,contact,geometry}=surface.chromePages[0];
+      const footerStories=[cv.footer,cv.firstFooter ?? []];
+      if (geometry.effectiveFooterMode==="compact" && chrome.footerHeightMm==null &&
+          chrome.footerFontSizePt==null && !chrome.footerContentOffsetYMm &&
+          !chromeContent.footerTitle && !chromeContent.footerText &&
+          footerStories.every(rows=>rows.length<=1 && rows.every(row=>
+            row.runs.length===1 && row.runs[0].text===contact.name &&
+            contact.name.length<=60 && !/[\r\n\t]/.test(contact.name)))) {
+        // A short editable identity fits beside the painted footer; use the
+        // authored body reserve, plus a guard for the native footer line.
+        const inset=1;
+        const height=Math.max(...footerStories.map(rows=>chromeTextHeight(rows,box.widthMm,1.4)));
+        cv.page.footerDistanceMm=inset;
+        cv.page.margins.bottom=Math.max(box.bottom,surface.continuationGeometry.mainText.bottom,
+          geometry.footer.height+1,inset+height+1);
+      }
     }
     if (useAuthoredWidth && source.settings.cvContinuationTopMarginMm===undefined &&
         surface.chromePages[0].geometry.effectiveHeaderMode==="contact") {

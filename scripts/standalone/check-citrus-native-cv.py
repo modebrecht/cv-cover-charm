@@ -13,6 +13,7 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("docx")
 parser.add_argument("writer_pdf")
 parser.add_argument("--web-print", help="Optional static -citrus-print.pdf for position checks")
+parser.add_argument("--long-writer", help="Optional converted PDF of -citrus-long.docx")
 args = parser.parse_args()
 ns = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
 with ZipFile(args.docx) as archive:
@@ -32,7 +33,7 @@ for date, title in [
                for cells in (r.findall("w:tc", ns) for r in rows)), (date, title)
 
 with fitz.open(args.writer_pdf) as pdf:
-    assert len(pdf) == 4, "Citrus standard fixture has four pages in Writer"
+    assert len(pdf) == 3, "The standard Citrus CV must fit on one page in Writer"
     cv = pdf[2]
     for date, title in [
         ("2023 – heute", "Sekundarschule, Niveau A"),
@@ -53,7 +54,13 @@ with fitz.open(args.writer_pdf) as pdf:
     assert birth[0].y0 * 25.4 / 72 < 95, "Avoid reserving the contact band twice"
     assert abs(title[0].x0 - birth[0].x0) * 25.4 / 72 < 2, "Birth label follows the CV title edge"
     assert birth[0].x1 < value[0].x0 and abs(birth[0].y0 - value[0].y0) * 25.4 / 72 < 2
-    assert "Klassenlehrer, Schulhaus Zentrum" in pdf[3].get_text()
+    reference = cv.search_for("079 555 12 34")
+    name = cv.search_for("Lea Müller")
+    assert len(reference) == 1 and name
+    footer = max(name, key=lambda r:r.y0)
+    assert "Klassenlehrer, Schulhaus Zentrum" in cv.get_text()
+    assert (footer.y0 - reference[0].y1) * 25.4 / 72 > 5
+    assert footer.y1 * 25.4 / 72 <= 297
     if args.web_print:
         with fitz.open(args.web_print) as web_pdf:
             web_cv = web_pdf[1]
@@ -67,4 +74,11 @@ with fitz.open(args.writer_pdf) as pdf:
                               word_rubric[0].y0 - web_rubric[0].y0) * 25.4 / 72 < 2
 
 
-print("Two editable date/title rows verified in XML and in Writer; four pages, birthdate aligned to CV title, references retained.")
+if args.long_writer:
+    with fitz.open(args.long_writer) as long_pdf:
+        assert len(long_pdf) == 4, "The 14-internship Citrus dossier should use two CV pages"
+        texts = "\n".join(page.get_text() for page in long_pdf)
+        for index in range(1, 15):
+            assert texts.count(f"Citrus Praxisstation {index:02}") == 1, index
+        assert texts.count("Klassenlehrer, Schulhaus Zentrum") == 1
+print("Editable date rows, aligned birthdate and complete references on a single standard CV page verified.")
