@@ -145,12 +145,16 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     !Object.keys(source.cv.elementStyles ?? {}).length &&
     !Object.keys(source.settings.fieldStyles ?? {}).some(id=>id.startsWith("cv."));
   const letter=modernAuthoredLetter(project);
-  const sharedLetter=letter?.geometry.effectiveHeaderMode==="contact" &&
+  const ordinaryContactLetter=letter?.geometry.effectiveHeaderMode==="contact" &&
     !letter.chrome.letterRecipientOffsetYMm && !letter.chrome.headerContentOffsetYMm &&
     !letter.chromeContent.headerTitle && !letter.chromeContent.headerText &&
-    letter.chrome.headerDifferentFirstPage===false &&
-    !sourceLetterFlowInputIssue(source,"modern");
-  if (sharedLetter) {
+    letter.chrome.headerDifferentFirstPage===false;
+  const sharedLetter=ordinaryContactLetter && !sourceLetterFlowInputIssue(source,"modern");
+  const sharedCitrusLetter=ordinaryContactLetter && source.letter.design.template==="citrus" &&
+    !source.settings.margins?.letter && !source.letter.design.freeElements?.items.length &&
+    !source.letter.design.ruleAfterSender && !source.letter.design.ruleAfterRecipient &&
+    !Object.keys(source.settings.fieldStyles ?? {}).some(id=>id.startsWith("letter."));
+  if (sharedLetter && letter) {
     // The contact group already reserves the Web header zone. A native
     // paragraph has its own ink lead, so no second recipient inset is needed.
     const top=letter.geometry.content.top;
@@ -175,7 +179,24 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
         coverMetrics=undefined;
         cover=buildDossierDocModel(source,{exportPart:"cover"});
       }
-      const letter=buildDossierDocModel(source,{exportPart:"letter"});
+      let nativeLetter=buildDossierDocModel(source,{exportPart:"letter"});
+      if (sharedCitrusLetter && letter) {
+        const part=nativeLetter.letter;
+        const top=letter.geometry.content.top;
+        const width=part.page.widthMm-part.page.margins.left-part.page.margins.right;
+        const inset=letter.chrome.headerTextLayout==="stacked"
+          ? Math.min(part.page.headerDistanceMm,2.5) : part.page.headerDistanceMm;
+        const headerEnd=inset+Math.max(...[part.header,part.firstHeader ?? []]
+          .map(rows=>chromeTextHeight(rows,width,1.3)));
+        // Reuse the browser origin only when it leaves room for the
+        // editable header; a long contact retains the adaptive native flow.
+        if (headerEnd+2<=top) {
+          nativeLetter=buildDossierDocModel({...source,settings:{...source.settings,
+            flowPageTops:{...source.settings.flowPageTops,letter:{firstMm:top,continuationMm:top}},
+          }},{exportPart:"letter"});
+          nativeLetter.letter.page.headerDistanceMm=inset;
+        }
+      }
       const cv=buildDossierDocModel(source,{exportPart:"cv",
         ...(source.cv.design.template==="citrus" && cvSectionOrder(data)[0]==="person" ? {
           cvContentComposition:"reading-rows" as const,
@@ -187,10 +208,10 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       const {exportPart: _coverOnly,...base}=cover;
       return {
         ...base,metadata:{...base.metadata,title:"Bewerbungsdossier"},
-        letter:letter.letter,cv:cv.cv,
-        fonts:{...base.fonts,selections:[...new Map([cover,letter,cv].flatMap(model=>
+        letter:nativeLetter.letter,cv:cv.cv,
+        fonts:{...base.fonts,selections:[...new Map([cover,nativeLetter,cv].flatMap(model=>
           model.fonts.selections.map(selection=>[selection.requested,selection] as const))).values()]},
-        issues:[...cover.issues,...letter.issues,...cv.issues],
+        issues:[...cover.issues,...nativeLetter.issues,...cv.issues],
       };
     }
 
