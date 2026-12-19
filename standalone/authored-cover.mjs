@@ -26,6 +26,19 @@ function marker(list,index) {
 export function paintAuthoredCover(page, model) {
   page.classList.add("paper-cover-authored");
   page.style.backgroundColor = model.colors.bg;
+  if (model.citrusCard) {
+    // Match Main's permanent Citrus surface, independent of editable blocks.
+    page.style.backgroundImage = `linear-gradient(155deg, ${model.colors.primary}, ${model.colors.secondary})`;
+    const card = document.createElement("div");
+    card.dataset.coverSurface = "citrus-card";
+    card.setAttribute("aria-hidden","true");
+    Object.assign(card.style,{
+      position:"absolute",left:mm(14),width:mm(182),top:mm(model.citrusCard.topMm),
+      height:mm(model.citrusCard.heightMm),borderRadius:mm(10),backgroundColor:model.colors.bg,
+      pointerEvents:"none",
+    });
+    page.append(card);
+  }
   for (const block of model.blocks) {
     const st = block.style;
     if (st.hidden) continue;

@@ -43,7 +43,7 @@ browserPdf.hidden = !hasBrowserPdf;
 let pdfBusy = false;
 function refreshPreview() {
   const selected = project;
-  if (hasNativePackage && (selected?.cover?.template === "modern" || selected?.cv?.design?.template === "modern" || templateSupported("letter",selected?.letter?.design?.template)) && !coverLayout && !coverLoadPending) {
+  if (hasNativePackage && (templateSupported("cover",selected?.cover?.template) || selected?.cv?.design?.template === "modern" || templateSupported("letter",selected?.letter?.design?.template)) && !coverLayout && !coverLoadPending) {
     coverLoadPending = true;
     originalRenderer().then(module=>{ coverLayout = module.modernAuthoredCover; cvLayout = module.modernAuthoredCv; letterLayout = module.modernAuthoredLetter; refreshPreview(); })
       .catch(()=>{ announce("Das ursprüngliche Titelblattlayout konnte nicht geladen werden."); });
@@ -353,7 +353,7 @@ browserPdf.addEventListener("click", async () => {
     if (selected !== project || revision !== loadRevision) return;
     const blob = await renderBrowserPdf(preview);
     if (selected !== project || revision !== loadRevision) return;
-    saveDownload(blob,selected.letter.design.template==="modern" ? "cvcc-modern-dossier-beta.pdf" : "cvcc-dossier-beta.pdf");
+    saveDownload(blob,selected.cover.template==="modern" && selected.letter.design.template==="modern" && selected.cv.design.template==="modern" ? "cvcc-modern-dossier-beta.pdf" : "cvcc-dossier-beta.pdf");
     announce("PDF erstellt. Dargestellter Text ist im Direktdownload nicht markierbar.");
   } catch (error) {
     if (selected === project && revision === loadRevision)
@@ -374,7 +374,7 @@ nativeDocx.addEventListener("click", async () => {
     const module = await originalRenderer();
     const blob = await module.renderModernSidebarProbe(selected);
     if (selected !== project || revision !== loadRevision) return;
-    saveDownload(blob,selected.letter.design.template==="modern" ? "cvcc-modern-dossier-beta.docx" : "cvcc-dossier-beta.docx");
+    saveDownload(blob,selected.cover.template==="modern" && selected.letter.design.template==="modern" && selected.cv.design.template==="modern" ? "cvcc-modern-dossier-beta.docx" : "cvcc-dossier-beta.docx");
     announce("Word-Dossier erstellt. Das Layout ist noch nicht abgenommen.");
   } catch (error) {
     if (selected === project && revision === loadRevision)

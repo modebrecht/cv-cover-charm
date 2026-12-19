@@ -88,8 +88,11 @@ export function modernDocuments(project) {
 
 // Only include the second design when its authored renderer is ready. The
 // legacy text-only DOCX still deliberately uses modernDocuments by default.
-export function previewDocuments(project, authoredLetter) {
+export function previewDocuments(project, authoredLetter, authoredCover) {
   const modern = modernDocuments(project);
+  const cover = project?.cover;
+  if (cover?.template === "citrus" && authoredCover?.template === "citrus")
+    modern.unshift({...modernCover(cover),template:"citrus"});
   const letter = project?.letter;
   if (letter?.design?.template === "citrus" && authoredLetter?.design.template === "citrus")
     modern.push({...modernLetter(letter),template:"citrus"});

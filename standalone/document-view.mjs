@@ -22,7 +22,7 @@ function group(parent,css,label,rows) {
 }
 export function renderDocuments(container, project, authoredCover, authoredCv, authoredLetter) {
   container.replaceChildren();
-  const docs = previewDocuments(project,authoredLetter);
+  const docs = previewDocuments(project,authoredLetter,authoredCover);
   container.hidden = docs.length === 0;
   for(const data of docs) {
     const page = node("article","paper paper-"+data.kind);

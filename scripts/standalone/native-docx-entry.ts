@@ -1,3 +1,4 @@
+import {CITRUS_COVER_CARD} from "../../src/lib/citrus-cv-head";
 import {templateSupported} from "../../standalone/template-support.mjs";
 /** Isolated native export, with no dependency on React or editor browser state. */
 import {captureCoverTextMetrics,resolveLayout} from "../../src/components/cover/resolve";
@@ -85,8 +86,8 @@ export function modernSidebarProbeSnapshot(project: {
   };
 }
 
-async function measureModernNativeCover(cover:DossierAppSnapshot["cover"]) {
-  if (cover.template !== "modern" || cover.customFieldIds?.length) return undefined;
+async function measureSupportedNativeCover(cover:DossierAppSnapshot["cover"]) {
+  if (!templateSupported("cover",cover.template) || cover.customFieldIds?.length) return undefined;
   const blocks=normalizedCoverLabels(cover.blocks,cover.data.labelKontakt);
   const measured=authoredCoverMeasurementBlocks(blocks,cover);
   const visible=measured.filter(block=>!block.style.hidden && block.kind==="text" &&
@@ -112,7 +113,7 @@ async function measureModernNativeCover(cover:DossierAppSnapshot["cover"]) {
 export async function renderModernSidebarProbe(project: Parameters<typeof modernSidebarProbeSnapshot>[0]) {
   const issues: string[] = [];
   const source = modernSidebarProbeSnapshot(project);
-  const mixed = source.letter.design.template !== source.cover.template;
+  const mixed = new Set([source.cover.template,source.letter.design.template,source.cv.design.template]).size > 1;
   const authored = modernAuthoredCv(project);
   const geometry = authored?.geometry;
   const data = source.cv.data;
@@ -141,7 +142,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     const top=letter.geometry.content.top;
     source.settings.flowPageTops={letter:{firstMm:top,continuationMm:top}};
   }
-  let coverMetrics=await measureModernNativeCover(source.cover);
+  let coverMetrics=await measureSupportedNativeCover(source.cover);
   const nativeOptions={
     ...(sharedSidebar ? {cvSidebarComposition:"shared-body-stories" as const} : {}),
     ...(alignNativeCv && authored?.photo.position==="sidebar" ? {cvPhotoComposition:"ordinary-picture" as const} : {}),
@@ -314,13 +315,14 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
 // The DOM painter remains independent of React.
 export function modernAuthoredCover(raw: unknown) {
   const cover = coverPdfDocumentFromSaved(raw);
-  if (cover?.template !== "modern") return null;
+  if (!cover || !templateSupported("cover",cover.template)) return null;
   const colors = cover.colors.coverPaper
     ? {...cover.colors,bg:cover.colors.coverPaper} : cover.colors;
   const blocks = normalizedCoverLabels(cover.blocks, cover.data.labelKontakt);
   const metrics = resolveLayout(blocks,cover.fontScale);
   return {
-    colors, photo:cover.data.foto, fontScale:cover.fontScale,
+    template:cover.template, colors, photo:cover.data.foto, fontScale:cover.fontScale,
+    citrusCard:cover.template==="citrus" ? CITRUS_COVER_CARD : null,
     initials:[cover.data.vorname,cover.data.nachname].map(v=>v?.[0] ?? "").join("").toUpperCase(),
     blocks:blocks.map(block=>{
       const {y,size} = metrics[block.id];
