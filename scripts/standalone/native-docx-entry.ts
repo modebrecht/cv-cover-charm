@@ -330,10 +330,17 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
         if (/^cv\.section\.(schule|erfahrung|sprachen|hobbys|staerken|referenzen)\.heading$/.test(row.id)) {
           row.lineHeight=1.03;
           // Match the Web's default lead between ordinary body sections.
-          if (row.id!=="cv.section.schule.heading" && row.beforeMm===1.2) row.beforeMm=.73;
+          if (row.id!=="cv.section.schule.heading" && row.beforeMm===1.2) {
+            // At the end of a Citrus CV the browser uses the tighter list
+            // rhythm. Do not carry the dated-entry heading gap into the lists.
+            const followsCompactRows=/^cv\.section\.(hobbys|staerken|referenzen)\.heading$/.test(row.id);
+            row.beforeMm=followsCompactRows ? .15 : .73;
+            if (followsCompactRows && row.afterMm===.5) row.afterMm=0;
+            if (row.id==="cv.section.erfahrung.heading" && row.afterMm===.5) row.afterMm=.35;
+          }
         } else if (/^cv\.entry\.(sprachen|hobbys|staerken|referenzen):/.test(row.id) ||
                  row.listGroupId==="cv.section.hobbys.list" || row.listGroupId==="cv.section.staerken.list") {
-          row.lineHeight=1.02;
+          row.lineHeight=/^cv\.entry\.sprachen:/.test(row.id) ? .98 : 1.02;
           if ((/^cv\.entry\.sprachen:/.test(row.id) || row.listGroupId==="cv.section.hobbys.list" ||
                row.listGroupId==="cv.section.staerken.list") && row.afterMm===.6) row.afterMm=.315;
         } else if (/^cv\.entry\.(schule|erfahrung):/.test(row.id)) {

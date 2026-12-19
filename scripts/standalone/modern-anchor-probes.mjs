@@ -3,7 +3,7 @@
 export const MODERN_ANCHORS={
   cover:["Informatikerin EFZ","August 2028","Lea Müller","Dorfstrasse 12","Zeugnis"],
   letter:["Industriestrasse 8","15.11.2026","Guten Tag Herr Weber","Die Informatik begeistert mich","In der Schule arbeite ich","Freundliche Grüsse"],
-  cv:["Geburtsdatum","Familie","Schulbildung","Sekundarschule","Primarschule","Schnupperlehre Informatik",
+  cv:["Geburtsdatum","Familie","Schulbildung","Sekundarschule","Primarschule Hubersdorf","Schnupperlehre Informatik",
     "Schnupperlehre Mediamatik","Muttersprache","Volleyball im Verein","Arbeitet gern im Team","Referenzen",
     "Klassenlehrer","079 555 12 34"],
 };

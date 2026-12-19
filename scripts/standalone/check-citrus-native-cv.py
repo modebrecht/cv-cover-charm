@@ -83,10 +83,11 @@ with fitz.open(args.writer_pdf) as pdf:
                 assert len(native) == len(browser) == 1, text
                 assert math.hypot(native[0].x0-browser[0].x0,
                                   native[0].y0-browser[0].y0) * 25.4 / 72 < 2, text
-            word_reference, web_reference = cv.search_for("Referenzen"), web_cv.search_for("Referenzen")
-            assert len(word_reference) == len(web_reference) == 1
-            assert abs(word_reference[0].y0 - web_reference[0].y0) * 25.4 / 72 < 5, "Body rhythm before references"
-            for text in ("Schnupperlehre Mediamatik", "Muttersprache"):
+            for text in (
+                "Primarschule Hubersdorf", "Schnupperlehre Informatik", "Schnupperlehre Mediamatik",
+                "Muttersprache", "Volleyball im Verein", "Arbeitet gern im Team",
+                "Referenzen", "Klassenlehrer", "079 555 12 34",
+            ):
                 native, browser = cv.search_for(text), web_cv.search_for(text)
                 assert len(native) == len(browser) == 1, text
                 assert math.hypot(native[0].x0-browser[0].x0,
