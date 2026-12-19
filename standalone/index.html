@@ -11,8 +11,9 @@
 <body><main>
 <header><p class="eyebrow">CV COVER CHARM · ENTWICKLUNGSSTAND</p>
 <h1>Dein Bewerbungsdossier</h1>
-<p>Bearbeite eine Kopie deines CVCC-Zwischenstands. Deine Daten bleiben in diesem Browser.</p></header>
+<p>Starte ein neues Dossier oder öffne einen gespeicherten Zwischenstand. Deine Daten bleiben in diesem Browser.</p></header>
 <section aria-label="Dossier laden und speichern" class="controls">
+<button type="button" id="new">Neues Dossier</button>
 <label for="load">Dossier-JSON öffnen</label>
 <input type="file" id="load" accept=".json,application/json">
 <button type="button" id="download" disabled>Dossier-JSON speichern</button>
@@ -22,6 +23,13 @@
 <button type="button" id="native-docx" hidden disabled>Modern als Word (mit Gestaltung, Beta)</button>
 <p id="status" role="status"></p>
 </section>
+<dialog id="new-dossier-dialog" aria-labelledby="new-dossier-title">
+<h2 id="new-dossier-title">Neues Dossier beginnen?</h2>
+<p>Das neue Dossier ersetzt den offenen Entwurf in diesem Browser. Sichere den bisherigen Stand als JSON, wenn du ihn behalten möchtest.</p>
+<button type="button" id="new-dossier-save">Bisherigen Entwurf als JSON speichern</button>
+<button type="button" id="new-dossier-cancel" autofocus>Abbrechen</button>
+<button type="button" id="new-dossier-confirm">Entwurf ersetzen</button>
+</dialog>
 <div id="documents"></div>
 <p id="cv-pages-note" role="status" hidden></p>
 <aside id="preview-note" hidden>Erste A4-Ansicht für Modern, noch nicht mit der Originalvorlage abgeglichen. Druck und Word-Textentwurf enthalten nur Dokumente mit Modern. Der Word-Textentwurf enthält keine Fotos oder Formatierungen. Der direkte PDF-Download besteht aus Bildern; für markierbaren Text nutze die Druckfunktion.</aside>

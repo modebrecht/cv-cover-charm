@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {KIND,parseProject,serializeProject,setText} from "../../standalone/project.mjs";
+import {KIND,createBlankModernProject,parseProject,serializeProject,setText} from "../../standalone/project.mjs";
 
 const fixture = {kind:KIND,version:1,savedAt:"2026-12-18T19:00:00.000Z",
   cover:{data:{vorname:"Lea",foto:"data:image/png;base64,AA=="},template:"modern"},
@@ -34,4 +34,20 @@ test("Editing cannot modify inherited objects or overwrite non-text data",()=>{
     assert.throws(()=>setText(fixture,"cv",path,"invalid"));
   }
   assert.equal(Object.prototype.mark,undefined);
+});
+
+test("New Modern draft is version-1, blank and independently editable",()=>{
+  const stamp=new Date(0);
+  const original=createBlankModernProject(stamp);
+  assert.deepEqual(parseProject(serializeProject(original,stamp)),original);
+  assert.equal(original.cover.template,"modern");
+  assert.equal(original.cv.design.template,"modern");
+  assert.equal(original.letter.design.template,"modern");
+  original.cover.data.vorname="Privater Entwurf";
+  original.cv.data.erfahrung.push({id:"local"});
+  const next=createBlankModernProject(stamp);
+  assert.equal(next.cover.data.vorname,"");
+  assert.equal(next.cv.data.person.vorname,"");
+  assert.deepEqual(next.cv.data.erfahrung,[]);
+  assert.equal(next.letter.data.text,"");
 });

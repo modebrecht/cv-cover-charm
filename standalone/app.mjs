@@ -1,17 +1,26 @@
 import {createModernTextDocx,DOCX_MIME} from "./docx.mjs";
 import {paginateVisibleModernCv} from "./paginate-modern-cv.mjs";
 import {renderDocuments} from "./document-view.mjs";
-import {parseProject,setText,serializeProject} from "./project.mjs";
+import {createBlankModernProject,parseProject,setText,serializeProject} from "./project.mjs";
 
 const storageKey = "cvcc-standalone:v1:" + new URL("./", location.href).pathname;
 const input = document.querySelector("#load");
 const download = document.querySelector("#download");
 const status = document.querySelector("#status");
 const documents = document.querySelector("#documents");
+const basicContact=[
+  ["Vorname","vorname"],["Nachname","nachname"],["Adresse","adresse"],["PLZ und Ort","plzOrt"],
+  ["Telefon","telefon"],["E-Mail","email"],["Geburtsdatum","geburtsdatum"],
+];
 const schemas = [
-  ["cover", "Titelblatt", [["Vorname","vorname"],["Nachname","nachname"],["Beruf","beruf"],["Lehrbetrieb","lehrbetrieb"]]],
-  ["cv", "Lebenslauf", [["Vorname","person","vorname"],["Nachname","person","nachname"],["Adresse","person","adresse"],["Geburtsdatum","person","geburtsdatum"]]],
-  ["letter", "Motivationsschreiben", [["Absender","absenderName"],["Betrieb","empfaengerFirma"],["Betreff","betreff"],["Brieftext","text"]]],
+  ["cover", "Titelblatt", [...basicContact,["Beruf","beruf"],["Lehrbeginn","lehrbeginn"],["Lehrbetrieb","lehrbetrieb"]]],
+  ["cv", "Lebenslauf", [...basicContact.map(([label,key])=>[label,"person",key]),
+    ["Dokumenttitel","titel"],["Untertitel","person","untertitel"]]],
+  ["letter", "Motivationsschreiben", [["Absender","absenderName"],["Absenderadresse","absenderAdresse"],
+    ["Absender: PLZ und Ort","absenderPlzOrt"],["Absendertelefon","absenderTelefon"],["Absender-E-Mail","absenderEmail"],
+    ["Betrieb","empfaengerFirma"],["Ansprechperson","empfaengerName"],["Empfängeradresse","empfaengerAdresse"],
+    ["Empfänger: PLZ und Ort","empfaengerPlzOrt"],["Ort","ort"],["Datum","datum"],["Betreff","betreff"],
+    ["Anrede","anrede"],["Brieftext","text"],["Grussformel","gruss"],["Unterschrift","unterschrift"]]],
 ];
 const preview = document.querySelector("#preview");
 const previewNote = document.querySelector("#preview-note");
@@ -111,6 +120,8 @@ function render() {
 }
 input.addEventListener("change", async () => {
   const revision = ++loadRevision;
+  // Do not keep a stale replacement dialog over a different imported project.
+  if (newDialog.open) newDialog.close();
   const file = input.files?.[0];
   if (!file) return;
   try {
@@ -132,8 +143,28 @@ function saveDownload(blob,filename) {
   link.click();
   setTimeout(()=>URL.revokeObjectURL(url),2000);
 }
-download.addEventListener("click", () => {
+function saveProjectJson() {
   if (project) saveDownload(new Blob([serializeProject(project)],{type:"application/json"}),"cvcc-dossier.json");
+}
+download.addEventListener("click",saveProjectJson);
+const newDialog=document.querySelector("#new-dossier-dialog");
+function startBlankProject() {
+  ++loadRevision;
+  input.value="";
+  saveLocal(createBlankModernProject(),"Leeres Modern-Dossier angelegt.");
+  render();
+  document.querySelector("#cover-vorname")?.focus();
+}
+document.querySelector("#new").addEventListener("click",()=>{
+  if (project) newDialog.showModal();
+  else startBlankProject();
+});
+document.querySelector("#new-dossier-save").addEventListener("click",saveProjectJson);
+document.querySelector("#new-dossier-cancel").addEventListener("click",()=>newDialog.close());
+document.querySelector("#new-dossier-confirm").addEventListener("click",()=>{
+  if (!newDialog.open) return;
+  newDialog.close();
+  startBlankProject();
 });
 docx.addEventListener("click", () => {
   if (docx.disabled) return;

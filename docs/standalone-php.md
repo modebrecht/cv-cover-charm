@@ -271,3 +271,15 @@ Noch offen: Web-Seitenwechsel für lange Anschreiben, kompletter Editor einschli
 ```sh
 node scripts/standalone/test-visible-cv-pages.mjs http://127.0.0.1:8000/bo/ /tmp/modern-print.pdf
 ```
+
+### Modern ohne bestehende JSON-Datei starten
+
+«Neues Dossier» öffnet einen leeren Modern-Entwurf mit drei Dokumentteilen im bestehenden v1-Format. Es werden keine Beispieldaten übernommen. Die Formularfelder für Adresse, Kontakt, Lehrbeginn und die wesentlichen Briefteile sind direkt bearbeitbar. Ein bereits offener Entwurf wird erst nach ausdrücklicher Bestätigung ersetzt; derselbe Dialog bietet vorher den JSON-Download an. Abbrechen und Esc lassen den bisherigen Stand unverändert.
+
+Auf 390 px von Anfang bis Ende geprüft: neuen Entwurf angelegt, ausgefüllt und nach Neuladen wiederhergestellt, JSON/PDF/DOCX ohne externe Anfragen exportiert. Der unveränderte Main-Parser akzeptiert den JSON-Export und übernimmt seine Daten für alle drei Dokumentteile unverändert. PDF und in LibreOffice geöffnetes DOCX haben je drei Seiten; die DOCX-Seiten wurden visuell geprüft. Elf Node-Tests und der bestehende Import/PDF-Test sind grün.
+
+Nächster Schritt: Schule, Praktika, Sprachen, Stärken und Referenzen im Editor hinzufügen, bearbeiten und löschen können. Foto-Upload, komplette Gestaltung, lange Briefansicht und weitere Vorlagen sind ebenfalls offen. Weiterhin 0/39 vollständig abgenommen.
+
+```sh
+node scripts/standalone/test-new-modern-dossier.mjs http://127.0.0.1:8000/bo/ /tmp/modern-neu
+```

@@ -5,6 +5,26 @@ const record = value => value !== null && typeof value === "object" &&
   !Array.isArray(value) && Object.getPrototypeOf(value) === Object.prototype;
 const own = (obj, key) => Object.hasOwn(obj, key);
 
+/** Forward-compatible v1 draft. Unset styling is resolved by Main's normalizers. */
+export function createBlankModernProject(stamp = new Date()) {
+  const person = () => ({
+    vorname:"",nachname:"",adresse:"",plzOrt:"",telefon:"",email:"",geburtsdatum:"",foto:null,
+  });
+  return {
+    kind:KIND,version:1,savedAt:stamp.toISOString(),
+    cover:{version:9,template:"modern",font:"sans",layout:{},colors:{},customs:[],
+      data:{...person(),beruf:"",lehrbeginn:"",lehrbetrieb:"",ansprechperson:"",betriebAdresse:"",
+        showBetriebOnCover:false,showBeilagenOnCover:true,hideDefaultEyebrow:true}},
+    cv:{version:6,design:{template:"modern",font:"sans"},portableState:{layout:"modern"},
+      elements:[],elementStyles:{},data:{person:{...person(),untertitel:""},titel:"Lebenslauf",
+        schule:[],erfahrung:[],sprachen:[],hobbys:[],staerken:[],referenzen:[],labels:{},hidden:{},sectionLayouts:{}}},
+    letter:{version:1,design:{template:"modern",font:"sans",fontOverride:"sans"},
+      data:{absenderName:"",absenderAdresse:"",absenderPlzOrt:"",absenderTelefon:"",absenderEmail:"",
+        empfaengerFirma:"",empfaengerName:"",empfaengerAdresse:"",empfaengerPlzOrt:"",
+        ort:"",datum:"",betreff:"",anrede:"Guten Tag",text:"",gruss:"Freundliche Grüsse",unterschrift:"",images:[]}},
+  };
+}
+
 export function parseProject(text) {
   let value;
   try { value = JSON.parse(text); }
