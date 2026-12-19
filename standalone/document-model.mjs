@@ -33,7 +33,7 @@ export function modernCv(part) {
     const visible = rows.filter(row=>row.length);
     if (visible.length && !d.hidden?.[key]) sections.set(key,{key,label:text(d.labels?.[key]) || label,rows:visible});
   };
-  for (const [key,label] of [["schule","Schulbildung"],["erfahrung","Praktika"]]) {
+  for (const [key,label] of [["schule","Schulbildung"],["erfahrung","Praktika & Schnuppertage"]]) {
     const entries=list(d[key]).filter(row=>entry(row).length);
     add(key,label,entries.map(entry));
     if (sections.has(key)) sections.get(key).datedRows=entries.map(row=>({
@@ -41,12 +41,19 @@ export function modernCv(part) {
     }));
   }
   add("sprachen","Sprachen",list(d.sprachen).map(row=>lines([row?.name,row?.niveau])));
-  add("hobbys","Hobbys",list(d.hobbys).map(value=>lines([value])));
+  add("hobbys","Hobbys & Interessen",list(d.hobbys).map(value=>lines([value])));
   add("staerken","Stärken",list(d.staerken).map(value=>lines([value])));
   add("referenzen","Referenzen",list(d.referenzen).map(row=>lines([row?.name,row?.funktion,row?.kontakt,row?.email,row?.zusatz])));
   for(const section of list(d.customSections)) {
     const id = text(section?.id);
-    if(id) add("custom:"+id,text(section?.title)||"Weitere Angaben",list(section?.entries).map(entry));
+    if(id) {
+      const key="custom:"+id;
+      const entries=list(section?.entries).filter(row=>entry(row).length);
+      add(key,text(section?.title)||"Weitere Angaben",entries.map(entry));
+      if (sections.has(key)) sections.get(key).datedRows=entries.map(row=>({
+        date:text(row.zeit),title:text(row.titel),place:text(row.ort),description:text(row.beschreibung),
+      }));
+    }
   }
   const order = new Set([...list(d.sectionOrder),...sections.keys()]);
   return {kind:"cv",theme:theme(part),title:d.titel === undefined ? "Lebenslauf" : text(d.titel),

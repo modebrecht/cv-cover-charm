@@ -2,6 +2,10 @@ import {paintChrome} from "./authored-letter.mjs";
 
 const mm = value => `${value*100/210}cqw`;
 const pt = value => mm(value*25.4/72);
+const px = value => mm(value*25.4/96);
+// Main's Modern main-column rows use 90% zoom (verlauf-pill-fix.css).
+// Scale only row internals, not the paper, story columns or saved page margins.
+const mainDensity = .9;
 function node(tag,klass,text) {
   const el = document.createElement(tag);
   el.className = klass;
@@ -11,30 +15,82 @@ function node(tag,klass,text) {
 function cvGroup(title,lines,key,dated,cv,sidebar=false) {
   const block = node("div","paper-rubric");
   block.dataset.cvSection = key;
-  if (title) block.append(node("h3","paper-label",title));
+  if (title) {
+    const heading=node("h3","paper-label",title);
+    const d=sidebar ? 1 : mainDensity;
+    const custom=cv.sectionTitle;
+    const style=cv.headingStyle;
+    Object.assign(heading.style,{
+      fontSize:Number.isFinite(custom.sizePx)
+        ? px(Math.max(10,Math.min(32,custom.sizePx))*d)
+        : sidebar ? pt(cv.sideHeadingPt) : pt((style.uppercase?10.2:11.4)*1.2*cv.headingScale*d),
+      fontWeight:custom.bold===undefined ? style.weight : custom.bold ? 700 : 400,
+      fontStyle:custom.italic ? "italic" : "normal",
+      textDecoration:custom.underline ? "underline" : "none",
+      lineHeight:style.lineHeight,letterSpacing:`${style.trackingEm}em`,
+      color:custom.color ?? "",textTransform:style.uppercase ? "uppercase" : "none",
+      marginTop:mm((cv.sectionGap ?? 1.4)*d),
+      marginBottom:Number.isFinite(custom.gapPx)
+        ? px(Math.max(0,Math.min(100,custom.gapPx))*d) : mm(.6*d),
+    });
+    block.append(heading);
+  }
   for (const [i,row] of lines.entries()) {
     const group = node("div","paper-row");
     const fields=dated?.[i];
-    if (fields) {
-      // Main's dated rows use a 23 mm date column and a 4 mm gutter.
-      // Keep the slot even when the date is empty, so other fields never
-      // shift left or masquerade as dates.
+    const family=cv.familyLayouts[key];
+    if (fields && family && !fields.date) {
+      // The Familie preset keeps the relation and its value together,
+      // without inserting an empty date rail when the relation is blank.
+      group.classList.add("cv-authored-family");
+      Object.assign(group.style,{
+        gridTemplateColumns:family.aligned ? `${mm(20*mainDensity)} minmax(0,1fr)` : "max-content minmax(0,1fr)",
+        columnGap:mm(family.columnGapMm*mainDensity),fontSize:pt(9.9*1.2*cv.bodyScale*mainDensity),
+        lineHeight:1.35,marginBottom:mm(.8*mainDensity),
+      });
+      if (fields.title) {
+        const label=node("p","paper-line",fields.title+(family.showColons && fields.place ? ":" : ""));
+        label.style.fontWeight="700";
+        group.append(label);
+      }
+      if (fields.place) {
+        const name=node("p","paper-line",fields.place);
+        if (!fields.title) name.style.gridColumn="1 / -1";
+        group.append(name);
+      }
+      if (fields.description) {
+        const note=node("p","paper-line",fields.description);
+        Object.assign(note.style,{gridColumn:"1 / -1",color:cv.palette.muted,
+          marginTop:mm(.3*mainDensity),fontSize:pt(9.4*1.2*cv.bodyScale*mainDensity),lineHeight:1.19});
+        group.append(note);
+      }
+    } else if (fields) {
       group.classList.add("cv-authored-dated");
       const body=node("div","cv-authored-entry-body");
       const date=node("p","paper-line",fields.date);
       date.dataset.cvEntry="date";
-      Object.assign(date.style,{fontSize:pt(9.3*1.2*cv.bodyScale),color:cv.palette.muted});
+      Object.assign(date.style,{fontSize:pt(9.3*1.2*cv.bodyScale*mainDensity),color:cv.palette.muted});
       for (const [role,size] of [["title",11.4],["place",9.7],["description",9.9]]) {
         if (!fields[role]) continue;
         const field=node("p","paper-line",fields[role]);
         field.dataset.cvEntry=role;
-        field.style.fontSize=pt(size*1.2*cv.bodyScale);
+        field.style.fontSize=pt(size*1.2*cv.bodyScale*mainDensity);
         if (role==="place") field.style.color=cv.palette.muted;
         body.append(field);
       }
       group.append(date,body);
-    } else if (sidebar && Object.hasOwn(cv.sideGaps,key) && key !== "sprachen") {
-      group.style.marginBottom=mm(cv.sideGaps[key]);
+    } else if (!sidebar && key==="referenzen") {
+      for (const [index,text] of row.entries()) {
+        const field=node("p","paper-line",text);
+        Object.assign(field.style,{fontSize:pt((index===0?10.8:9.7)*1.2*cv.bodyScale*mainDensity),
+          fontWeight:index===0?"700":"400",lineHeight:index===0?1.13:index===1?1.19:1.23,
+          marginTop:mm((index===0?0:index===1?.3:.35)*mainDensity)});
+        if(index===1) field.style.color=cv.palette.muted;
+        group.append(field);
+      }
+      group.style.marginBottom=mm(2.1*mainDensity);
+    } else if (sidebar && ["hobbys","staerken"].includes(key)) {
+      group.style.marginBottom=mm(.8);
       if (key==="staerken") {
         group.classList.add("cv-authored-bullet");
         const bullet=node("span","","•");
@@ -44,24 +100,27 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false) {
       }
       for (const text of row) {
         const line=node("p","paper-line",text);
-        Object.assign(line.style,{fontSize:pt(cv.sideBody-.2),lineHeight:key==="staerken"?1.34:1.36});
+        Object.assign(line.style,{fontSize:pt(cv.sideBody-.2),lineHeight:key==="staerken"?1.34:1.23});
         group.append(line);
       }
     } else if (sidebar && key==="sprachen" && cv.languages?.[i]) {
       const language=cv.languages[i];
-      group.style.marginBottom=mm(cv.sideGaps.sprachen);
+      group.style.marginBottom=mm(.8);
       group.style.lineHeight="1.32";
       if (language.name) {
         const field=node("p","paper-line",language.name);
-        Object.assign(field.style,{fontSize:pt(cv.sideBody+.1),fontWeight:"700"});
+        Object.assign(field.style,{fontSize:pt(cv.sideBody+.1),fontWeight:"700",lineHeight:1.13});
         group.append(field);
       }
       if (language.level) {
         const field=node("p","paper-line",language.level);
-        Object.assign(field.style,{fontSize:pt(cv.sideSmall),color:cv.railColors.muted,marginTop:mm(.2)});
+        Object.assign(field.style,{fontSize:pt(cv.sideSmall),color:cv.railColors.muted,marginTop:mm(.2),lineHeight:1.19});
         group.append(field);
       }
-    } else for (const text of row) group.append(node("p","paper-line",text));
+    } else {
+      if(sidebar && key==="kontakt") group.style.marginBottom=mm(.8);
+      for (const text of row) group.append(node("p","paper-line",text));
+    }
     block.append(group);
   }
   return block;
@@ -107,7 +166,6 @@ export function paintAuthoredCv(page,data,cv) {
   for (const [story,box] of [[side,sideText],[main,mainText]]) {
     Object.assign(story.style,{marginLeft:mm(box.leftMm),width:mm(box.widthMm),paddingTop:mm(box.topMm),
       paddingBottom:mm(story === side ? rail.padding.bottom : mainText.bottom),textAlign:cv.alignment});
-    story.style.setProperty("--cv-section-gap",mm(cv.sectionGap ?? 4));
     story.style.setProperty("--cv-heading",story === side ? cv.railColors.accent : cv.palette.accent);
     story.style.setProperty("--cv-heading-size",pt((story === side ? 11 : 13)*cv.headingScale));
   }
@@ -124,20 +182,26 @@ export function paintAuthoredCv(page,data,cv) {
     Object.assign(photo.style,{position:"absolute",left:mm(cv.photo.x),top:mm(cv.photo.y),zIndex:2});
     page.append(photo);
   }
-  if (data.title) {
+  if (data.title && cv.docTitle.visible) {
     const title = node("h2","paper-title",data.title);
-    title.style.fontSize = pt(18*cv.titleScale);
+    Object.assign(title.style,{fontSize:px(cv.docTitle.sizePx*mainDensity),lineHeight:1.5,
+      letterSpacing:".16em",textTransform:"uppercase",fontWeight:cv.docTitle.bold?"700":"400",
+      fontStyle:cv.docTitle.italic?"italic":"normal",textDecoration:cv.docTitle.underline?"underline":"none",
+      color:cv.docTitle.color ?? cv.palette.muted,marginBottom:px(cv.docTitle.gapPx*mainDensity)});
     main.append(title);
   }
   if (data.name) {
     const name = node("p","paper-name",data.name);
-    name.style.fontSize = pt(26*cv.titleScale);
+    Object.assign(name.style,{fontSize:pt(cv.namePt*mainDensity),lineHeight:1,letterSpacing:"-.025em",
+      fontWeight:cv.nameStyle?.bold===undefined?"760":cv.nameStyle.bold?"700":"400",
+      fontStyle:cv.nameStyle?.italic?"italic":"normal",
+      textDecoration:cv.nameStyle?.underline?"underline":"none",marginBottom:mm(data.subtitle?0:3.3*mainDensity)});
     main.append(name);
   }
   if (data.subtitle) main.append(node("p","paper-line",data.subtitle));
   const contact = [...cv.bodyContact,...cv.personalInfo];
   const owner = key => cv.placements[key] === "side" ? side : main;
-  if (contact.length) owner("kontakt").append(cvGroup(data.contactLabel,[contact],"kontakt"));
+  if (contact.length) owner("kontakt").append(cvGroup(data.contactLabel,[contact],"kontakt",undefined,cv,owner("kontakt")===side));
   for (const section of data.sections) {
     const story=owner(section.key);
     story.append(cvGroup(section.label,section.rows,section.key,

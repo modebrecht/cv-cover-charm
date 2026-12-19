@@ -89,6 +89,8 @@ def main():
                         help="Fail if any of the six Letter anchors move more than 2 mm")
     parser.add_argument("--require-cover-main-parity", action="store_true",
                         help="Fail if any of the five cover anchors differ by more than 2 mm from Main DOCX")
+    parser.add_argument("--require-cv-main-web-parity", action="store_true",
+                        help="Fail if a located CV Web anchor differs by more than 2 mm from Main")
     args = parser.parse_args()
     main_web = json.loads(args.main_web.read_text())
     standalone_web = json.loads(args.standalone_web.read_text())
@@ -105,6 +107,13 @@ def main():
     for name, result in report.items():
         print(f"{name}: {result['within_2mm']}/{result['total']} ≤2 mm; "
               f"{result['located_in_both']} unambiguous correspondences")
+    if args.require_cv_main_web_parity:
+        cv = [row for row in report["main_web_vs_standalone_web"]["rows"] if row["part"] == "cv"]
+        allowed_ambiguity = {"Primarschule"}
+        if len(cv) != 13 or any(row["status"] != "pass" and not
+                               (row["anchor"] in allowed_ambiguity and row["status"] == "ambiguous")
+                               for row in cv):
+            raise SystemExit(f"CV Web anchor regression: {cv}")
     if args.require_cover_main_parity:
         cover = [row for row in report["main_docx_vs_standalone_docx"]["rows"] if row["part"] == "cover"]
         if len(cover) != 5 or any(row["status"] != "pass" for row in cover):

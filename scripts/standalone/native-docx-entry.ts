@@ -5,8 +5,8 @@ import {cvSidebarGeometry,cvSidebarPhotoWidthMm} from "../../src/components/cv/s
 import {resolveDossierChromeSnapshot} from "../../src/lib/dossier-resolved-chrome";
 import {resolveCvPalette} from "../../src/components/cv/cv-paper";
 import {onColorRoles} from "../../src/components/cv/palette";
-import {sidebarPlan,cvVisualPolicy} from "../../src/components/cv/intelligence";
-import {DEFAULT_CV_PLACEMENTS,cvSectionLayout,cvSectionOrder,isCustomSectionKey} from "../../src/components/cv/types";
+import {sidebarPlan,smartNameSize,cvVisualPolicy} from "../../src/components/cv/intelligence";
+import {DEFAULT_CV_PLACEMENTS,CV_DOC_TITLE_DEFAULTS,normalizeCvStructuredRowLayout,cvSectionLayout,cvSectionOrder,isCustomSectionKey} from "../../src/components/cv/types";
 import {resolveCvPhotoPosition} from "../../src/components/cv/photo-place";
 import {dossierPhotoRatio,dossierPhotoCropStyle} from "../../src/lib/dossier-photo";
 import {dossierContactFromCv} from "../../src/lib/dossier-contact-data";
@@ -348,18 +348,27 @@ export function modernAuthoredCv(project: Parameters<typeof modernSidebarProbeSn
     chromePages:[chromePage(0),chromePage(1)],
     bodyContact:[bodyPerson.adresse,bodyPerson.plzOrt,bodyPerson.telefon,bodyPerson.email].map(value=>value.trim()).filter(Boolean),
     placements, palette, railColors, tint, fullRail:frame.id === "column",
+    headingStyle:dossierThemeFor("modern").headingStyle,
+    sectionTitle:{sizePx:design.sectionTitleFontSizePx,gapPx:design.sectionTitleMarginBottomPx,
+      bold:design.sectionTitleBold,italic:design.sectionTitleItalic,underline:design.sectionTitleUnderline,
+      color:design.sectionTitleColor},
+    docTitle:{visible:design.showDocumentTitle!==false,
+      sizePx:Math.max(10,Math.min(48,design.docTitleFontSizePx ?? CV_DOC_TITLE_DEFAULTS.fontSizePx)),
+      gapPx:Math.max(0,Math.min(100,design.docTitleMarginBottomPx ?? CV_DOC_TITLE_DEFAULTS.marginBottomPx)),
+      bold:design.docTitleBold ?? CV_DOC_TITLE_DEFAULTS.bold,italic:design.docTitleItalic,
+      underline:design.docTitleUnderline,color:design.docTitleColor},
+    namePt:p.nameStyle?.fontSizePt ?? smartNameSize([p.vorname,p.nachname].filter(Boolean).join(" "), "modern")*1.2*(design.titleScale ?? 1),
+    nameStyle:p.nameStyle,
+    familyLayouts:Object.fromEntries((cv.data.customSections ?? []).filter(section=>section.preset==="familie")
+      .map(section=>["custom:"+section.id,normalizeCvStructuredRowLayout(section.rowLayout)])),
     languages:cv.data.sprachen.map(row=>({name:row.name.trim(),level:row.niveau.trim()}))
       .filter(row=>row.name || row.level),
     font: FONT_STACKS[design.font ?? "sans"], headingScale:design.headingScale ?? 1,
     bodyScale:design.bodyScale ?? 1, titleScale:design.titleScale ?? 1,
     sideBody:(sidebar.veryCompact ? 8.7 : sidebar.compact ? 9.1 : 9.5)*1.2*(design.bodyScale ?? 1),
-    sideLine:sidebar.veryCompact ? 1.3 : sidebar.compact ? 1.4 : 1.5,
+    sideLine:1.23,
+    sideHeadingPt:(sidebar.veryCompact ? 8.4 : sidebar.compact ? 8.8 : 9.2)*1.2*(design.headingScale ?? 1),
     sideSmall:(sidebar.veryCompact ? 8.2 : sidebar.compact ? 8.6 : 9.1)*1.2*(design.bodyScale ?? 1),
-    sideGaps:{
-      sprachen:sidebar.veryCompact ? 1.1 : sidebar.compact ? 1.5 : 1.9,
-      staerken:sidebar.veryCompact ? .9 : sidebar.compact ? 1.15 : 1.45,
-      hobbys:sidebar.veryCompact ? .8 : sidebar.compact ? 1.05 : 1.35,
-    },
     sectionGap:normalizeCvSectionGapMm(state?.sectionGapMm), alignment:state?.textAlign === "justify" ? "justify" : "left",
     personalInfo:cvPersonalInfoLines(p,design),
     photo:{position:sidebarPhoto ? "sidebar" : position === "free" ? "free" : "main",
@@ -374,7 +383,7 @@ import {letterPageGeometry,visibleLetterAttachments} from "../../src/components/
 import {letterRichHtml} from "../../src/components/letter/rich-text";
 import {usesCompleteLetterFlow} from "../../src/components/letter/complete-body";
 import {resolveLetterPalette,resolveLetterPaperColor} from "../../src/components/letter/letter-paper";
-import {effectiveDossierFont} from "../../src/lib/dossier-theme";
+import {dossierThemeFor,effectiveDossierFont} from "../../src/lib/dossier-theme";
 import {dossierChromePaletteDefaults} from "../../src/lib/dossier-chrome-colors";
 import {dossierHeaderVisualHeightMmForOptions,dossierFooterVisualHeightMmForOptions,effectiveDossierHeaderModeForOptions,hasReducedContinuationHeader} from "../../src/lib/dossier-chrome";
 import {

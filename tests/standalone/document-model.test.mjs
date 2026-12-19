@@ -14,7 +14,7 @@ test("CV follows saved order, deduplicates sections, skips hidden and empty rows
     labels:{schule:"Schulen"},hidden:{sprachen:true},sectionOrder:["erfahrung","custom:projects","erfahrung"],
     schule:[{titel:"Sek A"},{}],erfahrung:[{titel:"Praktikum"}],sprachen:[{name:"Deutsch"}],
     customSections:[{id:"projects",title:"Projekte",entries:[{titel:"Website"}]}]}});
-  assert.deepEqual(cv.sections.map(s=>s.label),["Praktika","Projekte","Schulen"]);
+  assert.deepEqual(cv.sections.map(s=>s.label),["Praktika & Schnuppertage","Projekte","Schulen"]);
   assert.deepEqual(cv.sections.at(-1).rows,[["Sek A"]]);
   assert.deepEqual(cv.sections.at(-1).datedRows,[{date:"",title:"Sek A",place:"",description:""}]);
   assert.deepEqual(cv.contact,["01.01.2010"]);

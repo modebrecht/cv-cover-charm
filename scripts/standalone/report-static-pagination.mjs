@@ -37,7 +37,7 @@ try {
     return {dateWidth:a.width*210/paper.width,gap:(b.left-a.right)*210/paper.width,
       date:date.textContent,title:title.textContent};
   });
-  assert(Math.abs(columns.dateWidth-23)<0.1 && Math.abs(columns.gap-4)<0.1,JSON.stringify(columns));
+  assert(Math.abs(columns.dateWidth-20.7)<0.1 && Math.abs(columns.gap-3.6)<0.1,JSON.stringify(columns));
   assert.equal(columns.date,fixture.cv.data.erfahrung[0].zeit);
   assert.equal(columns.title,fixture.cv.data.erfahrung[0].titel);
   if (variant === "long" || variant === "margins") {

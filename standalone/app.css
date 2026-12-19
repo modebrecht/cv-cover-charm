@@ -62,8 +62,7 @@ footer { color: #455569 }
 .paper-cv-authored { display:grid; grid-template-columns:minmax(0,1fr); padding:0 }
 .cv-authored-rail { position:absolute; pointer-events:none }
 .cv-authored-story { grid-area:1 / 1; position:relative; box-sizing:border-box; align-self:start; min-width:0; display:flow-root }
-.cv-authored-story .paper-rubric { margin:var(--cv-section-gap) 0 0 }
-.cv-authored-story .paper-rubric:first-child { margin-top:0 }
+.cv-authored-story .paper-rubric { display:flow-root; margin:0 }
 .cv-authored-story .paper-rubric .paper-label { font-size:var(--cv-heading-size); color:var(--cv-heading); text-align:left }
 .cv-authored-photo { position:relative; break-inside:avoid }
 
@@ -86,13 +85,14 @@ footer { color: #455569 }
 .letter-authored-body [data-list="plus"]::before { content:"+ " }
 .letter-authored-body [data-list="dot"]::before { content:"· " }
 
-/* A4 roles from the authored Modern main-column entry, not viewport values. */
-.cv-authored-dated { display:grid; grid-template-columns:calc(23 * 100cqw / 210) minmax(0,1fr);
-  gap:calc(4 * 100cqw / 210); margin-bottom:calc(2.4 * 100cqw / 210) }
-.cv-authored-dated [data-cv-entry="date"] { padding-top:calc(.45 * 100cqw / 210); line-height:1.35 }
-.cv-authored-dated [data-cv-entry="title"] { font-weight:700; line-height:1.2 }
-.cv-authored-dated [data-cv-entry="place"] { margin-top:calc(.35 * 100cqw / 210); line-height:1.3 }
-.cv-authored-dated [data-cv-entry="description"] { margin-top:calc(.75 * 100cqw / 210); line-height:1.35 }
+/* Main's 90%-density Modern date track: 23 × .9, gutter 4 × .9. */
+.cv-authored-family { display:grid }
+.cv-authored-dated { display:grid; grid-template-columns:calc(20.7 * 100cqw / 210) minmax(0,1fr);
+  gap:calc(3.6 * 100cqw / 210); margin-bottom:calc(.72 * 100cqw / 210) }
+.cv-authored-dated [data-cv-entry="date"] { padding-top:calc(.405 * 100cqw / 210); line-height:1.35 }
+.cv-authored-dated [data-cv-entry="title"] { font-weight:700; line-height:1.13 }
+.cv-authored-dated [data-cv-entry="place"] { margin-top:calc(.315 * 100cqw / 210); line-height:1.19 }
+.cv-authored-dated [data-cv-entry="description"] { margin-top:calc(.675 * 100cqw / 210); line-height:1.23 }
 .cv-authored-bullet { display:flex; gap:calc(1.7 * 100cqw / 210) }
 
 .paper-cv-authored > .letter-authored-chrome { z-index: 1 }
