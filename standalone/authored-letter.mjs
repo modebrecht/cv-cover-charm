@@ -62,6 +62,8 @@ export function paintChrome(page,letter) {
     if (chrome.borderEnabled) header.style.borderBottom=`${mm(chrome.borderWidthMm)} solid ${chrome.borderColor ?? letter.palette.accent}`;
     if (geometry.effectiveHeaderMode === "contact") {
       const stacked=chrome.headerTextLayout === "stacked";
+      const grouped=citrusChrome?.scope==="cv" && stacked && !letter.reducedContact &&
+        !chromeContent.headerTitle && !chromeContent.headerText;
       const fields=[
         chrome.headerShowName && contact.name,
         !letter.reducedContact && chrome.headerShowAddress && contact.address,
@@ -76,6 +78,44 @@ export function paintChrome(page,letter) {
         transform:`translateY(${mm(chrome.headerContentOffsetYMm ?? 0)})`,
       });
       if (stacked && chrome.headerShowName && contact.name && info.firstElementChild) info.firstElementChild.style.fontWeight="700";
+      if (grouped) {
+        header.style.paddingLeft=mm(letter.citrusContactLeft ?? content.left);
+        header.style.paddingRight=mm(letter.citrusContactRight ?? content.right);
+        info.replaceChildren();
+        info.style.minWidth="0";
+        info.style.overflowWrap="anywhere";
+        if (chrome.headerShowName && contact.name) {
+          const name=element("div",null,contact.name);
+          name.style.fontWeight="600";
+          name.style.marginBottom=mm(.2);
+          info.append(name);
+        }
+        const groups=[
+          chrome.headerShowAddress ? [contact.address,contact.place] : [],
+          [chrome.headerShowPhone && contact.phone,chrome.headerShowEmail && contact.email],
+        ];
+        for (const values of groups) {
+          const group=values.filter(Boolean);
+          if (!group.length) continue;
+          const row=element("div");
+          row.dataset.citrusContactRow="";
+          Object.assign(row.style,{display:"flex",flexWrap:"wrap",opacity:.95});
+          group.forEach((value,i)=>{
+            if (i) {
+              const joiner=element("span",null,separator.trim());
+              joiner.setAttribute("aria-hidden","true");
+              if (chrome.headerInlineSeparator==="space") joiner.style.width="3.5ch";
+              else {
+                joiner.style.marginInline=mm(1.05);
+                joiner.style.opacity=chrome.headerInlineSeparator==="pipe" ? .45 : .58;
+              }
+              row.append(joiner);
+            }
+            row.append(element("span",null,value));
+          });
+          info.append(row);
+        }
+      }
     }
     if (!letter.reducedContact && (chromeContent.headerTitle || chromeContent.headerText)) {
       block(header,"header-custom",[chromeContent.headerTitle,chromeContent.headerText],{color:letter.headerInk,fontSize:pt(9)});

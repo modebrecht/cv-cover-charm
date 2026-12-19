@@ -18,6 +18,15 @@ args = parser.parse_args()
 ns = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
 with ZipFile(args.docx) as archive:
     xml = ET.fromstring(archive.read("word/document.xml"))
+    tag_attr = f"{{{ns['w']}}}val"
+    for file_suffix, field_suffix in (("", ""), ("-first", ".first")):
+        header = ET.fromstring(archive.read(f"word/cv-header{file_suffix}.xml"))
+        expected = [["name"], ["address", "place"], ["phone", "email"]]
+        expected = [[f"cv.header.{field}{field_suffix}" for field in row] for row in expected]
+        actual = [[tag.get(tag_attr) for tag in p.findall(".//w:sdtPr/w:tag", ns)]
+                  for p in header.findall(".//w:p", ns)]
+        assert [tag.get(tag_attr) for tag in header.findall("w:sdt/w:sdtPr/w:tag", ns)] == expected[0]
+        assert [row for row in actual if row] == expected[1:], actual
 
 def word_text(element):
     return " ".join(t.text or "" for t in element.findall(".//w:t", ns))

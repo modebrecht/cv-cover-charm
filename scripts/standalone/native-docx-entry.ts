@@ -330,12 +330,27 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
           row.runs.length===1 && row.runs[0].style.sizePt===14 &&
           row.runs[0].text.length<=52 && !/[\r\n\t]/.test(row.runs[0].text)));
       if (standardContact) {
-        // Match the compact browser contact rhythm without changing body reserve.
-        // Automatic spacing keeps the header made of five editable paragraphs.
-        cv.page.headerDistanceMm=2.2;
-        for (const row of new Set(contactStories.flat())) {
-          row.lineHeight=.95;
-          row.afterMm=0;
+        // Pair the editable address and communication runs without changing
+        // the already measured body reserve.
+        cv.page.headerDistanceMm=7.3;
+        const sep={dot:" · ",icons:" · ",slash:" / ",pipe:" | ",space:"    "}[header.headerInlineSeparator ?? "dot"];
+        for (const rows of new Set(contactStories)) {
+          const [name,address,place,phone,email]=rows;
+          const pair=(first:typeof name,second:typeof name)=>({
+            ...first,id:first.id+".row",fieldControls:true,controlPlacement:"field-runs" as const,
+            runs:[
+              {...first.runs[0],fieldId:first.id},
+              {id:first.id+".separator",text:sep,style:first.runs[0].style},
+              {...second.runs[0],fieldId:second.id},
+            ],
+          });
+          rows.splice(0,rows.length,name,pair(address,place),pair(phone,email));
+          rows.forEach((row,index)=>{
+            row.lineHeight=1.08;
+            row.afterMm=index===0 ? .2 : 0;
+            row.indentMm=Math.max(0,24-cv.page.margins.left);
+          });
+          name.runs[0].style={...name.runs[0].style,bold:true};
         }
       }
     }
@@ -786,6 +801,7 @@ export function supportedAuthoredCv(project: Parameters<typeof modernSidebarProb
     footerInk:chrome.footerTextColor ?? onColorRoles(footer).ink,
     headerHeight:dossierHeaderVisualHeightMmForOptions(chrome,index),
     reducedContact:hasReducedContinuationHeader(chrome,index),
+    citrusContactLeft:saved.cv?.left ?? 24,citrusContactRight:saved.cv?.right ?? 23,
     geometry:{
       effectiveHeaderMode:effectiveDossierHeaderModeForOptions(chrome,index),
       effectiveFooterMode:chrome.footerMode,

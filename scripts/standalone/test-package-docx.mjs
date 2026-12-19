@@ -57,6 +57,10 @@ await citrusCv.last().filter({hasText:"Klassenlehrer"}).waitFor();
 assert.equal(await citrusCv.count(),1);
 assert.equal(await citrusCv.first().locator('[data-cv-story]').count(),1);
 assert.equal(await citrusCv.locator('.citrus-cv-pill').count(),0);
+const citrusContact=citrusCv.locator('[data-citrus-contact-row]');
+assert.deepEqual(await citrusContact.allTextContents(),[
+  "Dorfstrasse 12·4535 Hubersdorf","079 123 45 67·lea.mueller@example.ch",
+]);
 assert.ok(await citrusCv.locator('[data-cv-accent="section"]').count()>0);
 assert.match(await citrusCv.locator('.citrus-original-masthead').evaluate(el=>getComputedStyle(el).backgroundImage),/112deg.*251, 113, 133.*251, 191, 36/);
 assert.match(await citrusCv.locator('.citrus-original-footer').evaluate(el=>getComputedStyle(el).backgroundImage),/90deg.*251, 191, 36.*251, 113, 133/);
