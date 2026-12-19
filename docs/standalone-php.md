@@ -454,3 +454,18 @@ Der feste CV-Test steht neu bei **13/13 statt 12/13** (Browser-Druck gegen Libre
 Die fünf nativen Kontaktabsätze im 32-mm-Standardkopf mit 14 pt bleiben editierbar und übernehmen eine engere, automatische Zeilenhöhe. Das gilt nur für kurze, gestapelte Standardfelder ohne Positions- oder Textanpassungen; die Reserve des CV-Haupttexts bleibt unverändert.
 
 Der separate Kopfzeilentest misst zweidimensional nur innerhalb des Kontaktbands, damit gleichlautender Text im Hauptteil nicht als Treffer zählt. Der Standard-CV verbessert sich von **2/5 auf 5/5 innerhalb von 2 mm**; im langen CV bestehen beide Kopfzeilen (**10/10**). Grösster gemessener Abstand **0,37 statt 6,54 mm** im Standardfall (Browser-Druck gegen LibreOffice-DOCX). CV-Hauptteil inklusive Geburtsdatum weiter 13/13, alle 14 Praktika im Langfall, Titelblatt 4/4 und Brief 6/6 in Standard- und Mischdossier. Statischer Pakettest und zwölf Modultests bestanden. Die separate CV-Titel-/Namenszeile im Hauptteil, Vergleich mit Main und Word Desktop sind damit nicht abgenommen. **0/39 vollständig abgenommen.**
+
+### Citrus: reproduzierbarer Vergleich mit Main
+
+Das Standarddossier aus derselben gespeicherten Testdatei wurde auf Standalone und dem unveränderten Main-Stand `edd62e18933c26670f22901b2b19057d7240ae53` gerendert. Der getrennte Web-Positionslauf misst A4-relative Textanfänge, nicht Buchstabenkanten. Mehrdeutige und fehlende Stellen zählen nicht als Treffer.
+
+| Web-Ansicht: Main ↔ Standalone | Innerhalb von 2 mm |
+| --- | ---: |
+| Titelblatt | 3/4 |
+| Lebenslauf, inkl. Dokumenttitel und Name | 15/15 |
+| Motivationsschreiben | 5/6 |
+| Summe (Standarddossier) | 23/25 |
+
+Offene Web-Stellen: Berufstitel auf dem Titelblatt (2,87 mm) und „begeistert“ im Brief (2,33 mm innerhalb der Zeile; der Absatzanfang ist weiterhin bündig). Web und heruntergeladene PDFs haben je drei Seiten. In der gleichen LibreOffice-Umgebung hat Main DOCX vier Seiten (der CV bricht vor «Sprachen» um), Standalone DOCX drei. Der direkte Standalone-PDF ist gerastert; diese Messung bestätigt dafür nur die Seitenzahl, keine Textkoordinaten. Nächster sinnvoller Positionsvergleich: CV-Dokumenttitel und Name zwischen Standalone-Web und dem bearbeitbaren DOCX. Nicht mit dem guten Web-zu-Web-Ergebnis verwechseln.
+
+Reproduktion: Im statischen Paket `test-package-docx.mjs` ausführen und die Datei `*-citrus-main-probe.json` behalten. Im separaten Checkout des gepinnten Main-Stands die Referenzskripte verwenden und `report-main-pagination.mjs main.docx main.pdf citrus main-web.json` ausführen. Dann auf dem Standalone-Branch `python scripts/standalone/compare-citrus-main-web.py main-web.json *-citrus-main-probe.json`. Pakettest und zwölf Modultests bestanden; Microsoft Word Desktop nicht geprüft. **0/39 vollständig abgenommen.**

@@ -6,7 +6,7 @@ import {createServer} from "vite";
 import tailwindcss from "@tailwindcss/vite";
 
 const root=fileURLToPath(new URL("../../",import.meta.url));
-import {captureModernWebAnchors,screenshotModernWebSheets} from "./modern-anchor-probes.mjs";
+import {captureModernWebAnchors,screenshotModernWebSheets,CITRUS_ANCHORS} from "./modern-anchor-probes.mjs";
 import {citrusQaFixture} from "./citrus-qa-fixture.mjs";
 import {modernQaFixture} from "./modern-qa-fixture.mjs";
 
@@ -46,7 +46,7 @@ try {
     letter:document.querySelectorAll("#root [data-letter-page]").length,
   }));
   if (anchorTarget) writeFileSync(anchorTarget,
-    JSON.stringify(await captureModernWebAnchors(ref,"main"),null,2)+"\n");
+    JSON.stringify(await captureModernWebAnchors(ref,"main",variant==="citrus" ? CITRUS_ANCHORS : undefined),null,2)+"\n");
   if (webImagePrefix) await screenshotModernWebSheets(ref,"main",webImagePrefix);
   const bytes=await ref.evaluate(async()=>{
     const {createSavedDossierDocxNext}=await import("/src/lib/dossier-docx-next-export.ts");

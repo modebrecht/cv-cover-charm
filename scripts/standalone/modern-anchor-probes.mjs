@@ -24,7 +24,14 @@ export async function screenshotModernWebSheets(page,side,prefix) {
   }
 }
 
-export async function captureModernWebAnchors(page,side) {
+export const CITRUS_ANCHORS={
+  cover:["Citrus Titelblatt Test","Dorfstrasse 12","Motivationsschreiben","LM"],
+  letter:["Industriestrasse 8","15.11.2026","Guten Tag Herr Weber","begeistert",
+    "In der Schule arbeite ich","Freundliche Grüsse"],
+  cv:["Citrus Lebenslauf Test","Lea Müller",...MODERN_ANCHORS.cv],
+};
+
+export async function captureModernWebAnchors(page,side,anchorList=MODERN_ANCHORS) {
   return page.evaluate(async({selectors,anchors})=>{
     await document.fonts.ready;
     const docs={};
@@ -49,6 +56,10 @@ export async function captureModernWebAnchors(page,side) {
               range.setStart(node,at);
               range.setEnd(node,at+1);
               const rect=range.getBoundingClientRect();
+              // The same name is also in the Citrus header and footer. Treat
+              // only the main-text instance as the CV name checkpoint.
+              if (kind==="cv" && anchors.cv.includes("Citrus Lebenslauf Test") &&
+                  key==="Lea Müller" && ((rect.y-bounds.y)*scale<32 || (rect.y-bounds.y)*scale>120)) continue;
               if (!rect.width || !rect.height || rect.x<bounds.x-1 || rect.y<bounds.y-1 ||
                 rect.x>=bounds.right || rect.y>=bounds.bottom) continue;
               range.setEnd(node,at+pattern.length);
@@ -64,5 +75,5 @@ export async function captureModernWebAnchors(page,side) {
       docs[kind]={pages:pages.length,matches};
     }
     return docs;
-  },{selectors:sheetSelectors(side),anchors:MODERN_ANCHORS});
+  },{selectors:sheetSelectors(side),anchors:anchorList});
 }

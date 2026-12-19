@@ -1,6 +1,6 @@
 import {citrusQaFixture} from "./citrus-qa-fixture.mjs";
 import {writeFileSync} from "node:fs";
-import {captureModernWebAnchors} from "./modern-anchor-probes.mjs";
+import {captureModernWebAnchors,CITRUS_ANCHORS} from "./modern-anchor-probes.mjs";
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
@@ -64,6 +64,8 @@ for (const [selector,ext] of [['#native-docx','docx'],['#browser-pdf','pdf']]) {
 }
 writeFileSync(file.replace(/\.docx$/,'-citrus-web.json'),
   JSON.stringify(await captureModernWebAnchors(p,"standalone"),null,2)+"\n");
+writeFileSync(file.replace(/\.docx$/,'-citrus-main-probe.json'),
+  JSON.stringify(await captureModernWebAnchors(p,"standalone",CITRUS_ANCHORS),null,2)+"\n");
 await p.pdf({path:file.replace(/\.docx$/,'-citrus-print.pdf'),printBackground:true,preferCSSPageSize:true});
 const long=structuredClone(citrus);
 const sample=long.cv.data.erfahrung[0];
