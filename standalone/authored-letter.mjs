@@ -36,12 +36,27 @@ function divider(parent,color) {
   parent.append(rule);
 }
 export function paintChrome(page,letter) {
-  const {geometry,chrome,contact,chromeContent,headerHeight,fonts}=letter;
+  const {geometry,chrome,contact,chromeContent,headerHeight,fonts,citrusChrome}=letter;
   const {content}=geometry;
   const inset=`0 ${mm(content.right)} 0 ${mm(content.left)}`;
   if (geometry.effectiveHeaderMode !== "none") {
     const header=element("div","letter-authored-chrome letter-authored-header");
     surface(header,letter.header,chrome.headerGradientColor);
+    const citrusHeader=citrusChrome && !chrome.headerBackgroundColor && !chrome.headerGradientColor;
+    if (citrusHeader) {
+      header.style.backgroundColor=citrusChrome.primary;
+      if (citrusChrome.scope==="cv" || geometry.effectiveHeaderMode!=="contact") {
+        const {primary,secondary,paper}=citrusChrome;
+        header.classList.add("citrus-original-masthead");
+        header.style.backgroundImage=`linear-gradient(112deg,${primary} 0%,${primary} 48%,${secondary} 100%)`;
+        header.style.setProperty("--citrus-chrome-paper",paper);
+        for (const shape of ["slice","segment"]) {
+          const motif=element("span","citrus-chrome-"+shape);
+          motif.setAttribute("aria-hidden","true");
+          header.append(motif);
+        }
+      }
+    }
     header.style.height=mm(headerHeight);
     header.style.padding=inset;
     if (chrome.borderEnabled) header.style.borderBottom=`${mm(chrome.borderWidthMm)} solid ${chrome.borderColor ?? letter.palette.accent}`;
@@ -57,7 +72,7 @@ export function paintChrome(page,letter) {
       const info=block(header,"header",stacked ? fields : [fields.join(separator)],{
         fontSize:pt(chrome.headerFontSizePt ?? (stacked ? 8 : 8.5)),
         fontFamily:fonts[chrome.headerFontOverride ?? chrome.textFont] ?? letter.font,
-        color:letter.headerInk,lineHeight:stacked ? 1.08 : 1.18,
+        color:citrusHeader ? chrome.headerTextColor ?? citrusChrome.ink : letter.headerInk,lineHeight:stacked ? 1.08 : 1.18,
         transform:`translateY(${mm(chrome.headerContentOffsetYMm ?? 0)})`,
       });
       if (stacked && chrome.headerShowName && contact.name && info.firstElementChild) info.firstElementChild.style.fontWeight="700";
@@ -69,14 +84,22 @@ export function paintChrome(page,letter) {
   }
   if (geometry.effectiveFooterMode !== "none") {
     const footer=element("div","letter-authored-chrome letter-authored-footer");
-    surface(footer,letter.footer,chrome.footerGradientColor);
+    surface(footer,letter.footer,citrusChrome ? chrome.footerGradientColor : null);
+    if (citrusChrome && !chrome.footerBackgroundColor && !chrome.footerGradientColor) {
+      footer.classList.add("citrus-original-footer");
+      footer.style.backgroundImage=`linear-gradient(90deg,${citrusChrome.secondary},${citrusChrome.primary})`;
+      footer.style.setProperty("--citrus-chrome-paper",citrusChrome.paper);
+    }
     footer.style.height=mm(geometry.footer.height);
     footer.style.padding=inset;
     footer.style.color=letter.footerInk;
     footer.style.fontSize=pt(chrome.footerFontSizePt ?? 8);
     if (chrome.borderEnabled) footer.style.borderTop=`${mm(chrome.borderWidthMm)} solid ${chrome.borderColor ?? letter.palette.accent}`;
     if (geometry.footer.showAttachments) block(footer,"attachments",["Beilagen",...letter.attachments]);
-    else block(footer,"footer",[chromeContent.footerText || contact.name]);
+    else if (citrusChrome && geometry.effectiveFooterMode==="compact") {
+      const caption=[chromeContent.footerTitle,chromeContent.footerText].filter(Boolean).join(" · ");
+      if (caption) block(footer,"footer",[caption]);
+    } else block(footer,"footer",[chromeContent.footerText || contact.name]);
     page.append(footer);
   }
 }

@@ -699,7 +699,7 @@ import {letterRichHtml} from "../../src/components/letter/rich-text";
 import {usesCompleteLetterFlow} from "../../src/components/letter/complete-body";
 import {resolveLetterPalette,resolveLetterPaperColor} from "../../src/components/letter/letter-paper";
 import {dossierThemeFor,effectiveDossierFont} from "../../src/lib/dossier-theme";
-import {dossierChromePaletteDefaults} from "../../src/lib/dossier-chrome-colors";
+import {dossierChromePaletteDefaults,dossierChromePaintSlots} from "../../src/lib/dossier-chrome-colors";
 import {dossierHeaderVisualHeightMmForOptions,dossierFooterVisualHeightMmForOptions,effectiveDossierHeaderModeForOptions,hasReducedContinuationHeader} from "../../src/lib/dossier-chrome";
 import {
   normalizeLetterSpacingMm,DEFAULT_LETTER_CLOSING_GAP_MM,DEFAULT_LETTER_SIGNATURE_GAP_MM,
@@ -726,6 +726,8 @@ export function modernAuthoredLetter(project: Parameters<typeof modernSidebarPro
   const attachments=data.showBeilagen !== false ? visibleLetterAttachments(data) : [];
   return {
     data,design,chrome,contact,chromeContent,geometry,
+    citrusChrome:template==="citrus" && chrome.resolvedPalette?.template==="citrus"
+      ? {scope:"letter",...dossierChromePaintSlots("citrus",chrome.resolvedPalette.colors)} : null,
     palette:resolveLetterPalette(design),paper:resolveLetterPaperColor(design),
     font:effectiveDossierFont(template,design.fontOverride),fonts:FONT_STACKS,
     headerHeight:dossierHeaderVisualHeightMmForOptions(chrome,0),
@@ -778,6 +780,8 @@ export function supportedAuthoredCv(project: Parameters<typeof modernSidebarProb
   const footer=chrome.footerBackgroundColor ?? defaults.footer;
   const chromePage=(index:number)=>({
     chrome,contact,chromeContent,header,footer,fonts:FONT_STACKS,palette,font,
+    citrusChrome:chrome.resolvedPalette?.template==="citrus"
+      ? {scope:"cv",...dossierChromePaintSlots("citrus",chrome.resolvedPalette.colors)} : null,
     headerInk:chrome.headerTextColor ?? onColorRoles(header).ink,
     footerInk:chrome.footerTextColor ?? onColorRoles(footer).ink,
     headerHeight:dossierHeaderVisualHeightMmForOptions(chrome,index),

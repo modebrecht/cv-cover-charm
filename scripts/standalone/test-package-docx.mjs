@@ -58,6 +58,12 @@ assert.equal(await citrusCv.count(),1);
 assert.equal(await citrusCv.first().locator('[data-cv-story]').count(),1);
 assert.equal(await citrusCv.locator('.citrus-cv-pill').count(),0);
 assert.ok(await citrusCv.locator('[data-cv-accent="section"]').count()>0);
+assert.match(await citrusCv.locator('.citrus-original-masthead').evaluate(el=>getComputedStyle(el).backgroundImage),/112deg.*251, 113, 133.*251, 191, 36/);
+assert.match(await citrusCv.locator('.citrus-original-footer').evaluate(el=>getComputedStyle(el).backgroundImage),/90deg.*251, 191, 36.*251, 113, 133/);
+assert.equal((await citrusCv.locator(".citrus-original-footer").textContent()).trim(),"");
+if (process.env.CITRUS_CV_SCREENSHOT)
+  await citrusCv.screenshot({path:process.env.CITRUS_CV_SCREENSHOT,animations:"disabled"});
+
 await p.waitForFunction(()=>!document.querySelector("#native-docx").disabled && !document.querySelector("#browser-pdf").disabled);
 for (const [selector,ext] of [['#native-docx','docx'],['#browser-pdf','pdf']]) {
   const [result]=await Promise.all([p.waitForEvent('download',{timeout:15000}).catch(async error=>{console.error(await p.locator("#status").textContent());throw error}),p.locator(selector).click()]);
