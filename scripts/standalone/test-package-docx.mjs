@@ -81,6 +81,7 @@ await longCitrusPdf.saveAs(file.replace(/\.docx$/,'-citrus-long.pdf'));
 const [longCitrusDocx]=await Promise.all([p.waitForEvent('download',{timeout:15000}),
   p.locator('#native-docx').click()]);
 await longCitrusDocx.saveAs(file.replace(/\.docx$/,'-citrus-long.docx'));
+await p.pdf({path:file.replace(/\.docx$/,'-citrus-long-print.pdf'),printBackground:true,preferCSSPageSize:true});
 citrus.cv.portableState.layout='modern';
 await importProject(citrus);
 await p.waitForFunction(()=>document.querySelector("#native-docx").disabled && document.querySelector("#browser-pdf").disabled);

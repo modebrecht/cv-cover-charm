@@ -319,6 +319,25 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       if (first>=continuation && first<cv.page.margins.top) {
         applyFlowPageTops(cv,{firstMm:first,continuationMm:continuation});
       }
+      const contactStories=[cv.header,cv.firstHeader ?? cv.header];
+      const standardContact=!header.headerDifferentFirstPage && header.headerTextLayout==="stacked" &&
+        !header.headerContentOffsetYMm && !header.headerFontOverride &&
+        opening.headerHeight===32 && header.headerFontSizePt===14 &&
+        !opening.chromeContent.headerTitle && !opening.chromeContent.headerText &&
+        !Object.keys(source.settings.fieldStyles ?? {}).some(id=>id.startsWith("cv.")) &&
+        contactStories.every(rows=>rows.length===5 && rows.every((row,i)=>
+          row.id.replace(/\.first$/,"") === "cv.header."+["name","address","place","phone","email"][i] &&
+          row.runs.length===1 && row.runs[0].style.sizePt===14 &&
+          row.runs[0].text.length<=52 && !/[\r\n\t]/.test(row.runs[0].text)));
+      if (standardContact) {
+        // Match the compact browser contact rhythm without changing body reserve.
+        // Automatic spacing keeps the header made of five editable paragraphs.
+        cv.page.headerDistanceMm=2.2;
+        for (const row of new Set(contactStories.flat())) {
+          row.lineHeight=.95;
+          row.afterMm=0;
+        }
+      }
     }
     const stockBody=useAuthoredWidth && (cvDesign.bodyScale ?? 1)===1 &&
         (cvDesign.headingScale ?? 1)===1 &&
