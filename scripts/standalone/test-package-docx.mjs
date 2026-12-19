@@ -21,7 +21,7 @@ const importProject=payload=>p.locator('#load').setInputFiles({name:'local.json'
 await importProject({...fixture,letter:{...fixture.letter,design:{...fixture.letter.design,template:'citrus'}}});
 assert.equal(await button.isEnabled(),false);
 await importProject(fixture);
-assert.equal(await button.isEnabled(),true);
+await p.waitForFunction(()=>!document.querySelector("#native-docx").disabled);
 await p.locator('#cover-beruf').fill('Informatikerin EFZ');
 const [download]=await Promise.all([p.waitForEvent('download'),button.click()]);
 assert.equal(download.suggestedFilename(),'cvcc-modern-dossier-beta.docx');

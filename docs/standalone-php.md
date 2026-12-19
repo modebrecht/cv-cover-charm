@@ -110,3 +110,24 @@ Geprüft gegen Main: Standardränder bei 390 px und gespeicherte benutzerdefinie
 ```sh
 node scripts/standalone/test-letter-against-main.mjs http://127.0.0.1:8000/bo/
 ```
+
+### Modern-Seitenbruch: Ursache auf den nativen CV eingegrenzt
+
+Gleiche Modern-Beispieldatei mit drei Dokumentteilen auf Main (`edd62e18`) und auf dem statischen Stand (`69ef8b5a`), mit produktiven Main-Layoutschaltern und derselben LibreOffice-Installation:
+
+| Weg | Seiten |
+| --- | ---: |
+| Main Web-Ansicht | 3 (je eine pro Dokumentteil) |
+| Main PDF-Download | 3 |
+| Main DOCX, in LibreOffice gerendert | 3 |
+| Standalone PDF-Download | 3 |
+| Standalone DOCX, in LibreOffice gerendert | 4 |
+
+Die vierte Seite ist **keine Leerseite**: Sie enthält den Rest der Stärken und die Referenzen. Die DOCX-Seiteneinstellungen geben dem CV im statischen Export oben und unten zusammen rund 50 mm weniger Platz als Main (80/26,7 mm statt 52/5 mm). Das ist ein konkreter Anhaltspunkt, kein Nachweis, dass nur die Ränder verantwortlich sind: Main nutzt auch vermessene Kopf-/Fussbereiche und einen anderen nativen Sidebar-Aufbau. Nächster Schritt: Satzspiegel und Header-/Footer-Reserve aus dem Browser an das native Modell übergeben, nicht pauschal verkleinern oder Text entfernen. Danach die Seitenzahl und die Position der betroffenen Rubriken erneut prüfen. Microsoft Word Desktop nicht geprüft. Abnahme weiterhin 0/39.
+
+```sh
+# Nur lokal für QA; die React-Referenz gehört nicht zum Hosting-Paket.
+node scripts/standalone/report-main-pagination.mjs /tmp/main-reference.docx /tmp/main-reference.pdf
+soffice --headless --convert-to pdf --outdir /tmp/docx-reference /tmp/main-reference.docx
+pdfinfo /tmp/docx-reference/main-reference.pdf
+```
