@@ -1,5 +1,7 @@
 import {paintChrome} from "./authored-letter.mjs";
 
+import {citrusDateRailMm,citrusLanguageRailMm} from "./citrus-cv-rails.mjs";
+
 const mm = value => `${value*100/210}cqw`;
 const pt = value => mm(value*25.4/72);
 const px = value => mm(value*25.4/96);
@@ -11,6 +13,10 @@ function node(tag,klass,text) {
   el.className = klass;
   if (text) el.textContent = text;
   return el;
+}
+function applyCitrusRail(group,rail) {
+  group.style.gridTemplateColumns=`${mm(rail.label)} minmax(0,1fr)`;
+  group.style.columnGap=mm(rail.gap);
 }
 function cvGroup(title,lines,key,dated,cv,sidebar=false) {
   const block = node("div","paper-rubric");
@@ -67,6 +73,7 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false) {
       }
     } else if (fields) {
       group.classList.add("cv-authored-dated");
+      if (cv.template==="citrus") applyCitrusRail(group,citrusDateRailMm);
       const body=node("div","cv-authored-entry-body");
       const date=node("p","paper-line",fields.date);
       date.dataset.cvEntry="date";
@@ -82,6 +89,7 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false) {
       group.append(date,body);
     } else if (cv.template==="citrus" && key==="sprachen") {
       group.classList.add("citrus-cv-language");
+      applyCitrusRail(group,citrusLanguageRailMm);
       const language=cv.languages?.[i];
       group.append(node("p","paper-line",language?.name),node("p","paper-line",language?.level));
     } else if (cv.template==="citrus" && ["staerken","hobbys"].includes(key)) {

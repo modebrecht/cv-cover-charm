@@ -68,6 +68,11 @@ with fitz.open(args.writer_pdf) as pdf:
                 word_hits, web_hits = cv.search_for(text), web_cv.search_for(text)
                 assert len(word_hits) == len(web_hits) == 1, text
                 assert abs(word_hits[0].x0 - web_hits[0].x0) * 25.4 / 72 < 2, text
+            for text in ("Sekundarschule, Niveau A", "Schnupperlehre Informatik",
+                         "Schnupperlehre Mediamatik", "Muttersprache"):
+                word_hits, web_hits = cv.search_for(text), web_cv.search_for(text)
+                assert len(word_hits) == len(web_hits) == 1, text
+                assert abs(word_hits[0].x0 - web_hits[0].x0) * 25.4 / 72 < 0.5, text
             word_reference, web_reference = cv.search_for("Referenzen"), web_cv.search_for("Referenzen")
             assert len(word_reference) == len(web_reference) == 1
             assert abs(word_reference[0].y0 - web_reference[0].y0) * 25.4 / 72 < 15, "Body rhythm before references"

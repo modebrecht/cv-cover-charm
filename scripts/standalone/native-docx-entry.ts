@@ -1,3 +1,4 @@
+import {citrusDateRailMm,citrusLanguageRailMm} from "../../standalone/citrus-cv-rails.mjs";
 import {CITRUS_COVER_CARD,citrusCvHeadStops} from "../../src/lib/citrus-cv-head";
 import {templateSupported} from "../../standalone/template-support.mjs";
 /** Isolated native export, with no dependency on React or editor browser state. */
@@ -285,6 +286,17 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
         source.settings.cvSectionGapMm===undefined && !Object.keys(source.cv.elementStyles ?? {}).length &&
         !Object.keys(source.settings.fieldStyles ?? {}).some(id=>id.startsWith("cv."))) {
       for (const row of walkBlocks(cv.blocks)) {
+        if (row.kind==="table" && row.rows.length===1 && row.columnWidthsMm?.length===2 &&
+            row.columnWidthsMm[0]===27 && row.columnWidthsMm[1]===null &&
+            row.decoration?.paddingXMm===0) {
+          const rail=/^cv\.entry\.(schule|erfahrung):.+\.dateRail$/.test(row.id) ? citrusDateRailMm
+            : /^cv\.entry\.sprachen:.+\.languageRow$/.test(row.id) ? citrusLanguageRailMm : undefined;
+          const fields=row.rows[0].cells[1];
+          if (rail && fields.length && fields.every(field=>field.kind==="paragraph" && field.indentMm===5)) {
+            row.columnWidthsMm=[rail.label,null];
+            for (const field of fields) if (field.kind==="paragraph") field.indentMm=rail.gap;
+          }
+        }
         if (row.kind!=="paragraph" || row.exactLineHeightPt!==undefined ||
             row.minimumLineHeightPt!==undefined || row.lineHeight!==1.2) continue;
         // The browser body uses roughly 4.5–5 mm rows. Use relative Word
