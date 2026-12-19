@@ -3,6 +3,8 @@ import {jsPDF} from "jspdf";
 
 import {paginateModernCv,createA4MeasureFrame,settleA4Frame,CV_PAGE_LIMIT} from "../../standalone/paginate-modern-cv.mjs";
 
+import {paginateModernLetter} from "../../standalone/paginate-modern-letter.mjs";
+
 const PAGE_LIMIT = CV_PAGE_LIMIT;
 
 // Break in whitespace rather than through letters or photographs.
@@ -50,8 +52,9 @@ export async function renderBrowserPdf(preview) {
   const kinds=["cover","letter","cv"];
   const groups=kinds.map(kind=>children.filter(page=>page.dataset.document===kind));
   const [cover,letter,cv]=groups;
-  if (cover.length!==1 || letter.length!==1 || !cv.length || cv.length>PAGE_LIMIT ||
-    children.length!==2+cv.length ||
+  if (cover.length!==1 || !letter.length || letter.length>PAGE_LIMIT || !cv.length || cv.length>PAGE_LIMIT ||
+    children.length!==1+letter.length+cv.length ||
+    (letter.length>1 && !letter.every((page,i)=>page.dataset.letterPagination==="ready" && page.dataset.letterPage===String(i+1))) ||
     (cv.length>1 && !cv.every((page,i)=>page.dataset.cvPagination==="ready" && page.dataset.cvPage===String(i+1))))
     throw new Error("Für den Direktdownload müssen alle drei Dokumente Modern verwenden.");
   const pages=groups.flat().map(page=>page.cloneNode(true));
@@ -62,11 +65,15 @@ export async function renderBrowserPdf(preview) {
     const margin = Math.round(width*12/210);
     const exportPages = pages.flatMap(page => page.dataset.cvContinuation &&
         page.dataset.cvPagination!=="ready" && Math.ceil(page.getBoundingClientRect().height)>a4Height
-      ? paginateModernCv(page,a4Height,PAGE_LIMIT) : [page]);
+      ? paginateModernCv(page,a4Height,PAGE_LIMIT)
+      : page.matches(".paper-letter-authored") && page.dataset.letterPagination!=="ready"
+        ? paginateModernLetter(page,a4Height) : [page]);
     const jobs = exportPages.map(page=>{
       const height = Math.ceil(page.getBoundingClientRect().height);
       if (page.dataset.cvPage && height>a4Height)
         throw new Error("Die Web-Seiteneinteilung des Lebenslaufs passt nicht in den A4-Export.");
+      if (page.matches(".paper-letter-authored") && height>a4Height)
+        throw new Error("Die Web-Seiteneinteilung des Briefs passt nicht in den A4-Export.");
       if (height > a4Height*PAGE_LIMIT)
         throw new Error("Das Dokument überschreitet das Limit von fünf Seiten. Nutze «Drucken / als PDF speichern».");
       return {page,height,slices:height <= a4Height ? [{from:0,to:height,inset:0}]

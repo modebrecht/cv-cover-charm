@@ -1,3 +1,4 @@
+import {paginateVisibleModernLetter} from "./paginate-modern-letter.mjs";
 import {createModernTextDocx,DOCX_MIME} from "./docx.mjs";
 import {paginateVisibleModernCv} from "./paginate-modern-cv.mjs";
 import {renderDocuments} from "./document-view.mjs";
@@ -62,6 +63,14 @@ function refreshPreview() {
     if (cvSheet.parentElement!==preview) return;
     cvPagesNote.textContent="Der Lebenslauf passt nicht in die automatische A4-Einteilung. Alle Einträge bleiben unten sichtbar.";
     cvPagesNote.hidden=false;
+  });
+  const letterPagesNote = document.querySelector("#letter-pages-note");
+  letterPagesNote.hidden = true;
+  const letterSheet = preview.querySelector('.paper-letter-authored[data-document="letter"]');
+  if (letterSheet) paginateVisibleModernLetter(letterSheet).catch(error => {
+    if (letterSheet.parentElement !== preview) return;
+    letterPagesNote.textContent = error.message + " Der Text bleibt unten vollständig sichtbar.";
+    letterPagesNote.hidden = false;
   });
   print.disabled = count === 0;
   docx.disabled = count === 0;
