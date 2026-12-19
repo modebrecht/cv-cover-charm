@@ -1,4 +1,4 @@
-import {CITRUS_COVER_CARD} from "../../src/lib/citrus-cv-head";
+import {CITRUS_COVER_CARD,citrusCvHeadStops} from "../../src/lib/citrus-cv-head";
 import {templateSupported} from "../../standalone/template-support.mjs";
 /** Isolated native export, with no dependency on React or editor browser state. */
 import {captureCoverAnchorFlow,captureCoverTextMetrics,resolveLayout} from "../../src/components/cover/resolve";
@@ -551,7 +551,10 @@ export function supportedAuthoredCv(project: Parameters<typeof modernSidebarProb
   const photoPlace=normalizeCvPhotoPlacement(state?.photoPlacement);
   const position=resolveCvPhotoPosition(photoPlace,{template:"citrus",layout:"classic",legacyMirrored:state?.infoPosition==="mirrored" || state?.mirrored===true});
   return {
-    template:"citrus",palette,colors,font,mainText:cvBox(0),continuationGeometry:{mainText:cvBox(1)},
+    template:"citrus",palette,colors,font,softHead:citrusCvHeadStops(colors,design.paperColor,design.bgOpacity),
+    tighterHeader:Array.from([p.vorname,p.nachname].filter(Boolean).join(" ")).length<=32 &&
+      !!([body.adresse,body.plzOrt,body.telefon,body.email].some(v=>v.trim()) || cvPersonalInfoLines(p,design).length),
+    mainText:cvBox(0),continuationGeometry:{mainText:cvBox(1)},
     chromePages:[chromePage(0),chromePage(1)],
     bodyContact:[body.adresse,body.plzOrt,body.telefon,body.email].map(v=>v.trim()).filter(Boolean),
     personalInfo:cvPersonalInfoLines(p,design),contactVisible:!cv.data.hidden?.kontakt,
@@ -563,10 +566,11 @@ export function supportedAuthoredCv(project: Parameters<typeof modernSidebarProb
     namePt:p.nameStyle?.fontSizePt ?? smartNameSize([p.vorname,p.nachname].filter(Boolean).join(" "),"classic")*1.2*(design.titleScale ?? 1),
     nameStyle:p.nameStyle,alignment:state?.textAlign==="justify"?"justify":"left",
     rubric:resolveCvRubricOptions(design),bodyScale:design.bodyScale ?? 1,headingScale:design.headingScale ?? 1,
+    languages:cv.data.sprachen.filter(row=>row.name.trim() || row.niveau.trim()).map(row=>({name:row.name,level:row.niveau})),
     familyLayouts:Object.fromEntries((cv.data.customSections ?? []).filter(section=>section.preset==="familie")
       .map(section=>["custom:"+section.id,normalizeCvStructuredRowLayout(section.rowLayout)])),
     sectionGap:normalizeCvSectionGapMm(state?.sectionGapMm),
-    photo:{src:p.foto,shape:shape.shape,width:photoPlace.widthMm,ratio:dossierPhotoRatio(shape.shape),crop:dossierPhotoCropStyle(shape),
+    photo:{src:p.foto,shape:shape.shape,width:30*.9,ratio:dossierPhotoRatio(shape.shape),crop:dossierPhotoCropStyle(shape),
       borderWidth:shape.borderWidth,borderColor:photoPlace.frameColor,position},
   };
 }

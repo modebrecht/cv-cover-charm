@@ -7,11 +7,12 @@ import tailwindcss from "@tailwindcss/vite";
 
 const root=fileURLToPath(new URL("../../",import.meta.url));
 import {captureModernWebAnchors,screenshotModernWebSheets} from "./modern-anchor-probes.mjs";
+import {citrusQaFixture} from "./citrus-qa-fixture.mjs";
 import {modernQaFixture} from "./modern-qa-fixture.mjs";
 
 const [target,pdfTarget,variant,anchorTarget,webImagePrefix]=process.argv.slice(2);
 if (!target) throw new Error("Pass a path for the Main reference DOCX.");
-const fixture=modernQaFixture(variant);
+const fixture=variant==="citrus" ? citrusQaFixture() : modernQaFixture(variant);
 const server=await createServer({
   root,mode:"production",configFile:false,optimizeDeps:{noDiscovery:true,include:["react","react-dom","react-dom/client","react/jsx-runtime","react/jsx-dev-runtime","lucide-react","jspdf","html2canvas-pro"]},resolve:{alias:{"@":join(root,"src")}},
   esbuild:{jsx:"automatic"},

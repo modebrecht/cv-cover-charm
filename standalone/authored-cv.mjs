@@ -79,6 +79,16 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false) {
         body.append(field);
       }
       group.append(date,body);
+    } else if (cv.template==="citrus" && key==="sprachen") {
+      group.classList.add("citrus-cv-language");
+      const language=cv.languages?.[i];
+      group.append(node("p","paper-line",language?.name),node("p","paper-line",language?.level));
+    } else if (cv.template==="citrus" && ["staerken","hobbys"].includes(key)) {
+      group.classList.add("cv-authored-bullet","citrus-cv-bullet");
+      const bullet=node("span","","•");
+      bullet.setAttribute("aria-hidden","true");
+      bullet.style.color=cv.palette.accent;
+      group.append(bullet,node("p","paper-line",row[0]));
     } else if (!sidebar && key==="referenzen") {
       for (const [index,text] of row.entries()) {
         const field=node("p","paper-line",text);
@@ -225,6 +235,8 @@ export function paintCitrusCv(page,data,cv) {
   page.style.color=cv.palette.ink;
   page.style.setProperty("--citrus-primary",cv.colors.primary);
   page.style.setProperty("--citrus-secondary",cv.colors.secondary);
+  if (cv.softHead)
+    page.style.setProperty("--citrus-soft-head",`linear-gradient(105deg,#${cv.softHead.start},#${cv.softHead.end})`);
   const story=node("div","cv-authored-story");
   story.dataset.cvStory="main";
   const box=cv.mainText;
@@ -232,6 +244,7 @@ export function paintCitrusCv(page,data,cv) {
     paddingBottom:mm(box.bottom),fontSize:pt(11.4*cv.bodyScale),lineHeight:1.35,textAlign:cv.alignment});
   story.style.setProperty("--cv-heading",cv.palette.accent);
   const header=node("header","citrus-cv-header");
+  if (cv.tighterHeader) header.classList.add("citrus-cv-compact-contact");
   const photo=photoElement(cv.photo);
   if (photo) {
     if (cv.photo.position==="right") header.style.flexDirection="row-reverse";
@@ -240,12 +253,12 @@ export function paintCitrusCv(page,data,cv) {
   const identity=node("div","citrus-cv-identity");
   if (data.title && cv.titleVisible) {
     const title=node("h2","citrus-cv-label",data.title);
-    Object.assign(title.style,{fontSize:px(cv.titleSizePx),marginBottom:px(cv.titleGapPx)});
+    Object.assign(title.style,{fontSize:px(cv.titleSizePx*.9*1.22),marginBottom:mm(2.8*.9*1.22)});
     identity.append(title);
   }
   if (data.name) {
     const name=node("p","citrus-cv-name",data.name);
-    Object.assign(name.style,{fontSize:pt(cv.namePt),
+    Object.assign(name.style,{fontSize:pt(cv.namePt*.9),
       fontWeight:cv.nameStyle?.bold===undefined?"750":cv.nameStyle.bold?"700":"400",
       fontStyle:cv.nameStyle?.italic?"italic":"normal",textDecoration:cv.nameStyle?.underline?"underline":"none"});
     identity.append(name);

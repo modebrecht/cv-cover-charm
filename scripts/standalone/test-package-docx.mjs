@@ -1,3 +1,6 @@
+import {citrusQaFixture} from "./citrus-qa-fixture.mjs";
+import {writeFileSync} from "node:fs";
+import {captureModernWebAnchors} from "./modern-anchor-probes.mjs";
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
@@ -27,13 +30,7 @@ const [download]=await Promise.all([p.waitForEvent('download',{timeout:10000}).c
 assert.equal(download.suggestedFilename(),'cvcc-modern-dossier-beta.docx');
 await download.saveAs(file);
 await p.getByText('Word-Dossier erstellt.').waitFor();
-const mixed=structuredClone(fixture);
-mixed.cover.template='citrus';
-mixed.cover.colors.citrus={primary:'#b94a60',secondary:'#efa63a',bg:'#fffdf9'};
-mixed.cover.data.beruf='Citrus Titelblatt Test';
-mixed.letter.design.template='citrus';
-mixed.letter.design.colors={};
-mixed.letter.data.betreff='Citrus Mischdossier Test';
+const mixed=citrusQaFixture({mixedOnly:true});
 await importProject(mixed);
 await p.locator('#preview [data-document="letter"][data-template="citrus"]').waitFor();
 const citrusCover=p.locator('#preview [data-document="cover"][data-template="citrus"]');
@@ -52,17 +49,12 @@ for (const [selector,ext] of [['#native-docx','docx'],['#browser-pdf','pdf']]) {
 // Browser print keeps searchable text for position comparison with Writer.
 await p.evaluate(()=>document.fonts.ready.then(()=>true));
 await p.pdf({path:file.replace(/\.docx$/,'-mixed-print.pdf'),printBackground:true,preferCSSPageSize:true});
-const citrus=structuredClone(mixed);
-citrus.cv.design.template='citrus';
-citrus.cv.design.colors={primary:'#b94a60',secondary:'#efa63a',accent:'#914658',ink:'#3f1d2b',bg:'#fffdf9'};
-citrus.cv.data.titel='Citrus Lebenslauf Test';
-citrus.cv.design.showDocumentTitle=true;
-citrus.cv.portableState.layout='classic';
+const citrus=citrusQaFixture();
 await importProject(citrus);
 const citrusCv=p.locator('#preview [data-document="cv"][data-template="citrus"]');
 await citrusCv.getByText('Citrus Lebenslauf Test',{exact:true}).waitFor();
 await citrusCv.last().filter({hasText:"Klassenlehrer"}).waitFor();
-assert.equal(await citrusCv.count(),2);
+assert.equal(await citrusCv.count(),1);
 assert.equal(await citrusCv.first().locator('[data-cv-story]').count(),1);
 assert.equal(await citrusCv.locator('.citrus-cv-pill').count(),0);
 await p.waitForFunction(()=>!document.querySelector("#native-docx").disabled && !document.querySelector("#browser-pdf").disabled);
@@ -70,6 +62,9 @@ for (const [selector,ext] of [['#native-docx','docx'],['#browser-pdf','pdf']]) {
   const [result]=await Promise.all([p.waitForEvent('download',{timeout:15000}).catch(async error=>{console.error(await p.locator("#status").textContent());throw error}),p.locator(selector).click()]);
   await result.saveAs(file.replace(/\.docx$/,'-citrus.'+ext));
 }
+writeFileSync(file.replace(/\.docx$/,'-citrus-web.json'),
+  JSON.stringify(await captureModernWebAnchors(p,"standalone"),null,2)+"\n");
+await p.pdf({path:file.replace(/\.docx$/,'-citrus-print.pdf'),printBackground:true,preferCSSPageSize:true});
 citrus.cv.portableState.layout='modern';
 await importProject(citrus);
 await p.waitForFunction(()=>document.querySelector("#native-docx").disabled && document.querySelector("#browser-pdf").disabled);
