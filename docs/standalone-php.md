@@ -283,3 +283,9 @@ Nächster Schritt: Schule, Praktika, Sprachen, Stärken und Referenzen im Editor
 ```sh
 node scripts/standalone/test-new-modern-dossier.mjs http://127.0.0.1:8000/bo/ /tmp/modern-neu
 ```
+
+### Lebenslauf: Einträge im Browser bearbeiten
+
+- Schulbildung, Praktika, Sprachen, Hobbys, Stärken und Referenzen lassen sich ohne JSON-Vorlage erfassen, bearbeiten, verschieben und entfernen. Änderungen werden lokal gespeichert. Strukturierte IDs und unbekannte Felder bleiben erhalten; ältere positionsbasierte Hobbys-/Stärken-IDs wandern mit ihren Zeilen.
+- Geprüft: 12 Komponententests und 390-px-Browsertest (alle sechs Rubriken, Verschieben/Entfernen, Reload, JSON, Web-Ansicht, PDF/DOCX-Download ohne externe Requests). PDF und in LibreOffice geöffnete DOCX je drei Seiten; alle sechs Testeinträge sind im nativen DOCX enthalten. Word Desktop und volle Vorlagen-Abnahme bleiben offen (0/39).
+- Als Nächstes lokale Fotoauswahl ohne Versand mit Vorschau, gespeichertem JSON und Export prüfen.

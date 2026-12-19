@@ -41,6 +41,27 @@ try {
     "#letter-unterschrift":"Mira Testperson",
   };
   for (const [field,text] of Object.entries(fields)) await page.locator(field).fill(text);
+  const cvRows={
+    schule:{zeit:"2022–2026",titel:"Sekundarschule Testtal",ort:"Solothurn"},
+    erfahrung:{zeit:"2026",titel:"Schnuppertag Testwerk",beschreibung:"Webseiten getestet"},
+    sprachen:{name:"Spanisch",niveau:"B2"},
+    hobbys:{line:"Modellflug"},
+    staerken:{line:"Sorgfältiges Arbeiten"},
+    referenzen:{name:"Jan Testperson",funktion:"Berufsbildner",kontakt:"032 555 01 00"},
+  };
+  for (const [key,values] of Object.entries(cvRows)) {
+    const list=page.locator("#cv-list-"+key);
+    await list.locator("..").locator("summary").click();
+    await list.locator("[data-add]").click();
+    for (const [field,value] of Object.entries(values))
+      await page.locator(`#cv-${key}-0-${field}`).fill(value);
+  }
+  const hobbies=page.locator("#cv-list-hobbys");
+  await hobbies.locator("[data-add]").click();
+  await page.locator("#cv-hobbys-1-line").fill("Zeichnen");
+  await hobbies.locator('[data-row="1"]').getByRole("button",{name:"Nach oben"}).click();
+  assert.equal(await page.locator("#cv-hobbys-0-line").inputValue(),"Zeichnen");
+  await hobbies.locator('[data-row="0"]').getByRole("button",{name:"Entfernen"}).click();
   await page.reload();
   for (const [field,text] of Object.entries(fields)) assert.equal(await page.locator(field).inputValue(),text);
   await page.locator('#preview [data-cv-pagination="ready"]').waitFor();
@@ -49,6 +70,19 @@ try {
   assert.equal(saved.letter.data.empfaengerFirma,"Testwerk GmbH");
   assert.equal(saved.cv.data.person.geburtsdatum,"10.02.2011");
   assert.doesNotMatch(JSON.stringify(saved),noDemo);
+  for (const [key,values] of Object.entries(cvRows)) {
+    const savedRow=saved.cv.data[key][0];
+    if ("line" in values) assert.equal(savedRow,values.line);
+    else {
+      assert.ok(savedRow.id);
+      for (const [field,value] of Object.entries(values)) assert.equal(savedRow[field],value);
+    }
+    assert.equal(saved.cv.data[key].length,1);
+  }
+  const cvPreview=await page.locator('#preview [data-document="cv"]').allTextContents();
+  for (const token of ["Sekundarschule Testtal","Schnuppertag Testwerk","Spanisch","Modellflug","Sorgfältiges Arbeiten","Jan Testperson"])
+    assert.ok(cvPreview.join(" ").includes(token),token);
+  assert.ok(!cvPreview.join(" ").includes("Zeichnen"));
   await clickDownload("#browser-pdf","pdf");
   await clickDownload("#native-docx","docx");
 

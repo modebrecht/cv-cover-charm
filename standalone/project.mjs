@@ -70,3 +70,64 @@ export function serializeProject(project, stamp = new Date()) {
   const next = {...project, savedAt: stamp.toISOString()};
   return JSON.stringify(next, null, 2) + "\n";
 }
+
+const datedFields = {zeit:"Zeitraum",titel:"Titel",ort:"Schule, Betrieb oder Ort",beschreibung:"Beschreibung"};
+export const CV_LISTS = Object.freeze({
+  schule:["Schulbildung",datedFields],
+  erfahrung:["Praktika & Schnuppertage",datedFields],
+  sprachen:["Sprachen",{name:"Sprache",niveau:"Niveau"}],
+  hobbys:["Hobbys & Interessen",null],
+  staerken:["Stärken",null],
+  referenzen:["Referenzen",{name:"Name",funktion:"Funktion",kontakt:"Kontakt",email:"E-Mail",zusatz:"Zusatz"}],
+});
+
+let listSequence = 0;
+export function editCvList(project, key, action) {
+  const data = project?.cv?.data;
+  if (!record(data) || !own(CV_LISTS,key)) throw new Error("Diese Rubrik ist nicht verfügbar.");
+  const rows = own(data,key) ? data[key] : [];
+  if (!Array.isArray(rows)) throw new Error("Die Rubrik ist nicht als Liste gespeichert.");
+  const fields = CV_LISTS[key][1];
+  const {type,index,field,value,direction} = action;
+  if (type !== "add" && (!Number.isInteger(index) || index < 0 || index >= rows.length))
+    throw new Error("Dieser Eintrag fehlt.");
+  const next = [...rows];
+  let ids;
+  if (!fields && type !== "edit") {
+    if (own(data,"lineIds") && !record(data.lineIds)) throw new Error("Die Zeilen-IDs konnten nicht übernommen werden.");
+    const saved = data.lineIds?.[key];
+    if (saved !== undefined && !Array.isArray(saved)) throw new Error("Die Zeilen-IDs konnten nicht übernommen werden.");
+    const used = new Set();
+    // Match Main's positional fallback before changing the order.
+    ids = rows.map((_,i) => {
+      const prior = typeof saved?.[i] === "string" ? saved[i].trim() : "";
+      let id = prior && !used.has(prior) ? prior : String(i);
+      while (used.has(id)) id = "line:" + id;
+      used.add(id);
+      return id;
+    });
+  }
+  if (type === "add") {
+    let id;
+    do { id = "static-" + Date.now().toString(36) + "-" + (++listSequence).toString(36); }
+    while (ids?.includes(id) || rows.some(row => row?.id === id));
+    next.push(fields ? {id,...Object.fromEntries(Object.keys(fields).map(k => [k,""]))} : "");
+    ids?.push(id);
+  } else if (type === "edit") {
+    const row = rows[index];
+    if (typeof value !== "string" || (fields
+      ? !record(row) || !own(fields,field) || (own(row,field) && typeof row[field] !== "string")
+      : typeof row !== "string")) throw new Error("Dieses Feld kann nicht geändert werden.");
+    next[index] = fields ? {...row,[field]:value} : value;
+  } else if (type === "remove") {
+    next.splice(index,1);
+    ids?.splice(index,1);
+  } else if (type === "move" && (direction === 1 || direction === -1)) {
+    const to = index + direction;
+    if (to < 0 || to >= rows.length) throw new Error("Der Eintrag ist bereits am Rand der Liste.");
+    [next[index],next[to]] = [next[to],next[index]];
+    if (ids) [ids[index],ids[to]] = [ids[to],ids[index]];
+  } else throw new Error("Diese Änderung ist nicht verfügbar.");
+  return {...project,cv:{...project.cv,data:{...data,[key]:next,
+    ...(ids ? {lineIds:{...data.lineIds,[key]:ids}} : {})}}};
+}

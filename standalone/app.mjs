@@ -1,7 +1,7 @@
 import {createModernTextDocx,DOCX_MIME} from "./docx.mjs";
 import {paginateVisibleModernCv} from "./paginate-modern-cv.mjs";
 import {renderDocuments} from "./document-view.mjs";
-import {createBlankModernProject,parseProject,setText,serializeProject} from "./project.mjs";
+import {CV_LISTS,createBlankModernProject,editCvList,parseProject,setText,serializeProject} from "./project.mjs";
 
 const storageKey = "cvcc-standalone:v1:" + new URL("./", location.href).pathname;
 const input = document.querySelector("#load");
@@ -78,6 +78,79 @@ function saveLocal(next, message) {
   try { localStorage.setItem(storageKey, serializeProject(project)); announce(message); }
   catch { announce("Browser-Speicher nicht verfügbar oder voll. Sichere deinen Stand als JSON."); }
 }
+function renderCvList(key, label, fields) {
+  const details = document.createElement("details");
+  details.className = "cv-edit-list";
+  const summary = document.createElement("summary");
+  const list = document.createElement("div");
+  list.id = "cv-list-" + key;
+  details.append(summary,list);
+  function button(text, action, disabled = false) {
+    const control = document.createElement("button");
+    control.type = "button";
+    control.textContent = text;
+    control.disabled = disabled;
+    control.addEventListener("click",() => {
+      try {
+        saveLocal(editCvList(project,key,action),"Änderung im Browser gespeichert.");
+        refreshPreview();
+        draw();
+        const index = action.type === "move" ? action.index + action.direction :
+          action.type === "add" ? project.cv.data[key].length - 1 : action.index;
+        (list.querySelector(`[data-row="${index}"] input, [data-row="${index}"] textarea`)
+          ?? list.querySelector("[data-add]"))?.focus();
+      } catch (error) { announce(error.message); }
+    });
+    return control;
+  }
+  function draw() {
+    const data = project.cv.data;
+    const rows = Object.hasOwn(data,key) ? data[key] : [];
+    list.replaceChildren();
+    summary.textContent = Array.isArray(rows) ? `${label} (${rows.length})` : label;
+    if (!Array.isArray(rows)) {
+      list.textContent = "Importierte Daten bleiben unverändert.";
+      return;
+    }
+    rows.forEach((row,index) => {
+      const group = document.createElement("fieldset");
+      group.dataset.row = index;
+      const legend = document.createElement("legend");
+      legend.textContent = "Eintrag " + (index + 1);
+      group.append(legend);
+      for (const [field,caption] of Object.entries(fields ?? {line:"Text"})) {
+        const value = fields ? row?.[field] : row;
+        if (fields && (!row || typeof row !== "object" || Array.isArray(row))) continue;
+        if (value !== undefined && typeof value !== "string") continue;
+        const title = document.createElement("label");
+        const control = document.createElement(["beschreibung","kontakt","zusatz"].includes(field) ? "textarea" : "input");
+        control.id = `cv-${key}-${index}-${field}`;
+        title.htmlFor = control.id;
+        title.textContent = caption;
+        control.value = value ?? "";
+        control.addEventListener("input",() => {
+          try {
+            saveLocal(editCvList(project,key,{type:"edit",index,field,value:control.value}),"Änderung im Browser gespeichert.");
+            refreshPreview();
+          } catch (error) { announce(error.message); }
+        });
+        group.append(title,control);
+      }
+      const actions = document.createElement("div");
+      actions.className = "cv-row-actions";
+      actions.append(button("Nach oben",{type:"move",index,direction:-1},index === 0),
+        button("Nach unten",{type:"move",index,direction:1},index === rows.length - 1),
+        button("Entfernen",{type:"remove",index}));
+      group.append(actions);
+      list.append(group);
+    });
+    const add = button("Eintrag hinzufügen",{type:"add"});
+    add.dataset.add = "";
+    list.append(add);
+  }
+  draw();
+  return details;
+}
 function render() {
   documents.replaceChildren();
   refreshPreview();
@@ -114,6 +187,9 @@ function render() {
         try { saveLocal(setText(project,part,path,field.value),"Änderung im Browser gespeichert."); refreshPreview(); }
         catch (error) { announce(error.message); }
       });
+    }
+    if (part === "cv") for (const [key,[label,fields]] of Object.entries(CV_LISTS)) {
+      section.append(renderCvList(key,label,fields));
     }
     documents.append(section);
   }
