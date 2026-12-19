@@ -246,6 +246,7 @@ export function paintCitrusCv(page,data,cv) {
   story.style.setProperty("--cv-heading",cv.palette.accent);
   story.style.setProperty("--citrus-body-scale",cv.bodyScale);
   const header=node("header","citrus-cv-header");
+  header.style.gap=mm(cv.photo.gapMm);
   if (cv.tighterHeader) header.classList.add("citrus-cv-compact-contact");
   const photo=photoElement(cv.photo);
   if (photo) {

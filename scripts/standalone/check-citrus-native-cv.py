@@ -3,6 +3,7 @@
 Inputs: the -citrus.docx from test-package-docx.mjs and its Writer PDF.
 """
 import argparse
+import math
 import xml.etree.ElementTree as ET
 from zipfile import ZipFile
 
@@ -11,6 +12,7 @@ import fitz
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("docx")
 parser.add_argument("writer_pdf")
+parser.add_argument("--web-print", help="Optional static -citrus-print.pdf for position checks")
 args = parser.parse_args()
 ns = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
 with ZipFile(args.docx) as archive:
@@ -52,5 +54,17 @@ with fitz.open(args.writer_pdf) as pdf:
     assert abs(title[0].x0 - birth[0].x0) * 25.4 / 72 < 2, "Birth label follows the CV title edge"
     assert birth[0].x1 < value[0].x0 and abs(birth[0].y0 - value[0].y0) * 25.4 / 72 < 2
     assert "Klassenlehrer, Schulhaus Zentrum" in pdf[3].get_text()
+    if args.web_print:
+        with fitz.open(args.web_print) as web_pdf:
+            web_cv = web_pdf[1]
+            for text in ("Citrus Lebenslauf Test", "Geburtsdatum", "lea.mueller@example.ch"):
+                word_hits, web_hits = cv.search_for(text), web_cv.search_for(text)
+                assert len(word_hits) == len(web_hits) == 1, text
+                assert abs(word_hits[0].x0 - web_hits[0].x0) * 25.4 / 72 < 2, text
+            word_rubric, web_rubric = cv.search_for("Schulbildung"), web_cv.search_for("Schulbildung")
+            assert len(word_rubric) == len(web_rubric) == 1
+            assert math.hypot(word_rubric[0].x0 - web_rubric[0].x0,
+                              word_rubric[0].y0 - web_rubric[0].y0) * 25.4 / 72 < 2
+
 
 print("Two editable date/title rows verified in XML and in Writer; four pages, birthdate aligned to CV title, references retained.")

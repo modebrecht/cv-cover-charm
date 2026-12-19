@@ -118,7 +118,7 @@ footer { color: #455569 }
   background-image:radial-gradient(circle at 94% 8%,rgba(251,113,133,.16),transparent calc(31 * 100cqw / 210)),
     radial-gradient(circle at 9% 98%,rgba(251,191,36,.13),transparent calc(38 * 100cqw / 210)) }
 .paper-citrus-cv-next .citrus-cv-surface { inset:calc(10 * 100cqw / 210) 0; border-radius:0; background:#fffdf9 }
-.citrus-cv-header { display:flex; align-items:flex-start; gap:calc(6.3 * 100cqw / 210); max-width:calc(136.8 * 100cqw / 210); margin-bottom:calc(7.2 * 100cqw / 210) }
+.citrus-cv-header { display:flex; align-items:flex-start; max-width:calc(136.8 * 100cqw / 210); margin-bottom:calc(7.2 * 100cqw / 210) }
 .citrus-cv-header .cv-authored-photo { flex:none }
 .citrus-cv-identity { flex:1; min-width:0 }
 .citrus-cv-label { color:#6f3540; text-transform:uppercase; letter-spacing:.12em }

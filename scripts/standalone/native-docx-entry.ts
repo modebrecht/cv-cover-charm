@@ -230,8 +230,14 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   const cv = model.cv;
   if (source.cv.design.template==="citrus" && cvSectionOrder(data)[0]==="person") {
     const surface=supportedAuthoredCv(project);
-    if (surface && "template" in surface && !source.settings.margins?.cv &&
-        source.settings.cvContinuationTopMarginMm===undefined &&
+    const useAuthoredWidth=surface && "template" in surface && !source.settings.margins?.cv;
+    if (useAuthoredWidth) {
+      // Use the same page-relative text edges as the standalone Citrus CV.
+      const box=surface.mainText;
+      cv.page.margins.left=box.leftMm;
+      cv.page.margins.right=cv.page.widthMm-box.leftMm-box.widthMm;
+    }
+    if (useAuthoredWidth && source.settings.cvContinuationTopMarginMm===undefined &&
         surface.chromePages[0].geometry.effectiveHeaderMode==="contact") {
       // The Web surface has already reserved the contact band. Reuse its
       // physical origin without double-counting the template's native reserve.
@@ -261,6 +267,13 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     const personal=cv.blocks.find(block=>block.kind==="section" && block.id==="cv.section.person");
     if (photo?.kind==="image" && personal?.kind==="section" &&
         (photo.placement==="left" || photo.placement==="right")) {
+      if (useAuthoredWidth && normalizeCvPhotoPlacement(source.settings.cvPhotoPlacement).mode==="auto") {
+        photo.widthMm=surface.photo.width;
+        // Preserve the shorter native vertical clearance; widen only the
+        // horizontal gutter so the portrait cannot indent more body rows.
+        photo.verticalWrapGapMm=photo.verticalWrapGapMm ?? photo.gapMm ?? 0;
+        photo.gapMm=surface.photo.gapMm;
+      }
       // Word's floating portrait wraps paragraphs but not inline tables.
       // Reserve the same portrait rail for the editable personal details.
       const inset=photo.placement==="left" ? photo.leftInsetMm : photo.rightInsetMm;
@@ -623,7 +636,7 @@ export function supportedAuthoredCv(project: Parameters<typeof modernSidebarProb
     familyLayouts:Object.fromEntries((cv.data.customSections ?? []).filter(section=>section.preset==="familie")
       .map(section=>["custom:"+section.id,normalizeCvStructuredRowLayout(section.rowLayout)])),
     sectionGap:normalizeCvSectionGapMm(state?.sectionGapMm),
-    photo:{src:p.foto,shape:shape.shape,width:30*.9,ratio:dossierPhotoRatio(shape.shape),crop:dossierPhotoCropStyle(shape),
+    photo:{src:p.foto,shape:shape.shape,width:30*.9,gapMm:6.3,ratio:dossierPhotoRatio(shape.shape),crop:dossierPhotoCropStyle(shape),
       borderWidth:shape.borderWidth,borderColor:photoPlace.frameColor,position},
   };
 }
