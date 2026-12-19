@@ -20,7 +20,7 @@ import {defaultCvLayoutForTemplate,normalizeCvSectionGapMm} from "../../src/comp
 import {normalizedCoverLabels,coverTextPresentationForDocx} from "../../src/components/cover/presentation";
 import {resolveColor} from "../../src/components/cover/layouts";
 import {FONT_STACKS} from "../../src/components/cover/types";
-import { sourceLetterFlowInputIssue } from "../../src/lib/docx-next/letter-source-flow";
+import { composeSourceLetterFlow, sourceLetterFlowInputIssue } from "../../src/lib/docx-next/letter-source-flow";
 import { authoredCoverMeasurementBlocks } from "../../src/lib/docx-next/cover-authored";
 import { captureCoverBadgeAdvances, captureCoverHeaderRailAdvances, captureUnwrappedCoverInkWidths } from "../../src/lib/docx-next/cover-badges.browser";
 import { prepareBriefFontProfile } from "../../src/lib/docx-next/brief-fonts.browser";
@@ -191,10 +191,14 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
         // Reuse the browser origin only when it leaves room for the
         // editable header; a long contact retains the adaptive native flow.
         if (headerEnd+2<=top) {
-          nativeLetter=buildDossierDocModel({...source,settings:{...source.settings,
+          const openingSource={...source,settings:{...source.settings,
             flowPageTops:{...source.settings.flowPageTops,letter:{firstMm:top,continuationMm:top}},
-          }},{exportPart:"letter"});
+          }};
+          nativeLetter=buildDossierDocModel(openingSource,{exportPart:"letter"});
           nativeLetter.letter.page.headerDistanceMm=inset;
+          // Plain Citrus letters share the browser's growable source spacing.
+          // Rich text or customised typography still use the native adaptive flow.
+          composeSourceLetterFlow(nativeLetter.letter,openingSource,"citrus",true,false,false,true);
         }
       }
       const cv=buildDossierDocModel(source,{exportPart:"cv",

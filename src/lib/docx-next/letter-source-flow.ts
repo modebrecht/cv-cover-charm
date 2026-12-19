@@ -83,6 +83,7 @@ export function composeSourceLetterFlow(
   preserveFirstRecipientField = false,
   requireSupportedFlow = template === "modern",
   calibrateCompactBody = false,
+  allowCitrusContact = false,
 ): void {
   const { data, design } = source.letter;
   const profile = registeredAppLetterProfile(template);
@@ -92,6 +93,10 @@ export function composeSourceLetterFlow(
   ).letter;
   const compact = chrome.headerMode === "compact";
   const warmContact = usesMeasuredWarmContactHeader(template, chrome);
+  const citrusContact = allowCitrusContact && template === "citrus" &&
+    chrome.headerMode === "contact" && !chrome.headerDifferentFirstPage &&
+    !chrome.headerContentOffsetYMm && !chrome.letterRecipientOffsetYMm &&
+    !!source.settings.flowPageTops?.letter;
   const incompatible = () => {
     // Rougher spacing is preferable to dropping a Brief preview the old
     // composition could export. Regular downloads stay strict.
@@ -107,7 +112,7 @@ export function composeSourceLetterFlow(
   if (
     part.id !== "letter" ||
     sourceLetterFlowInputIssue(source, template) ||
-    (template !== "modern" && !warmContact &&
+    (template !== "modern" && !warmContact && !citrusContact &&
       (part.pagePaintComposition !== "single-asset" ||
         !compact ||
         chrome.headerContentOffsetYMm ||
