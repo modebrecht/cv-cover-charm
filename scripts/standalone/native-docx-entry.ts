@@ -280,11 +280,12 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
         applyFlowPageTops(cv,{firstMm:first,continuationMm:continuation});
       }
     }
-    if (useAuthoredWidth && (cvDesign.bodyScale ?? 1)===1 &&
+    const stockBody=useAuthoredWidth && (cvDesign.bodyScale ?? 1)===1 &&
         (cvDesign.headingScale ?? 1)===1 &&
         cvDesign.sectionTitleFontSizePx===undefined && cvDesign.sectionTitleMarginBottomPx===undefined &&
         source.settings.cvSectionGapMm===undefined && !Object.keys(source.cv.elementStyles ?? {}).length &&
-        !Object.keys(source.settings.fieldStyles ?? {}).some(id=>id.startsWith("cv."))) {
+        !Object.keys(source.settings.fieldStyles ?? {}).some(id=>id.startsWith("cv."));
+    if (stockBody) {
       for (const row of walkBlocks(cv.blocks)) {
         if (row.kind==="table" && row.rows.length===1 && row.columnWidthsMm?.length===2 &&
             row.columnWidthsMm[0]===27 && row.columnWidthsMm[1]===null &&
@@ -320,6 +321,28 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
         // horizontal gutter so the portrait cannot indent more body rows.
         photo.verticalWrapGapMm=photo.verticalWrapGapMm ?? photo.gapMm ?? 0;
         photo.gapMm=surface.photo.gapMm;
+        const opening=cv.blocks.find(block=>block.kind==="section" && block!==personal);
+        if (stockBody && surface.tighterHeader && photo.placement==="left" &&
+            photo.frame?.borderWidthMm===0 &&
+            opening?.kind==="section" && opening.heading &&
+            opening.id.startsWith("cv.section.custom:") &&
+            surface.familyLayouts[opening.id.slice("cv.section.".length)]) {
+          // In the Web flex header the first rubric starts below the photo.
+          // Move the default float's vertical clearance into the rubric lead,
+          // keeping square wrapping for the physical photo and the side gutter.
+          const clearance=photo.verticalWrapGapMm;
+          photo.verticalWrapGapMm=0;
+          opening.heading.beforeMm+=clearance;
+          for (const field of [opening.heading,...walkBlocks(opening.blocks)]) {
+            if (field.kind==="paragraph" && field.lineHeight===1.2 &&
+                field.exactLineHeightPt===undefined && field.minimumLineHeightPt===undefined)
+              field.lineHeight=1.02;
+          }
+          const next=cv.blocks[cv.blocks.indexOf(opening)+1];
+          if (next?.kind==="section" && next.id==="cv.section.schule" &&
+              next.heading?.beforeMm===1.2)
+            next.heading.beforeMm=.6;
+        }
       }
       // Word's floating portrait wraps paragraphs but not inline tables.
       // Reserve the same portrait rail for the editable personal details.

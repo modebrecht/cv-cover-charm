@@ -73,6 +73,16 @@ with fitz.open(args.writer_pdf) as pdf:
                 word_hits, web_hits = cv.search_for(text), web_cv.search_for(text)
                 assert len(word_hits) == len(web_hits) == 1, text
                 assert abs(word_hits[0].x0 - web_hits[0].x0) * 25.4 / 72 < 0.5, text
+            family, web_family = cv.search_for("Familie"), web_cv.search_for("Familie")
+            assert len(family) == len(web_family) == 1
+            portrait = [fitz.Rect(image["bbox"]) for image in cv.get_image_info()
+                        if 65 < fitz.Rect(image["bbox"]).width < 85]
+            assert len(portrait) == 1 and family[0].y0 >= portrait[0].y1
+            for text in ("Familie", "Sekundarschule, Niveau A"):
+                native, browser = cv.search_for(text), web_cv.search_for(text)
+                assert len(native) == len(browser) == 1, text
+                assert math.hypot(native[0].x0-browser[0].x0,
+                                  native[0].y0-browser[0].y0) * 25.4 / 72 < 2, text
             word_reference, web_reference = cv.search_for("Referenzen"), web_cv.search_for("Referenzen")
             assert len(word_reference) == len(web_reference) == 1
             assert abs(word_reference[0].y0 - web_reference[0].y0) * 25.4 / 72 < 15, "Body rhythm before references"
