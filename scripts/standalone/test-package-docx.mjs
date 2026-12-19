@@ -65,6 +65,19 @@ for (const [selector,ext] of [['#native-docx','docx'],['#browser-pdf','pdf']]) {
 writeFileSync(file.replace(/\.docx$/,'-citrus-web.json'),
   JSON.stringify(await captureModernWebAnchors(p,"standalone"),null,2)+"\n");
 await p.pdf({path:file.replace(/\.docx$/,'-citrus-print.pdf'),printBackground:true,preferCSSPageSize:true});
+const long=structuredClone(citrus);
+const sample=long.cv.data.erfahrung[0];
+long.cv.data.erfahrung=Array.from({length:14},(_,i)=>({
+  ...sample,id:`citrus-long-${i}`,titel:`Citrus Praxisstation ${String(i+1).padStart(2,'0')}`,
+}));
+await importProject(long);
+await citrusCv.getByText("Citrus Praxisstation 14",{exact:true}).waitFor();
+await p.waitForFunction(()=>document.querySelectorAll('[data-document="cv"][data-template="citrus"][data-cv-pagination="ready"]').length>1);
+for(let i=1;i<=14;i++)
+  assert.equal(await citrusCv.getByText(`Citrus Praxisstation ${String(i).padStart(2,'0')}`,{exact:true}).count(),1);
+const [longCitrusPdf]=await Promise.all([p.waitForEvent('download',{timeout:15000}),
+  p.locator('#browser-pdf').click()]);
+await longCitrusPdf.saveAs(file.replace(/\.docx$/,'-citrus-long.pdf'));
 citrus.cv.portableState.layout='modern';
 await importProject(citrus);
 await p.waitForFunction(()=>document.querySelector("#native-docx").disabled && document.querySelector("#browser-pdf").disabled);

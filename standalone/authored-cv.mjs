@@ -20,6 +20,7 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false) {
     const d=sidebar ? 1 : mainDensity;
     const custom=cv.sectionTitle;
     const style=cv.headingStyle;
+    const citrus=cv.template==="citrus";
     Object.assign(heading.style,{
       fontSize:Number.isFinite(custom.sizePx)
         ? px(Math.max(10,Math.min(32,custom.sizePx))*d)
@@ -27,11 +28,11 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false) {
       fontWeight:custom.bold===undefined ? style.weight : custom.bold ? 700 : 400,
       fontStyle:custom.italic ? "italic" : "normal",
       textDecoration:custom.underline ? "underline" : "none",
-      lineHeight:style.lineHeight,letterSpacing:`${style.trackingEm}em`,
+      lineHeight:citrus && !Number.isFinite(custom.sizePx) ? mm(3.56*cv.headingScale) : style.lineHeight,letterSpacing:`${style.trackingEm}em`,
       color:custom.color ?? "",textTransform:style.uppercase ? "uppercase" : "none",
-      marginTop:mm((cv.sectionGap ?? 1.4)*d),
+      marginTop:mm(cv.sectionGap == null && citrus ? .73 : (cv.sectionGap ?? 1.4)*d),
       marginBottom:Number.isFinite(custom.gapPx)
-        ? px(Math.max(0,Math.min(100,custom.gapPx))*d) : mm(.6*d),
+        ? px(Math.max(0,Math.min(100,custom.gapPx))*d) : mm(citrus ? .27 : .6*d),
     });
     block.append(heading);
   }
@@ -46,7 +47,7 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false) {
       Object.assign(group.style,{
         gridTemplateColumns:family.aligned ? `${mm(20*mainDensity)} minmax(0,1fr)` : "max-content minmax(0,1fr)",
         columnGap:mm(family.columnGapMm*mainDensity),fontSize:pt(9.9*1.2*cv.bodyScale*mainDensity),
-        lineHeight:1.35,marginBottom:mm(.8*mainDensity),
+        lineHeight:1.35,marginBottom:mm(cv.template==="citrus" ? .315 : .8*mainDensity),
       });
       if (fields.title) {
         const label=node("p","paper-line",fields.title+(family.showColons && fields.place ? ":" : ""));
@@ -243,6 +244,7 @@ export function paintCitrusCv(page,data,cv) {
   Object.assign(story.style,{marginLeft:mm(box.leftMm),width:mm(box.widthMm),paddingTop:mm(box.topMm),
     paddingBottom:mm(box.bottom),fontSize:pt(11.4*cv.bodyScale),lineHeight:1.35,textAlign:cv.alignment});
   story.style.setProperty("--cv-heading",cv.palette.accent);
+  story.style.setProperty("--citrus-body-scale",cv.bodyScale);
   const header=node("header","citrus-cv-header");
   if (cv.tighterHeader) header.classList.add("citrus-cv-compact-contact");
   const photo=photoElement(cv.photo);
