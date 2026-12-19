@@ -18,15 +18,29 @@ assert.equal(await button.isVisible(),true);
 assert.equal(await button.isEnabled(),false);
 const fixture=JSON.parse(readFileSync(new URL('../../tests/fixtures/import/modern-sidebar-from-23okt.json',import.meta.url),'utf8'));
 const importProject=payload=>p.locator('#load').setInputFiles({name:'local.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(payload))});
-await importProject({...fixture,letter:{...fixture.letter,design:{...fixture.letter.design,template:'citrus'}}});
+await importProject({...fixture,letter:{...fixture.letter,design:{...fixture.letter.design,template:'orbit'}}});
 assert.equal(await button.isEnabled(),false);
 await importProject(fixture);
 await p.waitForFunction(()=>!document.querySelector("#native-docx").disabled);
 await p.locator('#cover-beruf').fill('Informatikerin EFZ');
-const [download]=await Promise.all([p.waitForEvent('download'),button.click()]);
+const [download]=await Promise.all([p.waitForEvent('download',{timeout:10000}).catch(async error=>{console.error(await p.locator("#status").textContent());throw error}),button.click()]);
 assert.equal(download.suggestedFilename(),'cvcc-modern-dossier-beta.docx');
 await download.saveAs(file);
 await p.getByText('Word-Dossier erstellt.').waitFor();
+const mixed=structuredClone(fixture);
+mixed.letter.design.template='citrus';
+mixed.letter.design.colors={};
+mixed.letter.data.betreff='Citrus Mischdossier Test';
+await importProject(mixed);
+await p.locator('#preview [data-document="letter"][data-template="citrus"]').waitFor();
+assert.equal(await p.locator('#preview [data-document="cover"][data-template="modern"]').count(),1);
+assert.equal(await p.locator('#preview [data-document="cv"][data-template="modern"]').count(),1);
+await p.waitForFunction(()=>!document.querySelector("#native-docx").disabled && !document.querySelector("#browser-pdf").disabled);
+for (const [selector,ext] of [['#native-docx','docx'],['#browser-pdf','pdf']]) {
+  const [result]=await Promise.all([p.waitForEvent('download',{timeout:10000}).catch(async error=>{console.error(await p.locator("#status").textContent());throw error}),p.locator(selector).click()]);
+  assert.equal(result.suggestedFilename(),"cvcc-dossier-beta."+ext);
+  await result.saveAs(file.replace(/\.docx$/,'-mixed.'+ext));
+}
 const settings=await p.evaluate(async project=>{
  const {modernSidebarProbeSnapshot}=await import('./native-docx.mjs');
  const a=modernSidebarProbeSnapshot(project);
@@ -37,5 +51,5 @@ const settings=await p.evaluate(async project=>{
 assert.deepEqual(settings,{defaultSide:'left',mirrored:'right',left:25,layout:'sidebar'});
 assert.deepEqual(errs,[]);
 assert.equal(requests.filter(url=>!url.startsWith(origin)&&!url.startsWith('data:')&&!url.startsWith('blob:')).length,0);
-console.log('PASS: package in subfolder, mobile, mixed template blocked, editable DOCX downloaded, portable settings projected and no outbound requests.');
+console.log('PASS: package in subfolder, mobile, supported mix exported, unsupported template blocked, editable DOCX downloaded, portable settings projected and no outbound requests.');
 }finally{await b.close();}

@@ -5,6 +5,8 @@ import {paginateModernCv,createA4MeasureFrame,settleA4Frame,CV_PAGE_LIMIT} from 
 
 import {paginateModernLetter} from "../../standalone/paginate-modern-letter.mjs";
 
+import {templateSupported} from "../../standalone/template-support.mjs";
+
 const PAGE_LIMIT = CV_PAGE_LIMIT;
 
 // Break in whitespace rather than through letters or photographs.
@@ -54,9 +56,10 @@ export async function renderBrowserPdf(preview) {
   const [cover,letter,cv]=groups;
   if (cover.length!==1 || !letter.length || letter.length>PAGE_LIMIT || !cv.length || cv.length>PAGE_LIMIT ||
     children.length!==1+letter.length+cv.length ||
+    children.some(page=>!templateSupported(page.dataset.document,page.dataset.template)) ||
     (letter.length>1 && !letter.every((page,i)=>page.dataset.letterPagination==="ready" && page.dataset.letterPage===String(i+1))) ||
     (cv.length>1 && !cv.every((page,i)=>page.dataset.cvPagination==="ready" && page.dataset.cvPage===String(i+1))))
-    throw new Error("Für den Direktdownload müssen alle drei Dokumente Modern verwenden.");
+    throw new Error("Für den Direktdownload müssen alle drei Vorlagen unterstützt sein.");
   const pages=groups.flat().map(page=>page.cloneNode(true));
   frame.append(...pages);
   document.body.append(frame);

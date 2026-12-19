@@ -1,4 +1,4 @@
-import {modernDocuments} from "./document-model.mjs";
+import {previewDocuments} from "./document-model.mjs";
 import {paintAuthoredCover} from "./authored-cover.mjs";
 
 import {paintAuthoredLetter} from "./authored-letter.mjs";
@@ -22,11 +22,12 @@ function group(parent,css,label,rows) {
 }
 export function renderDocuments(container, project, authoredCover, authoredCv, authoredLetter) {
   container.replaceChildren();
-  const docs = modernDocuments(project);
+  const docs = previewDocuments(project,authoredLetter);
   container.hidden = docs.length === 0;
   for(const data of docs) {
     const page = node("article","paper paper-"+data.kind);
     page.dataset.document = data.kind;
+    page.dataset.template = data.template ?? "modern";
     if (data.kind === "cover" && authoredCover) {
       paintAuthoredCover(page,authoredCover);
       container.append(page);

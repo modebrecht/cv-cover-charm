@@ -11,7 +11,7 @@ if (existsSync(output)) throw new Error("Output must not exist: " + output);
 mkdirSync(dirname(output),{recursive:true});
 const stage = mkdtempSync(join(dirname(output),".cvcc-static-"));
 try {
-  for(const file of ["app.css","app.mjs","project.mjs","document-model.mjs","document-view.mjs","authored-cover.mjs","authored-cv.mjs","authored-letter.mjs","paginate-modern-cv.mjs","paginate-modern-letter.mjs","docx.mjs","zip.mjs"])
+  for(const file of ["app.css","app.mjs","project.mjs","template-support.mjs","document-model.mjs","document-view.mjs","authored-cover.mjs","authored-cv.mjs","authored-letter.mjs","paginate-modern-cv.mjs","paginate-modern-letter.mjs","docx.mjs","zip.mjs"])
     copyFileSync(join(root,"standalone",file),join(stage,file));
   mkdirSync(join(stage,"fonts"));
   for (const file of ["Cabin-Regular.ttf","Cabin-Bold.ttf","Cabin-Italic.ttf","Cabin-BoldItalic.ttf","Cabin-OFL.txt"])

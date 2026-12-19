@@ -1,3 +1,4 @@
+import {templateSupported} from "./template-support.mjs";
 import {paginateVisibleModernLetter} from "./paginate-modern-letter.mjs";
 import {createModernTextDocx,DOCX_MIME} from "./docx.mjs";
 import {paginateVisibleModernCv} from "./paginate-modern-cv.mjs";
@@ -42,7 +43,7 @@ browserPdf.hidden = !hasBrowserPdf;
 let pdfBusy = false;
 function refreshPreview() {
   const selected = project;
-  if (hasNativePackage && (selected?.cover?.template === "modern" || selected?.cv?.design?.template === "modern" || selected?.letter?.design?.template === "modern") && !coverLayout && !coverLoadPending) {
+  if (hasNativePackage && (selected?.cover?.template === "modern" || selected?.cv?.design?.template === "modern" || templateSupported("letter",selected?.letter?.design?.template)) && !coverLayout && !coverLoadPending) {
     coverLoadPending = true;
     originalRenderer().then(module=>{ coverLayout = module.modernAuthoredCover; cvLayout = module.modernAuthoredCv; letterLayout = module.modernAuthoredLetter; refreshPreview(); })
       .catch(()=>{ announce("Das ursprüngliche Titelblattlayout konnte nicht geladen werden."); });
@@ -56,6 +57,9 @@ function refreshPreview() {
   let letterModel;
   try { letterModel = letterLayout?.(selected); }
   catch { announce("Das gespeicherte Brieflayout konnte nicht übernommen werden."); }
+  const allSupported = templateSupported("cover",selected?.cover?.template) &&
+    templateSupported("cv",selected?.cv?.design?.template) &&
+    templateSupported("letter",selected?.letter?.design?.template);
   const count = renderDocuments(preview,selected,coverModel,cvModel,letterModel) || 0;
   cvPagesNote.hidden=true;
   const cvSheet=preview.querySelector('[data-document="cv"][data-cv-continuation]');
@@ -74,8 +78,8 @@ function refreshPreview() {
   });
   print.disabled = count === 0;
   docx.disabled = count === 0;
-  nativeDocx.disabled = !hasNativePackage || count !== 3 || nativeBusy;
-  browserPdf.disabled = !hasBrowserPdf || count !== 3 || !coverModel || pdfBusy;
+  nativeDocx.disabled = !hasNativePackage || !allSupported || count !== 3 || nativeBusy;
+  browserPdf.disabled = !hasBrowserPdf || !allSupported || count !== 3 || !coverModel || pdfBusy;
   previewNote.hidden = count === 0;
 }
 print.addEventListener("click",()=>{ if(!print.disabled) window.print(); });
@@ -349,7 +353,7 @@ browserPdf.addEventListener("click", async () => {
     if (selected !== project || revision !== loadRevision) return;
     const blob = await renderBrowserPdf(preview);
     if (selected !== project || revision !== loadRevision) return;
-    saveDownload(blob,"cvcc-modern-dossier-beta.pdf");
+    saveDownload(blob,selected.letter.design.template==="modern" ? "cvcc-modern-dossier-beta.pdf" : "cvcc-dossier-beta.pdf");
     announce("PDF erstellt. Dargestellter Text ist im Direktdownload nicht markierbar.");
   } catch (error) {
     if (selected === project && revision === loadRevision)
@@ -370,7 +374,7 @@ nativeDocx.addEventListener("click", async () => {
     const module = await originalRenderer();
     const blob = await module.renderModernSidebarProbe(selected);
     if (selected !== project || revision !== loadRevision) return;
-    saveDownload(blob,"cvcc-modern-dossier-beta.docx");
+    saveDownload(blob,selected.letter.design.template==="modern" ? "cvcc-modern-dossier-beta.docx" : "cvcc-dossier-beta.docx");
     announce("Word-Dossier erstellt. Das Layout ist noch nicht abgenommen.");
   } catch (error) {
     if (selected === project && revision === loadRevision)

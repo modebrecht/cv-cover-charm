@@ -18,7 +18,7 @@ assert.equal(await button.isVisible(),true);
 assert.equal(await button.isEnabled(),false);
 const fixture=JSON.parse(readFileSync(new URL('../../tests/fixtures/import/modern-sidebar-from-23okt.json',import.meta.url),'utf8'));
 const importProject=payload=>p.locator('#load').setInputFiles({name:'local.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(payload))});
-await importProject({...fixture,letter:{...fixture.letter,design:{...fixture.letter.design,template:'citrus'}}});
+await importProject({...fixture,letter:{...fixture.letter,design:{...fixture.letter.design,template:'orbit'}}});
 assert.equal(await button.isEnabled(),false);
 await importProject(fixture);
 await p.waitForFunction(()=>!document.querySelector("#browser-pdf").disabled);

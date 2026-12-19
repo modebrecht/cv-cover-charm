@@ -85,3 +85,13 @@ export function modernDocuments(project) {
     return part && variant === "modern" ? [build(part)] : [];
   });
 }
+
+// Only include the second design when its authored renderer is ready. The
+// legacy text-only DOCX still deliberately uses modernDocuments by default.
+export function previewDocuments(project, authoredLetter) {
+  const modern = modernDocuments(project);
+  const letter = project?.letter;
+  if (letter?.design?.template === "citrus" && authoredLetter?.design.template === "citrus")
+    modern.push({...modernLetter(letter),template:"citrus"});
+  return modern;
+}

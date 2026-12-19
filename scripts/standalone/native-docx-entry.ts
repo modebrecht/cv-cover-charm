@@ -1,3 +1,4 @@
+import {templateSupported} from "../../standalone/template-support.mjs";
 /** Isolated native export, with no dependency on React or editor browser state. */
 import {captureCoverTextMetrics,resolveLayout} from "../../src/components/cover/resolve";
 import {cvFrameFor} from "../../src/components/cv/archetype";
@@ -53,8 +54,9 @@ export function modernSidebarProbeSnapshot(project: {
   const cv = cvPdfDocumentFromSaved(project.cv);
   const letter = letterPdfDocumentFromSaved(project.letter);
   if (!cover || !cv || !letter) throw new Error("Expected all three dossier documents.");
-  if ([cover.template, cv.design.template, letter.design.template].some(id => id !== "modern"))
-    throw new Error("This test supports a matching Modern dossier only.");
+  if (!templateSupported("cover",cover.template) || !templateSupported("cv",cv.design.template) ||
+      !templateSupported("letter",letter.design.template))
+    throw new Error("Eine Vorlage dieses Dossiers ist noch nicht für den Word-Export verfügbar.");
   const rawCv = project.cv as { portableState?: PortableCvState };
   const portable = rawCv.portableState;
   const layout = portable?.layout ?? "modern";
@@ -110,6 +112,7 @@ async function measureModernNativeCover(cover:DossierAppSnapshot["cover"]) {
 export async function renderModernSidebarProbe(project: Parameters<typeof modernSidebarProbeSnapshot>[0]) {
   const issues: string[] = [];
   const source = modernSidebarProbeSnapshot(project);
+  const mixed = source.letter.design.template !== source.cover.template;
   const authored = modernAuthoredCv(project);
   const geometry = authored?.geometry;
   const data = source.cv.data;
@@ -145,6 +148,33 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     ...(sharedLetter ? {letterFlowComposition:"source-lines-with-recipient-guard" as const} : {}),
   };
   const model = (() => {
+    if (mixed) {
+      // Main composes each mixed dossier part natively. Reuse the Modern
+      // cover/CV options and apply the same CV spacing below.
+      let cover;
+      try {
+        cover=buildDossierDocModel(source,{exportPart:"cover",...(coverMetrics ? {
+          coverComposition:"authored-frames" as const,coverBadgePlacement:"body" as const,coverTextMetrics:coverMetrics,
+        } : {})});
+      } catch {
+        coverMetrics=undefined;
+        cover=buildDossierDocModel(source,{exportPart:"cover"});
+      }
+      const letter=buildDossierDocModel(source,{exportPart:"letter"});
+      const cv=buildDossierDocModel(source,{exportPart:"cv",
+        ...(sharedSidebar ? {cvSidebarComposition:"shared-body-stories" as const} : {}),
+        ...(alignNativeCv && authored?.photo.position==="sidebar" ? {cvPhotoComposition:"ordinary-picture" as const} : {}),
+      });
+      const {exportPart: _coverOnly,...base}=cover;
+      return {
+        ...base,metadata:{...base.metadata,title:"Bewerbungsdossier"},
+        letter:letter.letter,cv:cv.cv,
+        fonts:{...base.fonts,selections:[...new Map([cover,letter,cv].flatMap(model=>
+          model.fonts.selections.map(selection=>[selection.requested,selection] as const))).values()]},
+        issues:[...cover.issues,...letter.issues,...cv.issues],
+      };
+    }
+
     if (coverMetrics) {
       try {
         return buildDossierDocModel(source,{...nativeOptions,coverComposition:"authored-frames",
@@ -423,9 +453,10 @@ import {normalizeLetterImageGeometry} from "../../src/components/letter/letter-i
 export function modernAuthoredLetter(project: Parameters<typeof modernSidebarProbeSnapshot>[0] | null) {
   if (!project) return null;
   const letter=letterPdfDocumentFromSaved(project.letter);
-  if (letter?.design.template !== "modern") return null;
+  if (!letter || !templateSupported("letter",letter.design.template)) return null;
   const {data}=letter;
-  const design={...letter.design,colors:dossierInteriorColors("modern",letter.design.colors)};
+  const template=letter.design.template;
+  const design={...letter.design,colors:dossierInteriorColors(template,letter.design.colors)};
   const {options:chrome,contact,content:chromeContent}=resolveDossierChromeSnapshot({
     letter,cover:coverPdfDocumentFromSaved(project.cover),cv:cvPdfDocumentFromSaved(project.cv),
   },normalizeDossierChromeState(project.chrome ?? dossierChromeStateFromLegacyLetter(project.letter))).letter;
@@ -433,14 +464,14 @@ export function modernAuthoredLetter(project: Parameters<typeof modernSidebarPro
     pageMargins:normalizeDossierPageMarginsState(project.pageMargins).letter ?? null,
     chromeOptions:chrome,pageIndex:0,finalPage:true,
   });
-  const defaults=dossierChromePaletteDefaults("modern",design.colors);
+  const defaults=dossierChromePaletteDefaults(template,design.colors);
   const header=chrome.headerBackgroundColor ?? defaults.header;
   const footer=chrome.footerBackgroundColor ?? defaults.footer;
   const attachments=data.showBeilagen !== false ? visibleLetterAttachments(data) : [];
   return {
     data,design,chrome,contact,chromeContent,geometry,
     palette:resolveLetterPalette(design),paper:resolveLetterPaperColor(design),
-    font:effectiveDossierFont("modern",design.fontOverride),fonts:FONT_STACKS,
+    font:effectiveDossierFont(template,design.fontOverride),fonts:FONT_STACKS,
     headerHeight:dossierHeaderVisualHeightMmForOptions(chrome,0),
     header,footer,headerInk:chrome.headerTextColor ?? onColorRoles(header).ink,
     footerInk:chrome.footerTextColor ?? onColorRoles(footer).ink,
