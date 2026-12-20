@@ -250,6 +250,11 @@ export function paintClassicCv(page,data,cv) {
   const citrus=cv.template==="citrus";
   page.classList.add("paper-cv-authored",citrus ? "paper-citrus-cv" : "paper-brief-cv");
   const serioes=cv.template==="serioes" || cv.template==="human" || cv.template==="warm2";
+  if (cv.template==="horizon") {
+    page.classList.add("paper-horizon-cv");
+    if (cv.sectionGap==null && cv.bodyScale===1 && cv.headingScale===1)
+      page.classList.add("paper-horizon-stock-rhythm");
+  }
   if (cv.template==="warm2") {
     page.classList.add("paper-warm2-cv");
     if (cv.sectionGap==null && cv.bodyScale===1 && cv.headingScale===1)
@@ -283,12 +288,22 @@ export function paintClassicCv(page,data,cv) {
     }
     target.append(layer);
   }
+  function paintHorizonPaper(target,frame) {
+    if (!frame) return;
+    const layer=node("div","horizon-cv-paper");
+    layer.setAttribute("aria-hidden","true");
+    Object.assign(layer.style,{left:mm(frame.left),right:mm(frame.right),top:mm(frame.top),
+      bottom:mm(frame.bottom),backgroundColor:cv.palette.paper,opacity:frame.opacity});
+    target.append(layer);
+  }
   const continuation=document.createElement("template");
   continuation.dataset.cvContinuationChrome="";
   paintHumanPaper(continuation.content);
+  paintHorizonPaper(continuation.content,cv.horizonContinuationPaper);
   paintChrome(continuation.content,cv.chromePages[1]);
   page.append(continuation);
   paintHumanPaper(page);
+  paintHorizonPaper(page,cv.horizonPaper);
   paintChrome(page,cv.chromePages[0]);
   page.style.fontFamily=cv.font;
   page.style.color=cv.palette.ink;

@@ -231,3 +231,35 @@ footer { color: #455569 }
 .paper-warm2-stock-rhythm .brief-cv-header { margin-bottom:0 }
 .paper-warm2-stock-rhythm .cv-authored-dated { margin-bottom:calc(.16 * 100cqw / 210) }
 .paper-warm2-stock-rhythm .citrus-cv-language { margin-bottom:calc(.22 * 100cqw / 210) }
+
+/* Main's quiet inset Horizon sheet and the classic text rhythm. */
+.horizon-cv-paper {
+  pointer-events:none; position:absolute; border-radius:0 0 calc(7 * 100cqw / 210) calc(7 * 100cqw / 210);
+  box-shadow:0 calc(3 * 100cqw / 210) calc(12 * 100cqw / 210) rgb(17 35 63 / .06);
+}
+.paper-horizon-cv::before {
+  content:""; position:absolute; inset:calc(9.74 * 100cqw / 210);
+  border:calc(.265 * 100cqw / 210) solid color-mix(in srgb,var(--citrus-secondary) 12%,transparent);
+  pointer-events:none;
+}
+.horizon-authored-masthead [data-letter-block="header"] {
+  font-family:"Helvetica Neue", Helvetica, Arial, ui-sans-serif, system-ui, sans-serif !important;
+}
+.paper-horizon-cv .citrus-cv-rubric-rule { opacity:.82 }
+.paper-horizon-stock-rhythm .brief-cv-header { margin-bottom:calc(1.1 * 100cqw / 210) }
+.paper-horizon-stock-rhythm .brief-cv-contact-grid { column-gap:calc(5.05 * 100cqw / 210) }
+.paper-horizon-stock-rhythm .brief-cv-contact { margin-top:calc(3 * 100cqw / 210) }
+.paper-horizon-stock-rhythm .cv-authored-dated { margin-bottom:calc(1.9 * 100cqw / 210) }
+.paper-horizon-stock-rhythm .citrus-cv-language { margin-bottom:calc(.82 * 100cqw / 210) }
+.paper-horizon-stock-rhythm .citrus-cv-bullet { margin-bottom:calc(1.06 * 100cqw / 210) }
+
+/* The signature tints the quiet card from behind without obscuring content. */
+.paper-horizon-cv::after {
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:radial-gradient(ellipse at 100% 4%,color-mix(in srgb,var(--citrus-secondary,#111) 30%,transparent),transparent 40%),
+    radial-gradient(ellipse at 56% 103%,color-mix(in srgb,var(--citrus-primary,#111) 10%,transparent),transparent 32%);
+}
+.paper-horizon-cv::before { z-index:1 }
+.paper-horizon-cv > .horizon-cv-paper { z-index:1 }
+.paper-horizon-cv > .cv-authored-story { z-index:2 }
+.paper-horizon-cv > .letter-authored-chrome { z-index:3 }

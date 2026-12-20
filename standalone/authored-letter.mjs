@@ -38,11 +38,15 @@ function divider(parent,color) {
 export function paintChrome(page,letter) {
   const {geometry,chrome,contact,chromeContent,headerHeight,fonts,citrusChrome}=letter;
   const {content}=geometry;
-  const plainStationery=["brief","serioes","human","warm2"].includes(letter.design?.template) && !letter.citrusChrome;
+  const plainStationery=["brief","serioes","human","warm2","horizon"].includes(letter.design?.template) && !letter.citrusChrome;
   const inset=`0 ${mm(content.right)} 0 ${mm(content.left)}`;
   if (geometry.effectiveHeaderMode !== "none") {
     const header=element("div","letter-authored-chrome letter-authored-header");
     surface(header,letter.header,chrome.headerGradientColor);
+    if (letter.horizonMasthead) {
+      header.classList.add("horizon-authored-masthead");
+      header.style.backgroundImage=`linear-gradient(90deg,${letter.header},${letter.horizonMasthead})`;
+    }
     const citrusHeader=citrusChrome && !chrome.headerBackgroundColor && !chrome.headerGradientColor;
     if (citrusHeader) {
       header.style.backgroundColor=citrusChrome.primary;
@@ -131,7 +135,8 @@ export function paintChrome(page,letter) {
     }
     page.append(header);
   }
-  if (geometry.effectiveFooterMode !== "none") {
+  if (geometry.effectiveFooterMode !== "none" &&
+      !(letter.design?.template==="horizon" && geometry.effectiveFooterMode==="compact")) {
     const footer=element("div","letter-authored-chrome letter-authored-footer");
     surface(footer,letter.footer,citrusChrome ? chrome.footerGradientColor : null);
     if (citrusChrome && !chrome.footerBackgroundColor && !chrome.footerGradientColor) {

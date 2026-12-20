@@ -142,8 +142,8 @@ export type BuildModelOptions = {
     | "native-pagination-qa";
   /** Fresh CSS width for the supported automatic Classic picture. */
   cvAutoPhotoWidthMm?: number;
-  /** Static Warm 2 uses its authored rubric positions without a Main editor capture. */
-  standaloneWarm2Classic?: boolean;
+  /** Supported static Classic templates use authored rubric positions without a Main editor capture. */
+  standaloneAuthoredClassic?: boolean;
   cvClassicBodyMetrics?: import("./interior-metrics").ClassicCvBodyMetrics;
   /** Use the Web reserve for an empty painted footer in the explicit CV reading trial. */
   cvFooterComposition?: "painted-compact";
@@ -1135,7 +1135,7 @@ export function buildDossierDocModel(
     const body = { sizePt: template.typography.bodyPt * (cd.bodyScale ?? 1), color: cvInk };
     const rubric = resolveCvRubricOptions(cd, template.cv.headingBadge);
     if (appCvProfile?.measureRubricPaint && !capturedInteriorMetrics?.rubrics &&
-        !(options.standaloneWarm2Classic && exportPart === "cv" && template.id === "warm2" && cvClassicBody))
+        !(options.standaloneAuthoredClassic && exportPart === "cv" && ["warm2", "horizon"].includes(template.id) && cvClassicBody))
       throw Error("DOCX Next: Gemessene Classic-Rubriken fehlen.");
     const headingHasRule =
       !appCvProfile?.leadingRubricRule && resolveCvHeadingRule(cd) !== "none" && template.cv.headingRule;
