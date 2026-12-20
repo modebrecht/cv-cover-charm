@@ -41,6 +41,37 @@ export function paintAuthoredCover(page, model) {
     layer.append(canopy);
     page.append(layer);
   }
+  if (model.template==="horizon") {
+    // Main's clipped navy canopy and two blurred color fields. A self-contained
+    // image preserves the blur in both browser print and the direct PDF capture.
+    const color=(value,fallback)=>typeof value==="string" && CSS.supports("color",value)
+      ? value.replaceAll("&","&amp;").replaceAll('"',"&quot;").replaceAll("<","&lt;") : fallback;
+    const navy=color(model.colors.primary,"#11233f");
+    const blue=color(model.colors.secondary,"#2f6dff");
+    const sky=color(model.colors.accent,"#6fc3ff");
+    const art=document.createElement("img");
+    art.dataset.coverSurface="horizon";
+    art.alt="";
+    art.setAttribute("aria-hidden","true");
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 108" color-interpolation-filters="sRGB">
+      <defs>
+        <clipPath id="cap"><path d="M0 0H210V36A72 72 0 0 1 138 108H0Z"/></clipPath>
+        <linearGradient id="veil" gradientUnits="userSpaceOnUse" x1="11.4" y1="0" x2="215.7" y2="118">
+          <stop stop-color="white" stop-opacity=".02"/><stop offset=".5" stop-color="white" stop-opacity=".16"/>
+          <stop offset="1" stop-color="white" stop-opacity="0"/>
+        </linearGradient>
+        <filter id="blue" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="9"/></filter>
+        <filter id="sky" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="8"/></filter>
+      </defs><g clip-path="url(#cap)">
+        <path d="M0 0H210V108H0Z" fill="${navy}"/>
+        <path d="M0 0H210V108H0Z" fill="url(#veil)"/>
+        <circle cx="166" cy="42" r="66" fill="${blue}" opacity=".82" filter="url(#blue)"/>
+        <circle cx="117" cy="99" r="43" fill="${sky}" opacity=".38" filter="url(#sky)"/>
+      </g></svg>`;
+    art.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+    Object.assign(art.style,{position:"absolute",top:"0",left:"0",width:"100%",height:mm(108),pointerEvents:"none"});
+    page.append(art);
+  }
   if (model.citrusCard) {
     // Match Main's permanent Citrus surface, independent of editable blocks.
     page.style.backgroundImage = `linear-gradient(155deg, ${model.colors.primary}, ${model.colors.secondary})`;
@@ -96,10 +127,15 @@ export function paintAuthoredCover(page, model) {
       el.style.borderRadius = radius(st.radius);
       if (validPhoto(src)) {
         picture(el,src,st,photo ? "Bewerbungsfoto" : "");
-        if (st.borderWidth > 0) el.style.boxShadow = `0 0 0 ${mm(st.borderWidth)} ${st.borderColor}`;
+        if (photo && model.photoFrame) {
+          const width=st.borderWidth ?? model.photoFrame.widthMm;
+          const gap=model.photoFrame.gapMm;
+          if (width>0) el.style.boxShadow=
+            `0 0 0 ${mm(gap)} ${model.colors.bg}, 0 0 0 ${mm(gap+width)} ${st.borderColor}`;
+        } else if (st.borderWidth > 0) el.style.boxShadow = `0 0 0 ${mm(st.borderWidth)} ${st.borderColor}`;
       } else if (photo && model.initials && !src) {
         el.textContent = model.initials;
-        if (["brief","serioes","human","warm2"].includes(model.template) && st.borderWidth!==0)
+        if (["brief","serioes","human","warm2","horizon"].includes(model.template) && st.borderWidth!==0)
           el.style.border=`${mm(25.4/96)} solid ${st.color}`;
         Object.assign(el.style,{
           display:"grid",placeItems:"center",color:st.color,backgroundColor:st.fill ?? "transparent",

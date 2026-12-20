@@ -65,6 +65,23 @@ export async function renderBrowserPdf(preview) {
   document.body.append(frame);
   try {
     const {width,a4Height}=await settleA4Frame(frame);
+    // Use Chromium's own SVG rendering for the local gradient artwork.
+    // The PDF screenshotter does not implement the filter/clip combination.
+    for (const art of frame.querySelectorAll('img[data-cover-surface="horizon"]')) {
+      if (!art.src.startsWith("data:image/svg+xml,") &&
+          !art.src.startsWith("data:image/svg+xml;charset=utf-8,")) continue;
+      await art.decode();
+      const height=art.getBoundingClientRect().height;
+      const canvas=document.createElement("canvas");
+      canvas.width=2*width;
+      canvas.height=Math.ceil(2*height);
+      const ctx=canvas.getContext("2d");
+      if (!ctx || !canvas.height) throw Error("Die Horizon-Farbfläche konnte nicht für PDF gerendert werden.");
+      ctx.drawImage(art,0,0,canvas.width,canvas.height);
+      art.src=canvas.toDataURL("image/png");
+      canvas.width=canvas.height=0;
+      await art.decode();
+    }
     const margin = Math.round(width*12/210);
     const exportPages = pages.flatMap(page => page.dataset.cvContinuation &&
         page.dataset.cvPagination!=="ready" && Math.ceil(page.getBoundingClientRect().height)>a4Height
