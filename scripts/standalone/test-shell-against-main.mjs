@@ -14,6 +14,7 @@ const browser=await chromium.launch(process.env.CHROMIUM_BIN ? {executablePath:p
 const fixture=["brief-cv","serioes-cv"].includes(variant) ? briefCvQaFixture("standard",variant==="serioes-cv"?"serioes":"brief") : citrusQaFixture();
 if (variant==="legacy") fixture.cover.layout=modernQaFixture().cover.layout;
 if (variant==="brief") {fixture.cover.template="brief";fixture.cover.data.beruf="Brief Titelblatt Test";}
+if (variant==="human") {fixture.cover.template="human";fixture.cover.data.beruf="Human Titelblatt Test";}
 if (variant==="serioes") {fixture.cover.template="serioes";fixture.cover.data.beruf="Seriös Titelblatt Test";}
 if (variant==="brief-letter") {fixture.letter.design.template="brief";fixture.letter.data.betreff="Brief Motivationsschreiben Test";}
 if (variant==="serioes-letter") {fixture.letter.design.template="serioes";fixture.letter.design.colors={};fixture.letter.data.betreff="Seriös Motivationsschreiben Test";}
@@ -49,7 +50,7 @@ try {
       await page.screenshot({path:`${prefix}-${label}-${width}-home.png`,animations:"disabled"});
       measurements[label]={stack:await stack.boundingBox(),nav:await page.getByRole("navigation",{name:"Dossierteile"}).boundingBox()};
       const cover=stack.locator(isMain?"[data-cover-template][data-cover-text-contract]":".paper-cover-authored");
-      if (variant==="serioes") await cover.screenshot({path:`${prefix}-${label}-${width}-sheet.png`,animations:"disabled"});
+      if (["serioes","human"].includes(variant)) await cover.screenshot({path:`${prefix}-${label}-${width}-sheet.png`,animations:"disabled"});
       measurements[label].cover=await cover.evaluate((root,isMain)=>{
         const key=isMain?"data-block-id":"data-cover-block";
         const scale=210/root.offsetWidth;
@@ -119,7 +120,7 @@ try {
       assert.deepEqual(measurements.standalone[key],measurements.main[key],width+"px "+key);
     }
     assert.equal(measurements.standalone.dialog.width,measurements.main.dialog.width);
-    if (["legacy","brief","serioes"].includes(variant)) for (const id of (variant==="serioes"
+    if (["legacy","brief","serioes","human"].includes(variant)) for (const id of (["serioes","human"].includes(variant)
       ? ["foto","beruf","kicker","name","kontakt","beilagen"] : ["foto","beruf","kicker","name","kontakt"])) {
       const expected=measurements.main.cover[id];
       const actual=measurements.standalone.cover[id];

@@ -9,7 +9,7 @@ const {chromium}=await import(process.env.PLAYWRIGHT_MODULE
   ? pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href : "playwright");
 const browser=await chromium.launch(process.env.CHROMIUM_BIN ? {executablePath:process.env.CHROMIUM_BIN} : {});
 const fixture=citrusQaFixture();
-const templateName=variant==="serioes"?"Seriös":"Brief";
+const templateName=({serioes:"Seriös",human:"Human",brief:"Brief"})[variant];
 const profession=templateName+" Titelblatt Test";
 fixture.cover.template=variant;
 fixture.cover.data.beruf=profession;
@@ -39,7 +39,7 @@ try {
     await brief.click();
     await sheet.getByText(profession,{exact:true}).waitFor();
     const render=p.locator('.editor-preview [data-document="cover"]');
-    assert.equal(await render.evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(255, 255, 255)");
+    assert.equal(await render.evaluate(el=>getComputedStyle(el).backgroundColor),variant==="human"?"rgb(253, 246, 240)":"rgb(255, 255, 255)");
     assert.equal(await render.locator('[data-cover-surface="citrus-card"]').count(),0);
     const photo=render.locator('[data-cover-block="foto"]');
     if (photoMode==="photo") {
@@ -49,6 +49,12 @@ try {
     }
     if (variant==="brief") {
       assert.equal(await render.locator('[data-cover-block="trenner"]').count(),0);
+    } else if (variant==="human") {
+      for (const id of ["decor-organic-top","decor-organic-bottom"]) {
+        const shape=render.locator(`[data-cover-block="${id}"]`);
+        assert.equal(await shape.evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(231, 211, 196)");
+        assert.equal(await shape.evaluate(el=>getComputedStyle(el).borderTopLeftRadius),"9999px");
+      }
     } else {
       assert.equal(await render.locator('[data-cover-block="decor-top-band"]').evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(30, 58, 95)");
       assert.equal(await render.locator('[data-cover-block="decor-bottom-band"]').count(),1);

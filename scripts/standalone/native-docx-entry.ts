@@ -115,8 +115,8 @@ async function measureSupportedNativeCover(cover:DossierAppSnapshot["cover"]) {
     (cover.data.showBetriebOnCover!==false || !["empfaenger","anTitel"].includes(block.id)) &&
     (cover.data.showBeilagenOnCover!==false || !["beilagen","beilagenTitel"].includes(block.id)));
   try {
-    const fonts=await prepareBriefFontProfile(visible,cover.template==="serioes"
-      ? [400,500,600,650,700,800] : [400,600,650,700,800]);
+    const fonts=await prepareBriefFontProfile(visible,["serioes","human"].includes(cover.template)
+      ? [400,500,600,650,700,800] : [400,600,650,700,800],{allowItalic:cover.template==="human"});
     try {
       fonts.verify();
       const packet=captureCoverTextMetrics(measured,cover.fontScale,fonts.profile);
@@ -128,6 +128,8 @@ async function measureSupportedNativeCover(cover:DossierAppSnapshot["cover"]) {
           return {...block,style:{...style,opacity:style.opacity*paintOpacity}};
         });
         captureUnwrappedCoverInkWidths(inkBlocks,packet);
+      } else if (cover.template==="human") {
+        captureUnwrappedCoverInkWidths(blocks,packet);
       }
       captureCoverBadgeAdvances(blocks,cover.template,cover.colors,packet);
       captureCoverHeaderRailAdvances(blocks,cover.template,packet);
@@ -608,7 +610,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       try {
         cover=buildDossierDocModel(source,{exportPart:"cover",...(coverMetrics ? {
           coverComposition:"authored-frames" as const,coverTextMetrics:coverMetrics,
-          ...(source.cover.template!=="serioes" ? {coverBadgePlacement:"body" as const} : {}),
+          ...(!["serioes","human"].includes(source.cover.template) ? {coverBadgePlacement:"body" as const} : {}),
         } : {})});
       } catch (error) {
         explainCoverGeometryFailure(error);
