@@ -465,6 +465,31 @@ function drawCoverDesign(panel) {
       panel.append(box);
       return body;
     };
+    const choices=card("Vorlage","cover-template-options");
+    const grid=document.createElement("div");
+    grid.dataset.coverTemplateGrid="";
+    choices.append(grid);
+    const keepFocus=panel.dataset.restoreTemplateFocus==="true";
+    delete panel.dataset.restoreTemplateFocus;
+    for (const {id,name,description} of controls.templates) {
+      const button=document.createElement("button");
+      button.type="button";
+      button.textContent=name;
+      button.title=description;
+      button.setAttribute("aria-pressed",String(cover.template===id));
+      button.addEventListener("click",()=>{
+        if (id===project.cover.template || !templateSupported("cover",id)) return;
+        // Keep the other documents and all saved per-template cover overrides.
+        updateCover({template:id});
+        panel.dataset.restoreTemplateFocus="true";
+        drawCoverDesign(panel);
+      });
+      grid.append(button);
+      if (keepFocus && cover.template===id) button.focus({preventScroll:true});
+    }
+    const scope=document.createElement("p");
+    scope.textContent="Diese Auswahl gilt für das Titelblatt.";
+    choices.append(scope);
     const colors=card("Farben","cover-palette");
     const swatches=new Map();
     const hex=value=>typeof value==="string" && /^#[0-9a-f]{6}$/i.test(value);

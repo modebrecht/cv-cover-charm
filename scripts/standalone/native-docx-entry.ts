@@ -1,4 +1,5 @@
 import {fitScaledCitrusAttachmentHeading} from "./citrus-scaled-cover";
+import {TEMPLATES} from "../../src/components/cover/types";
 import {coverTemplateSlots} from "../../src/components/cover/template-slots";
 import {citrusDateRailMm,citrusLanguageRailMm} from "../../standalone/citrus-cv-rails.mjs";
 import {CITRUS_COVER_CARD,CITRUS_LETTER_HEAD,citrusCvHeadStops} from "../../src/lib/citrus-cv-head";
@@ -617,6 +618,10 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   return blob;
 }
 
+const standaloneCoverChoices = TEMPLATES.filter(({id})=>templateSupported("cover",id))
+  .map(({id,name,description})=>({id,name,description}))
+  .sort((a,b)=>a.name.localeCompare(b.name,"de",{sensitivity:"base"}));
+
 // Use the same saved-project normalization and text measurements as Main.
 // The DOM painter remains independent of React.
 export function modernAuthoredCover(raw: unknown) {
@@ -629,7 +634,7 @@ export function modernAuthoredCover(raw: unknown) {
   const metrics = resolveLayout(blocks,cover.fontScale);
   return {
     template:cover.template, colors, photo:cover.data.foto, fontScale:cover.fontScale,
-    designControls:{slots:coverTemplateSlots(cover.template)},
+    designControls:{slots:coverTemplateSlots(cover.template),templates:standaloneCoverChoices},
     citrusCard:cover.template==="citrus" ? CITRUS_COVER_CARD : null,
     initials:[cover.data.vorname,cover.data.nachname].map(v=>v?.[0] ?? "").join("").toUpperCase(),
     blocks:blocks.map(block=>{

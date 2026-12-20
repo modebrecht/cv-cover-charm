@@ -141,3 +141,11 @@
 #documents .cover-design-swatch input[type="color"] { width:2.75rem; padding:.2rem; margin:0; cursor:pointer }
 #cover-palette button { margin:.35rem 0 0; border:1px solid var(--color-border);
   color:var(--home-fg); background:var(--color-background); font-size:.8rem; padding:.45rem .6rem }
+
+#documents [data-cover-template-grid] { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.5rem }
+#documents [data-cover-template-grid] button { display:flex; align-items:center; justify-content:center;
+  min-height:2.5rem; margin:0; border:1px solid var(--color-border); border-radius:.375rem; padding:.5rem;
+  color:var(--home-fg); background:var(--color-background); font-size:.75rem; font-weight:500; line-height:1.25 }
+#documents [data-cover-template-grid] button:hover { background:var(--color-accent) }
+#documents [data-cover-template-grid] button[aria-pressed="true"] { border-color:var(--home-fg); background:var(--color-accent) }
+#cover-template-options > p { margin:.5rem 0 0; color:var(--home-muted-fg); font-size:.75rem }
