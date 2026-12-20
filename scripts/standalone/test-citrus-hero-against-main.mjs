@@ -9,21 +9,24 @@ const {chromium}=await import(process.env.PLAYWRIGHT_MODULE
   ? pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href : "playwright");
 const browser=await chromium.launch(process.env.CHROMIUM_BIN ? {executablePath:process.env.CHROMIUM_BIN} : {});
 const fixture=citrusQaFixture();
-const hero=["kicker","beruf","name"];
+const textIds=["kicker","beruf","name","eyebrow","ortDatum",
+  "kontaktTitel","kontakt","beilagenTitel","beilagen","anTitel","empfaenger"];
+fixture.cover.data.showBetriebOnCover=true;
+fixture.cover.data.showBeilagenOnCover=true;
 
 async function collect(page,sheet,attribute,picture) {
   const cover=page.locator(sheet);
   await cover.locator(`[${attribute}="beruf"]`).waitFor();
   await page.evaluate(()=>document.fonts.ready.then(()=>true));
   if (picture) await cover.screenshot({path:picture,animations:"disabled"});
-  return cover.evaluate((el,{attribute,hero})=>{
+  return cover.evaluate((el,{attribute,textIds})=>{
     const sheet=el.getBoundingClientRect(), mm=210/sheet.width;
-    return Object.fromEntries(hero.map(id=>{
+    return Object.fromEntries(textIds.map(id=>{
       const block=el.querySelector(`[${attribute}="${id}"]`);
       const content=block.firstElementChild;
       const style=getComputedStyle(content);
       const range=document.createRange();
-      const nodes=document.createTreeWalker(content,NodeFilter.SHOW_TEXT);
+      const nodes=document.createTreeWalker(block,NodeFilter.SHOW_TEXT);
       const rects=[];
       for (let node; (node=nodes.nextNode());) {
         if (!node.textContent.trim()) continue;
@@ -33,12 +36,12 @@ async function collect(page,sheet,attribute,picture) {
       const x=Math.min(...rects.map(r=>r.x)), y=Math.min(...rects.map(r=>r.y));
       const right=Math.max(...rects.map(r=>r.right));
       // CSS tracking reports px after responsive layout; normalize by font size.
-      return [id,{text:content.textContent.trim(),weight:style.fontWeight,
+      return [id,{text:block.textContent.trim(),weight:style.fontWeight,
         font:style.fontFamily,transform:style.textTransform,
         tracking:(parseFloat(style.letterSpacing)||0)/parseFloat(style.fontSize),
         x:(x-sheet.x)*mm,y:(y-sheet.y)*mm,w:(right-x)*mm}];
     }));
-  },{attribute,hero});
+  },{attribute,textIds});
 }
 async function local(width,url,label,data=fixture) {
   const page=await browser.newPage({viewport:{width,height:1000}});
@@ -64,7 +67,7 @@ try {
   const desktop=await local(1280,staticUrl,"desktop");
   const mobile=await local(390,staticUrl,"mobile");
   console.log(JSON.stringify({main,before,desktop,mobile},null,2));
-  for (const sample of [desktop,mobile]) for (const id of hero) {
+  for (const sample of [desktop,mobile]) for (const id of textIds) {
     for (const key of ["text","weight","font","transform"]) assert.equal(sample[id][key],main[id][key],id+" "+key);
     assert.ok(Math.abs(sample[id].tracking-main[id].tracking)<.002,id+" tracking");
     for (const key of ["x","y","w"]) assert.ok(Math.abs(sample[id][key]-main[id][key])<=2,id+" "+key+" within 2 mm");

@@ -21,7 +21,7 @@ import {cvBodyData} from "../../src/lib/dossier-body-contact";
 import {cvPersonalInfoLines} from "../../src/lib/cv-personal-info";
 import {dossierInteriorColors} from "../../src/components/cover/fresh-template-registry";
 import {defaultCvLayoutForTemplate,normalizeCvSectionGapMm} from "../../src/components/cv/layout";
-import {normalizedCoverLabels,coverTextPresentationForDocx} from "../../src/components/cover/presentation";
+import {normalizedCoverLabels,coverTextRole,coverTextPresentationForDocx} from "../../src/components/cover/presentation";
 import {resolveColor} from "../../src/components/cover/layouts";
 import {FONT_STACKS} from "../../src/components/cover/types";
 import { composeSourceLetterFlow, sourceLetterFlowInputIssue } from "../../src/lib/docx-next/letter-source-flow";
@@ -640,39 +640,47 @@ export function modernAuthoredCover(raw: unknown) {
     initials:[cover.data.vorname,cover.data.nachname].map(v=>v?.[0] ?? "").join("").toUpperCase(),
     blocks:blocks.map(block=>{
       const {y,size} = metrics[block.id];
-      let st = block.style;
-      if (cover.template === "citrus" && block.id === "lehrbeginn" && block.kind === "text") {
-        // Main paints the Citrus date as a muted text role; this is presentation
-        // only. Leave its measured anchors and explicit element settings intact.
-        const t = dossierThemeFor(cover.template).typography;
-        st = {
-          ...st,
-          bgRadius:9999,
-          weight:hasUserStyle(block,"weight") ? st.weight : t.bodyWeight,
-          lineHeight:hasUserStyle(block,"lineHeight") ? st.lineHeight : t.bodyLineHeight,
-          opacity:hasUserStyle(block,"opacity") ? st.opacity : t.mutedOpacity,
-        };
-      }
-      let textWrap: "balance" | undefined;
-      if (cover.template === "citrus" && block.kind === "text" &&
-          ["kicker","beruf","name"].includes(block.id)) {
-        // Main measures the authored geometry, then applies its role CSS to
-        // the text. Keep that distinction for the static Web/PDF path.
+      const role = cover.template === "citrus" ? coverTextRole(block) : undefined;
+      const st = {...block.style};
+      let textWrap: "balance" | "pretty" | undefined;
+      let whiteSpace: "pre-line" | undefined;
+      let overflowWrap: "anywhere" | undefined;
+      if (role) {
+        // The role CSS in Main is applied after the authored geometry is
+        // measured. Port only the presentation, without mutating the draft.
         const {typography:t,headingStyle:h,accentTreatment:a}=dossierThemeFor(cover.template);
-        const name=block.id==="name", heading=block.id==="kicker";
-        st={
-          ...st,
-          weight:hasUserStyle(block,"weight") ? st.weight : name ? t.nameWeight : heading ? h.weight : t.subtitleWeight,
-          tracking:hasUserStyle(block,"tracking") ? st.tracking : name ? t.nameTrackingEm : heading ? h.trackingEm : t.subtitleTrackingEm,
-          lineHeight:hasUserStyle(block,"lineHeight") ? st.lineHeight : name ? t.nameLineHeight : heading ? h.lineHeight : t.subtitleLineHeight,
-          uppercase:heading && !hasUserStyle(block,"uppercase") ? h.uppercase : st.uppercase,
-          opacity:heading && !hasUserStyle(block,"opacity") ? st.opacity*a.opacity : st.opacity,
+        const set=<K extends keyof typeof st>(key:K,value:typeof st[K])=>{
+          if (!hasUserStyle(block,key)) st[key]=value;
         };
-        textWrap="balance";
+        if (role==="name" || role==="subtitle") {
+          const name=role==="name";
+          set("weight",name ? t.nameWeight : t.subtitleWeight);
+          set("tracking",name ? t.nameTrackingEm : t.subtitleTrackingEm);
+          set("lineHeight",name ? t.nameLineHeight : t.subtitleLineHeight);
+          textWrap="balance";
+        } else if (role==="heading") {
+          const quiet=block.id==="kontaktTitel" || block.id==="beilagenTitel";
+          set("weight",h.weight);
+          set("tracking",quiet ? 0 : h.trackingEm);
+          set("lineHeight",h.lineHeight);
+          set("uppercase",quiet || h.uppercase);
+          if (!hasUserStyle(block,"opacity")) st.opacity*=a.opacity;
+          textWrap="balance";
+        } else if (role==="body" || role==="muted") {
+          set("weight",t.bodyWeight);
+          set("lineHeight",t.bodyLineHeight);
+          if (role==="muted") set("opacity",t.mutedOpacity);
+          else {
+            textWrap="pretty";
+            whiteSpace="pre-line";
+            if (block.id==="kontakt" || block.id==="beilagen") overflowWrap="anywhere";
+          }
+        }
+        if (block.id==="lehrbeginn") st.bgRadius=9999;
       }
       return {
         ...block,y,size,
-        style:{...st,textWrap,fontFamily:FONT_STACKS[st.font],color:resolveColor(st.color,colors),
+        style:{...st,textWrap,whiteSpace,overflowWrap,fontFamily:FONT_STACKS[st.font],color:resolveColor(st.color,colors),
           bg:st.bg ? resolveColor(st.bg,colors) : null, fill:st.fill ? resolveColor(st.fill,colors) : null,
           borderColor:resolveColor(st.borderColor ?? st.color,colors),
           gradFrom:st.gradFrom ? resolveColor(st.gradFrom,colors) : null,

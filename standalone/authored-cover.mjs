@@ -96,7 +96,7 @@ export function paintAuthoredCover(page, model) {
         fontSize:pt(block.size),lineHeight:st.lineHeight,color:st.color,textAlign:st.align,
         fontWeight:st.weight,fontStyle:st.italic ? "italic" : "normal",
         textDecoration:st.underline ? "underline" : "none",textTransform:st.uppercase ? "uppercase" : "none",
-        letterSpacing:`${st.tracking}em`,fontFamily:st.fontFamily,whiteSpace:"pre-wrap",
+        letterSpacing:`${st.tracking}em`,fontFamily:st.fontFamily,whiteSpace:st.whiteSpace ?? "pre-wrap",
         ...(st.textWrap ? {textWrap:st.textWrap} : {}),
         minHeight:mm(Math.max(st.h ?? 0,validPhoto(block.src) ? st.w*(st.ratio ?? 0.6) : 0)),
       });
@@ -108,6 +108,7 @@ export function paintAuthoredCover(page, model) {
       }
       block.lines.forEach((line,i)=>{
         const row = document.createElement("div");
+        if (st.overflowWrap) row.style.overflowWrap=st.overflowWrap;
         if (validPhoto(block.src)) row.style.position = "relative";
         const text = st.bg ? document.createElement("span") : row;
         if (text !== row) {

@@ -559,3 +559,9 @@ Direkter PDF- und editierbarer DOCX-Export mit 110 % bleiben bei drei Seiten; da
 Die drei Titeltexte verwenden in Standalone dieselben Gewichte, Laufweiten und Zeilenhöhen wie Main; gespeicherte Elementwerte behalten Vorrang. Mit identischem Citrus-Standarddossier (Main edd62e1) auf Handy und Desktop geprüft. Grösster Versatz unter den drei Textanfängen am Desktop: von 8,69 mm auf 0,08 mm, am Handy nach der Änderung 0,32 mm. Seitenbilder vor und nach der Änderung direkt mit Main verglichen. Die bestehende Lehrbeginn-Messung bleibt grün.
 
 Die Dossier-Exporte und der 110-%-Fall mit drei Seiten funktionieren weiterhin, inklusive Gegenprobe mit einer echten Überlappung. Das Titelblatt im gerasterten PDF und im LibreOffice-DOCX visuell geprüft. Die DOCX-Geometrie wurde nicht geändert. Standard-Pakettest und 14 Einzeltests bestanden. Randbeschriftungen und Word-Abnahme bleiben offen. **0/39 vollständig abgenommen.**
+
+### Citrus: Kopf- und Fussbeschriftungen wie in Main
+
+Die Standalone-Web- und Browser-PDF-Ansicht übernimmt jetzt auch die vorhandenen Main-Schriftrollen für Ort/Datum, Kopfzeile, Kontakt, Beilagen und Lehrbetrieb. Kontakt und Beilagen haben dieselbe Grossschreibung und ungesperrte Schrift wie im Original. Die gespeicherten Gestaltungseinstellungen und die native DOCX-Geometrie bleiben unangetastet.
+
+Mit identischem Citrus-Standardmuster inklusive sichtbarem Lehrbetrieb sind alle 11 geprüften Textanfänge auf Handy und Desktop innerhalb 2 mm von Main. Am Desktop sank der grösste Versatz bei den Beschriftungen von 6,40 mm auf 0,10 mm; auf dem Handy liegt er bei 0,54 mm. Vorher/Nachher mit Main als Seitenbilder geprüft. Der separate Lehrbeginn-Test, der 110-%-Exportfall, das Standardpaket und 14 Einzeltests sind grün. Die DOCX-Abnahme in Microsoft Word steht aus. **0/39 vollständig abgenommen.**
