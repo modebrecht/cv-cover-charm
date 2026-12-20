@@ -619,3 +619,9 @@ Dasselbe synthetische Citrus-Dossier in Main (edd62e1) und Standalone bei 390 un
 Im mobilen Chromium-Test: 750 ms halten öffnet den Editor nicht und markiert keinen Text. Ein senkrechter Wisch scrollt ohne Navigation. Der Verlust des Pointer-Captures räumt die Neigung auf, ein normaler Tap öffnet das richtige Blatt. Desktop-Klick, Neuladen und lokale Daten geprüft. Keine Prüfung auf einem physischen Handy.
 
 Die Bilder zeigen noch klare Unterschiede: Unter der Standalone-Startseite sind nach dem Laden technische Aktionen sichtbar, die Main nicht zeigt. Der Lebenslaufeditor hat in Main gruppierte Karten und die Register «Ausfüllen/Gestalten»; Standalone ist dort noch flacher. Das ist der nächste UI-Schritt, bevor die Oberfläche abgenommen werden kann. **0/39 Vorlagen vollständig abgenommen.**
+
+### Lebenslaufeditor: gruppierte Felder und Ausfüllen/Gestalten
+
+Der Lebenslauf verwendet neu dieselbe Grundstruktur wie Main: Register «Ausfüllen» und «Gestalten», aufklappbare persönliche Angaben, Foto und Rubriken. Im Gestalten-Register kann der Dokumenttitel ein- oder ausgeblendet werden; Citrus bietet zusätzlich die Rubrikenlinien zum Ein- und Ausschalten. Änderungen wirken sofort in der Web-Ansicht und bleiben nach Neuladen gespeichert. Andere Dossierteile und Inhalte bleiben unverändert.
+
+Bei 390 und 1280 px mit Tastaturwechsel, lokalem Import, Aufklappen und Einstellungen geprüft. Der Bildvergleich importiert jetzt dieselbe vollständige Citrus-JSON in beide Apps statt blosser Übergabe der drei Inhaltsblöcke; damit stimmt auch die Fotoanordnung der CV-Web-Ansicht. Die Register und erste Karte liegen sichtbar näher an Main; Feldreihenfolge, Desktop-Spalten, einige Originalfelder und weitere Gestaltungsoptionen fehlen noch. Neueingabe, Foto, PDF-/Word-Download und 14 Einzeltests bestanden. Technische Aktionen unter der Startseite bleiben noch offen. **0/39 vollständig abgenommen.**

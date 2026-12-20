@@ -128,7 +128,8 @@ function saveLocal(next, message) {
 }
 function renderCvList(key, label, fields) {
   const details = document.createElement("details");
-  details.className = "cv-edit-list";
+  details.className = "cv-edit-list editor-form-card";
+  details.dataset.editorSection="";
   const summary = document.createElement("summary");
   const list = document.createElement("div");
   list.id = "cv-list-" + key;
@@ -394,7 +395,7 @@ function renderCoverTransfer() {
   return card;
 }
 function wrapDesignEditor(section,heading,part,draw) {
-  const template=part==="cover"?project.cover.template:project.letter.design?.template;
+  const template=part==="cover"?project.cover.template:project[part].design?.template;
   if (!hasNativePackage || !templateSupported(part,template)) return;
   const bar=document.createElement("div");
   bar.dataset.editorAreaTabs="";
@@ -483,6 +484,32 @@ function drawTemplateChoices(panel,part,templates,active,choose) {
   scope.textContent=part==="cover" ? "Diese Auswahl gilt für das Titelblatt."
     : "Die Vorlage gilt für das Motivationsschreiben. Synchronisierte Kopfzeilen bleiben gekoppelt.";
   choices.append(scope);
+}
+
+function drawCvDesign(panel) {
+  panel.replaceChildren();
+  const layout=designCard(panel,"Layout","cv-layout-options");
+  function toggle(id,text,checked,key,convert) {
+    const label=document.createElement("label");
+    label.className="cv-design-toggle";
+    const input=document.createElement("input");
+    input.id=id;
+    input.type="checkbox";
+    input.checked=checked;
+    label.append(input,document.createTextNode(text));
+    layout.append(label);
+    input.addEventListener("change",()=>{
+      const cv=project.cv;
+      saveLocal({...project,cv:{...cv,design:{...cv.design,[key]:convert(input.checked)}}},
+        "Änderung im Browser gespeichert.");
+      refreshPreview();
+    });
+  }
+  const design=project.cv.design;
+  toggle("cv-design-title","Dokumenttitel anzeigen",design.showDocumentTitle!==false,
+    "showDocumentTitle",value=>value);
+  if (design.template==="citrus")
+    toggle("cv-design-rule","Rubrikenlinien anzeigen",design.headingRule!=="none","headingRule",value=>value?"full":"none");
 }
 
 function drawLetterDesign(panel) {
@@ -579,18 +606,22 @@ function render() {
     section.dataset.editorPart=part;
     section.append(heading);
     const grouped=part==="cover";
-    section.classList.toggle("editor-grouped-form",grouped);
+    const cvGrouped=part==="cv";
+    section.classList.toggle("editor-grouped-form",grouped||cvGrouped);
     const groups={};
-    if (grouped) for (const [key,title] of [["application","Bewerbung"],["employer","Firma / Lehrbetrieb"],
-      ["person","Persönliche Angaben"],["photo","Foto"],["attachments","Beilagen"]]) {
+    const cards=grouped ? [["application","Bewerbung"],["employer","Firma / Lehrbetrieb"],
+      ["person","Persönliche Angaben"],["photo","Foto"],["attachments","Beilagen"]]
+      : cvGrouped ? [["person","Persönliche Angaben"],["photo","Foto"]] : [];
+    for (const [key,title] of cards) {
       const card=document.createElement("details");
       card.className="editor-form-card";
       card.dataset.editorSection="";
-      card.open=key==="application";
+      card.open=key==="application" || (cvGrouped && key==="person");
       const summary=document.createElement("summary");
       summary.textContent=title;
       const body=document.createElement("div");
       body.dataset.editorSectionBody="";
+      if (cvGrouped) body.dataset.cvFormGroup=key;
       card.append(summary,body);
       groups[key]=body;
       section.append(card);
@@ -602,7 +633,7 @@ function render() {
         renderCoverAttachments());
     }
     // Keep the same inputs/IDs regardless of editor mode.
-    const fieldHost=(key)=> !grouped ? section
+    const fieldHost=(key)=> cvGrouped ? groups.person : !grouped ? section
       : groups[["lehrbetrieb","ansprechperson","betriebAdresse"].includes(key)?"employer":["kicker","beruf","eyebrow","lehrbeginn"].includes(key)?"application":"person"];
     for (const [label,...path] of fields) {
       const parent = path.slice(0,-1).reduce((obj,key) => obj?.[key], project[part].data);
@@ -632,12 +663,13 @@ function render() {
       });
     }
     if (part === "cover" || (part === "cv" && project.cv.data.person && typeof project.cv.data.person === "object" && !Array.isArray(project.cv.data.person))) {
-      (grouped?groups.photo:section).append(renderPhotoPicker(part));
+      (grouped||cvGrouped?groups.photo:section).append(renderPhotoPicker(part));
     }
     if (part === "cv") for (const [key,[label,fields]] of Object.entries(CV_LISTS)) {
       section.append(renderCvList(key,label,fields));
     }
     if (grouped) wrapDesignEditor(section,heading,part,drawCoverDesign);
+    if (cvGrouped) wrapDesignEditor(section,heading,part,drawCvDesign);
     if (part==="letter") wrapDesignEditor(section,heading,part,drawLetterDesign);
     documents.append(section);
   }

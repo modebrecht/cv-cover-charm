@@ -19,15 +19,14 @@ try {
       const page=await browser.newPage({viewport:{width,height:920},hasTouch:width===390});
       const errors=[];
       page.on("pageerror",error=>errors.push(error.message));
-      if (isMain) await page.addInitScript(data=>{
-        localStorage.setItem("titelblatt:v3",JSON.stringify(data.cover));
-        localStorage.setItem("lebenslauf:v1",JSON.stringify(data.cv));
-        localStorage.setItem("anschreiben:v1",JSON.stringify(data.letter));
-      },fixture);
+      // Use the product import on both sides, including saved portable
+      // CV geometry and shared chrome, not just the three content records.
+      if (isMain) page.on("dialog",dialog=>dialog.accept());
       await page.goto(url);
-      if (!isMain) await page.locator("#load").setInputFiles({
-        name:"citrus.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(fixture)),
-      });
+      const [chooser]=await Promise.all([page.waitForEvent("filechooser"),
+        page.getByRole("button",{name:"Dossier öffnen",exact:true}).click()]);
+      await chooser.setFiles({name:"citrus.json",mimeType:"application/json",
+        buffer:Buffer.from(JSON.stringify(fixture))});
       const stack=page.locator(scene);
       await stack.locator('[data-stack-source="saved"]').first().waitFor();
       await page.waitForFunction(scene=>document.querySelectorAll(scene+' [data-stack-source="saved"]').length===3,scene);

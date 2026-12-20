@@ -129,6 +129,7 @@ try {
   await clickDownload("#browser-pdf","pdf");
   await clickDownload("#native-docx","docx");
 
+  await page.locator('[data-cv-form-group="photo"]').locator("..").locator("summary").click();
   await page.locator('#cv-photo').locator("..").getByRole("button",{name:"Foto entfernen"}).click();
   await page.reload();
   await page.locator('#preview [data-document="cover"] img').waitFor();
