@@ -108,3 +108,16 @@
     body[data-editor-active] [data-editor-panel] > aside > #documents { padding-inline:.45rem !important }
   }
 }
+#documents .cover-visibility { display:flex; align-items:center; gap:.5rem; margin:.35rem 0 .65rem }
+#documents .cover-visibility input[type="checkbox"] { flex:none; width:1rem; min-height:0; height:1rem; margin:0; padding:0 }
+#cover-attachments > div + div { margin-top:.55rem }
+#cover-attachments .cover-attachment-row { display:flex; align-items:end; gap:.5rem }
+#cover-attachments .cover-attachment-row label { min-width:0; flex:1 }
+#cover-attachments .cover-attachment-actions { flex:none; display:flex; gap:.25rem; margin-bottom:.25rem }
+#cover-attachments button { margin:0; display:inline-flex; align-items:center; justify-content:center;
+  min-width:2.25rem; min-height:2.25rem; padding:.35rem; border:1px solid var(--color-border);
+  border-radius:.375rem; color:var(--home-muted-fg); background:var(--color-background) }
+#cover-attachments button[data-add] { margin-top:.65rem; padding:.35rem .65rem; gap:.4rem; font-size:.875rem }
+#cover-attachments button:disabled { opacity:.3 }
+#cover-attachments button:not(:disabled):hover { background:var(--color-accent) }
+#cover-attachments svg { width:1rem; height:1rem; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round }

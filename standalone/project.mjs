@@ -131,3 +131,32 @@ export function editCvList(project, key, action) {
   return {...project,cv:{...project.cv,data:{...data,[key]:next,
     ...(ids ? {lineIds:{...data.lineIds,[key]:ids}} : {})}}};
 }
+
+// Undefined/legacy values show Main's defaults; an explicit [] stays empty.
+export function coverAttachments(project) {
+  const saved = project.cover.data.beilagen;
+  return Array.isArray(saved) ? [...saved] : ["Motivationsschreiben","Lebenslauf","Zeugnis"];
+}
+
+export function editCoverDetails(project, action) {
+  const data = project?.cover?.data;
+  if (!record(data)) throw new Error("Das Titelblatt fehlt.");
+  const {type,key,index,direction,value} = action;
+  let patch;
+  if (type === "visibility" && ["showBetriebOnCover","showBeilagenOnCover"].includes(key) && typeof value === "boolean") {
+    patch = {[key]:value};
+  } else {
+    const rows = coverAttachments(project);
+    if (rows.some(row => typeof row !== "string")) throw new Error("Importierte Beilagen bleiben unverändert.");
+    if (type !== "add" && (!Number.isInteger(index) || index < 0 || index >= rows.length))
+      throw new Error("Diese Beilage fehlt.");
+    if (type === "add") rows.push("");
+    else if (type === "edit" && typeof value === "string") rows[index] = value;
+    else if (type === "remove") rows.splice(index,1);
+    else if (type === "move" && [1,-1].includes(direction) && index+direction >= 0 && index+direction < rows.length)
+      [rows[index],rows[index+direction]] = [rows[index+direction],rows[index]];
+    else throw new Error("Diese Änderung ist nicht verfügbar.");
+    patch = {beilagen:rows};
+  }
+  return {...project,cover:{...project.cover,data:{...data,...patch}}};
+}

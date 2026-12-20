@@ -5,7 +5,7 @@ import {paginateVisibleModernLetter} from "./paginate-modern-letter.mjs";
 import {createModernTextDocx,DOCX_MIME} from "./docx.mjs";
 import {paginateVisibleModernCv} from "./paginate-modern-cv.mjs";
 import {renderDocuments} from "./document-view.mjs";
-import {CV_LISTS,createBlankModernProject,editCvList,parseProject,setText,serializeProject} from "./project.mjs";
+import {CV_LISTS,coverAttachments,createBlankModernProject,editCoverDetails,editCvList,parseProject,setText,serializeProject} from "./project.mjs";
 
 const storageKey = "cvcc-standalone:v1:" + new URL("./", location.href).pathname;
 const input = document.querySelector("#load");
@@ -40,7 +40,7 @@ const basicContact=[
   ["Telefon","telefon"],["E-Mail","email"],["Geburtsdatum","geburtsdatum"],
 ];
 const schemas = [
-  ["cover", "Titelblatt", [["Titelzeile","kicker"],["Lehrberuf","beruf"],["Kopfzeile","eyebrow"],["Lehrbeginn","lehrbeginn"],["Lehrbetrieb","lehrbetrieb"],...basicContact]],
+  ["cover", "Titelblatt", [["Titelzeile","kicker"],["Lehrberuf","beruf"],["Kopfzeile","eyebrow"],["Lehrbeginn","lehrbeginn"],["Firma","lehrbetrieb"],["Ansprechperson","ansprechperson"],["Adresse","betriebAdresse"],...basicContact]],
   ["cv", "Lebenslauf", [...basicContact.map(([label,key])=>[label,"person",key]),
     ["Dokumenttitel","titel"],["Untertitel","person","untertitel"]]],
   ["letter", "Motivationsschreiben", [["Absender","absenderName"],["Absenderadresse","absenderAdresse"],
@@ -273,6 +273,94 @@ function renderPhotoPicker(part) {
   group.append(label,picker,note,document.createElement("br"),remove);
   return group;
 }
+function changeCoverDetails(action) {
+  try {
+    saveLocal(editCoverDetails(project,action),"Änderung im Browser gespeichert.");
+    refreshPreview();
+    return true;
+  } catch (error) { announce(error.message); return false; }
+}
+function coverVisibility(key, checked) {
+  const label = document.createElement("label");
+  label.className = "cover-visibility";
+  const control = document.createElement("input");
+  control.type = "checkbox";
+  control.id = "cover-" + key;
+  control.checked = checked;
+  control.addEventListener("change",()=>{
+    if (!changeCoverDetails({type:"visibility",key,value:control.checked})) control.checked = !control.checked;
+  });
+  label.append(control,"Auf Titelblatt anzeigen");
+  return label;
+}
+function renderCoverAttachments() {
+  const list = document.createElement("div");
+  list.id = "cover-attachments";
+  function button(caption, action, disabled = false) {
+    const control = document.createElement("button");
+    control.type = "button";
+    const icon = document.createElementNS("http://www.w3.org/2000/svg","svg");
+    icon.setAttribute("viewBox","0 0 24 24");
+    icon.setAttribute("aria-hidden","true");
+    const path = document.createElementNS(icon.namespaceURI,"path");
+    path.setAttribute("d",action.type==="add" ? "M12 5v14M5 12h14"
+      : action.type==="remove" ? "M4 7h16m-2 0-1 13H7L6 7m3 0V4h6v3m-5 4v5m4-5v5"
+      : action.direction===-1 ? "m6 15 6-6 6 6" : "m6 9 6 6 6-6");
+    icon.append(path);
+    control.append(icon);
+    if (action.type==="add") control.append(caption);
+    else {
+      control.title=caption;
+      control.setAttribute("aria-label",`Beilage ${action.index+1}: ${caption}`);
+    }
+    control.disabled = disabled;
+    control.addEventListener("click",()=>{
+      if (!changeCoverDetails(action)) return;
+      draw();
+      const index = action.type === "add" ? coverAttachments(project).length-1
+        : action.index + (action.direction ?? 0);
+      (list.querySelector("#cover-beilage-" + index) ?? list.querySelector("[data-add]"))?.focus();
+    });
+    return control;
+  }
+  function draw() {
+    const rows = coverAttachments(project);
+    list.replaceChildren();
+    if (rows.some(row=>typeof row !== "string")) {
+      list.textContent = "Importierte Beilagen bleiben unverändert.";
+      return;
+    }
+    if (!rows.length) {
+      const empty=document.createElement("small");
+      empty.textContent = "Keine Beilagen eingetragen.";
+      list.append(empty);
+    }
+    rows.forEach((value,index)=>{
+      const group = document.createElement("div");
+      group.className="cover-attachment-row";
+      const label = document.createElement("label");
+      const field = document.createElement("input");
+      field.id = "cover-beilage-" + index;
+      field.value = value;
+      label.htmlFor = field.id;
+      label.textContent = "Beilage " + (index+1);
+      field.addEventListener("input",()=>changeCoverDetails({type:"edit",index,value:field.value}));
+      const actions = document.createElement("div");
+      actions.className = "cover-attachment-actions";
+      actions.append(button("Nach oben",{type:"move",index,direction:-1},index===0),
+        button("Nach unten",{type:"move",index,direction:1},index===rows.length-1),
+        button("Entfernen",{type:"remove",index}));
+      label.append(field);
+      group.append(label,actions);
+      list.append(group);
+    });
+    const add = button("Beilage hinzufügen",{type:"add"});
+    add.dataset.add = "";
+    list.append(add);
+  }
+  draw();
+  return list;
+}
 function render() {
   documents.replaceChildren();
   refreshPreview();
@@ -290,7 +378,7 @@ function render() {
     section.classList.toggle("editor-grouped-form",grouped);
     const groups={};
     if (grouped) for (const [key,title] of [["application","Bewerbung"],["employer","Firma / Lehrbetrieb"],
-      ["person","Persönliche Angaben"],["photo","Foto"]]) {
+      ["person","Persönliche Angaben"],["photo","Foto"],["attachments","Beilagen"]]) {
       const card=document.createElement("details");
       card.className="editor-form-card";
       card.dataset.editorSection="";
@@ -303,9 +391,14 @@ function render() {
       groups[key]=body;
       section.append(card);
     }
+    if (grouped) {
+      groups.employer.append(coverVisibility("showBetriebOnCover", project.cover.data.showBetriebOnCover === true));
+      groups.attachments.append(coverVisibility("showBeilagenOnCover", project.cover.data.showBeilagenOnCover !== false),
+        renderCoverAttachments());
+    }
     // Keep the same inputs/IDs regardless of editor mode.
     const fieldHost=(key)=> !grouped ? section
-      : groups[key==="lehrbetrieb"?"employer":["kicker","beruf","eyebrow","lehrbeginn"].includes(key)?"application":"person"];
+      : groups[["lehrbetrieb","ansprechperson","betriebAdresse"].includes(key)?"employer":["kicker","beruf","eyebrow","lehrbeginn"].includes(key)?"application":"person"];
     for (const [label,...path] of fields) {
       const parent = path.slice(0,-1).reduce((obj,key) => obj?.[key], project[part].data);
       if (!parent || typeof parent !== "object" || Array.isArray(parent)) continue;
@@ -314,7 +407,7 @@ function render() {
       const isBody = part === "letter" && path[0] === "text";
       const field = document.createElement(isBody ? "textarea" : "input");
       field.id = [part,...path].join("-");
-      if (part==="cover") field.placeholder=({kicker:"Bewerbung um eine Lehrstelle als",eyebrow:"Vorgabe der Vorlage",lehrbeginn:"August 2027"})[path[0]]??"";
+      if (part==="cover") field.placeholder=({kicker:"Bewerbung um eine Lehrstelle als",eyebrow:"Vorgabe der Vorlage",lehrbeginn:"August 2027",betriebAdresse:"Strasse, PLZ Ort"})[path[0]]??"";
       field.value = isBody && typeof parent.importedBody?.text === "string"
         ? parent.importedBody.text : value ?? "";
       const caption = document.createElement("label");

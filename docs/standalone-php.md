@@ -511,3 +511,9 @@ Direkter Vergleich bei 390 px und 1280 px; mobil PDF aus dem Dialog, am Desktop 
 Titelblatt, Lebenslauf und Motivationsschreiben öffnen jetzt aus der Übersicht im gemeinsamen Editor-Rahmen: schmale Kopfleiste wie Main, separates Formularpanel, nur der gewählte Dossierteil in der Vorschau. Auf dem Handy liegt das Formular wie in Main über dem Blatt; am Desktop steht es links, mit Auto- und manuellem Zoom rechts. Für die Vorschau werden gemessene A4-Seiten kopiert und skaliert, ohne die Druck- und Exportseiten zu ändern. Die Browser-Zurück-Navigation, lokale Entwürfe, PDF/Word und JSON bleiben nutzbar. Der Titelblatt-Editor gruppiert die vorhandenen Felder nach Bewerbung, Betrieb, persönlichen Angaben und Foto.
 
 Bei 390 und 1280 px direkt mit dem Main-Titelblatt-Editor verglichen. Der Rahmen und die Blattaufteilung sind nahe dran; die vollständigen Main-Formulare, Übernahme aus anderen Dossierteilen, «Gestalten», die Beilagen-Eingabe und bestimmte typografische Abstände bleiben offen. Zuerst die tatsächlich unterstützten Main-Funktionen übernehmen, keine wirkungslosen Schaltflächen. **0/39 vollständig abgenommen.**
+
+### Titelblatt: Lehrbetrieb und Beilagen
+
+Firma, Ansprechperson und Betriebsadresse sind bearbeitbar. «Auf Titelblatt anzeigen» blendet den Betrieb oder die Beilagen unabhängig aus, ohne Inhalte zu löschen. Die Beilagen können wie in Main ergänzt, sortiert und entfernt werden. Alte JSON-Dateien ohne diese Liste behalten ihre Standardbeilagen; eine ausdrücklich leere Liste bleibt leer.
+
+Live-Ansicht und lokales Speichern bei 390 und 1280 px mit Citrus getestet, inklusive Ein- und Ausblenden, Sortieren und Neuladen. Modern-Blanco- und PDF-/DOCX-Pakettests sowie 13 Einzeltests bestanden. Die Datenübernahme aus anderen Dossierteilen und «Gestalten» sind noch offen. **0/39 vollständig abgenommen.**
