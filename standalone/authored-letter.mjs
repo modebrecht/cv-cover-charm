@@ -38,7 +38,7 @@ function divider(parent,color) {
 export function paintChrome(page,letter) {
   const {geometry,chrome,contact,chromeContent,headerHeight,fonts,citrusChrome}=letter;
   const {content}=geometry;
-  const plainStationery=["brief","serioes"].includes(letter.design?.template) && !letter.citrusChrome;
+  const plainStationery=["brief","serioes","human"].includes(letter.design?.template) && !letter.citrusChrome;
   const inset=`0 ${mm(content.right)} 0 ${mm(content.left)}`;
   if (geometry.effectiveHeaderMode !== "none") {
     const header=element("div","letter-authored-chrome letter-authored-header");
@@ -231,6 +231,20 @@ export function paintAuthoredLetter(page,letter) {
     Object.assign(band.style,{position:"absolute",inset:"0 0 auto",height:mm(softHead.heightMm),
       pointerEvents:"none",background:`linear-gradient(${softHead.angleDeg}deg,#${softHead.start},#${softHead.end})`});
     page.append(band);
+  }
+  if (letter.humanMotifs?.length) {
+    const layer=element("div");
+    layer.dataset.humanLetterMotifs="";
+    layer.setAttribute("aria-hidden","true");
+    Object.assign(layer.style,{position:"absolute",inset:"0",overflow:"hidden",pointerEvents:"none"});
+    for (const motif of letter.humanMotifs) {
+      const mark=element("div");
+      Object.assign(mark.style,{position:"absolute",borderRadius:"50%",
+        left:mm(motif.xMm),top:mm(motif.yMm),width:mm(motif.widthMm),height:mm(motif.heightMm),
+        backgroundColor:motif.color,opacity:motif.opacity});
+      layer.append(mark);
+    }
+    page.append(layer);
   }
   paintChrome(page,letter);
   page.append(text);

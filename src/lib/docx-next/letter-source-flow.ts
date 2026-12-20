@@ -97,7 +97,7 @@ export function composeSourceLetterFlow(
     chrome.headerMode === "contact" && !chrome.headerDifferentFirstPage &&
     !chrome.headerContentOffsetYMm && !chrome.letterRecipientOffsetYMm &&
     !!source.settings.flowPageTops?.letter;
-  const plainStationeryContact = allowStandaloneContact && (template === "brief" || template === "serioes") &&
+  const plainStationeryContact = allowStandaloneContact && ["brief", "serioes", "human"].includes(template) &&
     chrome.headerMode === "contact" && !chrome.headerDifferentFirstPage &&
     !chrome.headerContentOffsetYMm && !chrome.letterRecipientOffsetYMm &&
     !!source.settings.flowPageTops?.letter;

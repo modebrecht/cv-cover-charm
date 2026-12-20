@@ -18,6 +18,13 @@ if (variant==="human") {fixture.cover.template="human";fixture.cover.data.beruf=
 if (variant==="serioes") {fixture.cover.template="serioes";fixture.cover.data.beruf="Seriös Titelblatt Test";}
 if (variant==="brief-letter") {fixture.letter.design.template="brief";fixture.letter.data.betreff="Brief Motivationsschreiben Test";}
 if (variant==="serioes-letter") {fixture.letter.design.template="serioes";fixture.letter.design.colors={};fixture.letter.data.betreff="Seriös Motivationsschreiben Test";}
+if (variant==="human-letter") {
+  fixture.cover.template="human";
+  fixture.letter.design.template="human";
+  fixture.letter.design.colors={};
+  fixture.letter.data.betreff="Human Motivationsschreiben Test";
+}
+const letterVariant=["serioes-letter","human-letter"].includes(variant);
 const scene="[data-dossier-sheet-stack]";
 try {
   for (const width of [390,1280]) {
@@ -76,17 +83,17 @@ try {
       await page.keyboard.press("Escape");
       await dialog.waitFor({state:"hidden"});
       const navigation=page.getByRole("navigation",{name:"Dossierteile"});
-      await navigation.getByRole(isMain ? "link" : "button",{name:["brief-letter","serioes-letter"].includes(variant) ? "Motivationsschreiben" : "Lebenslauf",exact:true}).click();
+      await navigation.getByRole(isMain ? "link" : "button",{name:(variant==="brief-letter" || letterVariant) ? "Motivationsschreiben" : "Lebenslauf",exact:true}).click();
       await page.locator(isMain ? "[data-editor-preview-viewport]" : ".editor-preview").first().waitFor();
       await page.evaluate(()=>document.fonts.ready.then(()=>true));
-      if (["brief-cv","serioes-letter","serioes-cv"].includes(variant)) {
+      if ((letterVariant || ["brief-cv","serioes-cv"].includes(variant))) {
         if (width===390) await page.getByRole("button",{name:"Formular",exact:true}).click();
         const viewport=page.locator(isMain ? "[data-editor-preview-viewport]" : ".editor-preview").first();
-        const cvSheet=viewport.locator(variant==="serioes-letter"
+        const cvSheet=viewport.locator(letterVariant
           ? (isMain ? '[data-letter-page]' : '[data-document="letter"]')
           : (isMain ? "[data-cv-page]" : "[data-document=cv]")).first();
-        if (variant==="serioes-letter") {
-          const anchors=["Industriestrasse 8","15.11.2026","Seriös Motivationsschreiben Test",
+        if (letterVariant) {
+          const anchors=["Industriestrasse 8","15.11.2026",fixture.letter.data.betreff,
             "Guten Tag Herr Weber","Die Informatik","Freundliche Grüsse","Beilagen"];
           measurements[label].letter=await cvSheet.evaluate((el,labels)=>{
             const page=el.getBoundingClientRect();
@@ -127,7 +134,7 @@ try {
       assert.ok(actual.every((x,i)=>Math.abs(x-expected[i])<=2),
         `${width}px ${variant} ${id} geometry: Main ${expected}, Standalone ${actual}`);
     }
-    if (variant==="serioes-letter") {
+    if (letterVariant) {
       const deltas=Object.entries(measurements.main.letter).map(([label,[x,y]])=>{
         const [nx,ny]=measurements.standalone.letter[label];
         return [label,Number(Math.hypot(x-nx,y-ny).toFixed(2))];

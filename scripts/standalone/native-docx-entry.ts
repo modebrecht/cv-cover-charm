@@ -1,3 +1,4 @@
+import {registeredAppLetterProfile} from "../../src/lib/docx-next/templates";
 import {recommendedHeaderPatchForTemplate} from "../../src/lib/template-chrome";
 import {hasUserStyle} from "../../src/components/cover/user-style-precedence";
 import {fitScaledCitrusAttachmentHeading} from "./citrus-scaled-cover";
@@ -256,6 +257,7 @@ function matchNativeCitrusLetterPaint(part:DocumentPart,letter:NonNullable<Retur
 type PlainStationeryPaint=Pick<NonNullable<ReturnType<typeof modernAuthoredLetter>>,
   "chrome"|"header"|"footer"|"headerHeight"|"headerInk"|"footerInk"|"chromeContent"|"paper"> & {
   geometry:{effectiveHeaderMode:string;effectiveFooterMode:string;footer:{height:number}};
+  humanMotifs?:NonNullable<ReturnType<typeof modernAuthoredLetter>>["humanMotifs"];
 };
 function matchNativePlainStationeryPaint(part:DocumentPart,letter:PlainStationeryPaint,allowCompact=false) {
   const {geometry,chrome}=letter;
@@ -277,10 +279,14 @@ function matchNativePlainStationeryPaint(part:DocumentPart,letter:PlainStationer
   part.pagePaintComposition="single-asset";
   part.headerShapes=[
     band("paper",0,0,heightMm,letter.paper),
-    band("header",1,0,letter.headerHeight,letter.header,chrome.headerGradientColor),
+    ...(letter.humanMotifs ?? []).filter(m=>/^#[a-f0-9]{6}$/i.test(m.color??"")).map((m,index):DecorativeShape=>({
+      ...band("human-motif-"+index,1+index,m.yMm,m.heightMm,m.color), ...m,
+      shape:"circle",clipToPage:true,
+    })),
+    band("header",4,0,letter.headerHeight,letter.header,chrome.headerGradientColor),
   ];
   if (geometry.footer.height>0 && geometry.effectiveFooterMode==="compact") {
-    part.headerShapes.push(band("footer",2,heightMm-geometry.footer.height,geometry.footer.height,letter.footer));
+    part.headerShapes.push(band("footer",5,heightMm-geometry.footer.height,geometry.footer.height,letter.footer));
     if (!letter.chromeContent.footerTitle?.trim() && !letter.chromeContent.footerText?.trim()) {
       part.footer=[];
       if (part.firstFooter) part.firstFooter=[];
@@ -618,8 +624,8 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
         cover=buildDossierDocModel(source,{exportPart:"cover"});
       }
       let nativeLetter=buildDossierDocModel(source,{exportPart:"letter"});
-      const plainStationery=letter?.design.template==="brief" || letter?.design.template==="serioes";
-      if (ordinaryContactLetter && plainStationery) {
+      const plainStationery=["brief","serioes","human"].includes(letter?.design.template ?? "");
+      if (ordinaryContactLetter && plainStationery && letter) {
         const part=nativeLetter.letter;
         const top=letter.geometry.content.top;
         const width=part.page.widthMm-part.page.margins.left-part.page.margins.right;
@@ -661,21 +667,21 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       }
       if (letter) {
         matchNativeCitrusLetterPaint(nativeLetter.letter,letter);
-        const compactSerioes=letter.design.template==="serioes" &&
+        const compactStationery=["serioes","human"].includes(letter.design.template) &&
           letter.geometry.effectiveHeaderMode==="compact" &&
           ["compact","none"].includes(letter.geometry.effectiveFooterMode) &&
           !letter.chrome.headerDifferentFirstPage && !letter.chrome.borderEnabled &&
           !letter.chrome.headerContentOffsetYMm && !letter.chrome.letterRecipientOffsetYMm &&
           !letter.chromeContent.headerTitle && !letter.chromeContent.headerText &&
-          !sourceLetterFlowInputIssue(source,"serioes");
-        if (compactSerioes) {
+          !sourceLetterFlowInputIssue(source,letter.design.template);
+        if (compactStationery) {
           const top=letter.geometry.content.top;
           const openingSource={...source,settings:{...source.settings,
             flowPageTops:{...source.settings.flowPageTops,letter:{firstMm:top,continuationMm:top}},
           }};
           nativeLetter=buildDossierDocModel(openingSource,{exportPart:"letter"});
           matchNativePlainStationeryPaint(nativeLetter.letter,letter,true);
-          composeSourceLetterFlow(nativeLetter.letter,openingSource,"serioes",true,false,true);
+          composeSourceLetterFlow(nativeLetter.letter,openingSource,letter.design.template,true,false,true);
         } else if (plainStationery) matchNativePlainStationeryPaint(nativeLetter.letter,letter);
       }
       const cv=buildDossierDocModel(source,{exportPart:"cv",
@@ -1338,6 +1344,11 @@ export function modernAuthoredLetter(project: Parameters<typeof modernSidebarPro
   const attachments=data.showBeilagen !== false ? visibleLetterAttachments(data) : [];
   return {
     data,design,chrome,contact,chromeContent,geometry,
+    humanMotifs:template==="human" ? (registeredAppLetterProfile(template)?.motifs ?? []).map(motif=>({
+      xMm:motif.xFraction*210,yMm:motif.topMm,widthMm:motif.widthFraction*210,heightMm:motif.heightMm,
+      opacity:(motif.opacity??1)*normalizeLetterMotifOpacity(design.bgOpacity),
+      color:motif.fillSlot ? design.colors[motif.fillSlot] : motif.fillColor,
+    })) : [],
     citrusContactLeft:normalizeDossierPageMarginsState(project.pageMargins).letter?.left ?? 24,
     citrusContactRight:53,
     citrusChrome:template==="citrus" && chrome.resolvedPalette?.template==="citrus"
