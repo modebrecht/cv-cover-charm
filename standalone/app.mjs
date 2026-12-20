@@ -10,7 +10,7 @@ const storageKey = "cvcc-standalone:v1:" + new URL("./", location.href).pathname
 const input = document.querySelector("#load");
 document.querySelector("#home-open").addEventListener("click",()=>input.click());
 const homeDownload = document.querySelector("#home-download");
-homeDownload.addEventListener("click",()=>document.querySelector("#standalone-actions").scrollIntoView({block:"start"}));
+
 const download = document.querySelector("#download");
 const status = document.querySelector("#status");
 const workArea = document.querySelector("#work-area");
@@ -103,10 +103,11 @@ function refreshPreview() {
   });
   print.disabled = count === 0;
   docx.disabled = count === 0;
-  nativeDocx.disabled = !hasNativePackage || !allSupported || count !== 3 || nativeBusy;
-  browserPdf.disabled = !hasBrowserPdf || !allSupported || count !== 3 || !coverModel || pdfBusy;
+  nativeDocx.disabled = !hasNativePackage || !allSupported || count !== 3 || nativeBusy || pdfBusy;
+  browserPdf.disabled = !hasBrowserPdf || !allSupported || count !== 3 || !coverModel || pdfBusy || nativeBusy;
   previewNote.hidden = count === 0;
   homeDownload.disabled = count !== 3 || (browserPdf.disabled && nativeDocx.disabled);
+  syncExportDialog();
 }
 print.addEventListener("click",()=>{ if(!print.disabled) window.print(); });
 let project = null;
@@ -369,49 +370,128 @@ docx.addEventListener("click", () => {
     saveDownload(new Blob([bytes],{type:DOCX_MIME}),"cvcc-modern-textentwurf.docx");
   } catch (error) { announce(error.message); }
 });
-browserPdf.addEventListener("click", async () => {
-  if (browserPdf.disabled) return;
-  const selected = project;
-  const revision = loadRevision;
-  pdfBusy = true;
-  browserPdf.disabled = true;
-  announce("PDF wird im Browser erstellt …");
-  try {
-    const {renderBrowserPdf} = await import("./browser-pdf.mjs");
-    if (selected !== project || revision !== loadRevision) return;
-    const blob = await renderBrowserPdf(preview);
-    if (selected !== project || revision !== loadRevision) return;
-    saveDownload(blob,selected.cover.template==="modern" && selected.letter.design.template==="modern" && selected.cv.design.template==="modern" ? "cvcc-modern-dossier-beta.pdf" : "cvcc-dossier-beta.pdf");
-    announce("PDF erstellt. Dargestellter Text ist im Direktdownload nicht markierbar.");
-  } catch (error) {
-    if (selected === project && revision === loadRevision)
-      announce("PDF-Direktdownload: " + error.message);
-  } finally {
-    pdfBusy = false;
-    refreshPreview();
+const exportDialog=document.querySelector("#export-dialog");
+const exportOptions=[...exportDialog.querySelectorAll("[data-export-format]")];
+const exportClose=exportDialog.querySelector("#export-close");
+const exportSubmit=exportDialog.querySelector("#export-submit");
+const exportPrint=exportDialog.querySelector("#export-print");
+const exportError=exportDialog.querySelector("#export-error");
+const exportCheck=exportDialog.querySelector("#export-check-label");
+const labels={pdf:["PDF herunterladen","PDF wird erstellt…"],docx:["DOCX herunterladen","DOCX wird erstellt…"]};
+let exportFormat="pdf";
+const busy=()=>pdfBusy||nativeBusy;
+function canExport(format) {
+  return !(format==="pdf" ? browserPdf : nativeDocx).disabled;
+}
+function syncExportDialog() {
+  if (!exportDialog.open) return;
+  if (!busy() && !canExport(exportFormat)) {
+    const next=exportOptions.find(el=>canExport(el.dataset.exportFormat));
+    if (next) exportFormat=next.dataset.exportFormat;
   }
+  exportOptions.forEach(option=>{
+    const format=option.dataset.exportFormat;
+    option.disabled=busy()||!canExport(format);
+    option.setAttribute("aria-checked",String(format===exportFormat));
+    option.tabIndex=format===exportFormat?0:-1;
+    option.querySelector("[data-export-note]").textContent=
+      (format==="pdf"?pdfBusy:nativeBusy) ? "Wird erstellt…" : canExport(format)
+        ? format==="pdf" ? "Bereit" : "Bearbeitbare Word-Datei"
+        : "Für dieses Dossier nicht verfügbar";
+  });
+  exportSubmit.disabled=busy()||!canExport(exportFormat);
+  exportSubmit.textContent=labels[exportFormat][(exportFormat==="pdf"?pdfBusy:nativeBusy)?1:0];
+  exportClose.disabled=busy();
+  exportPrint.disabled=busy()||print.disabled;
+  exportCheck.textContent=busy() ? "Datei wird erstellt…" : "Hinweise zum Export";
+}
+homeDownload.addEventListener("click",()=>{
+  if (homeDownload.disabled||exportDialog.open) return;
+  exportFormat=canExport("pdf")?"pdf":"docx";
+  exportError.hidden=true;
+  exportError.textContent="";
+  exportDialog.showModal();
+  syncExportDialog();
 });
-nativeDocx.addEventListener("click", async () => {
-  if (nativeDocx.disabled || nativeBusy) return;
-  const selected = project;
-  const revision = loadRevision;
-  nativeBusy = true;
-  nativeDocx.disabled = true;
-  announce("Word-Dossier wird im Browser erstellt …");
+for (const option of exportOptions) option.addEventListener("click",()=>{
+  exportFormat=option.dataset.exportFormat;
+  syncExportDialog();
+});
+exportDialog.querySelector(".export-formats").addEventListener("keydown",event=>{
+  if (!["ArrowDown","ArrowRight","ArrowUp","ArrowLeft","Home","End"].includes(event.key)) return;
+  const available=exportOptions.filter(option=>!option.disabled);
+  if (!available.length) return;
+  event.preventDefault();
+  const index=available.indexOf(document.activeElement);
+  const direction=/Down|Right/.test(event.key)?1:-1;
+  const next=event.key==="Home"?available[0]:event.key==="End"?available.at(-1)
+    :available[(index+direction+available.length)%available.length];
+  exportFormat=next.dataset.exportFormat;
+  syncExportDialog();
+  next.focus();
+});
+exportClose.addEventListener("click",()=>{ if (!busy()) exportDialog.close(); });
+exportDialog.addEventListener("cancel",event=>{ if (busy()) event.preventDefault(); });
+exportDialog.addEventListener("close",()=>homeDownload.focus({preventScroll:true}));
+let backdropPress=false;
+exportDialog.addEventListener("pointerdown",event=>{ backdropPress=event.target===exportDialog; });
+exportDialog.addEventListener("click",event=>{
+  if (event.target===exportDialog&&backdropPress&&!busy()) exportDialog.close();
+  backdropPress=false;
+});
+exportPrint.addEventListener("click",()=>{
+  if (exportPrint.disabled) return;
+  exportDialog.close();
+  window.print();
+});
+exportSubmit.addEventListener("click",()=>void runExport(exportFormat,true));
+browserPdf.addEventListener("click",()=>void runExport("pdf",false));
+nativeDocx.addEventListener("click",()=>void runExport("docx",false));
+async function runExport(format,fromDialog) {
+  if (busy()||!canExport(format)) return;
+  const selected=project;
+  const revision=loadRevision;
+  const pdf=format==="pdf";
+  if (pdf) pdfBusy=true;
+  else nativeBusy=true;
+  browserPdf.disabled=nativeDocx.disabled=true;
+  homeDownload.disabled=true;
+  exportError.hidden=true;
+  announce(pdf?"PDF wird im Browser erstellt …":"Word-Dossier wird im Browser erstellt …");
+  syncExportDialog();
+  let success=false;
   try {
-    const module = await originalRenderer();
-    const blob = await module.renderModernSidebarProbe(selected);
-    if (selected !== project || revision !== loadRevision) return;
-    saveDownload(blob,selected.cover.template==="modern" && selected.letter.design.template==="modern" && selected.cv.design.template==="modern" ? "cvcc-modern-dossier-beta.docx" : "cvcc-dossier-beta.docx");
-    announce("Word-Dossier erstellt. Das Layout ist noch nicht abgenommen.");
+    let blob;
+    if (pdf) {
+      const {renderBrowserPdf}=await import("./browser-pdf.mjs");
+      if (selected!==project||revision!==loadRevision) return;
+      blob=await renderBrowserPdf(preview);
+    } else {
+      const module=await originalRenderer();
+      if (selected!==project||revision!==loadRevision) return;
+      blob=await module.renderModernSidebarProbe(selected);
+    }
+    if (selected!==project||revision!==loadRevision) return;
+    const modern=selected.cover.template==="modern"&&selected.letter.design.template==="modern"&&selected.cv.design.template==="modern";
+    saveDownload(blob,(modern?"cvcc-modern-dossier-beta":"cvcc-dossier-beta")+"."+format);
+    announce(pdf?"PDF erstellt. Dargestellter Text ist im Direktdownload nicht markierbar."
+      :"Word-Dossier erstellt. Das Layout ist noch nicht abgenommen.");
+    success=true;
   } catch (error) {
-    if (selected === project && revision === loadRevision)
-      announce("Word-Export fehlgeschlagen: " + error.message);
+    if (selected===project&&revision===loadRevision) {
+      const message=(pdf?"PDF-Direktdownload: ":"Word-Export fehlgeschlagen: ")+error.message;
+      announce(message);
+      if (fromDialog) {
+        exportError.textContent=message;
+        exportError.hidden=false;
+      }
+    }
   } finally {
-    nativeBusy = false;
+    pdfBusy=nativeBusy=false;
     refreshPreview();
+    if (success&&fromDialog&&exportDialog.open) exportDialog.close();
   }
-});
+}
 function focusPart(part) {
   const section=[...documents.children].find(el=>el.dataset.editorPart===part);
   if (!section) {

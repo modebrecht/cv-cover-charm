@@ -67,3 +67,53 @@ body { min-height:100vh }
   .home-bar .home-download { display:flex; width:auto; gap:.5rem; padding:0 .75rem; font-size:.875rem; font-weight:500 }
   .home-download span { display:inline }
 }
+
+/* DossierExportDialog.tsx: native modal preserves the Main layout and focus trap. */
+:root { --home-primary-ink:oklch(.984 .003 247.858) }
+:root[data-home-theme="dark"] { --home-primary:oklch(.91 .015 255); --home-primary-ink:oklch(.25 .01 255) }
+#export-dialog { box-sizing:border-box; padding:0; border:1px solid var(--color-border); border-radius:.75rem;
+  width:calc(100vw - 1rem); max-width:48rem; max-height:min(calc(100dvh - 1rem),100%); overflow:hidden;
+  font:inherit; color:var(--home-fg); background:var(--color-background); box-shadow:0 25px 50px -12px rgb(0 0 0 / .25) }
+#export-dialog::backdrop { background:color-mix(in oklab,var(--home-fg) 35%,transparent); backdrop-filter:blur(1px) }
+.export-panel { display:flex; flex-direction:column; max-height:calc(100dvh - 1rem - 2px) }
+.export-panel > header { display:flex; justify-content:space-between; align-items:flex-start; gap:.75rem;
+  padding:.75rem 1rem; border-bottom:1px solid var(--color-border); flex:none }
+.export-panel h2 { margin:0; font-size:1rem; font-weight:600 }
+.export-panel header p { margin:.25rem 0 0; font-size:.75rem; color:var(--home-muted-fg) }
+.export-scroll { overflow:auto; overscroll-behavior:contain; min-height:0; padding:.75rem 1rem 1rem }
+.export-formats { display:grid; gap:.5rem }
+#export-dialog button { margin:0; cursor:pointer }
+#export-dialog button:focus-visible,.export-check summary:focus-visible { outline:2px solid oklch(.704 .04 256.788); outline-offset:2px }
+#export-dialog button:disabled { cursor:not-allowed; opacity:.6 }
+#export-close { width:2.75rem; height:2.75rem; display:grid; place-items:center; flex:none;
+  color:white; background:#c10007; border-radius:.375rem; padding:0 }
+#export-close:hover { background:#9f0712 }
+#export-close svg { width:1.25rem; height:1.25rem }
+.export-formats button { min-height:5.25rem; display:flex; align-items:center; text-align:left; gap:.75rem;
+  padding:.75rem; border-radius:.5rem; background:var(--color-background); color:var(--home-fg); border:1px solid var(--color-border) }
+.export-formats button:hover { background:var(--color-accent) }
+.export-formats button[aria-checked="true"] { border-color:var(--home-primary);
+  background:color-mix(in oklab,var(--home-primary) 5%,var(--color-background)) }
+.export-formats svg { width:2.5rem; height:2.75rem; color:var(--home-primary); flex:none }
+.export-formats strong { display:block; font-size:.875rem; font-weight:600 }
+.export-formats small { display:block; margin-top:.25rem; font-size:.75rem; color:var(--home-muted-fg) }
+.export-check { margin-top:.75rem; border:1px solid var(--color-border); border-radius:.5rem;
+  background:color-mix(in oklab,var(--color-accent) 20%,var(--color-background)) }
+.export-check summary { list-style:none; display:flex; justify-content:space-between; gap:.75rem;
+  cursor:pointer; font-size:.875rem; padding:.5rem .75rem; font-weight:500 }
+.export-check summary::-webkit-details-marker { display:none }
+.export-check > div { border-top:1px solid var(--color-border); padding:.5rem .75rem; color:var(--home-muted-fg); font-size:.75rem }
+.export-check p { margin:0 0 .35rem }
+.export-check p:last-child { margin:0 }
+.export-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:.5rem; margin-top:1rem }
+#export-submit,#export-print { font-size:.875rem; font-weight:500; border-radius:.375rem; padding:.5rem 1rem }
+#export-submit { color:var(--home-primary-ink); background:var(--home-primary) }
+#export-dialog #export-print { margin-top:.5rem; border:1px solid var(--color-border); background:var(--color-background); color:var(--home-fg) }
+#export-error { color:#c10007; margin:.75rem 0 0; font-size:.875rem }
+@media (min-width:640px) {
+  #export-dialog { width:calc(100vw - 2rem); max-height:min(calc(100dvh - 2rem),100%) }
+  .export-panel { max-height:calc(100dvh - 2rem - 2px) }
+  .export-panel > header,.export-scroll { padding-inline:1.25rem }
+  .export-scroll { padding-bottom:1.25rem }
+  .export-formats { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
