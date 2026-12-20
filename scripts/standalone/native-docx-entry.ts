@@ -118,12 +118,12 @@ async function measureSupportedNativeCover(cover:DossierAppSnapshot["cover"]) {
     (cover.data.showBetriebOnCover!==false || !["empfaenger","anTitel"].includes(block.id)) &&
     (cover.data.showBeilagenOnCover!==false || !["beilagen","beilagenTitel"].includes(block.id)));
   try {
-    const fonts=await prepareBriefFontProfile(visible,["serioes","human","warm2","horizon"].includes(cover.template)
-      ? [400,500,600,650,700,800] : [400,600,650,700,800],{allowItalic:cover.template==="human",allowInlineTitle:["warm2","horizon"].includes(cover.template)});
+    const fonts=await prepareBriefFontProfile(visible,["serioes","human","warm2","horizon","orbit"].includes(cover.template)
+      ? [400,500,600,650,700,800] : [400,600,650,700,800],{allowItalic:cover.template==="human",allowInlineTitle:["warm2","horizon","orbit"].includes(cover.template)});
     try {
       fonts.verify();
       const packet=captureCoverTextMetrics(measured,cover.fontScale,fonts.profile);
-      if (cover.template === "citrus" || cover.template==="warm2" || cover.template==="horizon") {
+      if (cover.template === "citrus" || cover.template==="warm2" || cover.template==="horizon" || cover.template==="orbit") {
         // Use the same measured anchor flow and effective ink envelopes as Main.
         packet.anchorFlow=captureCoverAnchorFlow(blocks,cover.fontScale);
         const inkBlocks=blocks.map(block=>{
@@ -1284,7 +1284,7 @@ export function modernAuthoredCover(raw: unknown) {
       const horizon=cover.template==="horizon";
       const y=baseY+(horizon ? (block.id==="name" ? -10 : ["beruf","lehrbeginn"].includes(block.id) ? -8 : 0) : 0);
       const role = cover.template === "citrus" ? coverTextRole(block) : undefined;
-      const st = horizon && block.kind==="text"
+      const st = (horizon || cover.template==="orbit") && block.kind==="text"
         ? {...coverTextPresentationForDocx(block,cover.template,colors).style}
         : {...block.style};
       if (horizon && block.id==="lehrbeginn" && st.bg) st.bgRadius=9999;

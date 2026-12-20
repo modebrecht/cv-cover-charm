@@ -41,6 +41,17 @@ export function paintAuthoredCover(page, model) {
     layer.append(canopy);
     page.append(layer);
   }
+  if (model.template==="orbit") {
+    // Main's cover uses a single clipped 330 mm disc. Keep it separate from
+    // the editable photo and text so no portrait placeholder is introduced.
+    const disc=document.createElement("div");
+    disc.dataset.coverSurface="orbit";
+    disc.setAttribute("aria-hidden","true");
+    Object.assign(disc.style,{position:"absolute",left:mm(-76),top:mm(-170),
+      width:mm(330),height:mm(330),borderRadius:"50%",
+      backgroundColor:model.colors.primary,pointerEvents:"none"});
+    page.append(disc);
+  }
   if (model.template==="horizon") {
     // Main's clipped navy canopy and two blurred color fields. A self-contained
     // image preserves the blur in both browser print and the direct PDF capture.
