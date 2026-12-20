@@ -39,6 +39,11 @@ if args.no_rules_docx:
                 if (p.get("name") or "").endswith(".ink-rule")}
     sections = {"custom:familie","schule","erfahrung","sprachen","hobbys","staerken","referenzen"}
     assert rubric_rules(xml) == {f"cv.section.{section}.heading.ink-rule" for section in sections}
+    for label in ("Citrus Lebenslauf Test", "Familie", "Schulbildung", "Sprachen", "Stärken", "Referenzen"):
+        runs = [run for run in xml.findall(".//w:r", ns)
+                if "".join(t.text or "" for t in run.findall("w:t", ns)) == label]
+        assert len(runs) == 1 and runs[0].find("w:rPr/w:caps", ns) is not None, label
+        assert runs[0].find("w:rPr/w:spacing", ns) is not None, label
     with ZipFile(args.no_rules_docx) as archive:
         assert not rubric_rules(ET.fromstring(archive.read("word/document.xml")))
     print("7/7 native rubric lines; opting out removes all seven.")
@@ -60,7 +65,7 @@ def check_visible_rubric_rules(page, labels):
     lines = [d["rect"] for d in page.get_drawings() if d.get("fill") is not None
              and d["rect"].width > 125 and 1.0 < d["rect"].height < 2]
     for label in labels:
-        matches = page.search_for(label)
+        matches = page.search_for(label) or page.search_for(label.upper())
         assert len(matches) == 1, label
         box = matches[0]
         assert sum(rect.x0 > box.x1 and box.y0-1 <= rect.y0 <= box.y1+1 for rect in lines) == 1, label

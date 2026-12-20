@@ -599,3 +599,9 @@ Kurze Schul- und Praktikumseinträge bleiben im editierbaren DOCX als eine Zeile
 Der klassische Lebenslauf übernimmt die dünnen Linien rechts neben den Rubrikentiteln. Die Linie folgt ihrem editierbaren Titel bei einem Seitenumbruch und verbraucht keine zusätzliche Zeile. Gespeicherte Auswahl «keine» bleibt respektiert; Sonderformatierungen werden nicht umgeschrieben.
 
 Beim Standarddossier wurden 7/7 Linien im DOCX geprüft. Stichproben der Position neben dem Text in LibreOffice auf der ersten und zweiten Lebenslaufseite bestanden; der Export mit deaktivierter Linie enthält keine davon. Die 14 Praktika bleiben auf denselben Seiten wie im Browser. Paket- und 14 Einzeltests bestanden. Typografie und exakte Positionen der zweiten Seite bleiben offen. **0/39 vollständig abgenommen.**
+
+### Citrus: Grossschrift und Laufweite im DOCX
+
+Der klassische Citrus-Lebenslauf nutzt im DOCX die Grossbuchstaben und Laufweite der Web-Ansicht für den Standardtitel und die Rubriken. Das ist editierbare Word-Formatierung: Der zugrunde liegende Text bleibt unverändert. Die Rubrikenlinie beginnt erst nach dem breiteren Titel. Explizite Titelformatierung wird nicht überschrieben.
+
+Sechs Testtitel und Rubriken im Word-Dokument auf unveränderten Text und passende Formatierung geprüft. Das Seitenbild in LibreOffice bestätigt den Stil; die Position des Lebenslauftitels und der Name neben dem Foto sind noch nicht deckungsgleich. Standarddossier weiterhin drei Seiten, langer Lebenslauf vier Dossierseiten und 14/14 ungeteilte Praktika wie im Browser. Paket- und 14 Einzeltests bestanden. **0/39 vollständig abgenommen.**

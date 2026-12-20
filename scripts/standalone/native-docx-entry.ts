@@ -293,6 +293,30 @@ function matchNativeCitrusCvPaint(
   }
 }
 
+// Carry Citrus's casing and tracking as Word formatting. Editing a
+// heading still exposes and saves the original mixed-case source string.
+function matchCitrusNativeLabels(
+  part:DocumentPart,
+  surface:Extract<NonNullable<ReturnType<typeof supportedAuthoredCv>>,{template:"citrus"}>,
+  design:ReturnType<typeof modernSidebarProbeSnapshot>["cv"]["design"],
+) {
+  for (const p of walkBlocks(part.blocks)) {
+    if (p.kind!=="paragraph" || p.runs.length!==1 || p.flowSurface ||
+        /[\r\n\t]/.test(p.runs[0].text)) continue;
+    const run=p.runs[0];
+    const title=p.id==="cv.documentTitle";
+    const rubric=p.role==="heading" && /^cv\.section\..+\.heading$/.test(p.id);
+    if (title) {
+      if (run.text.length>32 || design.docTitleFontSizePx!=null || design.docTitleColor ||
+          design.docTitleBold!=null || design.docTitleItalic || design.docTitleUnderline) continue;
+      run.style={...run.style,allCaps:true,trackingPt:run.style.sizePt*.12,color:"6F3540"};
+    } else if (rubric && !surface.rubric.pill && run.text.length<=50) {
+      run.style={...run.style,allCaps:surface.headingStyle.uppercase,
+        trackingPt:run.style.sizePt*surface.headingStyle.trackingEm};
+    }
+  }
+}
+
 // Keep the separator with its native heading across automatic Word
 // page breaks. Measure the editable label; never use a fixed page anchor.
 function addCitrusRubricRules(
@@ -762,6 +786,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     margins.bottom = Math.max(body.bottomMm,reserve(cv.footer,footerDistanceMm),
       reserve(cv.firstFooter ?? [],footerDistanceMm));
   }
+  if (citrusRubricSurface) matchCitrusNativeLabels(cv,citrusRubricSurface,cvDesign);
   const citrusRubricRules=citrusRubricSurface ? addCitrusRubricRules(cv,citrusRubricSurface) : false;
   const blob = await renderDossierDocx(model, {
     allowUnacceptedModelIssues:sharedSidebar || sharedLetter || !!coverMetrics || citrusRubricRules,
