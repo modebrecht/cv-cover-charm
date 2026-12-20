@@ -430,6 +430,52 @@ function matchBriefNativeBody(
   }
 }
 
+// A native floating portrait does not reserve the height of the Web
+// flex masthead. Match the stock right-portrait/contact rhythm while
+// retaining growable paragraphs, and leave customised cases to the flow model.
+function matchBriefNativePortraitRhythm(
+  part:DocumentPart,
+  surface:Extract<NonNullable<ReturnType<typeof supportedAuthoredCv>>,{template:"brief"}>,
+) {
+  if (!surface.photo.src || surface.photo.position!=="right" || surface.photo.shape!=="portrait" ||
+      surface.photo.borderWidth || surface.headingScale!==1 || surface.bodyScale!==1 ||
+      surface.sectionGap!=null || surface.rubric.pill || surface.sectionTitle.sizePx ||
+      surface.sectionTitle.gapPx!=null || !surface.titleVisible || part.layout.pagination ||
+      surface.titleSizePx!==CV_DOC_TITLE_DEFAULTS.fontSizePx ||
+      surface.titleGapPx!==CV_DOC_TITLE_DEFAULTS.marginBottomPx ||
+      surface.briefContactRows.length!==0 || surface.briefPersonalRows.length!==1 ||
+      surface.chromePages[0].geometry.effectiveHeaderMode!=="contact" ||
+      !surface.personalInfoAligned || !surface.contactVisible || surface.nameStyle?.fontSizePt ||
+      surface.mainText.topMm!==part.page.margins.top) return;
+  const image=part.blocks.find(b=>b.id==="cv.person.photo");
+  const opening=part.blocks.find(b=>b.id==="cv.section.person");
+  const title=part.blocks.find(b=>b.id==="cv.documentTitle");
+  const name=part.blocks.find(b=>b.id==="cv.person.name");
+  const table=opening?.kind==="section" && opening.blocks.length===1 ? opening.blocks[0] : undefined;
+  if (image?.kind!=="image" || image.widthMm!==34 || title?.kind!=="paragraph" || name?.kind!=="paragraph" ||
+      title.runs.map(r=>r.text).join("").length>32 || name.runs.map(r=>r.text).join("").length>26 ||
+      table?.kind!=="table" || table.id!=="cv.person.contact" || table.rows.length!==1 ||
+      table.position || table.decoration?.paddingXMm!==0 || surface.briefPersonalRows[0][0]!=="Geburtsdatum:") return;
+
+  image.widthMm=surface.photo.width;
+  // The contact line remains fixed; only the transition to the actual CV
+  // sections is lengthened, so the first heading starts beneath the portrait.
+  table.afterMm=11;
+  for (const section of part.blocks) {
+    if (section.kind!=="section") continue;
+    const dated=/^cv\.section\.(schule|erfahrung)(?:$|\.continuation\.)/.test(section.id);
+    const bullets=/^cv\.section\.(staerken|hobbys)$/.test(section.id);
+    const family=Object.hasOwn(surface.familyLayouts,section.id.slice("cv.section.".length));
+    if (!dated && !bullets && !family) continue;
+    for (const row of walkBlocks(section.blocks)) {
+      if (row.kind!=="paragraph" || row.role==="heading" || row.lineHeight!==1.2 ||
+          row.exactLineHeightPt || row.minimumLineHeightPt) continue;
+      row.lineHeight=dated ? 1.13 : 1;
+      row.afterMm=Math.min(row.afterMm,.315);
+    }
+  }
+}
+
 // Keep the separator with its native heading across automatic Word
 // page breaks. Measure the editable label; never use a fixed page anchor.
 function addClassicRubricRules(
@@ -666,6 +712,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       }
     }
     matchBriefNativeBody(cv,briefCv);
+    matchBriefNativePortraitRhythm(cv,briefCv);
     briefRubricRules=addClassicRubricRules(cv,briefCv);
   }
   let citrusRubricSurface:Parameters<typeof addCitrusRubricRules>[1] | undefined;
