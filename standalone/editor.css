@@ -148,4 +148,4 @@
   color:var(--home-fg); background:var(--color-background); font-size:.75rem; font-weight:500; line-height:1.25 }
 #documents [data-cover-template-grid] button:hover { background:var(--color-accent) }
 #documents [data-cover-template-grid] button[aria-pressed="true"] { border-color:var(--home-fg); background:var(--color-accent) }
-#cover-template-options > p { margin:.5rem 0 0; color:var(--home-muted-fg); font-size:.75rem }
+:is(#cover-template-options,#letter-template-options) > p { margin:.5rem 0 0; color:var(--home-muted-fg); font-size:.75rem }

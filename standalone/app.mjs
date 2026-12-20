@@ -393,8 +393,9 @@ function renderCoverTransfer() {
   });
   return card;
 }
-function wrapCoverEditor(section) {
-  if (!hasNativePackage || !templateSupported("cover",project.cover.template)) return;
+function wrapDesignEditor(section,heading,part,draw) {
+  const template=part==="cover"?project.cover.template:project.letter.design?.template;
+  if (!hasNativePackage || !templateSupported(part,template)) return;
   const bar=document.createElement("div");
   bar.dataset.editorAreaTabs="";
   bar.setAttribute("role","tablist");
@@ -404,10 +405,10 @@ function wrapCoverEditor(section) {
   for (const [key,label] of [["fill","Ausfüllen"],["design","Gestalten"]]) {
     const tab=document.createElement("button");
     tab.type="button";
-    tab.id="cover-tab-"+key;
+    tab.id=part+"-tab-"+key;
     tab.dataset.editorAreaTab=key;
     tab.setAttribute("role","tab");
-    tab.setAttribute("aria-controls","cover-panel-"+key);
+    tab.setAttribute("aria-controls",part+"-panel-"+key);
     tab.textContent=label;
     tab.addEventListener("click",()=>choose(key));
     tab.addEventListener("keydown",event=>{
@@ -419,7 +420,7 @@ function wrapCoverEditor(section) {
       tabs[next].focus();
     });
     const panel=document.createElement("div");
-    panel.id="cover-panel-"+key;
+    panel.id=part+"-panel-"+key;
     panel.dataset.editorAreaPanel=key;
     panel.setAttribute("role","tabpanel");
     panel.setAttribute("aria-labelledby",tab.id);
@@ -428,7 +429,7 @@ function wrapCoverEditor(section) {
     tabs[key]=tab;
     bar.append(tab);
   }
-  panels.fill.append(...section.querySelectorAll(":scope > details"));
+  panels.fill.append(...[...section.children].filter(el=>el!==heading));
   section.append(bar,panels.fill,panels.design);
   function choose(key) {
     for (const name of Object.keys(tabs)) {
@@ -437,10 +438,67 @@ function wrapCoverEditor(section) {
       tabs[name].tabIndex=selected?0:-1;
       panels[name].hidden=!selected;
     }
-    if (key==="design") drawCoverDesign(panels.design);
+    if (key==="design") draw(panels.design);
     section.closest("[data-editor-form-scroll]")?.scrollTo({top:0});
   }
   choose("fill");
+}
+
+function designCard(panel,title,key) {
+  const box=document.createElement("details");
+  box.className="editor-form-card";
+  box.open=true;
+  const summary=document.createElement("summary");
+  summary.textContent=title;
+  const body=document.createElement("div");
+  body.id=key;
+  box.append(summary,body);
+  panel.append(box);
+  return body;
+}
+
+function drawTemplateChoices(panel,part,templates,active,choose) {
+  const choices=designCard(panel,"Vorlage",part+"-template-options");
+  const grid=document.createElement("div");
+  grid.dataset.coverTemplateGrid="";
+  choices.append(grid);
+  const keepFocus=panel.dataset.restoreTemplateFocus==="true";
+  delete panel.dataset.restoreTemplateFocus;
+  for (const {id,name,description} of templates) {
+    if (!templateSupported(part,id)) continue;
+    const button=document.createElement("button");
+    button.type="button";
+    button.textContent=name;
+    button.title=description;
+    button.setAttribute("aria-pressed",String(active===id));
+    button.addEventListener("click",()=>{
+      if (id===active) return;
+      panel.dataset.restoreTemplateFocus="true";
+      choose(id);
+    });
+    grid.append(button);
+    if (keepFocus && active===id) button.focus({preventScroll:true});
+  }
+  const scope=document.createElement("p");
+  scope.textContent=part==="cover" ? "Diese Auswahl gilt für das Titelblatt."
+    : "Die Vorlage gilt für das Motivationsschreiben. Synchronisierte Kopfzeilen bleiben gekoppelt.";
+  choices.append(scope);
+}
+
+function drawLetterDesign(panel) {
+  const letter=project.letter;
+  const pending=document.createElement("p");
+  pending.textContent="Gestaltung wird geladen …";
+  panel.replaceChildren(pending);
+  originalRenderer().then(module=>{
+    if (!panel.isConnected || panel.hidden || project.letter!==letter) return;
+    panel.replaceChildren();
+    drawTemplateChoices(panel,"letter",module.standaloneTemplateChoices,letter.design.template,id=>{
+      saveLocal(module.switchStandaloneLetterTemplate(project,id),"Änderung im Browser gespeichert.");
+      refreshPreview();
+      drawLetterDesign(panel);
+    });
+  }).catch(()=>{pending.textContent="Gestaltung konnte nicht geladen werden.";});
 }
 
 function drawCoverDesign(panel) {
@@ -453,44 +511,11 @@ function drawCoverDesign(panel) {
     const controls=model?.designControls;
     if (!controls) { pending.textContent="Gestaltung konnte nicht geladen werden."; return; }
     panel.replaceChildren();
-    const card=(title,key)=>{
-      const box=document.createElement("details");
-      box.className="editor-form-card";
-      box.open=true;
-      const summary=document.createElement("summary");
-      summary.textContent=title;
-      const body=document.createElement("div");
-      body.id=key;
-      box.append(summary,body);
-      panel.append(box);
-      return body;
-    };
-    const choices=card("Vorlage","cover-template-options");
-    const grid=document.createElement("div");
-    grid.dataset.coverTemplateGrid="";
-    choices.append(grid);
-    const keepFocus=panel.dataset.restoreTemplateFocus==="true";
-    delete panel.dataset.restoreTemplateFocus;
-    for (const {id,name,description} of controls.templates) {
-      const button=document.createElement("button");
-      button.type="button";
-      button.textContent=name;
-      button.title=description;
-      button.setAttribute("aria-pressed",String(cover.template===id));
-      button.addEventListener("click",()=>{
-        if (id===project.cover.template || !templateSupported("cover",id)) return;
-        // Keep the other documents and all saved per-template cover overrides.
-        updateCover({template:id});
-        panel.dataset.restoreTemplateFocus="true";
-        drawCoverDesign(panel);
-      });
-      grid.append(button);
-      if (keepFocus && cover.template===id) button.focus({preventScroll:true});
-    }
-    const scope=document.createElement("p");
-    scope.textContent="Diese Auswahl gilt für das Titelblatt.";
-    choices.append(scope);
-    const colors=card("Farben","cover-palette");
+    drawTemplateChoices(panel,"cover",controls.templates,cover.template,id=>{
+      updateCover({template:id});
+      drawCoverDesign(panel);
+    });
+    const colors=designCard(panel,"Farben","cover-palette");
     const swatches=new Map();
     const hex=value=>typeof value==="string" && /^#[0-9a-f]{6}$/i.test(value);
     function updateCover(patch) {
@@ -612,7 +637,8 @@ function render() {
     if (part === "cv") for (const [key,[label,fields]] of Object.entries(CV_LISTS)) {
       section.append(renderCvList(key,label,fields));
     }
-    if (grouped) wrapCoverEditor(section);
+    if (grouped) wrapDesignEditor(section,heading,part,drawCoverDesign);
+    if (part==="letter") wrapDesignEditor(section,heading,part,drawLetterDesign);
     documents.append(section);
   }
   refreshCoverTransfer();

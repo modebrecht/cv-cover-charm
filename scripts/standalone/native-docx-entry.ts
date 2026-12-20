@@ -1,6 +1,7 @@
+import {recommendedHeaderPatchForTemplate} from "../../src/lib/template-chrome";
 import {hasUserStyle} from "../../src/components/cover/user-style-precedence";
 import {fitScaledCitrusAttachmentHeading} from "./citrus-scaled-cover";
-import {TEMPLATES} from "../../src/components/cover/types";
+import {TEMPLATES,type TemplateId} from "../../src/components/cover/types";
 import {coverTemplateSlots} from "../../src/components/cover/template-slots";
 import {citrusDateRailMm,citrusLanguageRailMm} from "../../standalone/citrus-cv-rails.mjs";
 import {CITRUS_COVER_CARD,CITRUS_LETTER_HEAD,citrusCvHeadStops} from "../../src/lib/citrus-cv-head";
@@ -41,7 +42,7 @@ import {
 } from "../../src/lib/dossier-pdf-document";
 import { toDossierSource } from "../../src/lib/docx-next/source-adapter";
 import { normalizeDossierPageMarginsState } from "../../src/lib/dossier-page-margins";
-import { dossierChromeStateFromLegacyLetter, normalizeDossierChromeState } from "../../src/lib/dossier-chrome";
+import { dossierChromeStateFromLegacyLetter, normalizeDossierChromeState, patchDossierChromeState } from "../../src/lib/dossier-chrome";
 import {resolveCvRubricOptions} from "../../src/components/cv/citrus-rubric";
 import { normalizeCvPhotoPlacement } from "../../src/components/cv/photo-place";
 import { normalizeDossierPhotoStyle } from "../../src/lib/dossier-photo";
@@ -619,7 +620,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   return blob;
 }
 
-const standaloneCoverChoices = TEMPLATES.filter(({id})=>templateSupported("cover",id))
+export const standaloneTemplateChoices = TEMPLATES
   .map(({id,name,description})=>({id,name,description}))
   .sort((a,b)=>a.name.localeCompare(b.name,"de",{sensitivity:"base"}));
 
@@ -635,7 +636,7 @@ export function modernAuthoredCover(raw: unknown) {
   const metrics = resolveLayout(blocks,cover.fontScale);
   return {
     template:cover.template, colors, photo:cover.data.foto, fontScale:cover.fontScale,
-    designControls:{slots:coverTemplateSlots(cover.template),templates:standaloneCoverChoices},
+    designControls:{slots:coverTemplateSlots(cover.template),templates:standaloneTemplateChoices.filter(({id})=>templateSupported("cover",id))},
     citrusCard:cover.template==="citrus" ? CITRUS_COVER_CARD : null,
     initials:[cover.data.vorname,cover.data.nachname].map(v=>v?.[0] ?? "").join("").toUpperCase(),
     blocks:blocks.map(block=>{
@@ -799,9 +800,22 @@ import {dossierThemeFor,effectiveDossierFont} from "../../src/lib/dossier-theme"
 import {dossierChromePaletteDefaults,dossierChromePaintSlots} from "../../src/lib/dossier-chrome-colors";
 import {dossierHeaderVisualHeightMmForOptions,dossierFooterVisualHeightMmForOptions,effectiveDossierHeaderModeForOptions,hasReducedContinuationHeader} from "../../src/lib/dossier-chrome";
 import {
-  normalizeLetterMotifOpacity,normalizeLetterSpacingMm,DEFAULT_LETTER_CLOSING_GAP_MM,DEFAULT_LETTER_SIGNATURE_GAP_MM,
+  defaultLetterColors,normalizeLetterMotifOpacity,normalizeLetterSpacingMm,DEFAULT_LETTER_CLOSING_GAP_MM,DEFAULT_LETTER_SIGNATURE_GAP_MM,
 } from "../../src/components/letter/types";
 import {normalizeLetterImageGeometry} from "../../src/components/letter/letter-image-geometry";
+
+/** Same deliberate switch as the letter editor, without writing Main's store. */
+export function switchStandaloneLetterTemplate(
+  project: Parameters<typeof modernSidebarProbeSnapshot>[0] & {letter?:{design?:Record<string,unknown>;[key:string]:unknown}},
+  template:TemplateId,
+) {
+  if (!project.letter || !templateSupported("letter",template) || project.letter.design?.template===template) return project;
+  const patch=recommendedHeaderPatchForTemplate(template);
+  const chrome=patch ? patchDossierChromeState(
+    normalizeDossierChromeState(project.chrome ?? dossierChromeStateFromLegacyLetter(project.letter)),"letter",patch) : undefined;
+  return {...project,...(chrome ? {chrome} : {}),letter:{...project.letter,
+    design:{...project.letter.design,template,colors:defaultLetterColors(template)}}};
+}
 
 export function modernAuthoredLetter(project: Parameters<typeof modernSidebarProbeSnapshot>[0] | null) {
   if (!project) return null;

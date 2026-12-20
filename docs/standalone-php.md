@@ -565,3 +565,9 @@ Die Dossier-Exporte und der 110-%-Fall mit drei Seiten funktionieren weiterhin, 
 Die Standalone-Web- und Browser-PDF-Ansicht übernimmt jetzt auch die vorhandenen Main-Schriftrollen für Ort/Datum, Kopfzeile, Kontakt, Beilagen und Lehrbetrieb. Kontakt und Beilagen haben dieselbe Grossschreibung und ungesperrte Schrift wie im Original. Die gespeicherten Gestaltungseinstellungen und die native DOCX-Geometrie bleiben unangetastet.
 
 Mit identischem Citrus-Standardmuster inklusive sichtbarem Lehrbetrieb sind alle 11 geprüften Textanfänge auf Handy und Desktop innerhalb 2 mm von Main. Am Desktop sank der grösste Versatz bei den Beschriftungen von 6,40 mm auf 0,10 mm; auf dem Handy liegt er bei 0,54 mm. Vorher/Nachher mit Main als Seitenbilder geprüft. Der separate Lehrbeginn-Test, der 110-%-Exportfall, das Standardpaket und 14 Einzeltests sind grün. Die DOCX-Abnahme in Microsoft Word steht aus. **0/39 vollständig abgenommen.**
+
+### Motivationsschreiben: Vorlagenwechsel im Gestalten-Panel
+
+Die Briefansicht nutzt dieselben Register und das Vorlagenraster wie Main. Modern und Citrus sind auswählbar. Der Wechsel übernimmt wie im Original die Vorlagenfarben sowie Citrus' Kopfzeilenempfehlung und respektiert die Synchronisierung. Brieftext, Foto und die Vorlagenauswahl der anderen Dossierteile bleiben unverändert.
+
+Bei 390 und 1280 px geprüft: Tastaturbedienung, sofortige Web-Ansicht, Neuladen und Rückwechsel. Das Dossier Modern/Citrus/Modern wurde als PDF und editierbares DOCX mit drei Seiten exportiert. Brieftext in LibreOffice geprüft. Im direkten Bildvergleich bleibt ein klarer Unterschied: DOCX malt noch den alten ganzseitigen Citrus-Rahmen statt des 50-mm-Verlaufs mit Kontaktbalken im Web/PDF. Diese native Briefgestaltung als Nächstes korrigieren; der Vorlagenwechsel ist funktional geprüft, nicht visuell abgenommen. Editor-, Paket- und 14 Einzeltests bestanden. **0/39 vollständig abgenommen.**
