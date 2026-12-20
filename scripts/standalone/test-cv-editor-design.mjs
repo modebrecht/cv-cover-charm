@@ -58,9 +58,44 @@ try {
     await title.check();
     await cv.locator(".citrus-cv-label").waitFor();
     await cv.locator("[data-cv-accent=section]").first().waitFor();
+    const stored=()=>p.evaluate(()=>JSON.parse(localStorage.getItem(
+      "cvcc-standalone:v1:" + new URL("./",location.href).pathname)));
+    for (const [name,id,layout] of [["Modern","modern","modern"],["Brief","brief","classic"],
+      ["Seriös","serioes","classic"],["Citrus","citrus","classic"]]) {
+      const choice=panel.getByRole("button",{name,exact:true});
+      await choice.click();
+      const sheet=p.locator(`.editor-preview [data-document="cv"][data-template="${id}"]`).first();
+      await sheet.waitFor();
+      assert.equal(await choice.getAttribute("aria-pressed"),"true");
+      assert.equal(await choice.evaluate(el=>el===document.activeElement),true);
+      const saved=await stored();
+      assert.equal(saved.cv.design.template,id);
+      assert.equal(saved.cv.portableState.layout,layout);
+      assert.equal(saved.cv.design.showDocumentTitle,true);
+      assert.equal(saved.cv.design.headingRule,"full");
+      assert.deepEqual(saved.cv.data,draft.cv.data);
+      assert.deepEqual(saved.cv.portableState,{...draft.cv.portableState,layout});
+      assert.deepEqual(saved.cover,draft.cover);
+      assert.deepEqual(saved.letter,draft.letter);
+      if (id==="serioes" && output) {
+        await p.screenshot({path:`${output}-vorlagen-${width}.png`,animations:"disabled"});
+        if (width===1280) for (const [ext,button] of [["pdf","PDF herunterladen"],["docx","DOCX herunterladen"]]) {
+          await p.locator("#editor-download").click();
+          await p.getByRole("radio",{name:ext==="docx"?/DOCX/:/PDF/}).click();
+          const [file]=await Promise.all([
+            p.waitForEvent("download",{timeout:15000}),p.getByRole("button",{name:button,exact:true}).click(),
+          ]);
+          await file.saveAs(`${output}-switched.${ext}`);
+          await p.getByRole("dialog",{name:"Dossier herunterladen"}).waitFor({state:"hidden"});
+        }
+      }
+    }
+    await p.reload();
+    await design.click();
+    assert.equal(await panel.getByRole("button",{name:"Citrus",exact:true}).getAttribute("aria-pressed"),"true");
     assert.deepEqual(errors,[]);
     assert.deepEqual(outbound,[]);
     await p.close();
   }
-  console.log("PASS: grouped CV form and keyboard tabs, saved title/line options, live preview and no outbound requests.");
+  console.log("PASS: grouped CV form and keyboard tabs, saved title/line options, four template switches, preserved data, exports and no outbound requests.");
 } finally { await browser.close(); }

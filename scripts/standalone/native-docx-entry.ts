@@ -1283,6 +1283,26 @@ import {
 } from "../../src/components/letter/types";
 import {normalizeLetterImageGeometry} from "../../src/components/letter/letter-image-geometry";
 
+/** Reuse Main's palette and chrome recommendation. Only choose layouts supported here. */
+export function switchStandaloneCvTemplate(
+  project: Parameters<typeof modernSidebarProbeSnapshot>[0] & {
+    cv?: {design?:Record<string,unknown>;portableState?:PortableCvState;[key:string]:unknown}
+  },
+  template:TemplateId,
+) {
+  const cv=project.cv;
+  const target=TEMPLATES.find(item=>item.id===template);
+  if (!cv || !target || !templateSupported("cv",template) || cv.design?.template===template) return project;
+  const state=cv.portableState;
+  const layout=standaloneClassicCv(template) ? "classic" : state?.layout==="executive" ? "executive" : "modern";
+  const patch=recommendedHeaderPatchForTemplate(template);
+  const chrome=patch ? patchDossierChromeState(
+    normalizeDossierChromeState(project.chrome ?? dossierChromeStateFromLegacyLetter(project.letter)),"cv",patch) : undefined;
+  return {...project,...(chrome ? {chrome} : {}),cv:{...cv,
+    design:{...cv.design,template,colors:Object.fromEntries(target.slots.map(slot=>[slot.key,slot.default]))},
+    portableState:{...state,layout}}};
+}
+
 /** Same deliberate switch as the letter editor, without writing Main's store. */
 export function switchStandaloneLetterTemplate(
   project: Parameters<typeof modernSidebarProbeSnapshot>[0] & {letter?:{design?:Record<string,unknown>;[key:string]:unknown}},

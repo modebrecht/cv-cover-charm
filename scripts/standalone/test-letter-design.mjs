@@ -22,6 +22,9 @@ try {
     page.on("request",r=>{if(!r.url().startsWith(url)&&!/^(blob|data):/.test(r.url()))outbound.push(r.url())});
     await page.goto(url);
     await page.locator("#load").setInputFiles(inputData);
+    await page.waitForFunction(subject=>JSON.parse(localStorage.getItem(
+      "cvcc-standalone:v1:" + new URL("./",location.href).pathname))?.letter.data.betreff===subject,
+      draft.letter.data.betreff);
     await page.locator('[data-open-part="letter"]').click();
     const panel=page.locator('#editor-panel [data-editor-part="letter"]');
     const preview=page.locator(".editor-preview");

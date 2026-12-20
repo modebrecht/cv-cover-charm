@@ -482,12 +482,35 @@ function drawTemplateChoices(panel,part,templates,active,choose) {
   }
   const scope=document.createElement("p");
   scope.textContent=part==="cover" ? "Diese Auswahl gilt für das Titelblatt."
-    : "Die Vorlage gilt für das Motivationsschreiben. Synchronisierte Kopfzeilen bleiben gekoppelt.";
+    : `Die Vorlage gilt für ${part==="cv"?"den Lebenslauf":"das Motivationsschreiben"}. Synchronisierte Kopfzeilen bleiben gekoppelt.`;
   choices.append(scope);
 }
 
-function drawCvDesign(panel) {
+function drawCvDesign(panel,restoreTemplateFocus=false) {
   panel.replaceChildren();
+  const templates=document.createElement("div");
+  panel.append(templates);
+  if (restoreTemplateFocus) templates.dataset.restoreTemplateFocus="true";
+  originalRenderer().then(module=>{
+    if (!templates.isConnected || panel.hidden) return;
+    drawTemplateChoices(templates,"cv",module.standaloneTemplateChoices,project.cv.design.template,id=>{
+      const next=module.switchStandaloneCvTemplate(project,id);
+      if (next===project || !module.supportedAuthoredCv(next)) {
+        delete templates.dataset.restoreTemplateFocus;
+        templates.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+        error.hidden=false;
+        return;
+      }
+      saveLocal(next,"Änderung im Browser gespeichert.");
+      refreshPreview();
+      drawCvDesign(panel,true);
+    });
+    const error=document.createElement("p");
+    error.setAttribute("role","alert");
+    error.hidden=true;
+    error.textContent="Dieses gespeicherte Layout lässt sich noch nicht auf die gewählte Vorlage umstellen. Dein Lebenslauf bleibt unverändert.";
+    templates.append(error);
+  }).catch(()=>{templates.textContent="Vorlagen konnten nicht geladen werden.";});
   const layout=designCard(panel,"Layout","cv-layout-options");
   function toggle(id,text,checked,key,convert) {
     const label=document.createElement("label");
