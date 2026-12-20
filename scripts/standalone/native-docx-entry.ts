@@ -115,7 +115,8 @@ async function measureSupportedNativeCover(cover:DossierAppSnapshot["cover"]) {
     (cover.data.showBetriebOnCover!==false || !["empfaenger","anTitel"].includes(block.id)) &&
     (cover.data.showBeilagenOnCover!==false || !["beilagen","beilagenTitel"].includes(block.id)));
   try {
-    const fonts=await prepareBriefFontProfile(visible,[400,600,650,700,800]);
+    const fonts=await prepareBriefFontProfile(visible,cover.template==="serioes"
+      ? [400,500,600,650,700,800] : [400,600,650,700,800]);
     try {
       fonts.verify();
       const packet=captureCoverTextMetrics(measured,cover.fontScale,fonts.profile);
@@ -562,7 +563,8 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       let cover;
       try {
         cover=buildDossierDocModel(source,{exportPart:"cover",...(coverMetrics ? {
-          coverComposition:"authored-frames" as const,coverBadgePlacement:"body" as const,coverTextMetrics:coverMetrics,
+          coverComposition:"authored-frames" as const,coverTextMetrics:coverMetrics,
+          ...(source.cover.template!=="serioes" ? {coverBadgePlacement:"body" as const} : {}),
         } : {})});
       } catch (error) {
         explainCoverGeometryFailure(error);

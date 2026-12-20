@@ -14,6 +14,7 @@ const browser=await chromium.launch(process.env.CHROMIUM_BIN ? {executablePath:p
 const fixture=variant==="brief-cv" ? briefCvQaFixture() : citrusQaFixture();
 if (variant==="legacy") fixture.cover.layout=modernQaFixture().cover.layout;
 if (variant==="brief") {fixture.cover.template="brief";fixture.cover.data.beruf="Brief Titelblatt Test";}
+if (variant==="serioes") {fixture.cover.template="serioes";fixture.cover.data.beruf="Seriös Titelblatt Test";}
 if (variant==="brief-letter") {fixture.letter.design.template="brief";fixture.letter.data.betreff="Brief Motivationsschreiben Test";}
 const scene="[data-dossier-sheet-stack]";
 try {
@@ -47,6 +48,7 @@ try {
       await page.screenshot({path:`${prefix}-${label}-${width}-home.png`,animations:"disabled"});
       measurements[label]={stack:await stack.boundingBox(),nav:await page.getByRole("navigation",{name:"Dossierteile"}).boundingBox()};
       const cover=stack.locator(isMain?"[data-cover-template][data-cover-text-contract]":".paper-cover-authored");
+      if (variant==="serioes") await cover.screenshot({path:`${prefix}-${label}-${width}-sheet.png`,animations:"disabled"});
       measurements[label].cover=await cover.evaluate((root,isMain)=>{
         const key=isMain?"data-block-id":"data-cover-block";
         const scale=210/root.offsetWidth;
@@ -89,7 +91,8 @@ try {
       assert.deepEqual(measurements.standalone[key],measurements.main[key],width+"px "+key);
     }
     assert.equal(measurements.standalone.dialog.width,measurements.main.dialog.width);
-    if (variant==="legacy" || variant==="brief") for (const id of ["foto","beruf","kicker","name","kontakt"]) {
+    if (["legacy","brief","serioes"].includes(variant)) for (const id of (variant==="serioes"
+      ? ["foto","beruf","kicker","name","kontakt","beilagen"] : ["foto","beruf","kicker","name","kontakt"])) {
       const expected=measurements.main.cover[id];
       const actual=measurements.standalone.cover[id];
       assert.ok(actual.every((x,i)=>Math.abs(x-expected[i])<=2),
