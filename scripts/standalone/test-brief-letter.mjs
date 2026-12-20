@@ -23,7 +23,7 @@ if (mode==="compact" && variant==="horizon") {
   fixture.chrome={...fixture.chrome,sync:false,
     cv:{...fixture.chrome.shared,headerMode:"contact"},
     letter:{...fixture.chrome.shared,headerMode:"compact"}};
-} else if (mode==="compact") fixture.chrome.shared.headerMode="compact";
+} else if (mode==="compact" || mode==="compact-shared") fixture.chrome.shared.headerMode="compact";
 try {
   for (const width of [390,1280]) {
     const p=await browser.newPage({viewport:{width,height:920}});

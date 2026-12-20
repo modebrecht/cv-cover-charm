@@ -3,12 +3,13 @@ import {pathToFileURL} from "node:url";
 import {resolve} from "node:path";
 import {briefCvQaFixture} from "./brief-cv-qa-fixture.mjs";
 
-const [url,output,variant,template="brief"]=process.argv.slice(2);
+const [url,output,variant,template="brief",headerMode]=process.argv.slice(2);
 if (!url?.endsWith("/") || !output) throw Error("Pass the local standalone URL and a result prefix.");
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE
   ? pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href : "playwright");
 const browser=await chromium.launch(process.env.CHROMIUM_BIN ? {executablePath:process.env.CHROMIUM_BIN} : {});
 const fixture=briefCvQaFixture(variant,template);
+if (headerMode==="compact") fixture.chrome.shared.headerMode="compact";
 try {
   for (const width of [390,1280]) {
     const p=await browser.newPage({viewport:{width,height:920}});

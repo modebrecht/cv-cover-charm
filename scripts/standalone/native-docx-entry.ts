@@ -576,11 +576,33 @@ function matchHorizonNativeRubrics(part:DocumentPart,
 ) {
   if (surface.sectionGap!=null || surface.headingScale!==1 || surface.bodyScale!==1 ||
       surface.rubric.pill || surface.sectionTitle.sizePx!=null || surface.sectionTitle.gapPx!=null ||
-      surface.chromePages[0].geometry.effectiveHeaderMode!=="contact" || part.layout.pagination) return;
+      !["contact","compact"].includes(surface.chromePages[0].geometry.effectiveHeaderMode) ||
+      (part.layout.pagination && surface.chromePages[0].geometry.effectiveHeaderMode!=="compact")) return;
+  const compact=surface.chromePages[0].geometry.effectiveHeaderMode==="compact";
+  if (compact) {
+    // Only calibrate the compact stock grid: address/place, phone/email,
+    // and birth label/date. Alternate or long contact data keeps native flow.
+    const person=part.blocks.find(b=>b.id==="cv.section.person");
+    const grid=person?.kind==="section" ? person.blocks.find(b=>b.id==="cv.person.contact") : undefined;
+    const rows=grid?.kind==="table" ? grid.rows.map(row=>row.cells.flat()) : [];
+    const firstIds=["cv.person.address","cv.person.phone","cv.person.geburtsdatum.label"];
+    const secondIds=["cv.person.place","cv.person.email","cv.person.geburtsdatum"];
+    if (grid?.kind==="table" && grid.widthMm && grid.widthMm>70 && !grid.position &&
+        rows.length===3 && rows.every((row,i)=>row.length===2 &&
+          row[0].id===firstIds[i] && row[1].id===secondIds[i] &&
+          row.every(p=>p.kind==="paragraph" && p.runs.length===1 &&
+            p.runs[0].text.length<=30 && !/[\r\n\t]/.test(p.runs[0].text)))) {
+      grid.columnWidthsMm=[28.15,null];
+      for (const row of rows.flat()) if (row.kind==="paragraph") {
+        row.beforeMm=0;
+        row.afterMm=Math.min(row.afterMm,.4);
+      }
+    }
+  }
   for (const block of walkBlocks(part.blocks)) {
     if (block.kind!=="paragraph" || block.role!=="heading" ||
         !/^cv\.section\..+\.heading$/.test(block.id) || block.id==="cv.section.person.heading") continue;
-    block.beforeMm=Math.max(0,(block.beforeMm ?? 0)-.55);
+    block.beforeMm=Math.max(0,(block.beforeMm ?? 0)-(compact ? .75 : .55));
     if (surface.headingStyle.uppercase) {
       for (const run of block.runs) run.style={...run.style,allCaps:true};
     }
@@ -893,6 +915,28 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
         cv.page.margins.bottom=plainCv.mainText.bottom;
         cv.page.footerDistanceMm=0;
       }
+    }
+    if (plainCv.template==="horizon" && opening.geometry.effectiveHeaderMode==="compact" &&
+        plainCv.chromePages[1].geometry.effectiveHeaderMode==="compact" &&
+        !opening.chrome.headerDifferentFirstPage && !opening.chrome.borderEnabled &&
+        !opening.chromeContent.headerTitle && !opening.chromeContent.headerText &&
+        !opening.chromeContent.footerTitle && !opening.chromeContent.footerText &&
+        !opening.chrome.headerContentOffsetYMm) {
+      // The compact Horizon footer is invisible in the Web view. Do not let
+      // a hidden name change pagination; keep the authored body reserve.
+      if (opening.geometry.effectiveFooterMode==="compact") {
+        cv.footer=[]; cv.firstFooter=[];
+        cv.page.footerDistanceMm=0;
+        cv.page.margins.bottom=Math.max(plainCv.mainText.bottom,plainCv.continuationGeometry.mainText.bottom);
+      }
+      const headerEnd=cv.page.headerDistanceMm+Math.max(...[cv.header,cv.firstHeader ?? []]
+        .map(rows=>chromeTextHeight(rows,plainCv.mainText.widthMm,1.3)));
+      if (headerEnd+2<=plainCv.mainText.topMm && !cv.layout.pagination)
+        cv.page.margins.top=plainCv.mainText.topMm;
+      matchNativePlainStationeryPaint(cv,{...opening,paper:plainCv.palette.paper,
+        chrome:{...opening.chrome,headerGradientColor:opening.horizonMasthead ?? opening.chrome.headerGradientColor},
+        geometry:opening.geometry.effectiveFooterMode==="compact"
+          ? {...opening.geometry,effectiveFooterMode:"none"} : opening.geometry},true);
     }
     if (plainCv.template==="brief") {
       matchBriefNativeBody(cv,plainCv);
@@ -1549,8 +1593,13 @@ export function supportedAuthoredCv(project: Parameters<typeof modernSidebarProb
   const humanMasthead=template==="human" && chrome.resolvedPalette?.template==="human"
     ? {secondary:chrome.resolvedPalette.colors.secondary ?? "#e7d3c3",paper:palette.paper,opacity:humanMotifOpacity}
     : undefined;
+  const sharedCompactHeader=chrome.headerBackgroundColor ?? dossierChromePaletteDefaults(
+    chrome.resolvedPalette?.template ?? template,chrome.resolvedPalette?.colors ?? colors).header;
   const chromePage=(index:number)=>({
-    chrome,contact,chromeContent,header,footer,fonts:FONT_STACKS,palette,font,humanMasthead,horizonMasthead,
+    chrome,contact,chromeContent,
+    header:template==="horizon" && effectiveDossierHeaderModeForOptions(chrome,index)==="compact" ? sharedCompactHeader : header,
+    footer,fonts:FONT_STACKS,palette,font,humanMasthead,
+    horizonMasthead:effectiveDossierHeaderModeForOptions(chrome,index)==="contact" ? horizonMasthead : undefined,
     design:{template},
     citrusChrome:template!=="horizon" && chrome.resolvedPalette?.template==="citrus"
       ? {scope:"cv",...dossierChromePaintSlots("citrus",chrome.resolvedPalette.colors)} : null,

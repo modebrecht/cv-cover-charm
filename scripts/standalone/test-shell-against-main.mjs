@@ -5,13 +5,14 @@ import {modernQaFixture} from "./modern-qa-fixture.mjs";
 import {briefCvQaFixture} from "./brief-cv-qa-fixture.mjs";
 import {citrusQaFixture} from "./citrus-qa-fixture.mjs";
 
-const [mainUrl,staticUrl,prefix,variant]=process.argv.slice(2);
+const [mainUrl,staticUrl,prefix,variant,cvHeaderMode]=process.argv.slice(2);
 if (![mainUrl,staticUrl].every(url=>url?.endsWith("/")) || !prefix)
   throw Error("Pass both local application root URLs and a screenshot path prefix.");
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE
   ? pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href : "playwright");
 const browser=await chromium.launch(process.env.CHROMIUM_BIN ? {executablePath:process.env.CHROMIUM_BIN} : {});
 const fixture=["brief-cv","serioes-cv","human-cv","warm2-cv","horizon-cv"].includes(variant) ? briefCvQaFixture("standard",variant.split("-")[0]) : citrusQaFixture();
+if (variant==="horizon-cv" && cvHeaderMode==="compact") fixture.chrome.shared.headerMode="compact";
 if (variant==="legacy") fixture.cover.layout=modernQaFixture().cover.layout;
 if (variant==="brief") {fixture.cover.template="brief";fixture.cover.data.beruf="Brief Titelblatt Test";}
 if (variant==="warm2") {fixture.cover.template="warm2";fixture.cover.data.beruf="Warm 2 Titelblatt Test";}
