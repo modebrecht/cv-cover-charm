@@ -368,6 +368,68 @@ function matchCitrusNativeLabels(
   }
 }
 
+// Reuse the authored Brief grid and label treatment in editable Word
+// paragraphs. Guard compact tracks so long values can keep the native fallback.
+function matchBriefNativeBody(
+  part:DocumentPart,
+  surface:Extract<NonNullable<ReturnType<typeof supportedAuthoredCv>>,{template:"brief"}>,
+) {
+  const context=document.createElement("canvas").getContext("2d");
+  if (!context || part.layout.pagination || (surface.photo.src && surface.photo.position!=="right")) return;
+  const width=part.page.widthMm-part.page.margins.left-part.page.margins.right;
+  const measure=(text:string,font:string)=>{
+    context.font=font;
+    return context.measureText(text).width*25.4/96;
+  };
+  for (const block of walkBlocks(part.blocks)) {
+    if (block.kind==="paragraph" && !block.flowSurface && block.runs.length===1) {
+      const run=block.runs[0], style=run.style;
+      if (!run.text.trim() || /[\r\n\t]/.test(run.text) || run.text.length>50) continue;
+      if (block.id==="cv.documentTitle" && !surface.docTitleStyle.color &&
+          surface.docTitleStyle.bold===undefined && !surface.docTitleStyle.italic &&
+          !surface.docTitleStyle.underline && !style.trackingPt) {
+        run.style={...style,allCaps:true,trackingPt:style.sizePt*.16};
+      } else if (block.role==="heading" && /^cv\.section\..+\.heading$/.test(block.id) &&
+                 !surface.rubric.pill && !surface.sectionTitle.sizePx && !style.trackingPt) {
+        run.style={...style,allCaps:surface.headingStyle.uppercase,
+          trackingPt:style.sizePt*surface.headingStyle.trackingEm};
+      }
+    } else if (block.kind==="table" && block.id==="cv.person.contact" &&
+               surface.personalInfoAligned && surface.contactVisible && !block.position &&
+               !block.indentMm && block.decoration?.paddingXMm===1.25 &&
+               block.rows.length===[...surface.briefContactRows,...surface.briefPersonalRows].length &&
+               block.rows.every(row=>row.cells.length===2 && row.cells.every(cell=>
+                 cell.length===1 && cell[0].kind==="paragraph" && cell[0].runs.length===1 &&
+                 cell[0].runs[0].text.length<88 && !/[\r\n\t]/.test(cell[0].runs[0].text)))) {
+      const rows=[...surface.briefContactRows,...surface.briefPersonalRows];
+      if (rows.some(pair=>!pair[0]?.trim() || !pair[1]?.trim())) continue;
+      const font="10.476pt "+surface.font;
+      const offset=Math.max(...rows.map(([left])=>measure(left,font)))+2.25;
+      const available=surface.photo.src ? Math.min(width,block.widthMm ?? 0) : width;
+      if (offset<14 || offset>available*.5 ||
+          offset+Math.max(...rows.map(([,right])=>measure(right,font)))*1.17+4>available) continue;
+      block.columnWidthsMm=[offset,null];
+      block.widthMm=available;
+      block.decoration.paddingXMm=0;
+    } else if (block.kind==="table" && /^cv\.entry\.(schule|erfahrung):.+\.dateRail$/.test(block.id) &&
+               !block.position && !block.indentMm && block.decoration?.paddingXMm===0 &&
+               block.columnWidthsMm?.[1]===null && block.rows.length===1) {
+      const date=block.rows[0].cells[0]?.[0];
+      if (date?.kind!=="paragraph" || date.runs.length!==1 || /[\r\n\t]/.test(date.runs[0].text)) continue;
+      const description=block.rows[0].cells[1]?.filter(p=>p.kind==="paragraph") ?? [];
+      const indent=description[0]?.indentMm ?? 0;
+      if (description.length===0 || description.some(p=>(p.indentMm ?? 0)!==indent)) continue;
+      // Keep the date column at its original width so editable dates retain
+      // their wrapping; correct only the redundant inset of the value column.
+      const track=block.columnWidthsMm[0];
+      const authoredOffset=citrusDateRailMm.label+citrusDateRailMm.gap;
+      if (track===null || track>authoredOffset || track+indent<=authoredOffset ||
+          track+indent-authoredOffset>6) continue;
+      for (const p of description) p.indentMm=authoredOffset-track;
+    }
+  }
+}
+
 // Keep the separator with its native heading across automatic Word
 // page breaks. Measure the editable label; never use a fixed page anchor.
 function addClassicRubricRules(
@@ -603,6 +665,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
         cv.page.footerDistanceMm=0;
       }
     }
+    matchBriefNativeBody(cv,briefCv);
     briefRubricRules=addClassicRubricRules(cv,briefCv);
   }
   let citrusRubricSurface:Parameters<typeof addCitrusRubricRules>[1] | undefined;

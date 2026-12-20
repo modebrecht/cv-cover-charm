@@ -23,4 +23,17 @@ with fitz.open(prefix + "-print.pdf") as web, fitz.open(prefix + ".pdf") as pdf,
         for x, y in ((10, 4), (190, 4), (180, 49), (180, 280), (10, 295)):
             a, b, c = [img.pixel(round(x/scale), round(y/scale)) for img in renders]
             assert max(abs(left-right) for actual in (b,c) for left,right in zip(a,actual)) <= 8, (x,y,a,b,c)
+    if expected == 3:
+        # Horizontal layout check only. Vertical positions of the first few
+        # sections are still an open parity gap and are reported separately.
+        labels = ("Geburtsdatum", "14.03.2010", "Sekundarschule, Niveau A",
+                  "Primarschule Hubersdorf", "Schnupperlehre Informatik",
+                  "Schnupperlehre Mediamatik")
+        for label in labels:
+            source = web_cv[0].search_for(label)
+            actual = docx_cv[0].search_for(label)
+            assert len(source) == len(actual) == 1, label
+            assert abs(source[0].x0-actual[0].x0)*scale <= 0.5, label
+        assert "SCHULBILDUNG" in docx_cv[0].get_text()
+        print(f"{len(labels)}/{len(labels)} contact and dated-text left edges within 0.5 mm.")
     print(f"{expected} pages in all three, with retained editable CV content and matching paper colours.")
