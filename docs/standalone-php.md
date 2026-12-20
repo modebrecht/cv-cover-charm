@@ -529,3 +529,9 @@ Paketierter Editor mit Citrus bei 390 und 1280 px geprüft: Übernahme ändert F
 Die beiden zugänglichen Register übernehmen Main's Formularstruktur. «Gestalten» bietet die tatsächlich unterstützten Farbfelder der geöffneten Modern-/Citrus-Vorlage aus Main's gemeinsamer Palette. Änderungen sind live und im JSON gespeichert. «Farben zurücksetzen» setzt nur diese Vorlagenfarben zurück; Texte, Foto, andere Vorlagen und sonstige Einstellungen bleiben erhalten.
 
 Mit Citrus bei 390 und 1280 px getestet: Tastaturwechsel, Live-Änderung, Neuladen und Zurücksetzen. Der geänderte Verlauf erscheint im direkten PDF und im editierbaren DOCX (in LibreOffice gerendert); beide bleiben bei drei Seiten. Die normale Export-Suite und 14 Einzeltests bestanden. Den Schriftgrössenregler noch nicht freigegeben: Im Test mit 110 % lehnt der native DOCX-Renderer die erzeugte Mindestzeilenhöhe ab. Keine Schutzprüfung abgeschaltet. **0/39 vollständig abgenommen.**
+
+### DOCX: konkreter Grund bei Titelblatt-Kollisionen
+
+Beim Citrus-Test mit 110 % kollidieren die nativen Felder «Beilagen» und «Lehrbeginn». Die bisherige Meldung zur Tabellenzeilenhöhe entstand erst im Rückfallpfad. Der Word-Export zeigt jetzt die betroffenen Bereiche, statt bei einem bekannten Geometriefehler auf das alternative Tabellenlayout umzuschalten. PDF bleibt verfügbar; Texte und Einstellungen bleiben erhalten.
+
+Browser-Regressionsfall: dieselbe Citrus-Datei mit 110 % meldet beide Felder und liefert weiterhin ein PDF; mit 100 % lädt sie ein editierbares DOCX. Die übrigen PDF-/DOCX-Pakettests, der Editor-Browsertest und 14 Einzeltests bestanden. Die geometrische Anpassung für grössere Schrift bleibt offen. **0/39 vollständig abgenommen.**

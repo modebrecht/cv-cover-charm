@@ -125,6 +125,27 @@ async function measureSupportedNativeCover(cover:DossierAppSnapshot["cover"]) {
   }
 }
 
+// Keep real A4/overlap failures visible instead of masking them with the
+// unrelated renderer gate hit by a diagnostic table fallback.
+function explainCoverGeometryFailure(error: unknown): never | void {
+  const message=error instanceof Error ? error.message : "";
+  const overlap=message.match(/^DOCX Next authored cover overlaps: cover\.([A-Za-z]+) \/ cover\.([A-Za-z]+)$/);
+  const overflow=message.match(/^DOCX Next authored cover exceeds A4 bounds: cover\.([A-Za-z]+)$/);
+  const labels: Record<string,string> = {
+    beruf:"Lehrberuf",lehrbeginn:"Lehrbeginn",name:"Name",beilagenTitel:"Beilagen",
+    beilagen:"Beilagen",kontaktTitel:"Kontakt",kontakt:"Kontakt",anTitel:"Betrieb",
+    empfaenger:"Betrieb",foto:"Foto",eyebrow:"Kopfzeile",kicker:"Titelzeile",ortDatum:"Ort und Datum",
+  };
+  if (overlap) {
+    const [first,second]=[labels[overlap[1]],labels[overlap[2]]];
+    if (first && second && first!==second)
+      throw new Error(`Auf dem Word-Titelblatt überschneiden sich «${first}» und «${second}». Verkleinere die Schrift oder kürze den Text.`,{cause:error});
+    throw new Error("Zwei Bereiche des Word-Titelblatts überschneiden sich. Prüfe die Schriftgrösse und die Positionen.",{cause:error});
+  }
+  if (overflow)
+    throw new Error("Ein Bereich des Word-Titelblatts liegt ausserhalb der A4-Seite. Prüfe die Schriftgrösse und die Positionen.",{cause:error});
+}
+
 // Pack the three stock Citrus contact rows without changing reserved body flow.
 function groupNativeCitrusContact(part:DocumentPart,opening:{
   chrome:ReturnType<typeof resolveDossierChromeSnapshot>["letter"]["options"];
@@ -218,7 +239,8 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
         cover=buildDossierDocModel(source,{exportPart:"cover",...(coverMetrics ? {
           coverComposition:"authored-frames" as const,coverBadgePlacement:"body" as const,coverTextMetrics:coverMetrics,
         } : {})});
-      } catch {
+      } catch (error) {
+        explainCoverGeometryFailure(error);
         coverMetrics=undefined;
         cover=buildDossierDocModel(source,{exportPart:"cover"});
       }
@@ -267,7 +289,8 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       try {
         return buildDossierDocModel(source,{...nativeOptions,coverComposition:"authored-frames",
           coverBadgePlacement:"body",coverTextMetrics:coverMetrics});
-      } catch {
+      } catch (error) {
+        explainCoverGeometryFailure(error);
         // Authored frames reject unsupported combinations before writing.
         coverMetrics=undefined;
       }
