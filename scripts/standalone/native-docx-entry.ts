@@ -529,6 +529,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
           geometry.footer.height+1,inset+height+1);
       }
     }
+    let citrusOpeningLift=0;
     if (useAuthoredWidth && source.settings.cvContinuationTopMarginMm===undefined &&
         surface.chromePages[0].geometry.effectiveHeaderMode==="contact") {
       // The Web surface has already reserved the contact band. Reuse its
@@ -549,13 +550,25 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       }
       const reserve=(rows:typeof cv.header)=>cv.page.headerDistanceMm+
         chromeTextHeight(rows,width,1.4)+(header.headerGapMm ?? 4);
+      const ungroupedFirst=Math.min(cv.page.margins.top,
+        Math.max(surface.mainText.topMm,reserve(cv.firstHeader ?? cv.header)));
+      // Reserve only the actual three rendered rows, not the precursor's
+      // five separate lines. The browser positions the portrait at this edge.
+      const canGroup=opening.headerHeight===32 &&
+        !Object.keys(source.settings.fieldStyles ?? {}).some(id=>id.startsWith("cv."));
+      const calibratePortrait=canGroup && surface.tighterHeader && !!data.person.foto &&
+        !surface.bodyContact.length && surface.personalInfo.length===1 &&
+        !data.person.untertitel && !surface.nameStyle?.fontSizePt &&
+        surface.photo.position==="left" && surface.photo.borderWidth===0 &&
+        normalizeCvPhotoPlacement(source.settings.cvPhotoPlacement).mode==="auto";
+      if (calibratePortrait) groupNativeCitrusContact(cv,opening,24);
       const continuation=Math.max(surface.continuationGeometry.mainText.topMm,reserve(cv.header));
       const first=Math.max(surface.mainText.topMm,reserve(cv.firstHeader ?? cv.header));
       if (first>=continuation && first<cv.page.margins.top) {
         applyFlowPageTops(cv,{firstMm:first,continuationMm:continuation});
+        if (calibratePortrait) citrusOpeningLift=Math.max(0,ungroupedFirst-first);
       }
-      if (opening.headerHeight===32 && !Object.keys(source.settings.fieldStyles ?? {}).some(id=>id.startsWith("cv.")))
-        groupNativeCitrusContact(cv,opening,24);
+      if (canGroup && !calibratePortrait) groupNativeCitrusContact(cv,opening,24);
     }
     if (useAuthoredWidth) matchNativeCitrusCvPaint(cv,surface);
     const stockBody=useAuthoredWidth && (cvDesign.bodyScale ?? 1)===1 &&
@@ -680,6 +693,13 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
                   const transfer=name?.kind==="paragraph" && name.afterMm===1.5 &&
                     !surface.nameStyle?.fontSizePt && !source.cv.data.person.untertitel ? .75 : 0;
                   if (name?.kind==="paragraph") name.afterMm-=transfer;
+                  if (name?.kind==="paragraph" && transfer>0 && citrusOpeningLift>0 && citrusOpeningLift<=7 &&
+                      surface.tighterHeader && photo.placement==="left" && photo.frame?.borderWidthMm===0) {
+                    // The Browser's contact lines start below the lifted title
+                    // and name. Reassign the spare space to the identity block.
+                    name.afterMm+=citrusOpeningLift;
+
+                  }
                   for (const paragraph of [label,value]) {
                     paragraph.runs[0].style.sizePt=sizePt;
                     // Transfer gap beneath the row, preserving the following

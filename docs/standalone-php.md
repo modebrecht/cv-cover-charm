@@ -605,3 +605,9 @@ Beim Standarddossier wurden 7/7 Linien im DOCX geprüft. Stichproben der Positio
 Der klassische Citrus-Lebenslauf nutzt im DOCX die Grossbuchstaben und Laufweite der Web-Ansicht für den Standardtitel und die Rubriken. Das ist editierbare Word-Formatierung: Der zugrunde liegende Text bleibt unverändert. Die Rubrikenlinie beginnt erst nach dem breiteren Titel. Explizite Titelformatierung wird nicht überschrieben.
 
 Sechs Testtitel und Rubriken im Word-Dokument auf unveränderten Text und passende Formatierung geprüft. Das Seitenbild in LibreOffice bestätigt den Stil; die Position des Lebenslauftitels und der Name neben dem Foto sind noch nicht deckungsgleich. Standarddossier weiterhin drei Seiten, langer Lebenslauf vier Dossierseiten und 14/14 ungeteilte Praktika wie im Browser. Paket- und 14 Einzeltests bestanden. **0/39 vollständig abgenommen.**
+
+### Citrus: Portrait auf derselben Höhe wie im Browser
+
+Beim Standard-Kontaktkopf mit links platziertem Portrait und Geburtsdatum reserviert das DOCX Platz für die drei sichtbaren Kontaktzeilen statt für fünf. Im Vergleich Standalone-Browserdruck ↔ LibreOffice liegen die sichtbaren Kanten des Portraits nun auf gleicher Höhe (vorher rund 5 mm tiefer). Der Titel liegt noch 2,66 mm und der Name 3,1 mm tiefer; beides ist deutlich näher an der Web-Ansicht, aber noch nicht im 2-mm-Ziel. Geburtsdatum und folgende Rubriken behalten ihre Abstände. Fotoeinstellungen ausserhalb der geprüften Standardkonfiguration bleiben unverändert.
+
+Visueller Seitencheck, 10/10 Kontaktpositionen innerhalb von 2 mm auf beiden CV-Seiten und identische Seitenzuordnung aller 14 Praktika. Standard bleibt dreiseitig, langes Dossier vierseitig. Paket- und 14 Einzeltests bestanden. Als Nächstes auch dieselben Ansichten und Touch-Gesten direkt mit Main vergleichen. **0/39 vollständig abgenommen.**

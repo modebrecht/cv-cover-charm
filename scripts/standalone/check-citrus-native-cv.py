@@ -120,6 +120,25 @@ with fitz.open(args.writer_pdf) as pdf:
                 word_hits, web_hits = cv.search_for(text), web_cv.search_for(text)
                 assert len(word_hits) == len(web_hits) == 1, text
                 assert abs(word_hits[0].x0 - web_hits[0].x0) * 25.4 / 72 < 0.5, text
+            # The synthetic multicolour portrait has a clipped image in the
+            # browser. Compare visible pixels, not the embedded image bounds.
+            def portrait_edges(page):
+                scale = 25.4 / 144
+                pixels = page.get_pixmap(matrix=fitz.Matrix(2, 2))
+                rows = []
+                for y in range(round(45/scale), round(96/scale)):
+                    colours = [pixels.pixel(x, y) for x in range(round(23/scale), round(44/scale), 6)]
+                    if sum((b > 160 and r < 150) or (g > 160 and r < 130) for r,g,b in colours) >= 3:
+                        rows.append(y)
+                assert rows
+                return min(rows)*scale, max(rows)*scale
+            assert max(abs(a-b) for a,b in zip(portrait_edges(cv), portrait_edges(web_cv))) < 1
+            for label in ("Citrus Lebenslauf Test", "Lea Müller"):
+                starts = [[r for r in page.search_for(label) if 40 < r.y0*mm < 85]
+                          for page in (cv, web_cv)]
+                assert all(len(boxes)==1 for boxes in starts)
+                a,b = [boxes[0] for boxes in starts]
+                assert abs(a.y0-b.y0)*mm <= 3.3, label
             family, web_family = cv.search_for("Familie"), web_cv.search_for("Familie")
             assert len(family) == len(web_family) == 1
             portrait = [fitz.Rect(image["bbox"]) for image in cv.get_image_info()
