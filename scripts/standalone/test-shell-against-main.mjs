@@ -16,6 +16,7 @@ if (variant==="legacy") fixture.cover.layout=modernQaFixture().cover.layout;
 if (variant==="brief") {fixture.cover.template="brief";fixture.cover.data.beruf="Brief Titelblatt Test";}
 if (variant==="serioes") {fixture.cover.template="serioes";fixture.cover.data.beruf="Seriös Titelblatt Test";}
 if (variant==="brief-letter") {fixture.letter.design.template="brief";fixture.letter.data.betreff="Brief Motivationsschreiben Test";}
+if (variant==="serioes-letter") {fixture.letter.design.template="serioes";fixture.letter.design.colors={};fixture.letter.data.betreff="Seriös Motivationsschreiben Test";}
 const scene="[data-dossier-sheet-stack]";
 try {
   for (const width of [390,1280]) {
@@ -74,13 +75,40 @@ try {
       await page.keyboard.press("Escape");
       await dialog.waitFor({state:"hidden"});
       const navigation=page.getByRole("navigation",{name:"Dossierteile"});
-      await navigation.getByRole(isMain ? "link" : "button",{name:variant==="brief-letter" ? "Motivationsschreiben" : "Lebenslauf",exact:true}).click();
+      await navigation.getByRole(isMain ? "link" : "button",{name:["brief-letter","serioes-letter"].includes(variant) ? "Motivationsschreiben" : "Lebenslauf",exact:true}).click();
       await page.locator(isMain ? "[data-editor-preview-viewport]" : ".editor-preview").first().waitFor();
       await page.evaluate(()=>document.fonts.ready.then(()=>true));
-      if (variant==="brief-cv") {
+      if (["brief-cv","serioes-letter"].includes(variant)) {
         if (width===390) await page.getByRole("button",{name:"Formular",exact:true}).click();
         const viewport=page.locator(isMain ? "[data-editor-preview-viewport]" : ".editor-preview").first();
-        const cvSheet=viewport.locator(isMain ? "[data-cv-page]" : "[data-document=cv]").first();
+        const cvSheet=viewport.locator(variant==="serioes-letter"
+          ? (isMain ? '[data-letter-page]' : '[data-document="letter"]')
+          : (isMain ? "[data-cv-page]" : "[data-document=cv]")).first();
+        if (variant==="serioes-letter") {
+          const anchors=["Industriestrasse 8","15.11.2026","Seriös Motivationsschreiben Test",
+            "Guten Tag Herr Weber","Die Informatik","Freundliche Grüsse","Beilagen"];
+          measurements[label].letter=await cvSheet.evaluate((el,labels)=>{
+            const page=el.getBoundingClientRect();
+            const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+            const found={};
+            for(let n=walker.nextNode();n;n=walker.nextNode()){
+              if (!n.parentElement.getClientRects().length) continue;
+              for (const label of labels) {
+                // Main can split justified words into separate text nodes.
+                const needle=label==="Die Informatik" ? "Die" : label;
+                const i=n.data.indexOf(needle);
+                if (i<0 || found[label]) continue;
+                const range=document.createRange();
+                range.setStart(n,i);
+                range.setEnd(n,i+needle.length);
+                const {x,y}=range.getBoundingClientRect();
+                found[label]=[(x-page.x)*210/page.width,(y-page.y)*297/page.height];
+              }
+            }
+            return found;
+          },anchors);
+          assert.deepEqual(Object.keys(measurements[label].letter).sort(),anchors.sort());
+        }
         await cvSheet.screenshot({path:`${prefix}-${label}-${width}-sheet.png`,animations:"disabled"});
       }
       await page.screenshot({path:`${prefix}-${label}-${width}-cv.png`,animations:"disabled"});
@@ -97,6 +125,14 @@ try {
       const actual=measurements.standalone.cover[id];
       assert.ok(actual.every((x,i)=>Math.abs(x-expected[i])<=2),
         `${width}px ${variant} ${id} geometry: Main ${expected}, Standalone ${actual}`);
+    }
+    if (variant==="serioes-letter") {
+      const deltas=Object.entries(measurements.main.letter).map(([label,[x,y]])=>{
+        const [nx,ny]=measurements.standalone.letter[label];
+        return [label,Number(Math.hypot(x-nx,y-ny).toFixed(2))];
+      });
+      assert.ok(deltas.every(([,delta])=>delta<=2), `${width}px letter anchor deltas: ${JSON.stringify(deltas)}`);
+      console.log(JSON.stringify({letterWidth:width,within2mm:deltas.filter(([,v])=>v<=2).length,deltas}));
     }
     console.log(JSON.stringify({width,...measurements}));
   }

@@ -3,15 +3,17 @@ import {pathToFileURL} from "node:url";
 import {resolve} from "node:path";
 import {citrusQaFixture} from "./citrus-qa-fixture.mjs";
 
-const [url,output,variant]=process.argv.slice(2);
+const [url,output,mode,variant="brief"]=process.argv.slice(2);
 if (!url?.endsWith("/") || !output) throw Error("Pass the local standalone URL and a result prefix.");
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE
   ? pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href : "playwright");
 const browser=await chromium.launch(process.env.CHROMIUM_BIN ? {executablePath:process.env.CHROMIUM_BIN} : {});
 const fixture=citrusQaFixture();
-fixture.letter.design.template="brief";
-fixture.letter.data.betreff="Brief Motivationsschreiben Test";
-if (variant==="compact") fixture.chrome.shared.headerMode="compact";
+const templateName=variant==="serioes"?"Seriös":"Brief";
+const subject=templateName+" Motivationsschreiben Test";
+fixture.letter.design.template=variant;
+fixture.letter.data.betreff=subject;
+if (mode==="compact") fixture.chrome.shared.headerMode="compact";
 try {
   for (const width of [390,1280]) {
     const p=await browser.newPage({viewport:{width,height:920}});
@@ -19,20 +21,20 @@ try {
     p.on("pageerror",e=>errors.push(e.message));
     p.on("request",r=>{if(!r.url().startsWith(url)&&!/^(blob|data):/.test(r.url())) outbound.push(r.url());});
     await p.goto(url);
-    await p.locator("#load").setInputFiles({name:"brief.json",mimeType:"application/json",
+    await p.locator("#load").setInputFiles({name:variant+".json",mimeType:"application/json",
       buffer:Buffer.from(JSON.stringify(fixture))});
-    const sheet=p.locator('#preview [data-document="letter"][data-template="brief"]');
-    await sheet.getByText("Brief Motivationsschreiben Test",{exact:true}).waitFor();
+    const sheet=p.locator(`#preview [data-document="letter"][data-template="${variant}"]`);
+    await sheet.getByText(subject,{exact:true}).waitFor();
     await p.locator('[data-open-part="letter"]').click();
     const template=p.getByRole("tab",{name:"Gestalten"});
     await template.click();
     const choices=p.locator("#letter-template-options");
-    const brief=choices.getByRole("button",{name:"Brief",exact:true});
-    assert.equal(await brief.getAttribute("aria-pressed"),"true");
+    const selectedTemplate=choices.getByRole("button",{name:templateName,exact:true});
+    assert.equal(await selectedTemplate.getAttribute("aria-pressed"),"true");
     await choices.getByRole("button",{name:"Citrus",exact:true}).click();
     await p.locator('#preview [data-document="letter"][data-template="citrus"]').waitFor();
-    await brief.click();
-    await sheet.getByText("Brief Motivationsschreiben Test",{exact:true}).waitFor();
+    await selectedTemplate.click();
+    await sheet.getByText(subject,{exact:true}).waitFor();
     const render=p.locator('.editor-preview [data-document="letter"]');
     await render.getByText("Freundliche Grüsse",{exact:true}).waitFor();
     await template.evaluate(el=>el.blur());
@@ -54,5 +56,5 @@ try {
     assert.deepEqual(outbound,[]);
     await p.close();
   }
-  console.log("PASS: Brief letter import, switching, live preview, PDF and editable DOCX.");
+  console.log(`PASS: ${templateName} letter import, switching, live preview, PDF and editable DOCX.`);
 } finally {await browser.close();}

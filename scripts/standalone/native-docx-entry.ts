@@ -249,15 +249,15 @@ function matchNativeCitrusLetterPaint(part:DocumentPart,letter:NonNullable<Retur
   }
 }
 
-// Keep the authored Brief contact bands, without the legacy stationery
+// Keep the authored plain stationery bands, without the legacy stationery
 // artwork under them. Text remains in the editable Word header and footer.
-type BriefContactPaint=Pick<NonNullable<ReturnType<typeof modernAuthoredLetter>>,
+type PlainStationeryPaint=Pick<NonNullable<ReturnType<typeof modernAuthoredLetter>>,
   "chrome"|"header"|"footer"|"headerHeight"|"headerInk"|"footerInk"|"chromeContent"|"paper"> & {
   geometry:{effectiveHeaderMode:string;effectiveFooterMode:string;footer:{height:number}};
 };
-function matchNativeBriefContactPaint(part:DocumentPart,letter:BriefContactPaint) {
+function matchNativePlainStationeryPaint(part:DocumentPart,letter:PlainStationeryPaint,allowCompact=false) {
   const {geometry,chrome}=letter;
-  if (geometry.effectiveHeaderMode!=="contact" ||
+  if ((geometry.effectiveHeaderMode!=="contact" && !(allowCompact && geometry.effectiveHeaderMode==="compact")) ||
       chrome.headerDifferentFirstPage || chrome.borderEnabled ||
       !["compact","none"].includes(geometry.effectiveFooterMode)) return;
   const hex=(color:string)=>color.replace(/^#/,"").toUpperCase();
@@ -572,7 +572,8 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
         cover=buildDossierDocModel(source,{exportPart:"cover"});
       }
       let nativeLetter=buildDossierDocModel(source,{exportPart:"letter"});
-      if (ordinaryContactLetter && letter?.design.template==="brief") {
+      const plainStationery=letter?.design.template==="brief" || letter?.design.template==="serioes";
+      if (ordinaryContactLetter && plainStationery) {
         const part=nativeLetter.letter;
         const top=letter.geometry.content.top;
         const width=part.page.widthMm-part.page.margins.left-part.page.margins.right;
@@ -586,7 +587,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
           }};
           nativeLetter=buildDossierDocModel(openingSource,{exportPart:"letter"});
           nativeLetter.letter.page.headerDistanceMm=inset;
-          composeSourceLetterFlow(nativeLetter.letter,openingSource,"brief",true,false,false,true);
+          composeSourceLetterFlow(nativeLetter.letter,openingSource,letter.design.template,true,false,false,true);
           groupNativeContactRows(nativeLetter.letter,letter,letter.citrusContactLeft);
         }
       }
@@ -614,7 +615,22 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       }
       if (letter) {
         matchNativeCitrusLetterPaint(nativeLetter.letter,letter);
-        if (letter.design.template==="brief") matchNativeBriefContactPaint(nativeLetter.letter,letter);
+        const compactSerioes=letter.design.template==="serioes" &&
+          letter.geometry.effectiveHeaderMode==="compact" &&
+          ["compact","none"].includes(letter.geometry.effectiveFooterMode) &&
+          !letter.chrome.headerDifferentFirstPage && !letter.chrome.borderEnabled &&
+          !letter.chrome.headerContentOffsetYMm && !letter.chrome.letterRecipientOffsetYMm &&
+          !letter.chromeContent.headerTitle && !letter.chromeContent.headerText &&
+          !sourceLetterFlowInputIssue(source,"serioes");
+        if (compactSerioes) {
+          const top=letter.geometry.content.top;
+          const openingSource={...source,settings:{...source.settings,
+            flowPageTops:{...source.settings.flowPageTops,letter:{firstMm:top,continuationMm:top}},
+          }};
+          nativeLetter=buildDossierDocModel(openingSource,{exportPart:"letter"});
+          matchNativePlainStationeryPaint(nativeLetter.letter,letter,true);
+          composeSourceLetterFlow(nativeLetter.letter,openingSource,"serioes",true,false,true);
+        } else if (plainStationery) matchNativePlainStationeryPaint(nativeLetter.letter,letter);
       }
       const cv=buildDossierDocModel(source,{exportPart:"cv",
         ...(source.cv.design.template==="brief" ? {
@@ -707,7 +723,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
         cv.page.headerDistanceMm=inset;
         groupNativeContactRows(cv,opening,opening.citrusContactLeft);
       }
-      matchNativeBriefContactPaint(cv,{...opening,paper:briefCv.palette.paper});
+      matchNativePlainStationeryPaint(cv,{...opening,paper:briefCv.palette.paper});
       if (!opening.chromeContent.footerTitle && !opening.chromeContent.footerText && !cv.layout.pagination) {
         cv.page.margins.bottom=briefCv.mainText.bottom;
         cv.page.footerDistanceMm=0;

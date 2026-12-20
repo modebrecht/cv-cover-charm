@@ -97,7 +97,7 @@ export function composeSourceLetterFlow(
     chrome.headerMode === "contact" && !chrome.headerDifferentFirstPage &&
     !chrome.headerContentOffsetYMm && !chrome.letterRecipientOffsetYMm &&
     !!source.settings.flowPageTops?.letter;
-  const briefContact = allowStandaloneContact && template === "brief" &&
+  const plainStationeryContact = allowStandaloneContact && (template === "brief" || template === "serioes") &&
     chrome.headerMode === "contact" && !chrome.headerDifferentFirstPage &&
     !chrome.headerContentOffsetYMm && !chrome.letterRecipientOffsetYMm &&
     !!source.settings.flowPageTops?.letter;
@@ -116,7 +116,7 @@ export function composeSourceLetterFlow(
   if (
     part.id !== "letter" ||
     sourceLetterFlowInputIssue(source, template) ||
-    (template !== "modern" && !warmContact && !citrusContact && !briefContact &&
+    (template !== "modern" && !warmContact && !citrusContact && !plainStationeryContact &&
       (part.pagePaintComposition !== "single-asset" ||
         !compact ||
         chrome.headerContentOffsetYMm ||
