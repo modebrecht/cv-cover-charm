@@ -293,6 +293,43 @@ function matchNativeCitrusCvPaint(
   }
 }
 
+// Keep the separator with its native heading across automatic Word
+// page breaks. Measure the editable label; never use a fixed page anchor.
+function addCitrusRubricRules(
+  part:DocumentPart,
+  surface:Extract<NonNullable<ReturnType<typeof supportedAuthoredCv>>,{template:"citrus"}>,
+) {
+  if (surface.headingRule!=="full" || surface.rubric.pill || surface.sectionTitle.italic ||
+      surface.sectionTitle.underline || surface.sectionTitle.color || surface.headingScale!==1) return false;
+  const context=document.createElement("canvas").getContext("2d");
+  if (!context) return false;
+  const color=surface.palette.accent.replace(/^#/,"").toUpperCase();
+  if (!/^[0-9A-F]{6}$/.test(color)) return false;
+  const width=part.page.widthMm-part.page.margins.left-part.page.margins.right;
+  let added=false;
+  for (const block of walkBlocks(part.blocks)) {
+    if (block.kind!=="paragraph" || block.role!=="heading" ||
+        !/^cv\.section\..+\.heading$/.test(block.id) || block.align!=="left" ||
+        block.runs.length!==1 || /[\r\n\t]/.test(block.runs[0].text) ||
+        block.list || block.flowSurface || block.leadingRule || block.ruleColor || block.bottomRule ||
+        block.measuredInlineRule || block.indentMm || block.rightIndentMm) continue;
+    const run=block.runs[0], style=run.style;
+    const label=run.text.trim();
+    if (!label || label.length>55 || style.sizePt>14) continue;
+    context.font=`${style.bold ? "bold " : ""}${style.sizePt}pt "${style.font.replaceAll('"',"")}", Arial`;
+    const advance=context.measureText(style.allCaps ? label.toUpperCase() : label).width*25.4/96
+      + (style.trackingPt ?? 0)*label.length*25.4/72;
+    // Include a small fallback-font allowance, keeping the rule outside
+    // the heading ink when Word cannot load the prescribed font.
+    const xMm=Math.max(20,advance*1.04+2.2);
+    if (width-xMm<45) continue;
+    const lead=block.beforeMm>1.5 ? Math.min(4.5,block.beforeMm-.6) : 0;
+    block.measuredInlineRule={xMm,yMm:2.35+lead,widthMm:width-xMm,heightMm:.495,color,opacity:.72};
+    added=true;
+  }
+  return added;
+}
+
 export async function renderModernSidebarProbe(project: Parameters<typeof modernSidebarProbeSnapshot>[0]) {
   const issues: string[] = [];
   const source = modernSidebarProbeSnapshot(project);
@@ -442,6 +479,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     }
   }
   const cv = model.cv;
+  let citrusRubricSurface:Parameters<typeof addCitrusRubricRules>[1] | undefined;
   if (source.cv.design.template==="citrus" && cvSectionOrder(data)[0]==="person") {
     const surface=supportedAuthoredCv(project);
     const useAuthoredWidth=surface && "template" in surface && !source.settings.margins?.cv;
@@ -502,6 +540,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
         source.settings.cvSectionGapMm===undefined && !Object.keys(source.cv.elementStyles ?? {}).length &&
         !Object.keys(source.settings.fieldStyles ?? {}).some(id=>id.startsWith("cv."));
     if (stockBody) {
+      citrusRubricSurface=surface;
       for (const row of walkBlocks(cv.blocks)) {
         if (row.kind==="table" && row.rows.length===1 && row.columnWidthsMm?.length===2 &&
             row.columnWidthsMm[0]===27 && row.columnWidthsMm[1]===null &&
@@ -723,8 +762,9 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     margins.bottom = Math.max(body.bottomMm,reserve(cv.footer,footerDistanceMm),
       reserve(cv.firstFooter ?? [],footerDistanceMm));
   }
+  const citrusRubricRules=citrusRubricSurface ? addCitrusRubricRules(cv,citrusRubricSurface) : false;
   const blob = await renderDossierDocx(model, {
-    allowUnacceptedModelIssues:sharedSidebar || sharedLetter || !!coverMetrics,
+    allowUnacceptedModelIssues:sharedSidebar || sharedLetter || !!coverMetrics || citrusRubricRules,
     onDecorationFailure: (id) => issues.push(id),
   });
   if (issues.length) throw new Error("Failed dossier decoration: " + issues.join(", "));

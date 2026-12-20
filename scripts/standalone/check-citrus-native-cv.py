@@ -15,6 +15,7 @@ parser.add_argument("writer_pdf")
 parser.add_argument("--web-print", help="Optional static -citrus-print.pdf for position checks")
 parser.add_argument("--long-writer", help="Optional converted PDF of -citrus-long.docx")
 parser.add_argument("--long-web", help="Long Citrus browser print for the dated-entry page break")
+parser.add_argument("--no-rules-docx", help="Verify saved headingRule=none in the editable export")
 args = parser.parse_args()
 if args.long_web and not args.long_writer:
     parser.error("--long-web requires --long-writer")
@@ -31,6 +32,17 @@ with ZipFile(args.docx) as archive:
         assert [tag.get(tag_attr) for tag in header.findall("w:sdt/w:sdtPr/w:tag", ns)] == expected[0]
         assert [row for row in actual if row] == expected[1:], actual
 
+if args.no_rules_docx:
+    wp = "http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"
+    def rubric_rules(root):
+        return {p.get("name") for p in root.findall(f".//{{{wp}}}docPr")
+                if (p.get("name") or "").endswith(".ink-rule")}
+    sections = {"custom:familie","schule","erfahrung","sprachen","hobbys","staerken","referenzen"}
+    assert rubric_rules(xml) == {f"cv.section.{section}.heading.ink-rule" for section in sections}
+    with ZipFile(args.no_rules_docx) as archive:
+        assert not rubric_rules(ET.fromstring(archive.read("word/document.xml")))
+    print("7/7 native rubric lines; opting out removes all seven.")
+
 def word_text(element):
     return " ".join(t.text or "" for t in element.findall(".//w:t", ns))
 
@@ -44,9 +56,21 @@ for date, title in [
                    for a, b in zip(cells, cells[1:]))
                for cells in (r.findall("w:tc", ns) for r in rows)), (date, title)
 
+def check_visible_rubric_rules(page, labels):
+    lines = [d["rect"] for d in page.get_drawings() if d.get("fill") is not None
+             and d["rect"].width > 125 and 1.0 < d["rect"].height < 2]
+    for label in labels:
+        matches = page.search_for(label)
+        assert len(matches) == 1, label
+        box = matches[0]
+        assert sum(rect.x0 > box.x1 and box.y0-1 <= rect.y0 <= box.y1+1 for rect in lines) == 1, label
+
+
 with fitz.open(args.writer_pdf) as pdf:
     assert len(pdf) == 3, "The standard Citrus CV must fit on one page in Writer"
     cv = pdf[2]
+    if args.no_rules_docx:
+        check_visible_rubric_rules(cv, ["Familie", "Schulbildung", "Sprachen", "Referenzen"])
     for date, title in [
         ("2023 – heute", "Sekundarschule, Niveau A"),
         ("Sept. 2026", "Schnupperlehre Informatik"),
@@ -124,6 +148,8 @@ if args.long_writer:
         for index in range(1, 15):
             assert texts.count(f"Citrus Praxisstation {index:02}") == 1, index
         assert texts.count("Klassenlehrer, Schulhaus Zentrum") == 1
+        if args.no_rules_docx:
+            check_visible_rubric_rules(long_pdf[3], ["Sprachen", "Stärken", "Referenzen"])
         if args.long_web:
             with fitz.open(args.long_web) as long_browser:
                 assert len(long_browser) == len(long_pdf)

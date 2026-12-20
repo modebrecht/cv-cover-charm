@@ -106,6 +106,9 @@ noRules.cv.design.headingRule='none';
 await importProject(noRules);
 await citrusCv.last().filter({hasText:"Klassenlehrer"}).waitFor();
 assert.equal(await citrusCv.locator('[data-cv-accent="section"]').count(),0);
+const [noRulesDocx]=await Promise.all([p.waitForEvent('download',{timeout:15000}),
+  p.locator('#native-docx').click()]);
+await noRulesDocx.saveAs(file.replace(/\.docx$/,'-citrus-no-rules.docx'));
 citrus.cv.portableState.layout='modern';
 await importProject(citrus);
 await p.waitForFunction(()=>document.querySelector("#native-docx").disabled && document.querySelector("#browser-pdf").disabled);

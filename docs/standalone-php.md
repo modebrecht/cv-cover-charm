@@ -593,3 +593,9 @@ Browserdruck und LibreOffice-DOCX direkt verglichen: neun Farbmesspunkte auf der
 ### Citrus: Praktika bleiben beim Seitenwechsel zusammen
 
 Kurze Schul- und Praktikumseinträge bleiben im editierbaren DOCX als eine Zeile mit Datum, Titel, Ort und Beschreibung zusammen. Aussergewöhnlich lange Texte bleiben umbrechbar. Beim langen Citrus-Muster mit je einer eindeutig markierten Beschreibung stimmen die Seiten aller 14 Praktika mit der Web-Ansicht überein: 01–09 auf der ersten Lebenslaufseite, 10–14 auf der zweiten. Kein Eintrag wird mehr zwischen den Seiten getrennt. Standarddossier weiterhin drei Seiten, langes Dossier vier; bestehende CV- und Briefprüfungen sowie 14 Einzeltests grün. Rubrikenlinien, Typografie und Textpositionen der zweiten CV-Seite bleiben offen. **0/39 vollständig abgenommen.**
+
+### Citrus: Rubrikenlinien im editierbaren Lebenslauf
+
+Der klassische Lebenslauf übernimmt die dünnen Linien rechts neben den Rubrikentiteln. Die Linie folgt ihrem editierbaren Titel bei einem Seitenumbruch und verbraucht keine zusätzliche Zeile. Gespeicherte Auswahl «keine» bleibt respektiert; Sonderformatierungen werden nicht umgeschrieben.
+
+Beim Standarddossier wurden 7/7 Linien im DOCX geprüft. Stichproben der Position neben dem Text in LibreOffice auf der ersten und zweiten Lebenslaufseite bestanden; der Export mit deaktivierter Linie enthält keine davon. Die 14 Praktika bleiben auf denselben Seiten wie im Browser. Paket- und 14 Einzeltests bestanden. Typografie und exakte Positionen der zweiten Seite bleiben offen. **0/39 vollständig abgenommen.**
