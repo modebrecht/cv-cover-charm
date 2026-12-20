@@ -9,12 +9,21 @@ const {chromium}=await import(process.env.PLAYWRIGHT_MODULE
   ? pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href : "playwright");
 const browser=await chromium.launch(process.env.CHROMIUM_BIN ? {executablePath:process.env.CHROMIUM_BIN} : {});
 const fixture=citrusQaFixture();
-const templateName=({human:"Human",serioes:"Seriös",brief:"Brief",warm2:"Warm 2"})[variant];
+const templateName=({human:"Human",serioes:"Seriös",brief:"Brief",warm2:"Warm 2",horizon:"Horizon"})[variant];
 const subject=templateName+" Motivationsschreiben Test";
 fixture.letter.design.template=variant;
-if (["human","warm2"].includes(variant)) fixture.cover.template=variant;
+if (["human","warm2","horizon"].includes(variant)) fixture.cover.template=variant;
 fixture.letter.data.betreff=subject;
-if (mode==="compact") fixture.chrome.shared.headerMode="compact";
+if (variant==="horizon") {
+  fixture.letter.design.colors={primary:"#0b1f4d",secondary:"#1844a0",bg:"#f6f9ff",ink:"#172554"};
+  fixture.cv.design.template=variant;
+  fixture.cv.design.colors={...fixture.letter.design.colors};
+}
+if (mode==="compact" && variant==="horizon") {
+  fixture.chrome={...fixture.chrome,sync:false,
+    cv:{...fixture.chrome.shared,headerMode:"contact"},
+    letter:{...fixture.chrome.shared,headerMode:"compact"}};
+} else if (mode==="compact") fixture.chrome.shared.headerMode="compact";
 try {
   for (const width of [390,1280]) {
     const p=await browser.newPage({viewport:{width,height:920}});

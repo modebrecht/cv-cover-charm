@@ -33,7 +33,16 @@ if (["warm2-letter","warm2-letter-compact"].includes(variant)) {
   fixture.letter.data.betreff="Warm 2 Motivationsschreiben Test";
   if (variant==="warm2-letter-compact") fixture.chrome.shared.headerMode="compact";
 }
-const letterVariant=["serioes-letter","human-letter","warm2-letter","warm2-letter-compact"].includes(variant);
+if (["horizon-letter","horizon-letter-compact"].includes(variant)) {
+  fixture.cover.template=fixture.letter.design.template=fixture.cv.design.template="horizon";
+  fixture.letter.design.colors={primary:"#0b1f4d",secondary:"#1844a0",bg:"#f6f9ff",ink:"#172554"};
+  fixture.cv.design.colors={...fixture.letter.design.colors};
+  fixture.letter.data.betreff="Horizon Motivationsschreiben Test";
+  if (variant.endsWith("-compact")) fixture.chrome={...fixture.chrome,sync:false,
+    cv:{...fixture.chrome.shared,headerMode:"contact"},
+    letter:{...fixture.chrome.shared,headerMode:"compact"}};
+}
+const letterVariant=["serioes-letter","human-letter","warm2-letter","warm2-letter-compact","horizon-letter","horizon-letter-compact"].includes(variant);
 const scene="[data-dossier-sheet-stack]";
 try {
   for (const width of [390,1280]) {
@@ -101,6 +110,7 @@ try {
         const cvSheet=viewport.locator(letterVariant
           ? (isMain ? '[data-letter-page]' : '[data-document="letter"]')
           : (isMain ? "[data-cv-page]" : "[data-document=cv]")).first();
+        if (letterVariant) await cvSheet.getByText(/begeistert mich/).first().waitFor();
         if (letterVariant || ["human-cv","warm2-cv","horizon-cv"].includes(variant)) {
           const anchors=letterVariant
             ? ["Industriestrasse 8","15.11.2026",fixture.letter.data.betreff,

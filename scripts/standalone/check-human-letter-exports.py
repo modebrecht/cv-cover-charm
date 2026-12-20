@@ -1,4 +1,4 @@
-"""Check editable text and sampled paint in a mixed Human or Warm 2 dossier."""
+"""Check editable text and sampled paint in a Human, Warm 2, or Horizon dossier."""
 from pathlib import Path
 import math
 import sys
@@ -7,8 +7,8 @@ import fitz
 directory = Path(sys.argv[1])
 scale = 25.4 / 72
 template = sys.argv[2] if len(sys.argv) > 2 else "human"
-assert template in ("human", "warm2"), template
-name = {"human": "Human", "warm2": "Warm 2"}[template]
+assert template in ("human", "warm2", "horizon"), template
+name = {"human": "Human", "warm2": "Warm 2", "horizon": "Horizon"}[template]
 modes = tuple(sys.argv[3:]) or (template, "compact")
 for mode in modes:
     with fitz.open(directory / f"{mode}-print.pdf") as browser, \
@@ -39,3 +39,19 @@ for mode in modes:
                 original, actual = web_pixels.pixel(x, y), pixels.pixel(x, y)
                 assert max(abs(a - b) for a, b in zip(original, actual)) <= 8, (x, y, original, actual)
         print(f"{mode}: {len(offsets)}/{len(offsets)} editable anchors within 2 mm (max {max(offsets.values()):.2f} mm); matching sampled paper, bands and decoration.")
+
+
+if template == "horizon" and not sys.argv[3:]:
+    from PIL import Image
+    for prefix in ("compare", "compare-compact"):
+        for width in (390, 1280):
+            names = [directory / f"{prefix}-{app}-{width}-sheet.png"
+                     for app in ("main", "standalone")]
+            with Image.open(names[0]) as main, Image.open(names[1]) as standalone:
+                for x, y in ((.07,.01),(.94,.014),(.94,.039),(.94,.06),
+                             (.94,.09),(.95,.14),(.48,.78),(.05,.99)):
+                    pixels = [image.convert("RGB").getpixel(
+                                  (int(x * image.width), int(y * image.height)))
+                              for image in (main, standalone)]
+                    assert max(abs(a-b) for a,b in zip(*pixels)) <= 8, (prefix, width, x, y, pixels)
+    print("Main ↔ Standalone: eight screenshot colour samples per viewport and header mode.")

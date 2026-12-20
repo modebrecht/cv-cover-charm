@@ -703,7 +703,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
         }
       }
       let nativeLetter=buildDossierDocModel(source,{exportPart:"letter"});
-      const plainStationery=["brief","serioes","human","warm2"].includes(letter?.design.template ?? "");
+      const plainStationery=["brief","serioes","human","warm2","horizon"].includes(letter?.design.template ?? "");
       if (ordinaryContactLetter && plainStationery && letter) {
         const part=nativeLetter.letter;
         const top=letter.geometry.content.top;
@@ -746,7 +746,12 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       }
       if (letter) {
         matchNativeCitrusLetterPaint(nativeLetter.letter,letter);
-        const compactStationery=["serioes","human","warm2"].includes(letter.design.template) &&
+        const hideCompactFooter=letter.design.template==="horizon" && letter.geometry.effectiveFooterMode==="compact";
+        const stationeryPaint=letter.design.template==="horizon" ? {
+          ...letter, chrome:{...letter.chrome,headerGradientColor:letter.horizonMasthead ?? letter.chrome.headerGradientColor},
+          geometry:hideCompactFooter ? {...letter.geometry,effectiveFooterMode:"none"} : letter.geometry,
+        } : letter;
+        const compactStationery=["serioes","human","warm2","horizon"].includes(letter.design.template) &&
           letter.geometry.effectiveHeaderMode==="compact" &&
           ["compact","none"].includes(letter.geometry.effectiveFooterMode) &&
           !letter.chrome.headerDifferentFirstPage && !letter.chrome.borderEnabled &&
@@ -759,9 +764,12 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
             flowPageTops:{...source.settings.flowPageTops,letter:{firstMm:top,continuationMm:top}},
           }};
           nativeLetter=buildDossierDocModel(openingSource,{exportPart:"letter"});
-          matchNativePlainStationeryPaint(nativeLetter.letter,letter,true);
+          matchNativePlainStationeryPaint(nativeLetter.letter,stationeryPaint,true);
           composeSourceLetterFlow(nativeLetter.letter,openingSource,letter.design.template,true,false,true);
-        } else if (plainStationery) matchNativePlainStationeryPaint(nativeLetter.letter,letter);
+        } else if (plainStationery) matchNativePlainStationeryPaint(nativeLetter.letter,stationeryPaint);
+        if (hideCompactFooter && !letter.chromeContent.footerTitle && !letter.chromeContent.footerText) {
+          nativeLetter.letter.footer=[]; nativeLetter.letter.firstFooter=[];
+        }
       }
       const cv=buildDossierDocModel(source,{exportPart:"cv",
         ...(source.cv.design.template==="brief" ? {
@@ -1445,7 +1453,12 @@ export function modernAuthoredLetter(project: Parameters<typeof modernSidebarPro
     chromeOptions:chrome,pageIndex:0,finalPage:true,
   });
   const defaults=dossierChromePaletteDefaults(template,design.colors);
-  const header=chrome.headerBackgroundColor ?? defaults.header;
+  const letterPalette=resolveLetterPalette(design);
+  const horizonPrimary=design.colors.primary ?? design.colors.accent ?? letterPalette.ink;
+  const horizonMasthead=template==="horizon" && geometry.effectiveHeaderMode==="contact" &&
+    !chrome.headerBackgroundColor && !chrome.headerGradientColor
+    ? design.colors.secondary ?? design.colors.accent ?? letterPalette.ink : undefined;
+  const header=chrome.headerBackgroundColor ?? (horizonMasthead ? horizonPrimary : defaults.header);
   const footer=chrome.footerBackgroundColor ?? defaults.footer;
   const attachments=data.showBeilagen !== false ? visibleLetterAttachments(data) : [];
   return {
@@ -1462,10 +1475,10 @@ export function modernAuthoredLetter(project: Parameters<typeof modernSidebarPro
           softHead:{...CITRUS_LETTER_HEAD,
             ...citrusCvHeadStops(design.colors,normalizeLetterPaperColor(design.paperColor),normalizeLetterMotifOpacity(design.bgOpacity))},
         } : null,
-    palette:resolveLetterPalette(design),paper:resolveLetterPaperColor(design),
+    palette:letterPalette,paper:resolveLetterPaperColor(design),
     font:effectiveDossierFont(template,design.fontOverride),fonts:FONT_STACKS,
     headerHeight:dossierHeaderVisualHeightMmForOptions(chrome,0),
-    header,footer,headerInk:chrome.headerTextColor ?? onColorRoles(header).ink,
+    header,footer,horizonMasthead,headerInk:chrome.headerTextColor ?? (horizonMasthead ? "#ffffff" : onColorRoles(header).ink),
     footerInk:chrome.footerTextColor ?? onColorRoles(footer).ink,
     richBody:letterRichHtml(data.richTextHtml,data.text),
     complete:usesCompleteLetterFlow(data),attachments,

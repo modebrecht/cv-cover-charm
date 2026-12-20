@@ -90,7 +90,7 @@ export function composeHeaderBands(
         part.headerShapes = [
           ...(part.headerShapes ?? []),
           ...templateMotifs(part, policy.noneMotifs, colors, accent, undefined, repeat).map(
-            (shape) => ({ ...shape, opacity: shape.opacity * noneMotifOpacity }),
+            (shape) => ({ ...shape, id: `${shape.id}.chrome`, opacity: shape.opacity * noneMotifOpacity }),
           ),
         ];
       continue;
@@ -119,7 +119,9 @@ export function composeHeaderBands(
     if (policy.motifs)
       part.headerShapes = [
         ...(part.headerShapes ?? []),
-        ...templateMotifs(part, policy.motifs, colors, accent, heightMm, repeat),
+        // A header band and a page motif can share the same story and index.
+        ...templateMotifs(part, policy.motifs, colors, accent, heightMm, repeat)
+          .map((shape) => ({ ...shape, id: `${shape.id}.chrome` })),
       ];
   }
   if (firstMode !== "none" && policy.circles)
