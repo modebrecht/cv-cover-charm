@@ -278,3 +278,8 @@ footer { color: #455569 }
   right:25mm; width:13mm; height:13mm; border-width:.7mm;
   border-color:var(--orbit-accent); opacity:calc(var(--orbit-opacity) * .66);
 }
+
+/* Orbit's original classic interior uses compact section headings. */
+.paper-orbit-cv [data-cv-rubric-row] .paper-label { color:inherit }
+.paper-orbit-stock-rhythm .brief-cv-header { margin-bottom:0 }
+.paper-orbit-stock-rhythm .cv-authored-dated { margin-bottom:0 }

@@ -35,7 +35,7 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false) {
       fontWeight:custom.bold===undefined ? style.weight : custom.bold ? 700 : 400,
       fontStyle:custom.italic ? "italic" : "normal",
       textDecoration:custom.underline ? "underline" : "none",
-      lineHeight:citrus && !Number.isFinite(custom.sizePx) ? mm(3.56*cv.headingScale) : style.lineHeight,letterSpacing:`${style.trackingEm}em`,
+      lineHeight:citrus && !Number.isFinite(custom.sizePx) ? mm(3.56*cv.headingScale) : style.lineHeight,letterSpacing:`${cv.template==="orbit" ? .045 : style.trackingEm}em`,
       color:custom.color ?? "",textTransform:style.uppercase ? "uppercase" : "none",
       marginTop:mm(cv.sectionGap == null && citrus ? .73 : (cv.sectionGap ?? 1.4)*d),
       marginBottom:Number.isFinite(custom.gapPx)
@@ -250,6 +250,11 @@ export function paintClassicCv(page,data,cv) {
   const citrus=cv.template==="citrus";
   page.classList.add("paper-cv-authored",citrus ? "paper-citrus-cv" : "paper-brief-cv");
   const serioes=cv.template==="serioes" || cv.template==="human" || cv.template==="warm2";
+  if (cv.template==="orbit") {
+    page.classList.add("paper-orbit-cv");
+    if (cv.sectionGap==null && cv.bodyScale===1 && cv.headingScale===1)
+      page.classList.add("paper-orbit-stock-rhythm");
+  }
   if (cv.template==="horizon") {
     page.classList.add("paper-horizon-cv");
     if (cv.sectionGap==null && cv.bodyScale===1 && cv.headingScale===1)
