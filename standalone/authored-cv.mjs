@@ -40,7 +40,7 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false) {
       marginBottom:Number.isFinite(custom.gapPx)
         ? px(Math.max(0,Math.min(100,custom.gapPx))*d) : mm(citrus ? .27 : .6*d),
     });
-    if (citrus && cv.headingRule==="full") {
+    if ((citrus || cv.template==="brief") && cv.headingRule==="full") {
       const headingRow=node("div","citrus-cv-rubric-row");
       headingRow.dataset.cvRubricRow="";
       heading.dataset.cvSectionTitle="";
@@ -89,7 +89,7 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false) {
       }
     } else if (fields) {
       group.classList.add("cv-authored-dated");
-      if (cv.template==="citrus") applyCitrusRail(group,citrusDateRailMm);
+      if (["citrus","brief"].includes(cv.template)) applyCitrusRail(group,citrusDateRailMm);
       const body=node("div","cv-authored-entry-body");
       const date=node("p","paper-line",fields.date);
       date.dataset.cvEntry="date";
@@ -103,12 +103,12 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false) {
         body.append(field);
       }
       group.append(date,body);
-    } else if (cv.template==="citrus" && key==="sprachen") {
+    } else if (["citrus","brief"].includes(cv.template) && key==="sprachen") {
       group.classList.add("citrus-cv-language");
       applyCitrusRail(group,citrusLanguageRailMm);
       const language=cv.languages?.[i];
       group.append(node("p","paper-line",language?.name),node("p","paper-line",language?.level));
-    } else if (cv.template==="citrus" && ["staerken","hobbys"].includes(key)) {
+    } else if (["citrus","brief"].includes(cv.template) && ["staerken","hobbys"].includes(key)) {
       group.classList.add("cv-authored-bullet","citrus-cv-bullet");
       const bullet=node("span","","•");
       bullet.setAttribute("aria-hidden","true");
@@ -245,11 +245,14 @@ export function paintAuthoredCv(page,data,cv) {
   page.append(railPaint,side,main);
 }
 
-export function paintCitrusCv(page,data,cv) {
-  page.classList.add("paper-cv-authored","paper-citrus-cv");
-  const art=node("div","citrus-cv-surface");
-  art.setAttribute("aria-hidden","true");
-  page.append(art);
+export function paintClassicCv(page,data,cv) {
+  const citrus=cv.template==="citrus";
+  page.classList.add("paper-cv-authored",citrus ? "paper-citrus-cv" : "paper-brief-cv");
+  if (citrus) {
+    const art=node("div","citrus-cv-surface");
+    art.setAttribute("aria-hidden","true");
+    page.append(art);
+  } else page.style.backgroundColor=cv.palette.paper;
   page.dataset.cvContinuation=JSON.stringify(cv.continuationGeometry);
   const continuation=document.createElement("template");
   continuation.dataset.cvContinuationChrome="";
@@ -269,9 +272,9 @@ export function paintCitrusCv(page,data,cv) {
     paddingBottom:mm(box.bottom),fontSize:pt(11.4*cv.bodyScale),lineHeight:1.35,textAlign:cv.alignment});
   story.style.setProperty("--cv-heading",cv.palette.accent);
   story.style.setProperty("--citrus-body-scale",cv.bodyScale);
-  const header=node("header","citrus-cv-header");
+  const header=node("header",citrus ? "citrus-cv-header" : "brief-cv-header");
   header.style.gap=mm(cv.photo.gapMm);
-  if (cv.tighterHeader) header.classList.add("citrus-cv-compact-contact");
+  if (citrus && cv.tighterHeader) header.classList.add("citrus-cv-compact-contact");
   const photo=photoElement(cv.photo);
   if (photo) {
     if (cv.photo.position==="right") header.style.flexDirection="row-reverse";
@@ -280,20 +283,48 @@ export function paintCitrusCv(page,data,cv) {
   const identity=node("div","citrus-cv-identity");
   if (data.title && cv.titleVisible) {
     const title=node("h2","citrus-cv-label",data.title);
-    Object.assign(title.style,{fontSize:px(cv.titleSizePx*.9*1.22),marginBottom:mm(2.8*.9*1.22)});
+    Object.assign(title.style,citrus
+      ? {fontSize:px(cv.titleSizePx*.9*1.22),marginBottom:mm(2.8*.9*1.22)}
+      : {
+        fontSize:px(cv.titleSizePx*.995),marginBottom:px(cv.titleGapPx*.995),
+        color:cv.docTitleStyle.color ?? cv.palette.muted,opacity:cv.docTitleStyle.color ? 1 : .85,
+        fontWeight:cv.docTitleStyle.bold===false ? "400" : "700",
+        fontStyle:cv.docTitleStyle.italic ? "italic" : "normal",
+        textDecoration:cv.docTitleStyle.underline ? "underline" : "none",letterSpacing:".16em",
+      });
     identity.append(title);
   }
   if (data.name) {
     const name=node("p","citrus-cv-name",data.name);
-    Object.assign(name.style,{fontSize:pt(cv.namePt*.9),
+    const namePt=!citrus && photo && !cv.nameStyle?.fontSizePt &&
+      Array.from(data.name).length>27 ? Math.min(19.5,cv.namePt) : cv.namePt;
+    Object.assign(name.style,{fontSize:pt(namePt*(citrus ? .9 : .995)),...(citrus ? {} : {color:cv.palette.ink,letterSpacing:"-.02em"}),
       fontWeight:cv.nameStyle?.bold===undefined?"750":cv.nameStyle.bold?"700":"400",
       fontStyle:cv.nameStyle?.italic?"italic":"normal",textDecoration:cv.nameStyle?.underline?"underline":"none"});
     identity.append(name);
   }
-  if (data.subtitle) identity.append(node("p","citrus-cv-subtitle",data.subtitle));
+  if (data.subtitle) {
+    const subtitle=node("p","citrus-cv-subtitle",data.subtitle);
+    if (!citrus) Object.assign(subtitle.style,{color:cv.palette.accent,fontSize:pt(11.2*1.2*mainDensity),lineHeight:1.25});
+    identity.append(subtitle);
+  }
   if (cv.contactVisible && (cv.bodyContact.length || cv.personalInfo.length)) {
     const contact=node("div","citrus-cv-contact");
-    for (const value of [...cv.bodyContact,...cv.personalInfo]) contact.append(node("p","paper-line",value));
+    if (citrus) {
+      for (const value of [...cv.bodyContact,...cv.personalInfo]) contact.append(node("p","paper-line",value));
+    } else {
+      contact.className="brief-cv-contact";
+      const fields=[...cv.briefContactRows,...cv.briefPersonalRows];
+      if (cv.personalInfoAligned) contact.classList.add("brief-cv-contact-grid");
+      for (const [left,right] of fields) {
+        if (cv.personalInfoAligned && left && right) {
+          contact.append(node("span","paper-line",left),node("span","paper-line",right));
+        } else {
+          const line=node("div","paper-line brief-cv-contact-line",[left,right].filter(Boolean).join("   "));
+          contact.append(line);
+        }
+      }
+    }
     identity.append(contact);
   }
   header.append(identity);

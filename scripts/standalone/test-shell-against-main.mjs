@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import {pathToFileURL} from "node:url";
 import {resolve} from "node:path";
 import {modernQaFixture} from "./modern-qa-fixture.mjs";
+import {briefCvQaFixture} from "./brief-cv-qa-fixture.mjs";
 import {citrusQaFixture} from "./citrus-qa-fixture.mjs";
 
 const [mainUrl,staticUrl,prefix,variant]=process.argv.slice(2);
@@ -10,7 +11,7 @@ if (![mainUrl,staticUrl].every(url=>url?.endsWith("/")) || !prefix)
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE
   ? pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href : "playwright");
 const browser=await chromium.launch(process.env.CHROMIUM_BIN ? {executablePath:process.env.CHROMIUM_BIN} : {});
-const fixture=citrusQaFixture();
+const fixture=variant==="brief-cv" ? briefCvQaFixture() : citrusQaFixture();
 if (variant==="legacy") fixture.cover.layout=modernQaFixture().cover.layout;
 if (variant==="brief") {fixture.cover.template="brief";fixture.cover.data.beruf="Brief Titelblatt Test";}
 if (variant==="brief-letter") {fixture.letter.design.template="brief";fixture.letter.data.betreff="Brief Motivationsschreiben Test";}
@@ -38,7 +39,7 @@ try {
         await document.fonts.ready;
         await Promise.all([...document.querySelectorAll(scene+" img")].map(img=>img.decode()));
       },scene);
-      assert.match(await stack.textContent(),/Citrus Lebenslauf Test/i);
+      assert.match(await stack.textContent(),variant==="brief-cv" ? /Brief Lebenslauf Test/i : /Citrus Lebenslauf Test/i);
       if (!isMain) {
         assert.equal(await page.locator("#standalone-actions").isVisible(),false);
         assert.equal(await page.locator("#editor-panel").isVisible(),false);
@@ -74,6 +75,12 @@ try {
       await navigation.getByRole(isMain ? "link" : "button",{name:variant==="brief-letter" ? "Motivationsschreiben" : "Lebenslauf",exact:true}).click();
       await page.locator(isMain ? "[data-editor-preview-viewport]" : ".editor-preview").first().waitFor();
       await page.evaluate(()=>document.fonts.ready.then(()=>true));
+      if (variant==="brief-cv") {
+        if (width===390) await page.getByRole("button",{name:"Formular",exact:true}).click();
+        const viewport=page.locator(isMain ? "[data-editor-preview-viewport]" : ".editor-preview").first();
+        const cvSheet=viewport.locator(isMain ? "[data-cv-page]" : "[data-document=cv]").first();
+        await cvSheet.screenshot({path:`${prefix}-${label}-${width}-sheet.png`,animations:"disabled"});
+      }
       await page.screenshot({path:`${prefix}-${label}-${width}-cv.png`,animations:"disabled"});
       assert.deepEqual(errors,[]);
       await page.close();

@@ -169,3 +169,16 @@ footer { color: #455569 }
   height:calc(.35 * 100cqw / 210); pointer-events:none;
   background:color-mix(in srgb,var(--citrus-chrome-paper) 48%,transparent);
 }
+
+/* Classic Brief: the dossier bands supply the only colour surfaces. */
+.brief-cv-header { display:flex; align-items:flex-start; margin-bottom:calc(2.88 * 100cqw / 210) }
+.brief-cv-header .cv-authored-photo { flex:none }
+.brief-cv-contact { margin-top:calc(2.25 * 100cqw / 210); font-size:calc(10.476 * 25.4 * 100cqw / 72 / 210); line-height:1.38; overflow-wrap:anywhere }
+.brief-cv-contact-grid { display:grid; grid-template-columns:max-content minmax(0,1fr); column-gap:calc(2.25 * 100cqw / 210) }
+.brief-cv-contact-grid .brief-cv-contact-line { grid-column:1/-1 }
+.paper-brief-cv .citrus-cv-language { display:grid; line-height:calc(4.58 * 100cqw / 210) }
+.paper-brief-cv .citrus-cv-language > :first-child { font-weight:650 }
+.paper-brief-cv :is(.citrus-cv-language,.citrus-cv-bullet) { margin-bottom:calc(.315 * 100cqw / 210); font-size:calc(var(--citrus-body-scale,1) * 10.7 * 25.4 * 100cqw / 72 / 210) }
+.paper-brief-cv .citrus-cv-bullet { line-height:calc(4.55 * 100cqw / 210); gap:calc(2.34 * 100cqw / 210) }
+.paper-brief-cv .cv-authored-dated { margin-bottom:calc(.75 * 100cqw / 210) }
+.paper-brief-cv .citrus-cv-pill { display:inline-block; padding:calc(1 * 100cqw / 210) calc(3 * 100cqw / 210); border-radius:999px; background:#eef0f2 }

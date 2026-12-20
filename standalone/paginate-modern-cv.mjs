@@ -7,7 +7,7 @@ const overflow = () => new Error("Ein Lebenslauf-Abschnitt passt nicht vollstän
 export function paginateModernCv(page, pageHeight, pageLimit) {
   const geometry = JSON.parse(page.dataset.cvContinuation);
   const stories = [...page.querySelectorAll(":scope > [data-cv-story]")];
-  const classic=page.dataset.template === "citrus";
+  const classic=["citrus","brief"].includes(page.dataset.template);
   if (page.querySelector(":scope > .cv-authored-photo") || stories.length !== (classic ? 1 : 2)) throw overflow();
   const continuation = page.cloneNode(false);
   const rail = page.querySelector(".cv-authored-rail")?.cloneNode(false);
@@ -16,7 +16,7 @@ export function paginateModernCv(page, pageHeight, pageLimit) {
     width:mm(geometry.rail.widthMm), bottom:mm(geometry.rail.bottomMm),
   });
   if (rail) continuation.append(rail);
-  if (classic) {
+  if (page.dataset.template === "citrus") {
     continuation.classList.add("paper-citrus-cv-next");
     continuation.append(page.querySelector(":scope > .citrus-cv-surface").cloneNode(false));
   }

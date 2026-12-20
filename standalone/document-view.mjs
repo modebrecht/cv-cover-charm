@@ -2,7 +2,7 @@ import {previewDocuments} from "./document-model.mjs";
 import {paintAuthoredCover} from "./authored-cover.mjs";
 
 import {paintAuthoredLetter} from "./authored-letter.mjs";
-import {paintAuthoredCv,paintCitrusCv} from "./authored-cv.mjs";
+import {paintAuthoredCv,paintClassicCv} from "./authored-cv.mjs";
 
 function node(tag, className, content) {
   const el = document.createElement(tag);
@@ -34,7 +34,7 @@ export function renderDocuments(container, project, authoredCover, authoredCv, a
       continue;
     }
     if (data.kind === "cv" && authoredCv) {
-      (data.template==="citrus" ? paintCitrusCv : paintAuthoredCv)(page,data,authoredCv);
+      (["citrus","brief"].includes(data.template) ? paintClassicCv : paintAuthoredCv)(page,data,authoredCv);
       container.append(page);
       continue;
     }
