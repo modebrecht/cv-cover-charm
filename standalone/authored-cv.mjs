@@ -249,7 +249,12 @@ export function paintAuthoredCv(page,data,cv) {
 export function paintClassicCv(page,data,cv) {
   const citrus=cv.template==="citrus";
   page.classList.add("paper-cv-authored",citrus ? "paper-citrus-cv" : "paper-brief-cv");
-  const serioes=cv.template==="serioes" || cv.template==="human";
+  const serioes=cv.template==="serioes" || cv.template==="human" || cv.template==="warm2";
+  if (cv.template==="warm2") {
+    page.classList.add("paper-warm2-cv");
+    if (cv.sectionGap==null && cv.bodyScale===1 && cv.headingScale===1)
+      page.classList.add("paper-warm2-stock-rhythm");
+  }
   if (cv.template==="human") {
     page.classList.add("paper-human-cv");
     // Keep explicit typography and spacing controls in charge of custom layouts.
