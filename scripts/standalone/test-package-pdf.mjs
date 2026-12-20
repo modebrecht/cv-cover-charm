@@ -40,6 +40,10 @@ await importProject(longer);
 const sheets=p.locator('#preview [data-document="letter"][data-letter-pagination="ready"]');
 await p.waitForFunction(()=>document.querySelectorAll('#preview [data-letter-pagination="ready"]').length>1,{},{timeout:10000}).catch(async error=>{ console.log(await p.locator("#letter-pages-note").textContent(),await p.locator("#preview [data-document=letter]").evaluateAll(p=>p.map(e=>[e.dataset.letterPagination,e.className,e.offsetHeight])));throw error; });
 const letterCount=await sheets.count();
+if (variant==="citrus") {
+  assert.equal(await sheets.first().locator("[data-letter-opening-motif]").count(),1);
+  assert.equal(await sheets.locator("[data-letter-opening-motif]").count(),1);
+}
 assert.ok(letterCount>=2 && letterCount<=5);
 const lines=await sheets.locator('[data-letter-block="body"] > *').allTextContents();
 assert.deepEqual(lines.filter(s=>s.trim()),samples);

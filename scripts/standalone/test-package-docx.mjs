@@ -65,6 +65,11 @@ assert.ok(await citrusCv.locator('[data-cv-accent="section"]').count()>0);
 assert.match(await citrusCv.locator('.citrus-original-masthead').evaluate(el=>getComputedStyle(el).backgroundImage),/112deg.*251, 113, 133.*251, 191, 36/);
 assert.match(await citrusCv.locator('.citrus-original-footer').evaluate(el=>getComputedStyle(el).backgroundImage),/90deg.*251, 191, 36.*251, 113, 133/);
 assert.equal((await citrusCv.locator(".citrus-original-footer").textContent()).trim(),"");
+const citrusLetter=p.locator('#preview [data-document="letter"][data-template="citrus"]');
+assert.deepEqual(await citrusLetter.locator('[data-citrus-contact-row]').allTextContents(),
+  await citrusContact.allTextContents());
+if (process.env.CITRUS_LETTER_SCREENSHOT)
+  await citrusLetter.screenshot({path:process.env.CITRUS_LETTER_SCREENSHOT,animations:"disabled"});
 if (process.env.CITRUS_CV_SCREENSHOT)
   await citrusCv.screenshot({path:process.env.CITRUS_CV_SCREENSHOT,animations:"disabled"});
 

@@ -62,7 +62,7 @@ export function paintChrome(page,letter) {
     if (chrome.borderEnabled) header.style.borderBottom=`${mm(chrome.borderWidthMm)} solid ${chrome.borderColor ?? letter.palette.accent}`;
     if (geometry.effectiveHeaderMode === "contact") {
       const stacked=chrome.headerTextLayout === "stacked";
-      const grouped=citrusChrome?.scope==="cv" && stacked && !letter.reducedContact &&
+      const grouped=citrusChrome && stacked && !letter.reducedContact &&
         !chromeContent.headerTitle && !chromeContent.headerText;
       const fields=[
         chrome.headerShowName && contact.name,
@@ -221,6 +221,15 @@ export function paintAuthoredLetter(page,letter) {
     const attachments=block(text,"attachments",["Beilagen",...letter.attachments],{marginTop:mm(9),lineHeight:1.45});
     typography(attachments,null,fonts,{fontSize:design.attachmentsFontSizePt ?? 10,font:design.attachmentsFont});
     attachments.firstElementChild.style.fontWeight="600";
+  }
+  const softHead=letter.citrusChrome?.softHead;
+  if (softHead) {
+    const band=element("div");
+    band.dataset.letterOpeningMotif="";
+    band.setAttribute("aria-hidden","true");
+    Object.assign(band.style,{position:"absolute",inset:"0 0 auto",height:mm(softHead.heightMm),
+      pointerEvents:"none",background:`linear-gradient(${softHead.angleDeg}deg,#${softHead.start},#${softHead.end})`});
+    page.append(band);
   }
   paintChrome(page,letter);
   page.append(text);

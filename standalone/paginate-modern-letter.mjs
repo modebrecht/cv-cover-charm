@@ -16,7 +16,7 @@ export function paginateModernLetter(page, limit) {
   if (!paragraphs.length) throw new Error("Der Briefkopf ist zu hoch für eine A4-Seite.");
   const tail = [...original.children].slice([...original.children].indexOf(body)+1);
   const continuation = page.cloneNode(false);
-  continuation.append(...[...page.children].filter(node=>node!==original).map(node=>node.cloneNode(true)));
+  continuation.append(...[...page.children].filter(node=>node!==original && !node.hasAttribute("data-letter-opening-motif")).map(node=>node.cloneNode(true)));
   const flow = original.cloneNode(false);
   flow.append(body.cloneNode(false));
   continuation.append(flow);

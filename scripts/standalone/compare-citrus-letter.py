@@ -5,6 +5,8 @@ The browser prints cover/CV/letter; editable export uses cover/letter/CV.
 """
 import argparse
 import math
+import xml.etree.ElementTree as ET
+from zipfile import ZipFile
 
 import fitz
 
@@ -18,6 +20,7 @@ parser.add_argument("web_print")
 parser.add_argument("writer_pdf")
 parser.add_argument("--verify-opening", action="store_true")
 parser.add_argument("--verify-flow", action="store_true")
+parser.add_argument("--contact-docx", help="Verify the five editable contact fields and their positions")
 args = parser.parse_args()
 scale = 25.4 / 72
 with fitz.open(args.web_print) as browser, fitz.open(args.writer_pdf) as writer:
@@ -40,3 +43,22 @@ with fitz.open(args.web_print) as browser, fitz.open(args.writer_pdf) as writer:
     print(f"{passed}/{len(ANCHORS)} letter anchors within 2 mm")
     if args.verify_flow:
         assert passed == len(ANCHORS), "All standard letter anchors must be within 2 mm"
+
+    if args.contact_docx:
+        keys = ("name", "address", "place", "phone", "email")
+        values = ("Lea Müller", "Dorfstrasse 12", "4535 Hubersdorf",
+                  "079 123 45 67", "lea.mueller@example.ch")
+        with ZipFile(args.contact_docx) as archive:
+            ns = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
+            tag_name = f"{{{ns['w']}}}val"
+            for file_suffix, field_suffix in (("", ""), ("-first", ".first")):
+                tree = ET.fromstring(archive.read(f"word/letter-header{file_suffix}.xml"))
+                tags = [tag.get(tag_name) for tag in tree.findall(".//w:sdtPr/w:tag", ns)]
+                assert tags == [f"letter.header.{key}{field_suffix}" for key in keys], tags
+        for value in values:
+            a, b = ([r for r in p.search_for(value) if r.y0 * scale < 32]
+                    for p in (browser_letter, writer_letter))
+            assert len(a) == len(b) == 1, value
+            delta = math.hypot(a[0].x0-b[0].x0, a[0].y0-b[0].y0) * scale
+            print(f"Contact {value}: {delta:.2f} mm")
+            assert delta <= 2, value

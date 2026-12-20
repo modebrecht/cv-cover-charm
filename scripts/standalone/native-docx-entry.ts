@@ -1,5 +1,5 @@
 import {citrusDateRailMm,citrusLanguageRailMm} from "../../standalone/citrus-cv-rails.mjs";
-import {CITRUS_COVER_CARD,citrusCvHeadStops} from "../../src/lib/citrus-cv-head";
+import {CITRUS_COVER_CARD,CITRUS_LETTER_HEAD,citrusCvHeadStops} from "../../src/lib/citrus-cv-head";
 import {templateSupported} from "../../standalone/template-support.mjs";
 /** Isolated native export, with no dependency on React or editor browser state. */
 import {captureCoverAnchorFlow,captureCoverTextMetrics,resolveLayout} from "../../src/components/cover/resolve";
@@ -26,7 +26,7 @@ import { captureCoverBadgeAdvances, captureCoverHeaderRailAdvances, captureUnwra
 import { prepareBriefFontProfile } from "../../src/lib/docx-next/brief-fonts.browser";
 import { buildDossierDocModel } from "../../src/lib/docx-next/build-model";
 import { alignModernNativeCv } from "./modern-native-cv-spacing";
-import { walkBlocks } from "../../src/lib/docx-next/model";
+import { walkBlocks, type DocumentPart, type Paragraph } from "../../src/lib/docx-next/model";
 import { renderDossierDocx } from "../../src/lib/docx-next/renderer";
 import { applyFlowPageTops } from "../../src/lib/docx-next/continuation-margin";
 import { chromeTextHeight } from "../../src/lib/docx-next/template-composition";
@@ -124,6 +124,48 @@ async function measureSupportedNativeCover(cover:DossierAppSnapshot["cover"]) {
   }
 }
 
+// Pack the three stock Citrus contact rows without changing reserved body flow.
+function groupNativeCitrusContact(part:DocumentPart,opening:{
+  chrome:ReturnType<typeof resolveDossierChromeSnapshot>["letter"]["options"];
+  chromeContent:ReturnType<typeof resolveDossierChromeSnapshot>["letter"]["content"];
+  headerHeight:number;
+},left:number) {
+  const {chrome:header,chromeContent,headerHeight}=opening;
+  const stories=[part.header,part.firstHeader ?? part.header];
+  const scope=part.id;
+  if (header.headerDifferentFirstPage || header.headerTextLayout!=="stacked" ||
+      header.headerContentOffsetYMm || header.headerFontOverride ||
+      header.headerFontSizePt!==14 || headerHeight<25 || headerHeight>42 ||
+      chromeContent.headerTitle || chromeContent.headerText ||
+      !stories.every(rows=>rows.length===5 && rows.every((row,i)=>
+        row.id.replace(/\.first$/,"") === scope+".header."+["name","address","place","phone","email"][i] &&
+        row.runs.length===1 && row.runs[0].style.sizePt===14 &&
+        row.runs[0].text.length<=52 && !/[\r\n\t]/.test(row.runs[0].text)))) return;
+  const inset=7.3+(headerHeight-32)/2;
+  // Never shrink authored body area to fit this cosmetic adjustment.
+  if (inset+17>part.page.margins.top) return;
+  part.page.headerDistanceMm=inset;
+  const sep={dot:" · ",icons:" · ",slash:" / ",pipe:" | ",space:"    "}[header.headerInlineSeparator ?? "dot"];
+  for (const rows of new Set(stories)) {
+    const [name,address,place,phone,email]=rows;
+    const pair=(first:Paragraph,second:Paragraph):Paragraph=>({
+      ...first,id:first.id+".row",fieldControls:true,controlPlacement:"field-runs",
+      runs:[
+        {...first.runs[0],fieldId:first.id},
+        {id:first.id+".separator",text:sep,style:first.runs[0].style},
+        {...second.runs[0],fieldId:second.id},
+      ],
+    });
+    rows.splice(0,rows.length,name,pair(address,place),pair(phone,email));
+    rows.forEach((row,index)=>{
+      row.lineHeight=1.08;
+      row.afterMm=index===0 ? .2 : 0;
+      row.indentMm=left-part.page.margins.left;
+    });
+    name.runs[0].style={...name.runs[0].style,bold:true};
+  }
+}
+
 export async function renderModernSidebarProbe(project: Parameters<typeof modernSidebarProbeSnapshot>[0]) {
   const issues: string[] = [];
   const source = modernSidebarProbeSnapshot(project);
@@ -199,6 +241,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
           // Plain Citrus letters share the browser's growable source spacing.
           // Rich text or customised typography still use the native adaptive flow.
           composeSourceLetterFlow(nativeLetter.letter,openingSource,"citrus",true,false,false,true);
+          groupNativeCitrusContact(nativeLetter.letter,letter,letter.citrusContactLeft);
         }
       }
       const cv=buildDossierDocModel(source,{exportPart:"cv",
@@ -319,40 +362,8 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       if (first>=continuation && first<cv.page.margins.top) {
         applyFlowPageTops(cv,{firstMm:first,continuationMm:continuation});
       }
-      const contactStories=[cv.header,cv.firstHeader ?? cv.header];
-      const standardContact=!header.headerDifferentFirstPage && header.headerTextLayout==="stacked" &&
-        !header.headerContentOffsetYMm && !header.headerFontOverride &&
-        opening.headerHeight===32 && header.headerFontSizePt===14 &&
-        !opening.chromeContent.headerTitle && !opening.chromeContent.headerText &&
-        !Object.keys(source.settings.fieldStyles ?? {}).some(id=>id.startsWith("cv.")) &&
-        contactStories.every(rows=>rows.length===5 && rows.every((row,i)=>
-          row.id.replace(/\.first$/,"") === "cv.header."+["name","address","place","phone","email"][i] &&
-          row.runs.length===1 && row.runs[0].style.sizePt===14 &&
-          row.runs[0].text.length<=52 && !/[\r\n\t]/.test(row.runs[0].text)));
-      if (standardContact) {
-        // Pair the editable address and communication runs without changing
-        // the already measured body reserve.
-        cv.page.headerDistanceMm=7.3;
-        const sep={dot:" · ",icons:" · ",slash:" / ",pipe:" | ",space:"    "}[header.headerInlineSeparator ?? "dot"];
-        for (const rows of new Set(contactStories)) {
-          const [name,address,place,phone,email]=rows;
-          const pair=(first:typeof name,second:typeof name)=>({
-            ...first,id:first.id+".row",fieldControls:true,controlPlacement:"field-runs" as const,
-            runs:[
-              {...first.runs[0],fieldId:first.id},
-              {id:first.id+".separator",text:sep,style:first.runs[0].style},
-              {...second.runs[0],fieldId:second.id},
-            ],
-          });
-          rows.splice(0,rows.length,name,pair(address,place),pair(phone,email));
-          rows.forEach((row,index)=>{
-            row.lineHeight=1.08;
-            row.afterMm=index===0 ? .2 : 0;
-            row.indentMm=Math.max(0,24-cv.page.margins.left);
-          });
-          name.runs[0].style={...name.runs[0].style,bold:true};
-        }
-      }
+      if (opening.headerHeight===32 && !Object.keys(source.settings.fieldStyles ?? {}).some(id=>id.startsWith("cv.")))
+        groupNativeCitrusContact(cv,opening,24);
     }
     const stockBody=useAuthoredWidth && (cvDesign.bodyScale ?? 1)===1 &&
         (cvDesign.headingScale ?? 1)===1 &&
@@ -712,12 +723,12 @@ export function modernAuthoredCv(project: Parameters<typeof modernSidebarProbeSn
 import {letterPageGeometry,visibleLetterAttachments} from "../../src/components/letter/layout-system";
 import {letterRichHtml} from "../../src/components/letter/rich-text";
 import {usesCompleteLetterFlow} from "../../src/components/letter/complete-body";
-import {resolveLetterPalette,resolveLetterPaperColor} from "../../src/components/letter/letter-paper";
+import {normalizeLetterPaperColor,resolveLetterPalette,resolveLetterPaperColor} from "../../src/components/letter/letter-paper";
 import {dossierThemeFor,effectiveDossierFont} from "../../src/lib/dossier-theme";
 import {dossierChromePaletteDefaults,dossierChromePaintSlots} from "../../src/lib/dossier-chrome-colors";
 import {dossierHeaderVisualHeightMmForOptions,dossierFooterVisualHeightMmForOptions,effectiveDossierHeaderModeForOptions,hasReducedContinuationHeader} from "../../src/lib/dossier-chrome";
 import {
-  normalizeLetterSpacingMm,DEFAULT_LETTER_CLOSING_GAP_MM,DEFAULT_LETTER_SIGNATURE_GAP_MM,
+  normalizeLetterMotifOpacity,normalizeLetterSpacingMm,DEFAULT_LETTER_CLOSING_GAP_MM,DEFAULT_LETTER_SIGNATURE_GAP_MM,
 } from "../../src/components/letter/types";
 import {normalizeLetterImageGeometry} from "../../src/components/letter/letter-image-geometry";
 
@@ -741,8 +752,13 @@ export function modernAuthoredLetter(project: Parameters<typeof modernSidebarPro
   const attachments=data.showBeilagen !== false ? visibleLetterAttachments(data) : [];
   return {
     data,design,chrome,contact,chromeContent,geometry,
+    citrusContactLeft:normalizeDossierPageMarginsState(project.pageMargins).letter?.left ?? 24,
+    citrusContactRight:53,
     citrusChrome:template==="citrus" && chrome.resolvedPalette?.template==="citrus"
-      ? {scope:"letter",...dossierChromePaintSlots("citrus",chrome.resolvedPalette.colors)} : null,
+      ? {scope:"letter",...dossierChromePaintSlots("citrus",chrome.resolvedPalette.colors),
+          softHead:{...CITRUS_LETTER_HEAD,
+            ...citrusCvHeadStops(design.colors,normalizeLetterPaperColor(design.paperColor),normalizeLetterMotifOpacity(design.bgOpacity))},
+        } : null,
     palette:resolveLetterPalette(design),paper:resolveLetterPaperColor(design),
     font:effectiveDossierFont(template,design.fontOverride),fonts:FONT_STACKS,
     headerHeight:dossierHeaderVisualHeightMmForOptions(chrome,0),
