@@ -43,7 +43,13 @@ if (["horizon-letter","horizon-letter-compact"].includes(variant)) {
     cv:{...fixture.chrome.shared,headerMode:"contact"},
     letter:{...fixture.chrome.shared,headerMode:"compact"}};
 }
-const letterVariant=["serioes-letter","human-letter","warm2-letter","warm2-letter-compact","horizon-letter","horizon-letter-compact"].includes(variant);
+if (["orbit-letter","orbit-letter-compact"].includes(variant)) {
+  fixture.cover.template=fixture.letter.design.template="orbit";
+  fixture.letter.design.colors={};
+  fixture.letter.data.betreff="Orbit Motivationsschreiben Test";
+  if (variant.endsWith("-compact")) fixture.chrome.shared.headerMode="compact";
+}
+const letterVariant=["serioes-letter","human-letter","warm2-letter","warm2-letter-compact","horizon-letter","horizon-letter-compact","orbit-letter","orbit-letter-compact"].includes(variant);
 const scene="[data-dossier-sheet-stack]";
 try {
   for (const width of [390,1280]) {

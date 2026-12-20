@@ -1,4 +1,4 @@
-"""Check editable text and sampled paint in a Human, Warm 2, or Horizon dossier."""
+"""Check editable text and sampled paint in a Human, Warm 2, Horizon, or Orbit dossier."""
 from pathlib import Path
 import math
 import sys
@@ -7,8 +7,8 @@ import fitz
 directory = Path(sys.argv[1])
 scale = 25.4 / 72
 template = sys.argv[2] if len(sys.argv) > 2 else "human"
-assert template in ("human", "warm2", "horizon"), template
-name = {"human": "Human", "warm2": "Warm 2", "horizon": "Horizon"}[template]
+assert template in ("human", "warm2", "horizon", "orbit"), template
+name = {"human": "Human", "warm2": "Warm 2", "horizon": "Horizon", "orbit": "Orbit"}[template]
 modes = tuple(sys.argv[3:]) or (template, "compact")
 for mode in modes:
     with fitz.open(directory / f"{mode}-print.pdf") as browser, \
@@ -41,7 +41,7 @@ for mode in modes:
         print(f"{mode}: {len(offsets)}/{len(offsets)} editable anchors within 2 mm (max {max(offsets.values()):.2f} mm); matching sampled paper, bands and decoration.")
 
 
-if template == "horizon" and not sys.argv[3:]:
+if template in ("horizon", "orbit") and not sys.argv[3:]:
     from PIL import Image
     for prefix in ("compare", "compare-compact"):
         for width in (390, 1280):

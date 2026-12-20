@@ -263,3 +263,18 @@ footer { color: #455569 }
 .paper-horizon-cv > .horizon-cv-paper { z-index:1 }
 .paper-horizon-cv > .cv-authored-story { z-index:2 }
 .paper-horizon-cv > .letter-authored-chrome { z-index:3 }
+
+/* Main's Orbit masthead: rings are cropped by the header, not the sheet. */
+.orbit-authored-masthead { overflow:hidden; isolation:isolate }
+.orbit-authored-ring {
+  position:absolute; box-sizing:border-box; pointer-events:none; border-radius:50%;
+  top:50%; transform:translateY(-50%); border-style:solid;
+}
+.orbit-authored-ring-outer {
+  right:-8mm; width:42mm; height:42mm; border-width:2.1mm;
+  border-color:var(--orbit-secondary); opacity:calc(var(--orbit-opacity) * .42);
+}
+.orbit-authored-ring-inner {
+  right:25mm; width:13mm; height:13mm; border-width:.7mm;
+  border-color:var(--orbit-accent); opacity:calc(var(--orbit-opacity) * .66);
+}

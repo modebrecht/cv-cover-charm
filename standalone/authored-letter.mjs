@@ -38,7 +38,7 @@ function divider(parent,color) {
 export function paintChrome(page,letter) {
   const {geometry,chrome,contact,chromeContent,headerHeight,fonts,citrusChrome}=letter;
   const {content}=geometry;
-  const plainStationery=["brief","serioes","human","warm2","horizon"].includes(letter.design?.template) && !letter.citrusChrome;
+  const plainStationery=["brief","serioes","human","warm2","horizon","orbit"].includes(letter.design?.template) && !letter.citrusChrome;
   const inset=`0 ${mm(content.right)} 0 ${mm(content.left)}`;
   if (geometry.effectiveHeaderMode !== "none") {
     const header=element("div","letter-authored-chrome letter-authored-header");
@@ -46,6 +46,23 @@ export function paintChrome(page,letter) {
     if (letter.horizonMasthead) {
       header.classList.add("horizon-authored-masthead");
       header.style.backgroundImage=`linear-gradient(90deg,${letter.header},${letter.horizonMasthead})`;
+    }
+    if (letter.orbitMasthead) {
+      const {primary,secondary,accent,opacity}=letter.orbitMasthead;
+      // Keep the original Orbit stops and ring geometry. Resolve the final
+      // colour up front so direct PDF can read a plain RGB gradient.
+      const channels=hex=>hex.slice(1).match(/../g).map(c=>parseInt(c,16));
+      const end=channels(primary).map((c,i)=>Math.round(c*.78+channels(secondary)[i]*.22));
+      header.classList.add("orbit-authored-masthead");
+      header.style.backgroundImage=`linear-gradient(102deg,${primary} 0%,${primary} 68%,rgb(${end.join(",")}) 100%)`;
+      header.style.setProperty("--orbit-secondary",secondary);
+      header.style.setProperty("--orbit-accent",accent);
+      header.style.setProperty("--orbit-opacity",opacity);
+      for (const size of ["outer","inner"]) {
+        const ring=element("span","orbit-authored-ring orbit-authored-ring-"+size);
+        ring.setAttribute("aria-hidden","true");
+        header.append(ring);
+      }
     }
     const citrusHeader=citrusChrome && !chrome.headerBackgroundColor && !chrome.headerGradientColor;
     if (citrusHeader) {
