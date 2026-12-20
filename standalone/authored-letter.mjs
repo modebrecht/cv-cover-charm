@@ -58,6 +58,14 @@ export function paintChrome(page,letter) {
         }
       }
     }
+    if (letter.humanMasthead && !chrome.headerBackgroundColor && !chrome.headerGradientColor) {
+      const {secondary,paper,opacity}=letter.humanMasthead;
+      header.classList.add("human-cv-masthead");
+      header.style.setProperty("--human-primary",letter.header);
+      header.style.setProperty("--human-secondary",secondary);
+      header.style.setProperty("--human-paper",paper);
+      header.style.setProperty("--human-opacity",opacity);
+    }
     header.style.height=mm(headerHeight);
     header.style.padding=inset;
     if (chrome.borderEnabled) header.style.borderBottom=`${mm(chrome.borderWidthMm)} solid ${chrome.borderColor ?? letter.palette.accent}`;

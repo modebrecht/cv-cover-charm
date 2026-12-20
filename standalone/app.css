@@ -185,3 +185,22 @@ footer { color: #455569 }
 
 .paper-serioes-cv .cv-authored-dated { margin-bottom:calc(.315 * 100cqw / 210) }
 .paper-serioes-cv .citrus-cv-rubric-rule { opacity:.5 }
+
+/* Stock Human masthead from Main's chrome-policy.css, scaled to the sheet. */
+.human-cv-masthead {
+  overflow:hidden; isolation:isolate;
+  background-image:linear-gradient(108deg,var(--human-primary) 70%,color-mix(in srgb,var(--human-primary) 82%,var(--human-secondary)));
+}
+.human-cv-masthead::before,.human-cv-masthead::after {
+  content:""; position:absolute; pointer-events:none; z-index:-1; opacity:var(--human-opacity,1);
+}
+.human-cv-masthead::before {
+  right:calc(-8 * 100cqw / 210); top:calc(-15 * 100cqw / 210);
+  width:calc(55 * 100cqw / 210); height:calc(39 * 100cqw / 210);
+  border-radius:62% 20% 54% 42%; background:color-mix(in srgb,var(--human-secondary) 44%,transparent); transform:rotate(-7deg);
+}
+.human-cv-masthead::after {
+  right:calc(28 * 100cqw / 210); bottom:calc(-8 * 100cqw / 210);
+  width:calc(27 * 100cqw / 210); height:calc(16 * 100cqw / 210);
+  border-radius:46% 58% 48% 62%; background:color-mix(in srgb,var(--human-paper) 18%,transparent); transform:rotate(6deg);
+}

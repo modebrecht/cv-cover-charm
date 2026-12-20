@@ -249,7 +249,8 @@ export function paintAuthoredCv(page,data,cv) {
 export function paintClassicCv(page,data,cv) {
   const citrus=cv.template==="citrus";
   page.classList.add("paper-cv-authored",citrus ? "paper-citrus-cv" : "paper-brief-cv");
-  const serioes=cv.template==="serioes";
+  const serioes=cv.template==="serioes" || cv.template==="human";
+  if (cv.template==="human") page.classList.add("paper-human-cv");
   if (serioes) page.classList.add("paper-serioes-cv");
   if (citrus) {
     const art=node("div","citrus-cv-surface");
@@ -257,10 +258,26 @@ export function paintClassicCv(page,data,cv) {
     page.append(art);
   } else page.style.backgroundColor=cv.palette.paper;
   page.dataset.cvContinuation=JSON.stringify(cv.continuationGeometry);
+  function paintHumanPaper(target) {
+    if (!cv.humanMotifs?.length) return;
+    const layer=node("div","human-cv-paper");
+    layer.setAttribute("aria-hidden","true");
+    Object.assign(layer.style,{position:"absolute",inset:"0",overflow:"hidden",pointerEvents:"none"});
+    for (const motif of cv.humanMotifs) {
+      const mark=node("div","");
+      Object.assign(mark.style,{position:"absolute",borderRadius:"50%",
+        left:mm(motif.xMm),top:mm(motif.yMm),width:mm(motif.widthMm),height:mm(motif.heightMm),
+        backgroundColor:motif.color,opacity:motif.opacity});
+      layer.append(mark);
+    }
+    target.append(layer);
+  }
   const continuation=document.createElement("template");
   continuation.dataset.cvContinuationChrome="";
+  paintHumanPaper(continuation.content);
   paintChrome(continuation.content,cv.chromePages[1]);
   page.append(continuation);
+  paintHumanPaper(page);
   paintChrome(page,cv.chromePages[0]);
   page.style.fontFamily=cv.font;
   page.style.color=cv.palette.ink;

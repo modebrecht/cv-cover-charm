@@ -11,7 +11,7 @@ if (![mainUrl,staticUrl].every(url=>url?.endsWith("/")) || !prefix)
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE
   ? pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href : "playwright");
 const browser=await chromium.launch(process.env.CHROMIUM_BIN ? {executablePath:process.env.CHROMIUM_BIN} : {});
-const fixture=["brief-cv","serioes-cv"].includes(variant) ? briefCvQaFixture("standard",variant==="serioes-cv"?"serioes":"brief") : citrusQaFixture();
+const fixture=["brief-cv","serioes-cv","human-cv"].includes(variant) ? briefCvQaFixture("standard",variant.split("-")[0]) : citrusQaFixture();
 if (variant==="legacy") fixture.cover.layout=modernQaFixture().cover.layout;
 if (variant==="brief") {fixture.cover.template="brief";fixture.cover.data.beruf="Brief Titelblatt Test";}
 if (variant==="human") {fixture.cover.template="human";fixture.cover.data.beruf="Human Titelblatt Test";}
@@ -49,7 +49,7 @@ try {
         await document.fonts.ready;
         await Promise.all([...document.querySelectorAll(scene+" img")].map(img=>img.decode()));
       },scene);
-      assert.match(await stack.textContent(),variant==="serioes-cv" ? /Seriös Lebenslauf Test/i : variant==="brief-cv" ? /Brief Lebenslauf Test/i : /Citrus Lebenslauf Test/i);
+      assert.match(await stack.textContent(),variant==="serioes-cv" ? /Seriös Lebenslauf Test/i : variant==="human-cv" ? /Human Lebenslauf Test/i : variant==="brief-cv" ? /Brief Lebenslauf Test/i : /Citrus Lebenslauf Test/i);
       if (!isMain) {
         assert.equal(await page.locator("#standalone-actions").isVisible(),false);
         assert.equal(await page.locator("#editor-panel").isVisible(),false);
@@ -86,16 +86,18 @@ try {
       await navigation.getByRole(isMain ? "link" : "button",{name:(variant==="brief-letter" || letterVariant) ? "Motivationsschreiben" : "Lebenslauf",exact:true}).click();
       await page.locator(isMain ? "[data-editor-preview-viewport]" : ".editor-preview").first().waitFor();
       await page.evaluate(()=>document.fonts.ready.then(()=>true));
-      if ((letterVariant || ["brief-cv","serioes-cv"].includes(variant))) {
+      if ((letterVariant || ["brief-cv","serioes-cv","human-cv"].includes(variant))) {
         if (width===390) await page.getByRole("button",{name:"Formular",exact:true}).click();
         const viewport=page.locator(isMain ? "[data-editor-preview-viewport]" : ".editor-preview").first();
         const cvSheet=viewport.locator(letterVariant
           ? (isMain ? '[data-letter-page]' : '[data-document="letter"]')
           : (isMain ? "[data-cv-page]" : "[data-document=cv]")).first();
-        if (letterVariant) {
-          const anchors=["Industriestrasse 8","15.11.2026",fixture.letter.data.betreff,
-            "Guten Tag Herr Weber","Die Informatik","Freundliche Grüsse","Beilagen"];
-          measurements[label].letter=await cvSheet.evaluate((el,labels)=>{
+        if (letterVariant || variant==="human-cv") {
+          const anchors=letterVariant
+            ? ["Industriestrasse 8","15.11.2026",fixture.letter.data.betreff,
+              "Guten Tag Herr Weber","Die Informatik","Freundliche Grüsse","Beilagen"]
+            : ["14.03.2010","Schulbildung","Praktika & Schnuppertage","Sprachen","Hobbys & Interessen","Referenzen"];
+          measurements[label].body=await cvSheet.evaluate((el,labels)=>{
             const page=el.getBoundingClientRect();
             const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
             const found={};
@@ -115,7 +117,7 @@ try {
             }
             return found;
           },anchors);
-          assert.deepEqual(Object.keys(measurements[label].letter).sort(),anchors.sort());
+          assert.deepEqual(Object.keys(measurements[label].body).sort(),anchors.sort());
         }
         await cvSheet.screenshot({path:`${prefix}-${label}-${width}-sheet.png`,animations:"disabled"});
       }
@@ -134,13 +136,13 @@ try {
       assert.ok(actual.every((x,i)=>Math.abs(x-expected[i])<=2),
         `${width}px ${variant} ${id} geometry: Main ${expected}, Standalone ${actual}`);
     }
-    if (letterVariant) {
-      const deltas=Object.entries(measurements.main.letter).map(([label,[x,y]])=>{
-        const [nx,ny]=measurements.standalone.letter[label];
+    if (letterVariant || variant==="human-cv") {
+      const deltas=Object.entries(measurements.main.body).map(([label,[x,y]])=>{
+        const [nx,ny]=measurements.standalone.body[label];
         return [label,Number(Math.hypot(x-nx,y-ny).toFixed(2))];
       });
-      assert.ok(deltas.every(([,delta])=>delta<=2), `${width}px letter anchor deltas: ${JSON.stringify(deltas)}`);
-      console.log(JSON.stringify({letterWidth:width,within2mm:deltas.filter(([,v])=>v<=2).length,deltas}));
+      if (letterVariant) assert.ok(deltas.every(([,delta])=>delta<=2), `${width}px letter anchor deltas: ${JSON.stringify(deltas)}`);
+      console.log(JSON.stringify({variant,width,within2mm:deltas.filter(([,v])=>v<=2).length,deltas}));
     }
     console.log(JSON.stringify({width,...measurements}));
   }
