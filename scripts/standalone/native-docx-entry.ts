@@ -238,6 +238,61 @@ function matchNativeCitrusLetterPaint(part:DocumentPart,letter:NonNullable<Retur
   }
 }
 
+// Citrus Classic's paint is independent of the editable, paginated CV.
+function matchNativeCitrusCvPaint(
+  part:DocumentPart,
+  surface:Extract<NonNullable<ReturnType<typeof supportedAuthoredCv>>,{template:"citrus"}>,
+) {
+  const [opening,next]=surface.chromePages;
+  const {chrome,citrusChrome,geometry}=opening;
+  if (!citrusChrome || !next || [opening,next].some(page=>page.geometry.effectiveHeaderMode!=="contact" ||
+      page.headerHeight!==32) || chrome.headerDifferentFirstPage || chrome.borderEnabled ||
+      chrome.headerBackgroundColor || chrome.headerGradientColor ||
+      chrome.footerBackgroundColor || chrome.footerGradientColor ||
+      geometry.effectiveFooterMode!=="compact" || !part.firstHeader) return;
+  const hex=(value:string)=>value.replace(/^#/,"").toUpperCase();
+  const {widthMm,heightMm}=part.page, head=opening.headerHeight;
+  const {primary,secondary,paper,ink}=citrusChrome;
+  const shape=(id:string,layer:number,xMm:number,yMm:number,widthMm:number,heightMm:number,
+    fill:DecorativeShape["fill"],extra:Partial<DecorativeShape>={}):DecorativeShape=>({
+      kind:"decorative-shape",id:"cv.standalone.citrus."+id,semanticText:false,shape:"rect",
+      xMm,yMm,widthMm,heightMm,paintLayer:layer,radiusMm:0,opacity:1,
+      stroke:{color:"000000",widthMm:0},fill,...extra,
+    });
+  const footerHeight=geometry.footer.height;
+  const start=surface.softHead.start, end=surface.softHead.end;
+  part.artwork=[];
+  part.paintOrder="layer";
+  part.pagePaintComposition="single-asset";
+  part.headerShapes=[
+    shape("paper",0,0,0,widthMm,heightMm,{color:"FFFDF9"}),
+    shape("opening",1,0,0,widthMm,46,{color:start,endColor:end,angleDeg:105},
+      {repeat:"first"}),
+    shape("rose",2,0,46,widthMm,heightMm-46,{color:"FB7185",radialFade:{
+      innerPct:0,outerPct:100,placement:{xMm:widthMm*.94,yMm:(heightMm-46)*.08,radiusMm:31},
+    }},{repeat:"first",opacity:.16}),
+    shape("gold",2,0,46,widthMm,heightMm-46,{color:"FBBF24",radialFade:{
+      innerPct:0,outerPct:100,placement:{xMm:widthMm*.09,yMm:(heightMm-46)*.98,radiusMm:38},
+    }},{repeat:"first",opacity:.13}),
+    shape("masthead",3,0,0,widthMm,head,{color:hex(primary),angleDeg:112,stops:[
+      {color:hex(primary),offsetPct:0},{color:hex(primary),offsetPct:48},{color:hex(secondary),offsetPct:100},
+    ]}),
+    shape("ring",4,widthMm-34,(head-43)/2,43,43,undefined,{shape:"circle",opacity:.164,clipToPage:true,
+      stroke:{color:hex(paper),widthMm:3.2},
+      clipFrame:{xMm:0,yMm:0,widthMm,heightMm:head,cornerRadiiMm:[0,0,0,0]}}),
+    shape("footer",5,0,heightMm-footerHeight,widthMm,footerHeight,
+      {color:hex(secondary),endColor:hex(primary),angleDeg:90}),
+    shape("footer-edge",6,0,heightMm-footerHeight,widthMm,.35,
+      {color:hex(paper)},{opacity:.48}),
+  ];
+  for (const row of new Set([...part.header,...part.firstHeader]))
+    for (const run of row.runs) run.style={...run.style,color:hex(chrome.headerTextColor ?? ink)};
+  if (!opening.chromeContent.footerTitle?.trim() && !opening.chromeContent.footerText?.trim()) {
+    part.footer=[];
+    if (part.firstFooter) part.firstFooter=[];
+  }
+}
+
 export async function renderModernSidebarProbe(project: Parameters<typeof modernSidebarProbeSnapshot>[0]) {
   const issues: string[] = [];
   const source = modernSidebarProbeSnapshot(project);
@@ -440,6 +495,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       if (opening.headerHeight===32 && !Object.keys(source.settings.fieldStyles ?? {}).some(id=>id.startsWith("cv.")))
         groupNativeCitrusContact(cv,opening,24);
     }
+    if (useAuthoredWidth) matchNativeCitrusCvPaint(cv,surface);
     const stockBody=useAuthoredWidth && (cvDesign.bodyScale ?? 1)===1 &&
         (cvDesign.headingScale ?? 1)===1 &&
         cvDesign.sectionTitleFontSizePx===undefined && cvDesign.sectionTitleMarginBottomPx===undefined &&
@@ -960,7 +1016,7 @@ export function supportedAuthoredCv(project: Parameters<typeof modernSidebarProb
   const photoPlace=normalizeCvPhotoPlacement(state?.photoPlacement);
   const position=resolveCvPhotoPosition(photoPlace,{template:"citrus",layout:"classic",legacyMirrored:state?.infoPosition==="mirrored" || state?.mirrored===true});
   return {
-    template:"citrus",palette,colors,font,softHead:citrusCvHeadStops(colors,design.paperColor,design.bgOpacity),
+    template:"citrus" as const,palette,colors,font,softHead:citrusCvHeadStops(colors,design.paperColor,design.bgOpacity),
     tighterHeader:Array.from([p.vorname,p.nachname].filter(Boolean).join(" ")).length<=32 &&
       !!([body.adresse,body.plzOrt,body.telefon,body.email].some(v=>v.trim()) || cvPersonalInfoLines(p,design).length),
     mainText:cvBox(0),continuationGeometry:{mainText:cvBox(1)},

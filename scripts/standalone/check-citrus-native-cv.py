@@ -66,13 +66,19 @@ with fitz.open(args.writer_pdf) as pdf:
     reference = cv.search_for("079 555 12 34")
     name = cv.search_for("Lea Müller")
     assert len(reference) == 1 and name
-    footer = max(name, key=lambda r:r.y0)
     assert "Klassenlehrer, Schulhaus Zentrum" in cv.get_text()
-    assert (footer.y0 - reference[0].y1) * 25.4 / 72 > 5
-    assert footer.y1 * 25.4 / 72 <= 297
+    assert max(r.y0 for r in name) * 25.4 / 72 < 289, "No repeated name in the empty footer"
+    assert reference[0].y1 * 25.4 / 72 < 288
     if args.web_print:
         with fitz.open(args.web_print) as web_pdf:
             web_cv = web_pdf[1]
+            mm = 25.4 / 72
+            web_raster, word_raster = web_cv.get_pixmap(), cv.get_pixmap()
+            for x, y in ((5, 10), (80, 8), (175, 6), (7, 38),
+                         (5, 65), (193, 65), (19, 275), (18, 295), (190, 295)):
+                a, b = (r.pixel(round(x / mm), round(y / mm))
+                        for r in (web_raster, word_raster))
+                assert max(abs(c-d) for c,d in zip(a,b)) <= 13, (x,y,a,b)
             for text in ("Citrus Lebenslauf Test", "Geburtsdatum", "lea.mueller@example.ch"):
                 word_hits, web_hits = cv.search_for(text), web_cv.search_for(text)
                 assert len(word_hits) == len(web_hits) == 1, text
