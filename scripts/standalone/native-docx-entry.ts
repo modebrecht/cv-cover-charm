@@ -31,7 +31,7 @@ import { captureCoverBadgeAdvances, captureCoverHeaderRailAdvances, captureUnwra
 import { prepareBriefFontProfile } from "../../src/lib/docx-next/brief-fonts.browser";
 import { buildDossierDocModel } from "../../src/lib/docx-next/build-model";
 import { alignModernNativeCv } from "./modern-native-cv-spacing";
-import { walkBlocks, type DocumentPart, type Paragraph } from "../../src/lib/docx-next/model";
+import { walkBlocks, type DecorativeShape, type DocumentPart, type Paragraph } from "../../src/lib/docx-next/model";
 import { renderDossierDocx } from "../../src/lib/docx-next/renderer";
 import { applyFlowPageTops } from "../../src/lib/docx-next/continuation-margin";
 import { chromeTextHeight } from "../../src/lib/docx-next/template-composition";
@@ -193,6 +193,51 @@ function groupNativeCitrusContact(part:DocumentPart,opening:{
   }
 }
 
+// Replace legacy full-page letter stationery with the browser's Citrus
+// surfaces only. Header fields and body paragraphs stay in their Word stories.
+function matchNativeCitrusLetterPaint(part:DocumentPart,letter:NonNullable<ReturnType<typeof modernAuthoredLetter>>) {
+  const {citrusChrome,geometry,chrome}=letter;
+  if (!citrusChrome || geometry.effectiveHeaderMode!=="contact" || chrome.headerDifferentFirstPage ||
+      chrome.borderEnabled || !["compact","none"].includes(geometry.effectiveFooterMode)) return;
+  const hex=(value:string)=>value.replace(/^#/,"").toUpperCase();
+  const {widthMm,heightMm}=part.page;
+  const rect=(id:string,layer:number,y:number,h:number,fill:NonNullable<DecorativeShape["fill"]>,
+    repeat?:DecorativeShape["repeat"]):DecorativeShape=>({
+      kind:"decorative-shape",id:"letter.standalone.citrus."+id,semanticText:false,shape:"rect",
+      xMm:0,yMm:y,widthMm,heightMm:h,paintLayer:layer,repeat,radiusMm:0,opacity:1,
+      stroke:{color:"000000",widthMm:0},fill,
+    });
+  const {softHead}=citrusChrome;
+  const customHeader=chrome.headerBackgroundColor || chrome.headerGradientColor;
+  const header=hex(customHeader ? letter.header : citrusChrome.primary);
+  const ink=hex(customHeader ? letter.headerInk : chrome.headerTextColor ?? citrusChrome.ink);
+  part.firstHeader ??= part.header;
+  part.artwork=[];
+  part.paintOrder="layer";
+  part.pagePaintComposition="single-asset";
+  part.headerShapes=[
+    rect("paper",0,0,heightMm,{color:hex(letter.paper)}),
+    rect("opening",1,0,softHead.heightMm,{color:softHead.start,endColor:softHead.end,angleDeg:softHead.angleDeg},"first"),
+    rect("contact",2,0,letter.headerHeight,{color:header,...(chrome.headerGradientColor ?
+      {endColor:hex(chrome.headerGradientColor),angleDeg:90} : {})}),
+  ];
+  for (const row of new Set([...part.header,...part.firstHeader]))
+    for (const run of row.runs) run.style={...run.style,color:ink};
+  if (geometry.effectiveFooterMode==="compact" && geometry.footer.height>0) {
+    const customFooter=chrome.footerBackgroundColor || chrome.footerGradientColor;
+    const bottom=heightMm-geometry.footer.height;
+    if (!letter.chromeContent.footerTitle?.trim() && !letter.chromeContent.footerText?.trim()) {
+      // The browser's empty Citrus footer is only a painted rule.
+      part.footer=[];
+      if (part.firstFooter) part.firstFooter=[];
+    }
+    part.headerShapes.push(rect("footer",3,bottom,geometry.footer.height,customFooter
+      ? {color:hex(letter.footer),...(chrome.footerGradientColor ?
+          {endColor:hex(chrome.footerGradientColor),angleDeg:90} : {})}
+      : {color:hex(citrusChrome.secondary),endColor:hex(citrusChrome.primary),angleDeg:90}));
+  }
+}
+
 export async function renderModernSidebarProbe(project: Parameters<typeof modernSidebarProbeSnapshot>[0]) {
   const issues: string[] = [];
   const source = modernSidebarProbeSnapshot(project);
@@ -272,6 +317,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
           groupNativeCitrusContact(nativeLetter.letter,letter,letter.citrusContactLeft);
         }
       }
+      if (letter) matchNativeCitrusLetterPaint(nativeLetter.letter,letter);
       const cv=buildDossierDocModel(source,{exportPart:"cv",
         ...(source.cv.design.template==="citrus" && cvSectionOrder(data)[0]==="person" ? {
           cvContentComposition:"reading-rows" as const,

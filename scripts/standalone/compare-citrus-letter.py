@@ -21,6 +21,7 @@ parser.add_argument("writer_pdf")
 parser.add_argument("--verify-opening", action="store_true")
 parser.add_argument("--verify-flow", action="store_true")
 parser.add_argument("--contact-docx", help="Verify the five editable contact fields and their positions")
+parser.add_argument("--verify-paint", action="store_true")
 args = parser.parse_args()
 scale = 25.4 / 72
 with fitz.open(args.web_print) as browser, fitz.open(args.writer_pdf) as writer:
@@ -43,6 +44,22 @@ with fitz.open(args.web_print) as browser, fitz.open(args.writer_pdf) as writer:
     print(f"{passed}/{len(ANCHORS)} letter anchors within 2 mm")
     if args.verify_flow:
         assert passed == len(ANCHORS), "All standard letter anchors must be within 2 mm"
+
+    if args.verify_paint:
+        def pixel(page, x_mm, y_mm):
+            raster = page.get_pixmap()
+            return raster.pixel(round(x_mm / scale), round(y_mm / scale))
+
+        # Sample away from text and antialiased boundaries. Two footer ends
+        # verify the direction as well as the presence of the gradient.
+        for x, y in ((18, 5), (190, 27), (18, 39), (190, 39),
+                     (18, 65), (190, 240), (18, 295), (190, 295)):
+            a, b = pixel(browser_letter, x, y), pixel(writer_letter, x, y)
+            assert max(abs(c - d) for c, d in zip(a, b)) <= 8, (x, y, a, b)
+        assert not writer_letter.get_text(clip=fitz.Rect(
+            0, 292 / scale, writer_letter.rect.width, writer_letter.rect.height
+        )).strip(), "An empty Citrus footer must not inherit the contact name"
+        print("Citrus letter contact band, opening fade, paper and footer match the browser print")
 
     if args.contact_docx:
         keys = ("name", "address", "place", "phone", "email")
