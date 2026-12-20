@@ -523,3 +523,9 @@ Live-Ansicht und lokales Speichern bei 390 und 1280 px mit Citrus getestet, inkl
 Übernimmt auf Klick die persönlichen Angaben aus dem Lebenslauf, ergänzt fehlende Angaben aus dem Motivationsschreiben und übernimmt Betrieb und Lehrberuf aus dem Motivationsschreiben. Ein lokal eingebettetes Lebenslauffoto kann mit übernommen werden. Leere Quellen überschreiben keine Eingaben; Lehrbeginn, Beilagen und Gestaltung werden nicht geändert. Der Knopf zeigt die vorhandenen Quellen an und ist bei leerem Dossier ausgeblendet.
 
 Paketierter Editor mit Citrus bei 390 und 1280 px geprüft: Übernahme ändert Formular und Blatt; Tastaturfokus bleibt am Knopf. Modern-Leerentwurf, PDF-/DOCX-Pakettests und 14 Einzeltests bestanden. «Gestalten» und vollständige Vorlagenabnahme bleiben offen. **0/39 vollständig abgenommen.**
+
+### Titelblatt: «Ausfüllen» / «Gestalten» und Vorlagenfarben
+
+Die beiden zugänglichen Register übernehmen Main's Formularstruktur. «Gestalten» bietet die tatsächlich unterstützten Farbfelder der geöffneten Modern-/Citrus-Vorlage aus Main's gemeinsamer Palette. Änderungen sind live und im JSON gespeichert. «Farben zurücksetzen» setzt nur diese Vorlagenfarben zurück; Texte, Foto, andere Vorlagen und sonstige Einstellungen bleiben erhalten.
+
+Mit Citrus bei 390 und 1280 px getestet: Tastaturwechsel, Live-Änderung, Neuladen und Zurücksetzen. Der geänderte Verlauf erscheint im direkten PDF und im editierbaren DOCX (in LibreOffice gerendert); beide bleiben bei drei Seiten. Die normale Export-Suite und 14 Einzeltests bestanden. Den Schriftgrössenregler noch nicht freigegeben: Im Test mit 110 % lehnt der native DOCX-Renderer die erzeugte Mindestzeilenhöhe ab. Keine Schutzprüfung abgeschaltet. **0/39 vollständig abgenommen.**

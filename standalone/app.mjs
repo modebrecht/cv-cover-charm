@@ -61,7 +61,7 @@ nativeDocx.hidden = !hasNativePackage;
 let nativeBusy = false;
 let engine;
 const originalRenderer = () => engine ??= import("./native-docx.mjs");
-let coverLayout, cvLayout, letterLayout;
+let coverLayout, cvLayout, letterLayout, lastCoverModel;
 let coverLoadPending = false;
 const browserPdf = document.querySelector("#browser-pdf");
 const hasBrowserPdf = document.documentElement.dataset.browserPdf === "enabled";
@@ -77,6 +77,7 @@ function refreshPreview() {
   let coverModel;
   try { coverModel = coverLayout?.(selected?.cover); }
   catch { announce("Das gespeicherte Titelblattlayout konnte nicht übernommen werden."); }
+  lastCoverModel = coverModel;
   let cvModel;
   try { cvModel = cvLayout?.(selected); }
   catch { announce("Das gespeicherte Lebenslauflayout konnte nicht übernommen werden."); }
@@ -392,6 +393,128 @@ function renderCoverTransfer() {
   });
   return card;
 }
+function wrapCoverEditor(section) {
+  if (!hasNativePackage || !templateSupported("cover",project.cover.template)) return;
+  const bar=document.createElement("div");
+  bar.dataset.editorAreaTabs="";
+  bar.setAttribute("role","tablist");
+  bar.setAttribute("aria-label","Editorbereich");
+  const panels={};
+  const tabs={};
+  for (const [key,label] of [["fill","Ausfüllen"],["design","Gestalten"]]) {
+    const tab=document.createElement("button");
+    tab.type="button";
+    tab.id="cover-tab-"+key;
+    tab.dataset.editorAreaTab=key;
+    tab.setAttribute("role","tab");
+    tab.setAttribute("aria-controls","cover-panel-"+key);
+    tab.textContent=label;
+    tab.addEventListener("click",()=>choose(key));
+    tab.addEventListener("keydown",event=>{
+      const next=event.key==="Home" ? "fill" : event.key==="End" ? "design"
+        : ["ArrowLeft","ArrowRight"].includes(event.key) ? (key==="fill"?"design":"fill") : null;
+      if (!next) return;
+      event.preventDefault();
+      choose(next);
+      tabs[next].focus();
+    });
+    const panel=document.createElement("div");
+    panel.id="cover-panel-"+key;
+    panel.dataset.editorAreaPanel=key;
+    panel.setAttribute("role","tabpanel");
+    panel.setAttribute("aria-labelledby",tab.id);
+    panel.tabIndex=0;
+    panels[key]=panel;
+    tabs[key]=tab;
+    bar.append(tab);
+  }
+  panels.fill.append(...section.querySelectorAll(":scope > details"));
+  section.append(bar,panels.fill,panels.design);
+  function choose(key) {
+    for (const name of Object.keys(tabs)) {
+      const selected=key===name;
+      tabs[name].setAttribute("aria-selected",String(selected));
+      tabs[name].tabIndex=selected?0:-1;
+      panels[name].hidden=!selected;
+    }
+    if (key==="design") drawCoverDesign(panels.design);
+    section.closest("[data-editor-form-scroll]")?.scrollTo({top:0});
+  }
+  choose("fill");
+}
+
+function drawCoverDesign(panel) {
+  const pending=document.createElement("p");
+  pending.textContent="Gestaltung wird geladen …";
+  panel.replaceChildren(pending);
+  const cover=project.cover;
+  const mount=model=>{
+    if (!panel.isConnected || project.cover.template!==cover.template) return;
+    const controls=model?.designControls;
+    if (!controls) { pending.textContent="Gestaltung konnte nicht geladen werden."; return; }
+    panel.replaceChildren();
+    const card=(title,key)=>{
+      const box=document.createElement("details");
+      box.className="editor-form-card";
+      box.open=true;
+      const summary=document.createElement("summary");
+      summary.textContent=title;
+      const body=document.createElement("div");
+      body.id=key;
+      box.append(summary,body);
+      panel.append(box);
+      return body;
+    };
+    const colors=card("Farben","cover-palette");
+    const swatches=new Map();
+    const hex=value=>typeof value==="string" && /^#[0-9a-f]{6}$/i.test(value);
+    function updateCover(patch) {
+      saveLocal({...project,cover:{...project.cover,...patch}},"Änderung im Browser gespeichert.");
+      refreshPreview();
+    }
+    for (const slot of controls.slots) {
+      const label=document.createElement("label");
+      label.className="cover-design-swatch";
+      const picker=document.createElement("input");
+      picker.type="color";
+      picker.id="cover-color-"+slot.key;
+      picker.value=hex(model.colors[slot.key])?model.colors[slot.key]:slot.default;
+      const output=document.createElement("span");
+      output.textContent=picker.value;
+      picker.addEventListener("input",()=>{
+        if (!hex(picker.value)) return;
+        output.textContent=picker.value;
+        const all=project.cover.colors ?? {};
+        const saved=all[cover.template] ?? {};
+        updateCover({colors:{...all,[cover.template]:{...saved,[slot.key]:picker.value}}});
+      });
+      label.append(slot.label,picker,output);
+      colors.append(label);
+      swatches.set(slot.key,{picker,output});
+    }
+    const restore=document.createElement("button");
+    restore.type="button";
+    restore.textContent="Farben zurücksetzen";
+    restore.addEventListener("click",()=>{
+      // Preserve other palettes and non-palette overrides such as an imported paper colour.
+      const all=project.cover.colors ?? {};
+      const saved={...all[cover.template]};
+      for (const slot of controls.slots) {
+        delete saved[slot.key];
+        const {picker,output}=swatches.get(slot.key);
+        picker.value=slot.default;
+        output.textContent=picker.value;
+      }
+      updateCover({colors:{...all,[cover.template]:saved}});
+    });
+    colors.append(restore);
+
+  };
+  if (lastCoverModel?.template===cover.template) mount(lastCoverModel);
+  else originalRenderer().then(module=>mount(module.modernAuthoredCover(cover)))
+    .catch(()=>{pending.textContent="Gestaltung konnte nicht geladen werden.";});
+}
+
 function render() {
   documents.replaceChildren();
   refreshPreview();
@@ -464,6 +587,7 @@ function render() {
     if (part === "cv") for (const [key,[label,fields]] of Object.entries(CV_LISTS)) {
       section.append(renderCvList(key,label,fields));
     }
+    if (grouped) wrapCoverEditor(section);
     documents.append(section);
   }
   refreshCoverTransfer();

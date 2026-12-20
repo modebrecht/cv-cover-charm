@@ -129,3 +129,15 @@
   border-radius:.375rem; color:var(--home-fg); background:var(--color-background); font-size:.75rem }
 #cover-transfer:hover { background:var(--color-accent) }
 [data-transfer-note] { margin-top:.4rem; background:var(--color-accent); border-radius:.25rem; padding:.25rem .5rem }
+#documents [data-editor-area-tabs] { position:sticky; top:0; z-index:2; display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr)); gap:.25rem; padding:.25rem; margin-bottom:.75rem;
+  border:1px solid var(--color-border); border-radius:.5rem; background:var(--color-accent) }
+#documents [data-editor-area-tab] { margin:0; min-height:2.5rem; padding:.3rem .5rem; border:0;
+  border-radius:.375rem; color:var(--home-muted-fg); background:transparent; font-size:.875rem; font-weight:500 }
+#documents [data-editor-area-tab][aria-selected="true"] { color:var(--home-fg); background:var(--color-background);
+  box-shadow:0 1px 3px rgb(0 0 0/.11) }
+#documents .cover-design-swatch { display:grid; grid-template-columns:minmax(0,1fr) auto 4.5rem;
+  align-items:center; gap:.5rem; margin:.3rem 0 }
+#documents .cover-design-swatch input[type="color"] { width:2.75rem; padding:.2rem; margin:0; cursor:pointer }
+#cover-palette button { margin:.35rem 0 0; border:1px solid var(--color-border);
+  color:var(--home-fg); background:var(--color-background); font-size:.8rem; padding:.45rem .6rem }

@@ -48,6 +48,30 @@ try {
     assert.equal(await transfer.evaluate(el=>document.activeElement===el),true);
     assert.equal(await page.locator("#cover-lehrbetrieb").inputValue(),fixture.letter.data.empfaengerFirma);
     if(prefix) await page.screenshot({path:`${prefix}-transfer-${width}.png`,animations:"disabled"});
+    const tab=page.getByRole("tab",{name:"Ausfüllen"});
+    await tab.focus();
+    await page.keyboard.press("ArrowRight");
+    assert.equal(await page.getByRole("tab",{name:"Gestalten"}).getAttribute("aria-selected"),"true");
+    assert.equal(await page.locator("#cover-beruf").isVisible(),false);
+    const primary=page.locator("#cover-color-primary");
+    assert.equal(await primary.inputValue(),"#b94a60");
+    await primary.fill("#25638a");
+    await page.waitForFunction(()=>getComputedStyle(document.querySelector(".editor-preview .paper-cover-authored")).backgroundImage.includes("37, 99, 138"));
+    if(prefix) await page.screenshot({path:`${prefix}-design-${width}.png`,animations:"disabled"});
+    await page.reload();
+    await page.getByRole("tab",{name:"Gestalten"}).click();
+    assert.equal(await primary.inputValue(),"#25638a");
+    if (prefix && width===1280) for(const [format,button] of [["pdf","PDF herunterladen"],["docx","DOCX herunterladen"]]) {
+      await page.locator("#editor-download").click();
+      await page.getByRole("radio",{name:format==="docx"?/DOCX/:/PDF/}).click();
+      const [file]=await Promise.all([page.waitForEvent("download",{timeout:8000}).catch(async error=>{console.error(await page.getByRole("dialog").innerText());throw error;}),page.getByRole("button",{name:button,exact:true}).click()]);
+      await file.saveAs(`${prefix}-edited.${format}`);
+      await page.getByRole("dialog",{name:"Dossier herunterladen"}).waitFor({state:"hidden"});
+    }
+    await page.getByRole("button",{name:"Farben zurücksetzen",exact:true}).click();
+    assert.equal(await primary.inputValue(),"#fb7185");
+    await tab.click();
+    assert.equal(await page.locator("#cover-beruf").inputValue(),"QA Beruf");
     await page.locator("#cover-beruf").fill("Prüfung Editor");
     await preview.getByText("Prüfung Editor",{exact:true}).waitFor();
     await page.getByText("Firma / Lehrbetrieb",{exact:true}).click();
