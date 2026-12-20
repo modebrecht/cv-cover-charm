@@ -70,7 +70,7 @@ try {
     const options=page.locator("#cover-template-options");
     const modern=options.getByRole("button",{name:"Modern",exact:true});
     const citrus=options.getByRole("button",{name:"Citrus",exact:true});
-    assert.equal(await options.getByRole("button").count(),2);
+    assert.equal(await options.getByRole("button").count(),3);
     assert.equal(await citrus.getAttribute("aria-pressed"),"true");
     await modern.click();
     await preview.locator('[data-document="cover"][data-template="modern"]').waitFor();

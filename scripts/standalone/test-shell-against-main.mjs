@@ -12,6 +12,7 @@ const {chromium}=await import(process.env.PLAYWRIGHT_MODULE
 const browser=await chromium.launch(process.env.CHROMIUM_BIN ? {executablePath:process.env.CHROMIUM_BIN} : {});
 const fixture=citrusQaFixture();
 if (variant==="legacy") fixture.cover.layout=modernQaFixture().cover.layout;
+if (variant==="brief") {fixture.cover.template="brief";fixture.cover.data.beruf="Brief Titelblatt Test";}
 const scene="[data-dossier-sheet-stack]";
 try {
   for (const width of [390,1280]) {
@@ -80,11 +81,11 @@ try {
       assert.deepEqual(measurements.standalone[key],measurements.main[key],width+"px "+key);
     }
     assert.equal(measurements.standalone.dialog.width,measurements.main.dialog.width);
-    if (variant==="legacy") for (const id of ["foto","beruf","kicker","name","kontakt"]) {
+    if (variant==="legacy" || variant==="brief") for (const id of ["foto","beruf","kicker","name","kontakt"]) {
       const expected=measurements.main.cover[id];
       const actual=measurements.standalone.cover[id];
       assert.ok(actual.every((x,i)=>Math.abs(x-expected[i])<=2),
-        `${width}px legacy ${id} geometry: Main ${expected}, Standalone ${actual}`);
+        `${width}px ${variant} ${id} geometry: Main ${expected}, Standalone ${actual}`);
     }
     console.log(JSON.stringify({width,...measurements}));
   }
