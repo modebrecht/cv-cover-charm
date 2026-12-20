@@ -86,5 +86,11 @@ export function connectHomeStack(scene, preview, openPart) {
     if (lastType==="touch" || lastType==="pen") {e.preventDefault();gesture=null;activation=null}
   });
   scene.addEventListener("pointercancel",()=>{gesture=null;activation=null;reset()});
+  scene.addEventListener("lostpointercapture",e=>{
+    // Capture also ends after a successful touch-up, before its click.
+    // Clear an interrupted press without swallowing an already accepted tap.
+    if (gesture?.id===e.pointerId) {gesture=null;activation=null}
+    reset();
+  });
   scene.addEventListener("pointerleave",()=>{gesture=null;reset()});
 }

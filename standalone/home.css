@@ -74,6 +74,8 @@ body { min-height:100vh }
 #export-dialog { box-sizing:border-box; padding:0; border:1px solid var(--color-border); border-radius:.75rem;
   width:calc(100vw - 1rem); max-width:48rem; max-height:min(calc(100dvh - 1rem),100%); overflow:hidden;
   font:inherit; color:var(--home-fg); background:var(--color-background); box-shadow:0 25px 50px -12px rgb(0 0 0 / .25) }
+/* Main keeps the scene frame but suspends its sheets while exporting. */
+body:has(#export-dialog[open]) [data-dossier-sheet-stack] > * { visibility:hidden }
 #export-dialog::backdrop { background:color-mix(in oklab,var(--home-fg) 35%,transparent); backdrop-filter:blur(1px) }
 .export-panel { display:flex; flex-direction:column; max-height:calc(100dvh - 1rem - 2px) }
 .export-panel > header { display:flex; justify-content:space-between; align-items:flex-start; gap:.75rem;

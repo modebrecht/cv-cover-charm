@@ -611,3 +611,11 @@ Sechs Testtitel und Rubriken im Word-Dokument auf unveränderten Text und passen
 Beim Standard-Kontaktkopf mit links platziertem Portrait und Geburtsdatum reserviert das DOCX Platz für die drei sichtbaren Kontaktzeilen statt für fünf. Im Vergleich Standalone-Browserdruck ↔ LibreOffice liegen die sichtbaren Kanten des Portraits nun auf gleicher Höhe (vorher rund 5 mm tiefer). Der Titel liegt noch 2,66 mm und der Name 3,1 mm tiefer; beides ist deutlich näher an der Web-Ansicht, aber noch nicht im 2-mm-Ziel. Geburtsdatum und folgende Rubriken behalten ihre Abstände. Fotoeinstellungen ausserhalb der geprüften Standardkonfiguration bleiben unverändert.
 
 Visueller Seitencheck, 10/10 Kontaktpositionen innerhalb von 2 mm auf beiden CV-Seiten und identische Seitenzuordnung aller 14 Praktika. Standard bleibt dreiseitig, langes Dossier vierseitig. Paket- und 14 Einzeltests bestanden. Als Nächstes auch dieselben Ansichten und Touch-Gesten direkt mit Main vergleichen. **0/39 vollständig abgenommen.**
+
+### Direkter UI-Vergleich mit Main, Mobilgesten und Downloadfenster
+
+Dasselbe synthetische Citrus-Dossier in Main (edd62e1) und Standalone bei 390 und 1280 px aufgenommen: Startseite, Lebenslaufeditor und Downloadfenster. Position und Grösse von Blattstapel und Navigation stimmen in beiden Breiten exakt überein. Das Downloadfenster ist gleich breit und 4 px höher; der Stapel wird dahinter jetzt wie in Main ausgeblendet.
+
+Im mobilen Chromium-Test: 750 ms halten öffnet den Editor nicht und markiert keinen Text. Ein senkrechter Wisch scrollt ohne Navigation. Der Verlust des Pointer-Captures räumt die Neigung auf, ein normaler Tap öffnet das richtige Blatt. Desktop-Klick, Neuladen und lokale Daten geprüft. Keine Prüfung auf einem physischen Handy.
+
+Die Bilder zeigen noch klare Unterschiede: Unter der Standalone-Startseite sind nach dem Laden technische Aktionen sichtbar, die Main nicht zeigt. Der Lebenslaufeditor hat in Main gruppierte Karten und die Register «Ausfüllen/Gestalten»; Standalone ist dort noch flacher. Das ist der nächste UI-Schritt, bevor die Oberfläche abgenommen werden kann. **0/39 Vorlagen vollständig abgenommen.**
