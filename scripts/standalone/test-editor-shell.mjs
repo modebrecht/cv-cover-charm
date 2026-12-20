@@ -1,0 +1,68 @@
+import assert from "node:assert/strict";
+import {pathToFileURL} from "node:url";
+import {resolve} from "node:path";
+import {citrusQaFixture} from "./citrus-qa-fixture.mjs";
+
+const [url,prefix]=process.argv.slice(2);
+if (!url?.endsWith("/")) throw new Error("Pass the static package URL.");
+const {chromium}=await import(process.env.PLAYWRIGHT_MODULE
+  ? pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href : "playwright");
+const browser=await chromium.launch(process.env.CHROMIUM_BIN?{executablePath:process.env.CHROMIUM_BIN}:{});
+try {
+  for (const width of [390,1280]) {
+    const page=await browser.newPage({viewport:{width,height:844},hasTouch:width===390});
+    const errors=[],outbound=[];
+    page.on("pageerror",error=>errors.push(error.message));
+    page.on("request",req=>{if(!req.url().startsWith(url)&&!/^(blob|data):/.test(req.url()))outbound.push(req.url())});
+    await page.goto(url);
+    await page.locator("#load").setInputFiles({name:"citrus.json",mimeType:"application/json",
+      buffer:Buffer.from(JSON.stringify(citrusQaFixture()))});
+    await page.locator('[data-open-part="cover"]').click();
+    await page.waitForFunction(()=>location.hash==="#titelblatt");
+    const form=page.locator("#editor-form-toggle");
+    const panel=page.locator("#editor-panel");
+    const preview=page.locator(".editor-preview");
+    await preview.locator(".paper-cover-authored").waitFor();
+    assert.equal(await panel.isVisible(),true);
+    assert.equal(await page.locator('[data-editor-part="cv"] #cv-person-vorname').isVisible(),false);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
+    await page.evaluate(()=>document.fonts.ready);
+    if(prefix) await page.screenshot({path:`${prefix}-${width}.png`,animations:"disabled"});
+    await form.click();
+    assert.equal(await panel.isVisible(),false);
+    assert.equal(await preview.locator("[data-document]").count(),1);
+    if (width===1280) {
+      const zoom=page.locator("#editor-zoom");
+      await zoom.selectOption("1");
+      assert.ok((await preview.locator(".editor-scaled-page").boundingBox()).width>=793);
+      await zoom.selectOption("auto");
+    }
+    await form.click();
+    await page.locator("#cover-beruf").fill("Prüfung Editor");
+    await preview.getByText("Prüfung Editor",{exact:true}).waitFor();
+    await page.locator("#editor-menu").click();
+    await page.locator('[data-editor-open="cv"]').click();
+    assert.equal(await preview.locator('[data-document="cover"]').count(),0);
+    await preview.locator('[data-document="cv"]').first().waitFor();
+    await page.reload();
+    await preview.locator('[data-document="cv"]').first().waitFor();
+    await page.locator("#editor-download").click();
+    await page.getByRole("dialog",{name:"Dossier herunterladen"}).waitFor();
+    await page.keyboard.press("Escape");
+    assert.equal(await page.locator("#editor-download").evaluate(el=>document.activeElement===el),true);
+    if (width===1280) {
+      await page.locator("#editor-download").click();
+      const [file]=await Promise.all([page.waitForEvent("download"),
+        page.getByRole("button",{name:"PDF herunterladen",exact:true}).click()]);
+      assert.equal(file.suggestedFilename(),"cvcc-dossier-beta.pdf");
+      await page.getByRole("dialog",{name:"Dossier herunterladen"}).waitFor({state:"hidden"});
+    }
+    await page.locator("#editor-home").click();
+    assert.equal(await page.locator("[data-dossier-sheet-stack]").isVisible(),true);
+    assert.equal(await page.locator("#preview [data-document]").count(),3);
+    assert.deepEqual(errors,[]);
+    assert.deepEqual(outbound,[]);
+    await page.close();
+  }
+  console.log("PASS: editor navigation, single-part preview, form overlay, desktop zoom, live updates, reload, download and back to overview.");
+} finally { await browser.close(); }

@@ -1,0 +1,143 @@
+import {cloneSheet} from "./home-stack.mjs";
+
+const editors={
+  cover:["titelblatt","Lehrstellen-Titelblatt","Deckblatt für deine Bewerbung – Schweiz"],
+  cv:["lebenslauf","Lebenslauf","Dein Lebenslauf für die Lehrstellenbewerbung"],
+  letter:["anschreiben","Motivationsschreiben","Anschreiben für deine Lehrstellenbewerbung"],
+};
+const WIDTH=794,HEIGHT=1123;
+
+/** Framework-free editor shell. The scaled copies never participate in export or measurement. */
+export function connectEditorView({preview,workArea,theme,onPart,onDownload,onImport}) {
+  const bar=workArea.querySelector(".editor-bar");
+  const home=bar.querySelector("#editor-home");
+  const toggle=bar.querySelector("#editor-form-toggle");
+  const menu=bar.querySelector("#editor-menu");
+  const editorDownload=bar.querySelector("#editor-download");
+  const actions=workArea.querySelector("#standalone-actions");
+  const viewport=workArea.querySelector(".editor-preview");
+  const sheets=viewport.querySelector("#editor-sheets");
+  const formScroll=workArea.querySelector("[data-editor-form-scroll]");
+  const backdrop=workArea.querySelector(".editor-backdrop");
+  const zoom=bar.querySelector("#editor-zoom");
+  const themeHome=document.createComment("theme home");
+  theme.after(themeHome);
+  const notice=workArea.querySelector("#editor-notice");
+  const status=actions.querySelector("#status");
+  const statusHome=document.createComment("status home");
+  status.after(statusHome);
+  let part=null, frame=0;
+  let menuOpen=false;
+  const setMenu=(open)=>{
+    menuOpen=open;
+    workArea.classList.toggle("editor-menu-open",open);
+    menu.setAttribute("aria-expanded",String(open));
+  };
+  const scale=()=>{
+    if (!part) return;
+    const style=getComputedStyle(viewport);
+    const usableWidth=viewport.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight);
+    const usableHeight=viewport.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom);
+    if (usableWidth<=0||usableHeight<=0) return;
+    const automatic=Math.max(.01,Math.floor(100*Math.min(usableWidth/WIDTH,usableHeight/HEIGHT))/100);
+    zoom.options[0].textContent=`Auto · ${Math.round(100*automatic)} %`;
+    const factor=zoom.value==="auto"?automatic:Number(zoom.value);
+    viewport.style.setProperty("--editor-scale",String(factor));
+    viewport.style.setProperty("--editor-page-width",`${WIDTH*factor}px`);
+  };
+  const sync=()=>{
+    frame=0;
+    if (!part) return;
+    const copies=[...preview.children].filter(node=>node.dataset.document===part).map(source=>{
+      const wrapper=document.createElement("div");
+      wrapper.className="editor-scaled-page";
+      const area=document.createElement("div");
+      area.className="editor-a4-source";
+      const copy=cloneSheet(source);
+      area.append(copy);
+      wrapper.append(area);
+      const width=source.offsetWidth;
+      const height=Math.max(source.offsetHeight,source.scrollHeight);
+      wrapper.style.setProperty("--editor-paper-height",`${width>0?Math.max(HEIGHT,height*WIDTH/width):HEIGHT}px`);
+      return wrapper;
+    });
+    sheets.replaceChildren(...copies);
+    scale();
+  };
+  const changes=new MutationObserver(()=>{
+    if (part&&!frame) frame=requestAnimationFrame(sync);
+  });
+  changes.observe(preview,{childList:true,subtree:true,attributes:true});
+  new ResizeObserver(scale).observe(viewport);
+  zoom.addEventListener("change",scale);
+  function setPanel(open) {
+    toggle.setAttribute("aria-expanded",String(open));
+    workArea.classList.toggle("editor-panel-closed",!open);
+    formScroll.inert=!open;
+    viewport.inert=open&&matchMedia("(max-width:767px)").matches;
+    requestAnimationFrame(scale);
+  }
+  const mobile=matchMedia("(max-width:767px)");
+  mobile.addEventListener("change",()=>setPanel(toggle.getAttribute("aria-expanded")==="true"));
+  toggle.addEventListener("click",()=>setPanel(toggle.getAttribute("aria-expanded")!=="true"));
+  backdrop.addEventListener("click",()=>{setPanel(false);toggle.focus()});
+  menu.addEventListener("click",()=>setMenu(!menuOpen));
+  document.addEventListener("pointerdown",e=>{
+    if (menuOpen&&!actions.contains(e.target)&&!menu.contains(e.target)) setMenu(false);
+  });
+  document.addEventListener("keydown",e=>{
+    if (e.key==="Escape"&&menuOpen) {setMenu(false);menu.focus()}
+  });
+  editorDownload.addEventListener("click",()=>{setMenu(false);onDownload(editorDownload)});
+  actions.querySelector("#editor-import").addEventListener("click",()=>{setMenu(false);onImport()});
+  for (const button of actions.querySelectorAll("[data-editor-open]"))
+    button.addEventListener("click",()=>onPart(button.dataset.editorOpen));
+  function apply(next) {
+    if (next&&!editors[next]) return;
+    part=next;
+    setMenu(false);
+    bar.hidden=viewport.hidden=backdrop.hidden=notice.hidden=!part;
+    if (!part) {
+      delete document.body.dataset.editorActive;
+      delete workArea.dataset.editorPart;
+      formScroll.inert=viewport.inert=false;
+      themeHome.before(theme);
+      statusHome.before(status);
+      preview.removeAttribute("aria-hidden");
+      sheets.replaceChildren();
+      return;
+    }
+    document.body.dataset.editorActive="";
+    workArea.dataset.editorPart=part;
+    preview.setAttribute("aria-hidden","true");
+    bar.querySelector("#editor-theme-slot").append(theme);
+    notice.append(status);
+    const [,title,subtitle]=editors[part];
+    bar.querySelector("#editor-title").textContent=title;
+    bar.querySelector("#editor-subtitle").textContent=subtitle;
+    for (const button of actions.querySelectorAll("[data-editor-open]"))
+      button.setAttribute("aria-current",button.dataset.editorOpen===part?"page":"false");
+    viewport.scrollTop=formScroll.scrollTop=0;
+    setPanel(true);
+    sync();
+  }
+  function show(next) {
+    const hash=next?"#"+editors[next][0]:"";
+    if (location.hash!==hash) {
+      const method=next&&part?"replaceState":"pushState";
+      history[method](null,"",hash||location.pathname+location.search);
+    }
+    apply(next);
+  }
+  function matchHash() {
+    return Object.keys(editors).find(key=>"#"+editors[key][0]===location.hash)??null;
+  }
+  home.addEventListener("click",()=>{
+    const previous=part;
+    show(null);
+    window.scrollTo(0,0);
+    document.querySelector(`[data-open-part="${previous}"]`)?.focus({preventScroll:true});
+  });
+  window.addEventListener("popstate",()=>{const target=matchHash(); if (target) onPart(target); else apply(null);});
+  return {show,matchHash,openPanel:()=>setPanel(true),setDownloadEnabled(enabled){editorDownload.disabled=!enabled}};
+}

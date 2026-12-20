@@ -1,0 +1,110 @@
+/* Layout and toolbar map to Main's Titelblatt/Lebenslauf/Anschreiben routes. */
+.editor-workspace :where([data-editor-panel]) { min-width:0 }
+.editor-bar[hidden],.editor-preview[hidden],.editor-switch[hidden],.editor-backdrop[hidden] { display:none }
+.editor-form-card { padding:.8rem 0; border-top:1px solid #e2e8f0 }
+.editor-form-card > summary { cursor:pointer; font-weight:600 }
+.editor-form-card [data-editor-section-body] > input { border:1px solid #d8e2ef; border-radius:.5rem }
+@media screen {
+  body[data-editor-active] { overflow:hidden }
+  body[data-editor-active] > :is(.home-bar,.home-content) { display:none }
+  body[data-editor-active] #work-area {
+    position:fixed; inset:0; height:100dvh; width:100%; margin:0; padding:0;
+    max-width:none; display:flex; flex-direction:column; overflow:hidden; color:var(--home-fg);
+    background:color-mix(in oklab,var(--color-accent) 30%,var(--color-background));
+  }
+  body[data-editor-active] #work-area > :is(#preview-note,#letter-pages-note,#cv-pages-note,footer) { display:none }
+  body[data-editor-active] #preview {
+    position:fixed; inset:0 auto auto -10000px; width:210mm; pointer-events:none;
+  }
+  body[data-editor-active] [data-editor-part] > h2 { display:none }
+  [data-editor-part="cover"] [data-editor-part]:not([data-editor-part="cover"]),
+  [data-editor-part="cv"] [data-editor-part]:not([data-editor-part="cv"]),
+  [data-editor-part="letter"] [data-editor-part]:not([data-editor-part="letter"]) { display:none }
+  .editor-bar { position:relative; z-index:30; display:flex; align-items:center; gap:.5rem; flex:none;
+    border-bottom:1px solid var(--color-border); background:var(--color-background); padding:.5rem }
+  .editor-bar button { display:inline-flex; align-items:center; justify-content:center; gap:.375rem; margin:0;
+    min-height:2.5rem; min-width:2.5rem; padding:.45rem .625rem; color:var(--home-fg); background:var(--color-background);
+    border:1px solid var(--color-border); border-radius:.375rem; font-size:.875rem; font-weight:500; cursor:pointer }
+  .editor-bar button:hover { background:var(--color-accent) }
+  .editor-bar svg { width:1.25rem; height:1.25rem; flex:none }
+  .editor-bar :is(#editor-home,#editor-form-toggle) svg { width:.875rem; height:.875rem }
+  .editor-bar :is(#editor-home,#editor-form-toggle) { border-radius:.5rem }
+  .editor-bar #home-theme { border-radius:.5rem }
+  .editor-title-box { min-width:0; flex:1; overflow:hidden }
+  .editor-title-box > h1 { margin:0; font-size:.875rem; line-height:1.2; font-weight:650;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+  .editor-title-box > p { margin:.15rem 0 0; color:var(--home-muted-fg); font-size:.75rem;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+  .editor-toolbar { flex:none; display:flex; align-items:center; gap:.5rem }
+  #editor-theme-slot { display:flex }
+  .editor-bar #editor-download { background:var(--home-primary); color:var(--home-primary-ink); border-color:transparent }
+  .editor-bar #editor-download:disabled { background:var(--color-accent); color:var(--home-muted-fg); cursor:not-allowed }
+  .editor-bar #editor-download span,.editor-wide,.editor-zoom { display:none }
+  .editor-zoom { margin:0 }
+  .editor-zoom select { min-height:2.5rem; padding:.35rem .5rem; border:1px solid var(--color-border);
+    border-radius:.375rem; background:var(--color-background); color:var(--home-fg); font:inherit; font-size:.875rem }
+  body[data-editor-active] .editor-workspace { display:flex; flex:1; min-height:0; position:relative }
+  body[data-editor-active] #editor-panel { position:absolute; inset:0; z-index:20; overflow:hidden; flex:none; background:var(--color-background) }
+  body[data-editor-active] .editor-panel-closed #editor-panel { display:none }
+  body[data-editor-active] [data-editor-form-scroll] { height:100%; overflow:auto; overscroll-behavior:contain }
+  .editor-backdrop { position:absolute; inset:0; z-index:10; background:rgb(0 0 0 / .2) }
+  .editor-panel-closed .editor-backdrop { display:none }
+  [data-editor-part] #documents > section { margin:0; padding:0; background:transparent; border:0 }
+  [data-editor-part] #documents > section > :is(label,input,textarea,details,div) { margin-left:0 }
+  [data-editor-part] #documents label { color:var(--home-muted-fg); font-size:.875rem; font-weight:400 }
+  [data-editor-part] #documents :is(input,textarea):not([type="file"]) { min-height:2.25rem; border-radius:.5rem;
+    background:var(--color-background); color:var(--home-fg); border:1px solid var(--color-border); font-size:.875rem;
+    padding:.5rem .75rem; margin:.2rem 0 .25rem }
+  .editor-form-card { background:var(--color-background); border:1px solid var(--color-border);
+    border-inline-start:3px solid #cdebf7; border-radius:.9rem; padding:0; margin:0 0 .75rem; overflow:hidden }
+  .editor-form-card[open] { border-color:oklch(.704 .04 256.788); border-inline-start-color:#9ad9f2 }
+  .editor-form-card > summary { list-style:none; min-height:2.75rem; display:flex; align-items:center;
+    gap:.75rem; padding:0 .75rem; cursor:pointer; font-size:.875rem }
+  .editor-form-card > summary::-webkit-details-marker { display:none }
+  .editor-form-card > summary::before { content:"›"; color:var(--home-muted-fg); font-size:1.1rem }
+  .editor-form-card[open] > summary::before { transform:rotate(90deg) }
+  .editor-form-card[open] > summary { border-bottom:1px solid var(--color-border); background:color-mix(in oklab,var(--color-accent) 30%,var(--color-background)) }
+  .editor-form-card > div { padding:.75rem }
+  .editor-preview { flex:1; min-width:0; min-height:0; padding:.75rem .5rem 0; overflow:auto }
+  #editor-sheets { min-width:var(--editor-page-width,0px) }
+  .editor-scaled-page { width:var(--editor-page-width,0px);
+    height:calc(var(--editor-paper-height,1123px)*var(--editor-scale,0)); position:relative;
+    margin:0 auto 1rem; overflow:hidden; background:white; box-shadow:0 8px 18px rgb(0 0 0 / .13) }
+  .editor-a4-source { width:794px; container-type:inline-size; transform:scale(var(--editor-scale,0)); transform-origin:top left }
+  .editor-a4-source .paper { margin:0 }
+  body[data-editor-active] #standalone-actions { display:none; margin:0; z-index:40 }
+  body[data-editor-active] .editor-menu-open #standalone-actions { position:absolute; top:3.55rem; right:.5rem; display:grid;
+    gap:.45rem; width:min(19rem,calc(100% - 1rem)); max-height:80dvh; overflow:auto; box-sizing:border-box;
+    padding:.75rem; color:var(--home-fg); background:var(--color-background); border-color:var(--color-border); box-shadow:0 8px 24px rgb(0 0 0 / .15) }
+  .editor-menu-open .editor-switch { display:grid }
+  .editor-menu-open #editor-import { display:block }
+  #standalone-actions .editor-switch button { text-align:left }
+  #standalone-actions button[aria-current="page"] { outline:2px solid var(--color-border) }
+  @media (min-width:640px) {
+    .editor-wide { display:inline }
+    .editor-title-box > h1 { font-size:1rem }
+    .editor-bar { padding:.625rem 1rem; gap:.75rem }
+  }
+  @media (min-width:768px) {
+    .editor-bar #editor-download span,.editor-zoom { display:inline }
+    body[data-editor-active] #editor-panel { position:relative; inset:auto; width:320px; border-right:1px solid var(--color-border); background:var(--color-accent) }
+    .editor-backdrop { display:none }
+  }
+  @media (min-width:1024px) {
+    body[data-editor-active] #editor-panel { width:380px }
+    .editor-preview { padding:1rem 1.5rem 0 }
+  }
+  @media (min-width:1280px) { body[data-editor-active] #editor-panel { width:420px } }
+  @media (min-width:1536px) { body[data-editor-active] #editor-panel { width:460px } }
+}
+@media screen {
+  #editor-notice { position:absolute; inset:4rem .75rem auto; display:flex; justify-content:center;
+    pointer-events:none; z-index:31 }
+  #editor-notice[hidden],#editor-notice .editor-status-quiet,#editor-notice #status:empty { display:none }
+  #editor-notice #status { pointer-events:auto; max-width:36rem; margin:0; padding:.45rem .65rem;
+    border:1px solid var(--color-border); border-radius:.5rem; background:var(--color-background);
+    box-shadow:0 2px 6px rgb(0 0 0 / .12); font-size:.8rem; text-align:center }
+  @media (width<768px) {
+    body[data-editor-active] [data-editor-panel] > aside > #documents { padding-inline:.45rem !important }
+  }
+}

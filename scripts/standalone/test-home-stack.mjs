@@ -41,11 +41,12 @@ try {
       assert.equal(await scene.getAttribute("data-active-sheet"),"cover");
       await page.mouse.click(x,y);
     }
-    assert.equal(await page.evaluate(()=>document.activeElement.id),"cover-vorname");
+    assert.equal(await page.locator("#work-area").getAttribute("data-editor-part"),"cover");
     await page.locator("#cover-beruf").fill("Eigenes Dossier");
     await cover.getByText("Eigenes Dossier",{exact:true}).waitFor({state:"attached"});
+    await page.locator("#editor-home").click();
     await page.locator('[data-open-part="letter"]').click();
-    assert.equal(await page.evaluate(()=>document.activeElement.id),"letter-absenderName");
+    assert.equal(await page.locator("#work-area").getAttribute("data-editor-part"),"letter");
     await page.locator("#home-theme").click();
     assert.equal(await page.locator("html").getAttribute("data-home-theme"),"grey");
     await page.reload();

@@ -1,3 +1,4 @@
+import {connectEditorView} from "./editor-view.mjs";
 import {connectHomeStack} from "./home-stack.mjs";
 import {templateSupported} from "./template-support.mjs";
 import {paginateVisibleModernLetter} from "./paginate-modern-letter.mjs";
@@ -39,7 +40,7 @@ const basicContact=[
   ["Telefon","telefon"],["E-Mail","email"],["Geburtsdatum","geburtsdatum"],
 ];
 const schemas = [
-  ["cover", "Titelblatt", [...basicContact,["Beruf","beruf"],["Lehrbeginn","lehrbeginn"],["Lehrbetrieb","lehrbetrieb"]]],
+  ["cover", "Titelblatt", [["Titelzeile","kicker"],["Lehrberuf","beruf"],["Kopfzeile","eyebrow"],["Lehrbeginn","lehrbeginn"],["Lehrbetrieb","lehrbetrieb"],...basicContact]],
   ["cv", "Lebenslauf", [...basicContact.map(([label,key])=>[label,"person",key]),
     ["Dokumenttitel","titel"],["Untertitel","person","untertitel"]]],
   ["letter", "Motivationsschreiben", [["Absender","absenderName"],["Absenderadresse","absenderAdresse"],
@@ -107,12 +108,17 @@ function refreshPreview() {
   browserPdf.disabled = !hasBrowserPdf || !allSupported || count !== 3 || !coverModel || pdfBusy || nativeBusy;
   previewNote.hidden = count === 0;
   homeDownload.disabled = count !== 3 || (browserPdf.disabled && nativeDocx.disabled);
+  editorView.setDownloadEnabled(!homeDownload.disabled);
   syncExportDialog();
 }
 print.addEventListener("click",()=>{ if(!print.disabled) window.print(); });
 let project = null;
 let loadRevision = 0;
-const announce = message => { if (message) workArea.hidden=false; status.textContent = message; };
+const announce = message => {
+  if (message) workArea.hidden=false;
+  status.textContent=message;
+  status.classList.toggle("editor-status-quiet",/^(Änderung im Browser gespeichert|Foto im Browser gespeichert|Gespeichertes Dossier geladen|Dossier geöffnet|Leeres Modern-Dossier angelegt)/.test(message));
+};
 function saveLocal(next, message) {
   project = next;
   try { localStorage.setItem(storageKey, serializeProject(project)); announce(message); }
@@ -280,6 +286,26 @@ function render() {
     heading.textContent = title;
     section.dataset.editorPart=part;
     section.append(heading);
+    const grouped=part==="cover";
+    section.classList.toggle("editor-grouped-form",grouped);
+    const groups={};
+    if (grouped) for (const [key,title] of [["application","Bewerbung"],["employer","Firma / Lehrbetrieb"],
+      ["person","Persönliche Angaben"],["photo","Foto"]]) {
+      const card=document.createElement("details");
+      card.className="editor-form-card";
+      card.dataset.editorSection="";
+      card.open=key==="application";
+      const summary=document.createElement("summary");
+      summary.textContent=title;
+      const body=document.createElement("div");
+      body.dataset.editorSectionBody="";
+      card.append(summary,body);
+      groups[key]=body;
+      section.append(card);
+    }
+    // Keep the same inputs/IDs regardless of editor mode.
+    const fieldHost=(key)=> !grouped ? section
+      : groups[key==="lehrbetrieb"?"employer":["kicker","beruf","eyebrow","lehrbeginn"].includes(key)?"application":"person"];
     for (const [label,...path] of fields) {
       const parent = path.slice(0,-1).reduce((obj,key) => obj?.[key], project[part].data);
       if (!parent || typeof parent !== "object" || Array.isArray(parent)) continue;
@@ -288,12 +314,13 @@ function render() {
       const isBody = part === "letter" && path[0] === "text";
       const field = document.createElement(isBody ? "textarea" : "input");
       field.id = [part,...path].join("-");
+      if (part==="cover") field.placeholder=({kicker:"Bewerbung um eine Lehrstelle als",eyebrow:"Vorgabe der Vorlage",lehrbeginn:"August 2027"})[path[0]]??"";
       field.value = isBody && typeof parent.importedBody?.text === "string"
         ? parent.importedBody.text : value ?? "";
       const caption = document.createElement("label");
       caption.htmlFor = field.id;
       caption.textContent = label;
-      section.append(caption,field);
+      fieldHost(path[0]).append(caption,field);
       if (isBody && (parent.richTextHtml || parent.importedBody || parent.bodyMode === "imported-unified-v1")) {
         field.readOnly = true;
         const warning = document.createElement("small");
@@ -307,7 +334,7 @@ function render() {
       });
     }
     if (part === "cover" || (part === "cv" && project.cv.data.person && typeof project.cv.data.person === "object" && !Array.isArray(project.cv.data.person))) {
-      section.append(renderPhotoPicker(part));
+      (grouped?groups.photo:section).append(renderPhotoPicker(part));
     }
     if (part === "cv") for (const [key,[label,fields]] of Object.entries(CV_LISTS)) {
       section.append(renderCvList(key,label,fields));
@@ -324,8 +351,10 @@ input.addEventListener("change", async () => {
   try {
     const next = parseProject(await file.text());
     if (revision !== loadRevision) return;
+    const active=editorView.matchHash();
     saveLocal(next,"Dossier geöffnet.");
     render();
+    if (active&&!Object.hasOwn(next,active)) editorView.show(null);
   } catch (error) {
     if (revision === loadRevision) announce(error.message + " Der offene Entwurf wurde nicht verändert.");
   } finally {
@@ -405,14 +434,17 @@ function syncExportDialog() {
   exportPrint.disabled=busy()||print.disabled;
   exportCheck.textContent=busy() ? "Datei wird erstellt…" : "Hinweise zum Export";
 }
-homeDownload.addEventListener("click",()=>{
+let exportTrigger=homeDownload;
+function openExport(trigger) {
   if (homeDownload.disabled||exportDialog.open) return;
+  exportTrigger=trigger;
   exportFormat=canExport("pdf")?"pdf":"docx";
   exportError.hidden=true;
   exportError.textContent="";
   exportDialog.showModal();
   syncExportDialog();
-});
+}
+homeDownload.addEventListener("click",()=>openExport(homeDownload));
 for (const option of exportOptions) option.addEventListener("click",()=>{
   exportFormat=option.dataset.exportFormat;
   syncExportDialog();
@@ -432,7 +464,7 @@ exportDialog.querySelector(".export-formats").addEventListener("keydown",event=>
 });
 exportClose.addEventListener("click",()=>{ if (!busy()) exportDialog.close(); });
 exportDialog.addEventListener("cancel",event=>{ if (busy()) event.preventDefault(); });
-exportDialog.addEventListener("close",()=>homeDownload.focus({preventScroll:true}));
+exportDialog.addEventListener("close",()=>exportTrigger.focus({preventScroll:true}));
 let backdropPress=false;
 exportDialog.addEventListener("pointerdown",event=>{ backdropPress=event.target===exportDialog; });
 exportDialog.addEventListener("click",event=>{
@@ -456,6 +488,7 @@ async function runExport(format,fromDialog) {
   else nativeBusy=true;
   browserPdf.disabled=nativeDocx.disabled=true;
   homeDownload.disabled=true;
+  editorView.setDownloadEnabled(false);
   exportError.hidden=true;
   announce(pdf?"PDF wird im Browser erstellt …":"Word-Dossier wird im Browser erstellt …");
   syncExportDialog();
@@ -499,8 +532,7 @@ function focusPart(part) {
     status.scrollIntoView({block:"center"});
     return;
   }
-  section.scrollIntoView({block:"start"});
-  section.querySelector("input,textarea")?.focus({preventScroll:true});
+  editorView.show(part);
 }
 function openPart(part) {
   if (project) focusPart(part);
@@ -508,6 +540,8 @@ function openPart(part) {
 }
 for (const button of document.querySelectorAll("[data-open-part]"))
   button.addEventListener("click",()=>openPart(button.dataset.openPart));
+const editorView=connectEditorView({preview,workArea,theme,onPart:openPart,
+  onDownload:openExport,onImport:()=>input.click()});
 connectHomeStack(document.querySelector("[data-dossier-sheet-stack]"),preview,openPart);
 try {
   const saved = localStorage.getItem(storageKey);
@@ -517,3 +551,5 @@ try {
   }
 } catch { announce("Der lokale Entwurf konnte nicht geöffnet werden."); }
 render();
+const initialEditor=editorView.matchHash();
+if (initialEditor) openPart(initialEditor);

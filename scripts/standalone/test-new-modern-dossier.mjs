@@ -40,7 +40,22 @@ try {
     "#letter-text":"Ich möchte in der Lehre Webseiten entwickeln und im Team arbeiten.",
     "#letter-unterschrift":"Mira Testperson",
   };
-  for (const [field,text] of Object.entries(fields)) await page.locator(field).fill(text);
+  async function selectPart(part) {
+    const area=page.locator("#work-area");
+    if (await area.getAttribute("data-editor-part")===part) return;
+    if (await page.locator("#editor-menu").isVisible()) {
+      await page.locator("#editor-menu").click();
+      await page.locator(`[data-editor-open="${part}"]`).click();
+    } else await page.locator(`[data-open-part="${part}"]`).click();
+  }
+  for (const [field,text] of Object.entries(fields)) {
+    await selectPart(field.slice(1).split("-")[0]);
+    const input=page.locator(field);
+    const group=input.locator("xpath=ancestor::details[1]");
+    if (await group.count()&&!(await group.evaluate(el=>el.open))) await group.locator(":scope > summary").click();
+    await input.fill(text);
+  }
+  await selectPart("cv");
   const cvRows={
     schule:{zeit:"2022–2026",titel:"Sekundarschule Testtal",ort:"Solothurn"},
     erfahrung:{zeit:"2026",titel:"Schnuppertag Testwerk",beschreibung:"Webseiten getestet"},
@@ -72,12 +87,15 @@ try {
     context.fillRect(600,680,300,400);
     return canvas.toDataURL("image/png").split(",")[1];
   },color),"base64");
+  await selectPart("cover");
   await page.locator("#cover-photo").setInputFiles({name:"cover.png",mimeType:"image/png",buffer:await photoPayload("#ec09a9")});
   await page.locator('#preview [data-document="cover"] img').waitFor();
+  await selectPart("cv");
   await page.locator("#cv-photo").setInputFiles({name:"cv.png",mimeType:"image/png",buffer:await photoPayload("#07b954")});
   await page.locator('#preview [data-document="cv"] img').waitFor();
   await page.locator("#cv-photo").setInputFiles({name:"invalid.png",mimeType:"image/png",buffer:Buffer.from("not an image")});
   await page.getByText("Dieses Foto konnte nicht gelesen werden. Das bisherige Foto bleibt erhalten.").waitFor();
+  await page.locator("#editor-home").click();
   await page.reload();
   for (const [field,text] of Object.entries(fields)) assert.equal(await page.locator(field).inputValue(),text);
   await page.locator('#preview [data-cv-pagination="ready"]').waitFor();
@@ -122,6 +140,7 @@ try {
   await clickDownload("#new-dossier-save","previous.json");
   assert.equal(parseProject(await readFile(output+".previous.json","utf8")).cover.data.vorname,"Mira");
   await page.locator("#new-dossier-confirm").click();
+  await page.locator("#editor-home").click();
   await page.reload();
   assert.equal(await page.locator("#cover-vorname").inputValue(),"");
   assert.equal(await page.locator("#letter-text").inputValue(),"");

@@ -2,6 +2,14 @@ const motion = ["--stack-pan-x", "--stack-pan-y", "--stack-pitch", "--stack-yaw"
 const sheetPart = (scene, x, y) => document.elementsFromPoint(x,y)
   .map(hit=>hit.closest("[data-stack-part]")).find(sheet=>scene.contains(sheet))?.dataset.stackPart;
 
+export function cloneSheet(source) {
+  const copy=source.cloneNode(true);
+  // Authored standalone papers contain no SVG URL references.
+  // Keep document anchors unique when one paper is shown twice.
+  for (const node of [copy,...copy.querySelectorAll("[id]")]) node.removeAttribute("id");
+  return copy;
+}
+
 /** Same hit-testing and pan/tilt as Main, using a copy of the measured A4 page. */
 export function connectHomeStack(scene, preview, openPart) {
   const sheets = [...scene.querySelectorAll("[data-stack-part]")];
@@ -14,11 +22,7 @@ export function connectHomeStack(scene, preview, openPart) {
       const source=preview.querySelector(`[data-document="${part}"]`);
       const paper=sheet.querySelector(".home-paper");
       if (source) {
-        const copy=source.cloneNode(true);
-        // Authored standalone papers contain no SVG URL references.
-        // Keep document anchors unique when one paper is shown twice.
-        for (const node of [copy,...copy.querySelectorAll("[id]")]) node.removeAttribute("id");
-        paper.replaceChildren(copy);
+        paper.replaceChildren(cloneSheet(source));
         sheet.dataset.stackSource="saved";
       } else if (sheet.dataset.stackSource!=="example") {
         const image=new Image();

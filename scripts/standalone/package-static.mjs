@@ -11,7 +11,7 @@ if (existsSync(output)) throw new Error("Output must not exist: " + output);
 mkdirSync(dirname(output),{recursive:true});
 const stage = mkdtempSync(join(dirname(output),".cvcc-static-"));
 try {
-  for(const file of ["app.css","app.mjs","home.css","home-stack.mjs","project.mjs","template-support.mjs","document-model.mjs","document-view.mjs","authored-cover.mjs","authored-cv.mjs","citrus-cv-rails.mjs","authored-letter.mjs","paginate-modern-cv.mjs","paginate-modern-letter.mjs","docx.mjs","zip.mjs"])
+  for(const file of ["app.css","app.mjs","home.css","home-stack.mjs","editor.css","editor-view.mjs","project.mjs","template-support.mjs","document-model.mjs","document-view.mjs","authored-cover.mjs","authored-cv.mjs","citrus-cv-rails.mjs","authored-letter.mjs","paginate-modern-cv.mjs","paginate-modern-letter.mjs","docx.mjs","zip.mjs"])
     copyFileSync(join(root,"standalone",file),join(stage,file));
   // Share the original frame, transforms and responsive gates without
   // importing the CSS module runtime or touching the Main component.
@@ -20,6 +20,7 @@ try {
   writeFileSync(join(stage,"home-sheet-stack.css"),stackCss);
   for (const kind of ["cover","cv","letter"])
     copyFileSync(join(root,"standalone","examples",kind+".svg"),join(stage,"example-"+kind+".svg"));
+  copyFileSync(join(root,"src/components/dossier/EditorPanelIntro.css"),join(stage,"editor-panel-intro.css"));
   mkdirSync(join(stage,"fonts"));
   for (const file of ["Cabin-Regular.ttf","Cabin-Bold.ttf","Cabin-Italic.ttf","Cabin-BoldItalic.ttf","Cabin-OFL.txt"])
     copyFileSync(join(root,"public","fonts",file),join(stage,"fonts",file));
