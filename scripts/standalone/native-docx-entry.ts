@@ -1,3 +1,4 @@
+import {fitScaledCitrusAttachmentHeading} from "./citrus-scaled-cover";
 import {coverTemplateSlots} from "../../src/components/cover/template-slots";
 import {citrusDateRailMm,citrusLanguageRailMm} from "../../standalone/citrus-cv-rails.mjs";
 import {CITRUS_COVER_CARD,CITRUS_LETTER_HEAD,citrusCvHeadStops} from "../../src/lib/citrus-cv-head";
@@ -55,7 +56,8 @@ export function modernSidebarProbeSnapshot(project: {
 }): DossierAppSnapshot {
   if (project.kind !== "cv-cover-charm-dossier" || project.version !== 1)
     throw new Error("Expected a CVCC dossier v1.");
-  const cover = coverPdfDocumentFromSaved(project.cover);
+  const rawCover = coverPdfDocumentFromSaved(project.cover);
+  const cover = rawCover && fitScaledCitrusAttachmentHeading(rawCover);
   const cv = cvPdfDocumentFromSaved(project.cv);
   const letter = letterPdfDocumentFromSaved(project.letter);
   if (!cover || !cv || !letter) throw new Error("Expected all three dossier documents.");
@@ -618,7 +620,8 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
 // Use the same saved-project normalization and text measurements as Main.
 // The DOM painter remains independent of React.
 export function modernAuthoredCover(raw: unknown) {
-  const cover = coverPdfDocumentFromSaved(raw);
+  const original = coverPdfDocumentFromSaved(raw);
+  const cover = original && fitScaledCitrusAttachmentHeading(original);
   if (!cover || !templateSupported("cover",cover.template)) return null;
   const colors = cover.colors.coverPaper
     ? {...cover.colors,bg:cover.colors.coverPaper} : cover.colors;

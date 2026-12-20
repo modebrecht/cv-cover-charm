@@ -535,3 +535,9 @@ Mit Citrus bei 390 und 1280 px getestet: Tastaturwechsel, Live-Änderung, Neulad
 Beim Citrus-Test mit 110 % kollidieren die nativen Felder «Beilagen» und «Lehrbeginn». Die bisherige Meldung zur Tabellenzeilenhöhe entstand erst im Rückfallpfad. Der Word-Export zeigt jetzt die betroffenen Bereiche, statt bei einem bekannten Geometriefehler auf das alternative Tabellenlayout umzuschalten. PDF bleibt verfügbar; Texte und Einstellungen bleiben erhalten.
 
 Browser-Regressionsfall: dieselbe Citrus-Datei mit 110 % meldet beide Felder und liefert weiterhin ein PDF; mit 100 % lädt sie ein editierbares DOCX. Die übrigen PDF-/DOCX-Pakettests, der Editor-Browsertest und 14 Einzeltests bestanden. Die geometrische Anpassung für grössere Schrift bleibt offen. **0/39 vollständig abgenommen.**
+
+### Citrus: geprüfter Export mit 110 % Schriftgrösse
+
+Im betroffenen Citrus-Titelblatt war nicht die sichtbare Schrift das Problem, sondern das zu breite, transparente Feld um «Beilagen». Standalone misst die unveränderte Überschrift und verkleinert nur dieses Feld, wenn es auf Höhe der Lehrbeginn-Pille liegt. Rechter Rand, Schriftgrösse, Text und Positionen bleiben erhalten. Bei 100 % oder manuell platzierten Feldern greift die Korrektur nicht; echte Kollisionen werden weiterhin gemeldet.
+
+Gleiche Citrus-Datei bei 110 %: PDF und editierbares DOCX exportiert, beide mit drei Seiten. Seite 1 in den beiden Dateien visuell geprüft, DOCX mit LibreOffice gerendert. Manueller Überlappungstest und der 100-%-Gegentest bestanden; Standard-Paket-, Editor- und 14 Einzeltests grün. Die Variante wurde nicht in Microsoft Word geprüft. Der allgemeine Grössenregler bleibt bis zu breiterer Prüfung aus. **0/39 vollständig abgenommen.**
