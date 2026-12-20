@@ -1,3 +1,4 @@
+import {hasUserStyle} from "../../src/components/cover/user-style-precedence";
 import {fitScaledCitrusAttachmentHeading} from "./citrus-scaled-cover";
 import {TEMPLATES} from "../../src/components/cover/types";
 import {coverTemplateSlots} from "../../src/components/cover/template-slots";
@@ -639,7 +640,19 @@ export function modernAuthoredCover(raw: unknown) {
     initials:[cover.data.vorname,cover.data.nachname].map(v=>v?.[0] ?? "").join("").toUpperCase(),
     blocks:blocks.map(block=>{
       const {y,size} = metrics[block.id];
-      const st = block.style;
+      let st = block.style;
+      if (cover.template === "citrus" && block.id === "lehrbeginn" && block.kind === "text") {
+        // Main paints the Citrus date as a muted text role; this is presentation
+        // only. Leave its measured anchors and explicit element settings intact.
+        const t = dossierThemeFor(cover.template).typography;
+        st = {
+          ...st,
+          bgRadius:9999,
+          weight:hasUserStyle(block,"weight") ? st.weight : t.bodyWeight,
+          lineHeight:hasUserStyle(block,"lineHeight") ? st.lineHeight : t.bodyLineHeight,
+          opacity:hasUserStyle(block,"opacity") ? st.opacity : t.mutedOpacity,
+        };
+      }
       return {
         ...block,y,size,
         style:{...st,fontFamily:FONT_STACKS[st.font],color:resolveColor(st.color,colors),

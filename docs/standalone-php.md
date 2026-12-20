@@ -547,3 +547,9 @@ Gleiche Citrus-Datei bei 110 %: PDF und editierbares DOCX exportiert, beide mit 
 Der Vorlagenbereich übernimmt die Namen und das Raster aus Main. Er bietet nur die beiden derzeit in Standalone unterstützten Titelblattvorlagen Modern und Citrus an. Beim Wechsel bleiben Inhalt, Foto und gespeicherte Vorlagenfarben erhalten; die ausgewählten Vorlagen von Lebenslauf und Motivationsschreiben ändern sich nicht.
 
 Citrus → Modern → Citrus im Browser bei 390 und 1280 px geprüft, inklusive sofortiger A4-Ansicht, Tastaturfokus und Neuladen. Das gemischte Dossier Modern/Citrus/Citrus hat drei Seiten im Browser-PDF und im editierbaren DOCX (LibreOffice). Beide Titelblätter visuell gegengeprüft; typografische Details unterscheiden sich noch. Die normale Export-Suite und 14 Einzeltests bestanden. **0/39 vollständig abgenommen.**
+
+### Citrus: Lehrbeginn-Pille wie im Original
+
+Die Web-Ansicht übernimmt für «Lehrbeginn» dieselbe dezente Deckkraft, Strichstärke und Zeilenhöhe wie Main; explizit gespeicherte Werte gehen vor. Vergleich mit Main (edd62e1) anhand desselben Musterdossiers: Die Abweichung der Pillenbreite sank am Desktop von 3,50 mm auf 0,02 mm; bei 390 px Bildschirmbreite beträgt sie 0,07 mm. Position und Höhe stimmen in beiden Ansichten bis auf weniger als 0,08 mm überein. Vorher/Nachher und Main als Screenshots geprüft.
+
+Direkter PDF- und editierbarer DOCX-Export mit 110 % bleiben bei drei Seiten; das Titelblatt beider Dateien wurde visuell geprüft (DOCX in LibreOffice). Pakettest, 14 Einzeltests und manueller Überlappungstest bestanden. Andere Titelblatt-Schriftdetails und Microsoft Word bleiben offen. **0/39 vollständig abgenommen.**
