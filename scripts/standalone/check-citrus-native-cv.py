@@ -14,7 +14,10 @@ parser.add_argument("docx")
 parser.add_argument("writer_pdf")
 parser.add_argument("--web-print", help="Optional static -citrus-print.pdf for position checks")
 parser.add_argument("--long-writer", help="Optional converted PDF of -citrus-long.docx")
+parser.add_argument("--long-web", help="Long Citrus browser print for the dated-entry page break")
 args = parser.parse_args()
+if args.long_web and not args.long_writer:
+    parser.error("--long-web requires --long-writer")
 ns = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
 with ZipFile(args.docx) as archive:
     xml = ET.fromstring(archive.read("word/document.xml"))
@@ -121,4 +124,28 @@ if args.long_writer:
         for index in range(1, 15):
             assert texts.count(f"Citrus Praxisstation {index:02}") == 1, index
         assert texts.count("Klassenlehrer, Schulhaus Zentrum") == 1
+        if args.long_web:
+            with fitz.open(args.long_web) as long_browser:
+                assert len(long_browser) == len(long_pdf)
+                def entry_pages(doc, indices):
+                    result = {}
+                    for ordinal, page_index in enumerate(indices, 1):
+                        text = doc[page_index].get_text()
+                        for n in range(1,15):
+                            title = f"Citrus Praxisstation {n:02}"
+                            description = f"Support, kleine Automatisierungen Nr. {n:02}"
+                            assert text.count(title) == text.count(description), (
+                                "Split internship", n, ordinal
+                            )
+                            if title in text:
+                                assert n not in result
+                                result[n] = ordinal
+                    assert len(result)==14
+                    return result
+
+                browser_pages = entry_pages(long_browser, [1,2])
+                writer_pages = entry_pages(long_pdf, [2,3])
+                assert browser_pages == writer_pages, (browser_pages, writer_pages)
+                assert writer_pages[9] == 1 and writer_pages[10] == 2
+                print("14/14 internships stay together on the same CV page as the browser.")
 print("Editable date rows, aligned birthdate and complete references on a single standard CV page verified.")

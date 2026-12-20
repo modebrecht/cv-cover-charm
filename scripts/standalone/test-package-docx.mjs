@@ -87,6 +87,7 @@ const long=structuredClone(citrus);
 const sample=long.cv.data.erfahrung[0];
 long.cv.data.erfahrung=Array.from({length:14},(_,i)=>({
   ...sample,id:`citrus-long-${i}`,titel:`Citrus Praxisstation ${String(i+1).padStart(2,'0')}`,
+  beschreibung:`Support, kleine Automatisierungen Nr. ${String(i+1).padStart(2,'0')}`,
 }));
 await importProject(long);
 await citrusCv.getByText("Citrus Praxisstation 14",{exact:true}).waitFor();

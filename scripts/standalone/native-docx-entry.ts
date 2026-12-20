@@ -512,6 +512,15 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
           if (rail && fields.length && fields.every(field=>field.kind==="paragraph" && field.indentMm===5)) {
             row.columnWidthsMm=[rail.label,null];
             for (const field of fields) if (field.kind==="paragraph") field.indentMm=rail.gap;
+            // Browsers paginate a dated CV entry as one unit. Give normal
+            // short rows the same behavior in Word; preserve splittable
+            // native flow for exceptionally long descriptions.
+            if (/\.dateRail$/.test(row.id) &&
+                fields.length<=4 && fields.every(field=>field.kind==="paragraph" &&
+                  field.runs.every(run=>run.style.sizePt<=14) &&
+                  field.runs.map(run=>run.text).join("").length<=450 &&
+                  field.runs.map(run=>run.text).join("").split(/\r?\n/).length<=8))
+              row.rows[0].keepTogether=true;
           }
         }
         if (row.kind!=="paragraph" || row.exactLineHeightPt!==undefined ||
