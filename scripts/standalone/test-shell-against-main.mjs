@@ -141,7 +141,7 @@ try {
         const [nx,ny]=measurements.standalone.body[label];
         return [label,Number(Math.hypot(x-nx,y-ny).toFixed(2))];
       });
-      if (letterVariant) assert.ok(deltas.every(([,delta])=>delta<=2), `${width}px letter anchor deltas: ${JSON.stringify(deltas)}`);
+      assert.ok(deltas.every(([,delta])=>delta<=2), `${width}px ${variant} anchor deltas: ${JSON.stringify(deltas)}`);
       console.log(JSON.stringify({variant,width,within2mm:deltas.filter(([,v])=>v<=2).length,deltas}));
     }
     console.log(JSON.stringify({width,...measurements}));

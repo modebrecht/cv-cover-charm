@@ -20,7 +20,7 @@ with (fitz.open(prefix + "-print.pdf") as web, fitz.open(prefix + ".pdf") as pdf
 
     for pages in zip(w, p, d):
         pixmaps = [page.get_pixmap() for page in pages]
-        for x, y in ((10, 4), (190, 4), (180, 49), (180, 100), (180, 280), (10, 295)):
+        for x, y in ((10, 4), (190, 4), (180, 49), (202, 100), (180, 280), (10, 295)):
             pixels = [pix.pixel(round(x / scale), round(y / scale)) for pix in pixmaps]
             assert max(max(channel) - min(channel) for channel in zip(*pixels)) <= 8, (x, y, pixels)
 
@@ -32,5 +32,6 @@ with (fitz.open(prefix + "-print.pdf") as web, fitz.open(prefix + ".pdf") as pdf
             source, actual = w[0].search_for(label), d[0].search_for(label)
             assert len(source) == len(actual) == 1, label
             offsets[label] = round(math.dist(source[0].tl, actual[0].tl) * scale, 2)
+        assert all(mm <= 2 for mm in offsets.values()), offsets
         print(f"{sum(mm <= 2 for mm in offsets.values())}/{len(offsets)} within 2 mm: {offsets}")
     print(f"{count} pages and sampled paint match; required editable content present.")

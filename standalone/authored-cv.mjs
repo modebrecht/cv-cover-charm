@@ -250,7 +250,13 @@ export function paintClassicCv(page,data,cv) {
   const citrus=cv.template==="citrus";
   page.classList.add("paper-cv-authored",citrus ? "paper-citrus-cv" : "paper-brief-cv");
   const serioes=cv.template==="serioes" || cv.template==="human";
-  if (cv.template==="human") page.classList.add("paper-human-cv");
+  if (cv.template==="human") {
+    page.classList.add("paper-human-cv");
+    // Keep explicit typography and spacing controls in charge of custom layouts.
+    if (cv.sectionGap==null && cv.bodyScale===1 && cv.headingScale===1 &&
+        !Number.isFinite(cv.sectionTitle.sizePx) && !Number.isFinite(cv.sectionTitle.gapPx))
+      page.classList.add("paper-human-stock-rhythm");
+  }
   if (serioes) page.classList.add("paper-serioes-cv");
   if (citrus) {
     const art=node("div","citrus-cv-surface");

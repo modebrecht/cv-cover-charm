@@ -531,10 +531,10 @@ function matchClassicNativePortrait(
   photo.gapMm=surface.photo.gapMm;
   photo.verticalWrapGapMm=1;
   // Human's native profile already supplies the portrait/name leading.
-  // Move the birth-date row up while preserving the first rubric's origin.
+  // Bring the birth-date row and first rubric up to the stock Web rhythm.
   const human=surface.template==="human";
   for (const row of rows) if (row.kind==="paragraph") row.beforeMm=human ? 0 : 4.6;
-  table.afterMm=human ? 12.4 : 7.8;
+  table.afterMm=human ? 8.15 : 7.8;
   const run=title.runs[0];
   run.style={...run.style,allCaps:true,trackingPt:run.style.sizePt*.16};
 }

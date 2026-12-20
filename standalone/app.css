@@ -204,3 +204,8 @@ footer { color: #455569 }
   width:calc(27 * 100cqw / 210); height:calc(16 * 100cqw / 210);
   border-radius:46% 58% 48% 62%; background:color-mix(in srgb,var(--human-paper) 18%,transparent); transform:rotate(6deg);
 }
+
+/* Human's default first rubric follows the portrait without Brief's extra gap. */
+.paper-human-stock-rhythm .brief-cv-header { margin-bottom:0 }
+.paper-human-stock-rhythm .cv-authored-dated { margin-bottom:calc(.16 * 100cqw / 210) }
+.paper-human-stock-rhythm .citrus-cv-language { margin-bottom:calc(.22 * 100cqw / 210) }
