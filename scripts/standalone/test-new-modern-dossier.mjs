@@ -99,7 +99,10 @@ try {
   await page.reload();
   for (const [field,text] of Object.entries(fields)) assert.equal(await page.locator(field).inputValue(),text);
   await page.locator('#preview [data-cv-pagination="ready"]').waitFor();
+  await selectPart("cv");
+  await page.locator("#editor-menu").click();
   await clickDownload("#download","json");
+  await page.locator("#editor-menu").click();
   const saved=parseProject(await readFile(output+".json","utf8"));
   assert.equal(saved.letter.data.empfaengerFirma,"Testwerk GmbH");
   assert.equal(saved.cv.data.person.geburtsdatum,"10.02.2011");
@@ -126,17 +129,26 @@ try {
   for (const token of ["Sekundarschule Testtal","Schnuppertag Testwerk","Spanisch","Modellflug","Sorgfältiges Arbeiten","Jan Testperson"])
     assert.ok(cvPreview.join(" ").includes(token),token);
   assert.ok(!cvPreview.join(" ").includes("Zeichnen"));
-  await clickDownload("#browser-pdf","pdf");
-  await clickDownload("#native-docx","docx");
+  for (const format of ["pdf","docx"]) {
+    await page.locator("#editor-download").click();
+    const dialog=page.getByRole("dialog",{name:"Dossier herunterladen"});
+    await dialog.getByRole("radio",{name:format==="pdf"?/PDF/:/DOCX/}).click();
+    await clickDownload("#export-submit",format);
+    await dialog.waitFor({state:"hidden"});
+  }
 
   await page.locator('[data-cv-form-group="photo"]').locator("..").locator("summary").click();
   await page.locator('#cv-photo').locator("..").getByRole("button",{name:"Foto entfernen"}).click();
   await page.reload();
   await page.locator('#preview [data-document="cover"] img').waitFor();
   assert.equal(await page.locator('#preview [data-document="cv"] img').count(),0);
+  await selectPart("cv");
+  if (!await page.locator("#new").isVisible()) await page.locator("#editor-menu").click();
   await page.locator("#new").click();
   await page.locator("#new-dossier-cancel").click();
   assert.equal(await page.locator("#cover-vorname").inputValue(),"Mira");
+  await selectPart("cv");
+  if (!await page.locator("#new").isVisible()) await page.locator("#editor-menu").click();
   await page.locator("#new").click();
   await clickDownload("#new-dossier-save","previous.json");
   assert.equal(parseProject(await readFile(output+".previous.json","utf8")).cover.data.vorname,"Mira");

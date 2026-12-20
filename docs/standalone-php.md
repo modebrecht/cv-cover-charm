@@ -625,3 +625,11 @@ Die Bilder zeigen noch klare Unterschiede: Unter der Standalone-Startseite sind 
 Der Lebenslauf verwendet neu dieselbe Grundstruktur wie Main: Register «Ausfüllen» und «Gestalten», aufklappbare persönliche Angaben, Foto und Rubriken. Im Gestalten-Register kann der Dokumenttitel ein- oder ausgeblendet werden; Citrus bietet zusätzlich die Rubrikenlinien zum Ein- und Ausschalten. Änderungen wirken sofort in der Web-Ansicht und bleiben nach Neuladen gespeichert. Andere Dossierteile und Inhalte bleiben unverändert.
 
 Bei 390 und 1280 px mit Tastaturwechsel, lokalem Import, Aufklappen und Einstellungen geprüft. Der Bildvergleich importiert jetzt dieselbe vollständige Citrus-JSON in beide Apps statt blosser Übergabe der drei Inhaltsblöcke; damit stimmt auch die Fotoanordnung der CV-Web-Ansicht. Die Register und erste Karte liegen sichtbar näher an Main; Feldreihenfolge, Desktop-Spalten, einige Originalfelder und weitere Gestaltungsoptionen fehlen noch. Neueingabe, Foto, PDF-/Word-Download und 14 Einzeltests bestanden. Technische Aktionen unter der Startseite bleiben noch offen. **0/39 vollständig abgenommen.**
+
+### Startseite ohne technische Bedienleiste
+
+Nach dem Import zeigt die Startseite wie Main nur Blattstapel und Navigation. Die Entwurfs- und JSON-Aktionen sind weiterhin im Editormenü, PDF und DOCX im normalen Downloadfenster. Die Druckvorlage bleibt vorhanden, erzeugt aber keine zweite sichtbare Vorschau unter der Startseite. Fehlermeldungen bleiben auf der Startseite sichtbar.
+
+Gleiche vollständige Citrus-JSON bei 390 und 1280 px in Main und Standalone geöffnet und Startseite, Editor und Downloadfenster erneut verglichen. Der zusätzliche Block unter der Navigation ist weg; Stapel und Navigation behalten exakt ihre Abmessungen. Die Dokument-Miniaturen unterscheiden sich noch: Main zeigt beim importierten Citrus-Beispiel im Stapel eine andere Titelblatt-Anordnung und keinen gefüllten Initialenkreis. Die Einzelansichten und der Stapel müssen getrennt weiter geprüft werden.
+
+Getestet: neuer Entwurf, JSON-Sicherung und Wiederherstellung, Startgesten, Downloadfenster, PDF und editierbares DOCX, Browserdruck mit 3/4/5 Seiten je Testfall und 14 Einzeltests. **0/39 vollständig abgenommen.**

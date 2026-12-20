@@ -35,6 +35,10 @@ try {
         await Promise.all([...document.querySelectorAll(scene+" img")].map(img=>img.decode()));
       },scene);
       assert.match(await stack.textContent(),/Citrus Lebenslauf Test/i);
+      if (!isMain) {
+        assert.equal(await page.locator("#standalone-actions").isVisible(),false);
+        assert.equal(await page.locator("#editor-panel").isVisible(),false);
+      }
       await page.screenshot({path:`${prefix}-${label}-${width}-home.png`,animations:"disabled"});
       measurements[label]={stack:await stack.boundingBox(),nav:await page.getByRole("navigation",{name:"Dossierteile"}).boundingBox()};
       await page.getByRole("button",{name:"Gesamtdossier herunterladen"}).click();

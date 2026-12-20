@@ -25,11 +25,13 @@ await importProject({...fixture,letter:{...fixture.letter,design:{...fixture.let
 assert.equal(await button.isEnabled(),false);
 await importProject(fixture);
 await p.waitForFunction(()=>!document.querySelector("#native-docx").disabled);
+await p.locator('[data-open-part="cover"]').click();
 await p.locator('#cover-beruf').fill('Informatikerin EFZ');
-const [download]=await Promise.all([p.waitForEvent('download',{timeout:10000}).catch(async error=>{console.error(await p.locator("#status").textContent());throw error}),button.click()]);
+await p.locator('#editor-home').click();
+const [download]=await Promise.all([p.waitForEvent('download',{timeout:10000}).catch(async error=>{console.error(await p.locator("#status").textContent());throw error}),button.evaluate(el=>el.click())]);
 assert.equal(download.suggestedFilename(),'cvcc-modern-dossier-beta.docx');
 await download.saveAs(file);
-await p.getByText('Word-Dossier erstellt.').waitFor();
+await p.getByText('Word-Dossier erstellt.').waitFor({state:"attached"});
 const mixed=citrusQaFixture({mixedOnly:true});
 await importProject(mixed);
 await p.locator('#preview [data-document="letter"][data-template="citrus"]').waitFor();
@@ -42,7 +44,7 @@ assert.equal(await card.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(
 assert.equal(await p.locator('#preview [data-document="cv"][data-template="modern"]').count(),1);
 await p.waitForFunction(()=>!document.querySelector("#native-docx").disabled && !document.querySelector("#browser-pdf").disabled);
 for (const [selector,ext] of [['#native-docx','docx'],['#browser-pdf','pdf']]) {
-  const [result]=await Promise.all([p.waitForEvent('download',{timeout:10000}).catch(async error=>{console.error(await p.locator("#status").textContent());throw error}),p.locator(selector).click()]);
+  const [result]=await Promise.all([p.waitForEvent('download',{timeout:10000}).catch(async error=>{console.error(await p.locator("#status").textContent());throw error}),p.locator(selector).evaluate(el=>el.click())]);
   assert.equal(result.suggestedFilename(),"cvcc-dossier-beta."+ext);
   await result.saveAs(file.replace(/\.docx$/,'-mixed.'+ext));
 }
@@ -68,14 +70,19 @@ assert.equal((await citrusCv.locator(".citrus-original-footer").textContent()).t
 const citrusLetter=p.locator('#preview [data-document="letter"][data-template="citrus"]');
 assert.deepEqual(await citrusLetter.locator('[data-citrus-contact-row]').allTextContents(),
   await citrusContact.allTextContents());
-if (process.env.CITRUS_LETTER_SCREENSHOT)
-  await citrusLetter.screenshot({path:process.env.CITRUS_LETTER_SCREENSHOT,animations:"disabled"});
-if (process.env.CITRUS_CV_SCREENSHOT)
-  await citrusCv.screenshot({path:process.env.CITRUS_CV_SCREENSHOT,animations:"disabled"});
+if (process.env.CITRUS_LETTER_SCREENSHOT || process.env.CITRUS_CV_SCREENSHOT) {
+  const proof=await p.addStyleTag({content:"#preview {position:relative;inset:auto;width:min(100%,210mm)}"});
+  try {
+    if (process.env.CITRUS_LETTER_SCREENSHOT)
+      await citrusLetter.screenshot({path:process.env.CITRUS_LETTER_SCREENSHOT,animations:"disabled"});
+    if (process.env.CITRUS_CV_SCREENSHOT)
+      await citrusCv.screenshot({path:process.env.CITRUS_CV_SCREENSHOT,animations:"disabled"});
+  } finally { await proof.evaluate(node=>node.remove()); }
+}
 
 await p.waitForFunction(()=>!document.querySelector("#native-docx").disabled && !document.querySelector("#browser-pdf").disabled);
 for (const [selector,ext] of [['#native-docx','docx'],['#browser-pdf','pdf']]) {
-  const [result]=await Promise.all([p.waitForEvent('download',{timeout:15000}).catch(async error=>{console.error(await p.locator("#status").textContent());throw error}),p.locator(selector).click()]);
+  const [result]=await Promise.all([p.waitForEvent('download',{timeout:15000}).catch(async error=>{console.error(await p.locator("#status").textContent());throw error}),p.locator(selector).evaluate(el=>el.click())]);
   await result.saveAs(file.replace(/\.docx$/,'-citrus.'+ext));
 }
 writeFileSync(file.replace(/\.docx$/,'-citrus-web.json'),
@@ -95,10 +102,10 @@ await p.waitForFunction(()=>document.querySelectorAll('[data-document="cv"][data
 for(let i=1;i<=14;i++)
   assert.equal(await citrusCv.getByText(`Citrus Praxisstation ${String(i).padStart(2,'0')}`,{exact:true}).count(),1);
 const [longCitrusPdf]=await Promise.all([p.waitForEvent('download',{timeout:15000}),
-  p.locator('#browser-pdf').click()]);
+  p.locator('#browser-pdf').evaluate(el=>el.click())]);
 await longCitrusPdf.saveAs(file.replace(/\.docx$/,'-citrus-long.pdf'));
 const [longCitrusDocx]=await Promise.all([p.waitForEvent('download',{timeout:15000}),
-  p.locator('#native-docx').click()]);
+  p.locator('#native-docx').evaluate(el=>el.click())]);
 await longCitrusDocx.saveAs(file.replace(/\.docx$/,'-citrus-long.docx'));
 await p.pdf({path:file.replace(/\.docx$/,'-citrus-long-print.pdf'),printBackground:true,preferCSSPageSize:true});
 const noRules=structuredClone(citrus);
@@ -107,7 +114,7 @@ await importProject(noRules);
 await citrusCv.last().filter({hasText:"Klassenlehrer"}).waitFor();
 assert.equal(await citrusCv.locator('[data-cv-accent="section"]').count(),0);
 const [noRulesDocx]=await Promise.all([p.waitForEvent('download',{timeout:15000}),
-  p.locator('#native-docx').click()]);
+  p.locator('#native-docx').evaluate(el=>el.click())]);
 await noRulesDocx.saveAs(file.replace(/\.docx$/,'-citrus-no-rules.docx'));
 citrus.cv.portableState.layout='modern';
 await importProject(citrus);

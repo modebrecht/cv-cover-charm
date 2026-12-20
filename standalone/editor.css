@@ -13,9 +13,6 @@
     background:color-mix(in oklab,var(--color-accent) 30%,var(--color-background));
   }
   body[data-editor-active] #work-area > :is(#preview-note,#letter-pages-note,#cv-pages-note,footer) { display:none }
-  body[data-editor-active] #preview {
-    position:fixed; inset:0 auto auto -10000px; width:210mm; pointer-events:none;
-  }
   body[data-editor-active] [data-editor-part] > h2 { display:none }
   [data-editor-part="cover"] [data-editor-part]:not([data-editor-part="cover"]),
   [data-editor-part="cv"] [data-editor-part]:not([data-editor-part="cv"]),
@@ -152,3 +149,13 @@
 
 #documents [data-editor-part="cv"] .cv-design-toggle { display:flex; align-items:center; gap:.5rem; padding:.35rem 0 }
 #documents [data-editor-part="cv"] .cv-design-toggle input[type="checkbox"] { appearance:auto; width:1rem; min-height:0; margin:0; padding:0 }
+
+/* Keep the document source measurable and printable without showing the
+   legacy inline form and test/export controls underneath the Main-style home. */
+@media screen {
+  body:not([data-editor-active]) #work-area:not([hidden]) { display:contents }
+  body:not([data-editor-active]) #work-area > :is(.editor-workspace,#standalone-actions,#preview-note,#letter-pages-note,#cv-pages-note,footer) { display:none }
+  #preview { position:fixed; inset:0 auto auto -10000px; width:210mm; pointer-events:none }
+  .home-content > #status:is(:empty,.editor-status-quiet) { display:none }
+  .home-content > #status { margin:0; color:var(--home-muted-fg); font-size:.75rem }
+}

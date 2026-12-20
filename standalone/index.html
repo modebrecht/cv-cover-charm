@@ -43,6 +43,7 @@
     <button type="button" data-open-part="cv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><circle cx="12" cy="9" r="2"/><path d="M8 17a4 4 0 0 1 8 0"/></svg>Lebenslauf</button>
     <button type="button" data-open-part="letter" aria-label="Motivationsschreiben"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-8.97 5.7a2 2 0 0 1-2.06 0L2 6"/></svg><span class="home-short-title">Anschreiben</span><span class="home-long-title">Motivationsschreiben</span></button>
   </nav>
+  <p id="status" role="status"></p>
 </div>
 <main aria-label="Dossier bearbeiten und exportieren" id="work-area" hidden>
 <header class="editor-bar" hidden>
@@ -70,7 +71,6 @@
 <button type="button" id="print" disabled>Drucken / als PDF speichern</button>
 <button type="button" id="docx" disabled>Modern als Word-Textentwurf</button>
 <button type="button" id="native-docx" hidden disabled>Dossier als Word (mit Gestaltung, Beta)</button>
-<p id="status" role="status"></p>
 </section>
 <dialog id="new-dossier-dialog" aria-labelledby="new-dossier-title">
 <h2 id="new-dossier-title">Neues Dossier beginnen?</h2>
@@ -141,6 +141,6 @@
 <p id="cv-pages-note" role="status" hidden></p>
 <p id="letter-pages-note" role="status" hidden></p>
 <aside id="preview-note" hidden>A4-Ansicht für unterstützte Vorlagen. Der Word-Textentwurf enthält nur Modern-Dokumente. Der Word-Textentwurf enthält keine Fotos oder Formatierungen. Der direkte PDF-Download besteht aus Bildern; für markierbaren Text nutze die Druckfunktion.</aside>
-<div id="preview" aria-label="A4-Ansicht"></div>
+<div id="preview" aria-hidden="true" aria-label="A4-Ansicht"></div>
 <footer>PDF- und Word-Downloads mit Gestaltung unterstützen Modern für alle drei Dokumente und Citrus für das Motivationsschreiben.</footer>
 </main><script type="module" src="./app.mjs"></script></body></html>

@@ -46,6 +46,7 @@ async function collect(page,sheet,attribute,picture) {
 async function local(width,url,label,data=fixture) {
   const page=await browser.newPage({viewport:{width,height:1000}});
   await page.goto(url);
+  await page.addStyleTag({content:"#preview {position:relative;inset:auto;width:min(100%,210mm)}"});
   await page.locator("#load").setInputFiles({name:"citrus.json",mimeType:"application/json",
     buffer:Buffer.from(JSON.stringify(data))});
   const result=await collect(page,'#preview .paper-cover-authored','data-cover-block',prefix ? `${prefix}-${label}-${width}.png` : null);

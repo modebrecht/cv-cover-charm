@@ -32,6 +32,7 @@ async function sample(page,rootSelector,badgeSelector,photo) {
 async function local(url,width,variant,data=fixture) {
   const page=await browser.newPage({viewport:{width,height:920}});
   await page.goto(url);
+  await page.addStyleTag({content:"#preview {position:relative;inset:auto;width:min(100%,210mm)}"});
   await page.locator("#load").setInputFiles({name:"citrus.json",mimeType:"application/json",
     buffer:Buffer.from(JSON.stringify(data))});
   const r=await sample(page,'#preview .paper-cover-authored','[data-cover-block="lehrbeginn"]',
