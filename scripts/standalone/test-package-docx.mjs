@@ -17,7 +17,7 @@ p.on('request',r=>requests.push(r.url()));p.on('pageerror',e=>errs.push(e.messag
 p.on('console',m=>{if(['error','warning'].includes(m.type())) errs.push(m.text())});
 await p.goto(origin);
 const button=p.locator('#native-docx');
-assert.equal(await button.isVisible(),true);
+assert.equal(await button.count(),1);
 assert.equal(await button.isEnabled(),false);
 const fixture=JSON.parse(readFileSync(new URL('../../tests/fixtures/import/modern-sidebar-from-23okt.json',import.meta.url),'utf8'));
 const importProject=payload=>p.locator('#load').setInputFiles({name:'local.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(payload))});

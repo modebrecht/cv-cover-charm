@@ -1,0 +1,69 @@
+/* Home shell from src/routes/index.tsx; document/editor styles stay separate. */
+:root {
+  --color-background: oklch(1 0 0);
+  --color-accent: oklch(0.968 0.007 247.896);
+  --color-border: oklch(0.929 0.013 255.508);
+  --home-primary: oklch(0.208 0.042 265.755);
+  --home-fg: oklch(0.129 0.042 264.695);
+  --home-muted-fg: oklch(0.554 0.046 257.417);
+  background:linear-gradient(to bottom,var(--color-background) 70%,color-mix(in oklab,var(--color-accent) 20%,white));
+}
+.home-sr-only { position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap }
+.home-bar { border-bottom:1px solid color-mix(in oklab,var(--color-border) 70%,transparent);
+  background:color-mix(in oklab,var(--color-background) 95%,transparent); box-shadow:0 1px 2px rgb(0 0 0 / .05) }
+.home-bar-inner { box-sizing:border-box; max-width:72rem; margin:auto; display:flex; gap:.5rem; align-items:center; padding:.625rem .75rem }
+.home-bar button,.home-nav button { margin:0; cursor:pointer; color:var(--home-fg); font-weight:600 }
+.home-bar button:focus-visible,.home-nav button:focus-visible { outline:2px solid oklch(.704 .04 256.788); outline-offset:2px }
+.home-bar .home-open { margin-right:auto; background:var(--color-accent); font-size:.875rem; min-height:2.75rem }
+.home-bar .home-download { display:grid; place-items:center; width:2.75rem; height:2.75rem; padding:0;
+  background:var(--home-primary); color:white }
+.home-bar .home-download:disabled { background:var(--color-accent); color:var(--home-muted-fg); cursor:not-allowed }
+.home-download svg { width:1.25rem; height:1.25rem }
+.home-content { box-sizing:border-box; width:100%; max-width:96rem; margin:auto; display:flex; flex-direction:column; gap:1rem; padding:1rem .75rem }
+.home-scene { --paper-width:794px; --paper-height:1123px }
+.home-paper { container-type:inline-size }
+.home-paper .paper { margin:0 }
+.home-paper > img { display:block; width:100%; height:100%; object-fit:fill }
+.home-nav { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.375rem; margin:auto; width:100%; max-width:36rem; user-select:none }
+.home-nav button { min-width:0; min-height:2.75rem; display:flex; flex-direction:column; justify-content:center; align-items:center;
+  gap:.25rem; padding:.5rem .375rem; border:1px solid color-mix(in oklab,var(--color-border) 80%,transparent); border-radius:.5rem;
+  background:var(--color-background); font-size:.75rem; line-height:1rem; box-shadow:0 1px 2px rgb(0 0 0 / .05) }
+.home-nav button:hover { background:var(--color-accent); border-color:color-mix(in oklab,var(--home-primary) 40%,transparent) }
+.home-nav svg { flex:none; width:1rem; height:1rem; color:color-mix(in oklab,var(--home-primary) 75%,transparent) }
+.home-long-title { display:none }
+@media (min-width:370px) { .home-nav button { flex-direction:row; gap:.375rem } }
+@media (min-width:640px) {
+  .home-bar-inner { padding-inline:1.5rem }
+  .home-content { gap:1.25rem; padding:2rem 1.5rem }
+  .home-nav { gap:.625rem }
+  .home-short-title { display:none }
+  .home-long-title { display:inline }
+}
+@media (min-width:1024px) { .home-content { padding-block:2.25rem } }
+@media print { .home-content,.home-bar { display:none !important } }
+body { min-height:100vh }
+.home-bar .home-open { display:inline-flex; align-items:center; gap:.5rem; background:var(--color-background);
+  border:1px solid var(--color-border); font-weight:500; padding:0 .75rem }
+.home-open svg { width:1.25rem; height:1.25rem }
+#home-theme { display:grid; place-items:center; padding:0; width:2.5rem; height:2.5rem;
+  border:1px solid var(--color-border); background:var(--color-background) }
+#home-theme svg { width:1rem; height:1rem }
+#home-theme[data-theme-mode="light"] :is([data-theme-icon="grey"],[data-theme-icon="dark"]),
+#home-theme[data-theme-mode="grey"] :is([data-theme-icon="light"],[data-theme-icon="dark"]),
+#home-theme[data-theme-mode="dark"] :is([data-theme-icon="light"],[data-theme-icon="grey"]) { display:none }
+@media (min-width:640px) { #home-theme { width:2.25rem; height:2.25rem } }
+:root[data-home-theme="grey"] {
+  --color-background:oklch(.945 .006 255); --color-border:oklch(.865 .011 255);
+  --color-accent:oklch(.9 .013 255);
+}
+:root[data-home-theme="dark"] {
+  --color-background:oklch(.265 .009 255); --color-border:oklch(.44 .011 255);
+  --color-accent:oklch(.375 .013 255); --home-fg:oklch(.95 .006 255); --home-muted-fg:oklch(.76 .01 255);
+}
+[data-editor-part] { scroll-margin-top:1rem }
+
+.home-download span { display:none }
+@media (min-width:768px) {
+  .home-bar .home-download { display:flex; width:auto; gap:.5rem; padding:0 .75rem; font-size:.875rem; font-weight:500 }
+  .home-download span { display:inline }
+}

@@ -1,0 +1,86 @@
+const motion = ["--stack-pan-x", "--stack-pan-y", "--stack-pitch", "--stack-yaw"];
+const sheetPart = (scene, x, y) => document.elementsFromPoint(x,y)
+  .map(hit=>hit.closest("[data-stack-part]")).find(sheet=>scene.contains(sheet))?.dataset.stackPart;
+
+/** Same hit-testing and pan/tilt as Main, using a copy of the measured A4 page. */
+export function connectHomeStack(scene, preview, openPart) {
+  const sheets = [...scene.querySelectorAll("[data-stack-part]")];
+  let gesture, activation, frame = 0, lastType = "";
+  const width = () => scene.style.setProperty("--scene-to-paper",String(scene.clientWidth/794));
+  const sync = () => {
+    frame=0;
+    for (const sheet of sheets) {
+      const part=sheet.dataset.stackPart;
+      const source=preview.querySelector(`[data-document="${part}"]`);
+      const paper=sheet.querySelector(".home-paper");
+      if (source) {
+        const copy=source.cloneNode(true);
+        // Authored standalone papers contain no SVG URL references.
+        // Keep document anchors unique when one paper is shown twice.
+        for (const node of [copy,...copy.querySelectorAll("[id]")]) node.removeAttribute("id");
+        paper.replaceChildren(copy);
+        sheet.dataset.stackSource="saved";
+      } else if (sheet.dataset.stackSource!=="example") {
+        const image=new Image();
+        image.src=`./example-${part}.svg`;
+        image.alt="";
+        image.draggable=false;
+        paper.replaceChildren(image);
+        sheet.dataset.stackSource="example";
+      }
+    }
+  };
+  const observer=new ResizeObserver(width);
+  observer.observe(scene);
+  width();
+  const changes=new MutationObserver(()=>{
+    if (!frame) frame=requestAnimationFrame(sync);
+  });
+  changes.observe(preview,{childList:true,subtree:true,attributes:true});
+  sync();
+  const reset=()=>{
+    delete scene.dataset.activeSheet;
+    for (const key of motion) scene.style.removeProperty(key);
+  };
+  function follow(e) {
+    if (!e.isPrimary || e.pointerType!=="mouse" && gesture?.id!==e.pointerId) return;
+    const b=scene.getBoundingClientRect();
+    if (!b.width || !b.height) return;
+    const normal=(offset,length)=>Math.max(-1,Math.min(1,offset/length*2-1));
+    const x=normal(e.clientX-b.left,b.width),y=normal(e.clientY-b.top,b.height);
+    [`${x*8}px`,`${y*5}px`,`${y*-5}deg`,`${x*7}deg`]
+      .forEach((value,i)=>scene.style.setProperty(motion[i],value));
+    const part=sheetPart(scene,e.clientX,e.clientY);
+    if (part) scene.dataset.activeSheet=part;
+    else if (e.pointerType==="mouse") delete scene.dataset.activeSheet;
+    if (gesture?.id===e.pointerId && Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)>9)
+      gesture.dragged=true;
+  }
+  scene.addEventListener("pointermove",follow);
+  scene.addEventListener("pointerdown",e=>{
+    if (!e.isPrimary||e.button!==0) return;
+    const part=sheetPart(scene,e.clientX,e.clientY);
+    lastType=e.pointerType;
+    activation=null;
+    gesture=part ? {part,id:e.pointerId,x:e.clientX,y:e.clientY,time:e.timeStamp} : null;
+    if (lastType!=="mouse") follow(e);
+  });
+  scene.addEventListener("pointerup",e=>{
+    if (!e.isPrimary) return;
+    if (gesture?.id===e.pointerId && !gesture.dragged &&
+        Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)<=9 &&
+        (e.pointerType==="mouse" || e.timeStamp-gesture.time<=450)) activation=gesture.part;
+    gesture=null;
+    if (e.pointerType!=="mouse") reset();
+  });
+  scene.addEventListener("click",()=>{
+    const part=activation;
+    activation=null;
+    if (part) openPart(part);
+  });
+  scene.addEventListener("contextmenu",e=>{
+    if (lastType==="touch" || lastType==="pen") {e.preventDefault();gesture=null;activation=null}
+  });
+  scene.addEventListener("pointercancel",()=>{gesture=null;activation=null;reset()});
+  scene.addEventListener("pointerleave",()=>{gesture=null;reset()});
+}

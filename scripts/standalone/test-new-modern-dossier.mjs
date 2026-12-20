@@ -24,7 +24,7 @@ try {
   const noDemo=/Lea Müller|Dorfstrasse 12|Beispiel AG/;
   await page.goto(url);
   assert.equal(await page.locator("#download").isEnabled(),false);
-  await page.locator("#new").click();
+  await page.locator('[data-open-part="cover"]').click();
   assert.equal(await page.locator("#new-dossier-dialog").isVisible(),false);
   assert.equal(await page.locator("#documents section").count(),3);
   assert.equal(await page.locator("#cover-vorname").inputValue(),"");

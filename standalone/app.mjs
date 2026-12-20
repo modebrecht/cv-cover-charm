@@ -1,3 +1,4 @@
+import {connectHomeStack} from "./home-stack.mjs";
 import {templateSupported} from "./template-support.mjs";
 import {paginateVisibleModernLetter} from "./paginate-modern-letter.mjs";
 import {createModernTextDocx,DOCX_MIME} from "./docx.mjs";
@@ -7,8 +8,31 @@ import {CV_LISTS,createBlankModernProject,editCvList,parseProject,setText,serial
 
 const storageKey = "cvcc-standalone:v1:" + new URL("./", location.href).pathname;
 const input = document.querySelector("#load");
+document.querySelector("#home-open").addEventListener("click",()=>input.click());
+const homeDownload = document.querySelector("#home-download");
+homeDownload.addEventListener("click",()=>document.querySelector("#standalone-actions").scrollIntoView({block:"start"}));
 const download = document.querySelector("#download");
 const status = document.querySelector("#status");
+const workArea = document.querySelector("#work-area");
+const theme = document.querySelector("#home-theme");
+const themeNames={light:"Hell",grey:"Grau",dark:"Dunkel"};
+const themeOrder=Object.keys(themeNames);
+const themeStorageKey=storageKey+":theme";
+function applyHomeTheme(mode) {
+  const current=themeOrder.includes(mode) ? mode : "light";
+  const next=themeOrder[(themeOrder.indexOf(current)+1)%themeOrder.length];
+  document.documentElement.dataset.homeTheme=current;
+  theme.dataset.themeMode=current;
+  theme.dataset.nextTheme=next;
+  theme.setAttribute("aria-label",`Darstellung ${themeNames[current]}. Zu ${themeNames[next]} wechseln`);
+}
+try { applyHomeTheme(localStorage.getItem(themeStorageKey)); }
+catch { applyHomeTheme("light"); }
+theme.addEventListener("click",()=>{
+  const next=theme.dataset.nextTheme;
+  applyHomeTheme(next);
+  try { localStorage.setItem(themeStorageKey,next); } catch {}
+});
 const documents = document.querySelector("#documents");
 const basicContact=[
   ["Vorname","vorname"],["Nachname","nachname"],["Adresse","adresse"],["PLZ und Ort","plzOrt"],
@@ -82,11 +106,12 @@ function refreshPreview() {
   nativeDocx.disabled = !hasNativePackage || !allSupported || count !== 3 || nativeBusy;
   browserPdf.disabled = !hasBrowserPdf || !allSupported || count !== 3 || !coverModel || pdfBusy;
   previewNote.hidden = count === 0;
+  homeDownload.disabled = count !== 3 || (browserPdf.disabled && nativeDocx.disabled);
 }
 print.addEventListener("click",()=>{ if(!print.disabled) window.print(); });
 let project = null;
 let loadRevision = 0;
-const announce = message => { status.textContent = message; };
+const announce = message => { if (message) workArea.hidden=false; status.textContent = message; };
 function saveLocal(next, message) {
   project = next;
   try { localStorage.setItem(storageKey, serializeProject(project)); announce(message); }
@@ -246,11 +271,13 @@ function render() {
   refreshPreview();
   download.disabled = project === null;
   if (!project) return;
+  workArea.hidden=false;
   for (const [part,title,fields] of schemas) {
     if (!Object.hasOwn(project,part)) continue;
     const section = document.createElement("section");
     const heading = document.createElement("h2");
     heading.textContent = title;
+    section.dataset.editorPart=part;
     section.append(heading);
     for (const [label,...path] of fields) {
       const parent = path.slice(0,-1).reduce((obj,key) => obj?.[key], project[part].data);
@@ -317,12 +344,12 @@ function saveProjectJson() {
 }
 download.addEventListener("click",saveProjectJson);
 const newDialog=document.querySelector("#new-dossier-dialog");
-function startBlankProject() {
+function startBlankProject(part="cover") {
   ++loadRevision;
   input.value="";
   saveLocal(createBlankModernProject(),"Leeres Modern-Dossier angelegt.");
   render();
-  document.querySelector("#cover-vorname")?.focus();
+  focusPart(part);
 }
 document.querySelector("#new").addEventListener("click",()=>{
   if (project) newDialog.showModal();
@@ -385,6 +412,23 @@ nativeDocx.addEventListener("click", async () => {
     refreshPreview();
   }
 });
+function focusPart(part) {
+  const section=[...documents.children].find(el=>el.dataset.editorPart===part);
+  if (!section) {
+    announce("Dieser Dossierteil ist im geöffneten Zwischenstand nicht vorhanden.");
+    status.scrollIntoView({block:"center"});
+    return;
+  }
+  section.scrollIntoView({block:"start"});
+  section.querySelector("input,textarea")?.focus({preventScroll:true});
+}
+function openPart(part) {
+  if (project) focusPart(part);
+  else startBlankProject(part);
+}
+for (const button of document.querySelectorAll("[data-open-part]"))
+  button.addEventListener("click",()=>openPart(button.dataset.openPart));
+connectHomeStack(document.querySelector("[data-dossier-sheet-stack]"),preview,openPart);
 try {
   const saved = localStorage.getItem(storageKey);
   if (saved !== null) {
