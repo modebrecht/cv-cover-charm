@@ -14,6 +14,7 @@ const browser=await chromium.launch(process.env.CHROMIUM_BIN ? {executablePath:p
 const fixture=["brief-cv","serioes-cv","human-cv"].includes(variant) ? briefCvQaFixture("standard",variant.split("-")[0]) : citrusQaFixture();
 if (variant==="legacy") fixture.cover.layout=modernQaFixture().cover.layout;
 if (variant==="brief") {fixture.cover.template="brief";fixture.cover.data.beruf="Brief Titelblatt Test";}
+if (variant==="warm2") {fixture.cover.template="warm2";fixture.cover.data.beruf="Warm 2 Titelblatt Test";}
 if (variant==="human") {fixture.cover.template="human";fixture.cover.data.beruf="Human Titelblatt Test";}
 if (variant==="serioes") {fixture.cover.template="serioes";fixture.cover.data.beruf="Seriös Titelblatt Test";}
 if (variant==="brief-letter") {fixture.letter.design.template="brief";fixture.letter.data.betreff="Brief Motivationsschreiben Test";}
@@ -57,13 +58,13 @@ try {
       await page.screenshot({path:`${prefix}-${label}-${width}-home.png`,animations:"disabled"});
       measurements[label]={stack:await stack.boundingBox(),nav:await page.getByRole("navigation",{name:"Dossierteile"}).boundingBox()};
       const cover=stack.locator(isMain?"[data-cover-template][data-cover-text-contract]":".paper-cover-authored");
-      if (["serioes","human"].includes(variant)) await cover.screenshot({path:`${prefix}-${label}-${width}-sheet.png`,animations:"disabled"});
+      if (["serioes","human","warm2"].includes(variant)) await cover.screenshot({path:`${prefix}-${label}-${width}-sheet.png`,animations:"disabled"});
       measurements[label].cover=await cover.evaluate((root,isMain)=>{
         const key=isMain?"data-block-id":"data-cover-block";
         const scale=210/root.offsetWidth;
-        return Object.fromEntries(["foto","beruf","kicker","name","kontakt","beilagen"].map(id=>{
+        return Object.fromEntries(["foto","beruf","kicker","name","kontakt","beilagen","eyebrow","lehrbeginn"].map(id=>{
           const el=root.querySelector(`[${key}="${id}"]`);
-          return [id,[el.offsetLeft*scale,el.offsetTop*scale,el.offsetWidth*scale]];
+          return [id,el ? [el.offsetLeft*scale,el.offsetTop*scale,el.offsetWidth*scale] : null];
         }));
       },isMain);
       if (variant==="legacy" && !isMain) {
@@ -83,7 +84,7 @@ try {
       await page.keyboard.press("Escape");
       await dialog.waitFor({state:"hidden"});
       const navigation=page.getByRole("navigation",{name:"Dossierteile"});
-      await navigation.getByRole(isMain ? "link" : "button",{name:(variant==="brief-letter" || letterVariant) ? "Motivationsschreiben" : "Lebenslauf",exact:true}).click();
+      await navigation.getByRole(isMain ? "link" : "button",{name:variant==="warm2" ? "Titelblatt" : (variant==="brief-letter" || letterVariant) ? "Motivationsschreiben" : "Lebenslauf",exact:true}).click();
       await page.locator(isMain ? "[data-editor-preview-viewport]" : ".editor-preview").first().waitFor();
       await page.evaluate(()=>document.fonts.ready.then(()=>true));
       if ((letterVariant || ["brief-cv","serioes-cv","human-cv"].includes(variant))) {
@@ -122,6 +123,12 @@ try {
         await cvSheet.screenshot({path:`${prefix}-${label}-${width}-sheet.png`,animations:"disabled"});
       }
       await page.screenshot({path:`${prefix}-${label}-${width}-cv.png`,animations:"disabled"});
+      if (variant==="warm2") {
+        const viewport=page.locator(isMain?"[data-editor-preview-viewport]":".editor-preview").first();
+        if (width===390) await page.getByRole("button",{name:"Formular",exact:true}).click();
+        const sheet=viewport.locator(isMain?"[data-cover-template][data-cover-text-contract]":".paper-cover-authored").first();
+        await sheet.screenshot({path:`${prefix}-${label}-${width}-sheet.png`,animations:"disabled"});
+      }
       assert.deepEqual(errors,[]);
       await page.close();
     }
@@ -129,10 +136,12 @@ try {
       assert.deepEqual(measurements.standalone[key],measurements.main[key],width+"px "+key);
     }
     assert.equal(measurements.standalone.dialog.width,measurements.main.dialog.width);
-    if (["legacy","brief","serioes","human"].includes(variant)) for (const id of (["serioes","human"].includes(variant)
+    if (["legacy","brief","serioes","human","warm2"].includes(variant)) for (const id of (variant==="warm2"
+      ? ["foto","beruf","eyebrow","name","lehrbeginn","kontakt","beilagen"] : ["serioes","human"].includes(variant)
       ? ["foto","beruf","kicker","name","kontakt","beilagen"] : ["foto","beruf","kicker","name","kontakt"])) {
       const expected=measurements.main.cover[id];
       const actual=measurements.standalone.cover[id];
+      assert.ok(expected && actual,`${width}px ${variant} cover frame missing: ${id}`);
       assert.ok(actual.every((x,i)=>Math.abs(x-expected[i])<=2),
         `${width}px ${variant} ${id} geometry: Main ${expected}, Standalone ${actual}`);
     }

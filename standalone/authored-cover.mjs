@@ -26,6 +26,21 @@ function marker(list,index) {
 export function paintAuthoredCover(page, model) {
   page.classList.add("paper-cover-authored");
   page.style.backgroundColor = model.colors.bg;
+  if (model.template==="warm2") {
+    // The two visible Main fields share a clipped canopy.
+    const layer=document.createElement("div");
+    layer.dataset.coverSurface="warm2";
+    layer.setAttribute("aria-hidden","true");
+    const canopy=document.createElement("div");
+    canopy.dataset.freshCoverField="primary";
+    const corner=document.createElement("div");
+    corner.dataset.freshCoverField="secondary";
+    layer.style.setProperty("--cover-primary",model.colors.primary);
+    layer.style.setProperty("--cover-secondary",model.colors.secondary);
+    canopy.append(corner);
+    layer.append(canopy);
+    page.append(layer);
+  }
   if (model.citrusCard) {
     // Match Main's permanent Citrus surface, independent of editable blocks.
     page.style.backgroundImage = `linear-gradient(155deg, ${model.colors.primary}, ${model.colors.secondary})`;
@@ -84,7 +99,7 @@ export function paintAuthoredCover(page, model) {
         if (st.borderWidth > 0) el.style.boxShadow = `0 0 0 ${mm(st.borderWidth)} ${st.borderColor}`;
       } else if (photo && model.initials && !src) {
         el.textContent = model.initials;
-        if (["brief","serioes","human"].includes(model.template) && st.borderWidth!==0)
+        if (["brief","serioes","human","warm2"].includes(model.template) && st.borderWidth!==0)
           el.style.border=`${mm(25.4/96)} solid ${st.color}`;
         Object.assign(el.style,{
           display:"grid",placeItems:"center",color:st.color,backgroundColor:st.fill ?? "transparent",

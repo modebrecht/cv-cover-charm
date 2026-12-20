@@ -1,7 +1,7 @@
 import {HUMAN,registeredAppCvProfile,registeredAppLetterProfile} from "../../src/lib/docx-next/templates";
 import {paintDefaultCompactMasthead} from "../../src/lib/docx-next/compact-masthead";
 import {recommendedHeaderPatchForTemplate} from "../../src/lib/template-chrome";
-import {hasUserStyle} from "../../src/components/cover/user-style-precedence";
+import {hasUserStyle,type UserStyledBlock} from "../../src/components/cover/user-style-precedence";
 import {fitScaledCitrusAttachmentHeading} from "./citrus-scaled-cover";
 import {TEMPLATES,type TemplateId} from "../../src/components/cover/types";
 import {coverTemplateSlots} from "../../src/components/cover/template-slots";
@@ -22,7 +22,7 @@ import {dossierPhotoRatio,dossierPhotoCropStyle} from "../../src/lib/dossier-pho
 import {dossierContactFromCv} from "../../src/lib/dossier-contact-data";
 import {cvBodyData} from "../../src/lib/dossier-body-contact";
 import {cvPersonalInfoLines,cvPersonalInfoRows} from "../../src/lib/cv-personal-info";
-import {dossierInteriorColors} from "../../src/components/cover/fresh-template-registry";
+import {dossierInteriorColors,FRESH_TEMPLATE_REGISTRY} from "../../src/components/cover/fresh-template-registry";
 import {defaultCvLayoutForTemplate,normalizeCvSectionGapMm} from "../../src/components/cv/layout";
 import {normalizedCoverLabels,coverTextRole,coverTextPresentationForDocx} from "../../src/components/cover/presentation";
 import {resolveColor} from "../../src/components/cover/layouts";
@@ -117,13 +117,13 @@ async function measureSupportedNativeCover(cover:DossierAppSnapshot["cover"]) {
     (cover.data.showBetriebOnCover!==false || !["empfaenger","anTitel"].includes(block.id)) &&
     (cover.data.showBeilagenOnCover!==false || !["beilagen","beilagenTitel"].includes(block.id)));
   try {
-    const fonts=await prepareBriefFontProfile(visible,["serioes","human"].includes(cover.template)
-      ? [400,500,600,650,700,800] : [400,600,650,700,800],{allowItalic:cover.template==="human"});
+    const fonts=await prepareBriefFontProfile(visible,["serioes","human","warm2"].includes(cover.template)
+      ? [400,500,600,650,700,800] : [400,600,650,700,800],{allowItalic:cover.template==="human",allowInlineTitle:cover.template==="warm2"});
     try {
       fonts.verify();
       const packet=captureCoverTextMetrics(measured,cover.fontScale,fonts.profile);
-      if (cover.template === "citrus") {
-        // Citrus uses the same measured anchor flow and ink envelopes as Main.
+      if (cover.template === "citrus" || cover.template==="warm2") {
+        // Use the same measured anchor flow and effective ink envelopes as Main.
         packet.anchorFlow=captureCoverAnchorFlow(blocks,cover.fontScale);
         const inkBlocks=blocks.map(block=>{
           const {style,paintOpacity}=coverTextPresentationForDocx(block,cover.template,cover.colors);
@@ -619,20 +619,42 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     ...(alignNativeCv && authored?.photo.position==="sidebar" ? {cvPhotoComposition:"ordinary-picture" as const} : {}),
     ...(sharedLetter ? {letterFlowComposition:"source-lines-with-recipient-guard" as const} : {}),
   };
-  const model = (() => {
+  const model = await (async () => {
     if (mixed || standaloneClassicCv(source.cv.design.template)) {
       // Main composes each mixed dossier part natively. Reuse the Modern
       // cover/CV options and apply the same CV spacing below.
+      const authoredCover=(input:typeof source, metrics:Awaited<ReturnType<typeof measureSupportedNativeCover>>)=>buildDossierDocModel(input,{
+        exportPart:"cover",...(metrics ? {
+          coverComposition:"authored-frames" as const,coverTextMetrics:metrics,
+          ...(!["serioes","human"].includes(input.cover.template) ? {coverBadgePlacement:"body" as const} : {}),
+        } : {}),
+      });
       let cover;
       try {
-        cover=buildDossierDocModel(source,{exportPart:"cover",...(coverMetrics ? {
-          coverComposition:"authored-frames" as const,coverTextMetrics:coverMetrics,
-          ...(!["serioes","human"].includes(source.cover.template) ? {coverBadgePlacement:"body" as const} : {}),
-        } : {})});
-      } catch (error) {
-        explainCoverGeometryFailure(error);
-        coverMetrics=undefined;
-        cover=buildDossierDocModel(source,{exportPart:"cover"});
+        cover=authoredCover(source,coverMetrics);
+      } catch (firstError) {
+        let error=firstError;
+        // Main's Warm 2 date can straddle the teal/amber seam. Editable Word
+        // text has no reliable backdrop alpha across that seam. Retry with
+        // opaque ink only for a stock date, without moving it or editing JSON.
+        if (source.cover.template==="warm2" && String(error).includes(
+            "translucent header text no longer fits its stationery region: cover.ortDatum")) {
+          const date=source.cover.blocks.find(b=>b.id==="ortDatum");
+          if (date && !hasUserStyle(date,"opacity")) {
+            const exactDate:UserStyledBlock={...date,style:{...date.style,opacity:1},
+              userStyleKeys:[...((date as UserStyledBlock).userStyleKeys ?? []),"opacity"]};
+            const adjusted={...source,cover:{...source.cover,blocks:source.cover.blocks.map(b=>b===date ? exactDate : b)}};
+            try {
+              const metrics=await measureSupportedNativeCover(adjusted.cover);
+              if (metrics) cover=authoredCover(adjusted,metrics);
+            } catch (retryError) {error=retryError;}
+          }
+        }
+        if (!cover) {
+          explainCoverGeometryFailure(error);
+          coverMetrics=undefined;
+          cover=authoredCover(source,undefined);
+        }
       }
       let nativeLetter=buildDossierDocModel(source,{exportPart:"letter"});
       const plainStationery=["brief","serioes","human"].includes(letter?.design.template ?? "");
@@ -1118,7 +1140,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   return blob;
 }
 
-export const standaloneTemplateChoices = TEMPLATES
+export const standaloneTemplateChoices = [...new Map([...TEMPLATES,...FRESH_TEMPLATE_REGISTRY].map(t=>[t.id,t])).values()]
   .map(({id,name,description})=>({id,name,description}))
   .sort((a,b)=>a.name.localeCompare(b.name,"de",{sensitivity:"base"}));
 

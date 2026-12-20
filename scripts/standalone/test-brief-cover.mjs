@@ -9,7 +9,7 @@ const {chromium}=await import(process.env.PLAYWRIGHT_MODULE
   ? pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href : "playwright");
 const browser=await chromium.launch(process.env.CHROMIUM_BIN ? {executablePath:process.env.CHROMIUM_BIN} : {});
 const fixture=citrusQaFixture();
-const templateName=({serioes:"Seriös",human:"Human",brief:"Brief"})[variant];
+const templateName=({serioes:"Seriös",human:"Human",brief:"Brief",warm2:"Warm 2"})[variant];
 const profession=templateName+" Titelblatt Test";
 fixture.cover.template=variant;
 fixture.cover.data.beruf=profession;
@@ -39,12 +39,12 @@ try {
     await brief.click();
     await sheet.getByText(profession,{exact:true}).waitFor();
     const render=p.locator('.editor-preview [data-document="cover"]');
-    assert.equal(await render.evaluate(el=>getComputedStyle(el).backgroundColor),variant==="human"?"rgb(253, 246, 240)":"rgb(255, 255, 255)");
+    assert.equal(await render.evaluate(el=>getComputedStyle(el).backgroundColor),({human:"rgb(253, 246, 240)",warm2:"rgb(255, 250, 242)"})[variant] ?? "rgb(255, 255, 255)");
     assert.equal(await render.locator('[data-cover-surface="citrus-card"]').count(),0);
     const photo=render.locator('[data-cover-block="foto"]');
     if (photoMode==="photo") {
       assert.ok(await photo.getByRole("img",{name:"Bewerbungsfoto"}).evaluate(img=>img.complete&&img.naturalWidth>0));
-    } else {
+    } else if (variant!=="warm2") {
       assert.equal(await photo.evaluate(el=>getComputedStyle(el).borderTopStyle),"solid");
     }
     if (variant==="brief") {
@@ -55,6 +55,9 @@ try {
         assert.equal(await shape.evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(231, 211, 196)");
         assert.equal(await shape.evaluate(el=>getComputedStyle(el).borderTopLeftRadius),"9999px");
       }
+    } else if (variant==="warm2") {
+      const surface=render.locator('[data-cover-surface="warm2"]');
+      assert.equal(await surface.locator("[data-fresh-cover-field]").count(),2);
     } else {
       assert.equal(await render.locator('[data-cover-block="decor-top-band"]').evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(30, 58, 95)");
       assert.equal(await render.locator('[data-cover-block="decor-bottom-band"]').count(),1);

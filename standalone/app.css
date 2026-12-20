@@ -209,3 +209,16 @@ footer { color: #455569 }
 .paper-human-stock-rhythm .brief-cv-header { margin-bottom:0 }
 .paper-human-stock-rhythm .cv-authored-dated { margin-bottom:calc(.16 * 100cqw / 210) }
 .paper-human-stock-rhythm .citrus-cv-language { margin-bottom:calc(.22 * 100cqw / 210) }
+
+/* Warm 2's original fresh-cover fields, relative to the responsive A4 sheet. */
+[data-cover-surface="warm2"] { position:absolute; inset:0; overflow:hidden; pointer-events:none }
+[data-cover-surface="warm2"] [data-fresh-cover-field] { position:absolute }
+[data-cover-surface="warm2"] [data-fresh-cover-field="primary"] {
+  overflow:hidden; inset:0 0 auto; height:calc(94 * 100cqw / 210); border-radius:0 0 calc(72 * 100cqw / 210) 0;
+  background:linear-gradient(128deg,rgb(255 255 255 / .07), transparent 58%), var(--cover-primary);
+}
+[data-cover-surface="warm2"] [data-fresh-cover-field="secondary"] {
+  top:0; right:0; width:calc(76 * 100cqw / 210); height:calc(74 * 100cqw / 210);
+  border-radius:0 0 0 calc(38 * 100cqw / 210); opacity:.92;
+  background:linear-gradient(145deg,rgb(255 255 255 / .07),transparent 72%),var(--cover-secondary);
+}
