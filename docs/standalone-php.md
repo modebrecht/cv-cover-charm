@@ -553,3 +553,9 @@ Citrus → Modern → Citrus im Browser bei 390 und 1280 px geprüft, inklusive 
 Die Web-Ansicht übernimmt für «Lehrbeginn» dieselbe dezente Deckkraft, Strichstärke und Zeilenhöhe wie Main; explizit gespeicherte Werte gehen vor. Vergleich mit Main (edd62e1) anhand desselben Musterdossiers: Die Abweichung der Pillenbreite sank am Desktop von 3,50 mm auf 0,02 mm; bei 390 px Bildschirmbreite beträgt sie 0,07 mm. Position und Höhe stimmen in beiden Ansichten bis auf weniger als 0,08 mm überein. Vorher/Nachher und Main als Screenshots geprüft.
 
 Direkter PDF- und editierbarer DOCX-Export mit 110 % bleiben bei drei Seiten; das Titelblatt beider Dateien wurde visuell geprüft (DOCX in LibreOffice). Pakettest, 14 Einzeltests und manueller Überlappungstest bestanden. Andere Titelblatt-Schriftdetails und Microsoft Word bleiben offen. **0/39 vollständig abgenommen.**
+
+### Citrus: Typografie von Überzeile, Berufstitel und Name
+
+Die drei Titeltexte verwenden in Standalone dieselben Gewichte, Laufweiten und Zeilenhöhen wie Main; gespeicherte Elementwerte behalten Vorrang. Mit identischem Citrus-Standarddossier (Main edd62e1) auf Handy und Desktop geprüft. Grösster Versatz unter den drei Textanfängen am Desktop: von 8,69 mm auf 0,08 mm, am Handy nach der Änderung 0,32 mm. Seitenbilder vor und nach der Änderung direkt mit Main verglichen. Die bestehende Lehrbeginn-Messung bleibt grün.
+
+Die Dossier-Exporte und der 110-%-Fall mit drei Seiten funktionieren weiterhin, inklusive Gegenprobe mit einer echten Überlappung. Das Titelblatt im gerasterten PDF und im LibreOffice-DOCX visuell geprüft. Die DOCX-Geometrie wurde nicht geändert. Standard-Pakettest und 14 Einzeltests bestanden. Randbeschriftungen und Word-Abnahme bleiben offen. **0/39 vollständig abgenommen.**

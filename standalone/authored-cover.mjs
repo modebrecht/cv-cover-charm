@@ -97,6 +97,7 @@ export function paintAuthoredCover(page, model) {
         fontWeight:st.weight,fontStyle:st.italic ? "italic" : "normal",
         textDecoration:st.underline ? "underline" : "none",textTransform:st.uppercase ? "uppercase" : "none",
         letterSpacing:`${st.tracking}em`,fontFamily:st.fontFamily,whiteSpace:"pre-wrap",
+        ...(st.textWrap ? {textWrap:st.textWrap} : {}),
         minHeight:mm(Math.max(st.h ?? 0,validPhoto(block.src) ? st.w*(st.ratio ?? 0.6) : 0)),
       });
       if (st.borderWidth > 0 || validPhoto(block.src)) {

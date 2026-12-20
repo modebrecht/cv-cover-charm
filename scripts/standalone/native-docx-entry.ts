@@ -653,9 +653,26 @@ export function modernAuthoredCover(raw: unknown) {
           opacity:hasUserStyle(block,"opacity") ? st.opacity : t.mutedOpacity,
         };
       }
+      let textWrap: "balance" | undefined;
+      if (cover.template === "citrus" && block.kind === "text" &&
+          ["kicker","beruf","name"].includes(block.id)) {
+        // Main measures the authored geometry, then applies its role CSS to
+        // the text. Keep that distinction for the static Web/PDF path.
+        const {typography:t,headingStyle:h,accentTreatment:a}=dossierThemeFor(cover.template);
+        const name=block.id==="name", heading=block.id==="kicker";
+        st={
+          ...st,
+          weight:hasUserStyle(block,"weight") ? st.weight : name ? t.nameWeight : heading ? h.weight : t.subtitleWeight,
+          tracking:hasUserStyle(block,"tracking") ? st.tracking : name ? t.nameTrackingEm : heading ? h.trackingEm : t.subtitleTrackingEm,
+          lineHeight:hasUserStyle(block,"lineHeight") ? st.lineHeight : name ? t.nameLineHeight : heading ? h.lineHeight : t.subtitleLineHeight,
+          uppercase:heading && !hasUserStyle(block,"uppercase") ? h.uppercase : st.uppercase,
+          opacity:heading && !hasUserStyle(block,"opacity") ? st.opacity*a.opacity : st.opacity,
+        };
+        textWrap="balance";
+      }
       return {
         ...block,y,size,
-        style:{...st,fontFamily:FONT_STACKS[st.font],color:resolveColor(st.color,colors),
+        style:{...st,textWrap,fontFamily:FONT_STACKS[st.font],color:resolveColor(st.color,colors),
           bg:st.bg ? resolveColor(st.bg,colors) : null, fill:st.fill ? resolveColor(st.fill,colors) : null,
           borderColor:resolveColor(st.borderColor ?? st.color,colors),
           gradFrom:st.gradFrom ? resolveColor(st.gradFrom,colors) : null,
