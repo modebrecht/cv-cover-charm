@@ -577,3 +577,9 @@ Bei 390 und 1280 px geprüft: Tastaturbedienung, sofortige Web-Ansicht, Neuladen
 Für die Citrus-Kontaktvariante ersetzt der Standalone-Export den alten ganzseitigen Rahmen durch die originale Papierfarbe, den Kontaktbalken, den dezenten Verlauf der ersten Seite und die kompakte Verlaufsleiste unten. Bei einer leeren Fusszeile wird der Kontaktname nicht mehr wiederholt. Text und Kontaktfelder bleiben editierbar; die Abmessungen des Textbereichs wurden nicht verändert. Andere Kopfmodi und Varianten mit aktivem Rahmen bleiben unverändert.
 
 Im direkten Seitenbildvergleich der gemischten Vorlage und beim Citrus-Standard geprüft. Browserdruck und LibreOffice-DOCX stimmen an acht Farbmesspunkten überein; 6/6 Text- und 5/5 Kontaktpositionen liegen innerhalb von 2 mm (max. 1,52 mm). Standard und gemischte Dossiers behalten drei Seiten, der lange Citrus-Lebenslauf vier. Die direkte PDF-Datei zeigt die Fussleiste etwas blasser als der Browserdruck. Mehrseitiger Citrus-Brief, Microsoft Word und die vollständige Abnahme bleiben offen. **0/39 vollständig abgenommen.**
+
+### Citrus: dreiseitiger Brief und Direkt-PDF-Fussleiste
+
+Die feine obere Kante der Citrus-Fussleiste wird als eigenes Element gezeichnet. So hellt der Direkt-PDF-Export nicht mehr die ganze Leiste auf. Die Farben an beiden Leistenenden stimmen im Standardmuster mit dem Browserdruck auf rund einen RGB-Wert überein; die Antialiasing-Kante kann weiterhin leicht abweichen.
+
+Im langen Citrus-Brief behalten Browserdruck und DOCX (LibreOffice) die gleichen Seitenumbrüche: Absätze 1–15, 16–36 und 37–40. Alle 40 Absatzanfänge liegen innerhalb von 2 mm, maximal 1,50 mm. Sichtprüfung der ersten Seite und Folgeseite im Direkt-PDF und LibreOffice, dazu Farbmessungen auf allen drei Briefseiten: Verlauf nur auf der ersten Seite, Kontaktbalken und korrekte Fussleiste auf allen Seiten. Standard-Paket, Mobil-Export und 14 Einzeltests bestanden. **0/39 vollständig abgenommen.**

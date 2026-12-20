@@ -164,6 +164,8 @@ footer { color: #455569 }
     calc(7 * 100cqw / 210) 0 0 color-mix(in srgb,var(--citrus-chrome-paper) 48%,transparent);
   transform:translateY(-50%) rotate(24deg); opacity:.25;
 }
-.citrus-original-footer {
-  box-shadow:inset 0 calc(.35 * 100cqw / 210) 0 color-mix(in srgb,var(--citrus-chrome-paper) 48%,transparent);
+.citrus-original-footer::before {
+  content:""; position:absolute; inset:0 0 auto;
+  height:calc(.35 * 100cqw / 210); pointer-events:none;
+  background:color-mix(in srgb,var(--citrus-chrome-paper) 48%,transparent);
 }

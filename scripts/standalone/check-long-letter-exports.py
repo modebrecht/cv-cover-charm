@@ -59,22 +59,26 @@ def compare_positions(web_path, docx_path):
     print(f"{len(distances)}/40 paragraph anchors within 2 mm; max {max(distances):.2f} mm.")
 
 
-def verify_citrus_footer(path, indices, *, auto_name=True):
+def verify_citrus_paint(path, indices):
     import fitz
 
     mm = 25.4 / 72
     with fitz.open(path) as pdf:
-        for index in indices:
+        for n, index in enumerate(indices):
             page = pdf[index-1]
             names = [box for box in page.search_for("Lea Müller")
                      if (page.rect.y1 - box.y0) * mm < 8]
-            assert len(names) == int(auto_name), (path, index, "unexpected compact footer name")
-            if not auto_name:
-                continue
-            assert names[0].y1 <= page.rect.y1, (path, index, "footer name clipped")
-            body = [box for n in range(1, 41)
-                    for box in page.search_for(f"Absatz Test {n:02}:")]
-            assert max(box.y1 for box in body) < names[0].y0, (path, index, "footer overlaps body")
+            assert not names, (path, index, "unexpected compact footer name")
+            raster = page.get_pixmap()
+            def pixel(x, y):
+                return raster.pixel(round(x / mm), round(y / mm))
+            assert pixel(18, 5)[1] < 135, (path, index, "contact band missing")
+            assert (pixel(18, 38)[1] < 245) == (n == 0), (
+                path, index, "Citrus opening fade must appear only on page 1"
+            )
+            assert pixel(18, 295)[1] - pixel(190, 295)[1] > 45, (
+                path, index, "reverse footer gradient missing"
+            )
 
 
 if __name__ == "__main__":
@@ -82,11 +86,17 @@ if __name__ == "__main__":
     parser.add_argument("web_print", type=Path)
     parser.add_argument("writer_pdf", type=Path)
     parser.add_argument("--citrus", action="store_true")
+    parser.add_argument("--direct-pdf", type=Path,
+                        help="Also verify the Citrus paint on the browser's direct PDF download")
     args = parser.parse_args()
+    if args.direct_pdf and not args.citrus:
+        parser.error("--direct-pdf requires --citrus")
     # Web editor order is cover/CV/letter. The editable export follows Main.
     verify(args.web_print, [3, 4, 5])
     verify(args.writer_pdf, [2, 3, 4])
     compare_positions(args.web_print, args.writer_pdf)
     if args.citrus:
-        verify_citrus_footer(args.web_print, [3, 4, 5], auto_name=False)
-        verify_citrus_footer(args.writer_pdf, [2, 3, 4])
+        verify_citrus_paint(args.web_print, [3, 4, 5])
+        verify_citrus_paint(args.writer_pdf, [2, 3, 4])
+        if args.direct_pdf:
+            verify_citrus_paint(args.direct_pdf, [2, 3, 4])
