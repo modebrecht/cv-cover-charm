@@ -1,3 +1,4 @@
+import {coverTransferSource,transferToCover} from "./cover-transfer.mjs";
 import {connectEditorView} from "./editor-view.mjs";
 import {connectHomeStack} from "./home-stack.mjs";
 import {templateSupported} from "./template-support.mjs";
@@ -361,6 +362,36 @@ function renderCoverAttachments() {
   draw();
   return list;
 }
+function refreshCoverTransfer() {
+  const card=document.querySelector("#cover-transfer-card");
+  if (!card) return;
+  const {personalSource,applicationSource}=coverTransferSource(project);
+  card.hidden=!personalSource && !applicationSource;
+  card.querySelector("[data-personal-source]").textContent="Persönliche Angaben: " + (personalSource ?? "noch nicht verfügbar");
+  card.querySelector("[data-application-source]").textContent="Betrieb und Bewerbung: " + (applicationSource ?? "noch nicht verfügbar");
+}
+function renderCoverTransfer() {
+  const card=document.createElement("div");
+  card.id="cover-transfer-card";
+  // Constant static controls only; imported values go through textContent.
+  card.innerHTML='<div class="cover-transfer-title"><strong>Vom Dossier übernehmen</strong><button type="button" id="cover-transfer">Alles übernehmen</button></div><div data-personal-source></div><div data-application-source></div><div role="status" data-transfer-note hidden></div>';
+  card.querySelector("button").addEventListener("click",()=>{
+    const {personalSource,applicationSource}=coverTransferSource(project);
+    if (!personalSource && !applicationSource) return;
+    const details=[...documents.querySelector('[data-editor-part="cover"]').querySelectorAll("details")].map(el=>el.open);
+    const scroll=document.querySelector("[data-editor-form-scroll]");
+    const top=scroll?.scrollTop ?? 0;
+    saveLocal(transferToCover(project),"Änderung im Browser gespeichert.");
+    render();
+    documents.querySelector('[data-editor-part="cover"]').querySelectorAll("details").forEach((el,i)=>{el.open=details[i]});
+    if (scroll) scroll.scrollTop=top;
+    const note=document.querySelector("[data-transfer-note]");
+    note.textContent="Angaben aus dem Dossier übernommen.";
+    note.hidden=false;
+    document.querySelector("#cover-transfer").focus({preventScroll:true});
+  });
+  return card;
+}
 function render() {
   documents.replaceChildren();
   refreshPreview();
@@ -392,6 +423,7 @@ function render() {
       section.append(card);
     }
     if (grouped) {
+      groups.application.append(renderCoverTransfer());
       groups.employer.append(coverVisibility("showBetriebOnCover", project.cover.data.showBetriebOnCover === true));
       groups.attachments.append(coverVisibility("showBeilagenOnCover", project.cover.data.showBeilagenOnCover !== false),
         renderCoverAttachments());
@@ -434,6 +466,7 @@ function render() {
     }
     documents.append(section);
   }
+  refreshCoverTransfer();
 }
 input.addEventListener("change", async () => {
   const revision = ++loadRevision;
@@ -625,6 +658,7 @@ function focusPart(part) {
     status.scrollIntoView({block:"center"});
     return;
   }
+  if (part==="cover") refreshCoverTransfer();
   editorView.show(part);
 }
 function openPart(part) {

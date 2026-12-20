@@ -15,8 +15,10 @@ try {
     page.on("pageerror",error=>errors.push(error.message));
     page.on("request",req=>{if(!req.url().startsWith(url)&&!/^(blob|data):/.test(req.url()))outbound.push(req.url())});
     await page.goto(url);
+    const fixture=citrusQaFixture();
+    fixture.letter.data.betreff="Bewerbung um eine Lehrstelle als QA Beruf";
     await page.locator("#load").setInputFiles({name:"citrus.json",mimeType:"application/json",
-      buffer:Buffer.from(JSON.stringify(citrusQaFixture()))});
+      buffer:Buffer.from(JSON.stringify(fixture))});
     await page.locator('[data-open-part="cover"]').click();
     await page.waitForFunction(()=>location.hash==="#titelblatt");
     const form=page.locator("#editor-form-toggle");
@@ -38,6 +40,14 @@ try {
       await zoom.selectOption("auto");
     }
     await form.click();
+    const transfer=page.getByRole("button",{name:"Alles übernehmen"});
+    assert.notEqual(await page.locator("#cover-beruf").inputValue(),"QA Beruf");
+    await transfer.click();
+    await preview.getByText("QA Beruf",{exact:true}).waitFor();
+    assert.equal(await page.locator("#cover-beruf").inputValue(),"QA Beruf");
+    assert.equal(await transfer.evaluate(el=>document.activeElement===el),true);
+    assert.equal(await page.locator("#cover-lehrbetrieb").inputValue(),fixture.letter.data.empfaengerFirma);
+    if(prefix) await page.screenshot({path:`${prefix}-transfer-${width}.png`,animations:"disabled"});
     await page.locator("#cover-beruf").fill("Prüfung Editor");
     await preview.getByText("Prüfung Editor",{exact:true}).waitFor();
     await page.getByText("Firma / Lehrbetrieb",{exact:true}).click();

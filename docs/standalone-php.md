@@ -517,3 +517,9 @@ Bei 390 und 1280 px direkt mit dem Main-Titelblatt-Editor verglichen. Der Rahmen
 Firma, Ansprechperson und Betriebsadresse sind bearbeitbar. «Auf Titelblatt anzeigen» blendet den Betrieb oder die Beilagen unabhängig aus, ohne Inhalte zu löschen. Die Beilagen können wie in Main ergänzt, sortiert und entfernt werden. Alte JSON-Dateien ohne diese Liste behalten ihre Standardbeilagen; eine ausdrücklich leere Liste bleibt leer.
 
 Live-Ansicht und lokales Speichern bei 390 und 1280 px mit Citrus getestet, inklusive Ein- und Ausblenden, Sortieren und Neuladen. Modern-Blanco- und PDF-/DOCX-Pakettests sowie 13 Einzeltests bestanden. Die Datenübernahme aus anderen Dossierteilen und «Gestalten» sind noch offen. **0/39 vollständig abgenommen.**
+
+### Titelblatt: «Alles übernehmen»
+
+Übernimmt auf Klick die persönlichen Angaben aus dem Lebenslauf, ergänzt fehlende Angaben aus dem Motivationsschreiben und übernimmt Betrieb und Lehrberuf aus dem Motivationsschreiben. Ein lokal eingebettetes Lebenslauffoto kann mit übernommen werden. Leere Quellen überschreiben keine Eingaben; Lehrbeginn, Beilagen und Gestaltung werden nicht geändert. Der Knopf zeigt die vorhandenen Quellen an und ist bei leerem Dossier ausgeblendet.
+
+Paketierter Editor mit Citrus bei 390 und 1280 px geprüft: Übernahme ändert Formular und Blatt; Tastaturfokus bleibt am Knopf. Modern-Leerentwurf, PDF-/DOCX-Pakettests und 14 Einzeltests bestanden. «Gestalten» und vollständige Vorlagenabnahme bleiben offen. **0/39 vollständig abgenommen.**
