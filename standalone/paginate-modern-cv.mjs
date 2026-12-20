@@ -1,3 +1,4 @@
+import {standaloneClassicCv} from "./template-support.mjs";
 const mm = value => `${value*100/210}cqw`;
 export const CV_PAGE_LIMIT=5;
 const overflow = () => new Error("Ein Lebenslauf-Abschnitt passt nicht vollständig auf eine A4-Seite. Nutze «Drucken / als PDF speichern».");
@@ -7,7 +8,7 @@ const overflow = () => new Error("Ein Lebenslauf-Abschnitt passt nicht vollstän
 export function paginateModernCv(page, pageHeight, pageLimit) {
   const geometry = JSON.parse(page.dataset.cvContinuation);
   const stories = [...page.querySelectorAll(":scope > [data-cv-story]")];
-  const classic=["citrus","brief"].includes(page.dataset.template);
+  const classic=standaloneClassicCv(page.dataset.template);
   if (page.querySelector(":scope > .cv-authored-photo") || stories.length !== (classic ? 1 : 2)) throw overflow();
   const continuation = page.cloneNode(false);
   const rail = page.querySelector(".cv-authored-rail")?.cloneNode(false);

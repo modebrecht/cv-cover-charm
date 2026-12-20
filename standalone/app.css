@@ -182,3 +182,6 @@ footer { color: #455569 }
 .paper-brief-cv .citrus-cv-bullet { line-height:calc(4.55 * 100cqw / 210); gap:calc(2.34 * 100cqw / 210) }
 .paper-brief-cv .cv-authored-dated { margin-bottom:calc(.75 * 100cqw / 210) }
 .paper-brief-cv .citrus-cv-pill { display:inline-block; padding:calc(1 * 100cqw / 210) calc(3 * 100cqw / 210); border-radius:999px; background:#eef0f2 }
+
+.paper-serioes-cv .cv-authored-dated { margin-bottom:calc(.315 * 100cqw / 210) }
+.paper-serioes-cv .citrus-cv-rubric-rule { opacity:.5 }

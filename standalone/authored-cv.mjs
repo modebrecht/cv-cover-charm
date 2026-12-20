@@ -1,3 +1,4 @@
+import {standaloneClassicCv} from "./template-support.mjs";
 import {paintChrome} from "./authored-letter.mjs";
 
 import {citrusDateRailMm,citrusLanguageRailMm} from "./citrus-cv-rails.mjs";
@@ -40,7 +41,7 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false) {
       marginBottom:Number.isFinite(custom.gapPx)
         ? px(Math.max(0,Math.min(100,custom.gapPx))*d) : mm(citrus ? .27 : .6*d),
     });
-    if ((citrus || cv.template==="brief") && cv.headingRule==="full") {
+    if (standaloneClassicCv(cv.template) && cv.headingRule==="full") {
       const headingRow=node("div","citrus-cv-rubric-row");
       headingRow.dataset.cvRubricRow="";
       heading.dataset.cvSectionTitle="";
@@ -89,7 +90,7 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false) {
       }
     } else if (fields) {
       group.classList.add("cv-authored-dated");
-      if (["citrus","brief"].includes(cv.template)) applyCitrusRail(group,citrusDateRailMm);
+      if (standaloneClassicCv(cv.template)) applyCitrusRail(group,citrusDateRailMm);
       const body=node("div","cv-authored-entry-body");
       const date=node("p","paper-line",fields.date);
       date.dataset.cvEntry="date";
@@ -103,12 +104,12 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false) {
         body.append(field);
       }
       group.append(date,body);
-    } else if (["citrus","brief"].includes(cv.template) && key==="sprachen") {
+    } else if (standaloneClassicCv(cv.template) && key==="sprachen") {
       group.classList.add("citrus-cv-language");
       applyCitrusRail(group,citrusLanguageRailMm);
       const language=cv.languages?.[i];
       group.append(node("p","paper-line",language?.name),node("p","paper-line",language?.level));
-    } else if (["citrus","brief"].includes(cv.template) && ["staerken","hobbys"].includes(key)) {
+    } else if (standaloneClassicCv(cv.template) && ["staerken","hobbys"].includes(key)) {
       group.classList.add("cv-authored-bullet","citrus-cv-bullet");
       const bullet=node("span","","•");
       bullet.setAttribute("aria-hidden","true");
@@ -248,6 +249,8 @@ export function paintAuthoredCv(page,data,cv) {
 export function paintClassicCv(page,data,cv) {
   const citrus=cv.template==="citrus";
   page.classList.add("paper-cv-authored",citrus ? "paper-citrus-cv" : "paper-brief-cv");
+  const serioes=cv.template==="serioes";
+  if (serioes) page.classList.add("paper-serioes-cv");
   if (citrus) {
     const art=node("div","citrus-cv-surface");
     art.setAttribute("aria-hidden","true");
@@ -286,7 +289,7 @@ export function paintClassicCv(page,data,cv) {
     Object.assign(title.style,citrus
       ? {fontSize:px(cv.titleSizePx*.9*1.22),marginBottom:mm(2.8*.9*1.22)}
       : {
-        fontSize:px(cv.titleSizePx*.995),marginBottom:px(cv.titleGapPx*.995),
+        fontSize:px(cv.titleSizePx*(serioes ? .9 : .995)),marginBottom:px(cv.titleGapPx*(serioes ? .9 : .995)),
         color:cv.docTitleStyle.color ?? cv.palette.muted,opacity:cv.docTitleStyle.color ? 1 : .85,
         fontWeight:cv.docTitleStyle.bold===false ? "400" : "700",
         fontStyle:cv.docTitleStyle.italic ? "italic" : "normal",
@@ -298,7 +301,7 @@ export function paintClassicCv(page,data,cv) {
     const name=node("p","citrus-cv-name",data.name);
     const namePt=!citrus && photo && !cv.nameStyle?.fontSizePt &&
       Array.from(data.name).length>27 ? Math.min(19.5,cv.namePt) : cv.namePt;
-    Object.assign(name.style,{fontSize:pt(namePt*(citrus ? .9 : .995)),...(citrus ? {} : {color:cv.palette.ink,letterSpacing:"-.02em"}),
+    Object.assign(name.style,{fontSize:pt(namePt*((citrus || serioes) ? .9 : .995)),...(citrus ? {} : {color:cv.palette.ink,letterSpacing:"-.02em"}),
       fontWeight:cv.nameStyle?.bold===undefined?"750":cv.nameStyle.bold?"700":"400",
       fontStyle:cv.nameStyle?.italic?"italic":"normal",textDecoration:cv.nameStyle?.underline?"underline":"none"});
     identity.append(name);

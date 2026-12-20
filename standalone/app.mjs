@@ -1,7 +1,7 @@
 import {coverTransferSource,transferToCover} from "./cover-transfer.mjs";
 import {connectEditorView} from "./editor-view.mjs";
 import {connectHomeStack} from "./home-stack.mjs";
-import {templateSupported} from "./template-support.mjs";
+import {templateSupported,standaloneClassicCv} from "./template-support.mjs";
 import {paginateVisibleModernLetter} from "./paginate-modern-letter.mjs";
 import {createModernTextDocx,DOCX_MIME} from "./docx.mjs";
 import {paginateVisibleModernCv} from "./paginate-modern-cv.mjs";
@@ -86,7 +86,7 @@ function refreshPreview() {
   catch { announce("Das gespeicherte Brieflayout konnte nicht übernommen werden."); }
   const allSupported = templateSupported("cover",selected?.cover?.template) &&
     templateSupported("cv",selected?.cv?.design?.template) &&
-    (!["citrus","brief"].includes(selected?.cv?.design?.template) || !!cvModel) &&
+    (!standaloneClassicCv(selected?.cv?.design?.template) || !!cvModel) &&
     templateSupported("letter",selected?.letter?.design?.template);
   const count = renderDocuments(preview,selected,coverModel,cvModel,letterModel) || 0;
   cvPagesNote.hidden=true;
@@ -508,7 +508,7 @@ function drawCvDesign(panel) {
   const design=project.cv.design;
   toggle("cv-design-title","Dokumenttitel anzeigen",design.showDocumentTitle!==false,
     "showDocumentTitle",value=>value);
-  if (["citrus","brief"].includes(design.template))
+  if (standaloneClassicCv(design.template))
     toggle("cv-design-rule","Rubrikenlinien anzeigen",design.headingRule!=="none","headingRule",value=>value?"full":"none");
 }
 

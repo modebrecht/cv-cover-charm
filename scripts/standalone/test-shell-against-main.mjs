@@ -11,7 +11,7 @@ if (![mainUrl,staticUrl].every(url=>url?.endsWith("/")) || !prefix)
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE
   ? pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href : "playwright");
 const browser=await chromium.launch(process.env.CHROMIUM_BIN ? {executablePath:process.env.CHROMIUM_BIN} : {});
-const fixture=variant==="brief-cv" ? briefCvQaFixture() : citrusQaFixture();
+const fixture=["brief-cv","serioes-cv"].includes(variant) ? briefCvQaFixture("standard",variant==="serioes-cv"?"serioes":"brief") : citrusQaFixture();
 if (variant==="legacy") fixture.cover.layout=modernQaFixture().cover.layout;
 if (variant==="brief") {fixture.cover.template="brief";fixture.cover.data.beruf="Brief Titelblatt Test";}
 if (variant==="serioes") {fixture.cover.template="serioes";fixture.cover.data.beruf="Seriös Titelblatt Test";}
@@ -41,7 +41,7 @@ try {
         await document.fonts.ready;
         await Promise.all([...document.querySelectorAll(scene+" img")].map(img=>img.decode()));
       },scene);
-      assert.match(await stack.textContent(),variant==="brief-cv" ? /Brief Lebenslauf Test/i : /Citrus Lebenslauf Test/i);
+      assert.match(await stack.textContent(),variant==="serioes-cv" ? /Seriös Lebenslauf Test/i : variant==="brief-cv" ? /Brief Lebenslauf Test/i : /Citrus Lebenslauf Test/i);
       if (!isMain) {
         assert.equal(await page.locator("#standalone-actions").isVisible(),false);
         assert.equal(await page.locator("#editor-panel").isVisible(),false);
@@ -78,7 +78,7 @@ try {
       await navigation.getByRole(isMain ? "link" : "button",{name:["brief-letter","serioes-letter"].includes(variant) ? "Motivationsschreiben" : "Lebenslauf",exact:true}).click();
       await page.locator(isMain ? "[data-editor-preview-viewport]" : ".editor-preview").first().waitFor();
       await page.evaluate(()=>document.fonts.ready.then(()=>true));
-      if (["brief-cv","serioes-letter"].includes(variant)) {
+      if (["brief-cv","serioes-letter","serioes-cv"].includes(variant)) {
         if (width===390) await page.getByRole("button",{name:"Formular",exact:true}).click();
         const viewport=page.locator(isMain ? "[data-editor-preview-viewport]" : ".editor-preview").first();
         const cvSheet=viewport.locator(variant==="serioes-letter"

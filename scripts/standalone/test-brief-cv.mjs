@@ -3,12 +3,12 @@ import {pathToFileURL} from "node:url";
 import {resolve} from "node:path";
 import {briefCvQaFixture} from "./brief-cv-qa-fixture.mjs";
 
-const [url,output,variant]=process.argv.slice(2);
+const [url,output,variant,template="brief"]=process.argv.slice(2);
 if (!url?.endsWith("/") || !output) throw Error("Pass the local standalone URL and a result prefix.");
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE
   ? pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href : "playwright");
 const browser=await chromium.launch(process.env.CHROMIUM_BIN ? {executablePath:process.env.CHROMIUM_BIN} : {});
-const fixture=briefCvQaFixture(variant);
+const fixture=briefCvQaFixture(variant,template);
 try {
   for (const width of [390,1280]) {
     const p=await browser.newPage({viewport:{width,height:920}});
@@ -18,15 +18,15 @@ try {
     await p.goto(url);
     await p.locator("#load").setInputFiles({name:"brief.json",mimeType:"application/json",
       buffer:Buffer.from(JSON.stringify(fixture))});
-    const sheet=p.locator('#preview [data-document="cv"][data-template="brief"]');
-    await sheet.getByText("Brief Lebenslauf Test",{exact:true}).waitFor();
+    const sheet=p.locator(`#preview [data-document="cv"][data-template="${template}"]`);
+    await sheet.getByText(fixture.cv.data.titel,{exact:true}).waitFor();
     await p.locator('[data-open-part="cv"]').click();
     await p.getByRole("tab",{name:"Gestalten"}).click();
     const title=p.locator("#cv-design-title");
     await title.uncheck();
-    assert.equal(await sheet.getByText("Brief Lebenslauf Test",{exact:true}).count(),0);
+    assert.equal(await sheet.getByText(fixture.cv.data.titel,{exact:true}).count(),0);
     await title.check();
-    await sheet.getByText("Brief Lebenslauf Test",{exact:true}).waitFor();
+    await sheet.getByText(fixture.cv.data.titel,{exact:true}).waitFor();
     const render=p.locator('.editor-preview [data-document="cv"]').first();
     await render.locator(".citrus-cv-name").waitFor();
     assert.equal(await render.locator(".citrus-cv-surface").count(),0);
@@ -49,5 +49,5 @@ try {
     assert.deepEqual(outbound,[]);
     await p.close();
   }
-  console.log("PASS: Brief CV import, title settings, live preview, PDF and editable DOCX.");
+  console.log(`PASS: ${template} CV import, title settings, live preview, PDF and editable DOCX.`);
 } finally {await browser.close();}

@@ -1,12 +1,12 @@
 import {citrusQaFixture} from "./citrus-qa-fixture.mjs";
 
-export function briefCvQaFixture(variant) {
+export function briefCvQaFixture(variant,template="brief") {
   const dossier=citrusQaFixture();
-  dossier.cover.template="brief";
-  dossier.letter.design.template="brief";
-  dossier.cv.design.template="brief";
+  dossier.cover.template=template;
+  dossier.letter.design.template=template;
+  dossier.cv.design.template=template;
   dossier.cv.design.colors={};
-  dossier.cv.data.titel="Brief Lebenslauf Test";
+  dossier.cv.data.titel=template==="serioes" ? "Seriös Lebenslauf Test" : "Brief Lebenslauf Test";
   if (variant==="long") {
     const sample=dossier.cv.data.erfahrung[0];
     dossier.cv.data.erfahrung=Array.from({length:14},(_,i)=>({
