@@ -26,6 +26,9 @@ try {
     const panel=page.locator('#editor-panel [data-editor-part="letter"]');
     const preview=page.locator(".editor-preview");
     await preview.locator('[data-document="letter"][data-template="modern"]').waitFor();
+    const imported=await page.evaluate(()=>JSON.parse(localStorage.getItem(
+      "cvcc-standalone:v1:" + new URL("./",location.href).pathname)));
+
     const fill=panel.getByRole("tab",{name:"Ausfüllen"});
     const design=panel.getByRole("tab",{name:"Gestalten"});
     const subject=panel.locator("#letter-betreff");
@@ -49,7 +52,7 @@ try {
       "cvcc-standalone:v1:" + new URL("./",location.href).pathname)));
     assert.deepEqual(persisted.letter.data,draft.letter.data);
     assert.deepEqual(persisted.cv,draft.cv);
-    assert.deepEqual(persisted.cover,draft.cover);
+    assert.deepEqual(persisted.cover,imported.cover);
     assert.equal(persisted.letter.design.template,"citrus");
     assert.notEqual(persisted.letter.design.colors.primary,"#223344");
     assert.equal(persisted.chrome.sync,false);

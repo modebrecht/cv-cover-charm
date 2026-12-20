@@ -5,6 +5,9 @@ export function citrusQaFixture({mixedOnly=false}={}) {
   const fixture=modernQaFixture();
   const mixed=structuredClone(fixture);
   mixed.cover.template='citrus';
+  // Base Citrus QA measures stock geometry, not the source fixture's imported
+  // hand-positioned Modern blocks. Legacy layout compatibility is tested separately.
+  mixed.cover.layout={};
   mixed.cover.colors.citrus={primary:'#b94a60',secondary:'#efa63a',bg:'#fffdf9'};
   mixed.cover.data.beruf='Citrus Titelblatt Test';
   mixed.letter.design.template='citrus';

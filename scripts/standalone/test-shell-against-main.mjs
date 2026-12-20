@@ -1,15 +1,17 @@
 import assert from "node:assert/strict";
 import {pathToFileURL} from "node:url";
 import {resolve} from "node:path";
+import {modernQaFixture} from "./modern-qa-fixture.mjs";
 import {citrusQaFixture} from "./citrus-qa-fixture.mjs";
 
-const [mainUrl,staticUrl,prefix]=process.argv.slice(2);
+const [mainUrl,staticUrl,prefix,variant]=process.argv.slice(2);
 if (![mainUrl,staticUrl].every(url=>url?.endsWith("/")) || !prefix)
   throw Error("Pass both local application root URLs and a screenshot path prefix.");
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE
   ? pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href : "playwright");
 const browser=await chromium.launch(process.env.CHROMIUM_BIN ? {executablePath:process.env.CHROMIUM_BIN} : {});
 const fixture=citrusQaFixture();
+if (variant==="legacy") fixture.cover.layout=modernQaFixture().cover.layout;
 const scene="[data-dossier-sheet-stack]";
 try {
   for (const width of [390,1280]) {
@@ -41,6 +43,23 @@ try {
       }
       await page.screenshot({path:`${prefix}-${label}-${width}-home.png`,animations:"disabled"});
       measurements[label]={stack:await stack.boundingBox(),nav:await page.getByRole("navigation",{name:"Dossierteile"}).boundingBox()};
+      const cover=stack.locator(isMain?"[data-cover-template][data-cover-text-contract]":".paper-cover-authored");
+      measurements[label].cover=await cover.evaluate((root,isMain)=>{
+        const key=isMain?"data-block-id":"data-cover-block";
+        const scale=210/root.offsetWidth;
+        return Object.fromEntries(["foto","beruf","kicker","name","kontakt","beilagen"].map(id=>{
+          const el=root.querySelector(`[${key}="${id}"]`);
+          return [id,[el.offsetLeft*scale,el.offsetTop*scale,el.offsetWidth*scale]];
+        }));
+      },isMain);
+      if (variant==="legacy" && !isMain) {
+        const draft=await page.evaluate(()=>JSON.parse(localStorage.getItem("cvcc-standalone:v1:"+
+          new URL("./",location.href).pathname)));
+        assert.equal(draft.cover.layout.citrus.foto.x,fixture.cover.layout.foto.x);
+        assert.deepEqual(draft.cover.data,fixture.cover.data);
+        assert.deepEqual(draft.cv,fixture.cv);
+        assert.deepEqual(draft.letter,fixture.letter);
+      }
       await page.getByRole("button",{name:"Gesamtdossier herunterladen"}).click();
       const dialog=page.getByRole("dialog");
       await dialog.waitFor();
@@ -61,6 +80,12 @@ try {
       assert.deepEqual(measurements.standalone[key],measurements.main[key],width+"px "+key);
     }
     assert.equal(measurements.standalone.dialog.width,measurements.main.dialog.width);
+    if (variant==="legacy") for (const id of ["foto","beruf","kicker","name","kontakt"]) {
+      const expected=measurements.main.cover[id];
+      const actual=measurements.standalone.cover[id];
+      assert.ok(actual.every((x,i)=>Math.abs(x-expected[i])<=2),
+        `${width}px legacy ${id} geometry: Main ${expected}, Standalone ${actual}`);
+    }
     console.log(JSON.stringify({width,...measurements}));
   }
 } finally {await browser.close();}

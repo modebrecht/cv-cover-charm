@@ -633,3 +633,9 @@ Nach dem Import zeigt die Startseite wie Main nur Blattstapel und Navigation. Di
 Gleiche vollständige Citrus-JSON bei 390 und 1280 px in Main und Standalone geöffnet und Startseite, Editor und Downloadfenster erneut verglichen. Der zusätzliche Block unter der Navigation ist weg; Stapel und Navigation behalten exakt ihre Abmessungen. Die Dokument-Miniaturen unterscheiden sich noch: Main zeigt beim importierten Citrus-Beispiel im Stapel eine andere Titelblatt-Anordnung und keinen gefüllten Initialenkreis. Die Einzelansichten und der Stapel müssen getrennt weiter geprüft werden.
 
 Getestet: neuer Entwurf, JSON-Sicherung und Wiederherstellung, Startgesten, Downloadfenster, PDF und editierbares DOCX, Browserdruck mit 3/4/5 Seiten je Testfall und 14 Einzeltests. **0/39 vollständig abgenommen.**
+
+### Ältere Titelblatt-Layouts bleiben beim Import erhalten
+
+Der Unterschied im Citrus-Blattstapel kam nicht vom 3D-Effekt. Die ältere Test-JSON enthält auf oberster Ebene ein flaches Positionsraster; Main wandelt es beim Öffnen in vorlagenspezifische Einstellungen um. Standalone übernimmt jetzt dieselbe Umwandlung beim Import und beim Öffnen bereits lokal gespeicherter Entwürfe. Andere Dossierteile und die eingegebenen Inhalte bleiben unverändert. Die Citrus-Basisprüfungen verwenden bewusst Standardpositionen; der Altimport hat einen eigenen Vergleich.
+
+Der direkte Vergleich in Main und Standalone bei 390 und 1280 px prüft Rahmenposition und -breite für Foto, Berufstitel, Überzeile, Name und Kontakt. Alle 5/5 Elemente lagen in beiden Breiten innerhalb von 2 mm; die grösste gemessene Abweichung betrug rund 0,27 mm. Gestapeltes Seitenbild direkt verglichen. Standalone-Paket, Vorschaugesten, allgemeine PDF-/DOCX-Exporte, Briefeditor und 14 Einzeltests bestanden. Keine Abnahme des Legacy-Fixtures im Word-Desktop. **2/39 Vorlagen nutzbar, 0/39 vollständig abgenommen; Gesamtfortschritt weiterhin rund 35 % geschätzt.**

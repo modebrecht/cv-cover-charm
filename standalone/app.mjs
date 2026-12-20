@@ -682,7 +682,13 @@ input.addEventListener("change", async () => {
   const file = input.files?.[0];
   if (!file) return;
   try {
-    const next = parseProject(await file.text());
+    let next = parseProject(await file.text());
+    if (revision !== loadRevision) return;
+    if (hasNativePackage && next.cover?.layout &&
+        typeof next.cover.layout==="object" && Object.keys(next.cover.layout).length) {
+      const renderer=await originalRenderer();
+      next=renderer.migrateStandaloneCoverLayout(next);
+    }
     if (revision !== loadRevision) return;
     const active=editorView.matchHash();
     saveLocal(next,"Dossier geöffnet.");
@@ -884,6 +890,19 @@ try {
     announce("Gespeichertes Dossier geladen.");
   }
 } catch { announce("Der lokale Entwurf konnte nicht geöffnet werden."); }
+const beforeCoverMigration=project;
+if (hasNativePackage && beforeCoverMigration?.cover?.layout &&
+    typeof beforeCoverMigration.cover.layout==="object" && Object.keys(beforeCoverMigration.cover.layout).length) {
+  const revision=loadRevision;
+  originalRenderer().then(renderer=>{
+    if (loadRevision!==revision || project!==beforeCoverMigration) return;
+    const migrated=renderer.migrateStandaloneCoverLayout(project);
+    if (migrated!==project) {
+      saveLocal(migrated,"Gespeichertes Dossier geladen.");
+      render();
+    }
+  }).catch(()=>{});
+}
 render();
 const initialEditor=editorView.matchHash();
 if (initialEditor) openPart(initialEditor);

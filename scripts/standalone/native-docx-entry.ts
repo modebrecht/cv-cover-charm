@@ -50,6 +50,15 @@ import { cvWordLayout } from "../../src/lib/docx-next/layouts";
 import type { PortableCvState } from "../../src/components/cv/portable-state";
 import type { DossierAppSnapshot } from "../../src/lib/docx-next/source";
 
+import {normalizeDossierCoverLayout} from "../../src/lib/dossier-project";
+
+export function migrateStandaloneCoverLayout(project:Parameters<typeof modernSidebarProbeSnapshot>[0]) {
+  const raw=project.cover;
+  if (!raw || typeof raw!=="object" || Array.isArray(raw)) return project;
+  const cover=normalizeDossierCoverLayout(raw as Record<string,unknown>);
+  return cover===raw ? project : {...project,cover};
+}
+
 const millimetres = (v: unknown) => typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 120
     ? v : undefined;
 
