@@ -96,7 +96,8 @@ export function previewDocuments(project, authoredLetter, authoredCover, authore
   if (project?.cv?.design?.template === "citrus" && authoredCv?.template === "citrus")
     modern.push({...modernCv(project.cv),template:"citrus"});
   const letter = project?.letter;
-  if (letter?.design?.template === "citrus" && authoredLetter?.design.template === "citrus")
-    modern.push({...modernLetter(letter),template:"citrus"});
+  const letterTemplate = letter?.design?.template;
+  if (letterTemplate && letterTemplate !== "modern" && authoredLetter?.design?.template === letterTemplate)
+    modern.push({...modernLetter(letter),template:letterTemplate});
   return modern.sort((a,b)=>["cover","cv","letter"].indexOf(a.kind)-["cover","cv","letter"].indexOf(b.kind));
 }

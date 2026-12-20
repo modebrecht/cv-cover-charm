@@ -83,7 +83,7 @@ export function composeSourceLetterFlow(
   preserveFirstRecipientField = false,
   requireSupportedFlow = template === "modern",
   calibrateCompactBody = false,
-  allowCitrusContact = false,
+  allowStandaloneContact = false,
 ): void {
   const { data, design } = source.letter;
   const profile = registeredAppLetterProfile(template);
@@ -93,7 +93,11 @@ export function composeSourceLetterFlow(
   ).letter;
   const compact = chrome.headerMode === "compact";
   const warmContact = usesMeasuredWarmContactHeader(template, chrome);
-  const citrusContact = allowCitrusContact && template === "citrus" &&
+  const citrusContact = allowStandaloneContact && template === "citrus" &&
+    chrome.headerMode === "contact" && !chrome.headerDifferentFirstPage &&
+    !chrome.headerContentOffsetYMm && !chrome.letterRecipientOffsetYMm &&
+    !!source.settings.flowPageTops?.letter;
+  const briefContact = allowStandaloneContact && template === "brief" &&
     chrome.headerMode === "contact" && !chrome.headerDifferentFirstPage &&
     !chrome.headerContentOffsetYMm && !chrome.letterRecipientOffsetYMm &&
     !!source.settings.flowPageTops?.letter;
@@ -112,7 +116,7 @@ export function composeSourceLetterFlow(
   if (
     part.id !== "letter" ||
     sourceLetterFlowInputIssue(source, template) ||
-    (template !== "modern" && !warmContact && !citrusContact &&
+    (template !== "modern" && !warmContact && !citrusContact && !briefContact &&
       (part.pagePaintComposition !== "single-asset" ||
         !compact ||
         chrome.headerContentOffsetYMm ||

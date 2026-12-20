@@ -160,8 +160,8 @@ function explainCoverGeometryFailure(error: unknown): never | void {
     throw new Error("Ein Bereich des Word-Titelblatts liegt ausserhalb der A4-Seite. Prüfe die Schriftgrösse und die Positionen.",{cause:error});
 }
 
-// Pack the three stock Citrus contact rows without changing reserved body flow.
-function groupNativeCitrusContact(part:DocumentPart,opening:{
+// Pack the three stock contact rows without changing reserved body flow.
+function groupNativeContactRows(part:DocumentPart,opening:{
   chrome:ReturnType<typeof resolveDossierChromeSnapshot>["letter"]["options"];
   chromeContent:ReturnType<typeof resolveDossierChromeSnapshot>["letter"]["content"];
   headerHeight:number;
@@ -245,6 +245,43 @@ function matchNativeCitrusLetterPaint(part:DocumentPart,letter:NonNullable<Retur
           {endColor:hex(chrome.footerGradientColor),angleDeg:90} : {})}
       : {color:hex(citrusChrome.secondary),endColor:hex(citrusChrome.primary),angleDeg:90}));
   }
+}
+
+// Keep the authored Brief contact bands, without the legacy stationery
+// artwork under them. Text remains in the editable Word header and footer.
+function matchNativeBriefLetterPaint(part:DocumentPart,letter:NonNullable<ReturnType<typeof modernAuthoredLetter>>) {
+  const {geometry,chrome}=letter;
+  if (letter.design.template!=="brief" || geometry.effectiveHeaderMode!=="contact" ||
+      chrome.headerDifferentFirstPage || chrome.borderEnabled ||
+      !["compact","none"].includes(geometry.effectiveFooterMode)) return;
+  const hex=(color:string)=>color.replace(/^#/,"").toUpperCase();
+  if (![letter.paper,letter.header,letter.footer,chrome.headerGradientColor]
+      .filter(Boolean).every(color=>/^#[0-9a-f]{6}$/i.test(color!))) return;
+  const {widthMm,heightMm}=part.page;
+  const band=(id:string,paintLayer:number,yMm:number,height:number,color:string,end?:string|null):DecorativeShape=>({
+    kind:"decorative-shape",id:"letter.standalone.brief."+id,semanticText:false,shape:"rect",
+    xMm:0,yMm,widthMm,heightMm:height,paintLayer,radiusMm:0,opacity:1,
+    stroke:{color:"000000",widthMm:0},
+    fill:{color:hex(color),...(end ? {endColor:hex(end),angleDeg:90} : {})},
+  });
+  part.artwork=[];
+  part.paintOrder="layer";
+  part.pagePaintComposition="single-asset";
+  part.headerShapes=[
+    band("paper",0,0,heightMm,letter.paper),
+    band("header",1,0,letter.headerHeight,letter.header,chrome.headerGradientColor),
+  ];
+  if (geometry.footer.height>0 && geometry.effectiveFooterMode==="compact") {
+    part.headerShapes.push(band("footer",2,heightMm-geometry.footer.height,geometry.footer.height,letter.footer));
+    if (!letter.chromeContent.footerTitle?.trim() && !letter.chromeContent.footerText?.trim()) {
+      part.footer=[];
+      if (part.firstFooter) part.firstFooter=[];
+    }
+  }
+  for (const row of new Set([...part.header,...(part.firstHeader ?? [])]))
+    for (const run of row.runs) run.style={...run.style,color:hex(letter.headerInk)};
+  for (const row of new Set([...part.footer,...(part.firstFooter ?? [])]))
+    for (const run of row.runs) run.style={...run.style,color:hex(letter.footerInk)};
 }
 
 // Citrus Classic's paint is independent of the editable, paginated CV.
@@ -420,6 +457,24 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
         cover=buildDossierDocModel(source,{exportPart:"cover"});
       }
       let nativeLetter=buildDossierDocModel(source,{exportPart:"letter"});
+      if (ordinaryContactLetter && letter?.design.template==="brief") {
+        const part=nativeLetter.letter;
+        const top=letter.geometry.content.top;
+        const width=part.page.widthMm-part.page.margins.left-part.page.margins.right;
+        const inset=letter.chrome.headerTextLayout==="stacked"
+          ? Math.min(part.page.headerDistanceMm,2.5) : part.page.headerDistanceMm;
+        const headerEnd=inset+Math.max(...[part.header,part.firstHeader ?? []]
+          .map(rows=>chromeTextHeight(rows,width,1.3)));
+        if (headerEnd+2<=top) {
+          const openingSource={...source,settings:{...source.settings,
+            flowPageTops:{...source.settings.flowPageTops,letter:{firstMm:top,continuationMm:top}},
+          }};
+          nativeLetter=buildDossierDocModel(openingSource,{exportPart:"letter"});
+          nativeLetter.letter.page.headerDistanceMm=inset;
+          composeSourceLetterFlow(nativeLetter.letter,openingSource,"brief",true,false,false,true);
+          groupNativeContactRows(nativeLetter.letter,letter,letter.citrusContactLeft);
+        }
+      }
       if (sharedCitrusLetter && letter) {
         const part=nativeLetter.letter;
         const top=letter.geometry.content.top;
@@ -439,10 +494,13 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
           // Plain Citrus letters share the browser's growable source spacing.
           // Rich text or customised typography still use the native adaptive flow.
           composeSourceLetterFlow(nativeLetter.letter,openingSource,"citrus",true,false,false,true);
-          groupNativeCitrusContact(nativeLetter.letter,letter,letter.citrusContactLeft);
+          groupNativeContactRows(nativeLetter.letter,letter,letter.citrusContactLeft);
         }
       }
-      if (letter) matchNativeCitrusLetterPaint(nativeLetter.letter,letter);
+      if (letter) {
+        matchNativeCitrusLetterPaint(nativeLetter.letter,letter);
+        matchNativeBriefLetterPaint(nativeLetter.letter,letter);
+      }
       const cv=buildDossierDocModel(source,{exportPart:"cv",
         ...(source.cv.design.template==="citrus" && cvSectionOrder(data)[0]==="person" ? {
           cvContentComposition:"reading-rows" as const,
@@ -570,14 +628,14 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
         !data.person.untertitel && !surface.nameStyle?.fontSizePt &&
         surface.photo.position==="left" && surface.photo.borderWidth===0 &&
         normalizeCvPhotoPlacement(source.settings.cvPhotoPlacement).mode==="auto";
-      if (calibratePortrait) groupNativeCitrusContact(cv,opening,24);
+      if (calibratePortrait) groupNativeContactRows(cv,opening,24);
       const continuation=Math.max(surface.continuationGeometry.mainText.topMm,reserve(cv.header));
       const first=Math.max(surface.mainText.topMm,reserve(cv.firstHeader ?? cv.header));
       if (first>=continuation && first<cv.page.margins.top) {
         applyFlowPageTops(cv,{firstMm:first,continuationMm:continuation});
         if (calibratePortrait) citrusOpeningLift=Math.max(0,ungroupedFirst-first);
       }
-      if (canGroup && !calibratePortrait) groupNativeCitrusContact(cv,opening,24);
+      if (canGroup && !calibratePortrait) groupNativeContactRows(cv,opening,24);
     }
     if (useAuthoredWidth) matchNativeCitrusCvPaint(cv,surface);
     const stockBody=useAuthoredWidth && (cvDesign.bodyScale ?? 1)===1 &&

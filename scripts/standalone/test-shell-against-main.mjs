@@ -13,6 +13,7 @@ const browser=await chromium.launch(process.env.CHROMIUM_BIN ? {executablePath:p
 const fixture=citrusQaFixture();
 if (variant==="legacy") fixture.cover.layout=modernQaFixture().cover.layout;
 if (variant==="brief") {fixture.cover.template="brief";fixture.cover.data.beruf="Brief Titelblatt Test";}
+if (variant==="brief-letter") {fixture.letter.design.template="brief";fixture.letter.data.betreff="Brief Motivationsschreiben Test";}
 const scene="[data-dossier-sheet-stack]";
 try {
   for (const width of [390,1280]) {
@@ -70,7 +71,7 @@ try {
       await page.keyboard.press("Escape");
       await dialog.waitFor({state:"hidden"});
       const navigation=page.getByRole("navigation",{name:"Dossierteile"});
-      await navigation.getByRole(isMain ? "link" : "button",{name:"Lebenslauf",exact:true}).click();
+      await navigation.getByRole(isMain ? "link" : "button",{name:variant==="brief-letter" ? "Motivationsschreiben" : "Lebenslauf",exact:true}).click();
       await page.locator(isMain ? "[data-editor-preview-viewport]" : ".editor-preview").first().waitFor();
       await page.evaluate(()=>document.fonts.ready.then(()=>true));
       await page.screenshot({path:`${prefix}-${label}-${width}-cv.png`,animations:"disabled"});
