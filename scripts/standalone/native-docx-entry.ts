@@ -657,7 +657,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
         }
       }
       let nativeLetter=buildDossierDocModel(source,{exportPart:"letter"});
-      const plainStationery=["brief","serioes","human"].includes(letter?.design.template ?? "");
+      const plainStationery=["brief","serioes","human","warm2"].includes(letter?.design.template ?? "");
       if (ordinaryContactLetter && plainStationery && letter) {
         const part=nativeLetter.letter;
         const top=letter.geometry.content.top;
@@ -700,7 +700,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       }
       if (letter) {
         matchNativeCitrusLetterPaint(nativeLetter.letter,letter);
-        const compactStationery=["serioes","human"].includes(letter.design.template) &&
+        const compactStationery=["serioes","human","warm2"].includes(letter.design.template) &&
           letter.geometry.effectiveHeaderMode==="compact" &&
           ["compact","none"].includes(letter.geometry.effectiveFooterMode) &&
           !letter.chrome.headerDifferentFirstPage && !letter.chrome.borderEnabled &&

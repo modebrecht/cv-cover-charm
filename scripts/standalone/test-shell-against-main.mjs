@@ -25,7 +25,14 @@ if (variant==="human-letter") {
   fixture.letter.design.colors={};
   fixture.letter.data.betreff="Human Motivationsschreiben Test";
 }
-const letterVariant=["serioes-letter","human-letter"].includes(variant);
+if (["warm2-letter","warm2-letter-compact"].includes(variant)) {
+  fixture.cover.template="warm2";
+  fixture.letter.design.template="warm2";
+  fixture.letter.design.colors={};
+  fixture.letter.data.betreff="Warm 2 Motivationsschreiben Test";
+  if (variant==="warm2-letter-compact") fixture.chrome.shared.headerMode="compact";
+}
+const letterVariant=["serioes-letter","human-letter","warm2-letter","warm2-letter-compact"].includes(variant);
 const scene="[data-dossier-sheet-stack]";
 try {
   for (const width of [390,1280]) {

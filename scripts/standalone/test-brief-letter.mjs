@@ -9,10 +9,10 @@ const {chromium}=await import(process.env.PLAYWRIGHT_MODULE
   ? pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href : "playwright");
 const browser=await chromium.launch(process.env.CHROMIUM_BIN ? {executablePath:process.env.CHROMIUM_BIN} : {});
 const fixture=citrusQaFixture();
-const templateName=({human:"Human",serioes:"Seriös",brief:"Brief"})[variant];
+const templateName=({human:"Human",serioes:"Seriös",brief:"Brief",warm2:"Warm 2"})[variant];
 const subject=templateName+" Motivationsschreiben Test";
 fixture.letter.design.template=variant;
-if (variant==="human") fixture.cover.template="human";
+if (["human","warm2"].includes(variant)) fixture.cover.template=variant;
 fixture.letter.data.betreff=subject;
 if (mode==="compact") fixture.chrome.shared.headerMode="compact";
 try {
