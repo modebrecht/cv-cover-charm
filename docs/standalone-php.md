@@ -1022,3 +1022,11 @@ Der dunkelblaue Kopf und das gelbe Signal folgen Main: Der Kontaktkopf überdeck
 Bei 390/1280 px je 7/7 Main↔Standalone-Textpositionen innerhalb von 0,05 mm. Je 10/10 editierbare DOCX-Positionen innerhalb von 2 mm (Kontaktkopf maximal 1,36 mm, kompakt 0,58 mm). 16 Farbstichproben je Modus stimmen zwischen Main, Standalone, Browser-PDF und LibreOffice innerhalb acht RGB-Stufen überein. Gemischte Dossiers bleiben dreiseitig; Textpositionen des Briefs beim Speichern und Wiederöffnen in LibreOffice unverändert. Studio-3-Brief und 14 Standalone-Einzeltests grün. Individuelle und lange Studio-2-Briefe sowie Word Desktop nicht abgenommen.
 
 **59/117 nutzbare Teile, 19 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Als Nächstes der Studio-2-Lebenslauf.
+
+### Studio 2: Classic-Lebenslauf
+
+Die rechte Schreibspalte, der graue Signalbereich über dem Kopf, die feine A4-Umrandung sowie goldene linke und dunkle waagrechte Rubriklinien folgen der tatsächlich gerenderten Main-Ansicht. Der Grundaufbau nutzt die vorhandene Classic-Paginierung. Die nativen Standard-Absätze bleiben editierbar; das kompakte Raster hält den Familienblock unter dem Foto und lässt zwischen Sprachen und Interessen den nötigen Abstand.
+
+Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textpositionen innerhalb von 2 mm (max. 1,94 mm). Im in LibreOffice gerenderten DOCX lagen je 9/9 Textpositionen innerhalb von 2 mm (mit Kontaktkopf max. 1,72 mm, kompakt max. 1,33 mm). Farbproben und waagrechte Rubriklinien in Web, PDF und DOCX geprüft; einzelne Schrift- und Umbruchdetails bleiben unterschiedlich. Standarddossier 3 Seiten, Langfall 4 Seiten mit allen 14 Praxisstationen, auch nach Speichern und Wiederöffnen. Studio-3-Lebenslauf-Regressionsprobe und 14 Einzeltests grün. Individuelle Layouts und Word Desktop noch nicht abgenommen.
+
+**60/117 nutzbare Teile, 20 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Als Nächstes: Forest-Flow-Titelblatt.

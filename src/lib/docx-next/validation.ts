@@ -307,9 +307,10 @@ export function validateDossierDocModel(model: DossierDocModel): void {
           Math.abs((block.leadingRule?.widthMm ?? 0)-0.8)<0.07 &&
           Math.abs((block.leadingRule?.gapMm ?? 0)-2.5)<0.12 && !block.runs[0]?.style.allCaps;
         const pairedStudio = r.pairedStudioLeading === true &&
-          part.headerShapes?.some(shape => shape.id === "cv.studio3.0") &&
+          part.headerShapes?.some(shape => shape.id === "cv.studio3.0" && block.leadingRule?.color === "5EC6B6" ||
+            shape.id === "cv.studio2.0" && block.leadingRule?.color === "F2C84B") &&
           /^cv\.section\..+\.heading$/.test(block.id) &&
-          block.leadingRule?.color === "5EC6B6" && block.leadingRule.widthMm === 1.1 &&
+          block.leadingRule?.widthMm === 1.1 &&
           block.leadingRule.gapMm === 2.4 && r.masonryTrackWidthMm === undefined &&
           !r.stockLedgerSideBar && !r.stockEdelDark && !r.pairedForestLeading;
         const stockEdelDark = r.stockEdelDark === true && /^cv\.section\.(schule|erfahrung|sprachen|hobbys|staerken|referenzen)\.heading$/.test(block.id) &&

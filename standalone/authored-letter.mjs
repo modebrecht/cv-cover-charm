@@ -65,7 +65,7 @@ export function paintChrome(page,letter) {
   const inset=`0 ${mm(content.right)} 0 ${mm(content.left)}`;
   if (geometry.effectiveHeaderMode !== "none") {
     const header=element("div","letter-authored-chrome letter-authored-header");
-    if (!letter.studioLetterArt && !letter.galleryChrome?.quietHeader && !letter.edgeChrome?.quietHeader && !letter.edgeChrome?.contactPanel && (!letter.diagonalMotifs || chrome.headerBackgroundColor || chrome.headerGradientColor))
+    if (!letter.studioArt && !letter.galleryChrome?.quietHeader && !letter.edgeChrome?.quietHeader && !letter.edgeChrome?.contactPanel && (!letter.diagonalMotifs || chrome.headerBackgroundColor || chrome.headerGradientColor))
       surface(header,letter.header,chrome.headerGradientColor);
     if (letter.edgeChrome?.contactPanel) {
       const panel=element("div");
@@ -223,7 +223,7 @@ export function paintChrome(page,letter) {
     const quietLedgerFooter=letter.ledgerChrome && geometry.effectiveFooterMode==="compact" &&
       !chrome.footerBackgroundColor && !chrome.footerGradientColor &&
       !chromeContent.footerTitle?.trim() && !chromeContent.footerText?.trim();
-    if (!letter.studioLetterArt && !quietLedgerFooter && !letter.galleryChrome?.quietFooter && !letter.edgeChrome?.quietFooter && (!letter.diagonalMotifs || chrome.footerBackgroundColor || chrome.footerGradientColor))
+    if (!letter.studioArt && !quietLedgerFooter && !letter.galleryChrome?.quietFooter && !letter.edgeChrome?.quietFooter && (!letter.diagonalMotifs || chrome.footerBackgroundColor || chrome.footerGradientColor))
       surface(footer,letter.footer,citrusChrome || letter.diagonalMotifs || letter.ledgerChrome || letter.galleryChrome || letter.edgeChrome ? chrome.footerGradientColor : null);
     if (citrusChrome && !chrome.footerBackgroundColor && !chrome.footerGradientColor) {
       footer.classList.add("citrus-original-footer");
@@ -355,7 +355,7 @@ export function paintAuthoredLetter(page,letter) {
     }
     page.append(layer);
   }
-  paintGalleryArt(page,letter.studioLetterArt);
+  paintGalleryArt(page,letter.studioArt);
   paintGalleryArt(page,letter.galleryArt ?? letter.edgeArt ?? letter.petrolChrome?.art);
   paintDiagonalArt(page,letter.diagonalMotifs);
   paintChrome(page,letter);
