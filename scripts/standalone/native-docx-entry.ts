@@ -292,6 +292,7 @@ type PlainStationeryPaint=Pick<NonNullable<ReturnType<typeof modernAuthoredLette
   edgeChrome?:NonNullable<ReturnType<typeof modernAuthoredLetter>>["edgeChrome"];
   edgeArt?:DecorativeShape[];
   studioArt?:DecorativeShape[];
+  forestArt?:DecorativeShape[];
   petrolChrome?:NonNullable<ReturnType<typeof modernAuthoredLetter>>["petrolChrome"];
   violetCvFrame?:string;
   sunriseArt?:DecorativeShape[];
@@ -301,7 +302,7 @@ type PlainStationeryPaint=Pick<NonNullable<ReturnType<typeof modernAuthoredLette
 };
 function matchNativePlainStationeryPaint(part:DocumentPart,letter:PlainStationeryPaint,allowCompact=false) {
   const {geometry,chrome}=letter;
-  if ((geometry.effectiveHeaderMode!=="contact" && !(allowCompact && geometry.effectiveHeaderMode==="compact") && !((letter.edgeChrome || letter.studioArt) && geometry.effectiveHeaderMode==="none")) ||
+  if ((geometry.effectiveHeaderMode!=="contact" && !(allowCompact && geometry.effectiveHeaderMode==="compact") && !((letter.edgeChrome || letter.studioArt || letter.forestArt) && geometry.effectiveHeaderMode==="none")) ||
       chrome.headerDifferentFirstPage || chrome.borderEnabled ||
       !["compact","none"].includes(geometry.effectiveFooterMode)) return;
   const hex=(color:string)=>color.replace(/^#/,"").toUpperCase();
@@ -366,15 +367,16 @@ function matchNativePlainStationeryPaint(part:DocumentPart,letter:PlainStationer
     ...(letter.galleryArt ?? []),
     ...(letter.edgeArt ?? []),
     ...(letter.studioArt ?? []),
+    ...(letter.forestArt ?? []),
     ...(petrol?.art ?? []),
     ...(petrolCard ?? []).map(shape=>({...shape,paintLayer:6})),
-    ...(letter.studioArt || letter.galleryChrome?.quietHeader || letter.edgeChrome?.quietHeader || geometry.effectiveHeaderMode==="none" ? [] : !letter.diagonalMotifs || chrome.headerBackgroundColor || chrome.headerGradientColor ? mastheadShapes
+    ...(letter.studioArt || letter.forestArt || letter.galleryChrome?.quietHeader || letter.edgeChrome?.quietHeader || geometry.effectiveHeaderMode==="none" ? [] : !letter.diagonalMotifs || chrome.headerBackgroundColor || chrome.headerGradientColor ? mastheadShapes
       : part.id!=="cv" && geometry.effectiveHeaderMode==="contact" ? [{...masthead,xMm:34,widthMm:widthMm-58}] : []),
   ];
   if (geometry.footer.height>0 && geometry.effectiveFooterMode==="compact") {
     const quietLedgerFooter=ledger && !chrome.footerBackgroundColor && !chrome.footerGradientColor &&
       !letter.chromeContent.footerTitle?.trim() && !letter.chromeContent.footerText?.trim();
-    if (!letter.studioArt && !quietLedgerFooter && !letter.galleryChrome?.quietFooter && !letter.edgeChrome?.quietFooter && (!letter.diagonalMotifs || chrome.footerBackgroundColor || chrome.footerGradientColor))
+    if (!letter.studioArt && !letter.forestArt && !quietLedgerFooter && !letter.galleryChrome?.quietFooter && !letter.edgeChrome?.quietFooter && (!letter.diagonalMotifs || chrome.footerBackgroundColor || chrome.footerGradientColor))
       part.headerShapes.push(...(cove && !chrome.footerBackgroundColor && !chrome.footerGradientColor
         ? paintCoveCompactFooter(band("footer",5,heightMm-geometry.footer.height,geometry.footer.height,cove.primary),
           {...cove,bg:cove.paper})
@@ -908,7 +910,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
         }
       }
       let nativeLetter=buildDossierDocModel(source,{exportPart:"letter"});
-      const plainStationery=["brief","serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2"].includes(letter?.design.template ?? "");
+      const plainStationery=["brief","serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow"].includes(letter?.design.template ?? "");
       if (ordinaryContactLetter && plainStationery && letter) {
         const part=nativeLetter.letter;
         const top=letter.geometry.content.top;
@@ -956,7 +958,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
           ...letter, chrome:{...letter.chrome,headerGradientColor:letter.horizonMasthead ?? letter.chrome.headerGradientColor},
           geometry:hideCompactFooter ? {...letter.geometry,effectiveFooterMode:"none"} : letter.geometry,
         } : letter;
-        const compactStationery=["serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2"].includes(letter.design.template) &&
+        const compactStationery=["serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow"].includes(letter.design.template) &&
           letter.geometry.effectiveHeaderMode==="compact" &&
           ["compact","none"].includes(letter.geometry.effectiveFooterMode) &&
           !letter.chrome.headerDifferentFirstPage && !letter.chrome.borderEnabled &&
@@ -972,7 +974,8 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
           matchNativePlainStationeryPaint(nativeLetter.letter,stationeryPaint,true);
           composeSourceLetterFlow(nativeLetter.letter,openingSource,letter.design.template,true,false,true);
         } else if (plainStationery) matchNativePlainStationeryPaint(nativeLetter.letter,stationeryPaint);
-        if (hideCompactFooter && !letter.chromeContent.footerTitle && !letter.chromeContent.footerText) {
+        if (letter.forestArt && letter.geometry.effectiveFooterMode==="compact" ||
+            hideCompactFooter && !letter.chromeContent.footerTitle && !letter.chromeContent.footerText) {
           nativeLetter.letter.footer=[]; nativeLetter.letter.firstFooter=[];
         }
       }
@@ -2247,8 +2250,27 @@ export function modernAuthoredLetter(project: Parameters<typeof modernSidebarPro
     fill:{color:(design.colors[motif.fillSlot ?? "primary"] ?? "#182433").replace(/^#/,"").toUpperCase()},
     radiusMm:0,stroke:{widthMm:0,color:"000000"},
   })) : undefined;
-  const studioLetterProfile=["studio2","studio3"].includes(template) ? registeredAppLetterProfile(template) : undefined;
   const headerHeight=dossierHeaderVisualHeightMmForOptions(chrome,0);
+  const forestProfile=template==="forestFlow" ? registeredAppLetterProfile(template) : undefined;
+  const forestContact=!!forestProfile && geometry.effectiveHeaderMode==="contact";
+  const forestArt=forestProfile ? [
+    ...[...(forestProfile.baseMotifs ?? []),...(forestProfile.motifs ?? [])]
+      .map((motif,i):DecorativeShape=>({
+        kind:"decorative-shape",id:"letter.forestFlow."+i,semanticText:false,shape:motif.shape,
+        xMm:210*motif.xFraction,yMm:motif.topMm,widthMm:210*motif.widthFraction,heightMm:motif.heightMm ?? 0,
+        paintLayer:1+i,radiusMm:0,opacity:motif.shape==="circle"
+          ? (motif.opacity ?? 1)*normalizeLetterMotifOpacity(design.bgOpacity) : motif.opacity ?? 1,
+        fill:{color:resolveColor(motif.fillSlot ?? "primary",design.colors).slice(1).toUpperCase()},
+        stroke:{widthMm:0,color:"000000"},
+      })),
+    ...(forestContact ? [{
+      kind:"decorative-shape",id:"letter.forestFlow.contact-panel",semanticText:false,shape:"rect",
+      xMm:34,yMm:0,widthMm:153,heightMm:headerHeight,paintLayer:4,opacity:1,radiusMm:0,
+      fill:{color:resolveColor("primary",design.colors).slice(1).toUpperCase()},
+      stroke:{widthMm:0,color:"000000"},
+    } satisfies DecorativeShape] : []),
+  ] : undefined;
+  const studioLetterProfile=["studio2","studio3"].includes(template) ? registeredAppLetterProfile(template) : undefined;
   const studioContact=geometry.effectiveHeaderMode==="contact";
   const studioPrimary=resolveColor("primary",design.colors).slice(1);
   const paper=resolveLetterPaperColor(design);
@@ -2290,8 +2312,8 @@ export function modernAuthoredLetter(project: Parameters<typeof modernSidebarPro
       opacity:(motif.opacity??1)*normalizeLetterMotifOpacity(design.bgOpacity),
       color:motif.fillSlot ? design.colors[motif.fillSlot] : motif.fillColor,
     })) : [],
-    citrusContactLeft:template==="diagonal" ? 34 : template==="edge" ? 32 : normalizeDossierPageMarginsState(project.pageMargins).letter?.left ?? 24,
-    citrusContactRight:template==="diagonal" ? 24 : prismChrome ? 46 : edgeChrome ? 23 : galleryChrome ? 20 : petrolChrome ? 22 : 53,
+    citrusContactLeft:template==="diagonal" ? 34 : template==="edge" ? 32 : forestArt ? 34 : normalizeDossierPageMarginsState(project.pageMargins).letter?.left ?? 24,
+    citrusContactRight:template==="diagonal" ? 24 : prismChrome ? 46 : edgeChrome ? 23 : galleryChrome ? 20 : petrolChrome ? 22 : forestArt ? 23 : 53,
     citrusChrome:template==="citrus" && chrome.resolvedPalette?.template==="citrus"
       ? {scope:"letter",...dossierChromePaintSlots("citrus",chrome.resolvedPalette.colors),
           softHead:{...CITRUS_LETTER_HEAD,
@@ -2300,9 +2322,9 @@ export function modernAuthoredLetter(project: Parameters<typeof modernSidebarPro
     palette:letterPalette,paper,
     font:effectiveDossierFont(template,design.fontOverride),fonts:FONT_STACKS,
     headerHeight,prismChrome,prismMasthead:prismMastheadFor(headerHeight,prismChrome),
-    header,footer,horizonMasthead,orbitMasthead,coveChrome,galleryChrome,galleryArt,edgeChrome,edgeArt,petrolChrome,studioArt,
+    header,footer,horizonMasthead,orbitMasthead,coveChrome,galleryChrome,galleryArt,edgeChrome,edgeArt,petrolChrome,studioArt,forestArt,
     ledgerChrome:chromeTemplate==="ledger" ? chromeSlots : undefined,
-    headerInk:studioArt && geometry.effectiveHeaderMode==="contact" ? "#ffffff" : chrome.headerTextColor ?? (edgeChrome?.contactPanel ? onColorRoles(header).ink : edgeChrome?.quietHeader ? edgeChrome.ink : galleryChrome?.stockHeader ? galleryChrome.ink : coveChrome && !chrome.headerBackgroundColor && !chrome.headerGradientColor
+    headerInk:forestArt ? (forestContact ? "#ffffff" : letterPalette.ink) : studioArt && geometry.effectiveHeaderMode==="contact" ? "#ffffff" : chrome.headerTextColor ?? (edgeChrome?.contactPanel ? onColorRoles(header).ink : edgeChrome?.quietHeader ? edgeChrome.ink : galleryChrome?.stockHeader ? galleryChrome.ink : coveChrome && !chrome.headerBackgroundColor && !chrome.headerGradientColor
       ? coveChrome.paper : horizonMasthead || prismChrome ? "#ffffff" : onColorRoles(header).ink),
     footerInk:chrome.footerTextColor ?? (galleryChrome?.quietFooter ? galleryChrome.ink : onColorRoles(footer).ink),
     richBody:letterRichHtml(data.richTextHtml,data.text),

@@ -1038,3 +1038,11 @@ Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textposit
 - Studio-2-Titelblatt-Regression und 14 Modultests bestanden. Word Desktop und Shared Hosting nicht geprüft. Keine Veröffentlichung, keine Änderungen auf Main, Render oder Dev.
 
 **61/117 nutzbare Teile, 20 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Als Nächstes: Forest-Flow-Motivationsschreiben.
+
+### Forest Flow: Motivationsschreiben
+
+- Die grüne 10-mm-Seitenleiste, der dezent getönte Kreis und das Kontaktfeld (x=34–187 mm) entsprechen dem Main-Layout. Im kompakten Modus bleibt das Feld frei; die Absenderangaben stehen im Brief. Keine zusätzliche kompakte Fusszeile.
+- Main-Web gegen Standalone-Web auf 390/1280 px: 7/7 Textanker je Modus, maximal 0,05 mm. 19 Farbpunkte je Vergleich prüfen Papier, Leiste, Kreis, Kopf- und Fussbereich in beiden Modi. Direktes PDF und editierbares DOCX behalten drei Dossierseiten. 10/10 DOCX-Textanker je Modus innerhalb 2 mm (max. 1,36 mm Kontaktkopf / 0,23 mm kompakt); LibreOffice-Speichern und Wiederöffnen bestätigt unveränderte Textpositionen im Brief.
+- Studio 2 Regression und 14 Modultests bestanden; Word Desktop und Shared Hosting nicht geprüft. Nur Standalone-Branch, nicht live.
+
+**62/117 nutzbare Teile, 20 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Als Nächstes: Forest-Flow-Lebenslauf.

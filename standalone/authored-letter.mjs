@@ -61,11 +61,11 @@ function prismMastheadImage(shapes,height) {
 export function paintChrome(page,letter) {
   const {geometry,chrome,contact,chromeContent,headerHeight,fonts,citrusChrome}=letter;
   const {content}=geometry;
-  const plainStationery=["brief","serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2"].includes(letter.design?.template) && !letter.citrusChrome;
+  const plainStationery=["brief","serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow"].includes(letter.design?.template) && !letter.citrusChrome;
   const inset=`0 ${mm(content.right)} 0 ${mm(content.left)}`;
   if (geometry.effectiveHeaderMode !== "none") {
     const header=element("div","letter-authored-chrome letter-authored-header");
-    if (!letter.studioArt && !letter.galleryChrome?.quietHeader && !letter.edgeChrome?.quietHeader && !letter.edgeChrome?.contactPanel && (!letter.diagonalMotifs || chrome.headerBackgroundColor || chrome.headerGradientColor))
+    if (!letter.studioArt && !letter.forestArt && !letter.galleryChrome?.quietHeader && !letter.edgeChrome?.quietHeader && !letter.edgeChrome?.contactPanel && (!letter.diagonalMotifs || chrome.headerBackgroundColor || chrome.headerGradientColor))
       surface(header,letter.header,chrome.headerGradientColor);
     if (letter.edgeChrome?.contactPanel) {
       const panel=element("div");
@@ -218,12 +218,12 @@ export function paintChrome(page,letter) {
     page.append(header);
   }
   if (geometry.effectiveFooterMode !== "none" &&
-      !(letter.design?.template==="horizon" && geometry.effectiveFooterMode==="compact")) {
+      !((letter.design?.template==="horizon" || letter.forestArt) && geometry.effectiveFooterMode==="compact")) {
     const footer=element("div","letter-authored-chrome letter-authored-footer");
     const quietLedgerFooter=letter.ledgerChrome && geometry.effectiveFooterMode==="compact" &&
       !chrome.footerBackgroundColor && !chrome.footerGradientColor &&
       !chromeContent.footerTitle?.trim() && !chromeContent.footerText?.trim();
-    if (!letter.studioArt && !quietLedgerFooter && !letter.galleryChrome?.quietFooter && !letter.edgeChrome?.quietFooter && (!letter.diagonalMotifs || chrome.footerBackgroundColor || chrome.footerGradientColor))
+    if (!letter.studioArt && !letter.forestArt && !quietLedgerFooter && !letter.galleryChrome?.quietFooter && !letter.edgeChrome?.quietFooter && (!letter.diagonalMotifs || chrome.footerBackgroundColor || chrome.footerGradientColor))
       surface(footer,letter.footer,citrusChrome || letter.diagonalMotifs || letter.ledgerChrome || letter.galleryChrome || letter.edgeChrome ? chrome.footerGradientColor : null);
     if (citrusChrome && !chrome.footerBackgroundColor && !chrome.footerGradientColor) {
       footer.classList.add("citrus-original-footer");
@@ -355,7 +355,7 @@ export function paintAuthoredLetter(page,letter) {
     }
     page.append(layer);
   }
-  paintGalleryArt(page,letter.studioArt);
+  paintGalleryArt(page,letter.studioArt ?? letter.forestArt);
   paintGalleryArt(page,letter.galleryArt ?? letter.edgeArt ?? letter.petrolChrome?.art);
   paintDiagonalArt(page,letter.diagonalMotifs);
   paintChrome(page,letter);
@@ -385,7 +385,7 @@ export function paintGalleryArt(page,motifs) {
     plane.setAttribute("aria-hidden","true");
     Object.assign(plane.style,{position:"absolute",left:mm(motif.xMm),top:mm(motif.yMm),
       width:mm(motif.widthMm),height:mm(motif.heightMm),pointerEvents:"none",
-      borderRadius:motif.cornerRadiiMm?.map(mm).join(" ") ?? "0",
+      borderRadius:motif.shape==="circle" ? "50%" : motif.cornerRadiiMm?.map(mm).join(" ") ?? "0",
       backgroundColor:motif.fill ? "#"+motif.fill.color : "transparent",
       boxSizing:"border-box",border:motif.stroke?.widthMm ? `${mm(motif.stroke.widthMm)} solid #${motif.stroke.color}` : "",
       opacity:motif.opacity,
