@@ -67,7 +67,7 @@ export async function renderBrowserPdf(preview) {
     const {width,a4Height}=await settleA4Frame(frame);
     // Use Chromium's own SVG rendering for the local gradient artwork.
     // The PDF screenshotter does not implement the filter/clip combination.
-    for (const art of frame.querySelectorAll('img[data-cover-surface="horizon"]')) {
+    for (const art of frame.querySelectorAll('img[data-cover-surface="horizon"], img[data-letter-diagonal-art]')) {
       if (!art.src.startsWith("data:image/svg+xml,") &&
           !art.src.startsWith("data:image/svg+xml;charset=utf-8,")) continue;
       await art.decode();
@@ -76,7 +76,7 @@ export async function renderBrowserPdf(preview) {
       canvas.width=2*width;
       canvas.height=Math.ceil(2*height);
       const ctx=canvas.getContext("2d");
-      if (!ctx || !canvas.height) throw Error("Die Horizon-Farbfläche konnte nicht für PDF gerendert werden.");
+      if (!ctx || !canvas.height) throw Error("Die Vorlagengrafik konnte nicht für PDF gerendert werden.");
       ctx.drawImage(art,0,0,canvas.width,canvas.height);
       art.src=canvas.toDataURL("image/png");
       canvas.width=canvas.height=0;
