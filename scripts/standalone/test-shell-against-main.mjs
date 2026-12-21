@@ -85,7 +85,13 @@ if (["ledger-letter","ledger-letter-compact"].includes(variant)) {
   fixture.letter.data.betreff="Ledger Motivationsschreiben Test";
   if (variant.endsWith("-compact")) fixture.chrome.shared.headerMode="compact";
 }
-const letterVariant=["serioes-letter","human-letter","warm2-letter","warm2-letter-compact","horizon-letter","horizon-letter-compact","orbit-letter","orbit-letter-compact","diagonal-letter","diagonal-letter-compact","violet-letter","violet-letter-compact","ribbon-letter","ribbon-letter-compact","cove-letter","cove-letter-compact","sunrise-letter","sunrise-letter-compact","ledger-letter","ledger-letter-compact"].includes(variant);
+if (["prism-letter","prism-letter-compact"].includes(variant)) {
+  fixture.cover.template=fixture.letter.design.template="prism";
+  fixture.letter.design.colors={};
+  fixture.letter.data.betreff="Prism Motivationsschreiben Test";
+  if (variant.endsWith("-compact")) fixture.chrome.shared.headerMode="compact";
+}
+const letterVariant=["serioes-letter","human-letter","warm2-letter","warm2-letter-compact","horizon-letter","horizon-letter-compact","orbit-letter","orbit-letter-compact","diagonal-letter","diagonal-letter-compact","violet-letter","violet-letter-compact","ribbon-letter","ribbon-letter-compact","cove-letter","cove-letter-compact","sunrise-letter","sunrise-letter-compact","ledger-letter","ledger-letter-compact","prism-letter","prism-letter-compact"].includes(variant);
 const scene="[data-dossier-sheet-stack]";
 try {
   for (const width of [390,1280]) {

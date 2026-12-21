@@ -35,10 +35,30 @@ function divider(parent,color) {
   rule.style.borderColor=color;
   parent.append(rule);
 }
+// Draw the shared Prism shapes using the same CSS-angle gradient geometry
+// as the native artwork. Using an image keeps the diagonal clip in PDF.
+function prismMastheadImage(shapes,height) {
+  const art=element("img","prism-authored-masthead");
+  art.alt="";
+  const body=shapes.map(({widthMm:w,heightMm:h,xMm:x,path,fill},i)=>{
+    const t=fill.angleDeg*Math.PI/180,dx=Math.sin(t),dy=-Math.cos(t);
+    const length=Math.abs(w*dx)+Math.abs(h*dy);
+    const x1=50-50*dx*length/w,y1=50-50*dy*length/h;
+    const stops=fill.stops.map(({color,offsetPct})=>`<stop offset="${offsetPct}%" stop-color="#${color}"/>`).join("");
+    return `<svg x="${x}" width="${w}" height="${h}" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <defs><linearGradient id="g${i}" gradientUnits="userSpaceOnUse" x1="${x1}" y1="${y1}" x2="${100-x1}" y2="${100-y1}">${stops}</linearGradient></defs>
+      <path d="${path ?? "M0 0H100V100H0Z"}" fill="url(#g${i})"/>
+    </svg>`;
+  }).join("");
+  art.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="210" height="${height}" viewBox="0 0 210 ${height}">${body}</svg>`);
+  Object.assign(art.style,{position:"absolute",inset:"0",width:"100%",height:"100%",pointerEvents:"none"});
+  return art;
+}
 export function paintChrome(page,letter) {
   const {geometry,chrome,contact,chromeContent,headerHeight,fonts,citrusChrome}=letter;
   const {content}=geometry;
-  const plainStationery=["brief","serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger"].includes(letter.design?.template) && !letter.citrusChrome;
+  const plainStationery=["brief","serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism"].includes(letter.design?.template) && !letter.citrusChrome;
   const inset=`0 ${mm(content.right)} 0 ${mm(content.left)}`;
   if (geometry.effectiveHeaderMode !== "none") {
     const header=element("div","letter-authored-chrome letter-authored-header");
@@ -106,6 +126,7 @@ export function paintChrome(page,letter) {
         backgroundColor:letter.coveChrome.secondary,opacity:.94});
       header.append(cap);
     }
+    if (letter.prismMasthead) header.append(prismMastheadImage(letter.prismMasthead,headerHeight));
     if (letter.ledgerChrome && geometry.effectiveHeaderMode==="compact" &&
         !chrome.headerBackgroundColor && !chrome.headerGradientColor) {
       const index=element("span");
@@ -130,6 +151,7 @@ export function paintChrome(page,letter) {
       ].filter(Boolean);
       const separator={slash:" / ",pipe:" | ",space:"   ",dot:" · ",icons:" · "}[chrome.headerInlineSeparator] ?? " · ";
       const info=block(header,"header",stacked ? fields : [fields.join(separator)],{
+        ...(letter.prismMasthead ? {position:"relative",textShadow:`0 ${mm(.25)} ${mm(.55)} rgba(3,10,28,.3)`} : {}),
         fontSize:pt(chrome.headerFontSizePt ?? (stacked ? 8 : 8.5)),
         fontFamily:fonts[chrome.headerFontOverride ?? chrome.textFont] ?? letter.font,
         color:citrusHeader ? chrome.headerTextColor ?? citrusChrome.ink : letter.headerInk,lineHeight:stacked ? 1.08 : 1.18,
