@@ -35,7 +35,7 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false) {
       fontWeight:custom.bold===undefined ? style.weight : custom.bold ? 700 : 400,
       fontStyle:custom.italic ? "italic" : "normal",
       textDecoration:custom.underline ? "underline" : "none",
-      lineHeight:citrus && !Number.isFinite(custom.sizePx) ? mm(3.56*cv.headingScale) : style.lineHeight,letterSpacing:`${cv.template==="violetPulse" ? .055 : cv.template==="orbit" ? .045 : style.trackingEm}em`,
+      lineHeight:citrus && !Number.isFinite(custom.sizePx) ? mm(3.56*cv.headingScale) : style.lineHeight,letterSpacing:`${cv.template==="violetPulse" ? .055 : ["orbit","ribbon"].includes(cv.template) ? .045 : style.trackingEm}em`,
       color:custom.color ?? "",textTransform:style.uppercase ? "uppercase" : "none",
       marginTop:mm(cv.sectionGap == null && citrus ? .73 : (cv.sectionGap ?? 1.4)*d),
       marginBottom:Number.isFinite(custom.gapPx)
@@ -256,6 +256,11 @@ export function paintClassicCv(page,data,cv) {
     if (cv.chromePages[0].geometry.effectiveHeaderMode==="compact") page.dataset.violetCompact="";
     if (cv.sectionGap==null && cv.bodyScale===1 && cv.headingScale===1)
       page.classList.add("paper-violet-stock-rhythm");
+  }
+  if (cv.template==="ribbon" && cv.sectionGap==null && cv.bodyScale===1 && cv.headingScale===1 &&
+      !Number.isFinite(cv.sectionTitle.sizePx) && !Number.isFinite(cv.sectionTitle.gapPx)) {
+    page.classList.add("paper-ribbon-stock-rhythm");
+    page.dataset.ribbonHeader=cv.chromePages[0].geometry.effectiveHeaderMode;
   }
   if (cv.template==="diagonal") page.classList.add("paper-diagonal-cv");
   if (cv.template==="orbit") {

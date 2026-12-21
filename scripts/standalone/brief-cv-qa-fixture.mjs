@@ -7,7 +7,7 @@ export function briefCvQaFixture(variant,template="brief") {
   dossier.cv.design.template=template;
   dossier.cv.design.colors=template==="horizon"
     ? {bg:"#f6f9ff",primary:"#11233f",secondary:"#2f6dff",accent:"#6fc3ff",ink:"#152033"} : {};
-  dossier.cv.data.titel=template==="serioes" ? "Seriös Lebenslauf Test" : template==="human" ? "Human Lebenslauf Test" : template==="warm2" ? "Warm 2 Lebenslauf Test" : template==="horizon" ? "Horizon Lebenslauf Test" : template==="orbit" ? "Orbit Lebenslauf Test" : template==="diagonal" ? "Diagonal Lebenslauf Test" : template==="violetPulse" ? "Violet Pulse Lebenslauf Test" : "Brief Lebenslauf Test";
+  dossier.cv.data.titel=template==="serioes" ? "Seriös Lebenslauf Test" : template==="human" ? "Human Lebenslauf Test" : template==="warm2" ? "Warm 2 Lebenslauf Test" : template==="horizon" ? "Horizon Lebenslauf Test" : template==="orbit" ? "Orbit Lebenslauf Test" : template==="diagonal" ? "Diagonal Lebenslauf Test" : template==="violetPulse" ? "Violet Pulse Lebenslauf Test" : template==="ribbon" ? "Ribbon Lebenslauf Test" : "Brief Lebenslauf Test";
   if (variant==="long") {
     const sample=dossier.cv.data.erfahrung[0];
     dossier.cv.data.erfahrung=Array.from({length:14},(_,i)=>({
