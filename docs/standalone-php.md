@@ -990,3 +990,11 @@ Standalone verwendet die Kontur des Originals mit schrägem dunkelgrünem Feld, 
 Main-Web ↔ Standalone-Web: je **8/8** Rahmen bei 390 und 1280 px mit und ohne Foto unter 2 mm (max. **0,12 mm**). Browserdruck ↔ LibreOffice-DOCX: je **7/7** editierbare Textanfänge unter 2 mm (max. **0,99 mm**). Zehn Farbstichproben passen in den Web-Ansichten und Exporten. Das gemischte Standarddossier bleibt in allen Formaten dreiseitig; Titelblatttext und Initialen bleiben beim Speichern und Wiederöffnen erhalten. Petrol-Titelblatt und 14 Einzeltests grün. Individuelle Anordnungen und Word Desktop nicht abgenommen.
 
 **55/117 nutzbare Teile, 18 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Als Nächstes folgt das Studio-3-Motivationsschreiben.
+
+### Studio 3: Motivationsschreiben
+
+Der breite dunkelgrüne Kontaktkopf und der kürzere zweifarbige Kompaktkopf folgen Main. Das Papier bleibt hellgrün, ohne dekorative Fussleiste. Beide Varianten sind als PDF und bearbeitbares DOCX verfügbar.
+
+Main-Web ↔ Standalone-Web: je **7/7** Textpositionen bei 390 und 1280 px unter 2 mm (max. **0,05 mm**). Browserdruck ↔ LibreOffice-DOCX: je **10/10** unter 2 mm (max. **1,36 mm** Kontaktkopf, **0,58 mm** Kompaktkopf). Zwölf Farbstichproben je Variante passen in den Web-Vergleichen und Exporten. Das gemischte Testdossier bleibt dreiseitig, und der Brieftext bleibt beim Speichern und Wiederöffnen erhalten. Petrol-Brief und 14 Einzeltests grün. Individuell gestaltete und lange Briefe sowie Word Desktop sind nicht abgenommen.
+
+**56/117 nutzbare Teile, 18 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Als Nächstes folgt der Studio-3-Lebenslauf.
