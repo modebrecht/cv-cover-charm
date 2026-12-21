@@ -908,3 +908,11 @@ Das dritte Prism-Dokument nutzt den klassischen einspaltigen Satzspiegel des Ori
 Main-Web ↔ Standalone-Web: je **6/6** Textpositionen bei 390 und 1280 px in beiden Kopfmodi innerhalb von 2 mm (max. **1,07 mm**). Browserdruck ↔ LibreOffice-DOCX: **8/8** Kontaktkopf (max. **1,64 mm**) und **8/8** Kompaktkopf (max. **1,87 mm**). Farbstichproben in beiden Web-Ansichten, Direkt-PDF und DOCX abgeglichen. Standarddossiers bleiben dreiseitig, das lange Dossier vierseitig mit allen 14 Praktika; Text und Seitenzahl bleiben beim Speichern und Wiederöffnen erhalten. Ledger-CV-Regressionsprobe und 14 Einzeltests grün. Abweichende importierte Positionierungen, individuelle Kopflayouts und Word Desktop sind noch nicht vollständig abgenommen.
 
 **45/117 nutzbare Teile, 15 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Nächster Schwerpunkt: Gallery, beginnend mit dem visuellen Abgleich des Titelblatts.
+
+### Gallery: Titelblatt
+
+Die Standalone-Ansicht verwendet dieselben beiden abgerundeten Farbflächen wie der native Export: das pflaumenfarbene Namensband und die halbtransparente Sandfläche. Die Main-Geometrie für das quadratische Foto und die verschobene Orts-/Datumszeile ist übernommen. Ohne Foto bleiben Initialen sichtbar. Im Original ist die Orts-/Datumszeile mit der Standardpalette auf dem Namensband kaum lesbar; die Standalone-Webansicht bildet diesen bestehenden Zustand nach. Die Zeile bleibt im DOCX editierbar. Die Lesbarkeit ist als offener Punkt der finalen visuellen Abnahme festgehalten, nicht als neue Gestaltung dieses Ports.
+
+Main-Web ↔ Standalone-Web: bei 390/1280 px je **8/8** geprüfte Rahmen innerhalb von 2 mm, maximale Achsabweichung **0,12 mm**. Browserdruck ↔ LibreOffice-DOCX: mit Foto und mit Initialen je **8/8** editierbare Textpositionen innerhalb von 2 mm (max. **1,54 mm**). Zehn Farbstichproben passen in den Web-Ansichten, im Direkt-PDF und im gerenderten DOCX. Drei Seiten, Foto bzw. Initialen und editierbarer Titelblatttext sind geprüft; Seitenzahl und Text blieben beim Speichern/Wiederöffnen erhalten. Prism-Titelblatt-Regressionsprobe und 14 Einzeltests grün. Word Desktop nicht geprüft.
+
+**46/117 nutzbare Teile, 15 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Als Nächstes: Gallery-Motivationsschreiben mit der Main-Kopf-/Fussgestaltung.

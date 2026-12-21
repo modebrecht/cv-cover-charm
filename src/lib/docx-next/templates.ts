@@ -5719,6 +5719,7 @@ export const GALLERY: TemplateDefinition = {
     owner: "gallery", font: "sans", inlineTitle: true, inlineTitleMaxLines: 3,
     inlineTitleAllowWrapping: true,
     measureCssRoles: true, previewAnchorFlow: true, bodyBadge: true, photoPlaceholderFillSlot: "bg",
+    textTransforms: { ortDatum: { xMm: 18, yMm: 82, widthMm: 58 } },
     readingBackdrop: {
       fields: ["kontakt", "empfaenger", "beilagen"], slot: "secondary", opacity: 0.50,
       bounds: { leftMm: 10, topMm: 245, rightMm: 202, bottomMm: 295 },
