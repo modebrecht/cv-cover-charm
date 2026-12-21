@@ -998,3 +998,11 @@ Der breite dunkelgrüne Kontaktkopf und der kürzere zweifarbige Kompaktkopf fol
 Main-Web ↔ Standalone-Web: je **7/7** Textpositionen bei 390 und 1280 px unter 2 mm (max. **0,05 mm**). Browserdruck ↔ LibreOffice-DOCX: je **10/10** unter 2 mm (max. **1,36 mm** Kontaktkopf, **0,58 mm** Kompaktkopf). Zwölf Farbstichproben je Variante passen in den Web-Vergleichen und Exporten. Das gemischte Testdossier bleibt dreiseitig, und der Brieftext bleibt beim Speichern und Wiederöffnen erhalten. Petrol-Brief und 14 Einzeltests grün. Individuell gestaltete und lange Briefe sowie Word Desktop sind nicht abgenommen.
 
 **56/117 nutzbare Teile, 18 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Als Nächstes folgt der Studio-3-Lebenslauf.
+
+### Studio 3: Classic-Lebenslauf
+
+Die gerundete Kopf-Fläche, der feine Rahmen und die Rubriken mit kurzen Teal-Akzenten und waagrechten Linien folgen dem Original. Der Text bleibt im DOCX bearbeitbar; die waagrechte Linie folgt ihrer Rubrik auch bei einem Seitenumbruch.
+
+Main-Web ↔ Standalone-Web: je **6/6** geprüfte Textpositionen bei 390 und 1280 px unter 2 mm (max. **1,17 mm**). Browserdruck ↔ LibreOffice-DOCX: je **9/9** unter 2 mm (max. **1,58 mm** mit Kontaktkopf bzw. **1,49 mm** kompakt). Farbflächen und waagrechte Rubriklinie wurden in Web, PDF und DOCX geprüft; Unterschiede in einzelnen Schriftgrössen und im Schriftsatz bleiben. Standarddossier dreiseitig, Langfall vierseitig mit allen 14 Praxisstationen, auch nach Speichern und Wiederöffnen des DOCX. Petrol-Lebenslauf und Studio-3-Brief sowie 14 Einzeltests grün. Individuelle Anordnungen und Word Desktop sind nicht abgenommen.
+
+**57/117 nutzbare Teile, 19 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Als Nächstes folgt das Studio-2-Titelblatt.

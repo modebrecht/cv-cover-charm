@@ -306,6 +306,12 @@ export function validateDossierDocModel(model: DossierDocModel): void {
           r.masonryTrackWidthMm === undefined && !r.stockLedgerSideBar && !r.stockEdelDark &&
           Math.abs((block.leadingRule?.widthMm ?? 0)-0.8)<0.07 &&
           Math.abs((block.leadingRule?.gapMm ?? 0)-2.5)<0.12 && !block.runs[0]?.style.allCaps;
+        const pairedStudio = r.pairedStudioLeading === true &&
+          part.headerShapes?.some(shape => shape.id === "cv.studio3.0") &&
+          /^cv\.section\..+\.heading$/.test(block.id) &&
+          block.leadingRule?.color === "5EC6B6" && block.leadingRule.widthMm === 1.1 &&
+          block.leadingRule.gapMm === 2.4 && r.masonryTrackWidthMm === undefined &&
+          !r.stockLedgerSideBar && !r.stockEdelDark && !r.pairedForestLeading;
         const stockEdelDark = r.stockEdelDark === true && /^cv\.section\.(schule|erfahrung|sprachen|hobbys|staerken|referenzen)\.heading$/.test(block.id) &&
           r.masonryTrackWidthMm === undefined && !r.stockLedgerSideBar && !block.runs[0]?.style.allCaps &&
           block.runs[0]?.style.bold && block.exactLineHeightPt !== undefined &&
@@ -313,13 +319,14 @@ export function validateDossierDocModel(model: DossierDocModel): void {
         if (part.id !== "cv" || part.layout.mode !== "classic" || block.role !== "heading" ||
           block.align !== "left" || block.list || block.ruleColor || block.bottomRule ||
           (r.stockEdelDark === true && !stockEdelDark) ||
-          Boolean(block.leadingRule) !== (pairedStockLedger || pairedForest) ||
+          Boolean(block.leadingRule) !== (pairedStockLedger || pairedForest || Boolean(pairedStudio)) ||
           (r.pairedForestLeading === true && !pairedForest) ||
+          (r.pairedStudioLeading === true && !pairedStudio) ||
           (r.stockLedgerSideBar === true && !pairedStockLedger) || block.flowSurface || block.runs.length !== 1 ||
           /[\r\n\t]/.test(block.runs[0].text) ||
           ![r.xMm, r.yMm, r.widthMm, r.heightMm, r.opacity].every(Number.isFinite) ||
           (r.masonryTrackWidthMm === undefined
-            ? r.xMm < (stockEdelDark || pairedForest ? 16 : 20) || r.widthMm < 45 || r.xMm + r.widthMm > contentWidth + 0.1
+            ? r.xMm < (stockEdelDark || pairedForest || pairedStudio ? 16 : 20) || r.widthMm < 45 || r.xMm + r.widthMm > contentWidth + 0.1
             : !/^cv\.section\.(schule|erfahrung|sprachen|hobbys|staerken|referenzen)\.heading$/.test(block.id) ||
               !block.runs[0].style.allCaps || !Number.isFinite(r.masonryTrackWidthMm) ||
               r.masonryTrackWidthMm < 70 || r.masonryTrackWidthMm > contentWidth + (pairedStockLedger ? (block.indentMm ?? 0) : 0) + 0.1 ||

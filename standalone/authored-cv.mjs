@@ -43,6 +43,12 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false) {
       marginBottom:Number.isFinite(custom.gapPx)
         ? px(Math.max(0,Math.min(100,custom.gapPx))*d) : mm(citrus ? .27 : (gallery ? .5 : .6)*d),
     });
+    if (cv.template==="studio3") Object.assign(heading.style,{
+      ...(Number.isFinite(custom.sizePx) ? {} : {fontSize:pt(10.5*cv.headingScale)}),
+      color:custom.color ?? "#1f625c",fontWeight:custom.bold===undefined ? 760 : custom.bold ? 700 : 400,
+      letterSpacing:".065em",lineHeight:1.07,borderLeft:mm(1.1)+" solid #5ec6b6",paddingLeft:mm(2.4),
+      marginTop:mm(cv.sectionGap ?? 1.3),
+    });
     if (standaloneClassicCv(cv.template) && cv.headingRule==="full") {
       const headingRow=node("div","citrus-cv-rubric-row");
       headingRow.dataset.cvRubricRow="";
@@ -92,7 +98,7 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false) {
       }
     } else if (fields) {
       group.classList.add("cv-authored-dated");
-      if (standaloneClassicCv(cv.template)) applyCitrusRail(group,cv.template==="diagonal" ? {label:27,gap:5} : citrusDateRailMm);
+      if (standaloneClassicCv(cv.template)) applyCitrusRail(group,["diagonal","studio3"].includes(cv.template) ? {label:27,gap:5} : citrusDateRailMm);
       const body=node("div","cv-authored-entry-body");
       const date=node("p","paper-line",fields.date);
       date.dataset.cvEntry="date";
@@ -108,7 +114,7 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false) {
       group.append(date,body);
     } else if (standaloneClassicCv(cv.template) && key==="sprachen") {
       group.classList.add("citrus-cv-language");
-      applyCitrusRail(group,cv.template==="diagonal" ? {label:27,gap:5} : citrusLanguageRailMm);
+      applyCitrusRail(group,["diagonal","studio3"].includes(cv.template) ? {label:27,gap:5} : citrusLanguageRailMm);
       const language=cv.languages?.[i];
       group.append(node("p","paper-line",language?.name),node("p","paper-line",language?.level));
     } else if (standaloneClassicCv(cv.template) && ["staerken","hobbys"].includes(key)) {
@@ -275,6 +281,7 @@ export function paintClassicCv(page,data,cv) {
     page.style.setProperty("--petrol-cv-primary",primary);
     page.style.setProperty("--petrol-cv-card",`linear-gradient(100deg,${start},${mid} 72%,${mid}00)`);
   }
+  if (cv.template==="studio3") page.classList.add("paper-studio3-cv");
   if (cv.template==="prism") page.classList.add("paper-prism-cv");
   if (["gallery","edge","colorful"].includes(cv.template)) page.classList.add("paper-gallery-cv");
   if (["ledger","prism"].includes(cv.template) && cv.sectionGap==null && cv.bodyScale===1 && cv.headingScale===1 &&
@@ -358,14 +365,14 @@ export function paintClassicCv(page,data,cv) {
   paintHumanPaper(continuation.content);
   paintSunrisePaper(continuation.content);
   paintHorizonPaper(continuation.content,cv.horizonContinuationPaper);
-  paintGalleryArt(continuation.content,cv.chromePages[1].galleryArt ?? cv.chromePages[1].edgeArt ?? cv.chromePages[1].petrolChrome?.art);
+  paintGalleryArt(continuation.content,cv.chromePages[1].studio3Art ?? cv.chromePages[1].galleryArt ?? cv.chromePages[1].edgeArt ?? cv.chromePages[1].petrolChrome?.art);
   paintChrome(continuation.content,cv.chromePages[1]);
   page.append(continuation);
   paintDiagonalArt(page,cv.diagonalMotifs);
   paintHumanPaper(page);
   paintSunrisePaper(page);
   paintHorizonPaper(page,cv.horizonPaper);
-  paintGalleryArt(page,cv.chromePages[0].galleryArt ?? cv.chromePages[0].edgeArt ?? cv.chromePages[0].petrolChrome?.art);
+  paintGalleryArt(page,cv.chromePages[0].studio3Art ?? cv.chromePages[0].galleryArt ?? cv.chromePages[0].edgeArt ?? cv.chromePages[0].petrolChrome?.art);
   paintChrome(page,cv.chromePages[0]);
   page.style.fontFamily=cv.font;
   page.style.color=cv.palette.ink;
@@ -400,6 +407,7 @@ export function paintClassicCv(page,data,cv) {
         fontStyle:cv.docTitleStyle.italic ? "italic" : "normal",
         textDecoration:cv.docTitleStyle.underline ? "underline" : "none",letterSpacing:".16em",
       });
+    if (cv.template==="studio3") Object.assign(title.style,{fontSize:pt(9),lineHeight:1.5,letterSpacing:".115em",opacity:1});
     if (cv.template==="colorful") Object.assign(title.style,{
       color:cv.docTitleStyle.color ?? "var(--petrol-cv-primary)",opacity:1,
       fontWeight:cv.docTitleStyle.bold===undefined ? "800" : cv.docTitleStyle.bold ? "700" : "400",
@@ -414,6 +422,7 @@ export function paintClassicCv(page,data,cv) {
     Object.assign(name.style,{fontSize:pt(namePt*((citrus || serioes) ? .9 : .995)),...(citrus ? {} : {color:cv.palette.ink,letterSpacing:"-.02em"}),
       fontWeight:cv.nameStyle?.bold===undefined?"750":cv.nameStyle.bold?"700":"400",
       fontStyle:cv.nameStyle?.italic?"italic":"normal",textDecoration:cv.nameStyle?.underline?"underline":"none"});
+    if (cv.template==="studio3") Object.assign(name.style,{fontSize:pt(cv.nameStyle?.fontSizePt ?? 25),lineHeight:.98,letterSpacing:"-.025em"});
     identity.append(name);
   }
   if (data.subtitle) {

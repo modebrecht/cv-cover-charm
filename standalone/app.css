@@ -367,3 +367,13 @@ footer { color: #455569 }
 .paper-petrol-cv :is(.citrus-cv-label,.citrus-cv-name,.citrus-cv-subtitle) {
   font-family:"Helvetica Neue",Helvetica,Arial,ui-sans-serif,system-ui,sans-serif;
 }
+
+/* Studio 3 Classic: match the original's 42 mm portrait row and rubric trim. */
+.paper-studio3-cv .brief-cv-header { min-height:calc(42 * 100cqw / 210); max-width:calc(126 * 100cqw / 210); margin-bottom:calc(4 * 100cqw / 210) }
+.paper-studio3-cv .brief-cv-contact { margin-top:calc(2.38 * 100cqw / 210); font-size:calc(10.5 * 25.4 * 100cqw / 72 / 210); line-height:1.52 }
+.paper-studio3-cv .brief-cv-contact-grid { column-gap:calc(5.13 * 100cqw / 210) }
+.paper-studio3-cv .citrus-cv-rubric-rule { height:calc(.616 * 100cqw / 210); margin-left:calc(.8 * 100cqw / 210) }
+.paper-studio3-cv .cv-authored-dated { margin-bottom:calc(.55 * 100cqw / 210) }
+.paper-studio3-cv .cv-authored-entry-body [data-cv-entry="title"] { line-height:1.24; font-size:calc(var(--citrus-body-scale,1) * 10.8 * 25.4 * 100cqw / 72 / 210) !important }
+.paper-studio3-cv .citrus-cv-language { margin-bottom:calc(.63 * 100cqw / 210) }
+.paper-studio3-cv .citrus-cv-bullet { margin-bottom:calc(.74 * 100cqw / 210) }
