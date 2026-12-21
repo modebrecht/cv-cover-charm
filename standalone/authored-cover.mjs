@@ -115,6 +115,19 @@ export function paintAuthoredCover(page, model) {
     Object.assign(art.style,{position:"absolute",inset:"0 0 auto",width:"100%",height:"100%",pointerEvents:"none"});
     page.append(art);
   }
+  if (model.template==="prism") {
+    // Main clips the blue plane within the navy plane; reuse that
+    // intersection from the native profile rather than a separate overlay.
+    const art=document.createElement("img");
+    art.dataset.coverSurface="prism";
+    art.alt="";
+    const shapes=(model.prismMotifs ?? []).map(({xMm,yMm,wMm,hMm,path,color})=>
+      `<path d="${path}" fill="${/^#[0-9a-f]{6}$/i.test(color) ? color : "#172554"}" transform="translate(${xMm} ${yMm}) scale(${wMm/100} ${hMm/100})"/>`).join("");
+    art.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="210" height="297" viewBox="0 0 210 297">${shapes}</svg>`);
+    Object.assign(art.style,{position:"absolute",inset:"0",width:"100%",height:"100%",pointerEvents:"none"});
+    page.append(art);
+  }
   if (model.template==="ledger") {
     // Ledger's original narrow warm index starts directly below the masthead.
     const field=document.createElement("div");
@@ -247,7 +260,7 @@ export function paintAuthoredCover(page, model) {
         } else if (st.borderWidth > 0) el.style.boxShadow = `0 0 0 ${mm(st.borderWidth)} ${st.borderColor}`;
       } else if (photo && model.initials && !src) {
         el.textContent = model.initials;
-        if (["brief","serioes","human","warm2","horizon","diagonal","violetPulse","ribbon","cove","sunrise","ledger"].includes(model.template) && st.borderWidth!==0)
+        if (["brief","serioes","human","warm2","horizon","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism"].includes(model.template) && st.borderWidth!==0)
           el.style.border=`${mm(25.4/96)} solid ${st.color}`;
         Object.assign(el.style,{
           display:"grid",placeItems:"center",color:st.color,backgroundColor:st.fill ?? "transparent",

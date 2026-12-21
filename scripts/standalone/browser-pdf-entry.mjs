@@ -67,7 +67,7 @@ export async function renderBrowserPdf(preview) {
     const {width,a4Height}=await settleA4Frame(frame);
     // Use Chromium's own SVG rendering for the local gradient artwork.
     // The PDF screenshotter does not implement the filter/clip combination.
-    for (const art of frame.querySelectorAll('img[data-cover-surface="horizon"], img[data-cover-surface="violetPulse"], img[data-cover-surface="sunrise"], img[data-diagonal-art]')) {
+    for (const art of frame.querySelectorAll('img[data-cover-surface="horizon"], img[data-cover-surface="violetPulse"], img[data-cover-surface="sunrise"], img[data-cover-surface="prism"], img[data-diagonal-art]')) {
       if (!art.src.startsWith("data:image/svg+xml,") &&
           !art.src.startsWith("data:image/svg+xml;charset=utf-8,")) continue;
       await art.decode();

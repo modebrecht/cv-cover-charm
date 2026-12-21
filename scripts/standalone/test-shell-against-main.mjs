@@ -16,7 +16,7 @@ if (["horizon-cv","orbit-cv","diagonal-cv","violetPulse-cv","ribbon-cv","cove-cv
 if (variant==="legacy") fixture.cover.layout=modernQaFixture().cover.layout;
 if (variant==="brief") {fixture.cover.template="brief";fixture.cover.data.beruf="Brief Titelblatt Test";}
 if (variant==="warm2") {fixture.cover.template="warm2";fixture.cover.data.beruf="Warm 2 Titelblatt Test";}
-if (["horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger"].includes(variant)) {fixture.cover.template=variant;fixture.cover.data.beruf=({orbit:"Orbit",horizon:"Horizon",diagonal:"Diagonal",violetPulse:"Violet Pulse",ribbon:"Ribbon",cove:"Cove",sunrise:"Sunrise",ledger:"Ledger"})[variant]+" Titelblatt Test";fixture.cover.data.foto=fixture.cv.data.person.foto;}
+if (["horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism"].includes(variant)) {fixture.cover.template=variant;fixture.cover.data.beruf=({orbit:"Orbit",horizon:"Horizon",diagonal:"Diagonal",violetPulse:"Violet Pulse",ribbon:"Ribbon",cove:"Cove",sunrise:"Sunrise",ledger:"Ledger",prism:"Prism"})[variant]+" Titelblatt Test";fixture.cover.data.foto=fixture.cv.data.person.foto;}
 if (variant==="human") {fixture.cover.template="human";fixture.cover.data.beruf="Human Titelblatt Test";}
 if (variant==="serioes") {fixture.cover.template="serioes";fixture.cover.data.beruf="Seriös Titelblatt Test";}
 if (variant==="brief-letter") {fixture.letter.design.template="brief";fixture.letter.data.betreff="Brief Motivationsschreiben Test";}
@@ -118,7 +118,7 @@ try {
       await page.screenshot({path:`${prefix}-${label}-${width}-home.png`,animations:"disabled"});
       measurements[label]={stack:await stack.boundingBox(),nav:await page.getByRole("navigation",{name:"Dossierteile"}).boundingBox()};
       const cover=stack.locator(isMain?"[data-cover-template][data-cover-text-contract]":".paper-cover-authored");
-      if (["serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger"].includes(variant)) await cover.screenshot({path:`${prefix}-${label}-${width}-sheet.png`,animations:"disabled"});
+      if (["serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism"].includes(variant)) await cover.screenshot({path:`${prefix}-${label}-${width}-sheet.png`,animations:"disabled"});
       measurements[label].cover=await cover.evaluate((root,isMain)=>{
         const key=isMain?"data-block-id":"data-cover-block";
         const scale=210/root.offsetWidth;
@@ -144,7 +144,7 @@ try {
       await page.keyboard.press("Escape");
       await dialog.waitFor({state:"hidden"});
       const navigation=page.getByRole("navigation",{name:"Dossierteile"});
-      await navigation.getByRole(isMain ? "link" : "button",{name:["warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger"].includes(variant) ? "Titelblatt" : (variant==="brief-letter" || letterVariant) ? "Motivationsschreiben" : "Lebenslauf",exact:true}).click();
+      await navigation.getByRole(isMain ? "link" : "button",{name:["warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism"].includes(variant) ? "Titelblatt" : (variant==="brief-letter" || letterVariant) ? "Motivationsschreiben" : "Lebenslauf",exact:true}).click();
       await page.locator(isMain ? "[data-editor-preview-viewport]" : ".editor-preview").first().waitFor();
       await page.evaluate(()=>document.fonts.ready.then(()=>true));
       if ((letterVariant || ["brief-cv","serioes-cv","human-cv","warm2-cv","horizon-cv","orbit-cv","diagonal-cv","violetPulse-cv","ribbon-cv","cove-cv","sunrise-cv","ledger-cv"].includes(variant))) {
@@ -184,11 +184,11 @@ try {
         await cvSheet.screenshot({path:`${prefix}-${label}-${width}-sheet.png`,animations:"disabled"});
       }
       await page.screenshot({path:`${prefix}-${label}-${width}-cv.png`,animations:"disabled"});
-      if (["warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger"].includes(variant)) {
+      if (["warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism"].includes(variant)) {
         const viewport=page.locator(isMain?"[data-editor-preview-viewport]":".editor-preview").first();
         if (width===390) await page.getByRole("button",{name:"Formular",exact:true}).click();
         const sheet=viewport.locator(isMain?"[data-cover-template][data-cover-text-contract]":".paper-cover-authored").first();
-        if (["horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger"].includes(variant)) {
+        if (["horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism"].includes(variant)) {
           await sheet.evaluate(el=>Promise.all([...el.querySelectorAll("img")].map(img=>img.decode())));
           measurements[label].cover=await sheet.evaluate((root,isMain)=>{
             const key=isMain?"data-block-id":"data-cover-block";
@@ -208,7 +208,7 @@ try {
       assert.deepEqual(measurements.standalone[key],measurements.main[key],width+"px "+key);
     }
     assert.equal(measurements.standalone.dialog.width,measurements.main.dialog.width);
-    if (["legacy","brief","serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger"].includes(variant)) for (const id of (["warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger"].includes(variant)
+    if (["legacy","brief","serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism"].includes(variant)) for (const id of (["warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism"].includes(variant)
       ? (variant==="diagonal" ? ["foto","beruf","name","lehrbeginn","kontakt","beilagen","decor-diagonal-top","decor-diagonal-bottom"] : ["foto","beruf","eyebrow","name","lehrbeginn","kontakt","beilagen"]) : ["serioes","human"].includes(variant)
       ? ["foto","beruf","kicker","name","kontakt","beilagen"] : ["foto","beruf","kicker","name","kontakt"])) {
       const expected=measurements.main.cover[id];
