@@ -343,3 +343,5 @@ footer { color: #455569 }
 .paper-ledger-stock[data-classic-header="compact"] .brief-cv-header { margin-bottom:calc(.9 * 100cqw / 210) }
 .paper-ledger-stock .cv-authored-dated { margin-bottom:calc(.15 * 100cqw / 210) }
 .paper-ledger-stock .citrus-cv-language { margin-bottom:0 }
+
+.paper-prism-cv .citrus-cv-rubric-rule { opacity:.72; height:calc(.62 * 100cqw / 210) }

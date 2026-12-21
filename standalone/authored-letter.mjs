@@ -42,8 +42,11 @@ function prismMastheadImage(shapes,height) {
   art.alt="";
   const body=shapes.map(({widthMm:w,heightMm:h,xMm:x,path,fill},i)=>{
     const t=fill.angleDeg*Math.PI/180,dx=Math.sin(t),dy=-Math.cos(t);
-    const length=Math.abs(w*dx)+Math.abs(h*dy);
-    const x1=50-50*dx*length/w,y1=50-50*dy*length/h;
+    // Project in physical A4 units before converting to the normalized
+    // path coordinates; a wide masthead must not rotate the colour ramp.
+    const ax=w*dx,ay=h*dy;
+    const mapping=(Math.abs(ax)+Math.abs(ay))/(ax*ax+ay*ay);
+    const x1=50-50*ax*mapping,y1=50-50*ay*mapping;
     const stops=fill.stops.map(({color,offsetPct})=>`<stop offset="${offsetPct}%" stop-color="#${color}"/>`).join("");
     return `<svg x="${x}" width="${w}" height="${h}" viewBox="0 0 100 100" preserveAspectRatio="none">
       <defs><linearGradient id="g${i}" gradientUnits="userSpaceOnUse" x1="${x1}" y1="${y1}" x2="${100-x1}" y2="${100-y1}">${stops}</linearGradient></defs>

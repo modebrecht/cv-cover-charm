@@ -31,12 +31,12 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false) {
     Object.assign(heading.style,{
       fontSize:Number.isFinite(custom.sizePx)
         ? px(Math.max(10,Math.min(32,custom.sizePx))*d)
-        : sidebar ? pt(cv.sideHeadingPt) : pt((style.uppercase?10.2:11.4)*1.2*cv.headingScale*d),
+        : sidebar ? pt(cv.sideHeadingPt) : pt((style.uppercase?10.2:11.4)*(cv.template==="prism" ? 1.15 : 1.2)*cv.headingScale*d),
       fontWeight:custom.bold===undefined ? style.weight : custom.bold ? 700 : 400,
       fontStyle:custom.italic ? "italic" : "normal",
       textDecoration:custom.underline ? "underline" : "none",
-      lineHeight:citrus && !Number.isFinite(custom.sizePx) ? mm(3.56*cv.headingScale) : style.lineHeight,letterSpacing:`${cv.template==="violetPulse" ? .055 : ["orbit","ribbon","cove"].includes(cv.template) ? .045 : style.trackingEm}em`,
-      color:custom.color ?? "",textTransform:style.uppercase ? "uppercase" : "none",
+      lineHeight:citrus && !Number.isFinite(custom.sizePx) ? mm(3.56*cv.headingScale) : style.lineHeight,letterSpacing:`${cv.template==="violetPulse" ? .055 : ["orbit","ribbon","cove","prism"].includes(cv.template) ? .045 : style.trackingEm}em`,
+      color:custom.color ?? (cv.template==="prism" ? cv.palette.ink : ""),textTransform:style.uppercase ? "uppercase" : "none",
       marginTop:mm(cv.sectionGap == null && citrus ? .73 : (cv.sectionGap ?? 1.4)*d),
       marginBottom:Number.isFinite(custom.gapPx)
         ? px(Math.max(0,Math.min(100,custom.gapPx))*d) : mm(citrus ? .27 : .6*d),
@@ -249,7 +249,7 @@ export function paintAuthoredCv(page,data,cv) {
 export function paintClassicCv(page,data,cv) {
   const citrus=cv.template==="citrus";
   page.classList.add("paper-cv-authored",citrus ? "paper-citrus-cv" : "paper-brief-cv");
-  const serioes=cv.template==="serioes" || cv.template==="human" || cv.template==="warm2" || cv.template==="ledger";
+  const serioes=cv.template==="serioes" || cv.template==="human" || cv.template==="warm2" || cv.template==="ledger" || cv.template==="prism";
   if (cv.template==="violetPulse") {
     page.classList.add("paper-violet-cv");
     page.style.setProperty("--violet-cv-frame",cv.palette.accent);
@@ -262,7 +262,8 @@ export function paintClassicCv(page,data,cv) {
     page.classList.add("paper-classic-stationery-rhythm");
     page.dataset.classicHeader=cv.chromePages[0].geometry.effectiveHeaderMode;
   }
-  if (cv.template==="ledger" && cv.sectionGap==null && cv.bodyScale===1 && cv.headingScale===1 &&
+  if (cv.template==="prism") page.classList.add("paper-prism-cv");
+  if (["ledger","prism"].includes(cv.template) && cv.sectionGap==null && cv.bodyScale===1 && cv.headingScale===1 &&
       !Number.isFinite(cv.sectionTitle.sizePx) && !Number.isFinite(cv.sectionTitle.gapPx)) {
     page.classList.add("paper-ledger-stock");
     page.dataset.classicHeader=cv.chromePages[0].geometry.effectiveHeaderMode;
