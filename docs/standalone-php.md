@@ -869,3 +869,9 @@ Main-Web ↔ Standalone-Web: bei 390 und 1280 px und beiden Kopfmodi je **6/6** 
 Im Standarddossier bleiben Browserdruck, Direkt-PDF und LibreOffice-DOCX dreiseitig, im Langfall vierseitig. Die 14 Praxisstationen und der editierbare Text bleiben im DOCX auch nach Speichern und Wiederöffnen erhalten. Im Standard mit Kontaktkopf liegen **6/6** geprüfte Textanfänge Browserdruck ↔ LibreOffice-DOCX innerhalb von 2 mm (max. **1,36 mm**). Individuelle Layouts, Modus ohne Kopfzeile und Word Desktop sind nicht abgenommen.
 
 Der Kompaktkopf bleibt nun ebenfalls dreiseitig, mit **6/6** Textanfängen im 2-mm-Fenster (max. **1,19 mm**). Sieben Farbstichproben je Seite bestehen in Browserdruck, Direkt-PDF und gerendertem DOCX. Cove-CV und alle 14 Standalone-Einzeltests grün. **39/117 nutzbare Teile, 13 vollständige Grundvorlagen, 0/39 vollständig abgenommen.**
+
+### Ledger: Titelblatt
+
+Das Titelblatt übernimmt aus dem bestehenden Profil den 26-mm-Masthead und die 72-mm-Indexfläche. Die Web-Ansicht übernimmt zudem die aus Main gemessenen Verschiebungen für Foto, Titel und Kontakt. Foto, Text und Lehrbeginn bleiben getrennte Elemente; das DOCX verwendet native Textfelder statt eines Seitenbildes.
+
+Main-Web ↔ Standalone-Web: bei 390 und 1280 px je **7/7** geprüfte Rahmen innerhalb von 2 mm. Browserdruck ↔ LibreOffice-DOCX: mit Foto und mit Initialen je **6/6** Textanfänge bis 2 mm, max. **1,04 mm**. Neun Farbstichproben passen in Main-Web, Standalone-Web, Direkt-PDF und gerendertem DOCX. Die drei Seiten und der Titelblatttext bleiben beim Speichern und Wiederöffnen erhalten. Sunrise-Titelblattregression und 14 Einzeltests grün. Ledger-Innenseiten und vollständige Abnahme offen; Word Desktop nicht geprüft. **40/117 nutzbare Teile, 13 vollständige Grundvorlagen, 0/39 vollständig abgenommen.**

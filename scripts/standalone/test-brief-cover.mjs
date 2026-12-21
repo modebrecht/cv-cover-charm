@@ -9,7 +9,7 @@ const {chromium}=await import(process.env.PLAYWRIGHT_MODULE
   ? pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href : "playwright");
 const browser=await chromium.launch(process.env.CHROMIUM_BIN ? {executablePath:process.env.CHROMIUM_BIN} : {});
 const fixture=citrusQaFixture();
-const templateName=({serioes:"Seriös",human:"Human",brief:"Brief",warm2:"Warm 2",horizon:"Horizon",orbit:"Orbit",diagonal:"Diagonal",violetPulse:"Violet Pulse",ribbon:"Ribbon",cove:"Cove",sunrise:"Sunrise"})[variant];
+const templateName=({serioes:"Seriös",human:"Human",brief:"Brief",warm2:"Warm 2",horizon:"Horizon",orbit:"Orbit",diagonal:"Diagonal",violetPulse:"Violet Pulse",ribbon:"Ribbon",cove:"Cove",sunrise:"Sunrise",ledger:"Ledger"})[variant];
 const profession=templateName+" Titelblatt Test";
 fixture.cover.template=variant;
 fixture.cover.data.beruf=profession;
@@ -39,12 +39,12 @@ try {
     await brief.click();
     await sheet.getByText(profession,{exact:true}).waitFor();
     const render=p.locator('.editor-preview [data-document="cover"]');
-    assert.equal(await render.evaluate(el=>getComputedStyle(el).backgroundColor),({human:"rgb(253, 246, 240)",warm2:"rgb(255, 250, 242)",horizon:"rgb(246, 249, 255)",orbit:"rgb(247, 248, 252)",diagonal:"rgb(248, 250, 252)",violetPulse:"rgb(250, 247, 255)",ribbon:"rgb(250, 251, 247)",cove:"rgb(255, 248, 245)",sunrise:"rgb(255, 248, 242)"})[variant] ?? "rgb(255, 255, 255)");
+    assert.equal(await render.evaluate(el=>getComputedStyle(el).backgroundColor),({human:"rgb(253, 246, 240)",warm2:"rgb(255, 250, 242)",horizon:"rgb(246, 249, 255)",orbit:"rgb(247, 248, 252)",diagonal:"rgb(248, 250, 252)",violetPulse:"rgb(250, 247, 255)",ribbon:"rgb(250, 251, 247)",cove:"rgb(255, 248, 245)",sunrise:"rgb(255, 248, 242)",ledger:"rgb(247, 244, 238)"})[variant] ?? "rgb(255, 255, 255)");
     assert.equal(await render.locator('[data-cover-surface="citrus-card"]').count(),0);
     const photo=render.locator('[data-cover-block="foto"]');
     if (photoMode==="photo") {
       assert.ok(await photo.getByRole("img",{name:"Bewerbungsfoto"}).evaluate(img=>img.complete&&img.naturalWidth>0));
-      if (["horizon","diagonal","violetPulse","ribbon","cove","sunrise"].includes(variant)) assert.notEqual(await photo.evaluate(el=>getComputedStyle(el).boxShadow),"none");
+      if (["horizon","diagonal","violetPulse","ribbon","cove","sunrise","ledger"].includes(variant)) assert.notEqual(await photo.evaluate(el=>getComputedStyle(el).boxShadow),"none");
     } else if (["orbit","diagonal"].includes(variant)) {
       assert.equal(await photo.count(),0);
     } else if (!["warm2","horizon"].includes(variant)) {
@@ -62,6 +62,10 @@ try {
       assert.equal(await render.locator('[data-cover-block^="decor-diagonal"] path').count(),2);
     } else if (variant==="sunrise") {
       assert.ok(await render.locator('[data-cover-surface="sunrise"]').evaluate(async el=>{await el.decode();return el.naturalWidth>0;}));
+    } else if (variant==="ledger") {
+      const field=render.locator('[data-cover-surface="ledger"]');
+      assert.equal(await field.locator(":scope > div").count(),2);
+      assert.equal(await field.locator(":scope > div").first().evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(31, 41, 51)");
     } else if (variant==="cove") {
       const masthead=render.locator('[data-cover-surface="cove"]');
       assert.equal(await masthead.evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(90, 36, 79)");
