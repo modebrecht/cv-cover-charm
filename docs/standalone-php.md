@@ -1054,3 +1054,11 @@ Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textposit
 - Forest-Flow-Brief-Regression und 14 Modultests bestanden. Word Desktop und Shared Hosting nicht geprüft. Nur Standalone-Branch, nicht live.
 
 **63/117 nutzbare Teile, 21 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Als Nächstes: Aurora-Titelblatt.
+
+### Aurora: Titelblatt
+
+- Originales blau-violettes Verlaufsfeld mit 60-mm-Rundung und separates editierbares Fussband. Rundfoto und Initialenvariante, Lehrbeginn-Pille und originaler Kontakt-/Beilagenblock bleiben erhalten.
+- Acht Feldrahmen in Main-Web und Standalone-Web auf Handy und Desktop geprüft, mit und ohne Foto: maximal 0,11 mm Abweichung pro Achse. Acht editierbare Textanker im Browser-Druck ↔ LibreOffice-DOCX: maximal 1,11 mm je Variante. Zehn Farbpunkte über beide Web-Ansichten und die Exporte geprüft. Beide Dossiers behalten drei Seiten, auch nach DOCX-Speichern und Wiederöffnen in LibreOffice.
+- Forest-Flow-Titelblatt-Regression und 14 Modultests bestanden. Word Desktop und Shared Hosting nicht geprüft. Nur Standalone-Branch, nicht live.
+
+**64/117 nutzbare Teile, 21 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Als Nächstes: Aurora-Motivationsschreiben.

@@ -9,7 +9,7 @@ const {chromium}=await import(process.env.PLAYWRIGHT_MODULE
   ? pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href : "playwright");
 const browser=await chromium.launch(process.env.CHROMIUM_BIN ? {executablePath:process.env.CHROMIUM_BIN} : {});
 const fixture=citrusQaFixture();
-const templateName=({serioes:"Seriös",human:"Human",brief:"Brief",warm2:"Warm 2",horizon:"Horizon",orbit:"Orbit",diagonal:"Diagonal",violetPulse:"Violet Pulse",ribbon:"Ribbon",cove:"Cove",sunrise:"Sunrise",ledger:"Ledger",prism:"Prism",gallery:"Gallery",edge:"Edge",colorful:"Petrol",studio3:"Studio 3",studio2:"Studio 2",forestFlow:"Forest Flow"})[variant];
+const templateName=({serioes:"Seriös",human:"Human",brief:"Brief",warm2:"Warm 2",horizon:"Horizon",orbit:"Orbit",diagonal:"Diagonal",violetPulse:"Violet Pulse",ribbon:"Ribbon",cove:"Cove",sunrise:"Sunrise",ledger:"Ledger",prism:"Prism",gallery:"Gallery",edge:"Edge",colorful:"Petrol",studio3:"Studio 3",studio2:"Studio 2",forestFlow:"Forest Flow",aurora:"Aurora"})[variant];
 const profession=templateName+" Titelblatt Test";
 fixture.cover.template=variant;
 fixture.cover.data.beruf=profession;
@@ -71,6 +71,10 @@ try {
       assert.ok(await render.locator(`[data-cover-surface="${variant}"]`).evaluate(async el=>{await el.decode();return el.naturalWidth>0;}));
     } else if (variant==="edge") {
       assert.ok(await render.locator('[data-cover-surface="edge"]').evaluate(async el=>{await el.decode();return el.naturalWidth>0;}));
+    } else if (variant==="aurora") {
+      const hero=render.locator('[data-cover-surface="aurora"] > div');
+      assert.match(await hero.evaluate(el=>getComputedStyle(el).backgroundImage),/^linear-gradient\(115deg/);
+      assert.equal(await render.locator('[data-cover-block="decor-bottom-band"]').count(),1);
     } else if (variant==="forestFlow") {
       const fields=render.locator('[data-cover-surface="forestFlow"] > div');
       assert.equal(await fields.count(),3);
