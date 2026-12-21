@@ -1078,3 +1078,11 @@ Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textposit
 - Aurora-Brief- und Forest-Flow-CV-Regression sowie 14 Modultests bestanden. Word Desktop und Shared Hosting nicht geprüft. Nur Standalone-Branch, nicht live.
 
 **66/117 nutzbare Teile, 22 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Als Nächstes: Mono-Luxe-Titelblatt.
+
+### Mono Luxe: Titelblatt
+
+- Das cremefarbene Papier, der schwarze 32-mm-Kopf mit feiner Messinglinie, Rundfoto/Initialen und Lehrbeginn-Pille bleiben erhalten. Die statische Ansicht verwendet die vorhandenen Vorlagenfarben, Geometrie und Foto-Transformation.
+- Main-Web ↔ Standalone-Web auf 390/1280 px: je acht Elementrahmen mit und ohne Foto, maximal 0,11 mm Abweichung pro Achse; zehn Farbstichproben je Vergleich. Browser-Druck ↔ editierbares DOCX: 8/8 Textpositionen je Variante innerhalb 2 mm (max. 1,06 mm). Browser-Druck, direktes PDF, DOCX und die in LibreOffice gespeicherte und wieder geöffnete Datei behalten je drei Dossierseiten.
+- Aurora-Titelblatt-Regression und 14 Modultests bestanden. Word Desktop und Shared Hosting nicht geprüft. Nur Standalone-Branch, nicht live.
+
+**67/117 nutzbare Teile, 22 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Als Nächstes: Mono-Luxe-Motivationsschreiben.
