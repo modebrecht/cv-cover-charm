@@ -1110,3 +1110,11 @@ Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textposit
 - Mono-Luxe-Titelblatt erneut exportiert; 14 Modultests bestanden. Word Desktop und Shared Hosting nicht geprüft. Nur Standalone-Branch, nicht live.
 
 **70/117 nutzbare Teile, 23 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Als Nächstes: Glow-Motivationsschreiben.
+
+### Glow: Motivationsschreiben
+
+- Die Kontaktvariante behält den einfarbigen violetten Kopf, die Kompaktvariante den Verlauf mit sanftem Lichteffekt und feiner heller Linie. Wie in Main bleibt die kompakte Fusszeile unsichtbar. Der DOCX-Kopf verwendet die vorhandene Glow-Verlaufspalette; der Lichteffekt wird mit einer radialen Farbfläche angenähert, der Brieftext bleibt bearbeitbar.
+- Main-Web ↔ Standalone-Web mit 390 und 1280 px: alle neun Kontakt- bzw. sieben Kompakt-Textanker maximal 0,05 mm versetzt. Farbfelder und Linie per Screenshot geprüft. Browser-Druck ↔ LibreOffice-DOCX: 10/10 Textanker innerhalb 2 mm je Variante (max. 1,36 mm Kontakt / 0,23 mm kompakt). Direkt-PDF, DOCX sowie Speichern und Wiederöffnen in LibreOffice behalten drei Dossierseiten.
+- Glow-Titelblatt und Mono-Luxe-Motivationsschreiben erneut exportiert; 14 Modultests bestanden. Word Desktop und Shared Hosting nicht geprüft. Nur Standalone-Branch, nicht live.
+
+**71/117 nutzbare Teile, 23 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Als Nächstes: Glow-Lebenslauf.

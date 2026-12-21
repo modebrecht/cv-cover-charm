@@ -61,7 +61,7 @@ function prismMastheadImage(shapes,height) {
 export function paintChrome(page,letter) {
   const {geometry,chrome,contact,chromeContent,headerHeight,fonts,citrusChrome}=letter;
   const {content}=geometry;
-  const plainStationery=["brief","serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe"].includes(letter.design?.template) && !letter.citrusChrome;
+  const plainStationery=["brief","serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow"].includes(letter.design?.template) && !letter.citrusChrome;
   const inset=`0 ${mm(content.right)} 0 ${mm(content.left)}`;
   if (geometry.effectiveHeaderMode !== "none") {
     const header=element("div","letter-authored-chrome letter-authored-header");
@@ -80,6 +80,25 @@ export function paintChrome(page,letter) {
       Object.assign(panel.style,{position:"absolute",top:"0",bottom:"0",
         left:mm(34),right:mm(24),backgroundColor:letter.header});
       header.append(panel);
+    }
+    if (letter.glowChrome) {
+      const {primary,secondary,paper,opacity}=letter.glowChrome;
+      const mix=(start,end,t)=>"#"+start.slice(1).match(/../g).map((c,i)=>
+        Math.round(parseInt(c,16)*(1-t)+parseInt(end.slice(1+i*2,3+i*2),16)*t).toString(16).padStart(2,"0")).join("");
+      header.style.backgroundImage=`linear-gradient(104deg,${primary} 0%,${primary} 64%,${mix(primary,secondary,.28)} 100%)`;
+      // DOM children, rather than pseudo-elements, preserve the trace in the
+      // browser PDF snapshot as well as in the responsive paper preview.
+      const halo=element("span");
+      Object.assign(halo.style,{position:"absolute",right:mm(-12),top:"50%",width:mm(58),height:mm(42),
+        borderRadius:"50%",pointerEvents:"none",opacity,transform:"translateY(-50%)",
+        backgroundImage:`radial-gradient(ellipse at center,${secondary}85 0%,${secondary}38 48%,transparent 74%)`,
+        filter:`blur(${mm(1.2)})`});
+      const trace=element("span");
+      Object.assign(trace.style,{position:"absolute",right:mm(15),bottom:mm(2.3),width:mm(34),height:mm(.7),
+        borderRadius:"999px",pointerEvents:"none",opacity,
+        backgroundImage:`linear-gradient(90deg,transparent,${paper}b8 44%,${secondary}b3 72%,transparent)`,
+        boxShadow:`0 0 ${mm(2.6)} ${secondary}5c`});
+      header.append(halo,trace);
     }
     if (letter.auroraChrome) {
       const {primary,secondary,accent}=letter.auroraChrome;
@@ -223,7 +242,7 @@ export function paintChrome(page,letter) {
     page.append(header);
   }
   if (geometry.effectiveFooterMode !== "none" &&
-      !((letter.design?.template==="horizon" || letter.forestArt) && geometry.effectiveFooterMode==="compact")) {
+      !((letter.design?.template==="horizon" || letter.forestArt || letter.glowQuietFooter) && geometry.effectiveFooterMode==="compact")) {
     const footer=element("div","letter-authored-chrome letter-authored-footer");
     const quietLedgerFooter=letter.ledgerChrome && geometry.effectiveFooterMode==="compact" &&
       !chrome.footerBackgroundColor && !chrome.footerGradientColor &&
