@@ -21,9 +21,12 @@ type SourceLetterTemplate = DossierAppSnapshot["letter"]["design"]["template"];
 export function sourceLetterFlowInputIssue(
   source: DossierAppSnapshot,
   template: SourceLetterTemplate = "modern",
+  standalone = false,
 ): "rich-text" | "layout" | null {
   const { data, design } = source.letter;
   const profile = registeredAppLetterProfile(template);
+  const monoLuxeSans = standalone && template === "monoLuxe" &&
+    design.fontOverride === "sans";
   if (data.richTextHtml?.trim()) return "rich-text";
   const customised = [
     design.senderTypography,
@@ -46,7 +49,7 @@ export function sourceLetterFlowInputIssue(
     design.template !== template ||
     (template === "brief"
       ? !isBriefWordFont(design.font) || !isBriefWordFont(design.fontOverride ?? design.font)
-      : (profile ? design.fontOverride : (design.fontOverride ?? design.font)) !==
+      : !monoLuxeSans && (profile ? design.fontOverride : (design.fontOverride ?? design.font)) !==
         (profile?.font ?? "sans")) ||
     customised ||
     !data.text.trim() ||
@@ -97,7 +100,7 @@ export function composeSourceLetterFlow(
     chrome.headerMode === "contact" && !chrome.headerDifferentFirstPage &&
     !chrome.headerContentOffsetYMm && !chrome.letterRecipientOffsetYMm &&
     !!source.settings.flowPageTops?.letter;
-  const plainStationeryContact = allowStandaloneContact && ["brief", "serioes", "human", "warm2", "horizon", "orbit", "diagonal", "violetPulse", "ribbon", "cove", "sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora"].includes(template) &&
+  const plainStationeryContact = allowStandaloneContact && ["brief", "serioes", "human", "warm2", "horizon", "orbit", "diagonal", "violetPulse", "ribbon", "cove", "sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe"].includes(template) &&
     chrome.headerMode === "contact" && !chrome.headerDifferentFirstPage &&
     !chrome.headerContentOffsetYMm && !chrome.letterRecipientOffsetYMm &&
     !!source.settings.flowPageTops?.letter;
@@ -115,7 +118,7 @@ export function composeSourceLetterFlow(
   };
   if (
     part.id !== "letter" ||
-    sourceLetterFlowInputIssue(source, template) ||
+    sourceLetterFlowInputIssue(source, template, allowStandaloneContact) ||
     (template !== "modern" && !warmContact && !citrusContact && !plainStationeryContact &&
       (part.pagePaintComposition !== "single-asset" ||
         !compact ||
@@ -141,9 +144,9 @@ export function composeSourceLetterFlow(
   const expectedFace =
     template === "brief"
       ? wordFont(design.font, "Arial")
-      : profile?.font === "times"
-        ? "Times New Roman"
-        : "Arial";
+      : template === "monoLuxe" && allowStandaloneContact
+        ? wordFont(design.fontOverride ?? "times", "Arial")
+        : profile?.font === "times" ? "Times New Roman" : "Arial";
   if (
     !recipients.length ||
     !bodies.length ||

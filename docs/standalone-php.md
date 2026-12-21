@@ -1086,3 +1086,11 @@ Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textposit
 - Aurora-Titelblatt-Regression und 14 Modultests bestanden. Word Desktop und Shared Hosting nicht geprüft. Nur Standalone-Branch, nicht live.
 
 **67/117 nutzbare Teile, 22 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Als Nächstes: Mono-Luxe-Motivationsschreiben.
+
+### Mono Luxe: Motivationsschreiben
+
+- Das Main-Briefpapier bleibt erhalten: cremefarbene Seite, schmaler schwarzer Kopf und versetzte Messinglinien. Der Kontaktmodus ergänzt ein schwarzes Feld mit weisser Schrift. Im kompakten Modus bleiben die Absender im Brieftext, ohne zusätzliches Farbfeld.
+- Main-Web ↔ Standalone-Web auf 390/1280 px: alle 9 Kontakt- bzw. 7 Kompakt-Textanker maximal 0,05 mm versetzt; Farbflächen und Linien per Screenshot geprüft. Browser-Druck ↔ editierbares DOCX: 10/10 Textanker innerhalb 2 mm je Kopfmodus (max. 1,61 mm Kontakt / 0,23 mm kompakt). Direkt-PDF, DOCX und LibreOffice-Speichern/Wiederöffnen behalten drei Dossierseiten. Geprüft mit der gespeicherten Sans-Schriftwahl; abweichende Schriftwahl und komplexe Briefe sind nicht abgenommen.
+- Aurora-Brief-Regression und 14 Modultests bestanden. Word Desktop und Shared Hosting nicht geprüft. Nur Standalone-Branch, nicht live.
+
+**68/117 nutzbare Teile, 22 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Als Nächstes: Mono-Luxe-Lebenslauf.

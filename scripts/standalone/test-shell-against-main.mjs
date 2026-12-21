@@ -110,13 +110,13 @@ if (["colorful-letter","colorful-letter-compact"].includes(variant)) {
   fixture.letter.data.betreff="Petrol Motivationsschreiben Test";
   if (variant.endsWith("-compact")) fixture.chrome.shared.headerMode="compact";
 }
-if (["studio3-letter","studio3-letter-compact","studio2-letter","studio2-letter-compact","forestFlow-letter","forestFlow-letter-compact","aurora-letter","aurora-letter-compact"].includes(variant)) {
+if (["studio3-letter","studio3-letter-compact","studio2-letter","studio2-letter-compact","forestFlow-letter","forestFlow-letter-compact","aurora-letter","aurora-letter-compact","monoLuxe-letter","monoLuxe-letter-compact"].includes(variant)) {
   fixture.cover.template=fixture.letter.design.template=variant.split("-")[0];
   fixture.letter.design.colors={};
-  fixture.letter.data.betreff=(variant.startsWith("studio2") ? "Studio 2" : variant.startsWith("forestFlow") ? "Forest Flow" : variant.startsWith("aurora") ? "Aurora" : "Studio 3")+" Motivationsschreiben Test";
+  fixture.letter.data.betreff=(variant.startsWith("studio2") ? "Studio 2" : variant.startsWith("forestFlow") ? "Forest Flow" : variant.startsWith("aurora") ? "Aurora" : variant.startsWith("monoLuxe") ? "Mono Luxe" : "Studio 3")+" Motivationsschreiben Test";
   if (variant.endsWith("-compact")) fixture.chrome.shared.headerMode="compact";
 }
-const letterVariant=["serioes-letter","human-letter","warm2-letter","warm2-letter-compact","horizon-letter","horizon-letter-compact","orbit-letter","orbit-letter-compact","diagonal-letter","diagonal-letter-compact","violet-letter","violet-letter-compact","ribbon-letter","ribbon-letter-compact","cove-letter","cove-letter-compact","sunrise-letter","sunrise-letter-compact","ledger-letter","ledger-letter-compact","prism-letter","prism-letter-compact","gallery-letter","gallery-letter-compact","edge-letter","edge-letter-compact","colorful-letter","colorful-letter-compact","studio3-letter","studio3-letter-compact","studio2-letter","studio2-letter-compact","forestFlow-letter","forestFlow-letter-compact","aurora-letter","aurora-letter-compact"].includes(variant);
+const letterVariant=["serioes-letter","human-letter","warm2-letter","warm2-letter-compact","horizon-letter","horizon-letter-compact","orbit-letter","orbit-letter-compact","diagonal-letter","diagonal-letter-compact","violet-letter","violet-letter-compact","ribbon-letter","ribbon-letter-compact","cove-letter","cove-letter-compact","sunrise-letter","sunrise-letter-compact","ledger-letter","ledger-letter-compact","prism-letter","prism-letter-compact","gallery-letter","gallery-letter-compact","edge-letter","edge-letter-compact","colorful-letter","colorful-letter-compact","studio3-letter","studio3-letter-compact","studio2-letter","studio2-letter-compact","forestFlow-letter","forestFlow-letter-compact","aurora-letter","aurora-letter-compact","monoLuxe-letter","monoLuxe-letter-compact"].includes(variant);
 const scene="[data-dossier-sheet-stack]";
 try {
   for (const width of [390,1280]) {
@@ -189,7 +189,7 @@ try {
           const anchors=letterVariant
             ? ["Industriestrasse 8","15.11.2026",fixture.letter.data.betreff,
               "Guten Tag Herr Weber","Die Informatik","Freundliche Grüsse","Beilagen",
-              ...(["edge-letter","colorful-letter","aurora-letter"].includes(variant) ? ["Lea Müller","Dorfstrasse 12"] : [])]
+              ...(["edge-letter","colorful-letter","aurora-letter","monoLuxe-letter"].includes(variant) ? ["Lea Müller","Dorfstrasse 12"] : [])]
             : ["14.03.2010","Schulbildung","Praktika & Schnuppertage","Sprachen","Hobbys & Interessen","Referenzen"];
           measurements[label].body=await cvSheet.evaluate((el,labels)=>{
             const page=el.getBoundingClientRect();
