@@ -138,6 +138,11 @@ export function coverTextPresentationForDocx(
     presentation.style.opacity = block.style.opacity;
     presentation.paintOpacity = 1;
   }
+  if (String(template) === "cove" && block.id === "lehrbeginn" && !presentation.style.bg) {
+    // Cove's production cover paints this unbadged subtitle in muted ink.
+    if (!hasUserStyle(block, "color")) presentation.style.color = colors.coverInk || "ink";
+    if (!hasUserStyle(block, "opacity")) presentation.style.opacity = 0.68;
+  }
   if (template === "verlauf" && block.id === "lehrbeginn" && presentation.style.bg)
     presentation.style.bg = "#ffffff";
   // These Fresh heroes default to left alignment in CSS; explicit saved

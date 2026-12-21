@@ -83,6 +83,19 @@ export function paintAuthoredCover(page, model) {
     Object.assign(art.style,{position:"absolute",top:"0",left:"0",width:"100%",height:mm(108),pointerEvents:"none"});
     page.append(art);
   }
+  if (model.template==="cove") {
+    // Same masthead and rounded end cap as Main's Cove cover.
+    const masthead=document.createElement("div");
+    masthead.dataset.coverSurface="cove";
+    masthead.setAttribute("aria-hidden","true");
+    const cap=document.createElement("div");
+    Object.assign(masthead.style,{position:"absolute",inset:"0 0 auto",height:mm(54),
+      backgroundColor:model.colors.primary,pointerEvents:"none"});
+    Object.assign(cap.style,{position:"absolute",inset:"0 0 0 auto",width:mm(60),
+      backgroundColor:model.colors.secondary,borderRadius:`0 0 0 ${mm(18)}`,opacity:.92});
+    masthead.append(cap);
+    page.append(masthead);
+  }
   if (model.template==="ribbon") {
     const structural=document.createElement("div");
     structural.dataset.coverSurface="ribbon";
@@ -188,7 +201,7 @@ export function paintAuthoredCover(page, model) {
         } else if (st.borderWidth > 0) el.style.boxShadow = `0 0 0 ${mm(st.borderWidth)} ${st.borderColor}`;
       } else if (photo && model.initials && !src) {
         el.textContent = model.initials;
-        if (["brief","serioes","human","warm2","horizon","diagonal","violetPulse","ribbon"].includes(model.template) && st.borderWidth!==0)
+        if (["brief","serioes","human","warm2","horizon","diagonal","violetPulse","ribbon","cove"].includes(model.template) && st.borderWidth!==0)
           el.style.border=`${mm(25.4/96)} solid ${st.color}`;
         Object.assign(el.style,{
           display:"grid",placeItems:"center",color:st.color,backgroundColor:st.fill ?? "transparent",
