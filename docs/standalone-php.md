@@ -982,3 +982,11 @@ Das Original bleibt erkennbar: gemeinsamer dunkelblauer Kontaktkopf oder kompakt
 Main-Web ↔ Standalone-Web: je **6/6** Positionen in beiden Kopfvarianten bei 390 und 1280 px unter 2 mm (max. **0,47 mm**). Browserdruck ↔ LibreOffice-DOCX: je **8/8** unter 2 mm (max. **1,82 mm** Kontaktkopf, **1,89 mm** Kompaktkopf). Farbstichproben einschliesslich Porträtkarte und Fussleiste passen in den Web-Ansichten und Exporten; feinere Unterschiede im Schriftsatz bleiben. Das Standarddossier bleibt dreiseitig, der Langfall vierseitig mit allen 14 Praxisstationen; Text bleibt nach Speichern und Wiederöffnen erhalten. Edge-Lebenslauf-Regressionsprobe und 14 Einzeltests grün. Individuelle Layouts und Word Desktop nicht abgenommen.
 
 **54/117 nutzbare Teile, 18 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Als Nächstes folgt das Studio-3-Titelblatt.
+
+### Studio 3: Titelblatt
+
+Standalone verwendet die Kontur des Originals mit schrägem dunkelgrünem Feld, gerundeter Teal-Fläche und rundem Foto bzw. Initialen. Im nativen DOCX liegen Fotoeinfassung und Initialenscheibe über dem Hintergrund; der Text bleibt editierbar. Beim Standarddatum, das die Farbkante berührt, verwendet der native Export die auf Teal abgestimmte Schriftfarbe ohne Text zu verschieben.
+
+Main-Web ↔ Standalone-Web: je **8/8** Rahmen bei 390 und 1280 px mit und ohne Foto unter 2 mm (max. **0,12 mm**). Browserdruck ↔ LibreOffice-DOCX: je **7/7** editierbare Textanfänge unter 2 mm (max. **0,99 mm**). Zehn Farbstichproben passen in den Web-Ansichten und Exporten. Das gemischte Standarddossier bleibt in allen Formaten dreiseitig; Titelblatttext und Initialen bleiben beim Speichern und Wiederöffnen erhalten. Petrol-Titelblatt und 14 Einzeltests grün. Individuelle Anordnungen und Word Desktop nicht abgenommen.
+
+**55/117 nutzbare Teile, 18 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Als Nächstes folgt das Studio-3-Motivationsschreiben.
