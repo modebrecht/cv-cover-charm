@@ -98,7 +98,13 @@ if (["gallery-letter","gallery-letter-compact"].includes(variant)) {
   fixture.letter.data.betreff="Gallery Motivationsschreiben Test";
   if (variant.endsWith("-compact")) fixture.chrome.shared.headerMode="compact";
 }
-const letterVariant=["serioes-letter","human-letter","warm2-letter","warm2-letter-compact","horizon-letter","horizon-letter-compact","orbit-letter","orbit-letter-compact","diagonal-letter","diagonal-letter-compact","violet-letter","violet-letter-compact","ribbon-letter","ribbon-letter-compact","cove-letter","cove-letter-compact","sunrise-letter","sunrise-letter-compact","ledger-letter","ledger-letter-compact","prism-letter","prism-letter-compact","gallery-letter","gallery-letter-compact"].includes(variant);
+if (["edge-letter","edge-letter-compact"].includes(variant)) {
+  fixture.cover.template=fixture.letter.design.template="edge";
+  fixture.letter.design.colors={};
+  fixture.letter.data.betreff="Edge Motivationsschreiben Test";
+  if (variant.endsWith("-compact")) fixture.chrome.shared.headerMode="compact";
+}
+const letterVariant=["serioes-letter","human-letter","warm2-letter","warm2-letter-compact","horizon-letter","horizon-letter-compact","orbit-letter","orbit-letter-compact","diagonal-letter","diagonal-letter-compact","violet-letter","violet-letter-compact","ribbon-letter","ribbon-letter-compact","cove-letter","cove-letter-compact","sunrise-letter","sunrise-letter-compact","ledger-letter","ledger-letter-compact","prism-letter","prism-letter-compact","gallery-letter","gallery-letter-compact","edge-letter","edge-letter-compact"].includes(variant);
 const scene="[data-dossier-sheet-stack]";
 try {
   for (const width of [390,1280]) {
@@ -170,7 +176,8 @@ try {
         if (letterVariant || ["human-cv","warm2-cv","horizon-cv","orbit-cv","diagonal-cv","violetPulse-cv","ribbon-cv","cove-cv","sunrise-cv","ledger-cv","prism-cv","gallery-cv"].includes(variant)) {
           const anchors=letterVariant
             ? ["Industriestrasse 8","15.11.2026",fixture.letter.data.betreff,
-              "Guten Tag Herr Weber","Die Informatik","Freundliche Grüsse","Beilagen"]
+              "Guten Tag Herr Weber","Die Informatik","Freundliche Grüsse","Beilagen",
+              ...(variant==="edge-letter" ? ["Lea Müller","Dorfstrasse 12"] : [])]
             : ["14.03.2010","Schulbildung","Praktika & Schnuppertage","Sprachen","Hobbys & Interessen","Referenzen"];
           measurements[label].body=await cvSheet.evaluate((el,labels)=>{
             const page=el.getBoundingClientRect();

@@ -942,3 +942,11 @@ Das Titelblatt übernimmt die drei Flächen des bestehenden Edge-Profils: die du
 Main-Web ↔ Standalone-Web: je acht Rahmen bei 390 und 1280 px mit Foto sowie Initialen innerhalb von 2 mm. Browserdruck ↔ LibreOffice-DOCX: mit Foto und Initialen je **8/8** geprüfte Textanfänge innerhalb von 2 mm (max. **0,85 mm**). Zehn Farbproben stimmen in den Web-Ansichten und Exporten überein. Das gemischte Dossier bleibt dreiseitig, der Titelblatttext bleibt nach Speichern und Wiederöffnen erhalten. Gallery-Titelblatt-Regressionsprobe und 14 Einzeltests grün. Word Desktop nicht geprüft.
 
 **49/117 nutzbare Teile, 16 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Als Nächstes: Edge-Motivationsschreiben mit der Original-Innenseite abgleichen.
+
+### Edge: Motivationsschreiben
+
+Die dunkelblaue 7-mm-Seitenleiste und der kurze blaue Streifen folgen dem gemeinsamen Vorlagenprofil. Der Kontaktkopf liegt in einem eingerückten dunklen Feld mit heller Schrift. Im Kompaktmodus entfällt das Feld, nicht aber der Seitenakzent; der Absender bleibt im Brieftext. Der Standardfuss erhält keine zusätzliche Fläche. Eigene Kopf- und Fussfarben bleiben möglich.
+
+Bei 390/1280 px stimmen die zehn Farbstichproben je Kopfmodus überein. Main-Web ↔ Standalone-Web: je 9/9 Textanfänge mit Kontaktkopf (max. **1,00 mm**) sowie 7/7 mit Kompaktkopf (max. **0,05 mm**). Browserdruck ↔ LibreOffice-DOCX: **10/10** mit Kontaktkopf (max. **1,36 mm**), **9/9** mit Kompaktkopf (max. **0,23 mm**). Browserdruck, Direkt-PDF und DOCX bleiben beim gemischten Standarddossier dreiseitig; im DOCX bleibt der Brieftext auch nach Speichern und Wiederöffnen erhalten. Gallery-Brief-Regressionsprobe und alle 14 Einzeltests grün. Individuelle und lange Briefvarianten sowie Word Desktop sind noch nicht abgenommen.
+
+**50/117 nutzbare Teile, 16 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Nächster Schritt: Edge-Lebenslauf mit beiden Kopfmodi und langem Testdossier.

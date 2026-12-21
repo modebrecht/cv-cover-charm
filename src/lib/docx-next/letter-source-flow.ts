@@ -97,7 +97,7 @@ export function composeSourceLetterFlow(
     chrome.headerMode === "contact" && !chrome.headerDifferentFirstPage &&
     !chrome.headerContentOffsetYMm && !chrome.letterRecipientOffsetYMm &&
     !!source.settings.flowPageTops?.letter;
-  const plainStationeryContact = allowStandaloneContact && ["brief", "serioes", "human", "warm2", "horizon", "orbit", "diagonal", "violetPulse", "ribbon", "cove", "sunrise","ledger","prism","gallery"].includes(template) &&
+  const plainStationeryContact = allowStandaloneContact && ["brief", "serioes", "human", "warm2", "horizon", "orbit", "diagonal", "violetPulse", "ribbon", "cove", "sunrise","ledger","prism","gallery","edge"].includes(template) &&
     chrome.headerMode === "contact" && !chrome.headerDifferentFirstPage &&
     !chrome.headerContentOffsetYMm && !chrome.letterRecipientOffsetYMm &&
     !!source.settings.flowPageTops?.letter;
