@@ -1812,8 +1812,6 @@ export function modernAuthoredCv(project: Parameters<typeof modernSidebarProbeSn
   const defaults=dossierChromePaletteDefaults("modern",design.colors);
   const header=chrome.headerBackgroundColor ?? defaults.header;
   const footer=chrome.footerBackgroundColor ?? defaults.footer;
-  const coveChrome=template==="cove" && chrome.resolvedPalette?.template==="cove"
-    ? dossierChromePaintSlots("cove",chrome.resolvedPalette.colors) : undefined;
   const chromePage=(index:number)=>({
     chrome,contact:cvContact,chromeContent,header,footer,fonts:FONT_STACKS,palette,
     font:FONT_STACKS[design.font ?? "sans"],

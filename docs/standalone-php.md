@@ -932,3 +932,5 @@ Der Lebenslauf übernimmt die graue Seitenleiste, den gerundeten Fuss, den trans
 Main-Web ↔ Standalone-Web: bei 390 und 1280 px in beiden Kopfmodi je **6/6** geprüfte Textanfänge bis 2 mm, maximal **0,49 mm**. Browserdruck ↔ LibreOffice-DOCX: je **8/8** geprüfte Textanfänge bis 2 mm mit Kontakt- und Kompaktkopf (max. **1,73 mm**). Die geprüften Farbflächen stimmen zwischen Web-Ansichten, Browserdruck, Direkt-PDF und gerendertem DOCX überein. Das Standarddossier bleibt dreiseitig, der Langfall vierseitig mit allen 14 Praktika; der Text blieb nach Speichern und Wiederöffnen erhalten. Individuelle Layouts und Word Desktop sind noch nicht abgenommen.
 
 **48/117 nutzbare Teile, 16 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Nächster Schwerpunkt: Edge-Titelblatt gegen Main abgleichen, dann Direkt-PDF und editierbares DOCX prüfen.
+
+Re-Check des Modern-Editors: Ein alter, ungenutzter Cove-Ausdruck referenzierte beim Modern-Lebenslauf eine nicht definierte Variable. Nach dem Entfernen bestehen der vollständige Modern-Neu-/Wiederöffnen-/Exporttest sowie der Citrus-Editor-Test mit vier Vorlagenwechseln, PDF/DOCX und ohne ausgehende Requests.
