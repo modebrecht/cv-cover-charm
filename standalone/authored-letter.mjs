@@ -38,7 +38,7 @@ function divider(parent,color) {
 export function paintChrome(page,letter) {
   const {geometry,chrome,contact,chromeContent,headerHeight,fonts,citrusChrome}=letter;
   const {content}=geometry;
-  const plainStationery=["brief","serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon"].includes(letter.design?.template) && !letter.citrusChrome;
+  const plainStationery=["brief","serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove"].includes(letter.design?.template) && !letter.citrusChrome;
   const inset=`0 ${mm(content.right)} 0 ${mm(content.left)}`;
   if (geometry.effectiveHeaderMode !== "none") {
     const header=element("div","letter-authored-chrome letter-authored-header");
@@ -94,6 +94,16 @@ export function paintChrome(page,letter) {
       header.style.setProperty("--human-secondary",secondary);
       header.style.setProperty("--human-paper",paper);
       header.style.setProperty("--human-opacity",opacity);
+    }
+    if (letter.coveChrome && geometry.effectiveHeaderMode==="compact" &&
+        !chrome.headerBackgroundColor && !chrome.headerGradientColor) {
+      const cap=element("span","cove-authored-cap");
+      cap.setAttribute("aria-hidden","true");
+      Object.assign(cap.style,{position:"absolute",inset:"0 0 auto auto",pointerEvents:"none",
+        width:mm(48),height:mm(8),
+        borderRadius:`0 0 0 ${mm(8)}`,
+        backgroundColor:letter.coveChrome.secondary,opacity:.94});
+      header.append(cap);
     }
     header.style.height=mm(headerHeight);
     header.style.padding=inset;
@@ -170,6 +180,16 @@ export function paintChrome(page,letter) {
       footer.style.backgroundImage=`linear-gradient(90deg,${citrusChrome.secondary},${citrusChrome.primary})`;
       footer.style.setProperty("--citrus-chrome-paper",citrusChrome.paper);
     }
+    if (letter.coveChrome && !chrome.footerBackgroundColor && !chrome.footerGradientColor) {
+      const {primary,secondary,paper}=letter.coveChrome;
+      footer.style.backgroundImage=`linear-gradient(90deg,${primary} 0%,${primary} 76%,${secondary} 76%,${secondary} 100%)`;
+      const rule=element("span","cove-authored-footer-rule");
+      rule.setAttribute("aria-hidden","true");
+      Object.assign(rule.style,{position:"absolute",inset:"0 0 auto",height:mm(.35),opacity:.4,
+        backgroundColor:paper,pointerEvents:"none"});
+      footer.append(rule);
+    } else if (letter.coveChrome && chrome.footerGradientColor)
+      surface(footer,letter.footer,chrome.footerGradientColor);
     footer.style.height=mm(geometry.footer.height);
     footer.style.padding=inset;
     footer.style.color=letter.footerInk;

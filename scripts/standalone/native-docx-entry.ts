@@ -2,7 +2,7 @@ import {compositeTextColor} from "../../src/lib/docx-next/colors";
 import {coverInlinePrefixMetrics,measuredInlineCoverLines} from "../../src/lib/docx-next/cover-inline-wrap";
 import {FRAME} from "../../src/default-config";
 import {HUMAN,registeredAppCoverProfile,registeredAppCvProfile,registeredAppLetterProfile} from "../../src/lib/docx-next/templates";
-import {paintDefaultCompactMasthead,paintOrbitCompactMasthead} from "../../src/lib/docx-next/compact-masthead";
+import {paintDefaultCompactMasthead,paintOrbitCompactMasthead,paintCoveCompactMasthead,paintCoveCompactFooter} from "../../src/lib/docx-next/compact-masthead";
 import {recommendedHeaderPatchForTemplate} from "../../src/lib/template-chrome";
 import {hasUserStyle,type UserStyledBlock} from "../../src/components/cover/user-style-precedence";
 import {fitScaledCitrusAttachmentHeading} from "./citrus-scaled-cover";
@@ -282,6 +282,7 @@ type PlainStationeryPaint=Pick<NonNullable<ReturnType<typeof modernAuthoredLette
   "chrome"|"header"|"footer"|"headerHeight"|"headerInk"|"footerInk"|"chromeContent"|"paper"> & {
   diagonalMotifs?:NonNullable<ReturnType<typeof modernAuthoredLetter>>["diagonalMotifs"];
   orbitMasthead?:NonNullable<ReturnType<typeof modernAuthoredLetter>>["orbitMasthead"];
+  coveChrome?:NonNullable<ReturnType<typeof modernAuthoredLetter>>["coveChrome"];
   violetCvFrame?:string;
   geometry:{effectiveHeaderMode:string;effectiveFooterMode:string;footer:{height:number}};
   humanMasthead?:{secondary:string;paper:string;opacity:number};
@@ -307,7 +308,11 @@ function matchNativePlainStationeryPaint(part:DocumentPart,letter:PlainStationer
   part.pagePaintComposition="single-asset";
   const masthead=band("header",4,0,letter.headerHeight,letter.header,chrome.headerGradientColor);
   const policy=HUMAN.chrome?.sourceCompactBands?.defaultMasthead;
-  const mastheadShapes=letter.orbitMasthead
+  const cove=letter.coveChrome;
+  const mastheadShapes=cove && geometry.effectiveHeaderMode==="compact" &&
+      !chrome.headerBackgroundColor && !chrome.headerGradientColor
+    ? [masthead,...paintCoveCompactMasthead(masthead,cove).slice(1)]
+    : letter.orbitMasthead
     ? paintOrbitCompactMasthead(masthead,letter.orbitMasthead,letter.orbitMasthead.opacity)
     : letter.humanMasthead && policy && !chrome.headerBackgroundColor && !chrome.headerGradientColor
     ? paintDefaultCompactMasthead(masthead,policy,{secondary:hex(letter.humanMasthead.secondary),
@@ -332,7 +337,11 @@ function matchNativePlainStationeryPaint(part:DocumentPart,letter:PlainStationer
   ];
   if (geometry.footer.height>0 && geometry.effectiveFooterMode==="compact") {
     if (!letter.diagonalMotifs || chrome.footerBackgroundColor || chrome.footerGradientColor)
-      part.headerShapes.push(band("footer",5,heightMm-geometry.footer.height,geometry.footer.height,letter.footer,letter.diagonalMotifs ? chrome.footerGradientColor : undefined));
+      part.headerShapes.push(...(cove && !chrome.footerBackgroundColor && !chrome.footerGradientColor
+        ? paintCoveCompactFooter(band("footer",5,heightMm-geometry.footer.height,geometry.footer.height,cove.primary),
+          {...cove,bg:cove.paper})
+        : [band("footer",5,heightMm-geometry.footer.height,geometry.footer.height,letter.footer,
+          letter.diagonalMotifs || cove ? chrome.footerGradientColor : undefined)]));
     if (!letter.chromeContent.footerTitle?.trim() && !letter.chromeContent.footerText?.trim()) {
       part.footer=[];
       if (part.firstFooter) part.firstFooter=[];
@@ -838,7 +847,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
         }
       }
       let nativeLetter=buildDossierDocModel(source,{exportPart:"letter"});
-      const plainStationery=["brief","serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon"].includes(letter?.design.template ?? "");
+      const plainStationery=["brief","serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove"].includes(letter?.design.template ?? "");
       if (ordinaryContactLetter && plainStationery && letter) {
         const part=nativeLetter.letter;
         const top=letter.geometry.content.top;
@@ -886,7 +895,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
           ...letter, chrome:{...letter.chrome,headerGradientColor:letter.horizonMasthead ?? letter.chrome.headerGradientColor},
           geometry:hideCompactFooter ? {...letter.geometry,effectiveFooterMode:"none"} : letter.geometry,
         } : letter;
-        const compactStationery=["serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon"].includes(letter.design.template) &&
+        const compactStationery=["serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove"].includes(letter.design.template) &&
           letter.geometry.effectiveHeaderMode==="compact" &&
           ["compact","none"].includes(letter.geometry.effectiveFooterMode) &&
           !letter.chrome.headerDifferentFirstPage && !letter.chrome.borderEnabled &&
@@ -1736,7 +1745,8 @@ export function modernAuthoredLetter(project: Parameters<typeof modernSidebarPro
     [chromeSlots.primary,chromeSlots.secondary,chromeSlots.accent].every(color=>/^#[a-f0-9]{6}$/i.test(color)) &&
     !chrome.headerBackgroundColor && !chrome.headerGradientColor
     ? {...chromeSlots,opacity:normalizeLetterMotifOpacity(design.bgOpacity)} : undefined;
-  const header=chrome.headerBackgroundColor ?? orbitMasthead?.primary ?? (template==="diagonal" ? design.colors.primary ?? "#156082" : horizonMasthead ? horizonPrimary : defaults.header);
+  const coveChrome=chromeTemplate==="cove" ? chromeSlots : undefined;
+  const header=chrome.headerBackgroundColor ?? (coveChrome && !chrome.headerGradientColor ? coveChrome.primary : undefined) ?? orbitMasthead?.primary ?? (template==="diagonal" ? design.colors.primary ?? "#156082" : horizonMasthead ? horizonPrimary : defaults.header);
   const footer=chrome.footerBackgroundColor ?? defaults.footer;
   const paper=resolveLetterPaperColor(design);
   const attachments=data.showBeilagen !== false ? visibleLetterAttachments(data) : [];
@@ -1759,7 +1769,9 @@ export function modernAuthoredLetter(project: Parameters<typeof modernSidebarPro
     palette:letterPalette,paper,
     font:effectiveDossierFont(template,design.fontOverride),fonts:FONT_STACKS,
     headerHeight:dossierHeaderVisualHeightMmForOptions(chrome,0),
-    header,footer,horizonMasthead,orbitMasthead,headerInk:chrome.headerTextColor ?? (horizonMasthead ? "#ffffff" : onColorRoles(header).ink),
+    header,footer,horizonMasthead,orbitMasthead,coveChrome,
+    headerInk:chrome.headerTextColor ?? (coveChrome && !chrome.headerBackgroundColor && !chrome.headerGradientColor
+      ? coveChrome.paper : horizonMasthead ? "#ffffff" : onColorRoles(header).ink),
     footerInk:chrome.footerTextColor ?? onColorRoles(footer).ink,
     richBody:letterRichHtml(data.richTextHtml,data.text),
     complete:usesCompleteLetterFlow(data),attachments,
