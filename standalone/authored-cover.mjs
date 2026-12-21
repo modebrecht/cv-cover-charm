@@ -146,7 +146,7 @@ export function paintAuthoredCover(page, model) {
         } else if (st.borderWidth > 0) el.style.boxShadow = `0 0 0 ${mm(st.borderWidth)} ${st.borderColor}`;
       } else if (photo && model.initials && !src) {
         el.textContent = model.initials;
-        if (["brief","serioes","human","warm2","horizon"].includes(model.template) && st.borderWidth!==0)
+        if (["brief","serioes","human","warm2","horizon","diagonal"].includes(model.template) && st.borderWidth!==0)
           el.style.border=`${mm(25.4/96)} solid ${st.color}`;
         Object.assign(el.style,{
           display:"grid",placeItems:"center",color:st.color,backgroundColor:st.fill ?? "transparent",
@@ -172,6 +172,11 @@ export function paintAuthoredCover(page, model) {
       }
       block.lines.forEach((line,i)=>{
         const row = document.createElement("div");
+        if (block.inlinePrefix && i===0) {
+          const {scale,lineHeight,trackingEm,afterMm}=block.inlinePrefix;
+          Object.assign(row.style,{fontSize:`${scale}em`,lineHeight,letterSpacing:`${trackingEm}em`,
+            textTransform:"uppercase",marginBottom:mm(afterMm)});
+        }
         if (st.overflowWrap) row.style.overflowWrap=st.overflowWrap;
         if (validPhoto(block.src)) row.style.position = "relative";
         const text = st.bg ? document.createElement("span") : row;

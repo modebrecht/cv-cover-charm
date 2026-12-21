@@ -1,5 +1,7 @@
+import {compositeTextColor} from "../../src/lib/docx-next/colors";
+import {coverInlinePrefixMetrics,measuredInlineCoverLines} from "../../src/lib/docx-next/cover-inline-wrap";
 import {FRAME} from "../../src/default-config";
-import {HUMAN,registeredAppCvProfile,registeredAppLetterProfile} from "../../src/lib/docx-next/templates";
+import {HUMAN,registeredAppCoverProfile,registeredAppCvProfile,registeredAppLetterProfile} from "../../src/lib/docx-next/templates";
 import {paintDefaultCompactMasthead,paintOrbitCompactMasthead} from "../../src/lib/docx-next/compact-masthead";
 import {recommendedHeaderPatchForTemplate} from "../../src/lib/template-chrome";
 import {hasUserStyle,type UserStyledBlock} from "../../src/components/cover/user-style-precedence";
@@ -118,12 +120,12 @@ async function measureSupportedNativeCover(cover:DossierAppSnapshot["cover"]) {
     (cover.data.showBetriebOnCover!==false || !["empfaenger","anTitel"].includes(block.id)) &&
     (cover.data.showBeilagenOnCover!==false || !["beilagen","beilagenTitel"].includes(block.id)));
   try {
-    const fonts=await prepareBriefFontProfile(visible,["serioes","human","warm2","horizon","orbit"].includes(cover.template)
-      ? [400,500,600,650,700,800] : [400,600,650,700,800],{allowItalic:cover.template==="human",allowInlineTitle:["warm2","horizon","orbit"].includes(cover.template)});
+    const fonts=await prepareBriefFontProfile(visible,["serioes","human","warm2","horizon","orbit","diagonal"].includes(cover.template)
+      ? [400,500,600,650,700,800] : [400,600,650,700,800],{allowItalic:cover.template==="human",allowInlineTitle:["warm2","horizon","orbit","diagonal"].includes(cover.template)});
     try {
       fonts.verify();
       const packet=captureCoverTextMetrics(measured,cover.fontScale,fonts.profile);
-      if (cover.template === "citrus" || cover.template==="warm2" || cover.template==="horizon" || cover.template==="orbit") {
+      if (cover.template === "citrus" || cover.template==="warm2" || cover.template==="horizon" || cover.template==="orbit" || cover.template==="diagonal") {
         // Use the same measured anchor flow and effective ink envelopes as Main.
         packet.anchorFlow=captureCoverAnchorFlow(blocks,cover.fontScale);
         const inkBlocks=blocks.map(block=>{
@@ -133,6 +135,26 @@ async function measureSupportedNativeCover(cover:DossierAppSnapshot["cover"]) {
         captureUnwrappedCoverInkWidths(inkBlocks,packet);
       } else if (cover.template==="human") {
         captureUnwrappedCoverInkWidths(blocks,packet);
+      }
+      const prefixFormat=registeredAppCoverProfile(cover.template)?.inlineTitlePrefix;
+      const title=measured.find(b=>b.id==="beruf" && !b.style.hidden);
+      if (prefixFormat && title && title.lines.length===2 && title.lines.some(line=>typeof line!=="string")) {
+        // Main measures the first line separately: it is a small uppercase
+        // prefix, not another paragraph at the profession's full font size.
+        const context=document.createElement("canvas").getContext("2d");
+        const sizePt=Math.round(packet.blocks.beruf.sizePt*2)/2;
+        const prefix=coverInlinePrefixMetrics(sizePt,prefixFormat);
+        const {style}=title;
+        const fits=(index:number,pt:number,trackingPt:number,uppercase:boolean)=>
+          !!context && measuredInlineCoverLines([title.lines[index]],style.w-3,(text,weight)=>{
+            context.font=`${style.italic ? "italic " : ""}${(weight ?? style.weight)>=600 ? 700 : 400} ${pt*96/72}px ${FONT_STACKS[style.font]}`;
+            const value=uppercase ? text.toUpperCase() : text;
+            return (context.measureText(value).width*25.4)/96+Math.max(0,trackingPt)*value.length*25.4/72;
+          })===1;
+        if (!fits(0,prefix.sizePt,prefix.trackingPt,true) ||
+            !fits(1,sizePt,Math.round(style.tracking*sizePt*20)/20,style.uppercase))
+          throw Error("Vorzeile oder Berufstitel passt nicht in die vermessene Word-Zeile.");
+        packet.blocks.beruf.lines=2;
       }
       captureCoverBadgeAdvances(blocks,cover.template,cover.colors,packet);
       captureCoverHeaderRailAdvances(blocks,cover.template,packet);
@@ -748,6 +770,32 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
             } catch (retryError) {error=retryError;}
           }
         }
+        if (source.cover.template==="diagonal" && String(error).includes(
+            "translucent cover text over artwork needs separate acceptance: cover.ortDatum")) {
+          // A legacy date may just reach the diagonal seam. Native DOCX
+          // cannot blend text across two paints. Keep its position and use
+          // the blue field's blended ink only for the untouched date/triangle.
+          const date=source.cover.blocks.find(b=>b.id==="ortDatum");
+          const triangle=source.cover.blocks.find(b=>b.id==="decor-diagonal-top");
+          if (date?.kind==="text" && triangle?.kind==="shape" && triangle.style.fill &&
+              !(date as UserStyledBlock).userStyleKeys?.length && !(triangle as UserStyledBlock).userStyleKeys?.length &&
+              date.style.x===126 && date.style.w===56 && date.style.y===18) {
+            const ink=resolveColor(date.style.color,source.cover.colors);
+            const paint=resolveColor(triangle.style.fill,source.cover.colors);
+            if ([ink,paint].every(c=>/^#[a-f0-9]{6}$/i.test(c))) {
+              const exactDate:UserStyledBlock={...date,style:{...date.style,opacity:1,
+                color:"#"+compositeTextColor(ink.slice(1),paint.slice(1),date.style.opacity)},
+                userStyleKeys:["color","opacity"]};
+              const adjusted={...source,cover:{...source.cover,blocks:source.cover.blocks.map(b=>b===date ? exactDate : b)}};
+              try {
+                const metrics=await measureSupportedNativeCover(adjusted.cover);
+                if (metrics) cover=authoredCover(adjusted,metrics);
+              } catch (retryError) {
+                error=retryError;
+              }
+            }
+          }
+        }
         if (!cover) {
           explainCoverGeometryFailure(error);
           coverMetrics=undefined;
@@ -1308,14 +1356,14 @@ export function modernAuthoredCover(raw: unknown) {
     template:cover.template, colors, photo:cover.data.foto, fontScale:cover.fontScale,
     designControls:{slots:coverTemplateSlots(cover.template),templates:standaloneTemplateChoices.filter(({id})=>templateSupported("cover",id))},
     citrusCard:cover.template==="citrus" ? CITRUS_COVER_CARD : null,
-    photoFrame:cover.template==="horizon" ? {gapMm:FRAME.GAP_PX*25.4/96, widthMm:FRAME.PHOTO_WIDTH} : null,
+    photoFrame:["horizon","diagonal"].includes(cover.template) ? {gapMm:FRAME.GAP_PX*25.4/96, widthMm:FRAME.PHOTO_WIDTH} : null,
     initials:[cover.data.vorname,cover.data.nachname].map(v=>v?.[0] ?? "").join("").toUpperCase(),
     blocks:blocks.map(block=>{
       const {y:baseY,size} = metrics[block.id];
       const horizon=cover.template==="horizon";
       const y=baseY+(horizon ? (block.id==="name" ? -10 : ["beruf","lehrbeginn"].includes(block.id) ? -8 : 0) : 0);
       const role = cover.template === "citrus" ? coverTextRole(block) : undefined;
-      const st = (horizon || cover.template==="orbit") && block.kind==="text"
+      const st = (horizon || cover.template==="orbit" || cover.template==="diagonal") && block.kind==="text"
         ? {...coverTextPresentationForDocx(block,cover.template,colors).style}
         : {...block.style};
       if (horizon && block.id==="lehrbeginn" && st.bg) st.bgRadius=9999;
@@ -1357,6 +1405,8 @@ export function modernAuthoredCover(raw: unknown) {
       }
       return {
         ...block,y,size,
+        inlinePrefix:block.id==="beruf" && block.lines.length===2 && block.lines.some(line=>typeof line!=="string")
+          ? registeredAppCoverProfile(cover.template)?.inlineTitlePrefix : undefined,
         style:{...st,textWrap,whiteSpace,overflowWrap,fontFamily:FONT_STACKS[st.font],color:resolveColor(st.color,colors),
           bg:st.bg ? resolveColor(st.bg,colors) : null, fill:st.fill ? resolveColor(st.fill,colors) : null,
           borderColor:resolveColor(st.borderColor ?? st.color,colors),

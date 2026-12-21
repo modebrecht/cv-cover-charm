@@ -9,7 +9,7 @@ const {chromium}=await import(process.env.PLAYWRIGHT_MODULE
   ? pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href : "playwright");
 const browser=await chromium.launch(process.env.CHROMIUM_BIN ? {executablePath:process.env.CHROMIUM_BIN} : {});
 const fixture=citrusQaFixture();
-const templateName=({serioes:"Seriös",human:"Human",brief:"Brief",warm2:"Warm 2",horizon:"Horizon",orbit:"Orbit"})[variant];
+const templateName=({serioes:"Seriös",human:"Human",brief:"Brief",warm2:"Warm 2",horizon:"Horizon",orbit:"Orbit",diagonal:"Diagonal"})[variant];
 const profession=templateName+" Titelblatt Test";
 fixture.cover.template=variant;
 fixture.cover.data.beruf=profession;
@@ -39,13 +39,13 @@ try {
     await brief.click();
     await sheet.getByText(profession,{exact:true}).waitFor();
     const render=p.locator('.editor-preview [data-document="cover"]');
-    assert.equal(await render.evaluate(el=>getComputedStyle(el).backgroundColor),({human:"rgb(253, 246, 240)",warm2:"rgb(255, 250, 242)",horizon:"rgb(246, 249, 255)",orbit:"rgb(247, 248, 252)"})[variant] ?? "rgb(255, 255, 255)");
+    assert.equal(await render.evaluate(el=>getComputedStyle(el).backgroundColor),({human:"rgb(253, 246, 240)",warm2:"rgb(255, 250, 242)",horizon:"rgb(246, 249, 255)",orbit:"rgb(247, 248, 252)",diagonal:"rgb(248, 250, 252)"})[variant] ?? "rgb(255, 255, 255)");
     assert.equal(await render.locator('[data-cover-surface="citrus-card"]').count(),0);
     const photo=render.locator('[data-cover-block="foto"]');
     if (photoMode==="photo") {
       assert.ok(await photo.getByRole("img",{name:"Bewerbungsfoto"}).evaluate(img=>img.complete&&img.naturalWidth>0));
-      if (variant==="horizon") assert.notEqual(await photo.evaluate(el=>getComputedStyle(el).boxShadow),"none");
-    } else if (variant==="orbit") {
+      if (["horizon","diagonal"].includes(variant)) assert.notEqual(await photo.evaluate(el=>getComputedStyle(el).boxShadow),"none");
+    } else if (["orbit","diagonal"].includes(variant)) {
       assert.equal(await photo.count(),0);
     } else if (!["warm2","horizon"].includes(variant)) {
       assert.equal(await photo.evaluate(el=>getComputedStyle(el).borderTopStyle),"solid");
@@ -58,6 +58,8 @@ try {
         assert.equal(await shape.evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(231, 211, 196)");
         assert.equal(await shape.evaluate(el=>getComputedStyle(el).borderTopLeftRadius),"9999px");
       }
+    } else if (variant==="diagonal") {
+      assert.equal(await render.locator('[data-cover-block^="decor-diagonal"] path').count(),2);
     } else if (variant==="orbit") {
       assert.equal(await render.locator('[data-cover-surface="orbit"]').evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(36, 32, 79)");
     } else if (variant==="horizon") {
