@@ -120,12 +120,12 @@ async function measureSupportedNativeCover(cover:DossierAppSnapshot["cover"]) {
     (cover.data.showBetriebOnCover!==false || !["empfaenger","anTitel"].includes(block.id)) &&
     (cover.data.showBeilagenOnCover!==false || !["beilagen","beilagenTitel"].includes(block.id)));
   try {
-    const fonts=await prepareBriefFontProfile(visible,["serioes","human","warm2","horizon","orbit","diagonal"].includes(cover.template)
-      ? [400,500,600,650,700,800] : [400,600,650,700,800],{allowItalic:cover.template==="human",allowInlineTitle:["warm2","horizon","orbit","diagonal"].includes(cover.template)});
+    const fonts=await prepareBriefFontProfile(visible,["serioes","human","warm2","horizon","orbit","diagonal","violetPulse"].includes(cover.template)
+      ? [400,500,600,650,700,800] : [400,600,650,700,800],{allowItalic:cover.template==="human",allowInlineTitle:["warm2","horizon","orbit","diagonal","violetPulse"].includes(cover.template)});
     try {
       fonts.verify();
       const packet=captureCoverTextMetrics(measured,cover.fontScale,fonts.profile);
-      if (cover.template === "citrus" || cover.template==="warm2" || cover.template==="horizon" || cover.template==="orbit" || cover.template==="diagonal") {
+      if (cover.template === "citrus" || cover.template==="warm2" || cover.template==="horizon" || cover.template==="orbit" || cover.template==="diagonal" || cover.template==="violetPulse") {
         // Use the same measured anchor flow and effective ink envelopes as Main.
         packet.anchorFlow=captureCoverAnchorFlow(blocks,cover.fontScale);
         const inkBlocks=blocks.map(block=>{
@@ -1387,16 +1387,23 @@ export function modernAuthoredCover(raw: unknown) {
     template:cover.template, colors, photo:cover.data.foto, fontScale:cover.fontScale,
     designControls:{slots:coverTemplateSlots(cover.template),templates:standaloneTemplateChoices.filter(({id})=>templateSupported("cover",id))},
     citrusCard:cover.template==="citrus" ? CITRUS_COVER_CARD : null,
-    photoFrame:["horizon","diagonal"].includes(cover.template) ? {gapMm:FRAME.GAP_PX*25.4/96, widthMm:FRAME.PHOTO_WIDTH} : null,
+    photoFrame:["horizon","diagonal","violetPulse"].includes(cover.template) ? {gapMm:FRAME.GAP_PX*25.4/96, widthMm:FRAME.PHOTO_WIDTH} : null,
     initials:[cover.data.vorname,cover.data.nachname].map(v=>v?.[0] ?? "").join("").toUpperCase(),
     blocks:blocks.map(block=>{
       const {y:baseY,size} = metrics[block.id];
       const horizon=cover.template==="horizon";
-      const y=baseY+(horizon ? (block.id==="name" ? -10 : ["beruf","lehrbeginn"].includes(block.id) ? -8 : 0) : 0);
+      const violet=cover.template==="violetPulse" ? registeredAppCoverProfile(cover.template) : undefined;
+      const textTransform=block.kind==="text" ? violet?.textTransforms?.[block.id] : undefined;
+      const t=textTransform?.onlyDefaultGeometry && ["x","w","align"].some(key=>hasUserStyle(block,key as "x"|"w"|"align"))
+        ? undefined : textTransform;
+      const photo=block.kind==="photo" ? violet?.photoTransform : undefined;
+      const y=baseY+(horizon ? (block.id==="name" ? -10 : ["beruf","lehrbeginn"].includes(block.id) ? -8 : 0) : t?.yMm ?? photo?.yMm ?? 0);
       const role = cover.template === "citrus" ? coverTextRole(block) : undefined;
-      const st = (horizon || cover.template==="orbit" || cover.template==="diagonal") && block.kind==="text"
+      const st = (horizon || cover.template==="orbit" || cover.template==="diagonal" || violet) && block.kind==="text"
         ? {...coverTextPresentationForDocx(block,cover.template,colors).style}
         : {...block.style};
+      if (t) st.x+=t.xMm;
+      if (photo) { st.x+=photo.xMm; st.w*=photo.scale; }
       if (horizon && block.id==="lehrbeginn" && st.bg) st.bgRadius=9999;
       let textWrap: "balance" | "pretty" | undefined;
       let whiteSpace: "pre-line" | undefined;

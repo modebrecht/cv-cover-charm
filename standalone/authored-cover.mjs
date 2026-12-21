@@ -83,6 +83,35 @@ export function paintAuthoredCover(page, model) {
     Object.assign(art.style,{position:"absolute",top:"0",left:"0",width:"100%",height:mm(108),pointerEvents:"none"});
     page.append(art);
   }
+  if (model.template==="violetPulse") {
+    // Port Main's 250 × 118 mm rotated field with the original elliptical
+    // lower corners and clipped 10 mm blur. Text and photo remain separate.
+    const color=(key,fallback)=>typeof model.colors[key]==="string" && CSS.supports("color",model.colors[key])
+      ? model.colors[key].replaceAll("&","&amp;").replaceAll('"',"&quot;").replaceAll("<","&lt;") : fallback;
+    const primary=color("primary","#4338ca"), secondary=color("secondary","#7c3aed");
+    const accent=color("accent","#d946ef");
+    const art=document.createElement("img");
+    art.dataset.coverSurface="violetPulse";
+    art.alt="";
+    const cap="M0 0H250V42.48A160 75.52 0 0 1 90 118H40A40 18.88 0 0 1 0 99.12Z";
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 125" color-interpolation-filters="sRGB">
+      <defs><clipPath id="cap"><path d="${cap}"/></clipPath>
+        <linearGradient id="veil" gradientUnits="userSpaceOnUse" x1="33" y1="-33" x2="217" y2="151">
+          <stop stop-color="white" stop-opacity=".02"/><stop offset=".5" stop-color="white" stop-opacity=".18"/>
+          <stop offset="1" stop-color="white" stop-opacity="0"/>
+        </linearGradient>
+        <filter id="blur" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="10"/></filter>
+      </defs>
+      <g transform="translate(105 -8) rotate(-3) translate(-125 0)" clip-path="url(#cap)">
+        <path d="${cap}" fill="${primary}"/><path d="${cap}" fill="url(#veil)"/>
+        <circle cx="193" cy="45" r="69" fill="${secondary}" opacity=".8" filter="url(#blur)"/>
+        <circle cx="96" cy="108" r="46" fill="${accent}" opacity=".38" filter="url(#blur)"/>
+      </g>
+    </svg>`;
+    art.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+    Object.assign(art.style,{position:"absolute",inset:"0 0 auto",width:"100%",height:mm(125),pointerEvents:"none"});
+    page.append(art);
+  }
   if (model.citrusCard) {
     // Match Main's permanent Citrus surface, independent of editable blocks.
     page.style.backgroundImage = `linear-gradient(155deg, ${model.colors.primary}, ${model.colors.secondary})`;
@@ -146,7 +175,7 @@ export function paintAuthoredCover(page, model) {
         } else if (st.borderWidth > 0) el.style.boxShadow = `0 0 0 ${mm(st.borderWidth)} ${st.borderColor}`;
       } else if (photo && model.initials && !src) {
         el.textContent = model.initials;
-        if (["brief","serioes","human","warm2","horizon","diagonal"].includes(model.template) && st.borderWidth!==0)
+        if (["brief","serioes","human","warm2","horizon","diagonal","violetPulse"].includes(model.template) && st.borderWidth!==0)
           el.style.border=`${mm(25.4/96)} solid ${st.color}`;
         Object.assign(el.style,{
           display:"grid",placeItems:"center",color:st.color,backgroundColor:st.fill ?? "transparent",

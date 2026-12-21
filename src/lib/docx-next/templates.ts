@@ -2782,7 +2782,7 @@ export const VIOLET_PULSE: TemplateDefinition = {
       lehrbeginn: { xMm: 0, yMm: -9 },
     },
     tonedTextBackdrop: {
-      fields: ["ortDatum"], xMm: 125, endXMm: 205, endYMm: 28,
+      fields: ["ortDatum"], xMm: 115, endXMm: 205, endYMm: 28,
       slot: "secondary", behindSlot: "primary", opacity: 0.8, whiteTint: 0.03,
     },
     structuralMotifs: [
@@ -2793,10 +2793,10 @@ export const VIOLET_PULSE: TemplateDefinition = {
           { offsetPct: 0, opacity: 0.02 }, { offsetPct: 50, opacity: 0.18 }, { offsetPct: 100, opacity: 0 },
         ] } },
       { shape: "circle", xFraction: 106.28 / 210, widthFraction: 138 / 210,
-        topMm: -35.63, heightMm: 138, fillSlot: "secondary", opacity: 0.8, paintLayer: 2,
+        topMm: -35.63, heightMm: 138, fillSlot: "secondary", opacity: 0.8, paintLayer: 2, blurMm: 10,
         clipFrame: VIOLET_PULSE_COVER_CAP },
       { shape: "circle", xFraction: 35.67 / 210, widthFraction: 92 / 210,
-        topMm: 55.33, heightMm: 92, fillSlot: "accent", opacity: 0.38, paintLayer: 3,
+        topMm: 55.33, heightMm: 92, fillSlot: "accent", opacity: 0.38, paintLayer: 3, blurMm: 10,
         clipFrame: VIOLET_PULSE_COVER_CAP },
     ],
   },
