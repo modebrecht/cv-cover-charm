@@ -1,5 +1,5 @@
 import {standaloneClassicCv} from "./template-support.mjs";
-import {paintChrome,paintDiagonalArt} from "./authored-letter.mjs";
+import {paintChrome,paintDiagonalArt,paintGalleryArt} from "./authored-letter.mjs";
 
 import {citrusDateRailMm,citrusLanguageRailMm} from "./citrus-cv-rails.mjs";
 
@@ -20,26 +20,28 @@ function applyCitrusRail(group,rail) {
   group.style.columnGap=mm(rail.gap);
 }
 function cvGroup(title,lines,key,dated,cv,sidebar=false) {
+  const gallery=cv.template==="gallery";
+  const density=gallery ? .995 : mainDensity;
   const block = node("div","paper-rubric");
   block.dataset.cvSection = key;
   if (title) {
     const heading=node("h3","paper-label",title);
-    const d=sidebar ? 1 : mainDensity;
+    const d=sidebar ? 1 : density;
     const custom=cv.sectionTitle;
     const style=cv.headingStyle;
     const citrus=cv.template==="citrus";
     Object.assign(heading.style,{
       fontSize:Number.isFinite(custom.sizePx)
         ? px(Math.max(10,Math.min(32,custom.sizePx))*d)
-        : sidebar ? pt(cv.sideHeadingPt) : pt((style.uppercase?10.2:11.4)*(cv.template==="prism" ? 1.15 : 1.2)*cv.headingScale*d),
+        : sidebar ? pt(cv.sideHeadingPt) : gallery ? px(14*.995*cv.headingScale) : pt((style.uppercase?10.2:11.4)*(cv.template==="prism" ? 1.15 : 1.2)*cv.headingScale*d),
       fontWeight:custom.bold===undefined ? style.weight : custom.bold ? 700 : 400,
       fontStyle:custom.italic ? "italic" : "normal",
       textDecoration:custom.underline ? "underline" : "none",
-      lineHeight:citrus && !Number.isFinite(custom.sizePx) ? mm(3.56*cv.headingScale) : style.lineHeight,letterSpacing:`${cv.template==="violetPulse" ? .055 : ["orbit","ribbon","cove","prism"].includes(cv.template) ? .045 : style.trackingEm}em`,
-      color:custom.color ?? (cv.template==="prism" ? cv.palette.ink : ""),textTransform:style.uppercase ? "uppercase" : "none",
-      marginTop:mm(cv.sectionGap == null && citrus ? .73 : (cv.sectionGap ?? 1.4)*d),
+      lineHeight:citrus && !Number.isFinite(custom.sizePx) ? mm(3.56*cv.headingScale) : style.lineHeight,letterSpacing:`${gallery ? .035 : cv.template==="violetPulse" ? .055 : ["orbit","ribbon","cove","prism"].includes(cv.template) ? .045 : style.trackingEm}em`,
+      color:custom.color ?? ((cv.template==="prism" || gallery) ? cv.palette.ink : ""),textTransform:style.uppercase && !gallery ? "uppercase" : "none",
+      marginTop:mm(cv.sectionGap == null && citrus ? .73 : (cv.sectionGap ?? (gallery ? 1.2 : 1.4))*d),
       marginBottom:Number.isFinite(custom.gapPx)
-        ? px(Math.max(0,Math.min(100,custom.gapPx))*d) : mm(citrus ? .27 : .6*d),
+        ? px(Math.max(0,Math.min(100,custom.gapPx))*d) : mm(citrus ? .27 : (gallery ? .5 : .6)*d),
     });
     if (standaloneClassicCv(cv.template) && cv.headingRule==="full") {
       const headingRow=node("div","citrus-cv-rubric-row");
@@ -68,9 +70,9 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false) {
       // without inserting an empty date rail when the relation is blank.
       group.classList.add("cv-authored-family");
       Object.assign(group.style,{
-        gridTemplateColumns:family.aligned ? `${mm(20*mainDensity)} minmax(0,1fr)` : "max-content minmax(0,1fr)",
-        columnGap:mm(family.columnGapMm*mainDensity),fontSize:pt(9.9*1.2*cv.bodyScale*mainDensity),
-        lineHeight:1.35,marginBottom:mm(cv.template==="citrus" ? .315 : .8*mainDensity),
+        gridTemplateColumns:family.aligned ? `${mm(20*density)} minmax(0,1fr)` : "max-content minmax(0,1fr)",
+        columnGap:mm(family.columnGapMm*density),fontSize:pt(9.9*1.2*cv.bodyScale*density),
+        lineHeight:1.35,marginBottom:mm(cv.template==="citrus" ? .315 : .8*density),
       });
       if (fields.title) {
         const label=node("p","paper-line",fields.title+(family.showColons && fields.place ? ":" : ""));
@@ -85,7 +87,7 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false) {
       if (fields.description) {
         const note=node("p","paper-line",fields.description);
         Object.assign(note.style,{gridColumn:"1 / -1",color:cv.palette.muted,
-          marginTop:mm(.3*mainDensity),fontSize:pt(9.4*1.2*cv.bodyScale*mainDensity),lineHeight:1.19});
+          marginTop:mm(.3*density),fontSize:pt(9.4*1.2*cv.bodyScale*density),lineHeight:1.19});
         group.append(note);
       }
     } else if (fields) {
@@ -94,12 +96,12 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false) {
       const body=node("div","cv-authored-entry-body");
       const date=node("p","paper-line",fields.date);
       date.dataset.cvEntry="date";
-      Object.assign(date.style,{fontSize:pt(9.3*1.2*cv.bodyScale*mainDensity),color:cv.palette.muted});
+      Object.assign(date.style,{fontSize:pt(9.3*1.2*cv.bodyScale*density),color:cv.palette.muted});
       for (const [role,size] of [["title",11.4],["place",9.7],["description",9.9]]) {
         if (!fields[role]) continue;
         const field=node("p","paper-line",fields[role]);
         field.dataset.cvEntry=role;
-        field.style.fontSize=pt(size*1.2*cv.bodyScale*mainDensity);
+        field.style.fontSize=pt(size*1.2*cv.bodyScale*density);
         if (role==="place") field.style.color=cv.palette.muted;
         body.append(field);
       }
@@ -118,13 +120,13 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false) {
     } else if (!sidebar && key==="referenzen") {
       for (const [index,text] of row.entries()) {
         const field=node("p","paper-line",text);
-        Object.assign(field.style,{fontSize:pt((index===0?10.8:9.7)*1.2*cv.bodyScale*mainDensity),
+        Object.assign(field.style,{fontSize:pt((index===0?10.8:9.7)*1.2*cv.bodyScale*density),
           fontWeight:index===0?"700":"400",lineHeight:index===0?1.13:index===1?1.19:1.23,
-          marginTop:mm((index===0?0:index===1?.3:.35)*mainDensity)});
+          marginTop:mm((index===0?0:index===1?.3:.35)*density)});
         if(index===1) field.style.color=cv.palette.muted;
         group.append(field);
       }
-      group.style.marginBottom=mm(2.1*mainDensity);
+      group.style.marginBottom=mm(2.1*density);
     } else if (sidebar && ["hobbys","staerken"].includes(key)) {
       group.style.marginBottom=mm(.8);
       if (key==="staerken") {
@@ -263,6 +265,7 @@ export function paintClassicCv(page,data,cv) {
     page.dataset.classicHeader=cv.chromePages[0].geometry.effectiveHeaderMode;
   }
   if (cv.template==="prism") page.classList.add("paper-prism-cv");
+  if (cv.template==="gallery") page.classList.add("paper-gallery-cv");
   if (["ledger","prism"].includes(cv.template) && cv.sectionGap==null && cv.bodyScale===1 && cv.headingScale===1 &&
       !Number.isFinite(cv.sectionTitle.sizePx) && !Number.isFinite(cv.sectionTitle.gapPx)) {
     page.classList.add("paper-ledger-stock");
@@ -344,12 +347,14 @@ export function paintClassicCv(page,data,cv) {
   paintHumanPaper(continuation.content);
   paintSunrisePaper(continuation.content);
   paintHorizonPaper(continuation.content,cv.horizonContinuationPaper);
+  paintGalleryArt(continuation.content,cv.chromePages[1].galleryArt);
   paintChrome(continuation.content,cv.chromePages[1]);
   page.append(continuation);
   paintDiagonalArt(page,cv.diagonalMotifs);
   paintHumanPaper(page);
   paintSunrisePaper(page);
   paintHorizonPaper(page,cv.horizonPaper);
+  paintGalleryArt(page,cv.chromePages[0].galleryArt);
   paintChrome(page,cv.chromePages[0]);
   page.style.fontFamily=cv.font;
   page.style.color=cv.palette.ink;

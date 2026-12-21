@@ -345,3 +345,14 @@ footer { color: #455569 }
 .paper-ledger-stock .citrus-cv-language { margin-bottom:0 }
 
 .paper-prism-cv .citrus-cv-rubric-rule { opacity:.72; height:calc(.62 * 100cqw / 210) }
+
+/* Gallery is a .995-scale Classic story in Main, not the .90 Ledger flow. */
+.paper-gallery-cv .brief-cv-header { margin-bottom:calc(1.04 * 100cqw / 210) }
+.paper-gallery-cv .brief-cv-contact { margin-top:calc(3.05 * 100cqw / 210); font-size:calc(11.58 * 25.4 * 100cqw / 72 / 210) }
+.paper-gallery-cv .brief-cv-contact-grid { column-gap:calc(2.18 * 100cqw / 210) }
+.paper-gallery-cv .cv-authored-dated { margin-bottom:calc(.6 * 100cqw / 210) }
+.paper-gallery-cv :is(.citrus-cv-language,.citrus-cv-bullet) { margin-bottom:calc(.6 * 100cqw / 210); font-size:calc(var(--citrus-body-scale,1) * 11.82 * 25.4 * 100cqw / 72 / 210) }
+.paper-gallery-cv .citrus-cv-language { line-height:calc(4.91 * 100cqw / 210) }
+.paper-gallery-cv .citrus-cv-bullet { line-height:calc(5.13 * 100cqw / 210) }
+.paper-gallery-cv .citrus-cv-rubric-rule { height:calc(.616 * 100cqw / 210) }
+.paper-gallery-cv .citrus-cv-language > :first-child { overflow-wrap:normal }

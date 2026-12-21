@@ -924,3 +924,11 @@ Der Brief übernimmt die schmale Pflaumenleiste am rechten Rand und den abgerund
 Main-Web ↔ Standalone-Web: in beiden Kopfmodi bei 390 und 1280 px je **7/7** geprüfte Textanfänge innerhalb von 2 mm (max. **0,05 mm**). Browserdruck ↔ LibreOffice-DOCX: **10/10** im Kontaktkopf-Modus (max. **1,36 mm**), **9/9** im Kompaktkopf-Modus (max. **0,23 mm**). Zehn Farbstichproben je Modus in den beiden Web-Ansichten, im Direkt-PDF und im gerenderten DOCX abgeglichen. Das Testdossier mit Citrus-CV bleibt dreiseitig und der Brieftext bleibt nach Speichern/Wiederöffnen unverändert. Prism-Brief-Regressionsprobe und 14 Einzeltests grün.
 
 **47/117 nutzbare Teile, 15 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Nächster Schritt: Gallery-Lebenslauf. Langbriefe, abweichende Kopf-/Fusseinstellungen und Word Desktop bleiben für die vollständige Abnahme offen.
+
+### Gallery: Classic-Lebenslauf
+
+Der Lebenslauf übernimmt die graue Seitenleiste, den gerundeten Fuss, den transparenten Standardkopf und den Satzspiegel des Main-Web. Der Text bleibt linksbündig und editierbar. Der native Export hält Datum und Titel sowie die Sprachspalten in regulären Tabellen. Die verbreiterte Sprachspalte verhindert den unerwünschten Umbruch von «Französisch». Gespeicherte Ränder, Folgeseitenabstände und eigene Farbwerte bleiben erhalten.
+
+Main-Web ↔ Standalone-Web: bei 390 und 1280 px in beiden Kopfmodi je **6/6** geprüfte Textanfänge bis 2 mm, maximal **0,49 mm**. Browserdruck ↔ LibreOffice-DOCX: je **8/8** geprüfte Textanfänge bis 2 mm mit Kontakt- und Kompaktkopf (max. **1,73 mm**). Die geprüften Farbflächen stimmen zwischen Web-Ansichten, Browserdruck, Direkt-PDF und gerendertem DOCX überein. Das Standarddossier bleibt dreiseitig, der Langfall vierseitig mit allen 14 Praktika; der Text blieb nach Speichern und Wiederöffnen erhalten. Individuelle Layouts und Word Desktop sind noch nicht abgenommen.
+
+**48/117 nutzbare Teile, 16 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Nächster Schwerpunkt: Edge-Titelblatt gegen Main abgleichen, dann Direkt-PDF und editierbares DOCX prüfen.
