@@ -385,6 +385,11 @@ footer { color: #455569 }
 .paper-studio2-stock .citrus-cv-bullet { margin-bottom:calc(.88 * 100cqw / 210) }
 
 /* Forest Flow: horizontal separators, with no leading stroke or label pill. */
+.paper-aurora-stock .brief-cv-contact { margin-top:calc(.58 * 100cqw / 210) }
+.paper-aurora-stock .brief-cv-header { margin-bottom:calc(1.65 * 100cqw / 210) }
+.paper-aurora-stock[data-classic-header="compact"] .brief-cv-header { margin-bottom:0 }
+.paper-aurora-stock .cv-authored-dated { margin-bottom:calc(.18 * 100cqw / 210) }
+.paper-aurora-stock .citrus-cv-language { margin-bottom:calc(.11 * 100cqw / 210) }
 .paper-forest-cv .citrus-cv-rubric-rule { opacity:.29; height:calc(.3 * 100cqw / 210) }
 .paper-forest-stock .brief-cv-contact { font-size:calc(11.6 * 25.4 * 100cqw / 72 / 210); line-height:1.38 }
 .paper-forest-stock .brief-cv-contact-grid { column-gap:calc(2.4 * 100cqw / 210) }

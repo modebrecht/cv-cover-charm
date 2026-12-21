@@ -1070,3 +1070,11 @@ Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textposit
 - Forest-Flow-Brief-Regression und 14 Modultests bestanden. Word Desktop und Shared Hosting nicht geprüft. Nur Standalone-Branch, nicht live.
 
 **65/117 nutzbare Teile, 21 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Als Nächstes: Aurora-Lebenslauf.
+
+### Aurora: Classic-Lebenslauf
+
+- Blau-violetter Kopfverlauf und violettes Fussband wie Main. Originale Foto-/Namensposition, ruhige Kontaktzeilen und linksbündige Rubriken mit horizontalem Strich dahinter. Kleinere Unterschiede bei Schriftgewicht und Rubrikgrösse bleiben sichtbar.
+- Main-Web ↔ Standalone-Web bei 390/1280 px: je 6/6 Textanker innerhalb 2 mm (max. 1,48 mm). Browser-Druck ↔ editierbares DOCX: je 9/9 innerhalb 2 mm (max. 1,06 mm Kontaktkopf / 2,00 mm kompakt). In beiden Kopfmodi sind die Rubriklinien und Farbstichproben sichtbar; 3 Seiten im Standarddossier und 4 im langen Beispiel mit allen 14 Praktika, auch nach DOCX-Speichern und Wiederöffnen in LibreOffice.
+- Aurora-Brief- und Forest-Flow-CV-Regression sowie 14 Modultests bestanden. Word Desktop und Shared Hosting nicht geprüft. Nur Standalone-Branch, nicht live.
+
+**66/117 nutzbare Teile, 22 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Als Nächstes: Mono-Luxe-Titelblatt.

@@ -84,7 +84,8 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false) {
       Object.assign(group.style,{
         gridTemplateColumns:family.aligned ? `${mm(20*density)} minmax(0,1fr)` : "max-content minmax(0,1fr)",
         columnGap:mm(family.columnGapMm*density),fontSize:pt(9.9*1.2*cv.bodyScale*density),
-        lineHeight:1.35,marginBottom:mm(cv.template==="citrus" ? .315 : .8*density),
+        lineHeight:1.35,marginBottom:mm(cv.template==="citrus" ? .315 :
+          cv.template==="aurora" && cv.sectionGap==null ? .05 : .8*density),
       });
       if (fields.title) {
         const label=node("p","paper-line",fields.title+(family.showColons && fields.place ? ":" : ""));
@@ -288,6 +289,11 @@ export function paintClassicCv(page,data,cv) {
     page.style.setProperty("--petrol-cv-card",`linear-gradient(100deg,${start},${mid} 72%,${mid}00)`);
   }
   if (["studio3","studio2"].includes(cv.template)) page.classList.add("paper-studio3-cv");
+  if (cv.template==="aurora" && cv.sectionGap==null && cv.bodyScale===1 && cv.headingScale===1 &&
+      !Number.isFinite(cv.sectionTitle.sizePx) && !Number.isFinite(cv.sectionTitle.gapPx)) {
+    page.classList.add("paper-aurora-stock");
+    page.dataset.classicHeader=cv.chromePages[0].geometry.effectiveHeaderMode;
+  }
   if (cv.template==="forestFlow") {
     page.classList.add("paper-forest-cv");
     page.dataset.classicHeader=cv.chromePages[0].geometry.effectiveHeaderMode;
