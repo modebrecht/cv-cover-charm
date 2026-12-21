@@ -1014,3 +1014,11 @@ Nur das Titelblatt ist freigeschaltet; Studio-2-Lebenslauf und -Motivationsschre
 Geprüft mit demselben Dossier auf Main und Standalone, mit Porträt und mit Initialen, bei 390/1280 px: 8/8 Rahmen je Variante, maximal 0,12 mm. Zehn Farbproben stimmen in Web, Druckansicht, Browser-PDF und LibreOffice überein (max. acht RGB-Stufen). 7/7 editierbare Textanker je Variante innerhalb 2 mm, höchstens 1,04 mm; drei Seiten pro Export und unveränderte Titelblatt-Wortpositionen nach DOCX-Speichern und Wiederöffnen in LibreOffice. Studio-3-Titelblatt-Regressionsprobe und 14 Standalone-Unit-Tests grün; Microsoft Word Desktop und individuelle Studio-2-Layouts nicht geprüft.
 
 **58/117 nutzbare Teile, 19 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Als Nächstes Studio 2 Motivationsschreiben.
+
+### Studio 2: Motivationsschreiben
+
+Der dunkelblaue Kopf und das gelbe Signal folgen Main: Der Kontaktkopf überdeckt den oberen Teil des gelben Feldes; der Kompaktkopf zeigt das Feld ab 18 mm, mit heller Fortsetzung auf dem Papier bis 40 mm. Keine zusätzliche Fussleiste. Der native Standard-Kontaktbrief nutzt den gemessenen editierbaren Textfluss statt der älteren Absatzabstände.
+
+Bei 390/1280 px je 7/7 Main↔Standalone-Textpositionen innerhalb von 0,05 mm. Je 10/10 editierbare DOCX-Positionen innerhalb von 2 mm (Kontaktkopf maximal 1,36 mm, kompakt 0,58 mm). 16 Farbstichproben je Modus stimmen zwischen Main, Standalone, Browser-PDF und LibreOffice innerhalb acht RGB-Stufen überein. Gemischte Dossiers bleiben dreiseitig; Textpositionen des Briefs beim Speichern und Wiederöffnen in LibreOffice unverändert. Studio-3-Brief und 14 Standalone-Einzeltests grün. Individuelle und lange Studio-2-Briefe sowie Word Desktop nicht abgenommen.
+
+**59/117 nutzbare Teile, 19 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Als Nächstes der Studio-2-Lebenslauf.
