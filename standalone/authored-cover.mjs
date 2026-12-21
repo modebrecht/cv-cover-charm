@@ -83,6 +83,18 @@ export function paintAuthoredCover(page, model) {
     Object.assign(art.style,{position:"absolute",top:"0",left:"0",width:"100%",height:mm(108),pointerEvents:"none"});
     page.append(art);
   }
+  if (model.template==="ribbon") {
+    const structural=document.createElement("div");
+    structural.dataset.coverSurface="ribbon";
+    structural.setAttribute("aria-hidden","true");
+    const gold=document.createElement("div");
+    Object.assign(structural.style,{position:"absolute",inset:"0 auto 0 0",width:mm(48),
+      backgroundColor:model.colors.primary,pointerEvents:"none"});
+    Object.assign(gold.style,{position:"absolute",left:mm(48),top:mm(28),width:mm(146),height:mm(58),
+      backgroundColor:model.colors.secondary,borderRadius:`0 ${mm(29)} ${mm(29)} 0`});
+    structural.append(gold);
+    page.append(structural);
+  }
   if (model.template==="violetPulse") {
     // Port Main's 250 × 118 mm rotated field with the original elliptical
     // lower corners and clipped 10 mm blur. Text and photo remain separate.
@@ -134,6 +146,7 @@ export function paintAuthoredCover(page, model) {
     Object.assign(el.style,{
       position:"absolute",top:mm(block.y),left:mm(st.x),width:mm(st.w),
       zIndex:layer,opacity:st.opacity,boxSizing:"border-box",
+      ...(model.template==="ribbon" && block.id==="eyebrow" ? {backgroundColor:model.colors.ink} : {}),
     });
     if (block.kind === "shape") {
       const stroke = st.strokeWidth ?? 0.8;
@@ -175,7 +188,7 @@ export function paintAuthoredCover(page, model) {
         } else if (st.borderWidth > 0) el.style.boxShadow = `0 0 0 ${mm(st.borderWidth)} ${st.borderColor}`;
       } else if (photo && model.initials && !src) {
         el.textContent = model.initials;
-        if (["brief","serioes","human","warm2","horizon","diagonal","violetPulse"].includes(model.template) && st.borderWidth!==0)
+        if (["brief","serioes","human","warm2","horizon","diagonal","violetPulse","ribbon"].includes(model.template) && st.borderWidth!==0)
           el.style.border=`${mm(25.4/96)} solid ${st.color}`;
         Object.assign(el.style,{
           display:"grid",placeItems:"center",color:st.color,backgroundColor:st.fill ?? "transparent",
