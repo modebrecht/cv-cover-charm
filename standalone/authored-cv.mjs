@@ -249,7 +249,7 @@ export function paintAuthoredCv(page,data,cv) {
 export function paintClassicCv(page,data,cv) {
   const citrus=cv.template==="citrus";
   page.classList.add("paper-cv-authored",citrus ? "paper-citrus-cv" : "paper-brief-cv");
-  const serioes=cv.template==="serioes" || cv.template==="human" || cv.template==="warm2";
+  const serioes=cv.template==="serioes" || cv.template==="human" || cv.template==="warm2" || cv.template==="ledger";
   if (cv.template==="violetPulse") {
     page.classList.add("paper-violet-cv");
     page.style.setProperty("--violet-cv-frame",cv.palette.accent);
@@ -260,6 +260,11 @@ export function paintClassicCv(page,data,cv) {
   if (["ribbon","cove"].includes(cv.template) && cv.sectionGap==null && cv.bodyScale===1 && cv.headingScale===1 &&
       !Number.isFinite(cv.sectionTitle.sizePx) && !Number.isFinite(cv.sectionTitle.gapPx)) {
     page.classList.add("paper-classic-stationery-rhythm");
+    page.dataset.classicHeader=cv.chromePages[0].geometry.effectiveHeaderMode;
+  }
+  if (cv.template==="ledger" && cv.sectionGap==null && cv.bodyScale===1 && cv.headingScale===1 &&
+      !Number.isFinite(cv.sectionTitle.sizePx) && !Number.isFinite(cv.sectionTitle.gapPx)) {
+    page.classList.add("paper-ledger-stock");
     page.dataset.classicHeader=cv.chromePages[0].geometry.effectiveHeaderMode;
   }
   if (cv.template==="sunrise") {

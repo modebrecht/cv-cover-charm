@@ -337,3 +337,9 @@ footer { color: #455569 }
 .paper-sunrise-stock .cv-authored-dated { margin-bottom:calc(1.45 * 100cqw / 210) }
 .paper-sunrise-stock .citrus-cv-bullet { line-height:calc(4.98 * 100cqw / 210) }
 .paper-sunrise-cv .citrus-cv-rubric-rule { border-radius:999px }
+
+/* Ledger's default Classic interior: compact portrait and unruled body. */
+.paper-ledger-stock .brief-cv-header { margin-bottom:0 }
+.paper-ledger-stock[data-classic-header="compact"] .brief-cv-header { margin-bottom:calc(.9 * 100cqw / 210) }
+.paper-ledger-stock .cv-authored-dated { margin-bottom:calc(.15 * 100cqw / 210) }
+.paper-ledger-stock .citrus-cv-language { margin-bottom:0 }

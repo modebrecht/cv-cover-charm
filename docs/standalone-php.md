@@ -880,3 +880,11 @@ Main-Web ↔ Standalone-Web: bei 390 und 1280 px je **7/7** geprüfte Rahmen inn
 Die Web-Ansicht übernimmt den dunkelblauen Kopf aus Main mit einem 9-mm-Sandindex im Kompaktmodus. Der leere Standardfuss bleibt ohne Farbbalken, aber sein Platz bleibt reserviert. Explizite Farben und Fusszeilentext werden nicht ausgeblendet. Word nutzt separat editierbaren Text und reine Dekorformen.
 
 In beiden Kopfmodi bei 390/1280 px: je **7/7** geprüfte Textanfänge Main-Web ↔ Standalone-Web innerhalb 2 mm, max. **0,05 mm**. Browserdruck ↔ LibreOffice-DOCX: **10/10** mit Kontaktkopf (max. **1,36 mm**), **9/9** mit Kompaktkopf (max. **0,23 mm**). Neun Farbstichproben pro Modus passen in Main-Web, Standalone-Web, Direkt-PDF und gerendertem DOCX. Gemischtes Testdossier (Citrus-CV) überall drei Seiten; DOCX-Textpositionen bleiben nach Speichern/Wiederöffnen gleich. Sunrise-Brief-Regressionsprobe und 14 Einzeltests grün. Ledger-CV, Langbrief, individuelle Layouts und Word Desktop bleiben offen. **41/117 nutzbare Teile, 13 vollständige Grundvorlagen, 0/39 vollständig abgenommen.**
+
+### Ledger: Classic-Lebenslauf
+
+Ledger ist als dreiteiliges Grunddossier nutzbar. Der Lebenslauf übernimmt den einspaltigen Satzspiegel (20 mm), den kleineren Porträtblock, das dunkle Band und den Sandindex im Kompaktkopf. Rubriken sind im Standard linksbündig und ohne Linien oder Pillen. Der DOCX-Export verwendet editierbare Tabellen für Kontakt, Datums- und Sprachspalten, keine Seitenbilder.
+
+Main-Web ↔ Standalone-Web: bei 390/1280 px und in beiden Kopfmodi je **6/6** geprüfte Textanfänge innerhalb von 2 mm (max. **0,94 mm**) und sieben passende Farbstichproben. Browserdruck ↔ LibreOffice-DOCX: **8/8** mit Kontaktkopf (max. **1,85 mm**), **8/8** mit Kompaktkopf (max. **1,19 mm**). Browserdruck, Direkt-PDF und gerendertes DOCX zeigen dieselben geprüften Farbflächen und bleiben bei drei Standardseiten bzw. vier Seiten im Langfall mit 14 Praktika. Text bleibt beim Speichern/Wiederöffnen erhalten. Sunrise-Lebenslauf-Regressionsprobe und 14 Einzeltests grün. Individuelle Layouts und Word Desktop sind nicht abgenommen. **42/117 nutzbare Teile, 14 vollständige Grundvorlagen, 0/39 vollständig abgenommen.**
+
+Nächster Schritt: Prism-Titelblatt gegen Main abgleichen; erst Web, dann Direkt-PDF und natives DOCX mit Foto und ohne Foto.
