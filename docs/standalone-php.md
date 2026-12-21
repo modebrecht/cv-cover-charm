@@ -966,3 +966,11 @@ Standalone verwendet den Verlauf und die Farbwerte direkt aus Main: Dunkelblau b
 Main-Web ↔ Standalone-Web: bei 390 und 1280 px, mit und ohne Foto, je **8/8** Rahmen unter 2 mm (max. **0,12 mm**). Browserdruck ↔ LibreOffice-DOCX: je **7/7** editierbare Textanfänge unter 2 mm (max. **0,88 mm**). Zehn Farbstichproben passen auf Mobil/Desktop und in den Exporten. Das gemischte Standarddossier bleibt in allen Exporten dreiseitig; der Titelblatttext bleibt beim Speichern und Wiederöffnen editierbar. Edge-Titelblatt und 14 Einzeltests grün. Benutzerdefinierte Anordnungen und Word Desktop noch nicht abgenommen.
 
 **52/117 nutzbare Teile, 17 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Als Nächstes folgt das Petrol-Motivationsschreiben.
+
+### Petrol: Motivationsschreiben
+
+Der Kontaktkopf übernimmt die drei gruppierten Zeilen aus Main; im Kompaktmodus stehen die Kontaktdaten im Brief und der dunkelblaue Kopf läuft über Petrol in den hellen Akzent aus. Die schmale Fussleiste erhält ohne benutzerdefinierte Beschriftung keinen zusätzlichen Namen.
+
+Main-Web ↔ Standalone-Web: je **9/9** Textanfänge im Kontaktkopf-Modus und **7/7** im Kompaktmodus unter 2 mm (max. **0,05 mm**, 390/1280 px). Browserdruck ↔ LibreOffice-DOCX: je **10/10** unter 2 mm, maximal **1,36 mm** mit Kontaktkopf bzw. **0,23 mm** kompakt. Zehn Farbstichproben stimmen in den Vergleichsbildern und Exporten überein. Das gemischte Standarddossier bleibt dreiseitig, und der Brieftext bleibt beim Speichern und Wiederöffnen erhalten. Edge-Brief und 14 Einzeltests grün. Lange und individuell gestaltete Briefe und Word Desktop sind nicht abgenommen.
+
+**53/117 nutzbare Teile, 17 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Als Nächstes folgt der Petrol-Lebenslauf.

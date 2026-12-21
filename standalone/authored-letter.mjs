@@ -61,7 +61,7 @@ function prismMastheadImage(shapes,height) {
 export function paintChrome(page,letter) {
   const {geometry,chrome,contact,chromeContent,headerHeight,fonts,citrusChrome}=letter;
   const {content}=geometry;
-  const plainStationery=["brief","serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge"].includes(letter.design?.template) && !letter.citrusChrome;
+  const plainStationery=["brief","serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful"].includes(letter.design?.template) && !letter.citrusChrome;
   const inset=`0 ${mm(content.right)} 0 ${mm(content.left)}`;
   if (geometry.effectiveHeaderMode !== "none") {
     const header=element("div","letter-authored-chrome letter-authored-header");
@@ -80,6 +80,10 @@ export function paintChrome(page,letter) {
       Object.assign(panel.style,{position:"absolute",top:"0",bottom:"0",
         left:mm(34),right:mm(24),backgroundColor:letter.header});
       header.append(panel);
+    }
+    if (letter.petrolChrome?.gradient) {
+      const {primary,secondary,tertiary}=letter.petrolChrome;
+      header.style.backgroundImage=`linear-gradient(90deg,${primary},${secondary} 67%,${tertiary})`;
     }
     if (letter.horizonMasthead) {
       header.classList.add("horizon-authored-masthead");
@@ -351,7 +355,7 @@ export function paintAuthoredLetter(page,letter) {
     }
     page.append(layer);
   }
-  paintGalleryArt(page,letter.galleryArt ?? letter.edgeArt);
+  paintGalleryArt(page,letter.galleryArt ?? letter.edgeArt ?? letter.petrolChrome?.art);
   paintDiagonalArt(page,letter.diagonalMotifs);
   paintChrome(page,letter);
   page.append(text);
