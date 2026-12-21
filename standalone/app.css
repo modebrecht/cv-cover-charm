@@ -283,3 +283,13 @@ footer { color: #455569 }
 .paper-orbit-cv [data-cv-rubric-row] .paper-label { color:inherit }
 .paper-orbit-stock-rhythm .brief-cv-header { margin-bottom:0 }
 .paper-orbit-stock-rhythm .cv-authored-dated { margin-bottom:0 }
+
+/* Diagonal retains the Classic rails and paragraph rhythm from Main. */
+.paper-diagonal-cv .brief-cv-header { margin-bottom:calc(2.2 * 100cqw / 210) }
+.paper-diagonal-cv .brief-cv-contact-grid { column-gap:calc(6 * 100cqw / 210) }
+.paper-diagonal-cv .cv-authored-dated { margin-bottom:calc(1 * 100cqw / 210) }
+.paper-diagonal-cv .cv-authored-dated [data-cv-entry="title"] { line-height:1.2 }
+.paper-diagonal-cv .cv-authored-dated [data-cv-entry="place"] { line-height:1.3 }
+.paper-diagonal-cv .cv-authored-dated [data-cv-entry="description"] { line-height:1.35 }
+.paper-diagonal-cv .citrus-cv-language { margin-bottom:calc(1.05 * 100cqw / 210) }
+.paper-diagonal-cv .citrus-cv-bullet { margin-bottom:calc(.9 * 100cqw / 210) }

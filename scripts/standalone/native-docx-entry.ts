@@ -323,7 +323,7 @@ function matchNativePlainStationeryPaint(part:DocumentPart,letter:PlainStationer
       xMm:m.xMm,widthMm:m.widthMm,shape:"path",path:m.path,
     })),
     ...(!letter.diagonalMotifs || chrome.headerBackgroundColor || chrome.headerGradientColor ? mastheadShapes
-      : geometry.effectiveHeaderMode==="contact" ? [{...masthead,xMm:34,widthMm:widthMm-58}] : []),
+      : part.id!=="cv" && geometry.effectiveHeaderMode==="contact" ? [{...masthead,xMm:34,widthMm:widthMm-58}] : []),
   ];
   if (geometry.footer.height>0 && geometry.effectiveFooterMode==="compact") {
     if (!letter.diagonalMotifs || chrome.footerBackgroundColor || chrome.footerGradientColor)
@@ -531,7 +531,7 @@ function matchBriefNativePortraitRhythm(
 // contact row in the same two-column grid.
 function matchClassicNativePortrait(
   part:DocumentPart,
-  surface:Extract<NonNullable<ReturnType<typeof supportedAuthoredCv>>,{template:"serioes"|"human"|"warm2"|"horizon"|"orbit"}>,
+  surface:Extract<NonNullable<ReturnType<typeof supportedAuthoredCv>>,{template:"serioes"|"human"|"warm2"|"horizon"|"orbit"|"diagonal"}>,
 ) {
   if (!surface.photo.src || surface.photo.position!=="left" || surface.photo.shape!=="portrait" ||
       surface.photo.borderWidth || surface.bodyScale!==1 || surface.sectionGap!=null ||
@@ -556,7 +556,7 @@ function matchClassicNativePortrait(
   if (!context) return;
   context.font="10.476pt "+surface.font;
   const first=surface.briefPersonalRows[0][0];
-  const offset=context.measureText(first).width*25.4/96+(surface.template==="horizon" ? 5.05 : 2.25);
+  const offset=context.measureText(first).width*25.4/96+(surface.template==="diagonal" ? 6 : surface.template==="horizon" ? 5.05 : 2.25);
   if (offset<14 || offset+20>=table.widthMm) return;
   table.columnWidthsMm=[offset,null];
   table.decoration.paddingXMm=0;
@@ -567,9 +567,32 @@ function matchClassicNativePortrait(
   // Bring the birth-date row and first rubric up to the stock Web rhythm.
   const human=surface.template!=="serioes";
   for (const row of rows) if (row.kind==="paragraph") row.beforeMm=human ? 0 : 4.6;
-  table.afterMm=surface.template==="horizon" ? 10.0 : human ? 8.15 : 7.8;
+  table.afterMm=surface.template==="diagonal" ? 9.85 : surface.template==="horizon" ? 10.0 : human ? 8.15 : 7.8;
   const run=title.runs[0];
   run.style={...run.style,allCaps:true,trackingPt:run.style.sizePt*.16};
+}
+
+// Match the same editable two-column contact grid when the compact header
+// leaves the person's full contact information in the Classic body.
+function matchDiagonalCompactContact(part:DocumentPart,
+  surface:Extract<NonNullable<ReturnType<typeof supportedAuthoredCv>>,{template:"diagonal"}>) {
+  if (surface.chromePages[0].geometry.effectiveHeaderMode!=="compact" || !surface.personalInfoAligned ||
+      surface.bodyScale!==1 || surface.sectionGap!=null || surface.photo.position!=="left" ||
+      surface.photo.borderWidth || !surface.photo.src || part.layout.pagination) return;
+  const opening=part.blocks.find(b=>b.id==="cv.section.person");
+  const table=opening?.kind==="section" && opening.blocks.find(b=>b.id==="cv.person.contact");
+  const pairs=[...surface.briefContactRows,...surface.briefPersonalRows];
+  if (!table || table.kind!=="table" || !table.widthMm || table.position ||
+      pairs.length!==table.rows.length || !table.decoration ||
+      !pairs.every(([l,r])=>l && r && l.length<30 && !/[\r\n\t]/.test(l+r))) return;
+  const ctx=document.createElement("canvas").getContext("2d");
+  if (!ctx) return;
+  ctx.font="10.476pt "+surface.font;
+  const width=Math.max(...pairs.map(([left])=>ctx.measureText(left).width))*25.4/96+6;
+  if (width+25>=table.widthMm) return;
+  table.columnWidthsMm=[width,null];
+  table.decoration.paddingXMm=0;
+  part.page.margins.top-=.75;
 }
 
 // Keep the separator with its native heading across automatic Word
@@ -670,7 +693,7 @@ function matchHorizonNativeRubrics(part:DocumentPart,
 
 function addClassicRubricRules(
   part:DocumentPart,
-  surface:Extract<NonNullable<ReturnType<typeof supportedAuthoredCv>>,{template:"citrus"|"brief"|"serioes"|"human"|"warm2"|"horizon"|"orbit"}>,
+  surface:Extract<NonNullable<ReturnType<typeof supportedAuthoredCv>>,{template:"citrus"|"brief"|"serioes"|"human"|"warm2"|"horizon"|"orbit"|"diagonal"}>,
 ) {
   if (surface.headingRule!=="full" || surface.rubric.pill || surface.sectionTitle.italic ||
       surface.sectionTitle.underline || surface.sectionTitle.color || surface.headingScale!==1) return false;
@@ -708,7 +731,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   const source = modernSidebarProbeSnapshot(project);
   const mixed = new Set([source.cover.template,source.letter.design.template,source.cv.design.template]).size > 1;
   const authored = modernAuthoredCv(project);
-  const profiledClassicSurface=["serioes","human","warm2","horizon","orbit"].includes(source.cv.design.template) ? supportedAuthoredCv(project) : null;
+  const profiledClassicSurface=["serioes","human","warm2","horizon","orbit","diagonal"].includes(source.cv.design.template) ? supportedAuthoredCv(project) : null;
   const geometry = authored?.geometry;
   const data = source.cv.data;
   const ordinaryFlow = cvSectionOrder(data).every(key => {
@@ -885,9 +908,9 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
           cvContactComposition:"compact-grid" as const,
           compactCvReadingBoundaries:true,
         } : {}),
-        ...(profiledClassicSurface?.template==="serioes" || profiledClassicSurface?.template==="human" || profiledClassicSurface?.template==="warm2" || profiledClassicSurface?.template==="horizon" || profiledClassicSurface?.template==="orbit" ? {
+        ...(profiledClassicSurface?.template==="serioes" || profiledClassicSurface?.template==="human" || profiledClassicSurface?.template==="warm2" || profiledClassicSurface?.template==="horizon" || profiledClassicSurface?.template==="orbit" || profiledClassicSurface?.template==="diagonal" ? {
           cvContentComposition:"reading-rows" as const,
-          ...(["warm2","horizon","orbit"].includes(profiledClassicSurface.template) ? {
+          ...(["warm2","horizon","orbit","diagonal"].includes(profiledClassicSurface.template) ? {
             standaloneAuthoredClassic:true,
             cvClassicBodyMetrics:{
               firstTopMm:profiledClassicSurface.mainText.topMm,
@@ -972,7 +995,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   const cv = model.cv;
   const plainCv=source.cv.design.template==="brief" ? supportedAuthoredCv(project) : profiledClassicSurface;
   let briefRubricRules=false;
-  if (plainCv?.template==="brief" || plainCv?.template==="serioes" || plainCv?.template==="human" || plainCv?.template==="warm2" || plainCv?.template==="horizon" || plainCv?.template==="orbit") {
+  if (plainCv?.template==="brief" || plainCv?.template==="serioes" || plainCv?.template==="human" || plainCv?.template==="warm2" || plainCv?.template==="horizon" || plainCv?.template==="orbit" || plainCv?.template==="diagonal") {
     const opening=plainCv.chromePages[0];
     if (opening.geometry.effectiveHeaderMode==="contact" &&
         plainCv.chromePages[1].geometry.effectiveHeaderMode==="contact" &&
@@ -1001,14 +1024,14 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
         cv.page.footerDistanceMm=0;
       }
     }
-    if (plainCv.template==="horizon" && opening.geometry.effectiveHeaderMode==="compact" &&
+    if ((plainCv.template==="horizon" || plainCv.template==="diagonal") && opening.geometry.effectiveHeaderMode==="compact" &&
         plainCv.chromePages[1].geometry.effectiveHeaderMode==="compact" &&
         !opening.chrome.headerDifferentFirstPage && !opening.chrome.borderEnabled &&
         !opening.chromeContent.headerTitle && !opening.chromeContent.headerText &&
         !opening.chromeContent.footerTitle && !opening.chromeContent.footerText &&
         !opening.chrome.headerContentOffsetYMm) {
-      // The compact Horizon footer is invisible in the Web view. Do not let
-      // a hidden name change pagination; keep the authored body reserve.
+      // Horizon and Diagonal have invisible stock compact footers. Keep
+      // the body reserve without adding an editable placeholder name.
       if (opening.geometry.effectiveFooterMode==="compact") {
         cv.footer=[]; cv.firstFooter=[];
         cv.page.footerDistanceMm=0;
@@ -1027,6 +1050,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       matchBriefNativeBody(cv,plainCv);
       matchBriefNativePortraitRhythm(cv,plainCv);
     } else matchClassicNativePortrait(cv,plainCv);
+    if (plainCv.template==="diagonal") matchDiagonalCompactContact(cv,plainCv);
     if (plainCv.template==="warm2") matchWarm2NativeFlow(cv,plainCv);
     if (plainCv.template==="orbit") matchOrbitNativeFlow(cv,plainCv);
     if (plainCv.template==="horizon") matchHorizonNativeRubrics(cv,plainCv);
@@ -1570,6 +1594,16 @@ export function switchStandaloneLetterTemplate(
     design:{...project.letter.design,template,colors:defaultLetterColors(template)}}};
 }
 
+function diagonalCornerPaint(motifs:NonNullable<ReturnType<typeof registeredAppLetterProfile>>["baseMotifs"],
+  primary:string,paper:string) {
+  const cornerColor=[primary,paper].every(c=>/^#[a-f0-9]{6}$/i.test(c))
+    ? (opacity:number)=>"#"+compositeTextColor(primary.slice(1),paper.slice(1),opacity)
+    : ()=>"#276c8c";
+  return (motifs ?? []).filter(motif=>motif.shape==="path" && motif.path)
+    .map(motif=>({xMm:motif.xFraction*210,yMm:motif.topMm,widthMm:motif.widthFraction*210,
+      heightMm:motif.heightMm,path:motif.path!,color:cornerColor(motif.opacity??1)}));
+}
+
 export function modernAuthoredLetter(project: Parameters<typeof modernSidebarProbeSnapshot>[0] | null) {
   if (!project) return null;
   const letter=letterPdfDocumentFromSaved(project.letter);
@@ -1599,17 +1633,11 @@ export function modernAuthoredLetter(project: Parameters<typeof modernSidebarPro
   const header=chrome.headerBackgroundColor ?? orbitMasthead?.primary ?? (template==="diagonal" ? design.colors.primary ?? "#156082" : horizonMasthead ? horizonPrimary : defaults.header);
   const footer=chrome.footerBackgroundColor ?? defaults.footer;
   const paper=resolveLetterPaperColor(design);
-  const diagonalPrimary=design.colors.primary ?? "#156082";
-  const cornerColor=[diagonalPrimary,paper].every(c=>/^#[a-f0-9]{6}$/i.test(c))
-    ? (opacity:number)=>"#"+compositeTextColor(diagonalPrimary.slice(1),paper.slice(1),opacity)
-    : ()=>"#276c8c";
   const attachments=data.showBeilagen !== false ? visibleLetterAttachments(data) : [];
   return {
     data,design,chrome,contact,chromeContent,geometry,
-    diagonalMotifs:template==="diagonal" ? (registeredAppLetterProfile(template)?.baseMotifs ?? [])
-      .filter(motif=>motif.shape==="path" && motif.path)
-      .map(motif=>({xMm:motif.xFraction*210,yMm:motif.topMm,widthMm:motif.widthFraction*210,
-        heightMm:motif.heightMm,path:motif.path!,color:cornerColor(motif.opacity??1)})) : undefined,
+    diagonalMotifs:template==="diagonal" ? diagonalCornerPaint(
+      registeredAppLetterProfile(template)?.baseMotifs,design.colors.primary ?? "#156082",paper) : undefined,
     humanMotifs:template==="human" ? (registeredAppLetterProfile(template)?.motifs ?? []).map(motif=>({
       xMm:motif.xFraction*210,yMm:motif.topMm,widthMm:motif.widthFraction*210,heightMm:motif.heightMm,
       opacity:(motif.opacity??1)*normalizeLetterMotifOpacity(design.bgOpacity),
@@ -1706,19 +1734,21 @@ export function supportedAuthoredCv(project: Parameters<typeof modernSidebarProb
     : undefined;
   const sharedCompactHeader=chrome.headerBackgroundColor ?? dossierChromePaletteDefaults(
     chrome.resolvedPalette?.template ?? template,chrome.resolvedPalette?.colors ?? colors).header;
+  const diagonalMotifs=template==="diagonal" ? diagonalCornerPaint(
+    registeredAppCvProfile(template)?.baseMotifs,cv.design.colors.primary ?? "#1b1b1b",palette.paper) : undefined;
   const chromePage=(index:number)=>({
     chrome,contact,chromeContent,
     header:template==="horizon" && effectiveDossierHeaderModeForOptions(chrome,index)==="compact" ? sharedCompactHeader : header,
-    footer,fonts:FONT_STACKS,palette,font,humanMasthead,orbitMasthead,
+    footer,fonts:FONT_STACKS,palette,font,humanMasthead,orbitMasthead,diagonalMotifs,scope:"cv",
     horizonMasthead:effectiveDossierHeaderModeForOptions(chrome,index)==="contact" ? horizonMasthead : undefined,
     design:{template},
-    citrusChrome:template!=="horizon" && template!=="orbit" && chrome.resolvedPalette?.template==="citrus"
+    citrusChrome:template!=="horizon" && template!=="orbit" && template!=="diagonal" && chrome.resolvedPalette?.template==="citrus"
       ? {scope:"cv",...dossierChromePaintSlots("citrus",chrome.resolvedPalette.colors)} : null,
-    headerInk:chrome.headerTextColor ?? (horizonSlots ? "#ffffff" : onColorRoles(header).ink),
+    headerInk:diagonalMotifs ? palette.ink : chrome.headerTextColor ?? (horizonSlots ? "#ffffff" : onColorRoles(header).ink),
     footerInk:chrome.footerTextColor ?? onColorRoles(footer).ink,
     headerHeight:dossierHeaderVisualHeightMmForOptions(chrome,index),
     reducedContact:hasReducedContinuationHeader(chrome,index),
-    citrusContactLeft:saved.cv?.left ?? 24,citrusContactRight:saved.cv?.right ?? 23,
+    citrusContactLeft:diagonalMotifs ? 34 : saved.cv?.left ?? 24,citrusContactRight:diagonalMotifs ? 24 : saved.cv?.right ?? 23,
     geometry:{
       effectiveHeaderMode:effectiveDossierHeaderModeForOptions(chrome,index),
       effectiveFooterMode:chrome.footerMode,
@@ -1734,7 +1764,7 @@ export function supportedAuthoredCv(project: Parameters<typeof modernSidebarProb
     opacity:Math.max(.8,1-Math.max(0,Math.min(1,design.bgOpacity ?? .25))*.5),
   } : undefined;
   const model={
-    palette,colors,font,humanMotifs,horizonPaper:horizonPaper(0),horizonContinuationPaper:horizonPaper(1),softHead:citrus ? citrusCvHeadStops(colors,design.paperColor,design.bgOpacity) : null,
+    palette,colors,font,humanMotifs,diagonalMotifs,horizonPaper:horizonPaper(0),horizonContinuationPaper:horizonPaper(1),softHead:citrus ? citrusCvHeadStops(colors,design.paperColor,design.bgOpacity) : null,
     tighterHeader:Array.from([p.vorname,p.nachname].filter(Boolean).join(" ")).length<=32 &&
       !!([body.adresse,body.plzOrt,body.telefon,body.email].some(v=>v.trim()) || cvPersonalInfoLines(p,design).length),
     mainText:cvBox(0),continuationGeometry:{mainText:cvBox(1)},
@@ -1765,5 +1795,6 @@ export function supportedAuthoredCv(project: Parameters<typeof modernSidebarProb
     template==="human" ? {...model,template:"human" as const} :
     template==="warm2" ? {...model,template:"warm2" as const} :
     template==="horizon" ? {...model,template:"horizon" as const} :
-    template==="orbit" ? {...model,template:"orbit" as const} : {...model,template:"brief" as const};
+    template==="orbit" ? {...model,template:"orbit" as const} :
+    template==="diagonal" ? {...model,template:"diagonal" as const} : {...model,template:"brief" as const};
 }

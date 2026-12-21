@@ -1,8 +1,8 @@
 // Allowlist per document. Never present a fallback design as a supported one.
-const templates = {cover:["modern","citrus","brief","serioes","human","warm2","horizon","orbit","diagonal"],cv:["modern","citrus","brief","serioes","human","warm2","horizon","orbit"],letter:["modern","citrus","brief","serioes","human","warm2","horizon","orbit","diagonal"]};
+const templates = {cover:["modern","citrus","brief","serioes","human","warm2","horizon","orbit","diagonal"],cv:["modern","citrus","brief","serioes","human","warm2","horizon","orbit","diagonal"],letter:["modern","citrus","brief","serioes","human","warm2","horizon","orbit","diagonal"]};
 
 export function templateSupported(part, id) {
   return Object.hasOwn(templates,part) && templates[part].includes(id);
 }
 
-export const standaloneClassicCv = id => ["citrus","brief","serioes","human","warm2","horizon","orbit"].includes(id);
+export const standaloneClassicCv = id => ["citrus","brief","serioes","human","warm2","horizon","orbit","diagonal"].includes(id);

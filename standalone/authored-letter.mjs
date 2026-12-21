@@ -44,7 +44,7 @@ export function paintChrome(page,letter) {
     const header=element("div","letter-authored-chrome letter-authored-header");
     if (!letter.diagonalMotifs || chrome.headerBackgroundColor || chrome.headerGradientColor)
       surface(header,letter.header,chrome.headerGradientColor);
-    if (letter.diagonalMotifs && geometry.effectiveHeaderMode==="contact" &&
+    if (letter.diagonalMotifs && letter.scope!=="cv" && geometry.effectiveHeaderMode==="contact" &&
         !chrome.headerBackgroundColor && !chrome.headerGradientColor) {
       const panel=element("div");
       Object.assign(panel.style,{position:"absolute",top:"0",bottom:"0",
@@ -285,17 +285,22 @@ export function paintAuthoredLetter(page,letter) {
     }
     page.append(layer);
   }
-  if (letter.diagonalMotifs?.length) {
+  paintDiagonalArt(page,letter.diagonalMotifs);
+  paintChrome(page,letter);
+  page.append(text);
+}
+
+// Stock Diagonal corner artwork repeats on every interior page.
+export function paintDiagonalArt(page,motifs) {
+  if (motifs?.length) {
     const art=element("img");
     art.alt="";
-    art.dataset.letterDiagonalArt="";
-    const paths=letter.diagonalMotifs.map(m=>`<path d="${m.path}" fill="${m.color}"
+    art.dataset.diagonalArt="";
+    const paths=motifs.map(m=>`<path d="${m.path}" fill="${m.color}"
       transform="translate(${m.xMm} ${m.yMm}) scale(${m.widthMm/100} ${m.heightMm/100})"/>`).join("");
     art.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 297">${paths}</svg>`);
     Object.assign(art.style,{position:"absolute",inset:"0",width:"100%",height:mm(297),pointerEvents:"none"});
     page.append(art);
   }
-  paintChrome(page,letter);
-  page.append(text);
 }

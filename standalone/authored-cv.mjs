@@ -1,5 +1,5 @@
 import {standaloneClassicCv} from "./template-support.mjs";
-import {paintChrome} from "./authored-letter.mjs";
+import {paintChrome,paintDiagonalArt} from "./authored-letter.mjs";
 
 import {citrusDateRailMm,citrusLanguageRailMm} from "./citrus-cv-rails.mjs";
 
@@ -90,7 +90,7 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false) {
       }
     } else if (fields) {
       group.classList.add("cv-authored-dated");
-      if (standaloneClassicCv(cv.template)) applyCitrusRail(group,citrusDateRailMm);
+      if (standaloneClassicCv(cv.template)) applyCitrusRail(group,cv.template==="diagonal" ? {label:27,gap:5} : citrusDateRailMm);
       const body=node("div","cv-authored-entry-body");
       const date=node("p","paper-line",fields.date);
       date.dataset.cvEntry="date";
@@ -106,7 +106,7 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false) {
       group.append(date,body);
     } else if (standaloneClassicCv(cv.template) && key==="sprachen") {
       group.classList.add("citrus-cv-language");
-      applyCitrusRail(group,citrusLanguageRailMm);
+      applyCitrusRail(group,cv.template==="diagonal" ? {label:27,gap:5} : citrusLanguageRailMm);
       const language=cv.languages?.[i];
       group.append(node("p","paper-line",language?.name),node("p","paper-line",language?.level));
     } else if (standaloneClassicCv(cv.template) && ["staerken","hobbys"].includes(key)) {
@@ -250,6 +250,7 @@ export function paintClassicCv(page,data,cv) {
   const citrus=cv.template==="citrus";
   page.classList.add("paper-cv-authored",citrus ? "paper-citrus-cv" : "paper-brief-cv");
   const serioes=cv.template==="serioes" || cv.template==="human" || cv.template==="warm2";
+  if (cv.template==="diagonal") page.classList.add("paper-diagonal-cv");
   if (cv.template==="orbit") {
     page.classList.add("paper-orbit-cv");
     if (cv.sectionGap==null && cv.bodyScale===1 && cv.headingScale===1)
@@ -303,10 +304,12 @@ export function paintClassicCv(page,data,cv) {
   }
   const continuation=document.createElement("template");
   continuation.dataset.cvContinuationChrome="";
+  paintDiagonalArt(continuation.content,cv.diagonalMotifs);
   paintHumanPaper(continuation.content);
   paintHorizonPaper(continuation.content,cv.horizonContinuationPaper);
   paintChrome(continuation.content,cv.chromePages[1]);
   page.append(continuation);
+  paintDiagonalArt(page,cv.diagonalMotifs);
   paintHumanPaper(page);
   paintHorizonPaper(page,cv.horizonPaper);
   paintChrome(page,cv.chromePages[0]);
@@ -319,7 +322,7 @@ export function paintClassicCv(page,data,cv) {
   const story=node("div","cv-authored-story");
   story.dataset.cvStory="main";
   const box=cv.mainText;
-  Object.assign(story.style,{marginLeft:mm(box.leftMm),width:mm(box.widthMm),paddingTop:mm(box.topMm),
+  Object.assign(story.style,{marginLeft:mm(box.leftMm),width:mm(box.widthMm),paddingTop:mm(box.topMm+(cv.template==="diagonal" && cv.chromePages[0].geometry.effectiveHeaderMode==="compact" ? 1.1 : 0)),
     paddingBottom:mm(box.bottom),fontSize:pt(11.4*cv.bodyScale),lineHeight:1.35,textAlign:cv.alignment});
   story.style.setProperty("--cv-heading",cv.palette.accent);
   story.style.setProperty("--citrus-body-scale",cv.bodyScale);
