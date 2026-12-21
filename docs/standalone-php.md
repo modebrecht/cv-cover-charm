@@ -958,3 +958,11 @@ Der Lebenslauf hat wie in Main den 17-mm-Satzspiegel, die graue linke Leiste, de
 Main-Web ↔ Standalone-Web: in beiden Kopfmodi bei 390 und 1280 px je **6/6** Textanfänge bis 2 mm, max. **0,49 mm**. Browserdruck ↔ LibreOffice-DOCX: je **8/8** Textanfänge bis 2 mm, max. **1,73 mm**. Farbproben einschliesslich der blauen Kompaktakzente passen in beiden Web-Ansichten, Direkt-PDF und gerendertem DOCX. Das Standarddossier bleibt dreiseitig, der Langfall vierseitig; alle 14 Praktika bleiben beim Speichern und Wiederöffnen erhalten. Gallery-Lebenslauf-Regressionsprobe und 14 Einzeltests grün. Individuelle Layouts und Word Desktop sind noch nicht abgenommen.
 
 **51/117 nutzbare Teile, 17 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Nächster Schwerpunkt: Petrol-Titelblatt mit Main abgleichen.
+
+### Petrol: Titelblatt
+
+Standalone verwendet den Verlauf und die Farbwerte direkt aus Main: Dunkelblau bleibt oben stehen, geht in Petrol über und läuft weich ins Papier aus. Fotorahmen und Initialenvariante folgen dem Original. Die Vorlage bleibt in gespeicherten Dossiers unter `colorful` lesbar.
+
+Main-Web ↔ Standalone-Web: bei 390 und 1280 px, mit und ohne Foto, je **8/8** Rahmen unter 2 mm (max. **0,12 mm**). Browserdruck ↔ LibreOffice-DOCX: je **7/7** editierbare Textanfänge unter 2 mm (max. **0,88 mm**). Zehn Farbstichproben passen auf Mobil/Desktop und in den Exporten. Das gemischte Standarddossier bleibt in allen Exporten dreiseitig; der Titelblatttext bleibt beim Speichern und Wiederöffnen editierbar. Edge-Titelblatt und 14 Einzeltests grün. Benutzerdefinierte Anordnungen und Word Desktop noch nicht abgenommen.
+
+**52/117 nutzbare Teile, 17 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Als Nächstes folgt das Petrol-Motivationsschreiben.
