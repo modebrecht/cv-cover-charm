@@ -916,3 +916,11 @@ Die Standalone-Ansicht verwendet dieselben beiden abgerundeten Farbflächen wie 
 Main-Web ↔ Standalone-Web: bei 390/1280 px je **8/8** geprüfte Rahmen innerhalb von 2 mm, maximale Achsabweichung **0,12 mm**. Browserdruck ↔ LibreOffice-DOCX: mit Foto und mit Initialen je **8/8** editierbare Textpositionen innerhalb von 2 mm (max. **1,54 mm**). Zehn Farbstichproben passen in den Web-Ansichten, im Direkt-PDF und im gerenderten DOCX. Drei Seiten, Foto bzw. Initialen und editierbarer Titelblatttext sind geprüft; Seitenzahl und Text blieben beim Speichern/Wiederöffnen erhalten. Prism-Titelblatt-Regressionsprobe und 14 Einzeltests grün. Word Desktop nicht geprüft.
 
 **46/117 nutzbare Teile, 15 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Als Nächstes: Gallery-Motivationsschreiben mit der Main-Kopf-/Fussgestaltung.
+
+### Gallery: Motivationsschreiben
+
+Der Brief übernimmt die schmale Pflaumenleiste am rechten Rand und den abgerundeten, leicht transparenten Sandfuss aus Main. Der Kompaktkopf bleibt unauffällig; der Kontaktkopf zeigt wie im Main-Test das pflaumenfarbene Band mit dunklem Text. Dessen Kontrast ist bei der endgültigen visuellen Abnahme noch zu prüfen. Der DOCX-Export nutzt native, bearbeitbare Absätze und Textfelder; nur die Seitendekoration ist als Hintergrund umgesetzt.
+
+Main-Web ↔ Standalone-Web: in beiden Kopfmodi bei 390 und 1280 px je **7/7** geprüfte Textanfänge innerhalb von 2 mm (max. **0,05 mm**). Browserdruck ↔ LibreOffice-DOCX: **10/10** im Kontaktkopf-Modus (max. **1,36 mm**), **9/9** im Kompaktkopf-Modus (max. **0,23 mm**). Zehn Farbstichproben je Modus in den beiden Web-Ansichten, im Direkt-PDF und im gerenderten DOCX abgeglichen. Das Testdossier mit Citrus-CV bleibt dreiseitig und der Brieftext bleibt nach Speichern/Wiederöffnen unverändert. Prism-Brief-Regressionsprobe und 14 Einzeltests grün.
+
+**47/117 nutzbare Teile, 15 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Nächster Schritt: Gallery-Lebenslauf. Langbriefe, abweichende Kopf-/Fusseinstellungen und Word Desktop bleiben für die vollständige Abnahme offen.
