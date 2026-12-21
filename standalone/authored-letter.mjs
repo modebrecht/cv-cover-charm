@@ -381,7 +381,9 @@ export function paintGalleryArt(page,motifs) {
     Object.assign(plane.style,{position:"absolute",left:mm(motif.xMm),top:mm(motif.yMm),
       width:mm(motif.widthMm),height:mm(motif.heightMm),pointerEvents:"none",
       borderRadius:motif.cornerRadiiMm?.map(mm).join(" ") ?? "0",
-      backgroundColor:"#"+motif.fill.color,opacity:motif.opacity});
+      backgroundColor:motif.fill ? "#"+motif.fill.color : "transparent",
+      boxSizing:"border-box",border:motif.stroke?.widthMm ? `${mm(motif.stroke.widthMm)} solid #${motif.stroke.color}` : "",
+      opacity:motif.opacity});
     page.append(plane);
   }
 }

@@ -20,7 +20,7 @@ function applyCitrusRail(group,rail) {
   group.style.columnGap=mm(rail.gap);
 }
 function cvGroup(title,lines,key,dated,cv,sidebar=false) {
-  const gallery=cv.template==="gallery";
+  const gallery=["gallery","edge"].includes(cv.template);
   const density=gallery ? .995 : mainDensity;
   const block = node("div","paper-rubric");
   block.dataset.cvSection = key;
@@ -37,8 +37,8 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false) {
       fontWeight:custom.bold===undefined ? style.weight : custom.bold ? 700 : 400,
       fontStyle:custom.italic ? "italic" : "normal",
       textDecoration:custom.underline ? "underline" : "none",
-      lineHeight:citrus && !Number.isFinite(custom.sizePx) ? mm(3.56*cv.headingScale) : style.lineHeight,letterSpacing:`${gallery ? .035 : cv.template==="violetPulse" ? .055 : ["orbit","ribbon","cove","prism"].includes(cv.template) ? .045 : style.trackingEm}em`,
-      color:custom.color ?? ((cv.template==="prism" || gallery) ? cv.palette.ink : ""),textTransform:style.uppercase && !gallery ? "uppercase" : "none",
+      lineHeight:citrus && !Number.isFinite(custom.sizePx) ? mm(3.56*cv.headingScale) : style.lineHeight,letterSpacing:`${cv.template==="edge" ? .08 : gallery ? .035 : cv.template==="violetPulse" ? .055 : ["orbit","ribbon","cove","prism"].includes(cv.template) ? .045 : style.trackingEm}em`,
+      color:custom.color ?? ((cv.template==="prism" || gallery) ? cv.palette.ink : ""),textTransform:style.uppercase && cv.template!=="gallery" ? "uppercase" : "none",
       marginTop:mm(cv.sectionGap == null && citrus ? .73 : (cv.sectionGap ?? (gallery ? 1.2 : 1.4))*d),
       marginBottom:Number.isFinite(custom.gapPx)
         ? px(Math.max(0,Math.min(100,custom.gapPx))*d) : mm(citrus ? .27 : (gallery ? .5 : .6)*d),
@@ -265,7 +265,7 @@ export function paintClassicCv(page,data,cv) {
     page.dataset.classicHeader=cv.chromePages[0].geometry.effectiveHeaderMode;
   }
   if (cv.template==="prism") page.classList.add("paper-prism-cv");
-  if (cv.template==="gallery") page.classList.add("paper-gallery-cv");
+  if (["gallery","edge"].includes(cv.template)) page.classList.add("paper-gallery-cv");
   if (["ledger","prism"].includes(cv.template) && cv.sectionGap==null && cv.bodyScale===1 && cv.headingScale===1 &&
       !Number.isFinite(cv.sectionTitle.sizePx) && !Number.isFinite(cv.sectionTitle.gapPx)) {
     page.classList.add("paper-ledger-stock");
@@ -347,14 +347,14 @@ export function paintClassicCv(page,data,cv) {
   paintHumanPaper(continuation.content);
   paintSunrisePaper(continuation.content);
   paintHorizonPaper(continuation.content,cv.horizonContinuationPaper);
-  paintGalleryArt(continuation.content,cv.chromePages[1].galleryArt);
+  paintGalleryArt(continuation.content,cv.chromePages[1].galleryArt ?? cv.chromePages[1].edgeArt);
   paintChrome(continuation.content,cv.chromePages[1]);
   page.append(continuation);
   paintDiagonalArt(page,cv.diagonalMotifs);
   paintHumanPaper(page);
   paintSunrisePaper(page);
   paintHorizonPaper(page,cv.horizonPaper);
-  paintGalleryArt(page,cv.chromePages[0].galleryArt);
+  paintGalleryArt(page,cv.chromePages[0].galleryArt ?? cv.chromePages[0].edgeArt);
   paintChrome(page,cv.chromePages[0]);
   page.style.fontFamily=cv.font;
   page.style.color=cv.palette.ink;

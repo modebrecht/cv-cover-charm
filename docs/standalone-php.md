@@ -950,3 +950,11 @@ Die dunkelblaue 7-mm-Seitenleiste und der kurze blaue Streifen folgen dem gemein
 Bei 390/1280 px stimmen die zehn Farbstichproben je Kopfmodus überein. Main-Web ↔ Standalone-Web: je 9/9 Textanfänge mit Kontaktkopf (max. **1,00 mm**) sowie 7/7 mit Kompaktkopf (max. **0,05 mm**). Browserdruck ↔ LibreOffice-DOCX: **10/10** mit Kontaktkopf (max. **1,36 mm**), **9/9** mit Kompaktkopf (max. **0,23 mm**). Browserdruck, Direkt-PDF und DOCX bleiben beim gemischten Standarddossier dreiseitig; im DOCX bleibt der Brieftext auch nach Speichern und Wiederöffnen erhalten. Gallery-Brief-Regressionsprobe und alle 14 Einzeltests grün. Individuelle und lange Briefvarianten sowie Word Desktop sind noch nicht abgenommen.
 
 **50/117 nutzbare Teile, 16 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Nächster Schritt: Edge-Lebenslauf mit beiden Kopfmodi und langem Testdossier.
+
+### Edge: Classic-Lebenslauf
+
+Der Lebenslauf hat wie in Main den 17-mm-Satzspiegel, die graue linke Leiste, den feinen Rahmen und linksbündige Rubriken. Beim Kontaktkopf stehen die Angaben ohne dunklen Kasten auf dem Papier. Der Kompaktkopf verbindet die Leiste mit dem blauen Winkel. Der native Export trennt die Dekoration vom editierbaren Inhalt.
+
+Main-Web ↔ Standalone-Web: in beiden Kopfmodi bei 390 und 1280 px je **6/6** Textanfänge bis 2 mm, max. **0,49 mm**. Browserdruck ↔ LibreOffice-DOCX: je **8/8** Textanfänge bis 2 mm, max. **1,73 mm**. Farbproben einschliesslich der blauen Kompaktakzente passen in beiden Web-Ansichten, Direkt-PDF und gerendertem DOCX. Das Standarddossier bleibt dreiseitig, der Langfall vierseitig; alle 14 Praktika bleiben beim Speichern und Wiederöffnen erhalten. Gallery-Lebenslauf-Regressionsprobe und 14 Einzeltests grün. Individuelle Layouts und Word Desktop sind noch nicht abgenommen.
+
+**51/117 nutzbare Teile, 17 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Nächster Schwerpunkt: Petrol-Titelblatt mit Main abgleichen.
