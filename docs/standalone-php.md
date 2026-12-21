@@ -1102,3 +1102,11 @@ Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textposit
 - Aurora-Lebenslauf und Mono-Luxe-Motivationsschreiben als Regression erneut exportiert; 14 Modultests bestanden. Word Desktop und Shared Hosting bleiben offen. Nur Standalone-Branch, nicht live.
 
 **69/117 nutzbare Teile, 23 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Als Nächstes: Glow.
+
+### Glow: Titelblatt
+
+- Der abgerundete violett-blaue Verlauf, die transparente Kapsel, das Rundfoto bzw. die Initialen und die Lehrbeginn-Pille übernehmen das Main-Design. Beim Word-Export erhält die unveränderte Standard-Datumszeile anstelle der Transparenz eine aus dem lokalen Verlauf berechnete Volltonfarbe; Entwürfe werden dadurch nicht verändert.
+- Main-Web ↔ Standalone-Web: Bei 390 und 1280 px mit und ohne Foto je acht Feldrahmen innerhalb 0,12 mm pro Achse; Verlauf, Kapsel und Papierton zusätzlich per Screenshot geprüft. Browser-Druck ↔ editierbares DOCX: 10/10 Textanker innerhalb 2 mm pro Variante (max. 1,06 mm). Browser-Druck, direktes PDF und LibreOffice vor/nach Speichern und Wiederöffnen behalten drei Seiten.
+- Mono-Luxe-Titelblatt erneut exportiert; 14 Modultests bestanden. Word Desktop und Shared Hosting nicht geprüft. Nur Standalone-Branch, nicht live.
+
+**70/117 nutzbare Teile, 23 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Als Nächstes: Glow-Motivationsschreiben.
