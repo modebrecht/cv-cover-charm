@@ -128,6 +128,28 @@ export function paintAuthoredCover(page, model) {
     Object.assign(art.style,{position:"absolute",inset:"0",width:"100%",height:"100%",pointerEvents:"none"});
     page.append(art);
   }
+  if (model.template==="edge") {
+    // Use the native cover's cut-out corner path. The physical SVG gradient
+    // shares Main's 135° direction without relying on capture of clip-path.
+    const art=document.createElement("img");
+    art.dataset.coverSurface="edge";
+    art.alt="";
+    const color=(v)=>/^#[0-9a-f]{6}$/i.test(v) ? v : "#182433";
+    const shapes=(model.edgeMotifs ?? []).map(({xMm,yMm,wMm,hMm,path,color:fill,end})=>{
+      if (!path) return `<rect x="${xMm}" y="${yMm}" width="${wMm}" height="${hMm}" fill="${color(fill)}"/>`;
+      const half=(wMm+hMm)/4;
+      return `<defs><linearGradient id="edge-signal" gradientUnits="userSpaceOnUse"
+        x1="${xMm+wMm/2-half}" y1="${yMm+hMm/2-half}" x2="${xMm+wMm/2+half}" y2="${yMm+hMm/2+half}">
+        <stop stop-color="${color(fill)}"/><stop offset="1" stop-color="${color(end)}"/>
+        </linearGradient></defs><path d="${path}" transform="translate(${xMm} ${yMm}) scale(${wMm/100} ${hMm/100})" fill="none" id="edge-corner"/>
+        <clipPath id="edge-clip"><use href="#edge-corner"/></clipPath>
+        <rect x="${xMm}" y="${yMm}" width="${wMm}" height="${hMm}" fill="url(#edge-signal)" clip-path="url(#edge-clip)"/>`;
+    }).join("");
+    art.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="210" height="297" viewBox="0 0 210 297">${shapes}</svg>`);
+    Object.assign(art.style,{position:"absolute",inset:"0",width:"100%",height:"100%",pointerEvents:"none"});
+    page.append(art);
+  }
   if (model.template==="gallery") {
     // Use the same rounded first-page fields as the native export.
     const field=document.createElement("div");
@@ -275,7 +297,7 @@ export function paintAuthoredCover(page, model) {
         } else if (st.borderWidth > 0) el.style.boxShadow = `0 0 0 ${mm(st.borderWidth)} ${st.borderColor}`;
       } else if (photo && model.initials && !src) {
         el.textContent = model.initials;
-        if (["brief","serioes","human","warm2","horizon","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery"].includes(model.template) && st.borderWidth!==0)
+        if (["brief","serioes","human","warm2","horizon","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge"].includes(model.template) && st.borderWidth!==0)
           el.style.border=`${mm(25.4/96)} solid ${st.color}`;
         Object.assign(el.style,{
           display:"grid",placeItems:"center",color:st.color,backgroundColor:st.fill ?? "transparent",

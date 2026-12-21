@@ -934,3 +934,11 @@ Main-Web ↔ Standalone-Web: bei 390 und 1280 px in beiden Kopfmodi je **6/6** g
 **48/117 nutzbare Teile, 16 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Nächster Schwerpunkt: Edge-Titelblatt gegen Main abgleichen, dann Direkt-PDF und editierbares DOCX prüfen.
 
 Re-Check des Modern-Editors: Ein alter, ungenutzter Cove-Ausdruck referenzierte beim Modern-Lebenslauf eine nicht definierte Variable. Nach dem Entfernen bestehen der vollständige Modern-Neu-/Wiederöffnen-/Exporttest sowie der Citrus-Editor-Test mit vier Vorlagenwechseln, PDF/DOCX und ohne ausgehende Requests.
+
+### Edge: Titelblatt
+
+Das Titelblatt übernimmt die drei Flächen des bestehenden Edge-Profils: die dunkle 24-mm-Kopfzeile, den schmalen blauen Index und die ausgesparte blaue Verlaufsecke. Die Geometrie kommt aus dem gemeinsamen Vorlagenprofil, die Schrift und die Felder aus dem bestehenden Editor. Das Standalone-PDF verwendet die gleiche Darstellung wie die Web-Ansicht. Foto bzw. Initialen bleiben getrennt vom Titel und den editierbaren Textfeldern.
+
+Main-Web ↔ Standalone-Web: je acht Rahmen bei 390 und 1280 px mit Foto sowie Initialen innerhalb von 2 mm. Browserdruck ↔ LibreOffice-DOCX: mit Foto und Initialen je **8/8** geprüfte Textanfänge innerhalb von 2 mm (max. **0,85 mm**). Zehn Farbproben stimmen in den Web-Ansichten und Exporten überein. Das gemischte Dossier bleibt dreiseitig, der Titelblatttext bleibt nach Speichern und Wiederöffnen erhalten. Gallery-Titelblatt-Regressionsprobe und 14 Einzeltests grün. Word Desktop nicht geprüft.
+
+**49/117 nutzbare Teile, 16 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Als Nächstes: Edge-Motivationsschreiben mit der Original-Innenseite abgleichen.
