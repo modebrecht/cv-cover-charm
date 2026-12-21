@@ -262,6 +262,17 @@ export function paintClassicCv(page,data,cv) {
     page.classList.add("paper-classic-stationery-rhythm");
     page.dataset.classicHeader=cv.chromePages[0].geometry.effectiveHeaderMode;
   }
+  if (cv.template==="sunrise") {
+    page.classList.add("paper-sunrise-cv");
+    if (cv.sectionGap==null && cv.bodyScale===1 && cv.headingScale===1 &&
+        !Number.isFinite(cv.sectionTitle.sizePx) && !Number.isFinite(cv.sectionTitle.gapPx))
+      page.classList.add("paper-sunrise-stock");
+    page.dataset.classicHeader=cv.chromePages[0].geometry.effectiveHeaderMode;
+    page.style.setProperty("--sunrise-cv-opacity",cv.sunriseOpacity);
+    page.style.setProperty("--sunrise-cv-primary",cv.colors.primary || "#000");
+    page.style.setProperty("--sunrise-cv-secondary",cv.colors.secondary || cv.colors.accent || cv.colors.primary || "#000");
+    page.style.setProperty("--sunrise-cv-accent",cv.colors.accent || cv.colors.secondary || cv.colors.primary || "#000");
+  }
   if (cv.template==="diagonal") page.classList.add("paper-diagonal-cv");
   if (cv.template==="orbit") {
     page.classList.add("paper-orbit-cv");
@@ -314,15 +325,24 @@ export function paintClassicCv(page,data,cv) {
       bottom:mm(frame.bottom),backgroundColor:cv.palette.paper,opacity:frame.opacity});
     target.append(layer);
   }
+  function paintSunrisePaper(target) {
+    if (cv.template!=="sunrise") return;
+    const layer=node("div","sunrise-cv-ground");
+    layer.setAttribute("aria-hidden","true");
+    for (const type of ["canopy","sun","edge"]) layer.append(node("div","sunrise-cv-"+type));
+    target.append(layer);
+  }
   const continuation=document.createElement("template");
   continuation.dataset.cvContinuationChrome="";
   paintDiagonalArt(continuation.content,cv.diagonalMotifs);
   paintHumanPaper(continuation.content);
+  paintSunrisePaper(continuation.content);
   paintHorizonPaper(continuation.content,cv.horizonContinuationPaper);
   paintChrome(continuation.content,cv.chromePages[1]);
   page.append(continuation);
   paintDiagonalArt(page,cv.diagonalMotifs);
   paintHumanPaper(page);
+  paintSunrisePaper(page);
   paintHorizonPaper(page,cv.horizonPaper);
   paintChrome(page,cv.chromePages[0]);
   page.style.fontFamily=cv.font;

@@ -318,3 +318,22 @@ footer { color: #455569 }
 .paper-classic-stationery-rhythm[data-classic-header="compact"] .brief-cv-contact { margin-top:calc(.55 * 100cqw / 210) }
 .paper-classic-stationery-rhythm[data-classic-header="compact"] .brief-cv-contact-grid { column-gap:calc(1.6 * 100cqw / 210) }
 .paper-classic-stationery-rhythm[data-classic-header="compact"] .brief-cv-header { margin-bottom:0 }
+
+/* Sunrise Classic: Main's rounded writing surface and muted, blurred motifs. */
+.paper-sunrise-cv .horizon-cv-paper {
+  border-radius:calc(8 * 100cqw / 210);
+  box-shadow:0 calc(4 * 100cqw / 210) calc(16 * 100cqw / 210) rgb(110 63 42 / .055);
+}
+.sunrise-cv-ground { position:absolute; inset:0; overflow:hidden; pointer-events:none; opacity:var(--sunrise-cv-opacity,.25) }
+.sunrise-cv-ground > div { position:absolute }
+.sunrise-cv-canopy { right:calc(-20 * 100cqw / 210);top:calc(-18 * 100cqw / 210);width:calc(145 * 100cqw / 210);height:calc(112 * 100cqw / 210);border-radius:50%;filter:blur(calc(11 * 100cqw / 210));opacity:.7;background:linear-gradient(90deg,var(--sunrise-cv-primary),var(--sunrise-cv-secondary)) }
+.sunrise-cv-sun { left:calc(-16 * 100cqw / 210);bottom:calc(-27 * 100cqw / 210);width:calc(98 * 100cqw / 210);height:calc(98 * 100cqw / 210);border-radius:50%;filter:blur(calc(9 * 100cqw / 210));opacity:.42;background:var(--sunrise-cv-accent) }
+.sunrise-cv-edge { inset:calc(9.74 * 100cqw / 210);border:calc(.265 * 100cqw / 210) solid var(--sunrise-cv-accent);opacity:.46 }
+.paper-sunrise-stock .brief-cv-contact { margin-top:calc(3.1 * 100cqw / 210) }
+.paper-sunrise-stock[data-classic-header="compact"] .brief-cv-contact { margin-top:calc(4.2 * 100cqw / 210) }
+.paper-sunrise-stock .brief-cv-contact-grid { column-gap:calc(4.9 * 100cqw / 210) }
+.paper-sunrise-stock .brief-cv-header { margin-bottom:calc(-1.2 * 100cqw / 210) }
+.paper-sunrise-stock .citrus-cv-rubric-row { padding-top:calc(1.35 * 100cqw / 210) }
+.paper-sunrise-stock .cv-authored-dated { margin-bottom:calc(1.45 * 100cqw / 210) }
+.paper-sunrise-stock .citrus-cv-bullet { line-height:calc(4.98 * 100cqw / 210) }
+.paper-sunrise-cv .citrus-cv-rubric-rule { border-radius:999px }

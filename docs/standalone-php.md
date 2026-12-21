@@ -859,3 +859,13 @@ Main-Web ↔ Standalone-Web: je **7/7** geprüfte Elementrahmen innerhalb 2 mm b
 Sunrise nutzt im Brief die einfarbige korallrote Kopfzeile und den goldenen unteren Abschluss von Main. Kontakt- und Kompaktkopf behalten ihre unterschiedlichen Inhalte; es kommt kein zusätzlicher Verlauf oder Dekostreifen dazu.
 
 Main-Web ↔ Standalone-Web: in beiden Kopfmodi bei 390/1280 px je **7/7** geprüfte Textanfänge im 2-mm-Fenster (max. **0,05 mm**) und neun passende Farbstichproben. Browserdruck ↔ LibreOffice-DOCX: **10/10** bis 2 mm mit Kontaktkopf (max. **1,36 mm**), **9/9** mit Kompaktkopf (max. **0,23 mm**). Das gemischte Testdossier bleibt in Browserdruck, Direkt-PDF und DOCX dreiseitig. Brieftext und Positionen ändern sich nach Speichern und Wiederöffnen nicht. Cove-Brief und 14 Einzeltests grün. Sunrise-Lebenslauf, Langbrief, Modus ohne Kopfzeile und Word Desktop bleiben offen. **38/117 nutzbare Teile, 12 vollständige Grundvorlagen, 0/39 vollständig abgenommen.**
+
+### Sunrise: Classic-Lebenslauf
+
+Die korallrote Kopfzeile, der goldene Fuss, die abgerundete Schreibfläche, die weichen Hintergrundformen und die Rubriklinien orientieren sich am Main-Web. Der Standard-Satzspiegel hat 17 mm Seitenabstand; gespeicherte Ränder und Schriftoptionen bleiben Vorrang. Der DOCX-Export hält die Hintergrundgrafik vom editierbaren Inhalt getrennt.
+
+Main-Web ↔ Standalone-Web: bei 390 und 1280 px und beiden Kopfmodi je **6/6** geprüfte Textanfänge innerhalb 2 mm (max. **1,43 mm**) und sieben passende Farbstichproben je Vergleich. Die Vergleiche verwenden denselben importierten synthetischen Beispieldatensatz.
+
+Im Standarddossier bleiben Browserdruck, Direkt-PDF und LibreOffice-DOCX dreiseitig, im Langfall vierseitig. Die 14 Praxisstationen und der editierbare Text bleiben im DOCX auch nach Speichern und Wiederöffnen erhalten. Im Standard mit Kontaktkopf liegen **6/6** geprüfte Textanfänge Browserdruck ↔ LibreOffice-DOCX innerhalb von 2 mm (max. **1,36 mm**). Individuelle Layouts, Modus ohne Kopfzeile und Word Desktop sind nicht abgenommen.
+
+Der Kompaktkopf bleibt nun ebenfalls dreiseitig, mit **6/6** Textanfängen im 2-mm-Fenster (max. **1,19 mm**). Sieben Farbstichproben je Seite bestehen in Browserdruck, Direkt-PDF und gerendertem DOCX. Cove-CV und alle 14 Standalone-Einzeltests grün. **39/117 nutzbare Teile, 13 vollständige Grundvorlagen, 0/39 vollständig abgenommen.**

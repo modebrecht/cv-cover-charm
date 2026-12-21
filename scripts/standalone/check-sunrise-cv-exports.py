@@ -1,0 +1,54 @@
+"""Check Sunrise's classic CV across Web, direct PDF and LibreOffice DOCX."""
+import math
+import sys
+from pathlib import Path
+
+import fitz
+from PIL import Image
+
+directory = Path(sys.argv[1])
+to_mm = 25.4 / 72
+anchors = ("14.03.2010", "Schulbildung", "Praktika & Schnuppertage", "Sprachen",
+           "Hobbys & Interessen", "Referenzen")
+
+for variant, count in (("standard", 3), ("long", 4), ("compact", 3)):
+    with (fitz.open(directory / f"{variant}-print.pdf") as web,
+          fitz.open(directory / f"{variant}.pdf") as direct,
+          fitz.open(directory / "render" / f"{variant}.pdf") as word,
+          fitz.open(directory / "reopened" / f"{variant}.pdf") as reopened):
+        assert len(web) == len(direct) == len(word) == len(reopened) == count
+        w, pdf, docx = list(web)[1:-1], list(direct)[2:], list(word)[2:]
+        for a, b in zip(docx, list(reopened)[2:]):
+            normalize = lambda s: s.replace("• ", "").replace("\uf0b7", "")
+            assert normalize(a.get_text()) == normalize(b.get_text())
+        for pages in (w, docx, list(reopened)[2:]):
+            for label in ("14.03.2010", "Schulbildung", "Referenzen", "Klassenlehrer"):
+                assert any(page.search_for(label) for page in pages), label
+            if variant == "long":
+                for i in range(1, 15):
+                    assert sum(len(page.search_for(f"Praxisstation {i:02}")) for page in pages) == 1, i
+
+        for pages in zip(w, pdf, docx):
+            pixels = [page.get_pixmap() for page in pages]
+            for x, y in ((2,2), (100,6), (200,45), (203,54), (6,144), (11,270), (105,295)):
+                colors = [pix.pixel(round(x / to_mm), round(y / to_mm)) for pix in pixels]
+                assert all(max(abs(a-b) for a,b in zip(colors[0], c)) <= 9
+                           for c in colors[1:]), (variant, x, y, colors)
+        print(f"{variant}: {count} pages, sampled paint and editable text retained after save/reopen")
+        if variant != "long":
+            offsets = {}
+            for label in anchors:
+                a, b = w[0].search_for(label), docx[0].search_for(label)
+                assert len(a) == len(b) == 1, label
+                offsets[label] = round(math.dist(a[0].tl, b[0].tl) * to_mm, 2)
+            print(f"{sum(x <= 2 for x in offsets.values())}/{len(offsets)} within 2 mm", offsets)
+            assert max(offsets.values()) <= 2, offsets
+
+for prefix in ("compare-contact", "compare-compact"):
+    for width in (390, 1280):
+        with (Image.open(directory / f"{prefix}-main-{width}-sheet.png") as main,
+              Image.open(directory / f"{prefix}-standalone-{width}-sheet.png") as static):
+            for x, y in ((.009,.007),(.5,.02),(.95,.15),(.97,.18),(.05,.91),(.93,.48),(.5,.995)):
+                a, b = [im.convert("RGB").getpixel((int(x*im.width), int(y*im.height))) for im in (main, static)]
+                assert max(abs(c-d) for c,d in zip(a,b)) <= 10, (prefix,width,x,y,a,b)
+print("Main Web ↔ Standalone Web: seven colour samples match on mobile and desktop in both header modes.")
