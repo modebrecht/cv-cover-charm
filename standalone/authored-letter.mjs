@@ -95,13 +95,14 @@ export function paintChrome(page,letter) {
       header.style.setProperty("--human-paper",paper);
       header.style.setProperty("--human-opacity",opacity);
     }
-    if (letter.coveChrome && geometry.effectiveHeaderMode==="compact" &&
+    if (letter.coveChrome && (geometry.effectiveHeaderMode==="compact" || letter.scope==="cv") &&
         !chrome.headerBackgroundColor && !chrome.headerGradientColor) {
+      const compact=geometry.effectiveHeaderMode==="compact";
       const cap=element("span","cove-authored-cap");
       cap.setAttribute("aria-hidden","true");
       Object.assign(cap.style,{position:"absolute",inset:"0 0 auto auto",pointerEvents:"none",
-        width:mm(48),height:mm(8),
-        borderRadius:`0 0 0 ${mm(8)}`,
+        width:mm(compact ? 48 : 54),height:compact ? mm(8) : "100%",
+        borderRadius:`0 0 0 ${mm(compact ? 8 : 17)}`,
         backgroundColor:letter.coveChrome.secondary,opacity:.94});
       header.append(cap);
     }

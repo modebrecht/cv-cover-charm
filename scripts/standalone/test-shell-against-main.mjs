@@ -11,8 +11,8 @@ if (![mainUrl,staticUrl].every(url=>url?.endsWith("/")) || !prefix)
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE
   ? pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href : "playwright");
 const browser=await chromium.launch(process.env.CHROMIUM_BIN ? {executablePath:process.env.CHROMIUM_BIN} : {});
-const fixture=["brief-cv","serioes-cv","human-cv","warm2-cv","horizon-cv","orbit-cv","diagonal-cv","violetPulse-cv","ribbon-cv"].includes(variant) ? briefCvQaFixture("standard",variant.split("-")[0]) : citrusQaFixture();
-if (["horizon-cv","orbit-cv","diagonal-cv","violetPulse-cv","ribbon-cv"].includes(variant) && cvHeaderMode==="compact") fixture.chrome.shared.headerMode="compact";
+const fixture=["brief-cv","serioes-cv","human-cv","warm2-cv","horizon-cv","orbit-cv","diagonal-cv","violetPulse-cv","ribbon-cv","cove-cv"].includes(variant) ? briefCvQaFixture("standard",variant.split("-")[0]) : citrusQaFixture();
+if (["horizon-cv","orbit-cv","diagonal-cv","violetPulse-cv","ribbon-cv","cove-cv"].includes(variant) && cvHeaderMode==="compact") fixture.chrome.shared.headerMode="compact";
 if (variant==="legacy") fixture.cover.layout=modernQaFixture().cover.layout;
 if (variant==="brief") {fixture.cover.template="brief";fixture.cover.data.beruf="Brief Titelblatt Test";}
 if (variant==="warm2") {fixture.cover.template="warm2";fixture.cover.data.beruf="Warm 2 Titelblatt Test";}
@@ -98,7 +98,7 @@ try {
         await document.fonts.ready;
         await Promise.all([...document.querySelectorAll(scene+" img")].map(img=>img.decode()));
       },scene);
-      assert.match(await stack.textContent(),variant==="serioes-cv" ? /Seriös Lebenslauf Test/i : variant==="human-cv" ? /Human Lebenslauf Test/i : variant==="brief-cv" ? /Brief Lebenslauf Test/i : variant==="warm2-cv" ? /Warm 2 Lebenslauf Test/i : variant==="horizon-cv" ? /Horizon Lebenslauf Test/i : variant==="orbit-cv" ? /Orbit Lebenslauf Test/i : variant==="diagonal-cv" ? /Diagonal Lebenslauf Test/i : variant==="violetPulse-cv" ? /Violet Pulse Lebenslauf Test/i : variant==="ribbon-cv" ? /Ribbon Lebenslauf Test/i : /Citrus Lebenslauf Test/i);
+      assert.match(await stack.textContent(),variant==="serioes-cv" ? /Seriös Lebenslauf Test/i : variant==="human-cv" ? /Human Lebenslauf Test/i : variant==="brief-cv" ? /Brief Lebenslauf Test/i : variant==="warm2-cv" ? /Warm 2 Lebenslauf Test/i : variant==="horizon-cv" ? /Horizon Lebenslauf Test/i : variant==="orbit-cv" ? /Orbit Lebenslauf Test/i : variant==="diagonal-cv" ? /Diagonal Lebenslauf Test/i : variant==="violetPulse-cv" ? /Violet Pulse Lebenslauf Test/i : variant==="ribbon-cv" ? /Ribbon Lebenslauf Test/i : variant==="cove-cv" ? /Cove Lebenslauf Test/i : /Citrus Lebenslauf Test/i);
       if (!isMain) {
         assert.equal(await page.locator("#standalone-actions").isVisible(),false);
         assert.equal(await page.locator("#editor-panel").isVisible(),false);
@@ -135,14 +135,14 @@ try {
       await navigation.getByRole(isMain ? "link" : "button",{name:["warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove"].includes(variant) ? "Titelblatt" : (variant==="brief-letter" || letterVariant) ? "Motivationsschreiben" : "Lebenslauf",exact:true}).click();
       await page.locator(isMain ? "[data-editor-preview-viewport]" : ".editor-preview").first().waitFor();
       await page.evaluate(()=>document.fonts.ready.then(()=>true));
-      if ((letterVariant || ["brief-cv","serioes-cv","human-cv","warm2-cv","horizon-cv","orbit-cv","diagonal-cv","violetPulse-cv","ribbon-cv"].includes(variant))) {
+      if ((letterVariant || ["brief-cv","serioes-cv","human-cv","warm2-cv","horizon-cv","orbit-cv","diagonal-cv","violetPulse-cv","ribbon-cv","cove-cv"].includes(variant))) {
         if (width===390) await page.getByRole("button",{name:"Formular",exact:true}).click();
         const viewport=page.locator(isMain ? "[data-editor-preview-viewport]" : ".editor-preview").first();
         const cvSheet=viewport.locator(letterVariant
           ? (isMain ? '[data-letter-page]' : '[data-document="letter"]')
           : (isMain ? "[data-cv-page]" : "[data-document=cv]")).first();
         if (letterVariant) await cvSheet.getByText(/begeistert mich/).first().waitFor();
-        if (letterVariant || ["human-cv","warm2-cv","horizon-cv","orbit-cv","diagonal-cv","violetPulse-cv","ribbon-cv"].includes(variant)) {
+        if (letterVariant || ["human-cv","warm2-cv","horizon-cv","orbit-cv","diagonal-cv","violetPulse-cv","ribbon-cv","cove-cv"].includes(variant)) {
           const anchors=letterVariant
             ? ["Industriestrasse 8","15.11.2026",fixture.letter.data.betreff,
               "Guten Tag Herr Weber","Die Informatik","Freundliche Grüsse","Beilagen"]
@@ -205,7 +205,7 @@ try {
       assert.ok(actual.every((x,i)=>Math.abs(x-expected[i])<=2),
         `${width}px ${variant} ${id} geometry: Main ${expected}, Standalone ${actual}`);
     }
-    if (letterVariant || ["human-cv","warm2-cv","horizon-cv","orbit-cv","diagonal-cv","violetPulse-cv","ribbon-cv"].includes(variant)) {
+    if (letterVariant || ["human-cv","warm2-cv","horizon-cv","orbit-cv","diagonal-cv","violetPulse-cv","ribbon-cv","cove-cv"].includes(variant)) {
       const deltas=Object.entries(measurements.main.body).map(([label,[x,y]])=>{
         const [nx,ny]=measurements.standalone.body[label];
         return [label,Number(Math.hypot(x-nx,y-ny).toFixed(2))];
