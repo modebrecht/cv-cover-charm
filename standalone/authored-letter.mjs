@@ -38,7 +38,7 @@ function divider(parent,color) {
 export function paintChrome(page,letter) {
   const {geometry,chrome,contact,chromeContent,headerHeight,fonts,citrusChrome}=letter;
   const {content}=geometry;
-  const plainStationery=["brief","serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise"].includes(letter.design?.template) && !letter.citrusChrome;
+  const plainStationery=["brief","serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger"].includes(letter.design?.template) && !letter.citrusChrome;
   const inset=`0 ${mm(content.right)} 0 ${mm(content.left)}`;
   if (geometry.effectiveHeaderMode !== "none") {
     const header=element("div","letter-authored-chrome letter-authored-header");
@@ -105,6 +105,15 @@ export function paintChrome(page,letter) {
         borderRadius:`0 0 0 ${mm(compact ? 8 : 17)}`,
         backgroundColor:letter.coveChrome.secondary,opacity:.94});
       header.append(cap);
+    }
+    if (letter.ledgerChrome && geometry.effectiveHeaderMode==="compact" &&
+        !chrome.headerBackgroundColor && !chrome.headerGradientColor) {
+      const index=element("span");
+      index.setAttribute("aria-hidden","true");
+      header.style.backgroundColor=letter.ledgerChrome.primary;
+      Object.assign(index.style,{position:"absolute",inset:"0 auto 0 0",width:mm(9),
+        backgroundColor:letter.ledgerChrome.secondary,pointerEvents:"none"});
+      header.append(index);
     }
     header.style.height=mm(headerHeight);
     header.style.padding=inset;
@@ -174,8 +183,11 @@ export function paintChrome(page,letter) {
   if (geometry.effectiveFooterMode !== "none" &&
       !(letter.design?.template==="horizon" && geometry.effectiveFooterMode==="compact")) {
     const footer=element("div","letter-authored-chrome letter-authored-footer");
-    if (!letter.diagonalMotifs || chrome.footerBackgroundColor || chrome.footerGradientColor)
-      surface(footer,letter.footer,citrusChrome || letter.diagonalMotifs ? chrome.footerGradientColor : null);
+    const quietLedgerFooter=letter.ledgerChrome && geometry.effectiveFooterMode==="compact" &&
+      !chrome.footerBackgroundColor && !chrome.footerGradientColor &&
+      !chromeContent.footerTitle?.trim() && !chromeContent.footerText?.trim();
+    if (!quietLedgerFooter && (!letter.diagonalMotifs || chrome.footerBackgroundColor || chrome.footerGradientColor))
+      surface(footer,letter.footer,citrusChrome || letter.diagonalMotifs || letter.ledgerChrome ? chrome.footerGradientColor : null);
     if (citrusChrome && !chrome.footerBackgroundColor && !chrome.footerGradientColor) {
       footer.classList.add("citrus-original-footer");
       footer.style.backgroundImage=`linear-gradient(90deg,${citrusChrome.secondary},${citrusChrome.primary})`;
