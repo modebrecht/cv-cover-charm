@@ -1094,3 +1094,11 @@ Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textposit
 - Aurora-Brief-Regression und 14 Modultests bestanden. Word Desktop und Shared Hosting nicht geprüft. Nur Standalone-Branch, nicht live.
 
 **68/117 nutzbare Teile, 22 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Als Nächstes: Mono-Luxe-Lebenslauf.
+
+### Mono Luxe: Lebenslauf
+
+- Im Standalone-Lebenslauf bleiben die dezenten Rahmenlinien, linksbündigen Serifentitel und feinen horizontalen Rubriklinien aus Main erhalten. Die Kontakt- und Kompaktvarianten zeichnen keinen fremden Farbbalken ein.
+- `test-shell-against-main.mjs` vergleicht beide Kopfmodi auf 390 und 1280 px. `check-mono-luxe-cv-exports.py` prüft danach die Muster aus dem Browser-Druck, dem Direkt-PDF und dem editierbaren DOCX (einschliesslich Speichern und Wiederöffnen in LibreOffice). Das Standarddossier hat drei Seiten; die Langfassung behält alle 14 Stationen und vier Seiten. Alle sechs Main-Web ↔ Standalone-Web-Anker liegen je Modus und Breite innerhalb 0,84 mm. Im Vergleich Browser-Druck ↔ LibreOffice-DOCX liegen 15/18 Textpositionen innerhalb 2 mm. Bei einzelnen Schul- und Spracheinträgen bleiben bis zu 2,17 mm vertikaler Versatz.
+- Aurora-Lebenslauf und Mono-Luxe-Motivationsschreiben als Regression erneut exportiert; 14 Modultests bestanden. Word Desktop und Shared Hosting bleiben offen. Nur Standalone-Branch, nicht live.
+
+**69/117 nutzbare Teile, 23 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Als Nächstes: Glow.

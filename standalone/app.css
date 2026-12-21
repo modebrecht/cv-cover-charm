@@ -399,3 +399,15 @@ footer { color: #455569 }
 .paper-forest-stock .citrus-cv-language { margin-bottom:calc(.76 * 100cqw / 210) }
 .paper-forest-stock .citrus-cv-bullet { margin-bottom:calc(.8 * 100cqw / 210) }
 .paper-forest-stock :is([data-cv-section="hobbys"],[data-cv-section="staerken"],[data-cv-section="referenzen"]) { padding-top:calc(1.45 * 100cqw / 210) }
+
+/* Mono Luxe's serif rubrics and near-white separators. */
+.paper-mono-luxe-cv .citrus-cv-rubric-row { gap:calc(3 * 100cqw / 210) }
+.paper-mono-luxe-cv .citrus-cv-rubric-rule {
+  height:calc(.3 * 100cqw / 210); border-radius:0; opacity:.5;
+}
+.paper-mono-luxe-stock .brief-cv-contact-grid { column-gap:calc(5.04 * 100cqw / 210) }
+.paper-mono-luxe-stock .brief-cv-contact { margin-top:calc(3.2 * 100cqw / 210) }
+.paper-mono-luxe-stock[data-classic-header="contact"] .brief-cv-header { margin-bottom:calc(1.3 * 100cqw / 210) }
+.paper-mono-luxe-stock .cv-authored-dated { margin-bottom:calc(1.95 * 100cqw / 210) }
+.paper-mono-luxe-stock .citrus-cv-language { margin-bottom:calc(.87 * 100cqw / 210) }
+.paper-mono-luxe-stock .citrus-cv-bullet { margin-bottom:calc(1.22 * 100cqw / 210) }

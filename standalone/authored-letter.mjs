@@ -170,7 +170,7 @@ export function paintChrome(page,letter) {
       const separator={slash:" / ",pipe:" | ",space:"   ",dot:" · ",icons:" · "}[chrome.headerInlineSeparator] ?? " · ";
       const info=block(header,"header",stacked ? fields : [fields.join(separator)],{
         ...(letter.edgeChrome?.contactPanel ? {position:"relative"} : {}),
-        ...(letter.monoLuxeArt ? {marginTop:mm(4)} : {}),
+        ...(letter.monoLuxeArt ? {marginTop:mm(letter.scope==="cv" ? 5 : 4)} : {}),
         ...(letter.prismMasthead ? {position:"relative",textShadow:`0 ${mm(.25)} ${mm(.55)} rgba(3,10,28,.3)`} : {}),
         fontSize:pt(chrome.headerFontSizePt ?? (stacked ? 8 : 8.5)),
         fontFamily:letter.design?.template==="aurora" ? '"Helvetica Neue", Helvetica, Arial, ui-sans-serif, system-ui, sans-serif' : fonts[chrome.headerFontOverride ?? chrome.textFont] ?? letter.font,
