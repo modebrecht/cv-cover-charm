@@ -585,7 +585,7 @@ function matchBriefNativePortraitRhythm(
 // contact row in the same two-column grid.
 function matchClassicNativePortrait(
   part:DocumentPart,
-  surface:Extract<NonNullable<ReturnType<typeof supportedAuthoredCv>>,{template:"serioes"|"human"|"warm2"|"horizon"|"orbit"|"diagonal"|"violetPulse"|"ribbon"|"cove"|"sunrise"|"ledger"|"prism"|"gallery"|"edge"|"colorful"|"studio3"|"studio2"}>,
+  surface:Extract<NonNullable<ReturnType<typeof supportedAuthoredCv>>,{template:"serioes"|"human"|"warm2"|"horizon"|"orbit"|"diagonal"|"violetPulse"|"ribbon"|"cove"|"sunrise"|"ledger"|"prism"|"gallery"|"edge"|"colorful"|"studio3"|"studio2"|"forestFlow"}>,
 ) {
   if (!surface.photo.src || surface.photo.position!=="left" || surface.photo.shape!=="portrait" ||
       surface.photo.borderWidth || surface.bodyScale!==1 || surface.sectionGap!=null ||
@@ -610,7 +610,7 @@ function matchClassicNativePortrait(
   if (!context) return;
   context.font=(["gallery","edge","colorful"].includes(surface.template) ? "11.58pt " : "10.476pt ")+surface.font;
   const first=surface.briefPersonalRows[0][0];
-  const offset=context.measureText(first).width*25.4/96+(surface.template==="diagonal" ? 6 : surface.template==="horizon" ? 5.05 : surface.template==="violetPulse" ? 5.2 : surface.template==="sunrise" ? 4.9 : ["ribbon","cove"].includes(surface.template) ? 1.1 : 2.25);
+  const offset=surface.template==="forestFlow" ? 29.5 : context.measureText(first).width*25.4/96+(surface.template==="diagonal" ? 6 : surface.template==="horizon" ? 5.05 : surface.template==="violetPulse" ? 5.2 : surface.template==="sunrise" ? 4.9 : ["ribbon","cove"].includes(surface.template) ? 1.1 : 2.25);
   if (offset<14 || offset+20>=table.widthMm) return;
   table.columnWidthsMm=[offset,null];
   table.decoration.paddingXMm=0;
@@ -747,13 +747,13 @@ function matchHorizonNativeRubrics(part:DocumentPart,
 
 function addClassicRubricRules(
   part:DocumentPart,
-  surface:Extract<NonNullable<ReturnType<typeof supportedAuthoredCv>>,{template:"citrus"|"brief"|"serioes"|"human"|"warm2"|"horizon"|"orbit"|"diagonal"|"violetPulse"|"ribbon"|"cove"|"sunrise"|"ledger"|"prism"|"gallery"|"edge"|"colorful"|"studio3"|"studio2"}>,
+  surface:Extract<NonNullable<ReturnType<typeof supportedAuthoredCv>>,{template:"citrus"|"brief"|"serioes"|"human"|"warm2"|"horizon"|"orbit"|"diagonal"|"violetPulse"|"ribbon"|"cove"|"sunrise"|"ledger"|"prism"|"gallery"|"edge"|"colorful"|"studio3"|"studio2"|"forestFlow"}>,
 ) {
   if (surface.headingRule!=="full" || surface.rubric.pill || surface.sectionTitle.italic ||
       surface.sectionTitle.underline || surface.sectionTitle.color || surface.headingScale!==1) return false;
   const context=document.createElement("canvas").getContext("2d");
   if (!context) return false;
-  const color=surface.palette.accent.replace(/^#/,"").toUpperCase();
+  const color=(surface.template==="forestFlow" ? surface.forestRubricInk : surface.palette.accent).replace(/^#/,"").toUpperCase();
   if (!/^[0-9A-F]{6}$/.test(color)) return false;
   const width=part.page.widthMm-part.page.margins.left-part.page.margins.right;
   let added=false;
@@ -774,7 +774,7 @@ function addClassicRubricRules(
     const xMm=Math.max(20,advance*1.04+2.2);
     if (width-xMm<45) continue;
     const lead=block.beforeMm>1.5 ? Math.min(4.5,block.beforeMm-.6) : 0;
-    block.measuredInlineRule={xMm,yMm:2.35+lead,widthMm:width-xMm,heightMm:.495,color,opacity:.72};
+    block.measuredInlineRule={xMm,yMm:2.35+lead,widthMm:width-xMm,heightMm:surface.template==="forestFlow" ? .3 : .495,color,opacity:surface.template==="forestFlow" ? .29 : .72};
     added=true;
   }
   return added;
@@ -785,7 +785,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   const source = modernSidebarProbeSnapshot(project);
   const mixed = new Set([source.cover.template,source.letter.design.template,source.cv.design.template]).size > 1;
   const authored = modernAuthoredCv(project);
-  const profiledClassicSurface=["serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2"].includes(source.cv.design.template) ? supportedAuthoredCv(project) : null;
+  const profiledClassicSurface=["serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow"].includes(source.cv.design.template) ? supportedAuthoredCv(project) : null;
   const geometry = authored?.geometry;
   const data = source.cv.data;
   const ordinaryFlow = cvSectionOrder(data).every(key => {
@@ -986,7 +986,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
           cvContactComposition:"compact-grid" as const,
           compactCvReadingBoundaries:true,
         } : {}),
-        ...(profiledClassicSurface?.template==="serioes" || profiledClassicSurface?.template==="human" || profiledClassicSurface?.template==="warm2" || profiledClassicSurface?.template==="horizon" || profiledClassicSurface?.template==="orbit" || profiledClassicSurface?.template==="diagonal" || profiledClassicSurface?.template==="violetPulse" || profiledClassicSurface?.template==="ribbon" || profiledClassicSurface?.template==="cove" || profiledClassicSurface?.template==="sunrise" || profiledClassicSurface?.template==="ledger" || profiledClassicSurface?.template==="prism" || profiledClassicSurface?.template==="gallery" || profiledClassicSurface?.template==="edge" || profiledClassicSurface?.template==="colorful" || profiledClassicSurface?.template==="studio3" || profiledClassicSurface?.template==="studio2" ? {
+        ...(profiledClassicSurface?.template==="serioes" || profiledClassicSurface?.template==="human" || profiledClassicSurface?.template==="warm2" || profiledClassicSurface?.template==="horizon" || profiledClassicSurface?.template==="orbit" || profiledClassicSurface?.template==="diagonal" || profiledClassicSurface?.template==="violetPulse" || profiledClassicSurface?.template==="ribbon" || profiledClassicSurface?.template==="cove" || profiledClassicSurface?.template==="sunrise" || profiledClassicSurface?.template==="ledger" || profiledClassicSurface?.template==="prism" || profiledClassicSurface?.template==="gallery" || profiledClassicSurface?.template==="edge" || profiledClassicSurface?.template==="colorful" || profiledClassicSurface?.template==="studio3" || profiledClassicSurface?.template==="studio2" || profiledClassicSurface?.template==="forestFlow" ? {
           cvContentComposition:"reading-rows" as const,
           ...(["warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2"].includes(profiledClassicSurface.template) ? {
             standaloneAuthoredClassic:true,
@@ -1077,7 +1077,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   const cv = model.cv;
   const plainCv=source.cv.design.template==="brief" ? supportedAuthoredCv(project) : profiledClassicSurface;
   let briefRubricRules=false;
-  if (plainCv?.template==="brief" || plainCv?.template==="serioes" || plainCv?.template==="human" || plainCv?.template==="warm2" || plainCv?.template==="horizon" || plainCv?.template==="orbit" || plainCv?.template==="diagonal" || plainCv?.template==="violetPulse" || plainCv?.template==="ribbon" || plainCv?.template==="cove" || plainCv?.template==="sunrise" || plainCv?.template==="ledger" || plainCv?.template==="prism" || plainCv?.template==="gallery" || plainCv?.template==="edge" || plainCv?.template==="colorful" || plainCv?.template==="studio3" || plainCv?.template==="studio2") {
+  if (plainCv?.template==="brief" || plainCv?.template==="serioes" || plainCv?.template==="human" || plainCv?.template==="warm2" || plainCv?.template==="horizon" || plainCv?.template==="orbit" || plainCv?.template==="diagonal" || plainCv?.template==="violetPulse" || plainCv?.template==="ribbon" || plainCv?.template==="cove" || plainCv?.template==="sunrise" || plainCv?.template==="ledger" || plainCv?.template==="prism" || plainCv?.template==="gallery" || plainCv?.template==="edge" || plainCv?.template==="colorful" || plainCv?.template==="studio3" || plainCv?.template==="studio2" || plainCv?.template==="forestFlow") {
     const opening=plainCv.chromePages[0];
     if (opening.geometry.effectiveHeaderMode==="contact" &&
         plainCv.chromePages[1].geometry.effectiveHeaderMode==="contact" &&
@@ -1091,13 +1091,13 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
         cv.page.headerDistanceMm=inset;
         groupNativeContactRows(cv,opening,opening.citrusContactLeft);
       }
-      const hideCompactFooter=plainCv.template==="horizon" && opening.geometry.effectiveFooterMode==="compact";
+      const hideCompactFooter=["horizon","forestFlow"].includes(plainCv.template) && opening.geometry.effectiveFooterMode==="compact";
       matchNativePlainStationeryPaint(cv,{...opening,paper:plainCv.palette.paper,humanMotifs:plainCv.humanMotifs,sunriseArt:opening.sunriseArt,
         violetCvFrame:plainCv.template==="violetPulse" ? plainCv.palette.accent : undefined,
         chrome:plainCv.template==="horizon"
           ? {...opening.chrome,headerGradientColor:opening.horizonMasthead ?? opening.chrome.headerGradientColor}
           : opening.chrome,
-        geometry:hideCompactFooter
+        geometry:hideCompactFooter && plainCv.template!=="forestFlow"
           ? {...opening.geometry,effectiveFooterMode:"none"} : opening.geometry});
       if (hideCompactFooter) {
         cv.footer=[]; cv.firstFooter=[];
@@ -1185,6 +1185,37 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
         cv.page.margins.bottom=plainCv.mainText.bottom;
         cv.page.footerDistanceMm=0;
       }
+    }
+    if (plainCv.template==="forestFlow" && opening.forestArt && !cv.layout.pagination &&
+        !opening.chrome.headerDifferentFirstPage && !opening.chrome.borderEnabled) {
+      const compact=opening.geometry.effectiveHeaderMode==="compact";
+      if (compact) matchNativePlainStationeryPaint(cv,{...opening,paper:plainCv.palette.paper},true);
+      if (opening.geometry.effectiveFooterMode==="compact") {
+        cv.footer=[]; cv.firstFooter=[];
+        cv.page.footerDistanceMm=0;
+        cv.page.margins.bottom=plainCv.mainText.bottom;
+      }
+      if (plainCv.sectionGap==null && plainCv.bodyScale===1 && plainCv.headingScale===1) {
+        const person=cv.blocks.find(b=>b.id==="cv.section.person");
+        const grid=person?.kind==="section" && person.blocks.find(b=>b.id==="cv.person.contact");
+        if (grid?.kind==="table" && grid.decoration && grid.widthMm && !grid.position &&
+            plainCv.photo.src && plainCv.photo.position==="left" && plainCv.personalInfoAligned &&
+            (compact ? grid.rows.length===3 : grid.rows.length===1) &&
+            grid.rows.every(row=>row.cells.length===2 && row.cells.flat().some(b=>b.id==="cv.person.geburtsdatum") ||
+              row.cells.flat().every(b=>b.kind==="paragraph" && /^(cv[.]person[.])(address|place|phone|email)$/.test(b.id)))) {
+          grid.columnWidthsMm=[29.5,null];
+          grid.decoration.paddingXMm=0;
+          if (compact) for (const row of walkBlocks([grid]))
+            if (row.kind==="paragraph") row.afterMm=Math.max(0,row.afterMm-.5);
+        }
+        for (const row of walkBlocks(cv.blocks)) {
+          if (row.kind!=="paragraph" || row.role!=="heading" || !/^cv[.]section[.]/.test(row.id)) continue;
+          const adjustment=compact ? (row.id==="cv.section.sprachen.heading" ? 1.15 : .52)
+            : ({"cv.section.schule.heading":.35,"cv.section.erfahrung.heading":.6,"cv.section.sprachen.heading":.9}[row.id] ?? 0);
+          row.beforeMm=Math.max(0,row.beforeMm-adjustment);
+        }
+      }
+      briefRubricRules=addClassicRubricRules(cv,plainCv) || briefRubricRules;
     }
     if (plainCv.template==="brief") {
       matchBriefNativeBody(cv,plainCv);
@@ -2043,6 +2074,36 @@ export function modernAuthoredCv(project: Parameters<typeof modernSidebarProbeSn
   const petrolSlots=template==="colorful"
     ? dossierChromePaintSlots(chrome.resolvedPalette?.template ?? template,chrome.resolvedPalette?.colors ?? colors)
     : undefined;
+  const forestCvProfile=template==="forestFlow" ? registeredAppCvProfile(template) : undefined;
+  const forestSlots=forestCvProfile ? dossierChromePaintSlots(template,chrome.resolvedPalette?.colors ?? colors) : undefined;
+  const forestArt=(index:number):DecorativeShape[]|undefined=>{
+    if (!forestCvProfile || !forestSlots || !hasStockHeaderSurface(template,colors,chrome)) return;
+    const mode=effectiveDossierHeaderModeForOptions(chrome,index);
+    const h=dossierHeaderVisualHeightMmForOptions(chrome,index);
+    const hex=(c:string)=>nativeHex(c,"111111");
+    const primary=hex(forestSlots.primary),secondary=hex(forestSlots.secondary),accent=hex(forestSlots.accent);
+    const paper=hex(forestSlots.paper);
+    const rect=(id:string,xMm:number,yMm:number,widthMm:number,heightMm:number,color:string,opacity=1):DecorativeShape=>({
+      kind:"decorative-shape",id:"cv.forestFlow."+id,semanticText:false,shape:"rect",xMm,yMm,
+      widthMm,heightMm,opacity,radiusMm:0,stroke:{color:"000000",widthMm:0},fill:{color},
+    });
+    return [
+      rect("rail",0,0,9.875,297,compositeTextColor(hex(colors.primary),"FFFFFF",.86)),
+      {...rect("orb",5,14,24,24,hex(colors.secondary),.2*humanMotifOpacity),shape:"circle"},
+      {...rect("frame",9.87,9.87,190.26,277.26,"FFFFFF",.046),
+        fill:undefined,stroke:{color:hex(colors.accent),widthMm:.265}},
+      ...(mode==="contact" && h>=23 ? [
+        {...rect("header",0,0,210,h,paper),fill:{color:paper,angleDeg:90,stops:[
+          {offsetPct:0,color:compositeTextColor(primary,paper,.11)},
+          {offsetPct:34,color:compositeTextColor(secondary,paper,.07)},
+          {offsetPct:72,color:paper},{offsetPct:100,color:paper},
+        ]}},
+        {...rect("canopy",-7,-9,42,32,secondary,.24),shape:"circle",clipToPage:true},
+        {...rect("flow-line",18,h-3.2,34,1.2,accent,.9),cornerRadiiMm:[0,.6,.6,0] as const},
+        rect("header-edge",0,h-.35,210,.35,accent,.6),
+      ] : []),
+    ].map((shape,i)=>({...shape,paintLayer:i+1}));
+  };
   const chromePage=(index:number)=>({
     chrome,contact:cvContact,chromeContent,header,footer,fonts:FONT_STACKS,palette,
     font:FONT_STACKS[design.font ?? "sans"],
@@ -2513,6 +2574,36 @@ export function supportedAuthoredCv(project: Parameters<typeof modernSidebarProb
       xMm:9.74,yMm:9.74,widthMm:190.52,heightMm:277.52,paintLayer:2,radiusMm:0,
       opacity:.46*humanMotifOpacity,stroke:{color:nativeHex(colors.accent,"111111"),widthMm:.265}} as DecorativeShape,
   ] : undefined;
+  const forestCvProfile=template==="forestFlow" ? registeredAppCvProfile(template) : undefined;
+  const forestSlots=forestCvProfile ? dossierChromePaintSlots(template,chrome.resolvedPalette?.colors ?? colors) : undefined;
+  const forestArt=(index:number):DecorativeShape[]|undefined=>{
+    if (!forestCvProfile || !forestSlots || !hasStockHeaderSurface(template,colors,chrome)) return;
+    const mode=effectiveDossierHeaderModeForOptions(chrome,index);
+    const h=dossierHeaderVisualHeightMmForOptions(chrome,index);
+    const hex=(c:string)=>nativeHex(c,"111111");
+    const primary=hex(forestSlots.primary),secondary=hex(forestSlots.secondary),accent=hex(forestSlots.accent);
+    const paper=hex(forestSlots.paper);
+    const rect=(id:string,xMm:number,yMm:number,widthMm:number,heightMm:number,color:string,opacity=1):DecorativeShape=>({
+      kind:"decorative-shape",id:"cv.forestFlow."+id,semanticText:false,shape:"rect",xMm,yMm,
+      widthMm,heightMm,opacity,radiusMm:0,stroke:{color:"000000",widthMm:0},fill:{color},
+    });
+    return [
+      rect("rail",0,0,9.875,297,compositeTextColor(hex(colors.primary),"FFFFFF",.86)),
+      {...rect("orb",5,14,24,24,hex(colors.secondary),.2*humanMotifOpacity),shape:"circle"},
+      {...rect("frame",9.87,9.87,190.26,277.26,"FFFFFF",.046),
+        fill:undefined,stroke:{color:hex(colors.accent),widthMm:.265}},
+      ...(mode==="contact" && h>=23 ? [
+        {...rect("header",0,0,210,h,paper),fill:{color:paper,angleDeg:90,stops:[
+          {offsetPct:0,color:compositeTextColor(primary,paper,.11)},
+          {offsetPct:34,color:compositeTextColor(secondary,paper,.07)},
+          {offsetPct:72,color:paper},{offsetPct:100,color:paper},
+        ]}},
+        {...rect("canopy",-7,-9,42,32,secondary,.24),shape:"circle",clipToPage:true},
+        {...rect("flow-line",18,h-3.2,34,1.2,accent,.9),cornerRadiiMm:[0,.6,.6,0] as const},
+        rect("header-edge",0,h-.35,210,.35,accent,.6),
+      ] : []),
+    ].map((shape,i)=>({...shape,paintLayer:i+1}));
+  };
   const chromePage=(index:number)=>({
     chrome,contact,chromeContent,
     header:template==="horizon" && effectiveDossierHeaderModeForOptions(chrome,index)==="compact" ? sharedCompactHeader : coveChrome && !chrome.headerBackgroundColor && !chrome.headerGradientColor
@@ -2531,7 +2622,7 @@ export function supportedAuthoredCv(project: Parameters<typeof modernSidebarProb
         stroke:{widthMm:0,color:"000000"},
       })),
     } : undefined,
-    studioArt:studio3CvArt,edgeArt:edgeRects(index),edgeChrome:edgeSlots ? {ink:edgeSlots.ink,
+    studioArt:studio3CvArt,forestArt:forestArt(index),edgeArt:edgeRects(index),edgeChrome:edgeSlots ? {ink:edgeSlots.ink,
       contactPanel:false,
       quietHeader:edgeStock,
       quietFooter:!chrome.footerBackgroundColor && !chrome.footerGradientColor} : undefined,
@@ -2543,11 +2634,11 @@ export function supportedAuthoredCv(project: Parameters<typeof modernSidebarProb
     design:{template},
     citrusChrome:template!=="horizon" && template!=="orbit" && template!=="diagonal" && template!=="violetPulse" && template!=="ribbon" && template!=="cove" && chrome.resolvedPalette?.template==="citrus"
       ? {scope:"cv",...dossierChromePaintSlots("citrus",chrome.resolvedPalette.colors)} : null,
-    headerInk:studio3CvArt ? "#ffffff" : diagonalMotifs ? palette.ink : chrome.headerTextColor ?? (coveChrome && !chrome.headerBackgroundColor && !chrome.headerGradientColor ? coveChrome.paper : horizonSlots || prismChrome ? "#ffffff" : edgeStock ? palette.ink : galleryStock && gallerySlots ? gallerySlots.ink : onColorRoles(header).ink),
+    headerInk:forestArt(index) && forestSlots ? forestSlots.ink : studio3CvArt ? "#ffffff" : diagonalMotifs ? palette.ink : chrome.headerTextColor ?? (coveChrome && !chrome.headerBackgroundColor && !chrome.headerGradientColor ? coveChrome.paper : horizonSlots || prismChrome ? "#ffffff" : edgeStock ? palette.ink : galleryStock && gallerySlots ? gallerySlots.ink : onColorRoles(header).ink),
     footerInk:chrome.footerTextColor ?? gallerySlots?.ink ?? onColorRoles(footer).ink,
     headerHeight:dossierHeaderVisualHeightMmForOptions(chrome,index),
     reducedContact:hasReducedContinuationHeader(chrome,index),
-    citrusContactLeft:diagonalMotifs ? 34 : edgeSlots ? 32 : saved.cv?.left ?? 24,citrusContactRight:diagonalMotifs ? 24 : saved.cv?.right ?? (edgeSlots ? 23 : gallerySlots ? 40 : prismChrome ? 46 : 23),
+    citrusContactLeft:forestArt(index) ? 38 : diagonalMotifs ? 34 : edgeSlots ? 32 : saved.cv?.left ?? 24,citrusContactRight:diagonalMotifs ? 24 : saved.cv?.right ?? (edgeSlots ? 23 : gallerySlots ? 40 : prismChrome ? 46 : 23),
     geometry:{
       effectiveHeaderMode:effectiveDossierHeaderModeForOptions(chrome,index),
       effectiveFooterMode:chrome.footerMode,
@@ -2563,7 +2654,7 @@ export function supportedAuthoredCv(project: Parameters<typeof modernSidebarProb
     opacity:Math.max(.8,1-Math.max(0,Math.min(1,design.bgOpacity ?? .25))*.5),
   } : undefined;
   const model={
-    palette,colors,font,humanMotifs,diagonalMotifs,sunriseOpacity:humanMotifOpacity,horizonPaper:horizonPaper(0),horizonContinuationPaper:horizonPaper(1),softHead:citrus ? citrusCvHeadStops(colors,design.paperColor,design.bgOpacity) : null,
+    palette,colors,font,forestRubricInk:colors.primary ?? "#111111",humanMotifs,diagonalMotifs,sunriseOpacity:humanMotifOpacity,horizonPaper:horizonPaper(0),horizonContinuationPaper:horizonPaper(1),softHead:citrus ? citrusCvHeadStops(colors,design.paperColor,design.bgOpacity) : null,
     tighterHeader:Array.from([p.vorname,p.nachname].filter(Boolean).join(" ")).length<=32 &&
       !!([body.adresse,body.plzOrt,body.telefon,body.email].some(v=>v.trim()) || cvPersonalInfoLines(p,design).length),
     mainText:cvBox(0),continuationGeometry:{mainText:cvBox(1)},
@@ -2598,5 +2689,5 @@ export function supportedAuthoredCv(project: Parameters<typeof modernSidebarProb
     template==="diagonal" ? {...model,template:"diagonal" as const} :
     template==="violetPulse" ? {...model,template:"violetPulse" as const} :
     template==="ribbon" ? {...model,template:"ribbon" as const} :
-    template==="cove" ? {...model,template:"cove" as const} : template==="sunrise" ? {...model,template:"sunrise" as const} : template==="ledger" ? {...model,template:"ledger" as const} : template==="prism" ? {...model,template:"prism" as const} : template==="gallery" ? {...model,template:"gallery" as const} : template==="edge" ? {...model,template:"edge" as const} : template==="colorful" ? {...model,template:"colorful" as const} : template==="studio3" ? {...model,template:"studio3" as const} : template==="studio2" ? {...model,template:"studio2" as const} : {...model,template:"brief" as const};
+    template==="cove" ? {...model,template:"cove" as const} : template==="sunrise" ? {...model,template:"sunrise" as const} : template==="ledger" ? {...model,template:"ledger" as const} : template==="prism" ? {...model,template:"prism" as const} : template==="gallery" ? {...model,template:"gallery" as const} : template==="edge" ? {...model,template:"edge" as const} : template==="colorful" ? {...model,template:"colorful" as const} : template==="studio3" ? {...model,template:"studio3" as const} : template==="studio2" ? {...model,template:"studio2" as const} : template==="forestFlow" ? {...model,template:"forestFlow" as const} : {...model,template:"brief" as const};
 }

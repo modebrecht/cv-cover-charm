@@ -1046,3 +1046,11 @@ Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textposit
 - Studio 2 Regression und 14 Modultests bestanden; Word Desktop und Shared Hosting nicht geprüft. Nur Standalone-Branch, nicht live.
 
 **62/117 nutzbare Teile, 20 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Als Nächstes: Forest-Flow-Lebenslauf.
+
+### Forest Flow: Classic-Lebenslauf
+
+- Die linke Leiste, der dünne Rahmen und die Kontaktkopf-Grafik folgen Main. Kompakt bleibt der Kopf ohne gefüllten Balken; Rubrikentitel bleiben linksbündig ohne Pille und ohne führenden Strich. Die feine horizontale Linie rechts vom Titel bleibt sichtbar.
+- Main-Web gegen Standalone-Web auf Handy und Desktop: 6/6 Textanker je Kopfmodus innerhalb 2 mm (höchstens 1,65 mm), mit Farbstichproben. Browser-Druck gegen editierbares DOCX: 9/9 je Kopfmodus (max. 1,72 mm Kontaktkopf / 1,81 mm kompakt). PDF und DOCX mit 3 Seiten im Standarddossier und 4 im Langdossier; alle 14 Praktika erhalten. LibreOffice-Speichern/Wiederöffnen und horizontale Rubriklinie geprüft.
+- Forest-Flow-Brief-Regression und 14 Modultests bestanden. Word Desktop und Shared Hosting nicht geprüft. Nur Standalone-Branch, nicht live.
+
+**63/117 nutzbare Teile, 21 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Als Nächstes: Aurora-Titelblatt.
