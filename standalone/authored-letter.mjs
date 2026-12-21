@@ -61,7 +61,7 @@ function prismMastheadImage(shapes,height) {
 export function paintChrome(page,letter) {
   const {geometry,chrome,contact,chromeContent,headerHeight,fonts,citrusChrome}=letter;
   const {content}=geometry;
-  const plainStationery=["brief","serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow"].includes(letter.design?.template) && !letter.citrusChrome;
+  const plainStationery=["brief","serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora"].includes(letter.design?.template) && !letter.citrusChrome;
   const inset=`0 ${mm(content.right)} 0 ${mm(content.left)}`;
   if (geometry.effectiveHeaderMode !== "none") {
     const header=element("div","letter-authored-chrome letter-authored-header");
@@ -80,6 +80,10 @@ export function paintChrome(page,letter) {
       Object.assign(panel.style,{position:"absolute",top:"0",bottom:"0",
         left:mm(34),right:mm(24),backgroundColor:letter.header});
       header.append(panel);
+    }
+    if (letter.auroraChrome) {
+      const {primary,secondary,accent}=letter.auroraChrome;
+      header.style.backgroundImage=`linear-gradient(100deg,${primary} 0%,${secondary} 56%,${accent} 100%)`;
     }
     if (letter.petrolChrome?.gradient) {
       const {primary,secondary,tertiary}=letter.petrolChrome;
@@ -168,7 +172,7 @@ export function paintChrome(page,letter) {
         ...(letter.edgeChrome?.contactPanel ? {position:"relative"} : {}),
         ...(letter.prismMasthead ? {position:"relative",textShadow:`0 ${mm(.25)} ${mm(.55)} rgba(3,10,28,.3)`} : {}),
         fontSize:pt(chrome.headerFontSizePt ?? (stacked ? 8 : 8.5)),
-        fontFamily:fonts[chrome.headerFontOverride ?? chrome.textFont] ?? letter.font,
+        fontFamily:letter.design?.template==="aurora" ? '"Helvetica Neue", Helvetica, Arial, ui-sans-serif, system-ui, sans-serif' : fonts[chrome.headerFontOverride ?? chrome.textFont] ?? letter.font,
         color:citrusHeader ? chrome.headerTextColor ?? citrusChrome.ink : letter.headerInk,lineHeight:stacked ? 1.08 : 1.18,
         transform:`translateY(${mm(chrome.headerContentOffsetYMm ?? 0)})`,
       });
@@ -274,7 +278,7 @@ export function paintAuthoredLetter(page,letter) {
     if (design.ruleAfterSender) divider(text,palette.accent);
   }
   const recipient=block(text,"recipient",[data.empfaengerFirma,data.empfaengerName,data.empfaengerAdresse,data.empfaengerPlzOrt],{
-    minHeight:mm(24),marginTop:mm(integrated ? 1 : 6),lineHeight:1.45,
+    minHeight:mm(24),marginTop:mm(integrated ? (design.template==="aurora" ? 16 : 1) : 6),lineHeight:1.45,
     transform:`translateY(${mm(chrome.letterRecipientOffsetYMm ?? 0)})`,
   });
   typography(recipient,design.recipientTypography,fonts,{fontSize:10,align:design.recipientAlign});
@@ -358,6 +362,12 @@ export function paintAuthoredLetter(page,letter) {
   paintGalleryArt(page,letter.studioArt ?? letter.forestArt);
   paintGalleryArt(page,letter.galleryArt ?? letter.edgeArt ?? letter.petrolChrome?.art);
   paintDiagonalArt(page,letter.diagonalMotifs);
+  if (letter.auroraFoot) {
+    const band=element("div");
+    band.setAttribute("aria-hidden","true");
+    Object.assign(band.style,{position:"absolute",inset:"auto 0 0",height:mm(3),backgroundColor:letter.auroraFoot});
+    page.append(band);
+  }
   paintChrome(page,letter);
   page.append(text);
 }

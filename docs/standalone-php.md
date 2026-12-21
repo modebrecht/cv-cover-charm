@@ -1062,3 +1062,11 @@ Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textposit
 - Forest-Flow-Titelblatt-Regression und 14 Modultests bestanden. Word Desktop und Shared Hosting nicht geprüft. Nur Standalone-Branch, nicht live.
 
 **64/117 nutzbare Teile, 21 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Als Nächstes: Aurora-Motivationsschreiben.
+
+### Aurora: Motivationsschreiben
+
+- Main-konformer cyanfarbener Kontaktkopf mit dunkler Schrift und zusätzlichem Abstand zur Empfängeradresse. In der kompakten Ansicht bleibt der blau-violette Verlauf erhalten. In beiden Varianten schliesst ein 3-mm-Fussband die Seite ab.
+- Bei 390 und 1280 px liegen sämtliche geprüften Main↔Standalone-Textpositionen innerhalb 0,05 mm (9 mit Kontaktkopf, 7 kompakt). Je 10/10 editierbare Textanker im Browser-Druck ↔ LibreOffice-DOCX innerhalb von 2 mm (max. 1,36 mm Kontaktkopf, 0,23 mm kompakt). 19 Farbpunkte pro Variante vergleichen Main, Standalone und Exporte. Beide Standarddossiers bleiben in Browser-Druck, PDF, DOCX und nach LibreOffice-Speichern und Wiederöffnen dreiseitig.
+- Forest-Flow-Brief-Regression und 14 Modultests bestanden. Word Desktop und Shared Hosting nicht geprüft. Nur Standalone-Branch, nicht live.
+
+**65/117 nutzbare Teile, 21 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Als Nächstes: Aurora-Lebenslauf.
