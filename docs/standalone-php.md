@@ -974,3 +974,11 @@ Der Kontaktkopf übernimmt die drei gruppierten Zeilen aus Main; im Kompaktmodus
 Main-Web ↔ Standalone-Web: je **9/9** Textanfänge im Kontaktkopf-Modus und **7/7** im Kompaktmodus unter 2 mm (max. **0,05 mm**, 390/1280 px). Browserdruck ↔ LibreOffice-DOCX: je **10/10** unter 2 mm, maximal **1,36 mm** mit Kontaktkopf bzw. **0,23 mm** kompakt. Zehn Farbstichproben stimmen in den Vergleichsbildern und Exporten überein. Das gemischte Standarddossier bleibt dreiseitig, und der Brieftext bleibt beim Speichern und Wiederöffnen erhalten. Edge-Brief und 14 Einzeltests grün. Lange und individuell gestaltete Briefe und Word Desktop sind nicht abgenommen.
 
 **53/117 nutzbare Teile, 17 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Als Nächstes folgt der Petrol-Lebenslauf.
+
+### Petrol: Classic-Lebenslauf
+
+Das Original bleibt erkennbar: gemeinsamer dunkelblauer Kontaktkopf oder kompakter Petrol-Verlauf, darunter die helle Porträtkarte mit linkem Strich. Die schmale Fussleiste bleibt unbeschriftet. Der native Export behält das Geburtsdatum und den übrigen Text bearbeitbar.
+
+Main-Web ↔ Standalone-Web: je **6/6** Positionen in beiden Kopfvarianten bei 390 und 1280 px unter 2 mm (max. **0,47 mm**). Browserdruck ↔ LibreOffice-DOCX: je **8/8** unter 2 mm (max. **1,82 mm** Kontaktkopf, **1,89 mm** Kompaktkopf). Farbstichproben einschliesslich Porträtkarte und Fussleiste passen in den Web-Ansichten und Exporten; feinere Unterschiede im Schriftsatz bleiben. Das Standarddossier bleibt dreiseitig, der Langfall vierseitig mit allen 14 Praxisstationen; Text bleibt nach Speichern und Wiederöffnen erhalten. Edge-Lebenslauf-Regressionsprobe und 14 Einzeltests grün. Individuelle Layouts und Word Desktop nicht abgenommen.
+
+**54/117 nutzbare Teile, 18 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Als Nächstes folgt das Studio-3-Titelblatt.

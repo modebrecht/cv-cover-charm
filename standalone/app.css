@@ -356,3 +356,14 @@ footer { color: #455569 }
 .paper-gallery-cv .citrus-cv-bullet { line-height:calc(5.13 * 100cqw / 210) }
 .paper-gallery-cv .citrus-cv-rubric-rule { height:calc(.616 * 100cqw / 210) }
 .paper-gallery-cv .citrus-cv-language > :first-child { overflow-wrap:normal }
+
+/* Petrol's original Classic portrait card. The live palette follows the saved design. */
+.paper-petrol-cv .brief-cv-header {
+  position:relative; isolation:isolate; margin-bottom:calc(2 * 100cqw / 210);
+  padding:calc(2 * 100cqw / 210) calc(6 * 100cqw / 210) calc(2 * 100cqw / 210) calc(7 * 100cqw / 210);
+  border-left:calc(2.2 * 100cqw / 210) solid var(--petrol-cv-rail);
+  background-image:var(--petrol-cv-card);
+}
+.paper-petrol-cv :is(.citrus-cv-label,.citrus-cv-name,.citrus-cv-subtitle) {
+  font-family:"Helvetica Neue",Helvetica,Arial,ui-sans-serif,system-ui,sans-serif;
+}

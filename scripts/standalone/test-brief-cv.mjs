@@ -31,7 +31,7 @@ try {
     const render=p.locator('.editor-preview [data-document="cv"]').first();
     await render.locator(".citrus-cv-name").waitFor();
     assert.equal(await render.locator(".citrus-cv-surface").count(),0);
-    if (!["human","horizon","orbit","diagonal","violetPulse","cove","sunrise","ledger","prism"].includes(template)) assert.equal(await render.evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(255, 255, 255)");
+    if (!["human","horizon","orbit","diagonal","violetPulse","cove","sunrise","ledger","prism","colorful"].includes(template)) assert.equal(await render.evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(255, 255, 255)");
     await p.locator("#editor-form-toggle").click();
     await render.screenshot({path:`${output}-${width}.png`,animations:"disabled"});
     if (width===1280) {

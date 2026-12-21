@@ -20,7 +20,7 @@ function applyCitrusRail(group,rail) {
   group.style.columnGap=mm(rail.gap);
 }
 function cvGroup(title,lines,key,dated,cv,sidebar=false) {
-  const gallery=["gallery","edge"].includes(cv.template);
+  const gallery=["gallery","edge","colorful"].includes(cv.template);
   const density=gallery ? .995 : mainDensity;
   const block = node("div","paper-rubric");
   block.dataset.cvSection = key;
@@ -264,8 +264,19 @@ export function paintClassicCv(page,data,cv) {
     page.classList.add("paper-classic-stationery-rhythm");
     page.dataset.classicHeader=cv.chromePages[0].geometry.effectiveHeaderMode;
   }
+  if (cv.template==="colorful") {
+    page.classList.add("paper-petrol-cv");
+    const mix=(hex,f)=>"#"+(/^#[\da-f]{6}$/i.test(hex ?? "") ? hex : "#111111").slice(1).match(/../g).map(c=>
+      Math.round(parseInt(c,16)*f+255*(1-f)).toString(16).padStart(2,"0")).join("");
+    const primary=cv.colors.primary ?? cv.colors.accent ?? cv.colors.ink ?? "#111111";
+    const secondary=cv.colors.secondary ?? cv.colors.accent ?? primary;
+    const start=mix(primary,.10),mid=mix(cv.colors.tertiary ?? cv.colors.accent ?? secondary,.07);
+    page.style.setProperty("--petrol-cv-rail",secondary);
+    page.style.setProperty("--petrol-cv-primary",primary);
+    page.style.setProperty("--petrol-cv-card",`linear-gradient(100deg,${start},${mid} 72%,${mid}00)`);
+  }
   if (cv.template==="prism") page.classList.add("paper-prism-cv");
-  if (["gallery","edge"].includes(cv.template)) page.classList.add("paper-gallery-cv");
+  if (["gallery","edge","colorful"].includes(cv.template)) page.classList.add("paper-gallery-cv");
   if (["ledger","prism"].includes(cv.template) && cv.sectionGap==null && cv.bodyScale===1 && cv.headingScale===1 &&
       !Number.isFinite(cv.sectionTitle.sizePx) && !Number.isFinite(cv.sectionTitle.gapPx)) {
     page.classList.add("paper-ledger-stock");
@@ -347,14 +358,14 @@ export function paintClassicCv(page,data,cv) {
   paintHumanPaper(continuation.content);
   paintSunrisePaper(continuation.content);
   paintHorizonPaper(continuation.content,cv.horizonContinuationPaper);
-  paintGalleryArt(continuation.content,cv.chromePages[1].galleryArt ?? cv.chromePages[1].edgeArt);
+  paintGalleryArt(continuation.content,cv.chromePages[1].galleryArt ?? cv.chromePages[1].edgeArt ?? cv.chromePages[1].petrolChrome?.art);
   paintChrome(continuation.content,cv.chromePages[1]);
   page.append(continuation);
   paintDiagonalArt(page,cv.diagonalMotifs);
   paintHumanPaper(page);
   paintSunrisePaper(page);
   paintHorizonPaper(page,cv.horizonPaper);
-  paintGalleryArt(page,cv.chromePages[0].galleryArt ?? cv.chromePages[0].edgeArt);
+  paintGalleryArt(page,cv.chromePages[0].galleryArt ?? cv.chromePages[0].edgeArt ?? cv.chromePages[0].petrolChrome?.art);
   paintChrome(page,cv.chromePages[0]);
   page.style.fontFamily=cv.font;
   page.style.color=cv.palette.ink;
@@ -389,12 +400,17 @@ export function paintClassicCv(page,data,cv) {
         fontStyle:cv.docTitleStyle.italic ? "italic" : "normal",
         textDecoration:cv.docTitleStyle.underline ? "underline" : "none",letterSpacing:".16em",
       });
+    if (cv.template==="colorful") Object.assign(title.style,{
+      color:cv.docTitleStyle.color ?? "var(--petrol-cv-primary)",opacity:1,
+      fontWeight:cv.docTitleStyle.bold===undefined ? "800" : cv.docTitleStyle.bold ? "700" : "400",
+      letterSpacing:".14em",
+    });
     identity.append(title);
   }
   if (data.name) {
     const name=node("p","citrus-cv-name",data.name);
     const namePt=!citrus && photo && !cv.nameStyle?.fontSizePt &&
-      Array.from(data.name).length>27 ? Math.min(19.5,cv.namePt) : cv.namePt;
+      Array.from(data.name).length>27 ? Math.min(cv.template==="colorful" ? 18.5 : 19.5,cv.namePt) : cv.namePt;
     Object.assign(name.style,{fontSize:pt(namePt*((citrus || serioes) ? .9 : .995)),...(citrus ? {} : {color:cv.palette.ink,letterSpacing:"-.02em"}),
       fontWeight:cv.nameStyle?.bold===undefined?"750":cv.nameStyle.bold?"700":"400",
       fontStyle:cv.nameStyle?.italic?"italic":"normal",textDecoration:cv.nameStyle?.underline?"underline":"none"});
