@@ -293,3 +293,17 @@ footer { color: #455569 }
 .paper-diagonal-cv .cv-authored-dated [data-cv-entry="description"] { line-height:1.35 }
 .paper-diagonal-cv .citrus-cv-language { margin-bottom:calc(1.05 * 100cqw / 210) }
 .paper-diagonal-cv .citrus-cv-bullet { margin-bottom:calc(.9 * 100cqw / 210) }
+
+/* Violet Pulse's quiet full-page frame and Classic contact rhythm. */
+.paper-violet-cv::before {
+  content:""; position:absolute; pointer-events:none;
+  inset:calc(9.74 * 100cqw / 210);
+  border:calc(.265 * 100cqw / 210) solid color-mix(in srgb,var(--violet-cv-frame,#4338ca) 12%,transparent);
+}
+.paper-violet-stock-rhythm .brief-cv-contact-grid { column-gap:calc(5.2 * 100cqw / 210) }
+.paper-violet-stock-rhythm .brief-cv-contact { margin-top:calc(2.7 * 100cqw / 210) }
+.paper-violet-stock-rhythm .brief-cv-header { margin-bottom:calc(1.65 * 100cqw / 210) }
+.paper-violet-stock-rhythm .cv-authored-dated { margin-bottom:calc(1.80 * 100cqw / 210) }
+.paper-violet-stock-rhythm .citrus-cv-language { margin-bottom:calc(.82 * 100cqw / 210) }
+.paper-violet-stock-rhythm .citrus-cv-bullet { margin-bottom:calc(1.05 * 100cqw / 210) }
+.paper-violet-stock-rhythm[data-violet-compact] .brief-cv-contact { margin-top:calc(4.45 * 100cqw / 210) }
