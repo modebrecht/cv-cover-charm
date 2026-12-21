@@ -138,8 +138,8 @@ export function coverTextPresentationForDocx(
     presentation.style.opacity = block.style.opacity;
     presentation.paintOpacity = 1;
   }
-  if (String(template) === "cove" && block.id === "lehrbeginn" && !presentation.style.bg) {
-    // Cove's production cover paints this unbadged subtitle in muted ink.
+  if (["cove","sunrise"].includes(String(template)) && block.id === "lehrbeginn" && !presentation.style.bg) {
+    // The production cover paints this unbadged subtitle in muted ink.
     if (!hasUserStyle(block, "color")) presentation.style.color = colors.coverInk || "ink";
     if (!hasUserStyle(block, "opacity")) presentation.style.opacity = 0.68;
   }

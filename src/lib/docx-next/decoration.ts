@@ -160,10 +160,11 @@ export function validateDecoration(shape: DecorationPaint): void {
   )
     throw new Error(`DOCX Next invalid decoration paint layer ${shape.id}`);
   const fill = shape.fill;
+  // A rounded capsule uses the same blur path as a square light motif.
   if (
     shape.blurMm !== undefined &&
     (!Number.isFinite(shape.blurMm) || shape.blurMm <= 0 || shape.blurMm > 20 ||
-      shape.shape !== "circle" || Math.abs(shape.widthMm - shape.heightMm) > 0.001 ||
+      shape.shape !== "circle" ||
       !fill || fill.endColor || fill.stops || fill.radialFade || shape.stroke.widthMm)
   )
     throw new Error(`DOCX Next invalid blurred light motif ${shape.id}`);

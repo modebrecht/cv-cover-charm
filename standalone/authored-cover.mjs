@@ -83,6 +83,38 @@ export function paintAuthoredCover(page, model) {
     Object.assign(art.style,{position:"absolute",top:"0",left:"0",width:"100%",height:mm(108),pointerEvents:"none"});
     page.append(art);
   }
+  if (model.template==="sunrise") {
+    // Main's warm fields, kept in an SVG so browser capture includes the blur.
+    const color=(value,fallback)=>typeof value==="string" && CSS.supports("color",value)
+      ? value.replaceAll("&","&amp;").replaceAll('"',"&quot;").replaceAll("<","&lt;") : fallback;
+    const primary=color(model.colors.primary,"#ff7a59");
+    const secondary=color(model.colors.secondary,"#ffb27a");
+    const accent=color(model.colors.accent,"#f4c76a");
+    const art=document.createElement("img");
+    art.alt="";
+    art.dataset.coverSurface="sunrise";
+    art.setAttribute("aria-hidden","true");
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 297" color-interpolation-filters="sRGB">
+      <defs><linearGradient id="top" gradientUnits="userSpaceOnUse" x1="-10.5" y1="-17.4" x2="220.5" y2="90.4">
+        <stop stop-color="white" stop-opacity=".03"/><stop offset="1" stop-color="white" stop-opacity=".24"/>
+      </linearGradient><linearGradient id="bottom" gradientUnits="userSpaceOnUse" x1="-29.4" y1="223.2" x2="215.4" y2="302.8">
+        <stop stop-color="white" stop-opacity=".08"/><stop offset=".48" stop-color="white" stop-opacity="0"/>
+        <stop offset="1" stop-color="white" stop-opacity=".2"/>
+      </linearGradient><filter id="peach" x="-50%" y="-50%" width="200%" height="200%">
+        <feGaussianBlur stdDeviation="11"/>
+      </filter></defs>
+      <path d="M-12 -14H222V32.46A126.36 54.54 0 0 1 95.64 87H76.92A88.92 38.38 0 0 1 -12 48.62Z" fill="${primary}"/>
+      <path d="M-12 -14H222V32.46A126.36 54.54 0 0 1 95.64 87H76.92A88.92 38.38 0 0 1 -12 48.62Z" fill="url(#top)"/>
+      <rect x="97" y="-32" width="145" height="112" rx="56" fill="${secondary}" opacity=".7" filter="url(#peach)"/>
+      <g opacity=".92" transform="rotate(-1.2 93 222)">
+        <path d="M-29 240A122 18 0 0 1 93 222A122 24 0 0 1 215 246V304H-29Z" fill="${accent}"/>
+        <path d="M-29 240A122 18 0 0 1 93 222A122 24 0 0 1 215 246V304H-29Z" fill="url(#bottom)"/>
+      </g>
+    </svg>`;
+    art.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+    Object.assign(art.style,{position:"absolute",inset:"0 0 auto",width:"100%",height:"100%",pointerEvents:"none"});
+    page.append(art);
+  }
   if (model.template==="cove") {
     // Same masthead and rounded end cap as Main's Cove cover.
     const masthead=document.createElement("div");
@@ -201,7 +233,7 @@ export function paintAuthoredCover(page, model) {
         } else if (st.borderWidth > 0) el.style.boxShadow = `0 0 0 ${mm(st.borderWidth)} ${st.borderColor}`;
       } else if (photo && model.initials && !src) {
         el.textContent = model.initials;
-        if (["brief","serioes","human","warm2","horizon","diagonal","violetPulse","ribbon","cove"].includes(model.template) && st.borderWidth!==0)
+        if (["brief","serioes","human","warm2","horizon","diagonal","violetPulse","ribbon","cove","sunrise"].includes(model.template) && st.borderWidth!==0)
           el.style.border=`${mm(25.4/96)} solid ${st.color}`;
         Object.assign(el.style,{
           display:"grid",placeItems:"center",color:st.color,backgroundColor:st.fill ?? "transparent",
