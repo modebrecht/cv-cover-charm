@@ -9,7 +9,7 @@ const {chromium}=await import(process.env.PLAYWRIGHT_MODULE
   ? pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href : "playwright");
 const browser=await chromium.launch(process.env.CHROMIUM_BIN ? {executablePath:process.env.CHROMIUM_BIN} : {});
 const fixture=citrusQaFixture();
-const templateName=({serioes:"Seriös",human:"Human",brief:"Brief",warm2:"Warm 2",horizon:"Horizon",orbit:"Orbit",diagonal:"Diagonal",violetPulse:"Violet Pulse",ribbon:"Ribbon",cove:"Cove",sunrise:"Sunrise",ledger:"Ledger",prism:"Prism",gallery:"Gallery",edge:"Edge",colorful:"Petrol",studio3:"Studio 3"})[variant];
+const templateName=({serioes:"Seriös",human:"Human",brief:"Brief",warm2:"Warm 2",horizon:"Horizon",orbit:"Orbit",diagonal:"Diagonal",violetPulse:"Violet Pulse",ribbon:"Ribbon",cove:"Cove",sunrise:"Sunrise",ledger:"Ledger",prism:"Prism",gallery:"Gallery",edge:"Edge",colorful:"Petrol",studio3:"Studio 3",studio2:"Studio 2"})[variant];
 const profession=templateName+" Titelblatt Test";
 fixture.cover.template=variant;
 fixture.cover.data.beruf=profession;
@@ -22,6 +22,7 @@ try {
     const p=await browser.newPage({viewport:{width,height:920}});
     const errors=[],outbound=[];
     p.on("pageerror",e=>errors.push(e.message));
+    if (process.env.CV_DIAGNOSTIC) p.on("console",m=>console.log(m.type(),m.text()));
     p.on("request",r=>{if(!r.url().startsWith(url)&&!/^(blob|data):/.test(r.url())) outbound.push(r.url());});
     await p.goto(url);
     await p.locator("#load").setInputFiles({name:variant+".json",mimeType:"application/json",
@@ -39,12 +40,12 @@ try {
     await brief.click();
     await sheet.getByText(profession,{exact:true}).waitFor();
     const render=p.locator('.editor-preview [data-document="cover"]');
-    assert.equal(await render.evaluate(el=>getComputedStyle(el).backgroundColor),({human:"rgb(253, 246, 240)",warm2:"rgb(255, 250, 242)",horizon:"rgb(246, 249, 255)",orbit:"rgb(247, 248, 252)",diagonal:"rgb(248, 250, 252)",violetPulse:"rgb(250, 247, 255)",ribbon:"rgb(250, 251, 247)",cove:"rgb(255, 248, 245)",sunrise:"rgb(255, 248, 242)",ledger:"rgb(247, 244, 238)",prism:"rgb(245, 247, 252)",gallery:"rgb(251, 247, 242)",edge:"rgb(247, 247, 244)",colorful:"rgb(245, 248, 246)",studio3:"rgb(247, 251, 250)"})[variant] ?? "rgb(255, 255, 255)");
+    assert.equal(await render.evaluate(el=>getComputedStyle(el).backgroundColor),({human:"rgb(253, 246, 240)",warm2:"rgb(255, 250, 242)",horizon:"rgb(246, 249, 255)",orbit:"rgb(247, 248, 252)",diagonal:"rgb(248, 250, 252)",violetPulse:"rgb(250, 247, 255)",ribbon:"rgb(250, 251, 247)",cove:"rgb(255, 248, 245)",sunrise:"rgb(255, 248, 242)",ledger:"rgb(247, 244, 238)",prism:"rgb(245, 247, 252)",gallery:"rgb(251, 247, 242)",edge:"rgb(247, 247, 244)",colorful:"rgb(245, 248, 246)",studio3:"rgb(247, 251, 250)",studio2:"rgb(251, 251, 248)"})[variant] ?? "rgb(255, 255, 255)");
     assert.equal(await render.locator('[data-cover-surface="citrus-card"]').count(),0);
     const photo=render.locator('[data-cover-block="foto"]');
     if (photoMode==="photo") {
       assert.ok(await photo.getByRole("img",{name:"Bewerbungsfoto"}).evaluate(img=>img.complete&&img.naturalWidth>0));
-      if (["horizon","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","studio3"].includes(variant)) assert.notEqual(await photo.evaluate(el=>getComputedStyle(el).boxShadow),"none");
+      if (["horizon","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","studio3","studio2"].includes(variant)) assert.notEqual(await photo.evaluate(el=>getComputedStyle(el).boxShadow),"none");
     } else if (["orbit","diagonal"].includes(variant)) {
       assert.equal(await photo.count(),0);
     } else if (!["warm2","horizon"].includes(variant)) {
@@ -66,8 +67,8 @@ try {
       assert.ok(await render.locator('[data-cover-surface="prism"]').evaluate(async el=>{await el.decode();return el.naturalWidth>0;}));
     } else if (variant==="colorful") {
       assert.match(await render.locator('[data-cover-surface="colorful"]').evaluate(el=>getComputedStyle(el).backgroundImage),/^linear-gradient/);
-    } else if (variant==="studio3") {
-      assert.ok(await render.locator('[data-cover-surface="studio3"]').evaluate(async el=>{await el.decode();return el.naturalWidth>0;}));
+    } else if (["studio3","studio2"].includes(variant)) {
+      assert.ok(await render.locator(`[data-cover-surface="${variant}"]`).evaluate(async el=>{await el.decode();return el.naturalWidth>0;}));
     } else if (variant==="edge") {
       assert.ok(await render.locator('[data-cover-surface="edge"]').evaluate(async el=>{await el.decode();return el.naturalWidth>0;}));
     } else if (variant==="gallery") {

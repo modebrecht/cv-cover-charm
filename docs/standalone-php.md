@@ -1006,3 +1006,11 @@ Die gerundete Kopf-Fläche, der feine Rahmen und die Rubriken mit kurzen Teal-Ak
 Main-Web ↔ Standalone-Web: je **6/6** geprüfte Textpositionen bei 390 und 1280 px unter 2 mm (max. **1,17 mm**). Browserdruck ↔ LibreOffice-DOCX: je **9/9** unter 2 mm (max. **1,58 mm** mit Kontaktkopf bzw. **1,49 mm** kompakt). Farbflächen und waagrechte Rubriklinie wurden in Web, PDF und DOCX geprüft; Unterschiede in einzelnen Schriftgrössen und im Schriftsatz bleiben. Standarddossier dreiseitig, Langfall vierseitig mit allen 14 Praxisstationen, auch nach Speichern und Wiederöffnen des DOCX. Petrol-Lebenslauf und Studio-3-Brief sowie 14 Einzeltests grün. Individuelle Anordnungen und Word Desktop sind nicht abgenommen.
 
 **57/117 nutzbare Teile, 19 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Als Nächstes folgt das Studio-2-Titelblatt.
+
+### Studio 2: Titelblatt
+
+Nur das Titelblatt ist freigeschaltet; Studio-2-Lebenslauf und -Motivationsschreiben bleiben ausgenommen. Die zwei 96-mm-Farbflächen, die gerundete gelbe Ecke und der Fotoversatz folgen Main. Die Verläufe entsprechen studio-rework.css und sind in PDF und DOCX erhalten. Beim stock Datum, dessen Buchstaben die Farbgrenze berühren, wird transparentes DOCX-Standardtintenverhalten gegen die dominante gelbe Fläche berechnet; der Entwurf bleibt unverändert.
+
+Geprüft mit demselben Dossier auf Main und Standalone, mit Porträt und mit Initialen, bei 390/1280 px: 8/8 Rahmen je Variante, maximal 0,12 mm. Zehn Farbproben stimmen in Web, Druckansicht, Browser-PDF und LibreOffice überein (max. acht RGB-Stufen). 7/7 editierbare Textanker je Variante innerhalb 2 mm, höchstens 1,04 mm; drei Seiten pro Export und unveränderte Titelblatt-Wortpositionen nach DOCX-Speichern und Wiederöffnen in LibreOffice. Studio-3-Titelblatt-Regressionsprobe und 14 Standalone-Unit-Tests grün; Microsoft Word Desktop und individuelle Studio-2-Layouts nicht geprüft.
+
+**58/117 nutzbare Teile, 19 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Als Nächstes Studio 2 Motivationsschreiben.

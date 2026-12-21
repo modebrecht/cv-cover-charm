@@ -136,6 +136,26 @@ export function paintAuthoredCover(page, model) {
     Object.assign(art.style,{position:"absolute",inset:"0",width:"100%",height:"100%",pointerEvents:"none"});
     page.append(art);
   }
+  if (model.studio2Motifs) {
+    const art=document.createElement("img");
+    art.dataset.coverSurface="studio2";
+    art.alt="";
+    const shapes=model.studio2Motifs.map(({x,y,w,h,radius,angle,base,stops},i)=>{
+      const fill=/^#[0-9a-f]{6}$/i.test(base) ? base : "#16243a";
+      const a=angle*Math.PI/180,dx=Math.sin(a),dy=-Math.cos(a);
+      const half=(Math.abs(dx)*w+Math.abs(dy)*h)/2;
+      const gradient=stops.length ? `<defs><linearGradient id="studio2-g-${i}" gradientUnits="userSpaceOnUse"
+        x1="${x+w/2-half*dx}" y1="${y+h/2-half*dy}" x2="${x+w/2+half*dx}" y2="${y+h/2+half*dy}">
+        ${stops.map(s=>`<stop offset="${s.offsetPct}%" stop-color="#${s.color}"/>`).join("")}
+        </linearGradient></defs>` : "";
+      return gradient+`<path d="M${x},${y} h${w} v${h} h${radius-w} q-${radius},0 -${radius},-${radius} Z"
+        fill="${stops.length ? `url(#studio2-g-${i})` : fill}"/>`;
+    }).join("");
+    art.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="210" height="297" viewBox="0 0 210 297">${shapes}</svg>`);
+    Object.assign(art.style,{position:"absolute",inset:"0",width:"100%",height:"100%",pointerEvents:"none"});
+    page.append(art);
+  }
   if (model.studio3Motifs) {
     // The gold/teal field is clipped by the original sloped canopy.
     // SVG retains both gradient geometry and clipping in the PDF capture.
@@ -333,7 +353,7 @@ export function paintAuthoredCover(page, model) {
         } else if (st.borderWidth > 0) el.style.boxShadow = `0 0 0 ${mm(st.borderWidth)} ${st.borderColor}`;
       } else if (photo && model.initials && !src) {
         el.textContent = model.initials;
-        if (["brief","serioes","human","warm2","horizon","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3"].includes(model.template) && st.borderWidth!==0)
+        if (["brief","serioes","human","warm2","horizon","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2"].includes(model.template) && st.borderWidth!==0)
           el.style.border=`${mm(25.4/96)} solid ${st.color}`;
         Object.assign(el.style,{
           display:"grid",placeItems:"center",color:st.color,backgroundColor:st.fill ?? "transparent",
