@@ -206,13 +206,13 @@ export function paintAuthoredCover(page, model) {
     Object.assign(art.style,{position:"absolute",inset:"0",width:"100%",height:"100%",pointerEvents:"none"});
     page.append(art);
   }
-  if (model.template==="gallery") {
+  if (model.paperMotifs) {
     // Use the same rounded first-page fields as the native export.
     const field=document.createElement("div");
-    field.dataset.coverSurface="gallery";
+    field.dataset.coverSurface=model.template;
     field.setAttribute("aria-hidden","true");
     Object.assign(field.style,{position:"absolute",inset:"0",pointerEvents:"none"});
-    for (const motif of model.galleryMotifs ?? []) {
+    for (const motif of model.paperMotifs) {
       const plane=document.createElement("div");
       Object.assign(plane.style,{position:"absolute",left:mm(motif.xMm),top:mm(motif.yMm),
         width:mm(motif.wMm),height:mm(motif.hMm),opacity:motif.opacity,backgroundColor:motif.color,
@@ -353,7 +353,7 @@ export function paintAuthoredCover(page, model) {
         } else if (st.borderWidth > 0) el.style.boxShadow = `0 0 0 ${mm(st.borderWidth)} ${st.borderColor}`;
       } else if (photo && model.initials && !src) {
         el.textContent = model.initials;
-        if (["brief","serioes","human","warm2","horizon","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2"].includes(model.template) && st.borderWidth!==0)
+        if (["brief","serioes","human","warm2","horizon","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow"].includes(model.template) && st.borderWidth!==0)
           el.style.border=`${mm(25.4/96)} solid ${st.color}`;
         Object.assign(el.style,{
           display:"grid",placeItems:"center",color:st.color,backgroundColor:st.fill ?? "transparent",

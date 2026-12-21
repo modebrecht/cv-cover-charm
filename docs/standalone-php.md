@@ -1030,3 +1030,11 @@ Die rechte Schreibspalte, der graue Signalbereich über dem Kopf, die feine A4-U
 Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textpositionen innerhalb von 2 mm (max. 1,94 mm). Im in LibreOffice gerenderten DOCX lagen je 9/9 Textpositionen innerhalb von 2 mm (mit Kontaktkopf max. 1,72 mm, kompakt max. 1,33 mm). Farbproben und waagrechte Rubriklinien in Web, PDF und DOCX geprüft; einzelne Schrift- und Umbruchdetails bleiben unterschiedlich. Standarddossier 3 Seiten, Langfall 4 Seiten mit allen 14 Praxisstationen, auch nach Speichern und Wiederöffnen. Studio-3-Lebenslauf-Regressionsprobe und 14 Einzeltests grün. Individuelle Layouts und Word Desktop noch nicht abgenommen.
 
 **60/117 nutzbare Teile, 20 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Als Nächstes: Forest-Flow-Titelblatt.
+
+### Forest Flow: Titelblatt
+
+- Das Titelblatt übernimmt die Main-Geometrie und -Farben: durchgehender 16-mm-Rand, gerundetes Teal-Feld mit kurzer Sage-Naht, gerahmtes Rundfoto bzw. Initialen und weisser Lehrbeginn-Text in der grünen Pille. Farbwahl und Elemente bleiben separat bearbeitbar.
+- Main-Web gegen Standalone-Web bei 390 und 1280 px: acht Feldrahmen mit/ohne Foto verglichen; maximale Achsenabweichung 0,13 mm. Der separate Export-Check prüft zehn Farbpunkte, das Foto bzw. Initialen und sieben editierbare Textanker (max. 0,76 mm Browser-Druck ↔ Writer). Beide Testdossiers behalten drei Seiten, auch nach DOCX-Speichern und Wiederöffnen in LibreOffice.
+- Studio-2-Titelblatt-Regression und 14 Modultests bestanden. Word Desktop und Shared Hosting nicht geprüft. Keine Veröffentlichung, keine Änderungen auf Main, Render oder Dev.
+
+**61/117 nutzbare Teile, 20 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Als Nächstes: Forest-Flow-Motivationsschreiben.
