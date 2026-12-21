@@ -411,3 +411,14 @@ footer { color: #455569 }
 .paper-mono-luxe-stock .cv-authored-dated { margin-bottom:calc(1.95 * 100cqw / 210) }
 .paper-mono-luxe-stock .citrus-cv-language { margin-bottom:calc(.87 * 100cqw / 210) }
 .paper-mono-luxe-stock .citrus-cv-bullet { margin-bottom:calc(1.22 * 100cqw / 210) }
+
+/* The default classic Glow flow has airy entries without visible rubric rules. */
+.paper-glow-stock .brief-cv-contact-grid { column-gap:calc(4.8 * 100cqw / 210) }
+.paper-glow-stock .brief-cv-contact { margin-top:calc(.84 * 100cqw / 210); position:relative; top:calc(2.2 * 100cqw / 210) }
+.paper-glow-stock .paper-rubric:not([data-cv-section^="custom:"]) { padding-top:calc(1.35 * 100cqw / 210) }
+.paper-glow-stock .cv-authored-dated { margin-bottom:calc(1.90 * 100cqw / 210) }
+.paper-glow-stock .citrus-cv-language { margin-bottom:calc(.90 * 100cqw / 210) }
+.paper-glow-stock .citrus-cv-bullet { margin-bottom:calc(1.4 * 100cqw / 210) }
+.paper-glow-stock[data-classic-header="compact"] .brief-cv-contact { top:calc(3.3 * 100cqw / 210) }
+.paper-glow-stock[data-classic-header="compact"] .brief-cv-header { margin-bottom:calc(6 * 100cqw / 210) }
+.glow-cv-ground { position:absolute; inset:0; overflow:hidden; pointer-events:none }

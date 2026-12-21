@@ -110,7 +110,7 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false) {
       }
     } else if (fields) {
       group.classList.add("cv-authored-dated");
-      if (standaloneClassicCv(cv.template)) applyCitrusRail(group,["diagonal","studio3","studio2","forestFlow"].includes(cv.template) ? {label:27,gap:5} : citrusDateRailMm);
+      if (standaloneClassicCv(cv.template)) applyCitrusRail(group,["diagonal","studio3","studio2","forestFlow","glow"].includes(cv.template) ? {label:27,gap:5} : citrusDateRailMm);
       const body=node("div","cv-authored-entry-body");
       const date=node("p","paper-line",fields.date);
       date.dataset.cvEntry="date";
@@ -126,7 +126,7 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false) {
       group.append(date,body);
     } else if (standaloneClassicCv(cv.template) && key==="sprachen") {
       group.classList.add("citrus-cv-language");
-      applyCitrusRail(group,["diagonal","studio3","studio2","forestFlow"].includes(cv.template) ? {label:27,gap:5} : citrusLanguageRailMm);
+      applyCitrusRail(group,["diagonal","studio3","studio2","forestFlow","glow"].includes(cv.template) ? {label:27,gap:5} : citrusLanguageRailMm);
       const language=cv.languages?.[i];
       group.append(node("p","paper-line",language?.name),node("p","paper-line",language?.level));
     } else if (standaloneClassicCv(cv.template) && ["staerken","hobbys"].includes(key)) {
@@ -299,6 +299,13 @@ export function paintClassicCv(page,data,cv) {
     page.classList.add("paper-aurora-stock");
     page.dataset.classicHeader=cv.chromePages[0].geometry.effectiveHeaderMode;
   }
+  if (cv.template==="glow") {
+    page.classList.add("paper-glow-cv");
+    page.dataset.classicHeader=cv.chromePages[0].geometry.effectiveHeaderMode;
+    if (cv.sectionGap==null && cv.bodyScale===1 && cv.headingScale===1 &&
+        !Number.isFinite(cv.sectionTitle.sizePx) && !Number.isFinite(cv.sectionTitle.gapPx))
+      page.classList.add("paper-glow-stock");
+  }
   if (cv.template==="monoLuxe") {
     page.classList.add("paper-mono-luxe-cv");
     page.dataset.classicHeader=cv.chromePages[0].geometry.effectiveHeaderMode;
@@ -395,6 +402,11 @@ export function paintClassicCv(page,data,cv) {
   paintHumanPaper(continuation.content);
   paintSunrisePaper(continuation.content);
   paintHorizonPaper(continuation.content,cv.horizonContinuationPaper);
+  if (cv.chromePages[1].glowCvArt) {
+    const ground=node("div","glow-cv-ground");
+    paintGalleryArt(ground,cv.chromePages[1].glowCvArt);
+    continuation.content.append(ground);
+  }
   paintGalleryArt(continuation.content,cv.chromePages[1].studioArt ?? cv.chromePages[1].forestArt ?? cv.chromePages[1].monoLuxeArt ?? cv.chromePages[1].galleryArt ?? cv.chromePages[1].edgeArt ?? cv.chromePages[1].petrolChrome?.art);
   paintChrome(continuation.content,cv.chromePages[1]);
   page.append(continuation);
@@ -402,6 +414,11 @@ export function paintClassicCv(page,data,cv) {
   paintHumanPaper(page);
   paintSunrisePaper(page);
   paintHorizonPaper(page,cv.horizonPaper);
+  if (cv.chromePages[0].glowCvArt) {
+    const ground=node("div","glow-cv-ground");
+    paintGalleryArt(ground,cv.chromePages[0].glowCvArt);
+    page.append(ground);
+  }
   paintGalleryArt(page,cv.chromePages[0].studioArt ?? cv.chromePages[0].forestArt ?? cv.chromePages[0].monoLuxeArt ?? cv.chromePages[0].galleryArt ?? cv.chromePages[0].edgeArt ?? cv.chromePages[0].petrolChrome?.art);
   paintChrome(page,cv.chromePages[0]);
   page.style.fontFamily=cv.font;

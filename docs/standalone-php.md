@@ -1118,3 +1118,11 @@ Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textposit
 - Glow-Titelblatt und Mono-Luxe-Motivationsschreiben erneut exportiert; 14 Modultests bestanden. Word Desktop und Shared Hosting nicht geprüft. Nur Standalone-Branch, nicht live.
 
 **71/117 nutzbare Teile, 23 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Als Nächstes: Glow-Lebenslauf.
+
+### Glow: klassischer Lebenslauf
+
+- Der violette Kopfverlauf, die zwei dezenten Hintergrundflächen und der dünne Rahmen sind in beiden Kopfvarianten sichtbar. Die kompakten Fusszeilen bleiben wie im Original unsichtbar. Standardrubriken sind linksbündig und ohne Linie; explizite Regel-Einstellungen bleiben separat. Die A4-Hintergrundflächen werden im Browserdruck am Seitenrand abgeschnitten, ohne das Textlayout zu skalieren.
+- Main-Web gegen Standalone-Web bei 390 und 1280 px: alle sechs Messpunkte je Kopfvariante höchstens 1,0 mm auseinander. Die Farbproben von Kopf, Papier und Hintergrundflächen stimmen im direkten Screenshot-Vergleich überein (maximal 2 RGB-Stufen Differenz).
+- Standalone-Web gegen editierbares DOCX: in LibreOffice 17/18 Standard-Messpunkte innerhalb von 2 mm. Einzig „Muttersprache“ im kompakten Kopfmodus weicht um 2,07 mm ab. Standard bleibt in Web, PDF und DOCX bei drei Seiten; die lange Version bleibt bei vier Seiten und enthält alle 14 Praktika. DOCX speichert und öffnet in LibreOffice mit unverändertem Text. Glow-Brief und Mono-Luxe-Lebenslauf als Exportregressionen geprüft; 14 Modultests bestanden. Microsoft Word und Shared Hosting noch nicht geprüft.
+
+**72/117 nutzbare Teile, 24 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Als Nächstes: Kolumne (interne Vorlagen-ID `terracotta`).
