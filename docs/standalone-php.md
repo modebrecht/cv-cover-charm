@@ -1328,3 +1328,11 @@ Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textposit
 - Prüfer: `test-blockig-cover-reference.mjs`, `test-brief-cover.mjs` (Vorlage `blockig`, Foto/Initialen), `check-blockig-cover-exports.py`.
 
 **97/117 nutzbare Teile (82,9 %), 32/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Blockig Motivationsschreiben.
+
+### Blockig (blockig): Motivationsschreiben
+
+- Originale 19-mm-Seitenleiste, durchgehender dunkelgrauer Kopf, warmgraue Schreibfläche und orange Fussleiste. Kontakt- und Kompaktmodus bleiben erhalten; verwendet die Main-Geometrie und den nativ editierbaren Quelltextfluss inklusive Empfänger, Datum, Betreff, Brieftext, Signatur und Beilagen. Korrigiert den alten Kontakt-DOCX-Rand von 35 auf die Originalgeometrie 30 mm bei unverändertem Standard.
+- Main-Web ↔ Standalone-Web: 32/32 Textanker innerhalb 2 mm (max. 0,05 mm), 390/1280 px, Kontakt/Kompakt; zehn Farbpositionen je Ansicht identisch. Standalone-Web ↔ editierbares DOCX: 22/22 Textanker innerhalb 2 mm (max. 1,36 mm); exportierte Farben max. 1 RGB-Kanalwert. Drei Seiten je Variante im Browserdruck, Direkt-PDF, DOCX und nach LibreOffice-Speichern/Wiederöffnen, Textpositionen unverändert. Direkter visueller Vergleich bestanden. Edel- und Petrol-Brief erneut exportiert, 14 Modultests bestanden. Word Desktop, Langbrief und vollständige Editorregression offen. Kein Deployment.
+- Prüfer: `test-blockig-letter-reference.mjs`, `test-brief-letter.mjs` (Vorlage `blockig`, Kontakt/Kompakt), `check-blockig-letter-exports.py`.
+
+**98/117 nutzbare Teile (83,8 %), 32/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Blockig Classic-Lebenslauf.
