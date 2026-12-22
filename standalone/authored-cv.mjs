@@ -21,7 +21,7 @@ function applyCitrusRail(group,rail) {
 }
 function cvGroup(title,lines,key,dated,cv,sidebar=false) {
   const gallery=["gallery","edge","colorful"].includes(cv.template);
-  const density=gallery ? .995 : mainDensity;
+  const density=gallery || cv.template==="verlauf2" ? .995 : mainDensity;
   const block = node("div","paper-rubric");
   block.dataset.cvSection = key;
   if (title) {
@@ -59,6 +59,7 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false) {
       borderRadius:mm(3.6)+" 0 0 "+mm(3.6),width:mm(94.5),boxSizing:"border-box",
       backgroundImage:`linear-gradient(90deg,#${cv.verlaufInk.rubricStart},#${cv.verlaufInk.rubricMid} 62%,#${cv.verlaufInk.rubricPaper})`,
     });
+    if (cv.template==="verlauf2") Object.assign(heading.style,{padding:"0 "+mm(2.4),borderRadius:mm(9),backgroundColor:"rgba(31,41,55,.09)",letterSpacing:".12em",fontSize:Number.isFinite(custom.sizePx) ? heading.style.fontSize : px(14*.9*cv.headingScale)});
     if (cv.neonInk) Object.assign(heading.style,{
       color:custom.color ?? "#364152",textTransform:"uppercase",letterSpacing:".12em",
       ...(Number.isFinite(custom.sizePx) ? {} : {fontSize:px(14*.9*cv.headingScale)}),
@@ -125,7 +126,7 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false) {
       }
     } else if (fields) {
       group.classList.add("cv-authored-dated");
-      if (standaloneClassicCv(cv.template)) applyCitrusRail(group,["diagonal","studio3","studio2","forestFlow","glow"].includes(cv.template) ? {label:27,gap:5} : citrusDateRailMm);
+      if (standaloneClassicCv(cv.template)) applyCitrusRail(group,["diagonal","studio3","studio2","forestFlow","glow","verlauf2"].includes(cv.template) ? {label:27,gap:5} : citrusDateRailMm);
       const body=node("div","cv-authored-entry-body");
       const date=node("p","paper-line",fields.date);
       date.dataset.cvEntry="date";
@@ -141,7 +142,7 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false) {
       group.append(date,body);
     } else if (standaloneClassicCv(cv.template) && key==="sprachen") {
       group.classList.add("citrus-cv-language");
-      applyCitrusRail(group,["diagonal","studio3","studio2","forestFlow","glow"].includes(cv.template) ? {label:27,gap:5} : citrusLanguageRailMm);
+      applyCitrusRail(group,["diagonal","studio3","studio2","forestFlow","glow","verlauf2"].includes(cv.template) ? {label:27,gap:5} : citrusLanguageRailMm);
       const language=cv.languages?.[i];
       group.append(node("p","paper-line",language?.name),node("p","paper-line",language?.level));
     } else if (standaloneClassicCv(cv.template) && ["staerken","hobbys"].includes(key)) {
@@ -312,6 +313,10 @@ export function paintClassicCv(page,data,cv) {
   if (cv.template==="aurora" && cv.sectionGap==null && cv.bodyScale===1 && cv.headingScale===1 &&
       !Number.isFinite(cv.sectionTitle.sizePx) && !Number.isFinite(cv.sectionTitle.gapPx)) {
     page.classList.add("paper-aurora-stock");
+    page.dataset.classicHeader=cv.chromePages[0].geometry.effectiveHeaderMode;
+  }
+  if (cv.template==="verlauf2") {
+    page.classList.add("paper-verlauf2-cv");
     page.dataset.classicHeader=cv.chromePages[0].geometry.effectiveHeaderMode;
   }
   if (cv.verlaufInk) {

@@ -1214,3 +1214,11 @@ Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textposit
 - Prüfer: `test-brief-letter.mjs` (Vorlage `verlauf2`, Modi `contact`, `compact`), `test-verlauf2-letter-reference.mjs` (lokale Main-QA-Referenz `renderReferenceLetter`), `check-verlauf2-letter-exports.py`.
 
 **83/117 nutzbare Teile, 27/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Verlauf 2 (Classic-Lebenslauf).
+
+### Verlauf 2: Lebenslauf (Classic)
+
+- Übernimmt den blau-cyanfarbenen Kontaktkopf, den einfarbigen Kompaktkopf, die abgerundete Lesefläche mit dezentem Rahmen und die Original-Rubrikoptik. Die native Word-Ausgabe erhält editierbare Textzeilen, Rubrikflächen mit Restlinien, die Kontaktspalten und den passenden Schriftrhythmus.
+- Main ↔ Standalone bei 390 und 1280 px, Kontakt und Kompakt: 28/28 Textanker innerhalb 2 mm (max. 0,76 mm). Farbmessung anhand der vollständigen A4-Main-Referenz an beiden Standalone-Breiten bestanden. Standalone-Web ↔ editierbares DOCX: 22/22 Textanker innerhalb 2 mm (max. 1,38 mm), 12 Farbmesspunkte pro Standardexport, drei Standardseiten und vier lange Seiten (alle 14 Praxisstationen erhalten) in Browserdruck, Direkt-PDF, DOCX sowie nach Speichern/Wiederöffnen in LibreOffice. Verlauf-CV erneut exportiert, 14 Modultests bestanden. Der Citrus-Editor-Test wartet beim Vorlagenwechsel auf Modern sowohl im unveränderten Vorgängerpaket als auch im neuen Paket vergeblich auf die Modern-Vorschau; der unveränderte Befund bleibt offen. Die vollständige Modern-Regression, Word Desktop, andere CV-Layouts und Shared Hosting bleiben offen. Kein Deployment.
+- Prüfer: `test-verlauf2-cv-reference.mjs`, `test-brief-cv.mjs` (Vorlage `verlauf2`, Kontakt/Kompakt und Standard/Lang), `check-verlauf2-cv-exports.py`.
+
+**84/117 nutzbare Teile (71,8 %), 28/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Verlauf 3 Titelblatt.
