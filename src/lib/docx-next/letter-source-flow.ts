@@ -25,7 +25,7 @@ export function sourceLetterFlowInputIssue(
 ): "rich-text" | "layout" | null {
   const { data, design } = source.letter;
   const profile = registeredAppLetterProfile(template);
-  const standaloneSerifSans = standalone && ["monoLuxe","klassisch","edel"].includes(template) &&
+  const standaloneSerifSans = standalone && ["monoLuxe","klassisch","edel","welle"].includes(template) &&
     design.fontOverride === "sans";
   const standaloneWarm = standalone && template==="freundlich" && ["sans","freundlich"].includes(design.fontOverride ?? design.font);
   if (data.richTextHtml?.trim()) return "rich-text";
@@ -101,7 +101,7 @@ export function composeSourceLetterFlow(
     chrome.headerMode === "contact" && !chrome.headerDifferentFirstPage &&
     !chrome.headerContentOffsetYMm && !chrome.letterRecipientOffsetYMm &&
     !!source.settings.flowPageTops?.letter;
-  const plainStationeryContact = allowStandaloneContact && ["brief", "serioes", "human", "warm2", "horizon", "orbit", "diagonal", "violetPulse", "ribbon", "cove", "sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3","klassisch","freundlich","edel","blockig"].includes(template) &&
+  const plainStationeryContact = allowStandaloneContact && ["brief", "serioes", "human", "warm2", "horizon", "orbit", "diagonal", "violetPulse", "ribbon", "cove", "sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3","klassisch","freundlich","edel","blockig","welle"].includes(template) &&
     chrome.headerMode === "contact" && !chrome.headerDifferentFirstPage &&
     !chrome.headerContentOffsetYMm && !chrome.letterRecipientOffsetYMm &&
     !!source.settings.flowPageTops?.letter;
@@ -146,7 +146,7 @@ export function composeSourceLetterFlow(
     template === "brief"
       ? wordFont(design.font, "Arial")
       : template==="freundlich" && allowStandaloneContact ? wordFont(design.fontOverride ?? design.font,"Arial")
-      : ["monoLuxe","klassisch","edel"].includes(template) && allowStandaloneContact
+      : ["monoLuxe","klassisch","edel","welle"].includes(template) && allowStandaloneContact
         ? wordFont(design.fontOverride ?? "times", "Arial")
         : profile?.font === "times" ? "Times New Roman" : "Arial";
   if (
@@ -281,7 +281,7 @@ export function composeSourceLetterFlow(
       set(p, 10.5, 1.48, 0, calibration?.salutationGapMm ?? 5);
     else if (p.id.startsWith("letter.body.paragraph:")) {
       set(p, 10.5, 1.55);
-      if (calibration?.bodyTrackingPt)
+      if (calibration?.bodyTrackingPt && !(allowStandaloneContact && template==="welle" && expectedFace==="Times New Roman"))
         p.runs.forEach((r) => {
           r.style.trackingPt = (r.style.trackingPt ?? 0) + calibration.bodyTrackingPt;
         });

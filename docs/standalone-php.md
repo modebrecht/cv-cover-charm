@@ -1352,3 +1352,11 @@ Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textposit
 - Prüfer: `test-welle-cover-reference.mjs`, `test-brief-cover.mjs` (Vorlage `welle`, Foto/Initialen, `CV_WELLE_TIMES=1`), `check-welle-cover-exports.py`.
 
 **100/117 nutzbare Teile (85,5 %), 33/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Horizont (welle) Motivationsschreiben.
+
+### Horizont (welle): Motivationsschreiben
+
+- Originale warmweisse Schreibfläche, dunkelblauer Kontakt-/Kompaktkopf und kupferfarbener Fussabschluss. Native editierbare Briefabsätze, Übernahme der ursprünglichen Quelltextgeometrie und Schriftwahl Sans/Times. Im kompakten Times-Modus entfällt eine alte native Laufweitenzugabe, die eine zusätzliche Textzeile verursachte.
+- Main-Web ↔ Standalone-Web: 64/64 Textanker innerhalb 2 mm (max. 0,05 mm), Kontakt/Kompakt, Sans/Times bei 390/1280 px; zehn Farbpositionen je Ansicht identisch. Standalone-Web ↔ editierbares DOCX: 44/44 Textanker innerhalb 2 mm (max. 1,36 mm), Farbproben der Exporte max. 2 RGB-Kanalwerte. In allen vier Varianten drei Seiten, auch nach LibreOffice-Speichern/Wiederöffnen mit identischen Textpositionen. Optischer Vergleich, Blockig-/Edel-Briefexporte und 14 Modultests bestanden. Word Desktop, Langbrief und vollständige Editorregression offen. Kein Deployment.
+- Prüfer: `test-welle-letter-reference.mjs`, `test-brief-letter.mjs` (Vorlage `welle`, Kontakt/Kompakt, `CV_WELLE_TIMES=1`), `check-welle-letter-exports.py`.
+
+**101/117 nutzbare Teile (86,3 %), 33/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Horizont (welle) Classic-Lebenslauf.

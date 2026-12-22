@@ -76,7 +76,7 @@ export function paintChrome(page,letter) {
   paintEdelArt(page,letter.edelChromeArt?.filter(mark=>mark.paintLayer===3));
   const {geometry,chrome,contact,chromeContent,headerHeight,fonts,citrusChrome}=letter;
   const {content}=geometry;
-  const plainStationery=["brief","serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3","klassisch","freundlich","edel","blockig"].includes(letter.design?.template) && !letter.citrusChrome;
+  const plainStationery=["brief","serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3","klassisch","freundlich","edel","blockig","welle"].includes(letter.design?.template) && !letter.citrusChrome;
   const inset=`0 ${mm(content.right)} 0 ${mm(content.left)}`;
   if (geometry.effectiveHeaderMode !== "none" && (!letter.kolumneCvArt || geometry.effectiveHeaderMode!=="compact")) {
     const header=element("div","letter-authored-chrome letter-authored-header");
@@ -394,7 +394,7 @@ export function paintAuthoredLetter(page,letter) {
     span.removeAttribute("style");
     if (color && CSS.supports("color",color)) span.style.color=color;
   }
-  if (["freundlich","edel","blockig"].includes(design.template) && !data.richTextHtml?.trim())
+  if (["freundlich","edel","blockig","welle"].includes(design.template) && !data.richTextHtml?.trim())
     for (const paragraph of parsed.content.querySelectorAll("[data-align]")) paragraph.dataset.align="left";
   body.append(parsed.content);
   text.append(body);
