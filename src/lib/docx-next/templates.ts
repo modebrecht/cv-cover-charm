@@ -4655,7 +4655,7 @@ export const BLOCKIG: TemplateDefinition = {
     stackedBackdrop: true,
     measureCssRoles: true,
     previewAnchorFlow: true,
-    filledBackdropIds: ["decor-top-block", "decor-bottom-block"],
+    filledBackdropIds: ["decor-top-block", "decor-accent-band", "decor-bottom-block"],
   },
   colors: { ink: "111111", accent: "F97316", paper: "F4F4F2" },
   typography: { font: "Arial", bodyPt: 10.5, namePt: 24, headingPt: 12, heroPt: 29 },
