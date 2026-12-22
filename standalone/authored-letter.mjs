@@ -61,7 +61,7 @@ function prismMastheadImage(shapes,height) {
 export function paintChrome(page,letter) {
   const {geometry,chrome,contact,chromeContent,headerHeight,fonts,citrusChrome}=letter;
   const {content}=geometry;
-  const plainStationery=["brief","serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3"].includes(letter.design?.template) && !letter.citrusChrome;
+  const plainStationery=["brief","serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3","klassisch"].includes(letter.design?.template) && !letter.citrusChrome;
   const inset=`0 ${mm(content.right)} 0 ${mm(content.left)}`;
   if (geometry.effectiveHeaderMode !== "none" && (!letter.kolumneCvArt || geometry.effectiveHeaderMode!=="compact")) {
     const header=element("div","letter-authored-chrome letter-authored-header");

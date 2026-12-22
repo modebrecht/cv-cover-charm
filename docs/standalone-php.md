@@ -1255,3 +1255,11 @@ Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textposit
 - Messbasis abgeglichen: `tests/e2e/support/dossier-gallery-shared.ts` definiert 39 Produktvorlagen einschliesslich Warm 3 (aus der aktuellen Auswahl ausgeblendet, für gespeicherte Dossiers weiterhin relevant). Warm 4/5 sind nicht Teil dieser 39er-Galerie; ihre Import-/Legacy-Kompatibilität bleibt zusätzlich zu prüfen. EdelBlockig, Sonnig und Frame sind im Original stillgelegt; keine neue Auswahl dafür. Offene vollständige Produktfamilien nach Editorial: Freundlich, Edel, Blockig, Welle, Pastell, Sonne, Studio, Edel Dark und Warm 3.
 
 **88/117 nutzbare Teile (75,2 %), 29/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Editorial Motivationsschreiben.
+
+### Editorial (klassisch): Motivationsschreiben
+
+- Übernimmt Papierfarbe, goldbraunen Kontakt- und Kompaktkopf sowie Fussband und die feine Original-Rahmenlinie mit dem gespeicherten Motiv-Deckkraftwert. Native Absatzmessung unterstützt die gespeicherte Sans- und die Times-Schrift; die Absatzstruktur bleibt editierbar und der unformatierte Fliesstext linksbündig.
+- Main-Web ↔ Standalone-Web bei 390/1280 px, Kontakt/Kompakt und Sans/Times: 64/64 Textanker innerhalb 2 mm (max. 0,05 mm), zehn Hintergrund-Farbproben je Ansicht identisch. Standalone-Web ↔ editierbares DOCX: 44/44 Textanker innerhalb 2 mm (max. 1,36 mm); drei Seiten in Browserdruck, Direkt-PDF, DOCX und nach LibreOffice-Speichern/Wiederöffnen, exportierte Farbproben max. 1 RGB-Kanalwert. Beide Schriften und Kopfvarianten direkt visuell verglichen. Verlauf-3-Brief und Editorial-Titelblatt erneut exportiert, 14 Modultests bestanden. Modern/Citrus-Regressionsprüfung, Word Desktop und Shared Hosting offen. Kein Deployment.
+- Prüfer: `test-brief-letter.mjs` (Vorlage `klassisch`, Kontakt/Kompakt und `CV_EDITORIAL_TIMES=1`), `test-klassisch-letter-reference.mjs`, `check-klassisch-letter-exports.py`.
+
+**89/117 nutzbare Teile (76,1 %), 29/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Editorial Classic-Lebenslauf.

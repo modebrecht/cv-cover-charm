@@ -25,7 +25,7 @@ export function sourceLetterFlowInputIssue(
 ): "rich-text" | "layout" | null {
   const { data, design } = source.letter;
   const profile = registeredAppLetterProfile(template);
-  const monoLuxeSans = standalone && template === "monoLuxe" &&
+  const standaloneSerifSans = standalone && ["monoLuxe","klassisch"].includes(template) &&
     design.fontOverride === "sans";
   if (data.richTextHtml?.trim()) return "rich-text";
   const customised = [
@@ -49,7 +49,7 @@ export function sourceLetterFlowInputIssue(
     design.template !== template ||
     (template === "brief"
       ? !isBriefWordFont(design.font) || !isBriefWordFont(design.fontOverride ?? design.font)
-      : !monoLuxeSans && (profile ? design.fontOverride : (design.fontOverride ?? design.font)) !==
+      : !standaloneSerifSans && (profile ? design.fontOverride : (design.fontOverride ?? design.font)) !==
         (profile?.font ?? "sans")) ||
     customised ||
     !data.text.trim() ||
@@ -100,7 +100,7 @@ export function composeSourceLetterFlow(
     chrome.headerMode === "contact" && !chrome.headerDifferentFirstPage &&
     !chrome.headerContentOffsetYMm && !chrome.letterRecipientOffsetYMm &&
     !!source.settings.flowPageTops?.letter;
-  const plainStationeryContact = allowStandaloneContact && ["brief", "serioes", "human", "warm2", "horizon", "orbit", "diagonal", "violetPulse", "ribbon", "cove", "sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3"].includes(template) &&
+  const plainStationeryContact = allowStandaloneContact && ["brief", "serioes", "human", "warm2", "horizon", "orbit", "diagonal", "violetPulse", "ribbon", "cove", "sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3","klassisch"].includes(template) &&
     chrome.headerMode === "contact" && !chrome.headerDifferentFirstPage &&
     !chrome.headerContentOffsetYMm && !chrome.letterRecipientOffsetYMm &&
     !!source.settings.flowPageTops?.letter;
@@ -144,7 +144,7 @@ export function composeSourceLetterFlow(
   const expectedFace =
     template === "brief"
       ? wordFont(design.font, "Arial")
-      : template === "monoLuxe" && allowStandaloneContact
+      : ["monoLuxe","klassisch"].includes(template) && allowStandaloneContact
         ? wordFont(design.fontOverride ?? "times", "Arial")
         : profile?.font === "times" ? "Times New Roman" : "Arial";
   if (

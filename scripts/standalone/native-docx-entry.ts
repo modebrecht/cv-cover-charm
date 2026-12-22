@@ -1034,7 +1034,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
         }
       }
       let nativeLetter=buildDossierDocModel(source,{exportPart:"letter"});
-      const plainStationery=["brief","serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3"].includes(letter?.design.template ?? "");
+      const plainStationery=["brief","serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3","klassisch"].includes(letter?.design.template ?? "");
       if (ordinaryContactLetter && plainStationery && letter) {
         const part=nativeLetter.letter;
         const top=letter.geometry.content.top;
@@ -1089,13 +1089,13 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
           ...letter, chrome:{...letter.chrome,headerGradientColor:letter.horizonMasthead ?? letter.chrome.headerGradientColor},
           geometry:hideCompactFooter ? {...letter.geometry,effectiveFooterMode:"none"} : letter.geometry,
         } : letter;
-        const compactStationery=["serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3"].includes(letter.design.template) &&
+        const compactStationery=["serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3","klassisch"].includes(letter.design.template) &&
           letter.geometry.effectiveHeaderMode==="compact" &&
           ["compact","none"].includes(letter.geometry.effectiveFooterMode) &&
           !letter.chrome.headerDifferentFirstPage && !letter.chrome.borderEnabled &&
           !letter.chrome.headerContentOffsetYMm && !letter.chrome.letterRecipientOffsetYMm &&
           !letter.chromeContent.headerTitle && !letter.chromeContent.headerText &&
-          !sourceLetterFlowInputIssue(source,letter.design.template,letter.design.template==="monoLuxe");
+          !sourceLetterFlowInputIssue(source,letter.design.template,["monoLuxe","klassisch"].includes(letter.design.template));
         if (compactStationery) {
           const top=letter.geometry.content.top;
           const openingSource={...source,settings:{...source.settings,
@@ -1103,9 +1103,9 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
           }};
           nativeLetter=buildDossierDocModel(openingSource,{exportPart:"letter"});
           matchNativePlainStationeryPaint(nativeLetter.letter,stationeryPaint,true);
-          composeSourceLetterFlow(nativeLetter.letter,openingSource,letter.design.template,true,false,true,letter.design.template==="monoLuxe");
+          composeSourceLetterFlow(nativeLetter.letter,openingSource,letter.design.template,true,false,true,["monoLuxe","klassisch"].includes(letter.design.template));
         } else if (plainStationery) matchNativePlainStationeryPaint(nativeLetter.letter,stationeryPaint);
-        if (["verlauf2","verlauf3"].includes(letter.design.template) && !sourceLetterFlowInputIssue(source,letter.design.template,true)) {
+        if (["verlauf2","verlauf3","klassisch"].includes(letter.design.template) && !sourceLetterFlowInputIssue(source,letter.design.template,true)) {
           // Main renders plain-text body lines left-aligned. Preserve native
           // rich-text alignment when authored, but do not justify the plain
           // fallback into visibly stretched word spaces for this stationery.
@@ -2968,6 +2968,11 @@ export function modernAuthoredLetter(project: Parameters<typeof modernSidebarPro
           ...(motif.endSlot ? {endColor:resolveColor(motif.endSlot,design.colors).slice(1),angleDeg:motif.angleDeg}: {})},
         stroke:{widthMm:0,color:"000000"},
       })) : undefined;
+  const editorialArt=template==="klassisch" ? [{
+    kind:"decorative-shape" as const,semanticText:false as const,id:"letter.editorial.frame",shape:"rect" as const,
+    xMm:10,yMm:10,widthMm:190,heightMm:277,paintLayer:1,radiusMm:0,
+    opacity:.3*normalizeLetterMotifOpacity(design.bgOpacity),stroke:{color:nativeHex(design.colors.accent,"8A6A3B"),widthMm:.55*25.4/96},
+  }] : undefined;
   const attachments=data.showBeilagen !== false ? visibleLetterAttachments(data) : [];
   return {
     data,design,chrome:verlauf2Gradient ? {...chrome,headerGradientColor:verlauf2Gradient} : chrome,contact,chromeContent,geometry,
@@ -2991,7 +2996,7 @@ export function modernAuthoredLetter(project: Parameters<typeof modernSidebarPro
     header:neonStock && geometry.effectiveHeaderMode==="compact" ? NEON_INTERIOR.band : header,
     footer:neonFooter ? NEON_INTERIOR.band : footer,neonStockContact,
     neonSubject:template==="neon" ? {fontSize:NEON_INTERIOR.subjectPt,color:NEON_INTERIOR.violet} : undefined,
-    horizonMasthead,orbitMasthead,coveChrome,galleryChrome,galleryArt,edgeChrome,edgeArt,petrolChrome,studioArt,forestArt,auroraChrome,auroraFoot,glowChrome,glowQuietFooter,monoLuxeArt,kolumneArt,verlaufLetterArt:verlauf2Art ?? verlaufLetterArt,
+    horizonMasthead,orbitMasthead,coveChrome,galleryChrome,galleryArt,edgeChrome,edgeArt,petrolChrome,studioArt,forestArt,auroraChrome,auroraFoot,glowChrome,glowQuietFooter,monoLuxeArt,kolumneArt,verlaufLetterArt:editorialArt ?? verlauf2Art ?? verlaufLetterArt,
     ledgerChrome:chromeTemplate==="ledger" ? chromeSlots : undefined,
     headerInk:monoLuxeArt && geometry.effectiveHeaderMode==="contact" ? "#ffffff" : forestArt ? (forestContact ? "#ffffff" : letterPalette.ink) : studioArt && geometry.effectiveHeaderMode==="contact" ? "#ffffff" : chrome.headerTextColor ?? (neonStockContact ? "#ffffff" : edgeChrome?.contactPanel ? onColorRoles(header).ink : edgeChrome?.quietHeader ? edgeChrome.ink : galleryChrome?.stockHeader ? galleryChrome.ink : coveChrome && !chrome.headerBackgroundColor && !chrome.headerGradientColor
       ? coveChrome.paper : horizonMasthead || prismChrome ? "#ffffff" : onColorRoles(header).ink),
