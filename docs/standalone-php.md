@@ -1312,3 +1312,11 @@ Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textposit
 - Prüfer: `test-edel-letter-reference.mjs`, `test-brief-letter.mjs` (Vorlage `edel`, Kontakt/Kompakt, `CV_EDEL_TIMES=1`), `check-edel-letter-exports.py`.
 
 **95/117 nutzbare Teile (81,2 %), 31/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Edel Classic-Lebenslauf.
+
+### Edel (edel): Lebenslauf (Classic)
+
+- Originaler warmweisser Goldrahmen, doppelte Haarlinien und kleine Rauten in Kopf/Fuss, dezente Schreibfläche, 90%-Textlayout, Portrait und Kontakt-/Geburtsdatumraster, linksbündige Rubriken mit feinen Linien. Nativ editierbare Absätze und Datumsspalten. Kontakt- und Kompaktkopf behalten ihre Original-Papierfarbe; kurze Praxisstationen werden nativ zusammengehalten.
+- Main-Web ↔ Standalone-Web: 56/56 Textanker innerhalb 2 mm (max. 1,34 mm), 390/1280 px, Kontakt/Kompakt und Sans/Times; 13 Farbpositionen pro Ansicht max. 2 RGB-Kanalwerte. Standalone-Web ↔ editierbares DOCX: 44/44 Textanker innerhalb 2 mm (max. 1,40 mm); Farbproben zwischen Browserdruck, Direkt-PDF, DOCX und LibreOffice-Wiederöffnung max. 2 RGB-Kanalwerte. Alle acht Standard-/Langvarianten behalten drei bzw. vier Seiten und alle 14 Praxisstationen bleiben vollständig erhalten; Wortbestand nach Speichern/Wiederöffnen unverändert. Langseitenwechsel können zwischen Web und DOCX variieren. Standard- und Langansichten optisch geprüft; native Rubriklinien wirken etwas kräftiger. Warm-CV und Edel-Brief erneut exportiert, 14 Modultests bestanden. Word Desktop, vollständige Editorregression, weitere CV-Layouts und Shared Hosting bleiben offen. Kein Deployment.
+- Prüfer: `test-edel-cv-reference.mjs`, `test-brief-cv.mjs` (Vorlage `edel`, Standard/Lang, Kontakt/Kompakt, `CV_EDEL_TIMES=1`), `check-edel-cv-exports.py`.
+
+**96/117 nutzbare Teile (82,1 %), 32/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Blockig Titelblatt.

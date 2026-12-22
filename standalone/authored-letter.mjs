@@ -66,9 +66,9 @@ function paintEdelArt(page,marks) {
         const stroke=mark.stroke.widthMm*100/mark.widthMm;
         const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="${mark.path}" fill="#${mark.fill.color}" stroke="#${mark.stroke.color}" stroke-width="${stroke}" stroke-linejoin="miter"/></svg>`;
         art.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
-        Object.assign(art.style,{position:"absolute",left:mm(mark.xMm),top:mm(mark.yMm),width:mm(mark.widthMm),height:mm(mark.heightMm),pointerEvents:"none"});
+        Object.assign(art.style,{position:"absolute",left:mm(mark.xMm),top:mm(mark.yMm),width:mm(mark.widthMm),height:mm(mark.heightMm),pointerEvents:"none",zIndex:mark.paintLayer>=7?2:undefined});
         page.append(art);
-      } else paintGalleryArt(page,[mark]);
+      } else {paintGalleryArt(page,[mark]); if(mark.paintLayer>=7) page.lastElementChild.style.zIndex="2";}
     }
   }
 

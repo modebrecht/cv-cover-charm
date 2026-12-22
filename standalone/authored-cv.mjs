@@ -50,7 +50,7 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false) {
       marginTop:mm(cv.sectionGap ?? (cv.template==="studio2" ? 1.86 : 1.3)),
     });
     if (cv.template==="freundlich") Object.assign(heading.style,{fontSize:Number.isFinite(custom.sizePx) ? heading.style.fontSize : px(14*.9*cv.headingScale),marginTop:mm((cv.sectionGap ?? 1.2)*.9),marginBottom:mm(.44),letterSpacing:"0",color:custom.color ?? "#1f2937"});
-    if (cv.template==="klassisch") Object.assign(heading.style,{fontSize:Number.isFinite(custom.sizePx) ? heading.style.fontSize : px(14*.9*cv.headingScale),marginTop:mm((cv.sectionGap ?? 1.2)*.9),marginBottom:mm(.44),letterSpacing:".04em"});
+    if (["klassisch","edel"].includes(cv.template)) Object.assign(heading.style,{fontSize:Number.isFinite(custom.sizePx) ? heading.style.fontSize : px(14*.9*cv.headingScale),marginTop:mm((cv.sectionGap ?? 1.2)*.9),marginBottom:mm(.44),letterSpacing:".04em"});
     if (cv.template==="monoLuxe") Object.assign(heading.style,{
       ...(Number.isFinite(custom.sizePx) ? {} : {fontSize:px(14*cv.headingScale)}),
       color:custom.color ?? cv.palette.ink,fontFamily:'Georgia,"Times New Roman",serif',
@@ -287,8 +287,8 @@ export function paintAuthoredCv(page,data,cv) {
 export function paintClassicCv(page,data,cv) {
   const citrus=cv.template==="citrus";
   page.classList.add("paper-cv-authored",citrus ? "paper-citrus-cv" : "paper-brief-cv");
-  const serioes=cv.template==="freundlich" || cv.template==="klassisch" || cv.template==="serioes" || cv.template==="human" || cv.template==="warm2" || cv.template==="ledger" || cv.template==="prism";
-  if (["klassisch","freundlich"].includes(cv.template)) {page.classList.add("paper-"+cv.template+"-cv");page.dataset.classicHeader=cv.chromePages[0].geometry.effectiveHeaderMode;}
+  const serioes=cv.template==="edel" || cv.template==="freundlich" || cv.template==="klassisch" || cv.template==="serioes" || cv.template==="human" || cv.template==="warm2" || cv.template==="ledger" || cv.template==="prism";
+  if (["klassisch","freundlich","edel"].includes(cv.template)) {page.classList.add("paper-"+cv.template+"-cv");page.dataset.classicHeader=cv.chromePages[0].geometry.effectiveHeaderMode;}
   if (cv.template==="violetPulse") {
     page.classList.add("paper-violet-cv");
     page.style.setProperty("--violet-cv-frame",cv.palette.accent);
@@ -406,7 +406,7 @@ export function paintClassicCv(page,data,cv) {
     const art=node("div","citrus-cv-surface");
     art.setAttribute("aria-hidden","true");
     page.append(art);
-  } else page.style.backgroundColor=cv.palette.paper;
+  } else page.style.backgroundColor=cv.edelOuterPaper ?? cv.palette.paper;
   page.dataset.cvContinuation=JSON.stringify(cv.continuationGeometry);
   function paintHumanPaper(target) {
     if (!cv.humanMotifs?.length) return;
