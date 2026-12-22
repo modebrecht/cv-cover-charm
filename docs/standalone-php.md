@@ -1222,3 +1222,11 @@ Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textposit
 - Prüfer: `test-verlauf2-cv-reference.mjs`, `test-brief-cv.mjs` (Vorlage `verlauf2`, Kontakt/Kompakt und Standard/Lang), `check-verlauf2-cv-exports.py`.
 
 **84/117 nutzbare Teile (71,8 %), 28/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Verlauf 3 Titelblatt.
+
+### Verlauf 3: Titelblatt
+
+- Verwendet die Original-Transformationen und den warmen 162°-Berry-Orange-Verlauf mit zwei weichgezeichneten Lichtflächen (eigene Palette und eigene Positionen). Die gemeinsame Verlauf-2/3-Implementierung zeichnet nur den Hintergrund als lokales SVG; Text und Foto bleiben unabhängig und editierbar.
+- Main-Web ↔ Standalone-Web bei 390/1280 px, mit Foto und Initialen: 32/32 Rahmen innerhalb 2 mm (max. 0,10 mm pro Achse), acht Farbproben je Ansicht (max. 6 RGB-Kanalwerte). Standalone-Web ↔ editierbares DOCX: 21/21 Textanker innerhalb 2 mm (max. 1,11 mm). Web-Druck, Direkt-PDF, DOCX und LibreOffice-Wiederöffnung jeweils drei Seiten, Farbproben max. 3 RGB-Kanalwerte, beide Varianten direkt visuell geprüft. Verlauf-2-Titelblatt erneut importiert, gewechselt und exportiert. 14 Modultests bestanden. Die bereits dokumentierte Modern/Citrus-Regressionsprüfung, Word Desktop und Shared Hosting bleiben offen. Kein Deployment.
+- Prüfer: `test-brief-cover.mjs` (Vorlage `verlauf3`, Modi `photo`, `none`), `test-verlauf3-cover-reference.mjs` (Main-QA-Referenz `edd62e18`), `check-verlauf3-cover-exports.py`.
+
+**85/117 nutzbare Teile (72,6 %), 28/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Verlauf 3 Motivationsschreiben.

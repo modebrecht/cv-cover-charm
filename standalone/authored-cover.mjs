@@ -35,18 +35,20 @@ export function paintAuthoredCover(page, model) {
     page.append(field);
   }
   if (model.verlauf2Motifs) {
-    // Main's registered 148-degree CSS gradient and two soft white lights.
+    // Main's registered CSS gradient and two soft white lights.
     // Use a self-contained SVG so the browser PDF captures the same blur.
     const [base,...lights]=model.verlauf2Motifs;
     const hex=(value,fallback)=>/^#[0-9a-f]{6}$/i.test(value ?? "") ? value : fallback;
-    const primary=hex(model.colors.primary,"#2447b8"),secondary=hex(model.colors.secondary,"#35b7c8"),accent=hex(model.colors.accent,"#9be7e5");
-    const mixed="#"+[1,3,5].map(i=>Math.round(.36*parseInt(secondary.slice(i,i+2),16)+.64*parseInt(accent.slice(i,i+2),16)).toString(16).padStart(2,"0")).join("");
+    const warm=model.template==="verlauf3";
+    const primary=hex(model.colors.primary,warm ? "#7b315d" : "#2447b8"),secondary=hex(model.colors.secondary,warm ? "#e77b52" : "#35b7c8"),accent=hex(model.colors.accent,warm ? "#f4bb8a" : "#9be7e5");
+    const blend=warm ? .4717 : .36;
+    const mixed="#"+[1,3,5].map(i=>Math.round(blend*parseInt(secondary.slice(i,i+2),16)+(1-blend)*parseInt(accent.slice(i,i+2),16)).toString(16).padStart(2,"0")).join("");
     const angle=base.angleDeg*Math.PI/180,dx=Math.sin(angle),dy=-Math.cos(angle),span=(Math.abs(dx)*210+Math.abs(dy)*297)/2;
     const filters=lights.map((m,i)=>'<filter id="light'+i+'" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="'+m.blurMm+'"/></filter>').join("");
     const blobs=lights.map((m,i)=>'<ellipse cx="'+(m.xFraction*210+m.widthFraction*105)+'" cy="'+(m.topMm+m.heightMm/2)+'" rx="'+m.widthFraction*105+'" ry="'+m.heightMm/2+'" fill="#fff" opacity="'+m.opacity+'" filter="url(#light'+i+')"/>').join("");
-    const svg='<svg xmlns="http://www.w3.org/2000/svg" width="210" height="297" viewBox="0 0 210 297" color-interpolation-filters="sRGB"><defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="'+(105-dx*span)+'" y1="'+(148.5-dy*span)+'" x2="'+(105+dx*span)+'" y2="'+(148.5+dy*span)+'"><stop offset="2%" stop-color="'+primary+'"/><stop offset="68%" stop-color="'+secondary+'"/><stop offset="100%" stop-color="'+mixed+'"/></linearGradient>'+filters+'</defs><rect width="210" height="297" fill="url(#g)"/>'+blobs+'</svg>';
+    const svg='<svg xmlns="http://www.w3.org/2000/svg" width="210" height="297" viewBox="0 0 210 297" color-interpolation-filters="sRGB"><defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="'+(105-dx*span)+'" y1="'+(148.5-dy*span)+'" x2="'+(105+dx*span)+'" y2="'+(148.5+dy*span)+'"><stop offset="'+(warm ? 0 : 2)+'%" stop-color="'+primary+'"/><stop offset="'+(warm ? 72 : 68)+'%" stop-color="'+secondary+'"/><stop offset="100%" stop-color="'+mixed+'"/></linearGradient>'+filters+'</defs><rect width="210" height="297" fill="url(#g)"/>'+blobs+'</svg>';
     const field=document.createElement("img");
-    field.dataset.coverSurface="verlauf2";
+    field.dataset.coverSurface=model.template;
     field.alt="";
     field.setAttribute("aria-hidden","true");
     field.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
@@ -403,7 +405,7 @@ export function paintAuthoredCover(page, model) {
         if (photo && model.photoFrame) {
           const width=st.borderWidth ?? model.photoFrame.widthMm;
           const gap=model.photoFrame.gapMm;
-          if (width>0 && ["neon","verlauf","verlauf2"].includes(model.template)) {
+          if (width>0 && ["neon","verlauf","verlauf2","verlauf3"].includes(model.template)) {
             // The direct PDF renderer drops outer box shadows. Draw the
             // accent ring as an actual border behind the clipped photo.
             const ring=document.createElement("div");
@@ -421,7 +423,7 @@ export function paintAuthoredCover(page, model) {
         } else if (st.borderWidth > 0) el.style.boxShadow = `0 0 0 ${mm(st.borderWidth)} ${st.borderColor}`;
       } else if (photo && model.initials && !src) {
         el.textContent = model.initials;
-        if (["brief","serioes","human","warm2","horizon","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2"].includes(model.template) && st.borderWidth!==0)
+        if (["brief","serioes","human","warm2","horizon","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3"].includes(model.template) && st.borderWidth!==0)
           el.style.border=`${mm(25.4/96)} solid ${st.color}`;
         Object.assign(el.style,{
           display:"grid",placeItems:"center",color:st.color,backgroundColor:st.fill ?? "transparent",
