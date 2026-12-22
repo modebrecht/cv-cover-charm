@@ -143,8 +143,13 @@ export function coverTextPresentationForDocx(
     if (!hasUserStyle(block, "color")) presentation.style.color = colors.coverInk || "ink";
     if (!hasUserStyle(block, "opacity")) presentation.style.opacity = 0.68;
   }
-  if (template === "verlauf" && block.id === "lehrbeginn" && presentation.style.bg)
+  if (template === "verlauf" && block.id === "lehrbeginn" && presentation.style.bg) {
     presentation.style.bg = "#ffffff";
+    // The filled pill keeps the Main cover's muted-role group alpha. The
+    // editable Word badge composites it against the measured gradient.
+    if (!hasUserStyle(block, "opacity"))
+      presentation.style.opacity = dossierThemeFor(template).typography.mutedOpacity;
+  }
   // These Fresh heroes default to left alignment in CSS; explicit saved
   // element alignment still wins in the editor and native export.
   if (

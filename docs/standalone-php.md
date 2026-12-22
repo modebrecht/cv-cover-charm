@@ -1174,3 +1174,11 @@ Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textposit
 - Prüfer: `test-shell-against-main.mjs` (Variante `neon-cv`), `test-brief-cv.mjs` (Vorlage `neon`), `check-neon-cv-exports.py`.
 
 **78/117 nutzbare Teile, 26/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Verlauf (`verlauf`).
+
+### Verlauf: Titelblatt
+
+- Übernimmt den Originalverlauf über die ganze Seite, die beiden editierbaren Hintergrundkreise und den Bildrahmen. Die Lehrbeginn-Pille bleibt unabhängig von der Farbe der Kreise weiss und behält die dezente Transparenz aus Main; im nativen DOCX wird ihre Hintergrundfarbe vorab mit dem Verlauf verrechnet.
+- Mit Bild und mit Initialen bei 390 und 1280 px gegen Main geprüft: je 8/8 Rahmen, maximal 0,12 mm pro Achse. Web, Direkt-PDF und editierbares DOCX auf Farbproben geprüft. 21/21 Textanker innerhalb von 2 mm beim Vergleich Standalone-Web ↔ DOCX (maximal 0,97 mm). Beide Testdossiers bleiben dreiseitig; Text und Positionen in LibreOffice nach Speichern und erneutem Öffnen unverändert. Neon- und Brief-Titelblatt als Regression geprüft; 14 Modultests bestanden. Kein Word-Desktop-Test, kein Deployment.
+- Prüfer: `test-shell-against-main.mjs`, `test-brief-cover.mjs` (Vorlage `verlauf`, Modi `photo` und `none`), `check-verlauf-cover-exports.py`.
+
+**79/117 nutzbare Teile, 26/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Verlauf-Motivationsschreiben.

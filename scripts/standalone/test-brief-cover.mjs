@@ -9,7 +9,7 @@ const {chromium}=await import(process.env.PLAYWRIGHT_MODULE
   ? pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href : "playwright");
 const browser=await chromium.launch(process.env.CHROMIUM_BIN ? {executablePath:process.env.CHROMIUM_BIN} : {});
 const fixture=citrusQaFixture();
-const templateName=({serioes:"Seriös",human:"Human",brief:"Brief",warm2:"Warm 2",horizon:"Horizon",orbit:"Orbit",diagonal:"Diagonal",violetPulse:"Violet Pulse",ribbon:"Ribbon",cove:"Cove",sunrise:"Sunrise",ledger:"Ledger",prism:"Prism",gallery:"Gallery",edge:"Edge",colorful:"Petrol",studio3:"Studio 3",studio2:"Studio 2",forestFlow:"Forest Flow",aurora:"Aurora",monoLuxe:"Mono Luxe",glow:"Glow",terracotta:"Kolumne",neon:"Neon"})[variant];
+const templateName=({serioes:"Seriös",human:"Human",brief:"Brief",warm2:"Warm 2",horizon:"Horizon",orbit:"Orbit",diagonal:"Diagonal",violetPulse:"Violet Pulse",ribbon:"Ribbon",cove:"Cove",sunrise:"Sunrise",ledger:"Ledger",prism:"Prism",gallery:"Gallery",edge:"Edge",colorful:"Petrol",studio3:"Studio 3",studio2:"Studio 2",forestFlow:"Forest Flow",aurora:"Aurora",monoLuxe:"Mono Luxe",glow:"Glow",terracotta:"Kolumne",neon:"Neon",verlauf:"Verlauf"})[variant];
 const profession=templateName+" Titelblatt Test";
 fixture.cover.template=variant;
 fixture.cover.data.beruf=profession;
@@ -53,11 +53,6 @@ try {
     }
     if (variant==="brief") {
       assert.equal(await render.locator('[data-cover-block="trenner"]').count(),0);
-      const gradients=render.locator('img[data-cover-paint="neon-gradient"]');
-      assert.equal(await gradients.count(),3);
-      await gradients.evaluateAll(images=>Promise.all(images.map(image=>image.decode())));
-      assert.equal(await render.locator('[data-cover-paint="neon-photo-ring"]').count(),photoMode==="photo" ? 1 : 0);
-      if (photoMode==="none") assert.equal(await photo.textContent(),"LM");
     } else if (variant==="human") {
       for (const id of ["decor-organic-top","decor-organic-bottom"]) {
         const shape=render.locator(`[data-cover-block="${id}"]`);
@@ -76,6 +71,12 @@ try {
       assert.ok(await render.locator(`[data-cover-surface="${variant}"]`).evaluate(async el=>{await el.decode();return el.naturalWidth>0;}));
     } else if (variant==="edge") {
       assert.ok(await render.locator('[data-cover-surface="edge"]').evaluate(async el=>{await el.decode();return el.naturalWidth>0;}));
+    } else if (variant==="verlauf") {
+      const surface=render.locator('[data-cover-surface="verlauf"]');
+      assert.match(await surface.evaluate(el=>getComputedStyle(el).backgroundImage),/^linear-gradient\(160deg/);
+      assert.equal(await render.locator('[data-cover-block="lehrbeginn"] span').first().evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(255, 255, 255)");
+      assert.equal(await render.locator('[data-cover-block^="decor-soft-circle-"]').count(),2);
+      if (photoMode==="none") assert.equal(await photo.textContent(),"LM");
     } else if (variant==="neon") {
       assert.equal(await render.locator('[data-cover-block="trenner"]').count(),0);
       const gradients=render.locator('img[data-cover-paint="neon-gradient"]');
