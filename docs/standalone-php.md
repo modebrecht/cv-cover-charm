@@ -1296,3 +1296,11 @@ Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textposit
 - Prüfer: `test-freundlich-cv-reference.mjs`, `test-brief-cv.mjs` (Vorlage `freundlich`, Standard/Lang, Kontakt/Kompakt, `CV_WARM_CABIN=1`), `check-freundlich-cv-exports.py`, separates Cabin-QA-Hilfsskript.
 
 **93/117 nutzbare Teile (79,5 %), 31/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Edel Titelblatt.
+
+### Edel (edel): Titelblatt
+
+- Originale warmweisse Papierfläche, zwei feine Goldrahmen, runder Foto-/Initialenrahmen, unveränderte Blockgeometrie und aus Main übernommene typografische Rollen (goldene Kopfzeile, kräftiger Berufstitel, Namens- und Kontaktbereiche). Gespeicherte Sans- und Times-Schriften bleiben erhalten; Text und Foto sind in Word unabhängig bearbeitbar.
+- Main-Web ↔ Standalone-Web bei 390/1280 px, Sans/Times, Foto/Initialen: 64/64 Rahmen innerhalb 2 mm (max. 0,10 mm pro Achse), acht Farbpositionen je Ansicht identisch. Standalone-Web ↔ editierbares DOCX: 50/50 Textanker innerhalb 2 mm (max. 1,12 mm). Alle vier Varianten drei Seiten im Browserdruck, Direkt-PDF, DOCX und nach LibreOffice-Speichern/Wiederöffnen, Textpositionen nach Wiederöffnung identisch. Direkter visueller Vergleich: dünne innere Rahmenlinie wird im nativen PDF etwas anders antialiasiert, Farbproben max. 18 RGB-Kanalwerte an dieser Linie, sonst max. 1. Warm- und Editorial-Titelblatt erneut exportiert, 14 Modultests bestanden. Word Desktop und vollständige Editorregression offen. Kein Deployment.
+- Prüfer: `test-edel-cover-reference.mjs`, `test-brief-cover.mjs` (Vorlage `edel`, Foto/Initialen, `CV_EDEL_TIMES=1`), `check-edel-cover-exports.py`.
+
+**94/117 nutzbare Teile (80,3 %), 31/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Edel Motivationsschreiben.

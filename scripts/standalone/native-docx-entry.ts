@@ -123,8 +123,8 @@ async function measureSupportedNativeCover(cover:DossierAppSnapshot["cover"]) {
     (cover.data.showBetriebOnCover!==false || !["empfaenger","anTitel"].includes(block.id)) &&
     (cover.data.showBeilagenOnCover!==false || !["beilagen","beilagenTitel"].includes(block.id)));
   try {
-    const fonts=await prepareBriefFontProfile(visible,["freundlich","klassisch","serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3"].includes(cover.template)
-      ? (cover.template==="neon" ? [300,400,500,600,650,700,800] : [400,500,600,650,700,800]) : [400,600,650,700,800],{allowItalic:cover.template==="human" || cover.template==="klassisch",fontKey:cover.template==="klassisch" && visible.every(b=>b.style.font==="times") ? "times" : cover.template==="freundlich" && visible.every(b=>b.style.font==="freundlich") ? "freundlich" : "sans",allowInlineTitle:["freundlich","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","verlauf2","verlauf3"].includes(cover.template)});
+    const fonts=await prepareBriefFontProfile(visible,["freundlich","klassisch","edel","serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3"].includes(cover.template)
+      ? (cover.template==="neon" ? [300,400,500,600,650,700,800] : [400,500,600,650,700,800]) : [400,600,650,700,800],{allowItalic:cover.template==="human" || ["klassisch","edel"].includes(cover.template),fontKey:["klassisch","edel"].includes(cover.template) && visible.every(b=>b.style.font==="times") ? "times" : cover.template==="freundlich" && visible.every(b=>b.style.font==="freundlich") ? "freundlich" : "sans",allowInlineTitle:["freundlich","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","verlauf2","verlauf3"].includes(cover.template)});
     try {
       fonts.verify();
       const packet=captureCoverTextMetrics(measured,cover.fontScale,fonts.profile);
@@ -829,7 +829,7 @@ function addClassicRubricRules(
 export async function renderModernSidebarProbe(project: Parameters<typeof modernSidebarProbeSnapshot>[0]) {
   const issues: string[] = [];
   const source = modernSidebarProbeSnapshot(project);
-  if (source.cover.template==="klassisch") {
+  if (["klassisch","edel"].includes(source.cover.template)) {
     // Original CSS uppercases the two footer labels, even for an imported font.
     source.cover={...source.cover,blocks:source.cover.blocks.map(block=>
       ["kontaktTitel","beilagenTitel"].includes(block.id) ? {...block,style:{...block.style,uppercase:true,tracking:0}} : block)};
@@ -2614,7 +2614,7 @@ export function modernAuthoredCover(raw: unknown) {
       ?.filter(motif=>motif.shape==="path" && motif.path && motif.fillSlot)
       .map(motif=>({xMm:motif.xFraction*210,yMm:motif.topMm,wMm:motif.widthFraction*210,
         hMm:motif.heightMm,path:motif.path!,color:resolveColor(motif.fillSlot!,colors)})) : undefined,
-    photoFrame:["freundlich","klassisch","horizon","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3"].includes(cover.template) ? {
+    photoFrame:["freundlich","klassisch","edel","horizon","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3"].includes(cover.template) ? {
       gapMm:FRAME.GAP_PX*25.4/96*(cover.template==="sunrise" || String(cover.template)==="studio3" ? .8 : cover.template==="ledger" ? .78 : ["prism","studio2"].includes(cover.template) ? .82 : ["monoLuxe","glow","verlauf2","verlauf3"].includes(cover.template) ? (registeredAppCoverProfile(cover.template)?.photoTransform?.scale ?? 1) : 1),
       widthMm:FRAME.PHOTO_WIDTH*(cover.template==="sunrise" || String(cover.template)==="studio3" ? .8 : cover.template==="ledger" ? .78 : ["prism","studio2"].includes(cover.template) ? .82 : cover.template==="verlauf2" ? .8 : cover.template==="verlauf3" ? .81 : 1),
     } : null,
@@ -2629,7 +2629,7 @@ export function modernAuthoredCover(raw: unknown) {
       const photo=block.kind==="photo" ? visualProfile?.photoTransform : undefined;
       const y=baseY+(horizon ? (block.id==="name" ? -10 : ["beruf","lehrbeginn"].includes(block.id) ? -8 : 0) : t?.yMm ?? photo?.yMm ?? 0);
       const role = cover.template === "citrus" ? coverTextRole(block) : undefined;
-      const cssText=["freundlich","colorful","forestFlow","terracotta","neon","verlauf","verlauf2","verlauf3"].includes(cover.template) && block.kind==="text"
+      const cssText=["freundlich","edel","colorful","forestFlow","terracotta","neon","verlauf","verlauf2","verlauf3"].includes(cover.template) && block.kind==="text"
         ? (cover.template==="colorful" ? coverTextPresentation : coverTextPresentationForDocx)(block,cover.template,colors) : undefined;
       const st = cssText
         ? {...cssText.style,opacity:cssText.style.opacity*cssText.paintOpacity}
@@ -2646,7 +2646,7 @@ export function modernAuthoredCover(raw: unknown) {
         }
       }
       if (["verlauf2","verlauf3"].includes(cover.template) && block.kind==="text" && ["eyebrow","ortDatum","kicker","beruf","name","anTitel","empfaenger"].includes(block.id)) st.color="#ffffff";
-      if (cover.template==="klassisch" && ["kontaktTitel","beilagenTitel"].includes(block.id)) {st.uppercase=true;st.tracking=0;}
+      if (["klassisch","edel"].includes(cover.template) && ["kontaktTitel","beilagenTitel"].includes(block.id)) {st.uppercase=true;st.tracking=0;}
       if ((horizon || cover.template==="forestFlow") && block.id==="lehrbeginn" && st.bg) st.bgRadius=9999;
       let textWrap: "balance" | "pretty" | undefined;
       let whiteSpace: "pre-line" | undefined;
