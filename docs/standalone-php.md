@@ -1238,3 +1238,11 @@ Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textposit
 - Prüfer: `test-brief-letter.mjs` (Vorlage `verlauf3`, Kontakt/Kompakt), `test-verlauf3-letter-reference.mjs` (Main-QA-Referenz `edd62e18`), `check-verlauf3-letter-exports.py`.
 
 **86/117 nutzbare Teile (73,5 %), 28/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Verlauf 3 Classic-Lebenslauf.
+
+### Verlauf 3: Lebenslauf (Classic)
+
+- Gemeinsame Verlauf-2/3-Classic-Struktur mit Original-Warmfarben, Berry-Orange-Kontaktkopf, Berry-Kompaktkopf, Pfirsich-Fuss, rundem Leseflächenrahmen und den Original-Rubriken. Die CV-Zeilen bleiben im DOCX editierbar.
+- Main-Web ↔ Standalone-Web bei 390/1280 px, Kontakt und Kompakt: 28/28 Textanker innerhalb 2 mm (max. 0,76 mm); 12 Farbpositionen je Ansicht mit der vollständigen A4-Main-Referenz geprüft. Standalone-Web ↔ editierbares DOCX: 22/22 Textanker innerhalb 2 mm (max. 1,38 mm). Standard drei Seiten und Langdossier vier Seiten in Web-Druck, Direkt-PDF und LibreOffice-DOCX, jeweils auch nach Speichern und Wiederöffnen; alle 14 Praxisstationen erhalten. Farbproben und direkte visuelle Prüfung beider Kopfvarianten bestanden. Verlauf-2-CV und Verlauf-3-Brief erneut exportiert, 14 Modultests grün. Die dokumentierte Modern/Citrus-Regressionsprüfung, Word Desktop, andere CV-Layouts und Shared Hosting bleiben offen. Kein Deployment.
+- Prüfer: `test-verlauf3-cv-reference.mjs`, `test-brief-cv.mjs` (Vorlage `verlauf3`, Kontakt/Kompakt und Standard/Lang), `check-verlauf3-cv-exports.py`.
+
+**87/117 nutzbare Teile (74,4 %), 29/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Klassisch Titelblatt.
