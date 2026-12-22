@@ -1142,3 +1142,11 @@ Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textposit
 - Standalone-Web gegen DOCX (LibreOffice): 20/20 Anker innerhalb von 2 mm (maximal 1,36 mm mit Kontaktkopf, 0,23 mm kompakt). Beide Dossiers bleiben in PDF und DOCX dreiseitig. Der Text bleibt beim Speichern und erneuten Öffnen in LibreOffice erhalten. Kolumne-Titelblatt und Glow-Motivationsschreiben erneut exportiert, 14 Modultests bestanden. Kein Word-Desktop- oder Shared-Hosting-Test, kein Deployment.
 
 **74/117 nutzbare Teile, 24 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Als Nächstes: Kolumne-Lebenslauf.
+
+### Kolumne: Lebenslauf (Classic)
+
+- Übernimmt die dunkle 70-mm-Spalte, den Kontaktkopf in Terracotta bzw. die unsichtbare kompakte Kopffläche und die linksbündigen Rubriken. Adresse, Telefon, E-Mail und Geburtsdatum bleiben im editierbaren Personenblock. Sidebar- und frei positionierte CV-Varianten sind damit nicht abgenommen.
+- Dieselben Beispieldaten gegen Main bei 390 und 1280 px geprüft: 24/24 gemessene Textpositionen innerhalb von 2 mm, grösster Abstand 1,02 mm. Rail, Kopf und Papier in Screenshots verglichen. Standalone-Web ↔ DOCX in LibreOffice: 20/20 Anker innerhalb 2 mm, maximal 1,90 mm. Direkt-PDF, Browserdruck und DOCX behalten sowohl mit Kontaktkopf als auch kompakt 3 Seiten im Standard und 4 im langen Beispiel. Alle 14 Praxisstationen im langen Web-/DOCX-Beispiel erhalten. Native Dokumente in LibreOffice gespeichert und erneut geöffnet. Kolumne-Brief und Glow-CV erneut exportiert; 14 Modultests grün. Kein Word-Desktop-Test, kein Deployment.
+- Prüfer: `scripts/standalone/test-shell-against-main.mjs` mit `terracotta-cv`, `test-brief-cv.mjs` mit `terracotta`, `check-kolumne-cv-exports.py`.
+
+**75/117 nutzbare Teile, 25/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: die nächste noch nicht abgedeckte Vorlagenfamilie, danach Varianten und Gesamtabnahme.

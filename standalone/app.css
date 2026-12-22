@@ -422,3 +422,10 @@ footer { color: #455569 }
 .paper-glow-stock[data-classic-header="compact"] .brief-cv-contact { top:calc(3.3 * 100cqw / 210) }
 .paper-glow-stock[data-classic-header="compact"] .brief-cv-header { margin-bottom:calc(6 * 100cqw / 210) }
 .glow-cv-ground { position:absolute; inset:0; overflow:hidden; pointer-events:none }
+
+/* Kolumne Classic retains the left rail and continuous, sentence-case rules. */
+.paper-kolumne-cv .citrus-cv-name { font-family:"Helvetica Neue",Helvetica,Arial,ui-sans-serif,system-ui,sans-serif }
+.paper-kolumne-stock .paper-rubric { margin-bottom:calc(-.5 * 100cqw / 210) }
+.paper-kolumne-stock .brief-cv-header { margin-bottom:calc(3.7 * 100cqw / 210) }
+.paper-kolumne-stock .letter-authored-header [data-letter-block="header"] { margin-top:calc(2.7 * 100cqw / 210) }
+.paper-kolumne-stock .brief-cv-contact-grid { column-gap:calc(4.65 * 100cqw / 210) }

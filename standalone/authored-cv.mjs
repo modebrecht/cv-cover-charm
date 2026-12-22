@@ -54,6 +54,12 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false) {
       color:custom.color ?? cv.palette.ink,fontFamily:'Georgia,"Times New Roman",serif',
       letterSpacing:"0",lineHeight:1.075,
     });
+    if (cv.template==="terracotta") Object.assign(heading.style,{
+      ...(Number.isFinite(custom.sizePx) ? {} : {fontSize:px(14*cv.headingScale)}),
+      fontFamily:'"Helvetica Neue",Helvetica,Arial,ui-sans-serif,system-ui,sans-serif',
+      fontWeight:custom.bold===undefined ? 780 : custom.bold ? 700 : 400,
+      letterSpacing:".035em",textTransform:"none",color:custom.color ?? cv.forestRubricInk,
+    });
     if (cv.template==="forestFlow") Object.assign(heading.style,{
       ...(Number.isFinite(custom.sizePx) ? {} : {fontSize:pt(10.33*cv.headingScale)}),
       color:custom.color ?? cv.forestRubricInk,fontWeight:custom.bold===undefined ? 800 : custom.bold ? 700 : 400,
@@ -67,7 +73,7 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false) {
       const rule=node("span","citrus-cv-rubric-rule");
       rule.dataset.cvAccent="section";
       rule.setAttribute("aria-hidden","true");
-      rule.style.backgroundColor=custom.color ?? (cv.template==="forestFlow" ? cv.forestRubricInk : cv.palette.accent);
+      rule.style.backgroundColor=custom.color ?? (["forestFlow","terracotta"].includes(cv.template) ? cv.forestRubricInk : cv.palette.accent);
       // The wrapper owns the existing vertical rhythm; the rule must not
       // reserve extra page height or split away from the heading.
       headingRow.style.marginTop=heading.style.marginTop;
@@ -299,6 +305,13 @@ export function paintClassicCv(page,data,cv) {
     page.classList.add("paper-aurora-stock");
     page.dataset.classicHeader=cv.chromePages[0].geometry.effectiveHeaderMode;
   }
+  if (cv.template==="terracotta") {
+    page.classList.add("paper-kolumne-cv");
+    page.dataset.classicHeader=cv.chromePages[0].geometry.effectiveHeaderMode;
+    if (cv.sectionGap==null && cv.bodyScale===1 && cv.headingScale===1 &&
+        !Number.isFinite(cv.sectionTitle.sizePx) && !Number.isFinite(cv.sectionTitle.gapPx))
+      page.classList.add("paper-kolumne-stock");
+  }
   if (cv.template==="glow") {
     page.classList.add("paper-glow-cv");
     page.dataset.classicHeader=cv.chromePages[0].geometry.effectiveHeaderMode;
@@ -407,7 +420,7 @@ export function paintClassicCv(page,data,cv) {
     paintGalleryArt(ground,cv.chromePages[1].glowCvArt);
     continuation.content.append(ground);
   }
-  paintGalleryArt(continuation.content,cv.chromePages[1].studioArt ?? cv.chromePages[1].forestArt ?? cv.chromePages[1].monoLuxeArt ?? cv.chromePages[1].galleryArt ?? cv.chromePages[1].edgeArt ?? cv.chromePages[1].petrolChrome?.art);
+  paintGalleryArt(continuation.content,cv.chromePages[1].kolumneCvArt ?? cv.chromePages[1].studioArt ?? cv.chromePages[1].forestArt ?? cv.chromePages[1].monoLuxeArt ?? cv.chromePages[1].galleryArt ?? cv.chromePages[1].edgeArt ?? cv.chromePages[1].petrolChrome?.art);
   paintChrome(continuation.content,cv.chromePages[1]);
   page.append(continuation);
   paintDiagonalArt(page,cv.diagonalMotifs);
@@ -419,7 +432,7 @@ export function paintClassicCv(page,data,cv) {
     paintGalleryArt(ground,cv.chromePages[0].glowCvArt);
     page.append(ground);
   }
-  paintGalleryArt(page,cv.chromePages[0].studioArt ?? cv.chromePages[0].forestArt ?? cv.chromePages[0].monoLuxeArt ?? cv.chromePages[0].galleryArt ?? cv.chromePages[0].edgeArt ?? cv.chromePages[0].petrolChrome?.art);
+  paintGalleryArt(page,cv.chromePages[0].kolumneCvArt ?? cv.chromePages[0].studioArt ?? cv.chromePages[0].forestArt ?? cv.chromePages[0].monoLuxeArt ?? cv.chromePages[0].galleryArt ?? cv.chromePages[0].edgeArt ?? cv.chromePages[0].petrolChrome?.art);
   paintChrome(page,cv.chromePages[0]);
   page.style.fontFamily=cv.font;
   page.style.color=cv.palette.ink;
@@ -454,6 +467,10 @@ export function paintClassicCv(page,data,cv) {
         fontStyle:cv.docTitleStyle.italic ? "italic" : "normal",
         textDecoration:cv.docTitleStyle.underline ? "underline" : "none",letterSpacing:".16em",
       });
+    if (cv.template==="terracotta") Object.assign(title.style,{
+      fontFamily:'"Helvetica Neue",Helvetica,Arial,ui-sans-serif,system-ui,sans-serif',
+      fontSize:px(cv.titleSizePx*.90),letterSpacing:".13em",marginBottom:px(cv.titleGapPx*.85),
+    });
     if (["studio3","studio2"].includes(cv.template)) Object.assign(title.style,{fontSize:pt(9),lineHeight:1.5,letterSpacing:".115em",opacity:1});
     if (cv.template==="colorful") Object.assign(title.style,{
       color:cv.docTitleStyle.color ?? "var(--petrol-cv-primary)",opacity:1,
