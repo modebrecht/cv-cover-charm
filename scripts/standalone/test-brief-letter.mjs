@@ -9,12 +9,12 @@ const {chromium}=await import(process.env.PLAYWRIGHT_MODULE
   ? pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href : "playwright");
 const browser=await chromium.launch(process.env.CHROMIUM_BIN ? {executablePath:process.env.CHROMIUM_BIN} : {});
 const fixture=citrusQaFixture();
-const templateName=({human:"Human",serioes:"Seriös",brief:"Brief",warm2:"Warm 2",horizon:"Horizon",orbit:"Orbit",diagonal:"Diagonal",violetPulse:"Violet Pulse",ribbon:"Ribbon",cove:"Cove",sunrise:"Sunrise",ledger:"Ledger",prism:"Prism",gallery:"Gallery",edge:"Edge",colorful:"Petrol",studio3:"Studio 3",studio2:"Studio 2",forestFlow:"Forest Flow",aurora:"Aurora",monoLuxe:"Mono Luxe",glow:"Glow"})[variant];
+const templateName=({human:"Human",serioes:"Seriös",brief:"Brief",warm2:"Warm 2",horizon:"Horizon",orbit:"Orbit",diagonal:"Diagonal",violetPulse:"Violet Pulse",ribbon:"Ribbon",cove:"Cove",sunrise:"Sunrise",ledger:"Ledger",prism:"Prism",gallery:"Gallery",edge:"Edge",colorful:"Petrol",studio3:"Studio 3",studio2:"Studio 2",forestFlow:"Forest Flow",aurora:"Aurora",monoLuxe:"Mono Luxe",glow:"Glow",terracotta:"Kolumne"})[variant];
 const subject=templateName+" Motivationsschreiben Test";
 fixture.letter.design.template=variant;
-if (["human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow"].includes(variant)) fixture.cover.template=variant;
+if (["human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta"].includes(variant)) fixture.cover.template=variant;
 fixture.letter.data.betreff=subject;
-if (["diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow"].includes(variant)) fixture.letter.design.colors={};
+if (["diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta"].includes(variant)) fixture.letter.design.colors={};
 if (variant==="horizon") {
   fixture.letter.design.colors={primary:"#0b1f4d",secondary:"#1844a0",bg:"#f6f9ff",ink:"#172554"};
   fixture.cv.design.template=variant;

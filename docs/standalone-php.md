@@ -1134,3 +1134,11 @@ Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textposit
 - Standalone-Web gegen bearbeitbares DOCX (LibreOffice): 23/23 Textpositionen innerhalb von 2 mm, maximal 0,78 mm. Beide Beispieldossiers bleiben im PDF und im gespeicherten und erneut geöffneten DOCX dreiseitig. Word Desktop und Shared Hosting nicht geprüft.
 
 **73/117 nutzbare Teile, 24 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Als Nächstes: Kolumne-Motivationsschreiben.
+
+### Kolumne: Motivationsschreiben
+
+- Der 17-mm-Streifen links bleibt in beiden Kopfvarianten. In der Kontaktvariante sitzt die Adresse auf dem separaten Feld zwischen 28 und 187 mm; in der Kompaktvariante fällt dieses Feld weg. Die kompakte Fusszeile bleibt wie in Main unsichtbar. Die Standalone-Version nutzt die vorhandene Brieffluss-Geometrie und erzeugt bearbeitbare DOCX-Absätze.
+- Main-Web gegen Standalone-Web auf Handy und Desktop: 9/9 Anker in der Kontaktvariante, 7/7 in der Kompaktvariante, jeweils maximal 0,05 mm. Direkte Farbproben bestätigen den Streifen, das Kontaktfeld und das Papier in beiden Varianten.
+- Standalone-Web gegen DOCX (LibreOffice): 20/20 Anker innerhalb von 2 mm (maximal 1,36 mm mit Kontaktkopf, 0,23 mm kompakt). Beide Dossiers bleiben in PDF und DOCX dreiseitig. Der Text bleibt beim Speichern und erneuten Öffnen in LibreOffice erhalten. Kolumne-Titelblatt und Glow-Motivationsschreiben erneut exportiert, 14 Modultests bestanden. Kein Word-Desktop- oder Shared-Hosting-Test, kein Deployment.
+
+**74/117 nutzbare Teile, 24 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Als Nächstes: Kolumne-Lebenslauf.

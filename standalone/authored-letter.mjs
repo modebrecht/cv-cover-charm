@@ -61,12 +61,19 @@ function prismMastheadImage(shapes,height) {
 export function paintChrome(page,letter) {
   const {geometry,chrome,contact,chromeContent,headerHeight,fonts,citrusChrome}=letter;
   const {content}=geometry;
-  const plainStationery=["brief","serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow"].includes(letter.design?.template) && !letter.citrusChrome;
+  const plainStationery=["brief","serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta"].includes(letter.design?.template) && !letter.citrusChrome;
   const inset=`0 ${mm(content.right)} 0 ${mm(content.left)}`;
   if (geometry.effectiveHeaderMode !== "none") {
     const header=element("div","letter-authored-chrome letter-authored-header");
-    if (!letter.studioArt && !letter.forestArt && !letter.monoLuxeArt && !letter.galleryChrome?.quietHeader && !letter.edgeChrome?.quietHeader && !letter.edgeChrome?.contactPanel && (!letter.diagonalMotifs || chrome.headerBackgroundColor || chrome.headerGradientColor))
+    if (!letter.studioArt && !letter.forestArt && !letter.monoLuxeArt && !letter.kolumneArt && !letter.galleryChrome?.quietHeader && !letter.edgeChrome?.quietHeader && !letter.edgeChrome?.contactPanel && (!letter.diagonalMotifs || chrome.headerBackgroundColor || chrome.headerGradientColor))
       surface(header,letter.header,chrome.headerGradientColor);
+    if (letter.kolumneArt && geometry.effectiveHeaderMode==="contact") {
+      const panel=element("div");
+      panel.setAttribute("aria-hidden","true");
+      Object.assign(panel.style,{position:"absolute",inset:`0 ${mm(23)} 0 ${mm(28)}`,pointerEvents:"none"});
+      surface(panel,letter.header,chrome.headerGradientColor);
+      header.append(panel);
+    }
     if (letter.edgeChrome?.contactPanel) {
       const panel=element("div");
       panel.setAttribute("aria-hidden","true");
@@ -188,7 +195,7 @@ export function paintChrome(page,letter) {
       ].filter(Boolean);
       const separator={slash:" / ",pipe:" | ",space:"   ",dot:" · ",icons:" · "}[chrome.headerInlineSeparator] ?? " · ";
       const info=block(header,"header",stacked ? fields : [fields.join(separator)],{
-        ...(letter.edgeChrome?.contactPanel ? {position:"relative"} : {}),
+        ...(letter.edgeChrome?.contactPanel || letter.kolumneArt ? {position:"relative"} : {}),
         ...(letter.monoLuxeArt ? {marginTop:mm(letter.scope==="cv" ? 5 : 4)} : {}),
         ...(letter.prismMasthead ? {position:"relative",textShadow:`0 ${mm(.25)} ${mm(.55)} rgba(3,10,28,.3)`} : {}),
         fontSize:pt(chrome.headerFontSizePt ?? (stacked ? 8 : 8.5)),
@@ -242,7 +249,7 @@ export function paintChrome(page,letter) {
     page.append(header);
   }
   if (geometry.effectiveFooterMode !== "none" &&
-      !((letter.design?.template==="horizon" || letter.forestArt || letter.glowQuietFooter) && geometry.effectiveFooterMode==="compact")) {
+      !((letter.design?.template==="horizon" || letter.forestArt || letter.kolumneArt || letter.glowQuietFooter) && geometry.effectiveFooterMode==="compact")) {
     const footer=element("div","letter-authored-chrome letter-authored-footer");
     const quietLedgerFooter=letter.ledgerChrome && geometry.effectiveFooterMode==="compact" &&
       !chrome.footerBackgroundColor && !chrome.footerGradientColor &&
@@ -379,7 +386,7 @@ export function paintAuthoredLetter(page,letter) {
     }
     page.append(layer);
   }
-  paintGalleryArt(page,letter.studioArt ?? letter.forestArt ?? letter.monoLuxeArt);
+  paintGalleryArt(page,letter.studioArt ?? letter.forestArt ?? letter.monoLuxeArt ?? letter.kolumneArt);
   paintGalleryArt(page,letter.galleryArt ?? letter.edgeArt ?? letter.petrolChrome?.art);
   paintDiagonalArt(page,letter.diagonalMotifs);
   if (letter.auroraFoot) {
