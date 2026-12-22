@@ -484,3 +484,15 @@ footer { color: #455569 }
 .paper-edel-cv .cv-authored-dated {margin-bottom:calc(.54 * 100cqw / 210)}
 .paper-edel-cv :is(.citrus-cv-bullet,.citrus-cv-language) {margin-bottom:calc(.54 * 100cqw / 210)}
 .paper-edel-cv .citrus-cv-rubric-rule {opacity:.5}
+
+/* Blockig's Main Classic content uses the .995 zoom and full-size list rows. */
+.paper-blockig-cv .brief-cv-header {margin-bottom:0}
+.paper-blockig-cv[data-classic-header="compact"] .brief-cv-header {margin-bottom:calc(2.9 * 100cqw / 210)}
+.paper-blockig-cv .brief-cv-contact {font-size:calc(11.04 * 25.4 * 100cqw / 72 / 210);color:#555;position:relative;top:calc(.5 * 100cqw / 210)}
+.paper-blockig-cv[data-classic-header="compact"] .brief-cv-contact {top:calc(2.6 * 100cqw / 210)}
+.paper-blockig-cv[data-classic-header="compact"] .brief-cv-contact-grid {column-gap:calc(3.1 * 100cqw / 210)}
+.paper-blockig-cv .citrus-cv-language {font-size:calc(11.76 * var(--citrus-body-scale,1) * 25.4 * 100cqw / 72 / 210);line-height:calc(5.18 * 100cqw / 210)}
+.paper-blockig-cv .citrus-cv-language > :first-child {font-size:calc(12.24 * var(--citrus-body-scale,1) * 25.4 * 100cqw / 72 / 210)}
+.paper-blockig-cv .citrus-cv-bullet {font-size:calc(11.88 * var(--citrus-body-scale,1) * 25.4 * 100cqw / 72 / 210);line-height:calc(5.45 * 100cqw / 210);gap:calc(2.55 * 100cqw / 210)}
+
+.paper-blockig-cv .citrus-cv-rubric-rule {opacity:.72}

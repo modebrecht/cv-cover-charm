@@ -1336,3 +1336,11 @@ Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textposit
 - Prüfer: `test-blockig-letter-reference.mjs`, `test-brief-letter.mjs` (Vorlage `blockig`, Kontakt/Kompakt), `check-blockig-letter-exports.py`.
 
 **98/117 nutzbare Teile (83,8 %), 32/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Blockig Classic-Lebenslauf.
+
+### Blockig (blockig): Lebenslauf (Classic)
+
+- Originale 19-mm-Seitenleiste in Dunkelgrau, weisser Schreibbereich, dunkelblauer Kopf und oranger Fuss, nahezu unskalierter 99,5%-Classic-Satz. Übernimmt die ursprünglichen Foto-/Geburtsdatumspalten, linken Rubriktitel in Versalien mit feinen Linien und den 32-mm-Datums-/Sprachenfluss. Native Word-Absätze und kurze Praxisstationen bleiben unabhängig editierbar; Kompaktkopf behält dieselbe Seitenzahl statt einer zusätzlichen CV-Seite.
+- Main-Web ↔ Standalone-Web bei 390/1280 px, Kontakt/Kompakt: 28/28 Textanker innerhalb 2 mm (max. 1,08 mm), 13 Farbpositionen je Ansicht identisch. Standalone-Web ↔ editierbares DOCX: 22/22 Textanker innerhalb 2 mm (max. 1,75 mm), Farbproben zwischen Browserdruck, Direkt-PDF, DOCX und LibreOffice-Wiederöffnung max. 1 RGB-Kanalwert. Alle vier Standard-/Langvarianten behalten drei bzw. vier Seiten, alle 14 Praxisstationen pro Langversion und identischen Wortbestand nach Speichern/Wiederöffnen. Standard- und Langversionen optisch geprüft; native Rubriklinien können etwas kräftiger sein. Edel-CV und Blockig-Brief erneut exportiert, 14 Modultests bestanden. Word Desktop, weitere CV-Layouts, vollständige Editorregression und Shared Hosting offen. Kein Deployment.
+- Prüfer: `test-blockig-cv-reference.mjs`, `test-brief-cv.mjs` (Vorlage `blockig`, Standard/Lang, Kontakt/Kompakt), `check-blockig-cv-exports.py`.
+
+**99/117 nutzbare Teile (84,6 %), 33/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Welle Titelblatt.
