@@ -1182,3 +1182,11 @@ Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textposit
 - Prüfer: `test-shell-against-main.mjs`, `test-brief-cover.mjs` (Vorlage `verlauf`, Modi `photo` und `none`), `check-verlauf-cover-exports.py`.
 
 **79/117 nutzbare Teile, 26/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Verlauf-Motivationsschreiben.
+
+### Verlauf: Motivationsschreiben
+
+- Übernimmt den dezenten 145°-Verlauf, die weisse abgerundete Karte und beide Original-Kopfvarianten (Kontakt und kompakt). Das Brieflayout nutzt die bestehende editierbare DOCX-Textstruktur.
+- Dieselben Beispieldaten bei 390 und 1280 px gegen Main geprüft: 32/32 Textanker innerhalb von 2 mm (maximal 0,05 mm), dazu Farbproben von Verlauf, Karte, Kopf und Fuss. Standalone-Web ↔ editierbares DOCX: 22/22 innerhalb von 2 mm (maximal 1,36 mm). Drei Seiten in Web, Direkt-PDF und in LibreOffice, auch nach erneutem Speichern und Öffnen; PDF-Farbproben bestanden. Verlauf-Titelblatt und Neon-Brief erneut exportiert; 14 Modultests bestanden. Kein Word-Desktop-Test, kein Deployment.
+- Prüfer: `test-shell-against-main.mjs` (Varianten `verlauf-letter` und `verlauf-letter-compact`), `test-brief-letter.mjs` (Vorlage `verlauf`), `check-verlauf-letter-exports.py`.
+
+**80/117 nutzbare Teile, 26/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Verlauf-Lebenslauf.

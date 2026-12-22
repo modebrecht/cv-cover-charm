@@ -61,7 +61,7 @@ function prismMastheadImage(shapes,height) {
 export function paintChrome(page,letter) {
   const {geometry,chrome,contact,chromeContent,headerHeight,fonts,citrusChrome}=letter;
   const {content}=geometry;
-  const plainStationery=["brief","serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon"].includes(letter.design?.template) && !letter.citrusChrome;
+  const plainStationery=["brief","serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf"].includes(letter.design?.template) && !letter.citrusChrome;
   const inset=`0 ${mm(content.right)} 0 ${mm(content.left)}`;
   if (geometry.effectiveHeaderMode !== "none" && (!letter.kolumneCvArt || geometry.effectiveHeaderMode!=="compact")) {
     const header=element("div","letter-authored-chrome letter-authored-header");
@@ -407,6 +407,7 @@ export function paintAuthoredLetter(page,letter) {
   }
   paintGalleryArt(page,letter.studioArt ?? letter.forestArt ?? letter.monoLuxeArt ?? letter.kolumneArt);
   paintGalleryArt(page,letter.galleryArt ?? letter.edgeArt ?? letter.petrolChrome?.art);
+  paintGalleryArt(page,letter.verlaufLetterArt, {cardShadow:true});
   paintDiagonalArt(page,letter.diagonalMotifs);
   if (letter.auroraFoot) {
     const band=element("div");
@@ -434,7 +435,7 @@ export function paintDiagonalArt(page,motifs) {
 }
 
 
-export function paintGalleryArt(page,motifs) {
+export function paintGalleryArt(page,motifs,{cardShadow=false}={}) {
   for (const motif of motifs ?? []) {
     const plane=element("div");
     plane.dataset.galleryInteriorMotif="";
@@ -445,7 +446,8 @@ export function paintGalleryArt(page,motifs) {
       backgroundColor:motif.fill ? "#"+motif.fill.color : "transparent",
       boxSizing:"border-box",border:motif.stroke?.widthMm ? `${mm(motif.stroke.widthMm)} solid #${motif.stroke.color}` : "",
       opacity:motif.opacity,
-      backgroundImage:motif.fill?.stops ? `linear-gradient(${motif.fill.angleDeg}deg,${motif.fill.stops.map(stop=>`#${stop.color} ${stop.offsetPct}%`).join(",")})` : "",
+      ...(cardShadow && motif.cornerRadiiMm ? {boxShadow:"0 1px 2px 0 rgb(0 0 0 / 0.05)"} : {}),
+      backgroundImage:motif.fill?.endColor ? `linear-gradient(${motif.fill.angleDeg}deg,#${motif.fill.color},#${motif.fill.endColor})` : motif.fill?.stops ? `linear-gradient(${motif.fill.angleDeg}deg,${motif.fill.stops.map(stop=>`#${stop.color} ${stop.offsetPct}%`).join(",")})` : "",
     });
     page.append(plane);
   }
