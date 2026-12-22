@@ -1246,3 +1246,12 @@ Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textposit
 - Prüfer: `test-verlauf3-cv-reference.mjs`, `test-brief-cv.mjs` (Vorlage `verlauf3`, Kontakt/Kompakt und Standard/Lang), `check-verlauf3-cv-exports.py`.
 
 **87/117 nutzbare Teile (74,4 %), 29/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Klassisch Titelblatt.
+
+### Editorial (klassisch): Titelblatt
+
+- Original-Papierfarbe und 10-mm-Innenrahmen mit 15 % Deckkraft, echtes Foto mit Rahmen bzw. Initialenfeld, die Original-Titelpositionen und die zweispaltigen Fussangaben. Native Textmessung akzeptiert sowohl die gespeicherte Sans-Einstellung als auch Times New Roman; die Fussrubriken bleiben wie Main grossgeschrieben, ohne die gespeicherten Nutzerdaten zu ändern.
+- Main-Web ↔ Standalone-Web: 64/64 Rahmen innerhalb 2 mm (max. 0,10 mm pro Achse), bei 390/1280 px, mit Foto/Initialen sowie gespeichertem Sans/Times. Acht Hintergrund-Farbproben je Variante identisch; Rahmen und Typografie direkt visuell verglichen. Standalone-Web ↔ editierbares DOCX: 42/42 Textanker innerhalb 2 mm (max. 1,07 mm). Vier Varianten jeweils drei Seiten in Web-Druck, Direkt-PDF und LibreOffice-DOCX, auch nach Speichern/Wiederöffnen, exportierte Hintergrund-Farbproben max. 1 RGB-Kanalwert. Verlauf-3-Titelblatt erneut exportiert; 14 Modultests bestanden. Word Desktop, Shared Hosting und dokumentierte Modern/Citrus-Regression offen. Kein Deployment.
+- Prüfer: `test-brief-cover.mjs` (Vorlage `klassisch`, Modi `photo`, `none` und `CV_EDITORIAL_TIMES=1`), `test-klassisch-cover-reference.mjs`, `check-klassisch-cover-exports.py`.
+- Messbasis abgeglichen: `tests/e2e/support/dossier-gallery-shared.ts` definiert 39 Produktvorlagen einschliesslich Warm 3 (aus der aktuellen Auswahl ausgeblendet, für gespeicherte Dossiers weiterhin relevant). Warm 4/5 sind nicht Teil dieser 39er-Galerie; ihre Import-/Legacy-Kompatibilität bleibt zusätzlich zu prüfen. EdelBlockig, Sonnig und Frame sind im Original stillgelegt; keine neue Auswahl dafür. Offene vollständige Produktfamilien nach Editorial: Freundlich, Edel, Blockig, Welle, Pastell, Sonne, Studio, Edel Dark und Warm 3.
+
+**88/117 nutzbare Teile (75,2 %), 29/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Editorial Motivationsschreiben.

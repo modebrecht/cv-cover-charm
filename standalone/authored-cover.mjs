@@ -26,6 +26,13 @@ function marker(list,index) {
 export function paintAuthoredCover(page, model) {
   page.classList.add("paper-cover-authored");
   page.style.backgroundColor = model.colors.bg;
+  if (model.template==="klassisch") {
+    const frame=document.createElement("div");
+    frame.dataset.coverSurface="klassisch";
+    frame.setAttribute("aria-hidden","true");
+    Object.assign(frame.style,{position:"absolute",inset:mm(10),border:mm(25.4/96)+" solid "+model.colors.ink,opacity:".15",pointerEvents:"none"});
+    page.append(frame);
+  }
   if (model.verlaufGradient!==undefined) {
     const field=document.createElement("div");
     field.dataset.coverSurface="verlauf";
@@ -405,7 +412,7 @@ export function paintAuthoredCover(page, model) {
         if (photo && model.photoFrame) {
           const width=st.borderWidth ?? model.photoFrame.widthMm;
           const gap=model.photoFrame.gapMm;
-          if (width>0 && ["neon","verlauf","verlauf2","verlauf3"].includes(model.template)) {
+          if (width>0 && ["neon","verlauf","verlauf2","verlauf3","klassisch"].includes(model.template)) {
             // The direct PDF renderer drops outer box shadows. Draw the
             // accent ring as an actual border behind the clipped photo.
             const ring=document.createElement("div");
@@ -423,7 +430,7 @@ export function paintAuthoredCover(page, model) {
         } else if (st.borderWidth > 0) el.style.boxShadow = `0 0 0 ${mm(st.borderWidth)} ${st.borderColor}`;
       } else if (photo && model.initials && !src) {
         el.textContent = model.initials;
-        if (["brief","serioes","human","warm2","horizon","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3"].includes(model.template) && st.borderWidth!==0)
+        if (["brief","serioes","human","warm2","horizon","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3","klassisch"].includes(model.template) && st.borderWidth!==0)
           el.style.border=`${mm(25.4/96)} solid ${st.color}`;
         Object.assign(el.style,{
           display:"grid",placeItems:"center",color:st.color,backgroundColor:st.fill ?? "transparent",
