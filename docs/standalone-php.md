@@ -1158,3 +1158,11 @@ Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textposit
 - Prüfer: `test-shell-against-main.mjs`, `test-brief-cover.mjs` (Vorlage `neon`, Modi `photo` und `none`), `check-neon-cover-exports.py`.
 
 **76/117 nutzbare Teile, 25/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Neon-Motivationsschreiben.
+
+### Neon: Motivationsschreiben
+
+- Übernimmt das weisse Briefpapier, Neons violetten 13-pt-Standardbetreff, den pinken Kontaktkopf bzw. die pflaumenfarbene kompakte Kopfzeile und den pflaumenfarbenen Fussstreifen. Gespeicherte eigene Farben und Betreffstile bleiben vorrangig.
+- Dieselben Daten bei 390 und 1280 px gegen Main geprüft: 32/32 Textanker innerhalb von 2 mm, grösster Abstand 0,05 mm. Standalone-Web ↔ editierbares DOCX: 22/22 Textanker, maximal 1,38 mm. Farben, Betreffgrösse und Seitenzahl geprüft; beide gemischten Dossiers bleiben in Browserdruck, Direkt-PDF und DOCX dreiseitig. Text und Positionen bleiben beim Speichern und Wiederöffnen in LibreOffice erhalten. Neon-Titelblatt, Kolumne-Brief und 14 Modultests erneut geprüft. Kein Word-Desktop- oder Shared-Hosting-Test, kein Deployment.
+- Prüfer: `test-shell-against-main.mjs` mit `neon-letter` und `neon-letter-compact`, `test-brief-letter.mjs` mit `neon`, `check-neon-letter-exports.py`.
+
+**77/117 nutzbare Teile, 25/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Neon-Lebenslauf.

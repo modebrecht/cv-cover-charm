@@ -61,7 +61,7 @@ function prismMastheadImage(shapes,height) {
 export function paintChrome(page,letter) {
   const {geometry,chrome,contact,chromeContent,headerHeight,fonts,citrusChrome}=letter;
   const {content}=geometry;
-  const plainStationery=["brief","serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta"].includes(letter.design?.template) && !letter.citrusChrome;
+  const plainStationery=["brief","serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon"].includes(letter.design?.template) && !letter.citrusChrome;
   const inset=`0 ${mm(content.right)} 0 ${mm(content.left)}`;
   if (geometry.effectiveHeaderMode !== "none" && (!letter.kolumneCvArt || geometry.effectiveHeaderMode!=="compact")) {
     const header=element("div","letter-authored-chrome letter-authored-header");
@@ -313,7 +313,7 @@ export function paintAuthoredLetter(page,letter) {
   const date=block(text,"date",[[data.ort,data.datum].filter(Boolean).join(", ")],{marginTop:mm(4),lineHeight:1.45});
   typography(date,null,fonts,{fontSize:design.dateFontSizePt ?? 9.5,font:design.dateFont,color:palette.muted,align:design.dateAlign});
   const subject=block(text,"subject",[data.betreff],{marginTop:mm(7),lineHeight:1.25});
-  typography(subject,design.subjectTypography,fonts,{fontSize:12,weight:600});
+  typography(subject,design.subjectTypography,fonts,{fontSize:12,weight:600,...letter.neonSubject});
   if (design.ruleAfterSubject) divider(text,palette.accent);
   else {
     const gap=element("div");
