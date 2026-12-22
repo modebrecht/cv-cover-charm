@@ -1263,3 +1263,11 @@ Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textposit
 - Prüfer: `test-brief-letter.mjs` (Vorlage `klassisch`, Kontakt/Kompakt und `CV_EDITORIAL_TIMES=1`), `test-klassisch-letter-reference.mjs`, `check-klassisch-letter-exports.py`.
 
 **89/117 nutzbare Teile (76,1 %), 29/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Editorial Classic-Lebenslauf.
+
+### Editorial (klassisch): Lebenslauf (Classic)
+
+- Übernimmt die Original-Bandfarben, den feinen Rahmen, das kompakte 90%-Layout, die Foto- und Kontaktspalten, Rubriklinien und den zweispaltigen Datums-/Sprachenfluss. Die native Ausgabe bleibt editierbar; Serif- und gespeicherte Sans-Schrift respektieren ihre jeweiligen Textbreiten. Native Rubriklinien sind noch etwas kräftiger als die Web-Linien.
+- Main-Web ↔ Standalone-Web bei 390/1280 px, Kontakt/Kompakt und Sans/Times: 56/56 Textanker innerhalb 2 mm (max. 1,55 mm), je 12 Farbpositionen geprüft. Standalone-Web ↔ editierbares DOCX: 44/44 Textanker innerhalb 2 mm (max. 1,89 mm). Je Schrift und Kopfvariante drei Seiten im Standard, vier im Langdossier; alle 14 Praxisstationen in Browserdruck, nativem DOCX und nach LibreOffice-Speichern/Wiederöffnen erhalten. Farbproben und direkter visueller Vergleich bestanden. Verlauf-3-CV und Editorial-Brief erneut exportiert, 14 Modultests bestanden. Modern/Citrus-Regressionsprüfung, Word Desktop, andere CV-Layouts und Shared Hosting offen. Kein Deployment.
+- Prüfer: `test-klassisch-cv-reference.mjs`, `test-brief-cv.mjs` (Vorlage `klassisch`, Kontakt/Kompakt und Standard/Lang, `CV_EDITORIAL_TIMES=1`), `check-klassisch-cv-exports.py`.
+
+**90/117 nutzbare Teile (76,9 %), 30/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Freundlich Titelblatt.

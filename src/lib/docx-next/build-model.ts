@@ -1135,7 +1135,7 @@ export function buildDossierDocModel(
     const body = { sizePt: template.typography.bodyPt * (cd.bodyScale ?? 1), color: cvInk };
     const rubric = resolveCvRubricOptions(cd, template.cv.headingBadge);
     if (appCvProfile?.measureRubricPaint && !capturedInteriorMetrics?.rubrics &&
-        !(options.standaloneAuthoredClassic && exportPart === "cv" && ["warm2", "horizon", "orbit", "diagonal", "violetPulse", "ribbon", "cove","sunrise","ledger","prism","gallery","edge","aurora","glow","neon","verlauf","verlauf2","verlauf3"].includes(template.id) && cvClassicBody))
+        !(options.standaloneAuthoredClassic && exportPart === "cv" && ["warm2", "horizon", "orbit", "diagonal", "violetPulse", "ribbon", "cove","sunrise","ledger","prism","gallery","edge","aurora","glow","neon","verlauf","verlauf2","verlauf3","klassisch"].includes(template.id) && cvClassicBody))
       throw Error("DOCX Next: Gemessene Classic-Rubriken fehlen.");
     const headingHasRule =
       !appCvProfile?.leadingRubricRule && resolveCvHeadingRule(cd) !== "none" && template.cv.headingRule;
