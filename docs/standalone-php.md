@@ -1126,3 +1126,11 @@ Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textposit
 - Standalone-Web gegen editierbares DOCX: in LibreOffice 17/18 Standard-Messpunkte innerhalb von 2 mm. Einzig „Muttersprache“ im kompakten Kopfmodus weicht um 2,07 mm ab. Standard bleibt in Web, PDF und DOCX bei drei Seiten; die lange Version bleibt bei vier Seiten und enthält alle 14 Praktika. DOCX speichert und öffnet in LibreOffice mit unverändertem Text. Glow-Brief und Mono-Luxe-Lebenslauf als Exportregressionen geprüft; 14 Modultests bestanden. Microsoft Word und Shared Hosting noch nicht geprüft.
 
 **72/117 nutzbare Teile, 24 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Als Nächstes: Kolumne (interne Vorlagen-ID `terracotta`).
+
+### Kolumne: Titelblatt
+
+- Die linke Farbspalte, ihre feine Kante und der runde Foto- bzw. Initialenrahmen kommen aus dem vorhandenen Vorlagenlayout. Die statische Ansicht übernimmt auch die typografischen Rollen von Main, ohne gespeicherte Formatierungen zu ändern.
+- Mit und ohne Foto: Main-Web gegen Standalone-Web bei 390 und 1280 px, 8/8 Rahmen pro Variante und Breite, höchstens 0,11 mm je Achse. Farbspalte, Kante und Papier entsprechen sich in den Stichproben im Web, Browser-PDF und DOCX.
+- Standalone-Web gegen bearbeitbares DOCX (LibreOffice): 23/23 Textpositionen innerhalb von 2 mm, maximal 0,78 mm. Beide Beispieldossiers bleiben im PDF und im gespeicherten und erneut geöffneten DOCX dreiseitig. Word Desktop und Shared Hosting nicht geprüft.
+
+**73/117 nutzbare Teile, 24 vollständige Grundvorlagen, 0/39 vollständig abgenommen.** Als Nächstes: Kolumne-Motivationsschreiben.
