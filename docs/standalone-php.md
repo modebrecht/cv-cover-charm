@@ -1360,3 +1360,11 @@ Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textposit
 - Prüfer: `test-welle-letter-reference.mjs`, `test-brief-letter.mjs` (Vorlage `welle`, Kontakt/Kompakt, `CV_WELLE_TIMES=1`), `check-welle-letter-exports.py`.
 
 **101/117 nutzbare Teile (86,3 %), 33/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Horizont (welle) Classic-Lebenslauf.
+
+### Horizont (welle): Lebenslauf (Classic)
+
+- Originale weisse Schreibfläche, dunkelblauer Kontakt-/Kompaktkopf und kupferfarbener Fussabschluss durch die aufgelöste Dossierpalette. Das 90%-Classic-Layout mit Portrait, Kontakt-/Geburtsdatumraster und linksbündigen Rubriken bleibt erhalten. Native editierbare Absätze und Datumsspalten mit feinen horizontalen Rubriklinien; keine zusätzliche Farbe oder Rahmen.
+- Main-Web ↔ Standalone-Web: 56/56 Textanker innerhalb 2 mm (max. 1,34 mm), Sans/Times, Kontakt/Kompakt und 390/1280 px; 13 Farbpositionen je Ansicht identisch. Standalone-Web ↔ editierbares DOCX: 44/44 Textanker innerhalb 2 mm (max. 1,40 mm), Farbproben Webdruck/Direkt-PDF/DOCX/Wiederöffnung max. 2 RGB-Kanalwerte. Alle acht Standard-/Langvarianten behalten drei bzw. vier Seiten, alle 14 Praxisstationen pro Langversion und den gleichen Wortbestand nach LibreOffice-Speichern/Wiederöffnen. Standard- und Langansichten optisch verglichen; konkrete Position des Langseitenwechsels kann abweichen. Blockig- und Edel-CV, Horizont-Brief und 14 Modultests bestanden. Word Desktop, weitere CV-Layouts, vollständige Editorregression und Shared Hosting offen. Kein Deployment.
+- Prüfer: `test-welle-cv-reference.mjs`, `test-brief-cv.mjs` (Vorlage `welle`, Standard/Lang, Kontakt/Kompakt, `CV_WELLE_TIMES=1`), `check-welle-cv-exports.py`.
+
+**102/117 nutzbare Teile (87,2 %), 34/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Pastell Titelblatt.

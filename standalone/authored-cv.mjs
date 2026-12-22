@@ -51,7 +51,7 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false) {
     });
     if (cv.template==="blockig") Object.assign(heading.style,{fontSize:Number.isFinite(custom.sizePx)?heading.style.fontSize:px(14*.995*cv.headingScale),letterSpacing:".12em",marginTop:mm((cv.sectionGap ?? 1.25)*.995),color:custom.color ?? "#1f2937"});
     if (cv.template==="freundlich") Object.assign(heading.style,{fontSize:Number.isFinite(custom.sizePx) ? heading.style.fontSize : px(14*.9*cv.headingScale),marginTop:mm((cv.sectionGap ?? 1.2)*.9),marginBottom:mm(.44),letterSpacing:"0",color:custom.color ?? "#1f2937"});
-    if (["klassisch","edel"].includes(cv.template)) Object.assign(heading.style,{fontSize:Number.isFinite(custom.sizePx) ? heading.style.fontSize : px(14*.9*cv.headingScale),marginTop:mm((cv.sectionGap ?? 1.2)*.9),marginBottom:mm(.44),letterSpacing:".04em"});
+    if (["klassisch","edel","welle"].includes(cv.template)) Object.assign(heading.style,{fontSize:Number.isFinite(custom.sizePx) ? heading.style.fontSize : px(14*.9*cv.headingScale),marginTop:mm((cv.sectionGap ?? 1.2)*.9),marginBottom:mm(.44),letterSpacing:".04em"});
     if (cv.template==="monoLuxe") Object.assign(heading.style,{
       ...(Number.isFinite(custom.sizePx) ? {} : {fontSize:px(14*cv.headingScale)}),
       color:custom.color ?? cv.palette.ink,fontFamily:'Georgia,"Times New Roman",serif',
@@ -288,8 +288,8 @@ export function paintAuthoredCv(page,data,cv) {
 export function paintClassicCv(page,data,cv) {
   const citrus=cv.template==="citrus";
   page.classList.add("paper-cv-authored",citrus ? "paper-citrus-cv" : "paper-brief-cv");
-  const serioes=cv.template==="edel" || cv.template==="freundlich" || cv.template==="klassisch" || cv.template==="serioes" || cv.template==="human" || cv.template==="warm2" || cv.template==="ledger" || cv.template==="prism";
-  if (["klassisch","freundlich","edel"].includes(cv.template)) {page.classList.add("paper-"+cv.template+"-cv");page.dataset.classicHeader=cv.chromePages[0].geometry.effectiveHeaderMode;}
+  const serioes=cv.template==="welle" || cv.template==="edel" || cv.template==="freundlich" || cv.template==="klassisch" || cv.template==="serioes" || cv.template==="human" || cv.template==="warm2" || cv.template==="ledger" || cv.template==="prism";
+  if (["klassisch","freundlich","edel","welle"].includes(cv.template)) {page.classList.add("paper-"+cv.template+"-cv");page.dataset.classicHeader=cv.chromePages[0].geometry.effectiveHeaderMode;}
   if (cv.template==="blockig") {page.classList.add("paper-blockig-cv");page.dataset.classicHeader=cv.chromePages[0].geometry.effectiveHeaderMode;}
   if (cv.template==="violetPulse") {
     page.classList.add("paper-violet-cv");

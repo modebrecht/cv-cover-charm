@@ -496,3 +496,13 @@ footer { color: #455569 }
 .paper-blockig-cv .citrus-cv-bullet {font-size:calc(11.88 * var(--citrus-body-scale,1) * 25.4 * 100cqw / 72 / 210);line-height:calc(5.45 * 100cqw / 210);gap:calc(2.55 * 100cqw / 210)}
 
 .paper-blockig-cv .citrus-cv-rubric-rule {opacity:.72}
+
+/* Horizont Classic: the same measured compact flow as the original. */
+.paper-welle-cv .brief-cv-header {margin-bottom:calc(.9 * 100cqw / 210)}
+.paper-welle-cv .brief-cv-contact-grid {column-gap:calc(1 * 100cqw / 210)}
+.paper-welle-cv .brief-cv-contact {margin-top:calc(1.45 * 100cqw / 210)}
+.paper-welle-cv[data-classic-header="compact"] .brief-cv-contact {margin-top:calc(4.4 * 100cqw / 210)}
+.paper-welle-cv .paper-rubric[data-cv-section="familie"] .paper-row {font-size:calc(10.692 * var(--citrus-body-scale,1) * 25.4 * 100cqw / 72 / 210);line-height:1.35;margin-bottom:calc(.54 * 100cqw / 210)}
+.paper-welle-cv .cv-authored-dated {margin-bottom:calc(.54 * 100cqw / 210)}
+.paper-welle-cv :is(.citrus-cv-bullet,.citrus-cv-language) {margin-bottom:calc(.54 * 100cqw / 210)}
+.paper-welle-cv .citrus-cv-rubric-rule {opacity:.5}
