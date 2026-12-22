@@ -1304,3 +1304,11 @@ Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textposit
 - Prüfer: `test-edel-cover-reference.mjs`, `test-brief-cover.mjs` (Vorlage `edel`, Foto/Initialen, `CV_EDEL_TIMES=1`), `check-edel-cover-exports.py`.
 
 **94/117 nutzbare Teile (80,3 %), 31/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Edel Motivationsschreiben.
+
+### Edel (edel): Motivationsschreiben
+
+- Originale warmweisse Briefoberfläche mit zwei eingerückten feinen Rahmen, goldbraunem Kontaktkopf, weissem Kompaktkopf und zwei Goldlinien mit kleiner Raute, gleicher Fussabschluss. Die Raute bleibt rein dekorativ; Kontakt-, Absender- und Brieftext sind native Word-Absätze. Explizite Schriftwahl Sans/Times wird beibehalten; unformatierter Fliesstext bleibt linksbündig.
+- Main-Web ↔ Standalone-Web bei 390/1280 px, Kontakt/Kompakt und Sans/Times: 64/64 Textanker innerhalb 2 mm (max. 0,05 mm), zehn Farbproben je Ansicht identisch. Standalone-Web ↔ editierbares DOCX: 44/44 Textanker (max. 1,36 mm), drei Seiten im Browserdruck, Direkt-PDF, DOCX und nach LibreOffice-Speichern/Wiederöffnen, Textpositionen nach Wiederöffnung identisch. Export-Farbproben max. 4 RGB-Kanalwerte; Kopf/Fuss, Raute und Rahmen direkt visuell geprüft. Warm- und Editorial-Brief erneut exportiert, 14 Modultests bestanden. Word Desktop, Langbrief sowie vollständige Editorregression offen. Kein Deployment.
+- Prüfer: `test-edel-letter-reference.mjs`, `test-brief-letter.mjs` (Vorlage `edel`, Kontakt/Kompakt, `CV_EDEL_TIMES=1`), `check-edel-letter-exports.py`.
+
+**95/117 nutzbare Teile (81,2 %), 31/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Edel Classic-Lebenslauf.

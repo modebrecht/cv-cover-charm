@@ -25,7 +25,7 @@ export function sourceLetterFlowInputIssue(
 ): "rich-text" | "layout" | null {
   const { data, design } = source.letter;
   const profile = registeredAppLetterProfile(template);
-  const standaloneSerifSans = standalone && ["monoLuxe","klassisch"].includes(template) &&
+  const standaloneSerifSans = standalone && ["monoLuxe","klassisch","edel"].includes(template) &&
     design.fontOverride === "sans";
   const standaloneWarm = standalone && template==="freundlich" && ["sans","freundlich"].includes(design.fontOverride ?? design.font);
   if (data.richTextHtml?.trim()) return "rich-text";
@@ -101,7 +101,7 @@ export function composeSourceLetterFlow(
     chrome.headerMode === "contact" && !chrome.headerDifferentFirstPage &&
     !chrome.headerContentOffsetYMm && !chrome.letterRecipientOffsetYMm &&
     !!source.settings.flowPageTops?.letter;
-  const plainStationeryContact = allowStandaloneContact && ["brief", "serioes", "human", "warm2", "horizon", "orbit", "diagonal", "violetPulse", "ribbon", "cove", "sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3","klassisch","freundlich"].includes(template) &&
+  const plainStationeryContact = allowStandaloneContact && ["brief", "serioes", "human", "warm2", "horizon", "orbit", "diagonal", "violetPulse", "ribbon", "cove", "sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3","klassisch","freundlich","edel"].includes(template) &&
     chrome.headerMode === "contact" && !chrome.headerDifferentFirstPage &&
     !chrome.headerContentOffsetYMm && !chrome.letterRecipientOffsetYMm &&
     !!source.settings.flowPageTops?.letter;
@@ -146,7 +146,7 @@ export function composeSourceLetterFlow(
     template === "brief"
       ? wordFont(design.font, "Arial")
       : template==="freundlich" && allowStandaloneContact ? wordFont(design.fontOverride ?? design.font,"Arial")
-      : ["monoLuxe","klassisch"].includes(template) && allowStandaloneContact
+      : ["monoLuxe","klassisch","edel"].includes(template) && allowStandaloneContact
         ? wordFont(design.fontOverride ?? "times", "Arial")
         : profile?.font === "times" ? "Times New Roman" : "Arial";
   if (

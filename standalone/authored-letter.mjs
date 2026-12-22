@@ -58,10 +58,25 @@ function prismMastheadImage(shapes,height) {
   Object.assign(art.style,{position:"absolute",inset:"0",width:"100%",height:"100%",pointerEvents:"none"});
   return art;
 }
+function paintEdelArt(page,marks) {
+    for (const mark of marks ?? []) {
+      if (mark.shape==="path") {
+        const art=element("img");art.alt="";
+        art.setAttribute("aria-hidden","true");
+        const stroke=mark.stroke.widthMm*100/mark.widthMm;
+        const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="${mark.path}" fill="#${mark.fill.color}" stroke="#${mark.stroke.color}" stroke-width="${stroke}" stroke-linejoin="miter"/></svg>`;
+        art.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+        Object.assign(art.style,{position:"absolute",left:mm(mark.xMm),top:mm(mark.yMm),width:mm(mark.widthMm),height:mm(mark.heightMm),pointerEvents:"none"});
+        page.append(art);
+      } else paintGalleryArt(page,[mark]);
+    }
+  }
+
 export function paintChrome(page,letter) {
+  paintEdelArt(page,letter.edelChromeArt?.filter(mark=>mark.paintLayer===3));
   const {geometry,chrome,contact,chromeContent,headerHeight,fonts,citrusChrome}=letter;
   const {content}=geometry;
-  const plainStationery=["brief","serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3","klassisch","freundlich"].includes(letter.design?.template) && !letter.citrusChrome;
+  const plainStationery=["brief","serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3","klassisch","freundlich","edel"].includes(letter.design?.template) && !letter.citrusChrome;
   const inset=`0 ${mm(content.right)} 0 ${mm(content.left)}`;
   if (geometry.effectiveHeaderMode !== "none" && (!letter.kolumneCvArt || geometry.effectiveHeaderMode!=="compact")) {
     const header=element("div","letter-authored-chrome letter-authored-header");
@@ -311,6 +326,7 @@ export function paintChrome(page,letter) {
     } else block(footer,"footer",[chromeContent.footerText || contact.name]);
     page.append(footer);
   }
+  paintEdelArt(page,letter.edelChromeArt?.filter(mark=>mark.paintLayer!==3));
 }
 
 export function paintAuthoredLetter(page,letter) {
@@ -378,7 +394,7 @@ export function paintAuthoredLetter(page,letter) {
     span.removeAttribute("style");
     if (color && CSS.supports("color",color)) span.style.color=color;
   }
-  if (design.template==="freundlich" && !data.richTextHtml?.trim())
+  if (["freundlich","edel"].includes(design.template) && !data.richTextHtml?.trim())
     for (const paragraph of parsed.content.querySelectorAll("[data-align]")) paragraph.dataset.align="left";
   body.append(parsed.content);
   text.append(body);
