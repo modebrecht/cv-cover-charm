@@ -1198,3 +1198,11 @@ Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textposit
 - Prüfer: `test-shell-against-main.mjs` (Variante `verlauf-cv`), `test-brief-cv.mjs` (Vorlage `verlauf`), `check-verlauf-cv-exports.py`; Farbvariante über `CV_VERLAUF_COLORS=1`.
 
 **81/117 nutzbare Teile, 27/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Verlauf 2 (eigenständige Vorlage `verlauf2`).
+
+### Verlauf 2: Titelblatt
+
+- Die vorhandenen Original-Profile liefern die Foto- und Texttransformationen. Der Browser zeichnet den Blau-Cyan-Verlauf und die beiden weichen Lichtflächen ohne Framework als lokales SVG. Die weisse Berufszeile bleibt editierbar und übernimmt die tatsächliche CSS-Farbe auch bei formatierten Textläufen; Kontakt und Beilagen bleiben dunkel. Für das native Word-Datum wird der geprüfte Verlauf mittels einer mittleren deckenden Schriftfarbe angenähert, statt bei variierender Hintergrundfarbe auf ein generisches Titelblatt zurückzufallen.
+- Main-Referenz: unveränderter CoverCanvas aus `edd62e18933c26670f22901b2b19057d7240ae53`, lokal mit Main-CSS/Tailwind gebaut. Mit Foto und Initialen bei 390 und 1280 px je 8/8 Rahmen innerhalb 2 mm, insgesamt 32/32 (max. 0,10 mm pro Achse). Direkte visuelle Prüfung und 8 Farbmesspunkte pro Ansicht: maximale RGB-Kanalabweichung 8. Standalone-Web ↔ editierbares DOCX: 21/21 Textanker innerhalb 2 mm (max. 1,17 mm). Web-Druck, Direkt-PDF und LibreOffice-DOCX jeweils drei Seiten; Farbe und Text nach Speichern/Wiederöffnen geprüft; keine Netzwerkrequests vom Standalone. 14 Modultests und Verlauf-Titelblattregression bestanden. Die neue Modern-Dossier-Langprobe bleibt nach Neuladen im Testbrowser an der gleichen Pagination-Readiness-Abfrage hängen wie der unveränderte Vorgänger; kein neu nachgewiesener Modern-Fehler, aber die vollständige Regression bleibt offen.
+- Prüfer: `test-brief-cover.mjs` (Vorlage `verlauf2`, Modi `photo`, `none`), `test-verlauf2-cover-reference.mjs` (lokale Main-QA-Referenz mit `renderReferenceCover` aus `main-cover-reference.tsx` und kompiliertem Main-CSS), `check-verlauf2-cover-exports.py`. Microsoft Word Desktop und echter Shared-Hosting-Test ausstehend. Kein Deployment.
+
+**82/117 nutzbare Teile, 27/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Verlauf 2 Motivationsschreiben.

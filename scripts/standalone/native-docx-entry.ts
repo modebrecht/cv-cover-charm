@@ -123,12 +123,12 @@ async function measureSupportedNativeCover(cover:DossierAppSnapshot["cover"]) {
     (cover.data.showBetriebOnCover!==false || !["empfaenger","anTitel"].includes(block.id)) &&
     (cover.data.showBeilagenOnCover!==false || !["beilagen","beilagenTitel"].includes(block.id)));
   try {
-    const fonts=await prepareBriefFontProfile(visible,["serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf"].includes(cover.template)
-      ? (cover.template==="neon" ? [300,400,500,600,650,700,800] : [400,500,600,650,700,800]) : [400,600,650,700,800],{allowItalic:cover.template==="human",allowInlineTitle:["warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow"].includes(cover.template)});
+    const fonts=await prepareBriefFontProfile(visible,["serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2"].includes(cover.template)
+      ? (cover.template==="neon" ? [300,400,500,600,650,700,800] : [400,500,600,650,700,800]) : [400,600,650,700,800],{allowItalic:cover.template==="human",allowInlineTitle:["warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","verlauf2"].includes(cover.template)});
     try {
       fonts.verify();
       const packet=captureCoverTextMetrics(measured,cover.fontScale,fonts.profile);
-      if (cover.template === "citrus" || cover.template==="warm2" || cover.template==="horizon" || cover.template==="orbit" || cover.template==="diagonal" || cover.template==="violetPulse" || cover.template==="ribbon" || cover.template==="cove" || cover.template==="sunrise" || cover.template==="ledger" || cover.template==="prism" || cover.template==="gallery" || cover.template==="edge" || cover.template==="colorful" || ["studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf"].includes(cover.template)) {
+      if (cover.template === "citrus" || cover.template==="warm2" || cover.template==="horizon" || cover.template==="orbit" || cover.template==="diagonal" || cover.template==="violetPulse" || cover.template==="ribbon" || cover.template==="cove" || cover.template==="sunrise" || cover.template==="ledger" || cover.template==="prism" || cover.template==="gallery" || cover.template==="edge" || cover.template==="colorful" || ["studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2"].includes(cover.template)) {
         // Use the same measured anchor flow and effective ink envelopes as Main.
         packet.anchorFlow=captureCoverAnchorFlow(blocks,cover.fontScale);
         const inkBlocks=blocks.map(block=>{
@@ -824,6 +824,15 @@ function addClassicRubricRules(
 export async function renderModernSidebarProbe(project: Parameters<typeof modernSidebarProbeSnapshot>[0]) {
   const issues: string[] = [];
   const source = modernSidebarProbeSnapshot(project);
+  if (source.cover.template==="verlauf2") {
+    // Main's template CSS makes every descendant of the hero text white,
+    // including the authored rich-text profession run. Paint only the export
+    // snapshot; preserve the saved JSON and independent native text.
+    source.cover={...source.cover,blocks:source.cover.blocks.map(block=>
+      block.kind==="text" && ["eyebrow","ortDatum","kicker","beruf","name","anTitel","empfaenger"].includes(block.id)
+        ? {...block,lines:block.lines.map(line=>typeof line==="string" ? line :
+            line.map(segment=>({...segment,color:"#ffffff"})))} : block)};
+  }
   const mixed = new Set([source.cover.template,source.letter.design.template,source.cv.design.template]).size > 1;
   const authored = modernAuthoredCv(project);
   const profiledClassicSurface=["serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf"].includes(source.cv.design.template) ? supportedAuthoredCv(project) : null;
@@ -893,6 +902,43 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
               const metrics=await measureSupportedNativeCover(adjusted.cover);
               if (metrics) cover=authoredCover(adjusted,metrics);
             } catch (retryError) {error=retryError;}
+          }
+        }
+        if (source.cover.template==="verlauf2" && String(error).includes(
+            "Zu starker Farbwechsel hinter Titelblatttext: cover.ortDatum")) {
+          // Stock date is translucent over the blue/cyan gradient and the soft
+          // white disk. Word uses solid editable text; sample its midpoint
+          // instead of falling back to the unrelated generic chapter layout.
+          const input=source.cover;
+          const date=input.blocks.find(b=>b.id==="ortDatum");
+          const advance=coverMetrics?.blocks.ortDatum?.unwrappedInkWidthMm;
+          const [base,...overlays]=registeredAppCoverProfile("verlauf2")?.structuralMotifs ?? [];
+          if (date?.kind==="text" && advance && date.style.align==="right" &&
+              !["x","y","w","align","opacity","color"].some(key=>hasUserStyle(date,key as keyof typeof date.style)) &&
+              base?.gradientStops && base.angleDeg!==undefined) {
+            const {style,paintOpacity}=coverTextPresentationForDocx(date,input.template,input.colors);
+            const palette=["primary","secondary","accent"].map(slot=>resolveColor(slot,input.colors));
+            if (palette.every(value=>/^#[0-9a-f]{6}$/i.test(value))) {
+              const [start,mid,end]=palette.map(value=>value.slice(1));
+              const stops=[{offsetPct:2,color:start},{offsetPct:68,color:mid},
+                {offsetPct:100,color:compositeTextColor(mid,end,.36)}];
+              const x=style.x+style.w-advance/2,y=style.y+1.3;
+              const lights=overlays.map(m=>({x:m.xFraction*210,y:m.topMm,width:m.widthFraction*210,
+                height:m.heightMm!,opacity:m.opacity ?? 1,fill:m.fillColor ?? "FFFFFF",blurMm:m.blurMm}));
+              const paper=boundedCoverGradientInkPaper({width:210,height:297,angle:base.angleDeg,start,end:stops[2].color,stops},
+                {left:x,right:x,top:y,bottom:y},lights,1);
+              const ink=resolveColor(style.color,input.colors);
+              if (paper && /^#[0-9a-f]{6}$/i.test(ink)) {
+                const solidDate:UserStyledBlock={...date,style:{...date.style,opacity:1,
+                  color:"#"+compositeTextColor(ink.slice(1),paper,style.opacity*paintOpacity)},
+                  userStyleKeys:[...((date as UserStyledBlock).userStyleKeys ?? []),"opacity","color"]};
+                const adjusted={...source,cover:{...input,blocks:input.blocks.map(b=>b===date ? solidDate : b)}};
+                try {
+                  const metrics=await measureSupportedNativeCover(adjusted.cover);
+                  if (metrics) cover=authoredCover(adjusted,metrics);
+                } catch (retryError) {error=retryError;}
+              }
+            }
           }
         }
         if (source.cover.template==="glow" && String(error).endsWith(
@@ -2327,6 +2373,7 @@ export function modernAuthoredCover(raw: unknown) {
         stops:studio2CoverStops(base.slice(1),motif.xFraction!==0)};
     }) : undefined,
     verlaufGradient:cover.template==="verlauf" ? registeredAppCoverProfile(cover.template)?.structuralMotifs?.[0]?.angleDeg : undefined,
+    verlauf2Motifs:cover.template==="verlauf2" ? registeredAppCoverProfile(cover.template)?.structuralMotifs : undefined,
     petrolFade:cover.template==="colorful" ? {heightMm:PETROL_COVER_FADE_HEIGHT_MM,background:petrolCoverGradient(colors)} : null,
     edgeMotifs:cover.template==="edge" ? EDGE.cover.motifs?.map(motif=>({
       xMm:motif.xFraction*210,yMm:motif.topMm,wMm:motif.widthFraction*210,hMm:motif.heightMm,
@@ -2343,22 +2390,22 @@ export function modernAuthoredCover(raw: unknown) {
       ?.filter(motif=>motif.shape==="path" && motif.path && motif.fillSlot)
       .map(motif=>({xMm:motif.xFraction*210,yMm:motif.topMm,wMm:motif.widthFraction*210,
         hMm:motif.heightMm,path:motif.path!,color:resolveColor(motif.fillSlot!,colors)})) : undefined,
-    photoFrame:["horizon","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf"].includes(cover.template) ? {
-      gapMm:FRAME.GAP_PX*25.4/96*(cover.template==="sunrise" || String(cover.template)==="studio3" ? .8 : cover.template==="ledger" ? .78 : ["prism","studio2"].includes(cover.template) ? .82 : ["monoLuxe","glow"].includes(cover.template) ? (registeredAppCoverProfile(cover.template)?.photoTransform?.scale ?? 1) : 1),
-      widthMm:FRAME.PHOTO_WIDTH*(cover.template==="sunrise" || String(cover.template)==="studio3" ? .8 : cover.template==="ledger" ? .78 : ["prism","studio2"].includes(cover.template) ? .82 : 1),
+    photoFrame:["horizon","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2"].includes(cover.template) ? {
+      gapMm:FRAME.GAP_PX*25.4/96*(cover.template==="sunrise" || String(cover.template)==="studio3" ? .8 : cover.template==="ledger" ? .78 : ["prism","studio2"].includes(cover.template) ? .82 : ["monoLuxe","glow","verlauf2"].includes(cover.template) ? (registeredAppCoverProfile(cover.template)?.photoTransform?.scale ?? 1) : 1),
+      widthMm:FRAME.PHOTO_WIDTH*(cover.template==="sunrise" || String(cover.template)==="studio3" ? .8 : cover.template==="ledger" ? .78 : ["prism","studio2"].includes(cover.template) ? .82 : cover.template==="verlauf2" ? .8 : 1),
     } : null,
     initials:[cover.data.vorname,cover.data.nachname].map(v=>v?.[0] ?? "").join("").toUpperCase(),
     blocks:blocks.filter(block=>cover.template!=="neon" || block.id!=="trenner").map(block=>{
       const {y:baseY,size} = metrics[block.id];
       const horizon=cover.template==="horizon";
-      const visualProfile=["violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","studio3","studio2","forestFlow","aurora","monoLuxe","glow"].includes(cover.template) ? registeredAppCoverProfile(cover.template) : undefined;
+      const visualProfile=["violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","studio3","studio2","forestFlow","aurora","monoLuxe","glow","verlauf2"].includes(cover.template) ? registeredAppCoverProfile(cover.template) : undefined;
       const textTransform=block.kind==="text" ? visualProfile?.textTransforms?.[block.id] : undefined;
       const t=textTransform?.onlyDefaultGeometry && ["x","w","align"].some(key=>hasUserStyle(block,key as "x"|"w"|"align"))
         ? undefined : textTransform;
       const photo=block.kind==="photo" ? visualProfile?.photoTransform : undefined;
       const y=baseY+(horizon ? (block.id==="name" ? -10 : ["beruf","lehrbeginn"].includes(block.id) ? -8 : 0) : t?.yMm ?? photo?.yMm ?? 0);
       const role = cover.template === "citrus" ? coverTextRole(block) : undefined;
-      const cssText=["colorful","forestFlow","terracotta","neon","verlauf"].includes(cover.template) && block.kind==="text"
+      const cssText=["colorful","forestFlow","terracotta","neon","verlauf","verlauf2"].includes(cover.template) && block.kind==="text"
         ? (cover.template==="colorful" ? coverTextPresentation : coverTextPresentationForDocx)(block,cover.template,colors) : undefined;
       const st = cssText
         ? {...cssText.style,opacity:cssText.style.opacity*cssText.paintOpacity}
@@ -2369,11 +2416,12 @@ export function modernAuthoredCover(raw: unknown) {
       if (t && ["prism","studio2","studio3"].includes(cover.template) && ["name","beruf","lehrbeginn"].includes(block.id)) st.align="left";
       if (photo) {
         st.x+=photo.xMm; st.w*=photo.scale;
-        if (["sunrise","ledger","prism","gallery","edge","studio3","studio2","forestFlow","aurora","monoLuxe","glow"].includes(cover.template)) {
+        if (["sunrise","ledger","prism","gallery","edge","studio3","studio2","forestFlow","aurora","monoLuxe","glow","verlauf2"].includes(cover.template)) {
           if (st.radius && st.radius<999) st.radius*=photo.scale;
           if (st.borderWidth!=null) st.borderWidth*=photo.scale;
         }
       }
+      if (cover.template==="verlauf2" && block.kind==="text" && ["eyebrow","ortDatum","kicker","beruf","name","anTitel","empfaenger"].includes(block.id)) st.color="#ffffff";
       if ((horizon || cover.template==="forestFlow") && block.id==="lehrbeginn" && st.bg) st.bgRadius=9999;
       let textWrap: "balance" | "pretty" | undefined;
       let whiteSpace: "pre-line" | undefined;
@@ -2430,7 +2478,7 @@ export function modernAuthoredCover(raw: unknown) {
           gradFrom:st.gradFrom ? resolveColor(st.gradFrom,colors) : null,
           gradTo:st.gradFrom ? resolveColor(st.gradTo ?? st.gradFrom,colors) : null},
         lines:block.lines.map(line=>typeof line === "string" ? [{t:line}]
-          : line.map(seg=>({...seg,color:seg.color ? resolveColor(seg.color,colors) : undefined}))),
+          : line.map(seg=>({...seg,color:cover.template==="verlauf2" && ["eyebrow","ortDatum","kicker","beruf","name","anTitel","empfaenger"].includes(block.id) ? "#ffffff" : seg.color ? resolveColor(seg.color,colors) : undefined}))),
       };
     }),
   };
