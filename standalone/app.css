@@ -429,3 +429,11 @@ footer { color: #455569 }
 .paper-kolumne-stock .brief-cv-header { margin-bottom:calc(3.7 * 100cqw / 210) }
 .paper-kolumne-stock .letter-authored-header [data-letter-block="header"] { margin-top:calc(2.7 * 100cqw / 210) }
 .paper-kolumne-stock .brief-cv-contact-grid { column-gap:calc(4.65 * 100cqw / 210) }
+
+.paper-neon-cv .citrus-cv-name { letter-spacing:-.025em !important }
+.paper-neon-cv .citrus-cv-rubric-rule { height:calc(.30 * 100cqw / 210) }
+.paper-neon-cv .cv-authored-dated [data-cv-entry="date"] { font-variant-numeric:tabular-nums;font-weight:650 }
+.paper-neon-stock .brief-cv-header { margin-bottom:calc(8 * 100cqw / 210);max-width:calc(146 * 100cqw / 210) }
+.paper-neon-stock .paper-label { padding-top:calc(1.1 * 100cqw / 210);padding-bottom:calc(1.1 * 100cqw / 210) }
+.paper-neon-stock[data-classic-header="contact"] .brief-cv-header { margin-bottom:calc(6.9 * 100cqw / 210) }
+.paper-neon-stock[data-classic-header="contact"] .paper-rubric[data-cv-section="referenzen"] { padding-top:calc(.55 * 100cqw / 210) }

@@ -88,6 +88,25 @@ export function paintChrome(page,letter) {
         left:mm(34),right:mm(24),backgroundColor:letter.header});
       header.append(panel);
     }
+    if (letter.neonCvContact) {
+      const {primary,secondary,paper}=letter.neonCvContact;
+      const rgb=c=>c.slice(1).match(/../g).map(n=>parseInt(n,16));
+      const mix=(a,b,t)=>rgb(a).map((v,i)=>Math.round(v*t+rgb(b)[i]*(1-t))).join(",");
+      const shade=(c,a)=>`rgba(${rgb(c).join(",")},${a})`;
+      header.style.backgroundImage=`radial-gradient(circle at 82% 18%,rgb(${mix(secondary,"#ffffff",.72)}) 0%,${shade(secondary,.54)} 16%,${shade(secondary,0)} 34%),linear-gradient(112deg,rgb(${mix(paper,primary,.84)}) 0%,rgb(${mix(primary,paper,.58)}) 42%,rgb(${mix(secondary,paper,.88)}) 100%)`;
+      header.style.overflow="hidden";
+      const bloom=element("span");
+      bloom.setAttribute("aria-hidden","true");
+      Object.assign(bloom.style,{position:"absolute",right:mm(-12),top:mm(-12),width:mm(62),height:mm(38),
+        borderRadius:"50%",pointerEvents:"none",
+        backgroundImage:`radial-gradient(circle,rgba(${mix(primary,"#ffffff",.38)},.56) 0%,${shade(secondary,.42*.56)} 38%,${shade(secondary,0)} 72%)`});
+      header.append(bloom);
+      const edge=element("span");
+      edge.setAttribute("aria-hidden","true");
+      Object.assign(edge.style,{position:"absolute",bottom:"0",left:"0",right:"0",height:mm(.35),
+        backgroundColor:"rgba(255,255,255,.22)",pointerEvents:"none"});
+      header.append(edge);
+    }
     if (letter.glowChrome) {
       const {primary,secondary,paper,opacity}=letter.glowChrome;
       const mix=(start,end,t)=>"#"+start.slice(1).match(/../g).map((c,i)=>
@@ -195,7 +214,7 @@ export function paintChrome(page,letter) {
       ].filter(Boolean);
       const separator={slash:" / ",pipe:" | ",space:"   ",dot:" · ",icons:" · "}[chrome.headerInlineSeparator] ?? " · ";
       const info=block(header,"header",stacked ? fields : [fields.join(separator)],{
-        ...(letter.edgeChrome?.contactPanel || letter.kolumneArt ? {position:"relative"} : {}),
+        ...(letter.edgeChrome?.contactPanel || letter.kolumneArt || letter.neonCvContact ? {position:"relative"} : {}),
         ...(letter.monoLuxeArt ? {marginTop:mm(letter.scope==="cv" ? 5 : 4)} : {}),
         ...(letter.prismMasthead ? {position:"relative",textShadow:`0 ${mm(.25)} ${mm(.55)} rgba(3,10,28,.3)`} : {}),
         fontSize:pt(chrome.headerFontSizePt ?? (stacked ? 8 : 8.5)),

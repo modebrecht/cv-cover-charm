@@ -1166,3 +1166,11 @@ Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textposit
 - Prüfer: `test-shell-against-main.mjs` mit `neon-letter` und `neon-letter-compact`, `test-brief-letter.mjs` mit `neon`, `check-neon-letter-exports.py`.
 
 **77/117 nutzbare Teile, 25/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Neon-Lebenslauf.
+
+### Neon: Lebenslauf (Classic)
+
+- Übernimmt den Verlauf im Kontaktkopf, die kompakte pflaumenfarbene Alternative, den lavendelfarbenen Hintergrund auf Seite 1 sowie die dünnen Rubriklinien. Geburtsdatum, Angaben und Referenzen bleiben bearbeitbar. Sidebar und frei positionierte Layouts sind nicht mitabgenommen.
+- Dieselben Beispieldaten bei 390 und 1280 px gegen Main geprüft: 24/24 Anker innerhalb von 2 mm (maximal 1,39 mm); Kopf- und Papierfarben im Screenshot abgeglichen. Standalone-Web ↔ editierbares DOCX: 20/20 innerhalb 2 mm (maximal 1,67 mm). Standarddossiers haben drei Seiten, lange vier; in beiden Modi bleiben alle 14 Praxisstationen im Web und DOCX vorhanden. PDF-Farbproben, Speichern und erneutes Öffnen in LibreOffice geprüft. Kolumne-Lebenslauf und Neon-Brief erneut exportiert, 14 Modultests grün. Kein Word-Desktop-Test, kein Deployment.
+- Prüfer: `test-shell-against-main.mjs` (Variante `neon-cv`), `test-brief-cv.mjs` (Vorlage `neon`), `check-neon-cv-exports.py`.
+
+**78/117 nutzbare Teile, 26/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Verlauf (`verlauf`).
