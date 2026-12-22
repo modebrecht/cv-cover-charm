@@ -1271,3 +1271,11 @@ Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textposit
 - Prüfer: `test-klassisch-cv-reference.mjs`, `test-brief-cv.mjs` (Vorlage `klassisch`, Kontakt/Kompakt und Standard/Lang, `CV_EDITORIAL_TIMES=1`), `check-klassisch-cv-exports.py`.
 
 **90/117 nutzbare Teile (76,9 %), 30/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Freundlich Titelblatt.
+
+### Warm (freundlich): Titelblatt
+
+- Originale editierbare Kopffläche und zwei Kreismotive, runder Fotorahmen, Initialen, Lehrbeginn-Pille, Kontakt/Beilagen und Original-Texthierarchie. Gespeicherte Sans-Schrift sowie Cabin aus dem lokalen statischen Font-Paket unterstützt; im DOCX bleibt die von Main vorgegebene Schriftzuordnung Trebuchet MS unverändert.
+- Main-Web ↔ Standalone-Web bei 390/1280 px, Sans/Cabin und Foto/Initialen: 64/64 Rahmen innerhalb 2 mm (max. 0,10 mm pro Achse), acht Farbproben pro Variante identisch. Sans: Standalone-Web ↔ editierbares DOCX 21/21 Textanker (max. 1,07 mm). Cabin: lokale LibreOffice-QA mit derselben Cabin-Schrift als ausdrücklich gekennzeichnetem Ersatz für das nicht installierte Trebuchet MS 21/21 Anker (max. 1,05 mm), alle Farbproben max. 2 RGB-Kanalwerte. Direkter visueller Vergleich aller vier Varianten. In der unveränderten LibreOffice-Umgebung ersetzt Noto Sans Trebuchet MS; 15/21 Anker innerhalb 2 mm, max. 10,87 mm (Breite des zentrierten Berufstitels). Alle Varianten behalten drei Seiten, editierbaren Text und identischen Text nach Speichern/Wiederöffnen. Echter Trebuchet-/Word-Desktop-Test offen; gleichschrifttypografische QA ist kein Nachweis für echte Trebuchet-Metriken. Editorial-Titelblatt erneut exportiert, 14 Modultests bestanden.
+- Prüfer: `test-brief-cover.mjs` (Vorlage `freundlich`, Modi `photo`, `none`, `CV_WARM_CABIN=1`), `test-freundlich-cover-reference.mjs`, `check-freundlich-cover-exports.py`. Für die separate Same-Font-QA: `bash scripts/standalone/cabin-qa-fontconfig.sh <Paket>/fonts soffice ...` mit eigenem LibreOffice-Profil. Das Hilfsskript verändert weder Word-Dateien noch systemweite Fonts. Kein Deployment.
+
+**91/117 nutzbare Teile (77,8 %), 30/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Warm Motivationsschreiben.

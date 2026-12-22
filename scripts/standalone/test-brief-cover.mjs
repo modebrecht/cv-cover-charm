@@ -9,9 +9,10 @@ const {chromium}=await import(process.env.PLAYWRIGHT_MODULE
   ? pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href : "playwright");
 const browser=await chromium.launch(process.env.CHROMIUM_BIN ? {executablePath:process.env.CHROMIUM_BIN} : {});
 const fixture=citrusQaFixture();
-const templateName=({serioes:"Seriös",human:"Human",brief:"Brief",warm2:"Warm 2",horizon:"Horizon",orbit:"Orbit",diagonal:"Diagonal",violetPulse:"Violet Pulse",ribbon:"Ribbon",cove:"Cove",sunrise:"Sunrise",ledger:"Ledger",prism:"Prism",gallery:"Gallery",edge:"Edge",colorful:"Petrol",studio3:"Studio 3",studio2:"Studio 2",forestFlow:"Forest Flow",aurora:"Aurora",monoLuxe:"Mono Luxe",glow:"Glow",terracotta:"Kolumne",neon:"Neon",verlauf:"Verlauf",verlauf2:"Verlauf 2",verlauf3:"Verlauf 3",klassisch:"Editorial"})[variant];
+const templateName=({serioes:"Seriös",human:"Human",brief:"Brief",warm2:"Warm 2",horizon:"Horizon",orbit:"Orbit",diagonal:"Diagonal",violetPulse:"Violet Pulse",ribbon:"Ribbon",cove:"Cove",sunrise:"Sunrise",ledger:"Ledger",prism:"Prism",gallery:"Gallery",edge:"Edge",colorful:"Petrol",studio3:"Studio 3",studio2:"Studio 2",forestFlow:"Forest Flow",aurora:"Aurora",monoLuxe:"Mono Luxe",glow:"Glow",terracotta:"Kolumne",neon:"Neon",verlauf:"Verlauf",verlauf2:"Verlauf 2",verlauf3:"Verlauf 3",klassisch:"Editorial",freundlich:"Warm"})[variant];
 const profession=templateName+" Titelblatt Test";
 fixture.cover.template=variant;
+if (variant==="freundlich" && process.env.CV_WARM_CABIN==="1") fixture.cover.font="freundlich";
 if (variant==="klassisch" && process.env.CV_EDITORIAL_TIMES==="1") fixture.cover.font="times";
 fixture.cover.data.beruf=profession;
 if (photoMode==="photo") {
@@ -41,7 +42,7 @@ try {
     await brief.click();
     await sheet.getByText(profession,{exact:true}).waitFor();
     const render=p.locator('.editor-preview [data-document="cover"]');
-    assert.equal(await render.evaluate(el=>getComputedStyle(el).backgroundColor),({human:"rgb(253, 246, 240)",warm2:"rgb(255, 250, 242)",horizon:"rgb(246, 249, 255)",orbit:"rgb(247, 248, 252)",diagonal:"rgb(248, 250, 252)",violetPulse:"rgb(250, 247, 255)",ribbon:"rgb(250, 251, 247)",cove:"rgb(255, 248, 245)",sunrise:"rgb(255, 248, 242)",ledger:"rgb(247, 244, 238)",prism:"rgb(245, 247, 252)",gallery:"rgb(251, 247, 242)",edge:"rgb(247, 247, 244)",colorful:"rgb(245, 248, 246)",studio3:"rgb(247, 251, 250)",studio2:"rgb(251, 251, 248)",forestFlow:"rgb(245, 248, 244)",monoLuxe:"rgb(248, 246, 241)",glow:"rgb(247, 249, 255)",terracotta:"rgb(253, 250, 246)",neon:"rgb(13, 11, 43)",verlauf2:"rgb(245, 249, 255)",verlauf3:"rgb(255, 248, 245)",klassisch:"rgb(245, 239, 228)"})[variant] ?? "rgb(255, 255, 255)");
+    assert.equal(await render.evaluate(el=>getComputedStyle(el).backgroundColor),({human:"rgb(253, 246, 240)",warm2:"rgb(255, 250, 242)",horizon:"rgb(246, 249, 255)",orbit:"rgb(247, 248, 252)",diagonal:"rgb(248, 250, 252)",violetPulse:"rgb(250, 247, 255)",ribbon:"rgb(250, 251, 247)",cove:"rgb(255, 248, 245)",sunrise:"rgb(255, 248, 242)",ledger:"rgb(247, 244, 238)",prism:"rgb(245, 247, 252)",gallery:"rgb(251, 247, 242)",edge:"rgb(247, 247, 244)",colorful:"rgb(245, 248, 246)",studio3:"rgb(247, 251, 250)",studio2:"rgb(251, 251, 248)",forestFlow:"rgb(245, 248, 244)",monoLuxe:"rgb(248, 246, 241)",glow:"rgb(247, 249, 255)",terracotta:"rgb(253, 250, 246)",neon:"rgb(13, 11, 43)",verlauf2:"rgb(245, 249, 255)",verlauf3:"rgb(255, 248, 245)",klassisch:"rgb(245, 239, 228)",freundlich:"rgb(255, 249, 239)"})[variant] ?? "rgb(255, 255, 255)");
     assert.equal(await render.locator('[data-cover-surface="citrus-card"]').count(),0);
     const photo=render.locator('[data-cover-block="foto"]');
     if (photoMode==="photo") {
@@ -133,6 +134,9 @@ try {
       const canopy=render.locator('[data-cover-surface="horizon"]');
       assert.ok(await canopy.evaluate(async el=>{await el.decode();return el.naturalWidth>0;}));
       assert.equal(await render.locator('[data-cover-block="lehrbeginn"] span').first().evaluate(el=>getComputedStyle(el).borderTopLeftRadius),"9999px");
+    } else if (variant==="freundlich") {
+      assert.equal(await render.locator('[data-cover-block="decor-top-field"]').count(),1);
+      assert.equal(await render.locator('[data-cover-block="decor-large-circle"]').count(),1);
     } else if (variant==="klassisch") {
       assert.equal(await render.locator('[data-cover-surface="klassisch"]').evaluate(el=>getComputedStyle(el).borderTopStyle),"solid");
     } else if (variant==="warm2") {
