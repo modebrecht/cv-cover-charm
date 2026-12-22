@@ -1344,3 +1344,11 @@ Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textposit
 - Prüfer: `test-blockig-cv-reference.mjs`, `test-brief-cv.mjs` (Vorlage `blockig`, Standard/Lang, Kontakt/Kompakt), `check-blockig-cv-exports.py`.
 
 **99/117 nutzbare Teile (84,6 %), 33/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Welle Titelblatt.
+
+### Horizont (welle): Titelblatt
+
+- Nicht mit der neueren Vorlage Horizon verwechseln. Originale warmweisse Fläche, dunkelblaues unteres Farbfeld mit kupferner Horizontlinie, rechteckiges Foto/Initialen; die Typografie, Farb- und Positionswerte stammen aus Main. Der zweizeilige Berufstitel übernimmt den im Browser ausbalancierten Zeilenumbruch im editierbaren DOCX, statt dass Word einen zusätzlichen Begriff in die erste Zeile schiebt.
+- Main-Web ↔ Standalone-Web: 64/64 Text-/Fotorahmen innerhalb 2 mm (max. 0,10 mm), Sans/Times, Foto/Initialen und 390/1280 px; acht Farbpositionen je Ansicht identisch. Standalone-Web ↔ editierbares DOCX: 54/54 Textanker innerhalb 2 mm (max. 0,95 mm), Farbproben Webdruck/Direkt-PDF/DOCX/Wiederöffnung max. 1 RGB-Kanalwert. Alle vier Dossiers behalten drei Seiten und identische Textpositionen nach LibreOffice-Speichern/Wiederöffnen. Visueller Vergleich, Blockig-/Edel-Titelblattexporte und 14 Modultests bestanden. Word Desktop und vollständige Editorregression offen. Kein Deployment.
+- Prüfer: `test-welle-cover-reference.mjs`, `test-brief-cover.mjs` (Vorlage `welle`, Foto/Initialen, `CV_WELLE_TIMES=1`), `check-welle-cover-exports.py`.
+
+**100/117 nutzbare Teile (85,5 %), 33/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Horizont (welle) Motivationsschreiben.

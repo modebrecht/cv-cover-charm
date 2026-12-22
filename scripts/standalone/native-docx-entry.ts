@@ -123,12 +123,12 @@ async function measureSupportedNativeCover(cover:DossierAppSnapshot["cover"]) {
     (cover.data.showBetriebOnCover!==false || !["empfaenger","anTitel"].includes(block.id)) &&
     (cover.data.showBeilagenOnCover!==false || !["beilagen","beilagenTitel"].includes(block.id)));
   try {
-    const fonts=await prepareBriefFontProfile(visible,["blockig","freundlich","klassisch","edel","serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3"].includes(cover.template)
-      ? (cover.template==="neon" ? [300,400,500,600,650,700,800] : [400,500,600,650,700,800]) : [400,600,650,700,800],{allowItalic:cover.template==="human" || ["klassisch","edel"].includes(cover.template),fontKey:["klassisch","edel"].includes(cover.template) && visible.every(b=>b.style.font==="times") ? "times" : cover.template==="freundlich" && visible.every(b=>b.style.font==="freundlich") ? "freundlich" : "sans",allowInlineTitle:["freundlich","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","verlauf2","verlauf3"].includes(cover.template)});
+    const fonts=await prepareBriefFontProfile(visible,["welle","blockig","freundlich","klassisch","edel","serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3"].includes(cover.template)
+      ? (cover.template==="neon" ? [300,400,500,600,650,700,800] : [400,500,600,650,700,800]) : [400,600,650,700,800],{allowItalic:cover.template==="human" || ["klassisch","edel"].includes(cover.template),fontKey:["klassisch","edel","welle"].includes(cover.template) && visible.every(b=>b.style.font==="times") ? "times" : cover.template==="freundlich" && visible.every(b=>b.style.font==="freundlich") ? "freundlich" : "sans",allowInlineTitle:["freundlich","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","verlauf2","verlauf3"].includes(cover.template)});
     try {
       fonts.verify();
       const packet=captureCoverTextMetrics(measured,cover.fontScale,fonts.profile);
-      if (cover.template === "blockig" || cover.template === "freundlich" || cover.template === "citrus" || cover.template==="warm2" || cover.template==="horizon" || cover.template==="orbit" || cover.template==="diagonal" || cover.template==="violetPulse" || cover.template==="ribbon" || cover.template==="cove" || cover.template==="sunrise" || cover.template==="ledger" || cover.template==="prism" || cover.template==="gallery" || cover.template==="edge" || cover.template==="colorful" || ["studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3"].includes(cover.template)) {
+      if (cover.template === "welle" || cover.template === "blockig" || cover.template === "freundlich" || cover.template === "citrus" || cover.template==="warm2" || cover.template==="horizon" || cover.template==="orbit" || cover.template==="diagonal" || cover.template==="violetPulse" || cover.template==="ribbon" || cover.template==="cove" || cover.template==="sunrise" || cover.template==="ledger" || cover.template==="prism" || cover.template==="gallery" || cover.template==="edge" || cover.template==="colorful" || ["studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3"].includes(cover.template)) {
         // Use the same measured anchor flow and effective ink envelopes as Main.
         packet.anchorFlow=captureCoverAnchorFlow(blocks,cover.fontScale);
         const inkBlocks=blocks.map(block=>{
@@ -1236,6 +1236,39 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       // single-line frame so neither the reserved height nor wrapping grows.
       if (Number.isFinite(authoredTracking) && authoredTracking<(run.style.trackingPt ?? 0))
         run.style.trackingPt=authoredTracking;
+    }
+  }
+  if (source.cover.template==="welle" && coverMetrics?.blocks.beruf?.lines===2) {
+    const title=source.cover.blocks.find(block=>block.id==="beruf");
+    const frame=model.cover.blocks.find(block=>block.id==="cover.profession.frame");
+    if (title?.kind==="text" && title.lines.length===1 && typeof title.lines[0]==="string" &&
+        frame?.kind==="paragraph-frame" && frame.paragraphs.length===1 && frame.paragraphs[0].runs.length===1) {
+      // Main balances the two-line profession headline. Capture that browser
+      // line break, rather than allowing Word's greedy wrapping to move a word.
+      const run=frame.paragraphs[0].runs[0], value=title.lines[0];
+      const st=coverTextPresentation(title,"welle",source.cover.colors).style;
+      if (run.text===value && !/[\r\n\t]/.test(value)) {
+        const probe=document.createElement("div");
+        Object.assign(probe.style,{position:"absolute",visibility:"hidden",left:"-10000px",
+          width:st.w+"mm",fontFamily:FONT_STACKS[st.font],fontSize:coverMetrics.blocks.beruf.sizePt+"pt",
+          fontWeight:String(st.weight),fontStyle:st.italic?"italic":"normal",letterSpacing:st.tracking+"em",
+          lineHeight:String(st.lineHeight),textWrap:"balance",whiteSpace:"pre-wrap",textTransform:st.uppercase?"uppercase":"none"});
+        probe.textContent=value; document.body.append(probe);
+        try {
+          const range=document.createRange(), node=probe.firstChild!;
+          let firstY:number|undefined;
+          for(const match of value.matchAll(/\S+/g)) {
+            const start=match.index!;
+            range.setStart(node,start);range.setEnd(node,start+match[0].length);
+            const y=range.getBoundingClientRect().y;
+            if(firstY===undefined) firstY=y;
+            else if(y>firstY+1) {
+              run.text=value.slice(0,start).trimEnd()+"\n"+value.slice(start);
+              break;
+            }
+          }
+        } finally {probe.remove();}
+      }
     }
   }
   const cv = model.cv;
@@ -2671,7 +2704,7 @@ export function modernAuthoredCover(raw: unknown) {
       ?.filter(motif=>motif.shape==="path" && motif.path && motif.fillSlot)
       .map(motif=>({xMm:motif.xFraction*210,yMm:motif.topMm,wMm:motif.widthFraction*210,
         hMm:motif.heightMm,path:motif.path!,color:resolveColor(motif.fillSlot!,colors)})) : undefined,
-    photoFrame:["blockig","freundlich","klassisch","edel","horizon","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3"].includes(cover.template) ? {
+    photoFrame:["welle","blockig","freundlich","klassisch","edel","horizon","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3"].includes(cover.template) ? {
       gapMm:FRAME.GAP_PX*25.4/96*(cover.template==="sunrise" || String(cover.template)==="studio3" ? .8 : cover.template==="ledger" ? .78 : ["prism","studio2"].includes(cover.template) ? .82 : ["monoLuxe","glow","verlauf2","verlauf3"].includes(cover.template) ? (registeredAppCoverProfile(cover.template)?.photoTransform?.scale ?? 1) : 1),
       widthMm:FRAME.PHOTO_WIDTH*(cover.template==="sunrise" || String(cover.template)==="studio3" ? .8 : cover.template==="ledger" ? .78 : ["prism","studio2"].includes(cover.template) ? .82 : cover.template==="verlauf2" ? .8 : cover.template==="verlauf3" ? .81 : 1),
     } : null,
@@ -2686,8 +2719,8 @@ export function modernAuthoredCover(raw: unknown) {
       const photo=block.kind==="photo" ? visualProfile?.photoTransform : undefined;
       const y=baseY+(horizon ? (block.id==="name" ? -10 : ["beruf","lehrbeginn"].includes(block.id) ? -8 : 0) : t?.yMm ?? photo?.yMm ?? 0);
       const role = cover.template === "citrus" ? coverTextRole(block) : undefined;
-      const cssText=["blockig","freundlich","edel","colorful","forestFlow","terracotta","neon","verlauf","verlauf2","verlauf3"].includes(cover.template) && block.kind==="text"
-        ? (["colorful","blockig"].includes(cover.template) ? coverTextPresentation : coverTextPresentationForDocx)(block,cover.template,colors) : undefined;
+      const cssText=["welle","blockig","freundlich","edel","colorful","forestFlow","terracotta","neon","verlauf","verlauf2","verlauf3"].includes(cover.template) && block.kind==="text"
+        ? (["colorful","blockig","welle"].includes(cover.template) ? coverTextPresentation : coverTextPresentationForDocx)(block,cover.template,colors) : undefined;
       const st = cssText
         ? {...cssText.style,opacity:cssText.style.opacity*cssText.paintOpacity}
         : (horizon || cover.template==="orbit" || cover.template==="diagonal" || visualProfile) && block.kind==="text"
@@ -2708,7 +2741,7 @@ export function modernAuthoredCover(raw: unknown) {
       let textWrap: "balance" | "pretty" | undefined;
       let whiteSpace: "pre-line" | undefined;
       let overflowWrap: "anywhere" | undefined;
-      if (cover.template==="ribbon" || cover.template==="cove" || cover.template==="sunrise" || cover.template==="ledger" || cover.template==="prism" || cover.template==="gallery" || cover.template==="edge" || cover.template==="colorful" || cover.template==="blockig" || ["studio2","studio3"].includes(cover.template)) {
+      if (cover.template==="ribbon" || cover.template==="cove" || cover.template==="sunrise" || cover.template==="ledger" || cover.template==="prism" || cover.template==="gallery" || cover.template==="edge" || cover.template==="colorful" || ["blockig","welle"].includes(cover.template) || ["studio2","studio3"].includes(cover.template)) {
         const cssRole=coverTextRole(block,cover.template);
         if (cssRole==="name" || cssRole==="subtitle" || cssRole==="heading") textWrap="balance";
         else if (cssRole==="body") { textWrap="pretty"; whiteSpace="pre-line"; }
