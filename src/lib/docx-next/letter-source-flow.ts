@@ -27,6 +27,7 @@ export function sourceLetterFlowInputIssue(
   const profile = registeredAppLetterProfile(template);
   const standaloneSerifSans = standalone && ["monoLuxe","klassisch"].includes(template) &&
     design.fontOverride === "sans";
+  const standaloneWarm = standalone && template==="freundlich" && ["sans","freundlich"].includes(design.fontOverride ?? design.font);
   if (data.richTextHtml?.trim()) return "rich-text";
   const customised = [
     design.senderTypography,
@@ -49,7 +50,7 @@ export function sourceLetterFlowInputIssue(
     design.template !== template ||
     (template === "brief"
       ? !isBriefWordFont(design.font) || !isBriefWordFont(design.fontOverride ?? design.font)
-      : !standaloneSerifSans && (profile ? design.fontOverride : (design.fontOverride ?? design.font)) !==
+      : !standaloneSerifSans && !standaloneWarm && (profile ? design.fontOverride : (design.fontOverride ?? design.font)) !==
         (profile?.font ?? "sans")) ||
     customised ||
     !data.text.trim() ||
@@ -95,12 +96,12 @@ export function composeSourceLetterFlow(
     source.settings.chrome ?? DEFAULT_DOSSIER_CHROME_STATE,
   ).letter;
   const compact = chrome.headerMode === "compact";
-  const warmContact = usesMeasuredWarmContactHeader(template, chrome);
+  const warmContact = usesMeasuredWarmContactHeader(template, chrome) || (allowStandaloneContact && template==="freundlich" && chrome.headerMode==="contact");
   const citrusContact = allowStandaloneContact && template === "citrus" &&
     chrome.headerMode === "contact" && !chrome.headerDifferentFirstPage &&
     !chrome.headerContentOffsetYMm && !chrome.letterRecipientOffsetYMm &&
     !!source.settings.flowPageTops?.letter;
-  const plainStationeryContact = allowStandaloneContact && ["brief", "serioes", "human", "warm2", "horizon", "orbit", "diagonal", "violetPulse", "ribbon", "cove", "sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3","klassisch"].includes(template) &&
+  const plainStationeryContact = allowStandaloneContact && ["brief", "serioes", "human", "warm2", "horizon", "orbit", "diagonal", "violetPulse", "ribbon", "cove", "sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3","klassisch","freundlich"].includes(template) &&
     chrome.headerMode === "contact" && !chrome.headerDifferentFirstPage &&
     !chrome.headerContentOffsetYMm && !chrome.letterRecipientOffsetYMm &&
     !!source.settings.flowPageTops?.letter;
@@ -144,6 +145,7 @@ export function composeSourceLetterFlow(
   const expectedFace =
     template === "brief"
       ? wordFont(design.font, "Arial")
+      : template==="freundlich" && allowStandaloneContact ? wordFont(design.fontOverride ?? design.font,"Arial")
       : ["monoLuxe","klassisch"].includes(template) && allowStandaloneContact
         ? wordFont(design.fontOverride ?? "times", "Arial")
         : profile?.font === "times" ? "Times New Roman" : "Arial";

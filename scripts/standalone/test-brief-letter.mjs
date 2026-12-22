@@ -9,13 +9,14 @@ const {chromium}=await import(process.env.PLAYWRIGHT_MODULE
   ? pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href : "playwright");
 const browser=await chromium.launch(process.env.CHROMIUM_BIN ? {executablePath:process.env.CHROMIUM_BIN} : {});
 const fixture=citrusQaFixture();
-const templateName=({human:"Human",serioes:"Seriös",brief:"Brief",warm2:"Warm 2",horizon:"Horizon",orbit:"Orbit",diagonal:"Diagonal",violetPulse:"Violet Pulse",ribbon:"Ribbon",cove:"Cove",sunrise:"Sunrise",ledger:"Ledger",prism:"Prism",gallery:"Gallery",edge:"Edge",colorful:"Petrol",studio3:"Studio 3",studio2:"Studio 2",forestFlow:"Forest Flow",aurora:"Aurora",monoLuxe:"Mono Luxe",glow:"Glow",terracotta:"Kolumne",neon:"Neon",verlauf:"Verlauf",verlauf2:"Verlauf 2",verlauf3:"Verlauf 3",klassisch:"Editorial"})[variant];
+const templateName=({human:"Human",serioes:"Seriös",brief:"Brief",warm2:"Warm 2",horizon:"Horizon",orbit:"Orbit",diagonal:"Diagonal",violetPulse:"Violet Pulse",ribbon:"Ribbon",cove:"Cove",sunrise:"Sunrise",ledger:"Ledger",prism:"Prism",gallery:"Gallery",edge:"Edge",colorful:"Petrol",studio3:"Studio 3",studio2:"Studio 2",forestFlow:"Forest Flow",aurora:"Aurora",monoLuxe:"Mono Luxe",glow:"Glow",terracotta:"Kolumne",neon:"Neon",verlauf:"Verlauf",verlauf2:"Verlauf 2",verlauf3:"Verlauf 3",klassisch:"Editorial",freundlich:"Warm"})[variant];
 const subject=templateName+" Motivationsschreiben Test";
 fixture.letter.design.template=variant;
+if (variant==="freundlich" && process.env.CV_WARM_CABIN==="1") fixture.letter.design.font=fixture.letter.design.fontOverride="freundlich";
 if (variant==="klassisch" && process.env.CV_EDITORIAL_TIMES==="1") fixture.letter.design.font=fixture.letter.design.fontOverride="times";
-if (["human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3","klassisch"].includes(variant)) fixture.cover.template=variant;
+if (["human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3","klassisch","freundlich"].includes(variant)) fixture.cover.template=variant;
 fixture.letter.data.betreff=subject;
-if (["diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3","klassisch"].includes(variant)) fixture.letter.design.colors={};
+if (["diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3","klassisch","freundlich"].includes(variant)) fixture.letter.design.colors={};
 if (variant==="horizon") {
   fixture.letter.design.colors={primary:"#0b1f4d",secondary:"#1844a0",bg:"#f6f9ff",ink:"#172554"};
   fixture.cv.design.template=variant;
@@ -47,9 +48,17 @@ try {
     await p.locator('#preview [data-document="letter"][data-template="citrus"]').waitFor();
     await selectedTemplate.click();
     await sheet.getByText(subject,{exact:true}).waitFor();
+    if (variant==="freundlich") {
+      // Switching the template applies its recommended chrome. Reload the
+      // exact input to measure both saved modes instead of the new default.
+      await p.reload();
+      await p.locator("#load").setInputFiles({name:variant+".json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(fixture))});
+      await sheet.getByText(subject,{exact:true}).waitFor();
+      if (await p.locator('[data-open-part="letter"]').isVisible()) await p.locator('[data-open-part="letter"]').click();
+    }
     const render=p.locator('.editor-preview [data-document="letter"]');
     await render.getByText("Freundliche Grüsse",{exact:true}).waitFor();
-    await template.evaluate(el=>el.blur());
+    if (variant!=="freundlich") await template.evaluate(el=>el.blur());
     await p.locator("#editor-form-toggle").click();
     await render.screenshot({path:`${output}-${width}.png`,animations:"disabled"});
     if (width===1280) {

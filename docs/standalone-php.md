@@ -1279,3 +1279,11 @@ Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textposit
 - Prüfer: `test-brief-cover.mjs` (Vorlage `freundlich`, Modi `photo`, `none`, `CV_WARM_CABIN=1`), `test-freundlich-cover-reference.mjs`, `check-freundlich-cover-exports.py`. Für die separate Same-Font-QA: `bash scripts/standalone/cabin-qa-fontconfig.sh <Paket>/fonts soffice ...` mit eigenem LibreOffice-Profil. Das Hilfsskript verändert weder Word-Dateien noch systemweite Fonts. Kein Deployment.
 
 **91/117 nutzbare Teile (77,8 %), 30/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Warm Motivationsschreiben.
+
+### Warm (freundlich): Motivationsschreiben
+
+- Übernimmt den Original-Kontaktkopf mit drei Kontaktzeilen und separatem 12-mm-Empfängerabstand sowie den 52-mm-Kompaktkopf mit goldener Sonne und Ring. Im Kompaktmodus bleibt der Absender als editierbarer Word-Text im Kopf und nicht als zweite Tabelle im Fliesstext. Die Motive werden auf der ersten Seite gezeichnet; das Folgeband bleibt 14 mm. Original-Papier und Fussband, normaler Fliesstext linksbündig.
+- Main-Web ↔ Standalone-Web: 80/80 Textanker (max. 0,05 mm), Kontakt/Kompakt, Sans/Cabin, 390/1280 px; zehn Farbpositionen je Ansicht identisch. Standalone-Web ↔ editierbares DOCX: Sans 22/22 Anker max. 1,78 mm; Cabin-Gleichschriftkontrolle 22/22 max. 1,64 mm. Unverändertes LibreOffice mit fehlendem Trebuchet MS: Cabin 20/22 (max. 2,58 mm, Datum hinter Ortsname). Native DOCX behalten Main-Schriftzuordnung Trebuchet MS; echtes Word bleibt offen. Browserdruck, Direkt-PDF, DOCX und Speichern/Wiederöffnen je drei Seiten, Wortbestand unverändert (Textframe-Extraktionsreihenfolge kann variieren), Farbproben max. 7 RGB-Kanalwerte, visueller Vergleich. Editorial-Brief und 14 Modultests bestanden. Weitere Varianten, Langbrief und vollständige Editorregression offen.
+- Prüfer: `test-freundlich-letter-reference.mjs`, `test-brief-letter.mjs` (Vorlage `freundlich`, Kontakt/Kompakt, `CV_WARM_CABIN=1`), `check-freundlich-letter-exports.py`, separates Cabin-QA-Hilfsskript wie oben. Kein Deployment.
+
+**92/117 nutzbare Teile (78,6 %), 30/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Warm Classic-Lebenslauf.

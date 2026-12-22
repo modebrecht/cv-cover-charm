@@ -61,7 +61,7 @@ function prismMastheadImage(shapes,height) {
 export function paintChrome(page,letter) {
   const {geometry,chrome,contact,chromeContent,headerHeight,fonts,citrusChrome}=letter;
   const {content}=geometry;
-  const plainStationery=["brief","serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3","klassisch"].includes(letter.design?.template) && !letter.citrusChrome;
+  const plainStationery=["brief","serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3","klassisch","freundlich"].includes(letter.design?.template) && !letter.citrusChrome;
   const inset=`0 ${mm(content.right)} 0 ${mm(content.left)}`;
   if (geometry.effectiveHeaderMode !== "none" && (!letter.kolumneCvArt || geometry.effectiveHeaderMode!=="compact")) {
     const header=element("div","letter-authored-chrome letter-authored-header");
@@ -199,6 +199,14 @@ export function paintChrome(page,letter) {
         backgroundColor:letter.ledgerChrome.secondary,pointerEvents:"none"});
       header.append(index);
     }
+    if (letter.warmCompactArt) {
+      paintGalleryArt(header,letter.warmCompactArt);
+      const sender=block(header,"sender",[letter.data.absenderName,letter.data.absenderAdresse,letter.data.absenderPlzOrt,letter.data.absenderTelefon,letter.data.absenderEmail],{
+        position:"relative",width:mm(82),fontSize:pt(9.3),lineHeight:1.42,color:letter.headerInk,
+        transform:`translateY(${mm(chrome.headerContentOffsetYMm ?? 0)})`,textAlign:letter.design.senderAlign ?? "left",
+      });
+      if (letter.data.absenderName?.trim()) Object.assign(sender.firstElementChild.style,{fontSize:pt(11),fontWeight:600,lineHeight:1.25,marginBottom:mm(1)});
+    }
     header.style.height=mm(headerHeight);
     header.style.padding=inset;
     if (chrome.borderEnabled && !["verlauf2","verlauf3"].includes(letter.design?.template)) header.style.borderBottom=`${mm(chrome.borderWidthMm)} solid ${chrome.borderColor ?? letter.palette.accent}`;
@@ -316,7 +324,7 @@ export function paintAuthoredLetter(page,letter) {
   Object.assign(text.style,{marginLeft:mm(content.left),width:mm(content.width),
     marginTop:mm(content.top),marginBottom:mm(content.bottom),fontSize:pt(10.5),lineHeight:1.48});
   const integrated=geometry.effectiveHeaderMode === "contact";
-  if (!integrated) {
+  if (!integrated && !letter.warmCompactArt) {
     const sender=block(text,"sender",[data.absenderName,data.absenderAdresse,data.absenderPlzOrt,data.absenderTelefon,data.absenderEmail],{
       transform:`translateY(${mm(chrome.headerContentOffsetYMm ?? 0)})`,lineHeight:1.45,
     });
@@ -324,7 +332,7 @@ export function paintAuthoredLetter(page,letter) {
     if (design.ruleAfterSender) divider(text,palette.accent);
   }
   const recipient=block(text,"recipient",[data.empfaengerFirma,data.empfaengerName,data.empfaengerAdresse,data.empfaengerPlzOrt],{
-    minHeight:mm(24),marginTop:mm(integrated ? (design.template==="aurora" ? 16 : 1) : 6),lineHeight:1.45,
+    minHeight:mm(24),marginTop:mm(integrated ? (design.template==="aurora" ? 16 : design.template==="freundlich" ? 12 : 1) : letter.warmCompactArt ? 0 : 6),lineHeight:1.45,
     transform:`translateY(${mm(chrome.letterRecipientOffsetYMm ?? 0)})`,
   });
   typography(recipient,design.recipientTypography,fonts,{fontSize:10,align:design.recipientAlign});
@@ -369,6 +377,8 @@ export function paintAuthoredLetter(page,letter) {
     span.removeAttribute("style");
     if (color && CSS.supports("color",color)) span.style.color=color;
   }
+  if (design.template==="freundlich" && !data.richTextHtml?.trim())
+    for (const paragraph of parsed.content.querySelectorAll("[data-align]")) paragraph.dataset.align="left";
   body.append(parsed.content);
   text.append(body);
   if (!letter.complete) {
