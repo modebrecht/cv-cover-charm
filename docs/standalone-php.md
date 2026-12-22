@@ -1230,3 +1230,11 @@ Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textposit
 - Prüfer: `test-brief-cover.mjs` (Vorlage `verlauf3`, Modi `photo`, `none`), `test-verlauf3-cover-reference.mjs` (Main-QA-Referenz `edd62e18`), `check-verlauf3-cover-exports.py`.
 
 **85/117 nutzbare Teile (72,6 %), 28/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Verlauf 3 Motivationsschreiben.
+
+### Verlauf 3: Motivationsschreiben
+
+- Originalfarben für den warmen Berry-Orange-Kontaktkopf, einfarbigen Berry-Kompaktkopf, helle Papierfläche und Pfirsich-Fuss. Die gemeinsame Verlauf-2/3-Briefstruktur erhält die editierbaren Textzeilen und den Original-Absatzfluss; keine zusätzliche Rubrikdekoration.
+- Main-Web ↔ Standalone-Web bei 390/1280 px, Kontakt und Kompakt: 32/32 Textanker innerhalb 2 mm (max. 0,05 mm), zehn Farbmesspunkte je Ansicht (max. 1 RGB-Kanalwert). Standalone-Web ↔ editierbares DOCX: 22/22 Textanker innerhalb 2 mm (max. 1,36 mm). Drei Seiten in Web-Druck, Direkt-PDF, DOCX und LibreOffice-Wiederöffnung; exportierte Farbproben max. 3 RGB-Kanalwerte, sichtbare Seiten direkt verglichen. Verlauf-2-Brief und Verlauf-3-Titelblatt erneut importiert, gewechselt und exportiert. 14 Modultests bestanden. Die dokumentierte Modern/Citrus-Regressionsprüfung, Word Desktop und Shared Hosting bleiben offen. Kein Deployment.
+- Prüfer: `test-brief-letter.mjs` (Vorlage `verlauf3`, Kontakt/Kompakt), `test-verlauf3-letter-reference.mjs` (Main-QA-Referenz `edd62e18`), `check-verlauf3-letter-exports.py`.
+
+**86/117 nutzbare Teile (73,5 %), 28/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Verlauf 3 Classic-Lebenslauf.
