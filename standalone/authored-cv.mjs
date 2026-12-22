@@ -54,6 +54,11 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false) {
       color:custom.color ?? cv.palette.ink,fontFamily:'Georgia,"Times New Roman",serif',
       letterSpacing:"0",lineHeight:1.075,
     });
+    if (cv.verlaufInk) Object.assign(heading.style,{
+      letterSpacing:".08em",fontSize:Number.isFinite(custom.sizePx) ? heading.style.fontSize : px(14*.9*cv.headingScale),padding:mm(1.08)+" "+mm(3.06),
+      borderRadius:mm(3.6)+" 0 0 "+mm(3.6),width:mm(94.5),boxSizing:"border-box",
+      backgroundImage:`linear-gradient(90deg,#${cv.verlaufInk.rubricStart},#${cv.verlaufInk.rubricMid} 62%,#${cv.verlaufInk.rubricPaper})`,
+    });
     if (cv.neonInk) Object.assign(heading.style,{
       color:custom.color ?? "#364152",textTransform:"uppercase",letterSpacing:".12em",
       ...(Number.isFinite(custom.sizePx) ? {} : {fontSize:px(14*.9*cv.headingScale)}),
@@ -309,6 +314,10 @@ export function paintClassicCv(page,data,cv) {
     page.classList.add("paper-aurora-stock");
     page.dataset.classicHeader=cv.chromePages[0].geometry.effectiveHeaderMode;
   }
+  if (cv.verlaufInk) {
+    page.classList.add("paper-verlauf-cv");
+    page.dataset.classicHeader=cv.chromePages[0].geometry.effectiveHeaderMode;
+  }
   if (cv.neonInk) {
     page.classList.add("paper-neon-cv");
     page.dataset.classicHeader=cv.chromePages[0].geometry.effectiveHeaderMode;
@@ -431,6 +440,7 @@ export function paintClassicCv(page,data,cv) {
     paintGalleryArt(ground,cv.chromePages[1].glowCvArt);
     continuation.content.append(ground);
   }
+  paintGalleryArt(continuation.content,cv.chromePages[1].verlaufCvArt);
   paintGalleryArt(continuation.content,cv.chromePages[1].kolumneCvArt ?? cv.chromePages[1].studioArt ?? cv.chromePages[1].forestArt ?? cv.chromePages[1].monoLuxeArt ?? cv.chromePages[1].galleryArt ?? cv.chromePages[1].edgeArt ?? cv.chromePages[1].petrolChrome?.art);
   paintChrome(continuation.content,cv.chromePages[1]);
   page.append(continuation);
@@ -443,6 +453,7 @@ export function paintClassicCv(page,data,cv) {
     paintGalleryArt(ground,cv.chromePages[0].glowCvArt);
     page.append(ground);
   }
+  paintGalleryArt(page,cv.chromePages[0].verlaufCvArt);
   paintGalleryArt(page,cv.chromePages[0].neonCvArt ?? cv.chromePages[0].kolumneCvArt ?? cv.chromePages[0].studioArt ?? cv.chromePages[0].forestArt ?? cv.chromePages[0].monoLuxeArt ?? cv.chromePages[0].galleryArt ?? cv.chromePages[0].edgeArt ?? cv.chromePages[0].petrolChrome?.art);
   paintChrome(page,cv.chromePages[0]);
   page.style.fontFamily=cv.font;
@@ -478,6 +489,10 @@ export function paintClassicCv(page,data,cv) {
         fontStyle:cv.docTitleStyle.italic ? "italic" : "normal",
         textDecoration:cv.docTitleStyle.underline ? "underline" : "none",letterSpacing:".16em",
       });
+    if (cv.verlaufInk) Object.assign(title.style,{
+      color:cv.docTitleStyle.color ?? cv.verlaufInk.title,fontSize:px(cv.titleSizePx*1.10),
+      marginBottom:px(cv.titleGapPx*.81),letterSpacing:".12em",opacity:cv.docTitleStyle.color ? 1 : .94,
+    });
     if (cv.neonInk) Object.assign(title.style,{
       color:cv.docTitleStyle.color ?? cv.neonInk,fontSize:px(cv.titleSizePx*1.10),
       marginBottom:px(cv.titleGapPx*.81),letterSpacing:".12em",opacity:cv.docTitleStyle.color ? 1 : .94,
@@ -501,12 +516,13 @@ export function paintClassicCv(page,data,cv) {
     Object.assign(name.style,{fontSize:pt(namePt*((citrus || serioes) ? .9 : .995)),...(citrus ? {} : {color:cv.palette.ink,letterSpacing:"-.02em"}),
       fontWeight:cv.nameStyle?.bold===undefined?"750":cv.nameStyle.bold?"700":"400",
       fontStyle:cv.nameStyle?.italic?"italic":"normal",textDecoration:cv.nameStyle?.underline?"underline":"none"});
+    if (cv.verlaufInk) Object.assign(name.style,{color:cv.verlaufInk.name,fontWeight:cv.nameStyle?.bold===undefined?"720":cv.nameStyle.bold?"700":"400",letterSpacing:"-.03em"});
     if (["studio3","studio2"].includes(cv.template)) Object.assign(name.style,{fontSize:pt(cv.nameStyle?.fontSizePt ?? 25),lineHeight:.98,letterSpacing:"-.025em"});
     identity.append(name);
   }
   if (data.subtitle) {
     const subtitle=node("p","citrus-cv-subtitle",data.subtitle);
-    if (!citrus) Object.assign(subtitle.style,{color:cv.palette.accent,fontSize:pt(11.2*1.2*mainDensity),lineHeight:1.25});
+    if (!citrus) Object.assign(subtitle.style,{color:cv.verlaufInk?.subtitle ?? cv.palette.accent,fontSize:pt(11.2*1.2*mainDensity),lineHeight:1.25});
     identity.append(subtitle);
   }
   if (cv.contactVisible && (cv.bodyContact.length || cv.personalInfo.length)) {

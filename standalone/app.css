@@ -437,3 +437,8 @@ footer { color: #455569 }
 .paper-neon-stock .paper-label { padding-top:calc(1.1 * 100cqw / 210);padding-bottom:calc(1.1 * 100cqw / 210) }
 .paper-neon-stock[data-classic-header="contact"] .brief-cv-header { margin-bottom:calc(6.9 * 100cqw / 210) }
 .paper-neon-stock[data-classic-header="contact"] .paper-rubric[data-cv-section="referenzen"] { padding-top:calc(.55 * 100cqw / 210) }
+.paper-verlauf-cv .brief-cv-header { margin-bottom:calc(7.6 * 100cqw / 210);max-width:calc(135 * 100cqw / 210) }
+.paper-verlauf-cv .cv-authored-dated [data-cv-entry="date"] {font-weight:600;padding:calc(.585 * 100cqw / 210) calc(1.35 * 100cqw / 210)}
+
+.paper-verlauf-cv .cv-authored-dated {margin-bottom:calc(.34 * 100cqw / 210)}
+.paper-verlauf-cv .brief-cv-contact-grid {column-gap:calc(1.55 * 100cqw / 210)}

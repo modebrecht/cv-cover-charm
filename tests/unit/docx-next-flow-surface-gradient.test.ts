@@ -15,7 +15,10 @@ test("a flowing rubric carries a tapered non-semantic wash without changing edit
       ink: "7F5AF0", outlineMm: 0, radiusMm: 3, gradientFill: stops,
     },
   } as Paragraph;
-  const [wash] = flowSurfacePaint(heading).layers!;
+  const [paper,wash] = flowSurfacePaint(heading).layers!;
+  expect(paper.fill?.color).toBe("FFFFFF");
+  expect(paper.widthMm).toBe(170);
+  expect(paper.semanticText).toBe(false);
   expect(wash.semanticText).toBe(false);
   expect(wash.widthMm).toBe(105);
   expect(wash.cornerRadiiMm).toEqual([3, 0, 0, 3]);

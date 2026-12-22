@@ -31,7 +31,7 @@ export function flowSurfacePaint(p: Paragraph): DecorationPaint {
             ...(s.gradientFill ? { cornerRadiiMm: [s.radiusMm ?? 0, 0, 0, s.radiusMm ?? 0] as const } : {}),
             opacity: s.gradientFill ? 1 : (s.fillOpacity ?? 0.14),
           },
-          {
+          ...(s.gradientFill ? [] : [{
             ...base,
             id: base.id + ".outline",
             xMm: s.outlineMm / 2,
@@ -41,8 +41,15 @@ export function flowSurfacePaint(p: Paragraph): DecorationPaint {
             radiusMm: s.radiusMm !== undefined ? Math.max(0, s.radiusMm - s.outlineMm / 2) : (s.heightMm - s.outlineMm) / 2,
             stroke: { color: s.ink, widthMm: s.outlineMm },
             opacity: s.outlineOpacity ?? 0.3,
-          },
+          }]),
         ];
+  // The gradient stops are already composited onto the reading paper.
+  // Fill that paper under the whole patch to avoid an alpha-edge seam in
+  // Word/LibreOffice where the rectangular wash fades into transparent pixels.
+  if (s.gradientFill) layers.unshift({
+    ...base,id:base.id + ".paper",
+    fill:{color:s.gradientFill[s.gradientFill.length-1].color},
+  });
   if (s.rule && s.rowWidthMm > s.widthMm + s.rule.gapMm)
     layers.push({
       ...base,

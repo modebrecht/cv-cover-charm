@@ -1190,3 +1190,11 @@ Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textposit
 - Prüfer: `test-shell-against-main.mjs` (Varianten `verlauf-letter` und `verlauf-letter-compact`), `test-brief-letter.mjs` (Vorlage `verlauf`), `check-verlauf-letter-exports.py`.
 
 **80/117 nutzbare Teile, 26/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Verlauf-Lebenslauf.
+
+### Verlauf: Lebenslauf (Classic)
+
+- Übernimmt den 145°-Hintergrund, die abgerundete Lesefläche, die Originalfarben der Kontakt- und Kompaktköpfe sowie die sich zur Papierfarbe auflösenden Rubrikflächen. Auf Folgeseiten bleibt die Lesefläche durchgehend und vollbreit. Die DOCX-Rubriken bleiben normal editierbarer Text; die Hintergrundfläche ist eine nichtsemantische, zeilengebundene Dekoration ohne dunkle Alphakante.
+- Zwei Paletten geprüft: gespeicherte, vollständig gesetzte Originalfarben und ein älterer leerer Farbzustand mit neutraler CV-Fläche. Main ↔ Standalone bei 390/1280 px und beiden Kopfvarianten: 48/48 Textanker innerhalb 2 mm (max. 1,76 mm), dazu Farbproben. Standalone-Web ↔ natives DOCX: 40/40 Textanker innerhalb 2 mm (max. 1,14 mm). Drei Seiten im Standard und vier im langen Dossier in allen Varianten; alle 14 Praxisstationen vorhanden, auch nach Speichern und Wiederöffnen in LibreOffice. PDF-Farbproben inklusive der auslaufenden Rubrikfläche und Anschlussseiten geprüft. Verlauf-Brief und Neon-CV erneut exportiert. 14 Modultests und 2 Tests zur nativen Rubrikfläche bestanden. Keine Abnahme von Sidebar/frei positionierten Feldern, Microsoft Word Desktop oder Shared Hosting; kein Deployment.
+- Prüfer: `test-shell-against-main.mjs` (Variante `verlauf-cv`), `test-brief-cv.mjs` (Vorlage `verlauf`), `check-verlauf-cv-exports.py`; Farbvariante über `CV_VERLAUF_COLORS=1`.
+
+**81/117 nutzbare Teile, 27/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Verlauf 2 (eigenständige Vorlage `verlauf2`).
