@@ -199,6 +199,7 @@ export function paintChrome(page,letter) {
         backgroundColor:letter.ledgerChrome.secondary,pointerEvents:"none"});
       header.append(index);
     }
+    if (letter.warmCvHead) paintGalleryArt(header,letter.warmCvHead);
     if (letter.warmCompactArt) {
       paintGalleryArt(header,letter.warmCompactArt);
       const sender=block(header,"sender",[letter.data.absenderName,letter.data.absenderAdresse,letter.data.absenderPlzOrt,letter.data.absenderTelefon,letter.data.absenderEmail],{

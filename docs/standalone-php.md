@@ -1287,3 +1287,12 @@ Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textposit
 - Prüfer: `test-freundlich-letter-reference.mjs`, `test-brief-letter.mjs` (Vorlage `freundlich`, Kontakt/Kompakt, `CV_WARM_CABIN=1`), `check-freundlich-letter-exports.py`, separates Cabin-QA-Hilfsskript wie oben. Kein Deployment.
 
 **92/117 nutzbare Teile (78,6 %), 30/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Warm Classic-Lebenslauf.
+
+### Warm (freundlich): Lebenslauf (Classic)
+
+- Übernimmt den originalen 32-mm-Kopf mit grosser Sonne und Ring im Kontaktmodus sowie kleiner goldener Sonne im Kompaktmodus, goldene Fussleiste, weissen Schreibbereich, Portrait, Kontakt-/Geburtsdatumraster, linksbündige Rubriken mit feinen Linien. Die nativ editierbaren Word-Absätze und Datumsraster bleiben im Fluss; kurze Praxisstationen bleiben zusammen. Der alte zusätzliche 12-mm-Kompaktkopf-Abstand verursachte eine Extraseite und wurde nur für den unveränderten Classic-Standard korrigiert.
+- Main-Web ↔ Standalone-Web bei 390/1280, Kontakt/Kompakt, Sans/Cabin: 56/56 Textanker innerhalb 2 mm (max. 1,25 mm), 13 Farbpositionen je Ansicht identisch. Standalone-Web ↔ editierbares DOCX: Sans 22/22 (max. 1,12 mm), Cabin-Gleichschrifttest 22/22 (max. 1,84 mm), Farbproben zwischen Browserdruck, Direkt-PDF, DOCX und LibreOffice-Wiederöffnung max. 2 RGB-Kanalwerte. Alle acht Standard-/Langvarianten behalten drei bzw. vier Seiten; 14 Praxisstationen je Langvariante vollständig vorhanden; nach Speichern/Wiederöffnen Wortbestand unverändert.
+- Unverändertes LibreOffice ohne Trebuchet MS: Cabin-DOCX 1/22 Textanker innerhalb 2 mm, max. 9,26 mm. Ersatzfont Noto Sans lässt in der schmalen Kontaktspalte einzelne Beschriftungen umbrechen. Seitenzahl und Text bleiben erhalten; echte Trebuchet-/Word-Desktop-Abnahme ist ausdrücklich offen. Gleichschriftkontrolle ersetzt diesen Test nicht. In Langversionen kann die Seitenwechselposition bei gleicher Seitenzahl variieren. Visueller Vergleich der Standard- und Langversionen; Editorial-CV, Warm-Brief und 14 Modultests bestanden. Vollständige Editorregression, weitere Layouts und Shared Hosting offen. Kein Deployment.
+- Prüfer: `test-freundlich-cv-reference.mjs`, `test-brief-cv.mjs` (Vorlage `freundlich`, Standard/Lang, Kontakt/Kompakt, `CV_WARM_CABIN=1`), `check-freundlich-cv-exports.py`, separates Cabin-QA-Hilfsskript.
+
+**93/117 nutzbare Teile (79,5 %), 31/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Edel Titelblatt.
