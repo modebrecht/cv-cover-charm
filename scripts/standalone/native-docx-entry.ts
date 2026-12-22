@@ -123,12 +123,12 @@ async function measureSupportedNativeCover(cover:DossierAppSnapshot["cover"]) {
     (cover.data.showBetriebOnCover!==false || !["empfaenger","anTitel"].includes(block.id)) &&
     (cover.data.showBeilagenOnCover!==false || !["beilagen","beilagenTitel"].includes(block.id)));
   try {
-    const fonts=await prepareBriefFontProfile(visible,["serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta"].includes(cover.template)
-      ? [400,500,600,650,700,800] : [400,600,650,700,800],{allowItalic:cover.template==="human",allowInlineTitle:["warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow"].includes(cover.template)});
+    const fonts=await prepareBriefFontProfile(visible,["serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon"].includes(cover.template)
+      ? (cover.template==="neon" ? [300,400,500,600,650,700,800] : [400,500,600,650,700,800]) : [400,600,650,700,800],{allowItalic:cover.template==="human",allowInlineTitle:["warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow"].includes(cover.template)});
     try {
       fonts.verify();
       const packet=captureCoverTextMetrics(measured,cover.fontScale,fonts.profile);
-      if (cover.template === "citrus" || cover.template==="warm2" || cover.template==="horizon" || cover.template==="orbit" || cover.template==="diagonal" || cover.template==="violetPulse" || cover.template==="ribbon" || cover.template==="cove" || cover.template==="sunrise" || cover.template==="ledger" || cover.template==="prism" || cover.template==="gallery" || cover.template==="edge" || cover.template==="colorful" || ["studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta"].includes(cover.template)) {
+      if (cover.template === "citrus" || cover.template==="warm2" || cover.template==="horizon" || cover.template==="orbit" || cover.template==="diagonal" || cover.template==="violetPulse" || cover.template==="ribbon" || cover.template==="cove" || cover.template==="sunrise" || cover.template==="ledger" || cover.template==="prism" || cover.template==="gallery" || cover.template==="edge" || cover.template==="colorful" || ["studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon"].includes(cover.template)) {
         // Use the same measured anchor flow and effective ink envelopes as Main.
         packet.anchorFlow=captureCoverAnchorFlow(blocks,cover.fontScale);
         const inkBlocks=blocks.map(block=>{
@@ -2209,12 +2209,12 @@ export function modernAuthoredCover(raw: unknown) {
       ?.filter(motif=>motif.shape==="path" && motif.path && motif.fillSlot)
       .map(motif=>({xMm:motif.xFraction*210,yMm:motif.topMm,wMm:motif.widthFraction*210,
         hMm:motif.heightMm,path:motif.path!,color:resolveColor(motif.fillSlot!,colors)})) : undefined,
-    photoFrame:["horizon","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta"].includes(cover.template) ? {
+    photoFrame:["horizon","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon"].includes(cover.template) ? {
       gapMm:FRAME.GAP_PX*25.4/96*(cover.template==="sunrise" || String(cover.template)==="studio3" ? .8 : cover.template==="ledger" ? .78 : ["prism","studio2"].includes(cover.template) ? .82 : ["monoLuxe","glow"].includes(cover.template) ? (registeredAppCoverProfile(cover.template)?.photoTransform?.scale ?? 1) : 1),
       widthMm:FRAME.PHOTO_WIDTH*(cover.template==="sunrise" || String(cover.template)==="studio3" ? .8 : cover.template==="ledger" ? .78 : ["prism","studio2"].includes(cover.template) ? .82 : 1),
     } : null,
     initials:[cover.data.vorname,cover.data.nachname].map(v=>v?.[0] ?? "").join("").toUpperCase(),
-    blocks:blocks.map(block=>{
+    blocks:blocks.filter(block=>cover.template!=="neon" || block.id!=="trenner").map(block=>{
       const {y:baseY,size} = metrics[block.id];
       const horizon=cover.template==="horizon";
       const visualProfile=["violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","studio3","studio2","forestFlow","aurora","monoLuxe","glow"].includes(cover.template) ? registeredAppCoverProfile(cover.template) : undefined;
@@ -2224,7 +2224,7 @@ export function modernAuthoredCover(raw: unknown) {
       const photo=block.kind==="photo" ? visualProfile?.photoTransform : undefined;
       const y=baseY+(horizon ? (block.id==="name" ? -10 : ["beruf","lehrbeginn"].includes(block.id) ? -8 : 0) : t?.yMm ?? photo?.yMm ?? 0);
       const role = cover.template === "citrus" ? coverTextRole(block) : undefined;
-      const cssText=["colorful","forestFlow","terracotta"].includes(cover.template) && block.kind==="text"
+      const cssText=["colorful","forestFlow","terracotta","neon"].includes(cover.template) && block.kind==="text"
         ? (cover.template==="colorful" ? coverTextPresentation : coverTextPresentationForDocx)(block,cover.template,colors) : undefined;
       const st = cssText
         ? {...cssText.style,opacity:cssText.style.opacity*cssText.paintOpacity}

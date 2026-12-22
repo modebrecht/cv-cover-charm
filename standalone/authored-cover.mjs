@@ -333,6 +333,33 @@ export function paintAuthoredCover(page, model) {
         path.setAttribute("stroke-width",String(stroke/Math.max(st.w,1)*100));
         svg.append(path);
         el.append(svg);
+      } else if (model.template==="neon" && /^decor-blob-(one|two|three)$/.test(block.id) &&
+          block.shape==="circle" && stroke===0 && gradient &&
+          /^#[0-9a-f]{6}$/i.test(st.gradFrom) && /^#[0-9a-f]{6}$/i.test(st.gradTo)) {
+        // html2canvas can drop opacity on a translucent CSS gradient layer.
+        // Use its own transparent SVG paint, with the same CSS angle,
+        // rounded rectangle and stop positions, for web, print and direct PDF.
+        const w=st.w,h=height,angle=(st.gradAngle ?? 135)*Math.PI/180;
+        const dx=Math.sin(angle),dy=-Math.cos(angle);
+        const span=(Math.abs(dx)*w+Math.abs(dy)*h)/2;
+        const alpha=Math.max(0,Math.min(1,st.opacity ?? 1));
+        const clamp=n=>Math.max(0,Math.min(100,n));
+        const from=clamp(st.gradStart ?? 0),to=Math.max(from,clamp(st.gradEnd ?? 100));
+        const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+          <defs><linearGradient id="fade" gradientUnits="userSpaceOnUse"
+            x1="${w/2-dx*span}" y1="${h/2-dy*span}" x2="${w/2+dx*span}" y2="${h/2+dy*span}">
+            <stop offset="${from}%" stop-color="${st.gradFrom}" stop-opacity="${alpha}"/>
+            <stop offset="${to}%" stop-color="${st.gradTo}" stop-opacity="${alpha}"/>
+          </linearGradient></defs>
+          <rect width="${w}" height="${h}" rx="${Math.min(w,h)/2}" fill="url(#fade)"/>
+        </svg>`;
+        const art=document.createElement("img");
+        art.alt="";
+        art.dataset.coverPaint="neon-gradient";
+        art.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+        Object.assign(art.style,{display:"block",width:"100%",height:"100%"});
+        el.style.opacity="1";
+        el.append(art);
       } else {
         if (gradient) el.style.backgroundImage = gradient;
         el.style.backgroundColor = block.shape === "line" ? st.color : (st.fill ?? "transparent");
@@ -349,12 +376,25 @@ export function paintAuthoredCover(page, model) {
         if (photo && model.photoFrame) {
           const width=st.borderWidth ?? model.photoFrame.widthMm;
           const gap=model.photoFrame.gapMm;
-          if (width>0) el.style.boxShadow=
+          if (width>0 && model.template==="neon") {
+            // The direct PDF renderer drops outer box shadows. Draw the
+            // accent ring as an actual border behind the clipped photo.
+            const ring=document.createElement("div");
+            ring.dataset.coverPaint="neon-photo-ring";
+            ring.setAttribute("aria-hidden","true");
+            const outset=gap+width;
+            Object.assign(ring.style,{position:"absolute",left:mm(st.x-outset),top:mm(block.y-outset),
+              width:mm(st.w+2*outset),height:mm(st.w*(st.ratio ?? 1)+2*outset),
+              border:`${mm(width)} solid ${st.borderColor}`,borderRadius:radius(st.radius),
+              boxSizing:"border-box",backgroundColor:model.colors.bg,opacity:st.opacity,zIndex:layer,
+              pointerEvents:"none"});
+            page.append(ring);
+          } else if (width>0) el.style.boxShadow=
             `0 0 0 ${mm(gap)} ${model.colors.bg}, 0 0 0 ${mm(gap+width)} ${st.borderColor}`;
         } else if (st.borderWidth > 0) el.style.boxShadow = `0 0 0 ${mm(st.borderWidth)} ${st.borderColor}`;
       } else if (photo && model.initials && !src) {
         el.textContent = model.initials;
-        if (["brief","serioes","human","warm2","horizon","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta"].includes(model.template) && st.borderWidth!==0)
+        if (["brief","serioes","human","warm2","horizon","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon"].includes(model.template) && st.borderWidth!==0)
           el.style.border=`${mm(25.4/96)} solid ${st.color}`;
         Object.assign(el.style,{
           display:"grid",placeItems:"center",color:st.color,backgroundColor:st.fill ?? "transparent",

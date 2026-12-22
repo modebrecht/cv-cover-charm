@@ -1150,3 +1150,11 @@ Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textposit
 - Prüfer: `scripts/standalone/test-shell-against-main.mjs` mit `terracotta-cv`, `test-brief-cv.mjs` mit `terracotta`, `check-kolumne-cv-exports.py`.
 
 **75/117 nutzbare Teile, 25/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: die nächste noch nicht abgedeckte Vorlagenfamilie, danach Varianten und Gesamtabnahme.
+
+### Neon: Titelblatt
+
+- Übernimmt das dunkle Papier, die drei pink-violetten Verlaufsflächen, das runde Foto mit Ring bzw. die editierbaren Initialen und den Lehrbeginn. Die Farben und Deckkraft stammen aus der Vorlage. Die Verlaufsflächen haben im Direkt-PDF nun dieselbe Deckkraft wie in der Web-Ansicht; der Rasterexport hatte sie sonst zu kräftig ausgegeben.
+- Mit und ohne Foto bei 390 und 1280 px gegen Main verglichen: je 8/8 Rahmen, maximal 0,12 mm Abweichung je Achse. Farbproben für Papier, Verläufe und Lehrbeginn in Web, PDF und DOCX verglichen. Standalone-Web ↔ editierbares DOCX: 21/21 geprüfte Textanker innerhalb von 2 mm, maximal 1,57 mm. Beide gemischten Testdossiers bleiben dreiseitig. Speichern und Wiederöffnen in LibreOffice geprüft. Kolumne-Titelblatt-Regressionsprüfung und 14 Modultests bestanden. Kein Word-Desktop-Test oder Deployment.
+- Prüfer: `test-shell-against-main.mjs`, `test-brief-cover.mjs` (Vorlage `neon`, Modi `photo` und `none`), `check-neon-cover-exports.py`.
+
+**76/117 nutzbare Teile, 25/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Neon-Motivationsschreiben.
