@@ -1028,7 +1028,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
         }
       }
       let nativeLetter=buildDossierDocModel(source,{exportPart:"letter"});
-      const plainStationery=["brief","serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf"].includes(letter?.design.template ?? "");
+      const plainStationery=["brief","serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2"].includes(letter?.design.template ?? "");
       if (ordinaryContactLetter && plainStationery && letter) {
         const part=nativeLetter.letter;
         const top=letter.geometry.content.top;
@@ -1083,7 +1083,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
           ...letter, chrome:{...letter.chrome,headerGradientColor:letter.horizonMasthead ?? letter.chrome.headerGradientColor},
           geometry:hideCompactFooter ? {...letter.geometry,effectiveFooterMode:"none"} : letter.geometry,
         } : letter;
-        const compactStationery=["serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf"].includes(letter.design.template) &&
+        const compactStationery=["serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2"].includes(letter.design.template) &&
           letter.geometry.effectiveHeaderMode==="compact" &&
           ["compact","none"].includes(letter.geometry.effectiveFooterMode) &&
           !letter.chrome.headerDifferentFirstPage && !letter.chrome.borderEnabled &&
@@ -1099,6 +1099,14 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
           matchNativePlainStationeryPaint(nativeLetter.letter,stationeryPaint,true);
           composeSourceLetterFlow(nativeLetter.letter,openingSource,letter.design.template,true,false,true,letter.design.template==="monoLuxe");
         } else if (plainStationery) matchNativePlainStationeryPaint(nativeLetter.letter,stationeryPaint);
+        if (letter.design.template==="verlauf2" && !sourceLetterFlowInputIssue(source,"verlauf2",true)) {
+          // Main renders plain-text body lines left-aligned. Preserve native
+          // rich-text alignment when authored, but do not justify the plain
+          // fallback into visibly stretched word spaces for this stationery.
+          for (const paragraph of walkBlocks(nativeLetter.letter.blocks))
+            if (paragraph.kind==="paragraph" && paragraph.id.startsWith("letter.body.paragraph:"))
+              paragraph.align="left";
+        }
         if ((letter.design.template==="aurora" || letter.kolumneArt || letter.neonStockContact) && letter.geometry.effectiveHeaderMode==="contact") {
           const ink=letter.headerInk.replace(/^#/,"").toUpperCase();
           for (const rows of new Set([nativeLetter.letter.header,nativeLetter.letter.firstHeader ?? []]))
@@ -2853,8 +2861,11 @@ export function modernAuthoredLetter(project: Parameters<typeof modernSidebarPro
     xMm:x,yMm:y,widthMm:w,heightMm:h,paintLayer:1+i,opacity:1,radiusMm:0,
     fill:{color:fill.toUpperCase()},stroke:{widthMm:0,color:"000000"},
   })) : undefined;
-  const header=chrome.headerBackgroundColor ?? (coveChrome && !chrome.headerGradientColor ? coveChrome.primary : undefined) ?? orbitMasthead?.primary ?? (template==="diagonal" ? design.colors.primary ?? "#156082" : horizonMasthead ? horizonPrimary : defaults.header);
-  const footer=chrome.footerBackgroundColor ?? defaults.footer;
+  const verlauf2Stock=template==="verlauf2" && chromeTemplate==="verlauf2";
+  const verlauf2Gradient=verlauf2Stock && geometry.effectiveHeaderMode==="contact" &&
+    !chrome.headerBackgroundColor && !chrome.headerGradientColor ? chromeSlots.secondary : undefined;
+  const header=chrome.headerBackgroundColor ?? (coveChrome && !chrome.headerGradientColor ? coveChrome.primary : undefined) ?? orbitMasthead?.primary ?? (verlauf2Stock ? chromeSlots.primary : undefined) ?? (template==="diagonal" ? design.colors.primary ?? "#156082" : horizonMasthead ? horizonPrimary : defaults.header);
+  const footer=chrome.footerBackgroundColor ?? (verlauf2Stock ? chromeSlots.accent : defaults.footer);
   const neonStock=chromeTemplate==="neon" && hasStockHeaderSurface(template,design.colors,chrome);
   const neonStockContact=neonStock && geometry.effectiveHeaderMode==="contact";
   const neonFooter=chromeTemplate==="neon" && geometry.effectiveFooterMode==="compact" &&
@@ -2870,9 +2881,19 @@ export function modernAuthoredLetter(project: Parameters<typeof modernSidebarPro
       stroke:{widthMm:0,color:"000000"},
     };
   }) : undefined;
+  const verlauf2Art=template==="verlauf2" && geometry.effectiveHeaderMode==="none"
+    ? [...(registeredAppLetterProfile(template)?.baseMotifs ?? []),...(registeredAppLetterProfile(template)?.motifs ?? [])].map((motif,i):DecorativeShape=>({
+        kind:"decorative-shape",semanticText:false,id:"letter.verlauf2."+i,shape:"rect",
+        xMm:motif.xFraction*210,yMm:motif.topMm,widthMm:motif.widthFraction*210,heightMm:motif.heightMm ?? 0,
+        radiusMm:0,paintLayer:1+i,cornerRadiiMm:motif.cornerRadiiMm,
+        opacity:(motif.opacity ?? 1)*normalizeLetterMotifOpacity(design.bgOpacity),
+        fill:{color:resolveColor(motif.fillSlot ?? "primary",design.colors).slice(1),
+          ...(motif.endSlot ? {endColor:resolveColor(motif.endSlot,design.colors).slice(1),angleDeg:motif.angleDeg}: {})},
+        stroke:{widthMm:0,color:"000000"},
+      })) : undefined;
   const attachments=data.showBeilagen !== false ? visibleLetterAttachments(data) : [];
   return {
-    data,design,chrome,contact,chromeContent,geometry,
+    data,design,chrome:verlauf2Gradient ? {...chrome,headerGradientColor:verlauf2Gradient} : chrome,contact,chromeContent,geometry,
     diagonalMotifs:template==="diagonal" ? diagonalCornerPaint(
       registeredAppLetterProfile(template)?.baseMotifs,design.colors.primary ?? "#156082",paper) : undefined,
     humanMotifs:template==="human" ? (registeredAppLetterProfile(template)?.motifs ?? []).map(motif=>({
@@ -2893,7 +2914,7 @@ export function modernAuthoredLetter(project: Parameters<typeof modernSidebarPro
     header:neonStock && geometry.effectiveHeaderMode==="compact" ? NEON_INTERIOR.band : header,
     footer:neonFooter ? NEON_INTERIOR.band : footer,neonStockContact,
     neonSubject:template==="neon" ? {fontSize:NEON_INTERIOR.subjectPt,color:NEON_INTERIOR.violet} : undefined,
-    horizonMasthead,orbitMasthead,coveChrome,galleryChrome,galleryArt,edgeChrome,edgeArt,petrolChrome,studioArt,forestArt,auroraChrome,auroraFoot,glowChrome,glowQuietFooter,monoLuxeArt,kolumneArt,verlaufLetterArt,
+    horizonMasthead,orbitMasthead,coveChrome,galleryChrome,galleryArt,edgeChrome,edgeArt,petrolChrome,studioArt,forestArt,auroraChrome,auroraFoot,glowChrome,glowQuietFooter,monoLuxeArt,kolumneArt,verlaufLetterArt:verlauf2Art ?? verlaufLetterArt,
     ledgerChrome:chromeTemplate==="ledger" ? chromeSlots : undefined,
     headerInk:monoLuxeArt && geometry.effectiveHeaderMode==="contact" ? "#ffffff" : forestArt ? (forestContact ? "#ffffff" : letterPalette.ink) : studioArt && geometry.effectiveHeaderMode==="contact" ? "#ffffff" : chrome.headerTextColor ?? (neonStockContact ? "#ffffff" : edgeChrome?.contactPanel ? onColorRoles(header).ink : edgeChrome?.quietHeader ? edgeChrome.ink : galleryChrome?.stockHeader ? galleryChrome.ink : coveChrome && !chrome.headerBackgroundColor && !chrome.headerGradientColor
       ? coveChrome.paper : horizonMasthead || prismChrome ? "#ffffff" : onColorRoles(header).ink),

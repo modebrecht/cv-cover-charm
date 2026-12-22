@@ -1206,3 +1206,11 @@ Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textposit
 - Prüfer: `test-brief-cover.mjs` (Vorlage `verlauf2`, Modi `photo`, `none`), `test-verlauf2-cover-reference.mjs` (lokale Main-QA-Referenz mit `renderReferenceCover` aus `main-cover-reference.tsx` und kompiliertem Main-CSS), `check-verlauf2-cover-exports.py`. Microsoft Word Desktop und echter Shared-Hosting-Test ausstehend. Kein Deployment.
 
 **82/117 nutzbare Teile, 27/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Verlauf 2 Motivationsschreiben.
+
+### Verlauf 2: Motivationsschreiben
+
+- Übernimmt die Originalfarben (Verlauf im Kontaktkopf, einfarbig tiefblauer Kompaktkopf, kühles Papier und hellcyanfarbener Fuss). Der native Export verwendet für den Kontaktkopf denselben editierbaren Quellen-Textfluss wie für die bereits geprüften Briefe. Beim unformatierten Fliesstext bleibt Main-typisch linksbündiger Satz statt unnötig gedehnter Blocksatz-Wortabstände; gespeicherte Rich-Text-Formate bleiben unverändert.
+- Main-Referenz: unveränderter DossierPdfCanvas aus `edd62e18933c26670f22901b2b19057d7240ae53`, lokal mit Main-CSS/Tailwind gebaut. 32/32 Web-Textanker innerhalb 2 mm über Kontakt/Kompakt und 390/1280 px (max. 0,05 mm); 10 Farbmesspunkte pro Ansicht innerhalb eines RGB-Kanalwerts. Standalone-Web ↔ editierbares DOCX: 22/22 Textanker innerhalb 2 mm (max. 1,36 mm), exportierte Farben innerhalb 2 RGB-Kanalwerten. Drei Seiten im Browserdruck, Direkt-PDF und LibreOffice-DOCX, auch nach Speichern/Wiederöffnen. Seiten optisch geprüft. Verlauf-Brief und Verlauf-2-Titelblatt erneut exportiert, 14 Modultests grün. Keine vollständige Modern-Regression, kein Word-Desktop- oder Shared-Hosting-Test, kein Deployment.
+- Prüfer: `test-brief-letter.mjs` (Vorlage `verlauf2`, Modi `contact`, `compact`), `test-verlauf2-letter-reference.mjs` (lokale Main-QA-Referenz `renderReferenceLetter`), `check-verlauf2-letter-exports.py`.
+
+**83/117 nutzbare Teile, 27/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Verlauf 2 (Classic-Lebenslauf).
