@@ -7,7 +7,7 @@ export type PlannedSection = {
   columns: { count: 1 | 2 | 3; gapMm: number };
   breakBefore: "nextPage" | "continuous";
   logicalStart: boolean;
-  continuationMargin?: { leftMm: number; rightMm: number };
+  continuationMargin?: { leftMm: number; rightMm: number; topMm?: number; bottomMm?: number };
   compactSectionEnd?: true;
   continuationLead?: true;
 };
@@ -18,10 +18,12 @@ export function planPartSections(part: DocumentPart): PlannedSection[] {
     const [{b,index}]=seams;
     const margin=b.continuationMargin!;
     if(part.id!=="cv" || part.layout.mode!=="classic" || !b.pageBreakBefore ||
-        seams.length!==1 || b.id!=="cv.classic.page.2" || index<1 ||
+        seams.length!==1 || !["cv.classic.page.2","cv.explicit.page.2"].includes(b.id) || index<1 ||
         index>=part.blocks.length-1 || ![margin.leftMm,margin.rightMm].every(Number.isFinite) ||
         Math.min(margin.leftMm,margin.rightMm)<15 ||
-        Math.abs(margin.leftMm+margin.rightMm-part.page.margins.left-part.page.margins.right)>.03 ||
+        (b.id==="cv.classic.page.2" && Math.abs(margin.leftMm+margin.rightMm-part.page.margins.left-part.page.margins.right)>.03) ||
+        margin.leftMm+margin.rightMm>part.page.widthMm-40 ||
+        [margin.topMm,margin.bottomMm].some(v=>v!==undefined&&(!Number.isFinite(v)||v<0||v>120)) ||
         walkBlocks(part.blocks).some(c=>c.kind==="column-flow") ||
         walkBlocks(part.blocks).filter(c=>c.kind==="page-break").length!==1)
       throw new Error("DOCX Next invalid measured continuation margin.");

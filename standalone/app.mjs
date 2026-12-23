@@ -1,3 +1,4 @@
+import {PDF_META_FIELDS,automaticCoverPdfMeta,dossierPdfMeta} from "./cover-pdf-meta.mjs";
 import {restoreDocumentHistory} from "./dossier-history.mjs";
 import {importDossierFiles,exportDossierZip} from "./dossier-archive.mjs";
 import {openDossierStore,newDossierId,photoForNewDossier} from "./local-dossiers.mjs";
@@ -9,7 +10,7 @@ import {connectHomeStack} from "./home-stack.mjs";
 import {templateSupported,standaloneClassicCv} from "./template-support.mjs";
 import {paginateVisibleModernLetter} from "./paginate-modern-letter.mjs";
 import {createModernTextDocx,DOCX_MIME} from "./docx.mjs";
-import {paginateVisibleModernCv,measureStudioCvRail} from "./paginate-modern-cv.mjs";
+import {paginateVisibleModernCv,measureStudioCvRail,measureExplicitCvContinuation} from "./paginate-modern-cv.mjs";
 import {renderDocuments} from "./document-view.mjs";
 import {CV_LISTS,coverAttachments,createBlankModernProject,editCoverDetails,editCvList,parseProject,parseStoredProject,setText,serializeProject} from "./project.mjs";
 
@@ -334,6 +335,14 @@ function renderCvList(key, label, fields, refreshRubrics) {
     title.addEventListener("input",()=>{if(apply({type:"title",value:title.value}))summary.textContent=(title.value||label.textContent)+` (${rubric().rows.length})`;});
     options.append(btn("Standardtitel",{type:"resetTitle"}),check("Im Lebenslauf anzeigen",!r.hidden,v=>{if(apply({type:"visibility",value:v}))details.dataset.cvHidden=String(!v);}));
     details.dataset.cvHidden=String(r.hidden);
+    const pageLayout=project.cv.data.sectionLayouts?.[key]??{};
+    if(pageLayout.positioning!=="free"&&pageLayout.width!=="half"&&pageLayout.packing!=="masonry"){
+      const l=document.createElement("label"),select=document.createElement("select");l.textContent="Rubrik beginnt auf";select.dataset.rubricPage="true";select.setAttribute("aria-label",r.title+" Seite");
+      for(const [v,t] of [[1,"Seite 1 (fortlaufend)"],[2,"Seite 2"]]){const o=document.createElement("option");o.value=String(v);o.textContent=t;select.append(o);}
+      select.value=String(pageLayout.page??1);select.addEventListener("change",()=>{if(apply({type:"page",value:Number(select.value)})){refreshRubrics(key);const card=[...documents.querySelectorAll("[data-cv-rubric]")].find(n=>n.dataset.cvRubric===key);card?.querySelector("[data-rubric-page]")?.focus({preventScroll:true});}});
+      l.append(select);options.append(l);
+    }
+
     const order=cvRubrics(project),i=order.findIndex(x=>x.key===key);
     const actions=document.createElement("div");actions.className="cv-row-actions";
     const up=btn("Rubrik nach oben",{type:"reorder",direction:-1},true),down=btn("Rubrik nach unten",{type:"reorder",direction:1},true);
@@ -1194,6 +1203,15 @@ function drawCoverDesign(panel) {
     }
     drawPalette(panel,"cover",module);
     drawTypography(panel,"cover",module,drawCoverDesign);
+    const metadata=designCard(panel,"PDF-Angaben","cover-pdf-meta");metadata.parentElement.open=false;
+    const help=document.createElement("p");help.textContent="Leere Felder werden automatisch gefüllt. Die Angaben stehen in den Dokumentinformationen des PDF.";metadata.append(help);
+    const auto=automaticCoverPdfMeta(project.cover.data);
+    for(const [key,caption] of PDF_META_FIELDS){
+      const label=document.createElement("label"),field=document.createElement("input");field.id="cover-pdf-meta-"+key;field.type="text";label.htmlFor=field.id;label.textContent=caption;
+      field.value=project.cover.data.meta?.[key]??"";field.placeholder=auto[key];
+      field.addEventListener("input",()=>{const cover=project.cover,data={...cover.data,meta:{...cover.data.meta,[key]:field.value}};saveLocal({...project,cover:{...cover,data}},"Änderung im Browser gespeichert.");});
+      metadata.append(label,field);
+    }
     restoreScroll();
   };
   originalRenderer().then(module=>mount(lastCoverModel?.template===cover.template?lastCoverModel:module.modernAuthoredCover(cover),module))
@@ -1253,7 +1271,12 @@ function render() {
       const isBody = part === "letter" && path[0] === "text";
       const field = document.createElement(isBody ? "textarea" : "input");
       field.id = [part,...path].join("-");
-      if (part==="cover") field.placeholder=({kicker:"Bewerbung um eine Lehrstelle als",eyebrow:"Vorgabe der Vorlage",lehrbeginn:"August 2027",betriebAdresse:"Strasse, PLZ Ort"})[path[0]]??"";
+      if (part==="cover") field.placeholder=({beruf:"z. B. Kaufmann/-frau EFZ",kicker:"Bewerbung um eine Lehrstelle als",eyebrow:"Vorgabe der Vorlage",lehrbeginn:"August 2027",betriebAdresse:"Strasse, PLZ Ort"})[path[0]]??"";
+      if(part==="cover"&&path[0]==="beruf"){
+        const suggestions=document.createElement("datalist");suggestions.id="lehrberufe";field.setAttribute("list",suggestions.id);
+        originalRenderer().then(module=>{if(suggestions.isConnected)for(const value of module.standaloneProfessionSuggestions){const option=document.createElement("option");option.value=value;suggestions.append(option);}}).catch(()=>{});
+        fieldHost(path[0]).append(suggestions);
+      }
       field.value = isBody && typeof parent.importedBody?.text === "string"
         ? parent.importedBody.text : value ?? "";
       const caption = document.createElement("label");
@@ -1792,7 +1815,7 @@ async function runExport(format,fromDialog,scope="dossier") {
     if (pdf) {
       const {renderBrowserPdf}=await import("./browser-pdf.mjs");
       if (selected!==project||revision!==loadRevision) return;
-      blob=await renderBrowserPdf(preview,part);
+      blob=await renderBrowserPdf(preview,part,dossierPdfMeta(selected,part));
     } else {
       const module=await originalRenderer();
       if (selected!==project||revision!==loadRevision) return;
@@ -1807,7 +1830,7 @@ async function runExport(format,fromDialog,scope="dossier") {
         source={...selected};
         for(const sibling of ["cover","cv","letter"])if(sibling!==part&&!exportAvailability[sibling].docx)source[sibling]=blank[sibling];
       }
-      blob=await module.renderModernSidebarProbe(source,measureStudioCvRail(preview.querySelector('[data-document="cv"][data-template="studio"]')),part);
+      blob=await module.renderModernSidebarProbe(source,measureStudioCvRail(preview.querySelector('[data-document="cv"][data-template="studio"]')),part,measureExplicitCvContinuation(preview));
     }
     if (selected!==project||revision!==loadRevision) return;
     const modern=selected.cover?.template==="modern"&&selected.letter?.design?.template==="modern"&&selected.cv?.design?.template==="modern";

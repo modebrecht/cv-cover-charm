@@ -72,6 +72,14 @@ export function editCvRubric(project,key,action){
   if(i<1||to<1||to>=order.length||i===to)throw Error("Die Rubrik ist bereits an dieser Position.");
   if(r.custom)updateSections(rows=>rows);
   order.splice(i,1);order.splice(to,0,key);next.sectionOrder=order;
+ }else if(type==="page"&&(value===1||value===2)){
+  const prior=data.sectionLayouts?.[key]??{};
+  if(prior.positioning==="free"||prior.width==="half"||prior.packing==="masonry")throw Error("Diese Rubrik hat eine individuelle Position. Die Seitenwahl bleibt unverändert.");
+  if(r.custom)updateSections(rows=>rows);
+  const order=rubricOrder(data,{virtualFamily:true}).filter(k=>k!==key);
+  const last=order.findLastIndex(k=>(data.sectionLayouts?.[k]?.page??1)===value);
+  order.splice(last>=0?last+1:order.length,0,key);next.sectionOrder=order;
+  next.sectionLayouts={...data.sectionLayouts,[key]:{...prior,page:value,width:"full",positioning:"flow",packing:"rows"}};
  }else if(type==="delete"&&r.custom&&!r.fixed){
   updateSections(rows=>rows.filter(s=>customKey(s)!==key));next.sectionOrder=next.sectionOrder.filter(k=>k!==key);
   // Other design sidecars are preserved, in case the prior state is restored.

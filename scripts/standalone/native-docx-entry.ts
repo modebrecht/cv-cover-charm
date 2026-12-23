@@ -9,7 +9,7 @@ import {paintDefaultCompactMasthead,paintOrbitCompactMasthead,paintCoveCompactMa
 import {recommendedHeaderPatchForTemplate,resolveTemplateChromeOptions} from "../../src/lib/template-chrome";
 import {hasUserStyle,type UserStyledBlock} from "../../src/components/cover/user-style-precedence";
 import {fitScaledCitrusAttachmentHeading} from "./citrus-scaled-cover";
-import {TEMPLATES,DEMO_DATA,EMPTY_META,DEFAULT_COVER_BEILAGEN,type TemplateId} from "../../src/components/cover/types";
+import {TEMPLATES,DEMO_DATA,EMPTY_META,DEFAULT_COVER_BEILAGEN,LEHRBERUFE,type TemplateId} from "../../src/components/cover/types";
 import {coverTemplateSlots,resolveCoverPalette, ADDITIONAL_TEMPLATE_DEFINITIONS} from "../../src/components/cover/template-slots";
 import {citrusDateRailMm,citrusLanguageRailMm} from "../../standalone/citrus-cv-rails.mjs";
 import {CITRUS_COVER_CARD,CITRUS_LETTER_HEAD,citrusCvHeadStops} from "../../src/lib/citrus-cv-head";
@@ -843,9 +843,15 @@ function addClassicRubricRules(
   return added;
 }
 
-export async function renderModernSidebarProbe(project: Parameters<typeof modernSidebarProbeSnapshot>[0],studioRail?:{topMm:number;heightMm:number},part?:DocumentPart["id"]) {
+export async function renderModernSidebarProbe(project: Parameters<typeof modernSidebarProbeSnapshot>[0],studioRail?:{topMm:number;heightMm:number},part?:DocumentPart["id"],explicitContinuation?:{key?:string;inkTopMm?:number;natural?:true}) {
   const issues: string[] = [];
   const source = modernSidebarProbeSnapshot(project);
+  // Imported files may list rubric order independently of physical pages.
+  // Keep the native export snapshot in the same stable page order as Web.
+  if(cvSectionOrder(source.cv.data).some(key=>cvSectionLayout(source.cv.data,key).page===2)){
+    const d=source.cv.data;
+    source.cv.data={...d,sectionOrder:cvSectionOrder(d).sort((a,b)=>cvSectionLayout(d,a).page-cvSectionLayout(d,b).page)};
+  }
   if (source.cover.colors.coverInk) {
     const ink=source.cover.colors.coverInk;
     source.cover={...source.cover,blocks:source.cover.blocks.map(block=>coverTextRole(block,source.cover.template)
@@ -884,9 +890,10 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   const data = source.cv.data;
   const ordinaryFlow = cvSectionOrder(data).every(key => {
     const section = cvSectionLayout(data,key);
-    return section.page === 1 && section.positioning === "flow" &&
+    return (section.page===1||key!=="person") && section.positioning === "flow" &&
       section.width === "full" && section.packing === "rows";
   });
+  const explicitSidebarPages=source.settings.cvLayout==="sidebar"&&cvSectionOrder(data).some(key=>cvSectionLayout(data,key).page===2);
   const sharedSidebar = ordinaryFlow && !!geometry && source.settings.cvLayout === "sidebar" &&
     source.settings.cvContinuationTopMarginMm === undefined && source.settings.cvPhotoPlacement?.mode !== "frei";
   const cvDesign=source.cv.design;
@@ -914,7 +921,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   let coverMetrics=await measureSupportedNativeCover(source.cover);
   const compactModernSidebar=sharedSidebar && letter?.design.template==="modern" && letter.geometry.effectiveHeaderMode==="compact" && !source.letter.design.freeElements?.items.length;
   const nativeOptions={
-    ...(sharedSidebar ? {cvSidebarComposition:"shared-body-stories" as const} : {}),
+    ...(sharedSidebar ? {cvSidebarComposition:"shared-body-stories" as const,...(explicitSidebarPages?{cvExplicitPageStarts:true as const}:{})} : {}),
     ...(alignNativeCv && authored?.photo.position==="sidebar" ? {cvPhotoComposition:"ordinary-picture" as const} : {}),
     ...(sharedLetter ? {letterFlowComposition:"source-lines-with-recipient-guard" as const} : {}),
   };
@@ -1222,7 +1229,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
           cvContentComposition:"reading-rows" as const,
           compactCvReadingBoundaries:true,
         } : {}),
-        ...(sharedSidebar ? {cvSidebarComposition:"shared-body-stories" as const} : {}),
+        ...(sharedSidebar ? {cvSidebarComposition:"shared-body-stories" as const,...(explicitSidebarPages?{cvExplicitPageStarts:true as const}:{})} : {}),
         ...(alignNativeCv && authored?.photo.position==="sidebar" ? {cvPhotoComposition:"ordinary-picture" as const} : {}),
       });
       const {exportPart: _coverOnly,...base}=cover;
@@ -3677,6 +3684,33 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     if(title&&source.settings.cvDocumentTitleMarginTopPx!==undefined)paragraph.beforeMm+=Math.max(0,Math.min(100,source.settings.cvDocumentTitleMarginTopPx))*25.4/96;
     if(heading&&source.settings.cvSectionGapMm!==undefined)paragraph.beforeMm=Math.max(0,Math.min(12,source.settings.cvSectionGapMm));
   }
+  // Explicit page assignments own a minimal native page boundary. The
+  // generic break paragraph can consume a full font line on the new page.
+  if(cv.layout.mode==="classic"){
+    const start=cv.blocks.findIndex(b=>b.kind==="section"&&b.startPage===2);
+    if(start>0&&explicitContinuation?.natural){
+      for(const block of cv.blocks)if(block.kind==="section"&&block.startPage===2)block.startPage=1;
+    }else if(start>0){
+      const nextBox=(plainCv??supportedAuthoredCv(project))?.continuationGeometry.mainText;
+      const nextRight=nextBox?cv.page.widthMm-nextBox.leftMm-nextBox.widthMm:0;
+      const first=cv.blocks[start];
+      const heading=first.kind==="section"?first.heading:undefined;
+      // Align the opening with the actually rendered authored rubric. The
+      // native first paragraph owns its normal editable font and line height;
+      // the section margin owns the physical whitespace, not a fake spacer.
+      let topMm=nextBox?.topMm;
+      if(heading&&explicitContinuation?.key&&first.id==="cv.section."+explicitContinuation.key&&typeof explicitContinuation.inkTopMm==="number"&&Number.isFinite(explicitContinuation.inkTopMm)){
+        const padding=heading.flowSurface&&!heading.flowSurface.spacingOwner?heading.flowSurface.paddingYMm:0;
+        const before=heading.beforeMm+padding;
+        const opticalLead=heading.flowSurface && heading.flowSurface.variant!=="rule" ? 1.4 : .6;
+        topMm=Math.max(0,explicitContinuation.inkTopMm-before-opticalLead);
+      }
+      const margin=nextBox&&Math.min(nextRight,nextBox.leftMm)>=15&&topMm!==undefined
+        ?{leftMm:nextBox.leftMm,rightMm:nextRight,topMm,bottomMm:nextBox.bottom}:undefined;
+      cv.blocks.splice(start,0,{kind:"page-break",id:"cv.explicit.page.2",pageBreakBefore:true,...(margin?{continuationMargin:margin}:{})});
+      for(const block of cv.blocks)if(block.kind==="section"&&block.startPage===2)block.startPage=1;
+    }
+  }
   const blob = await renderDossierDocx(model, {
     ...(part ? {part} : {}),
     allowUnacceptedModelIssues:sharedSidebar || sharedLetter || !!coverMetrics || citrusRubricRules || briefRubricRules,
@@ -3685,6 +3719,8 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   if (issues.length) throw new Error("Failed dossier decoration: " + issues.join(", "));
   return blob;
 }
+
+export const standaloneProfessionSuggestions = LEHRBERUFE;
 
 export const standaloneTemplateChoices = [...new Map([...TEMPLATES,...FRESH_TEMPLATE_REGISTRY,...ADDITIONAL_TEMPLATE_DEFINITIONS].map(t=>[t.id,t])).values()]
   .filter(({id})=>!["warm3","warm4","warm5"].includes(id))
@@ -4464,7 +4500,7 @@ function classicFlowSupported(cv:SavedCv,state?:PortableCvState) {
     normalizeCvPhotoPlacement(state?.photoPlacement).mode!=="frei" &&
     cvSectionOrder(cv.data).every(key=>{
       const sec=cvSectionLayout(cv.data,key);
-      return sec.page===1 && sec.positioning==="flow" && sec.width==="full" && sec.packing==="rows";
+      return (key!=="person"||sec.page===1) && sec.positioning==="flow" && sec.width==="full" && sec.packing==="rows";
     });
 }
 

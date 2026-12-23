@@ -69,7 +69,7 @@ export function modernCv(part) {
     name:name(p),subtitle:text(p.untertitel),photo:photo(p.foto),
     contactAddress:lines([p.adresse,p.plzOrt,p.telefon,p.email]),contactLabel:text(d.labels?.kontakt)||"Kontakt",
     contact:[...contact(p),...lines([p.geburtsort,p.heimatort,p.nationalitaet])],
-    sections:[...order].flatMap(key=>sections.has(key) ? [sections.get(key)] : [])};
+    sections:[...order].flatMap(key=>sections.has(key) ? [{...sections.get(key),startPage:d.sectionLayouts?.[key]?.page===2?2:1}] : []).sort((a,b)=>a.startPage-b.startPage)};
 }
 
 export function modernLetter(part) {

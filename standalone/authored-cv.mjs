@@ -323,8 +323,9 @@ export function paintAuthoredCv(page,data,cv) {
   if (contact.length) owner("kontakt").append(cvGroup(data.contactLabel,[contact],"kontakt",undefined,cv,owner("kontakt")===side));
   for (const section of data.sections) {
     const story=owner(section.key);
-    story.append(cvGroup(section.label,section.rows,section.key,
-      story===main ? section.datedRows : undefined,cv,story===side,section.sideBySide));
+    const group=cvGroup(section.label,section.rows,section.key,
+      story===main ? section.datedRows : undefined,cv,story===side,section.sideBySide);
+    if(section.startPage===2)group.dataset.cvStartPage="2";story.append(group);
   }
   page.append(railPaint,side,main);
 }
@@ -612,6 +613,7 @@ export function paintClassicCv(page,data,cv) {
   story.append(header);
   for (const section of data.sections) {
     const group=cvGroup(section.label,section.rows,section.key,section.datedRows,cv,false,section.sideBySide);
+    if(section.startPage===2)group.dataset.cvStartPage="2";
     const label=group.querySelector(".paper-label");
     if (label) {
       if (cv.rubric.pill) label.classList.add("citrus-cv-pill");

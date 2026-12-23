@@ -1,6 +1,7 @@
 import {standaloneClassicCv} from "./template-support.mjs";
 const mm = value => `${value*100/210}cqw`;
 export const CV_PAGE_LIMIT=5;
+export const hasExplicitCvPageBreak=page=>!!page.querySelector('[data-cv-start-page="2"]');
 const overflow = () => new Error("Ein Lebenslauf-Abschnitt passt nicht vollständig auf eine A4-Seite. Nutze «Drucken».");
 
 // The rail and main content are independent stories, not stripes from one
@@ -53,6 +54,7 @@ export function paginateModernCv(page, pageHeight, pageLimit) {
       story = at(++index).querySelector(`[data-cv-story="${original.dataset.cvStory}"]`);
     };
     for (const block of blocks) {
+      if(block.dataset.cvStartPage==="2"&&index===0)moveToNext();
       const rows = [...block.children].filter(node => node.classList.contains("paper-row"));
       if (!rows.length) {
         // The name, subtitle and in-flow portrait belong on the first page.
@@ -149,7 +151,7 @@ export async function paginateVisibleModernCv(cv) {
     const studioRail=measureStudioCvRail(clone);
     positionStudioCvRail(clone,studioRail);
     positionStudioCvRail(cv,studioRail);
-    if (Math.ceil(clone.getBoundingClientRect().height)<=a4Height) {
+    if (Math.ceil(clone.getBoundingClientRect().height)<=a4Height && !hasExplicitCvPageBreak(clone)) {
       cv.dataset.cvPagination="ready";
       cv.dataset.cvPage="1";
       return;
@@ -169,4 +171,29 @@ export async function paginateVisibleModernCv(cv) {
   } finally {
     frame.remove();
   }
+}
+
+/** Physical opening for an explicitly assigned complete rubric on page two.
+ * The same already-paginated authored sheet is used by the PDF renderer.
+ * Do not treat natural overflow or partially continued rubrics as a new seam. */
+export function measureExplicitCvContinuation(preview){
+  const page=preview?.querySelector('[data-document="cv"][data-cv-page="2"]');
+  if(!page||!standaloneClassicCv(page.dataset.template,page.dataset.cvLayout))return;
+  const story=page.querySelector(':scope > [data-cv-story="main"]');
+  const group=story?.firstElementChild;
+  if(group?.dataset.cvStartPage!=="2"){
+    // Page one already overflowed before the first explicitly assigned
+    // rubric. In that case the user's requested minimum page is satisfied
+    // by ordinary document flow; do not manufacture a third page in Word.
+    if(preview.querySelector('[data-document="cv"] [data-cv-start-page="2"]'))return {natural:true};
+    return;
+  }
+  const heading=group.querySelector(".paper-label");
+  const paper=page.getBoundingClientRect();
+  if(!heading||!paper.width)return;
+  const range=document.createRange();range.selectNodeContents(heading);
+  const ink=range.getBoundingClientRect();
+  const factor=210/paper.width;
+  if(!ink.height||!Number.isFinite(ink.y))return;
+  return {key:group.dataset.cvSection,inkTopMm:(ink.y-paper.y)*factor};
 }

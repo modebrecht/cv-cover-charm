@@ -1,0 +1,114 @@
+{
+  "date": "2026-12-23",
+  "scope": "standalone-php only",
+  "rubricPageAssignment": {
+    "responsiveUi": [
+      {
+        "template": "Modern Classic",
+        "width": 390
+      },
+      {
+        "template": "Modern Sidebar",
+        "width": 768
+      },
+      {
+        "template": "Citrus",
+        "width": 1280
+      }
+    ],
+    "uiResults": "Select page 2 for two complete rubrics; real PDF and editable DOCX; reload; return to page 1. Four dossier pages. Strengths and references on page 4, no lost content.",
+    "explicitCompact": {
+      "cases": 38,
+      "samePageCount": 38,
+      "anchors": 1938,
+      "within2mm": {
+        "web_pdf": 1938,
+        "web_docx": 1938,
+        "pdf_docx": 1938
+      },
+      "maxMm": {
+        "web_pdf": 0.447,
+        "web_docx": 1.989,
+        "pdf_docx": 1.989
+      }
+    },
+    "naturalOverflow": {
+      "cases": 3,
+      "samePageCount": 3,
+      "anchors": 153,
+      "within2mm": {
+        "web_pdf": 153,
+        "web_docx": 133,
+        "pdf_docx": 133
+      },
+      "maxMm": {
+        "web_pdf": 0.283,
+        "web_docx": 13.301,
+        "pdf_docx": 13.101
+      }
+    },
+    "naturalOverflowContent": "Modern Classic, Citrus, Studio 3 with 10 extra named internship entries, imported order interleaved, all 10 entries and references present in PDF and LibreOffice-converted DOCX. Extra third CV page prevented. Native positions not fully calibrated yet.",
+    "method": "Physical page-2 section uses authored Web margins and measured opening; empty native continuation header no longer reserves first-page text line. Native sidebar uses two editable section tables. Natural overflow is left in ordinary editable flow. No half/free controls yet."
+  },
+  "metadata": {
+    "professionSuggestions": 17,
+    "sharedSource": "LEHRBERUFE",
+    "freeText": true,
+    "widths": [
+      390,
+      768,
+      1280
+    ],
+    "actualPdf": {
+      "coverPages": 1,
+      "dossierPages": 3,
+      "fields": [
+        "title",
+        "author",
+        "subject",
+        "keywords"
+      ],
+      "verifiedWith": "pdfinfo"
+    },
+    "autoTitle": "Bewerbungsdossier – Lea Müller – Informatikerin EFZ",
+    "siblingsUnchanged": true
+  },
+  "regression": {
+    "compact": {
+      "cases": 38,
+      "samePageCount": 38,
+      "anchors": 1938,
+      "within2mm": {
+        "web_pdf": 1938,
+        "web_docx": 1938,
+        "pdf_docx": 1938
+      },
+      "maxMm": {
+        "web_pdf": 0.447,
+        "web_docx": 1.989,
+        "pdf_docx": 1.989
+      }
+    },
+    "contact": {
+      "cases": 38,
+      "samePageCount": 38,
+      "anchors": 1938,
+      "within2mm": {
+        "web_pdf": 1938,
+        "web_docx": 1921,
+        "pdf_docx": 1920
+      },
+      "maxMm": {
+        "web_pdf": 0.4,
+        "web_docx": 7.814,
+        "pdf_docx": 7.614
+      }
+    },
+    "newFailedAnchors": 0
+  },
+  "units": {
+    "passed": 34,
+    "total": 34
+  },
+  "remaining": "Other issue #280 options, long/custom layout 2mm parity, real Microsoft Word/iPad still open."
+}

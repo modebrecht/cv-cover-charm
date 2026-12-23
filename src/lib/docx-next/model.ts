@@ -364,7 +364,7 @@ export type DocBlock =
       id: string;
       pageBreakBefore?: true;
       /** An observed horizontal origin at an existing explicit CV seam. */
-      continuationMargin?: { leftMm: number; rightMm: number };
+      continuationMargin?: { leftMm: number; rightMm: number; topMm?: number; bottomMm?: number };
     };
 export type PageMargins = { top: number; right: number; bottom: number; left: number };
 /** Nonsemantic paint only. Geometry is page-relative; user text never enters an asset. */

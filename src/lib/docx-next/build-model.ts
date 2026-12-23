@@ -72,7 +72,7 @@ import { applyContinuationMargin, applyFlowPageTops } from "./continuation-margi
 import { composeCvSidebar } from "./cv-sidebar-composition";
 import { composeSharedCvSidebar, continueCvSidebarAtExperience } from "./cv-sidebar-shared";
 import { applyCvSidebarTypography } from "./cv-sidebar-typography";
-import { composeTwoPageCvSidebar } from "./cv-sidebar-two-page";
+import { composeTwoPageCvSidebar,composeExplicitTwoPageCvSidebar } from "./cv-sidebar-two-page";
 import { canMeasureCabinSidebar, canMeasureBriefCabinSidebar, type CvSidebarTextMetrics } from "./cv-sidebar-text-metrics";
 import { cvSidebarGeometry, cvSidebarPhotoWidthMm } from "@/components/cv/sidebar-geometry";
 import { sidebarPlan, smartNameSize } from "@/components/cv/intelligence";
@@ -182,6 +182,7 @@ export type BuildModelOptions = {
   cvSidebarContinuationEntryId?: string;
   /** Explicit QA only. Requires fresh semantic page membership for the Sidebar body. */
   cvTwoPage?: true;
+  cvExplicitPageStarts?: true;
   /** Unaccepted native identity separation for first-page header/footer stories. */
   chromeFirstPageIdentity?: "distinct-stories";
 };
@@ -2814,7 +2815,7 @@ export function buildDossierDocModel(
             )
           : undefined,
         options.cvPhotoComposition === "ordinary-picture",
-        twoPageMembership !== undefined,
+        twoPageMembership !== undefined||options.cvExplicitPageStarts===true,
         capturedSidebarMetrics?.contactHeaders === true &&
           effectiveDossierHeaderModeForOptions(chrome.cv.options, 1) !== "contact",
         sidebarPhoto &&
@@ -3631,6 +3632,7 @@ export function buildDossierDocModel(
   if (options.cvSidebarContinuationEntryId !== undefined)
     continueCvSidebarAtExperience(cvPart, options.cvSidebarContinuationEntryId);
   if (twoPageMembership) composeTwoPageCvSidebar(cvPart, twoPageMembership);
+  else if(options.cvExplicitPageStarts)composeExplicitTwoPageCvSidebar(cvPart);
   if (options.letterFlowComposition && includeLetter) {
     const briefDossier = options.letterFlowComposition === "brief-dossier-source-lines";
     const brief = briefDossier || options.letterFlowComposition === "brief-source-lines";

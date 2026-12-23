@@ -11,7 +11,7 @@ import cabinBoldItalic from "../../public/fonts/Cabin-BoldItalic.ttf";
 const cabinFonts={"Cabin-Regular.ttf":cabinRegular,"Cabin-Bold.ttf":cabinBold,
   "Cabin-Italic.ttf":cabinItalic,"Cabin-BoldItalic.ttf":cabinBoldItalic};
 
-import {paginateModernCv,createA4MeasureFrame,settleA4Frame,CV_PAGE_LIMIT} from "../../standalone/paginate-modern-cv.mjs";
+import {paginateModernCv,createA4MeasureFrame,settleA4Frame,CV_PAGE_LIMIT,hasExplicitCvPageBreak} from "../../standalone/paginate-modern-cv.mjs";
 
 import {paginateModernLetter} from "../../standalone/paginate-modern-letter.mjs";
 
@@ -57,7 +57,7 @@ function verticalSlices(page, height, pageHeight, margin) {
   return pages;
 }
 
-export async function renderBrowserPdf(preview,part) {
+export async function renderBrowserPdf(preview,part,metadata) {
   const frame=createA4MeasureFrame();
   // Preserve document order, including Web CV continuation sheets. A single
   // document uses exactly the same painter and pagination as the full dossier.
@@ -98,7 +98,7 @@ export async function renderBrowserPdf(preview,part) {
     }
     const margin = Math.round(width*12/210);
     const exportPages = pages.flatMap(page => page.dataset.cvContinuation &&
-        page.dataset.cvPagination!=="ready" && Math.ceil(page.getBoundingClientRect().height)>a4Height
+        page.dataset.cvPagination!=="ready" && (Math.ceil(page.getBoundingClientRect().height)>a4Height || hasExplicitCvPageBreak(page))
       ? paginateModernCv(page,a4Height,PAGE_LIMIT)
       : page.matches(".paper-letter-authored") && page.dataset.letterPagination!=="ready"
         ? paginateModernLetter(page,a4Height) : [page]);
@@ -143,7 +143,7 @@ export async function renderBrowserPdf(preview,part) {
         canvas.width = canvas.height = 0;
       }
     }
-    pdf.setProperties({title:"Bewerbungsdossier"});
+    pdf.setProperties(metadata??{title:"Bewerbungsdossier"});
     return pdf.output("blob");
   } finally {
     frame.remove();

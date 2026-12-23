@@ -1127,8 +1127,12 @@ export async function renderDossierDocx(
   }
   function section(part: DocumentPart, planned: PlannedSection): string {
     const m = planned.continuationMargin
-      ? {...part.page.margins,left:planned.continuationMargin.leftMm,right:planned.continuationMargin.rightMm}
+      ? {...part.page.margins,left:planned.continuationMargin.leftMm,right:planned.continuationMargin.rightMm,top:planned.continuationMargin.topMm??part.page.margins.top,bottom:planned.continuationMargin.bottomMm??part.page.margins.bottom}
       : part.page.margins;
+    // A decoration-only continuation header must not reserve a text line
+    // at its old first-page inset. Page-relative artwork retains its origin.
+    const continuationHeaderDistance=planned.continuationMargin?.topMm!==undefined &&
+      !part.header.some(p=>p.runs.some(r=>r.text.trim())) ? 0 : part.page.headerDistanceMm;
     let references = "";
     // Even empty headers/footers explicitly break inheritance between dossier parts.
     references += chrome(part, "header");
@@ -1141,17 +1145,20 @@ export async function renderDossierDocx(
         ? chrome(part, "footer", true)
         : `<w:footerReference w:type="first" r:id="${part.id}-footer"/>`;
     }
-    return `<w:sectPr>${references}<w:type w:val="${planned.breakBefore}"/><w:pgSz w:w="${twips(part.page.widthMm)}" w:h="${twips(part.page.heightMm)}"/><w:pgMar w:top="${twips(m.top)}" w:right="${twips(m.right)}" w:bottom="${twips(m.bottom)}" w:left="${twips(m.left)}" w:header="${twips(part.page.headerDistanceMm)}" w:footer="${twips(part.page.footerDistanceMm)}" w:gutter="0"/>${part.chrome.borderColor ? `<w:pgBorders w:offsetFrom="page">${["top", "left", "bottom", "right"].map((edge) => `<w:${edge} w:val="single" w:sz="${Math.max(1, Math.round(((part.chrome.borderWidthMm * 72) / 25.4) * 8))}" w:space="12" w:color="${part.chrome.borderColor}"/>`).join("")}</w:pgBorders>` : ""}<w:cols w:equalWidth="1" w:num="${planned.columns.count}" w:space="${twips(planned.columns.gapMm)}"/>${part.firstHeader && planned.logicalStart ? "<w:titlePg/>" : ""}</w:sectPr>`;
+    return `<w:sectPr>${references}<w:type w:val="${planned.breakBefore}"/><w:pgSz w:w="${twips(part.page.widthMm)}" w:h="${twips(part.page.heightMm)}"/><w:pgMar w:top="${twips(m.top)}" w:right="${twips(m.right)}" w:bottom="${twips(m.bottom)}" w:left="${twips(m.left)}" w:header="${twips(continuationHeaderDistance)}" w:footer="${twips(part.page.footerDistanceMm)}" w:gutter="0"/>${part.chrome.borderColor ? `<w:pgBorders w:offsetFrom="page">${["top", "left", "bottom", "right"].map((edge) => `<w:${edge} w:val="single" w:sz="${Math.max(1, Math.round(((part.chrome.borderWidthMm * 72) / 25.4) * 8))}" w:space="12" w:color="${part.chrome.borderColor}"/>`).join("")}</w:pgBorders>` : ""}<w:cols w:equalWidth="1" w:num="${planned.columns.count}" w:space="${twips(planned.columns.gapMm)}"/>${part.firstHeader && planned.logicalStart ? "<w:titlePg/>" : ""}</w:sectPr>`;
   }
   const physicalSections = parts.flatMap((part) =>
     planPartSections(part).map((planned) => ({ part, planned })),
   );
   const body = physicalSections
     .map(({ part, planned }, index) => {
+      const bodyPage = planned.continuationMargin?.topMm!==undefined
+        ? {...part.page,margins:{...part.page.margins,left:planned.continuationMargin.leftMm,right:planned.continuationMargin.rightMm,top:planned.continuationMargin.topMm??part.page.margins.top,bottom:planned.continuationMargin.bottomMm??part.page.margins.bottom}}
+        : part.page;
       const widthMm =
         (part.page.widthMm -
-          part.page.margins.left -
-          part.page.margins.right -
+          bodyPage.margins.left -
+          bodyPage.margins.right -
           (planned.columns.count - 1) * planned.columns.gapMm) /
         planned.columns.count;
       const bodyPaint =
@@ -1180,7 +1187,7 @@ export async function renderDossierDocx(
             ]
           : planned.blocks,
         widthMm,
-        part.page,
+        bodyPage,
       );
       // A final cover made of positioned frames needs an ordinary closing
       // paragraph. In a dossier the section-break paragraph already provides

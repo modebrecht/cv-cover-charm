@@ -103,3 +103,28 @@ export function composeTwoPageCvSidebar(
     continuation,
   );
 }
+
+/** Whole-rubric page assignments use the existing independent native stories.
+ * Page-two sections begin in a second table, not inside a parallel-flow cell.
+ * Natural overflow still remains honest and can create a third page. */
+export function composeExplicitTwoPageCvSidebar(part:DocumentPart) {
+  const body=part.blocks.find(block=>block.id==="cv.sidebar");
+  if(body?.kind!=="table"||body.rows.length!==1)throw new DocxDownloadError(CV_TWO_PAGE_EXPORT_ERROR);
+  const row=body.rows[0];
+  const split=(blocks:DocBlock[]):[DocBlock[],DocBlock[]]=>{
+    const pages:[DocBlock[],DocBlock[]]=[[],[]];
+    for(const block of blocks){
+      if(block.kind==="table"&&(block.id==="cv.sidebar.side-story"||block.id==="cv.sidebar.main-story")){
+        const original=block.rows[0];
+        split(original.cells[0]).forEach((children,index)=>{if(children.length)pages[index].push({...block,id:index?block.id+".continuation":block.id,rows:[{...original,cells:[children]}]});});
+      }else if(block.kind==="section"&&block.startPage===2)pages[1].push({...block,startPage:1});
+      else pages[0].push(block);
+    }
+    return pages;
+  };
+  const cells=row.cells.map(split),first=cells.map(c=>c[0]),second=cells.map(c=>c[1]);
+  if(!second.some(cell=>cell.length))return;
+  const continuation={...body,id:"cv.sidebar.continuation",bodyBoundary:undefined,bodyBoundaryLeadByCellMm:undefined,columnRounding:undefined,rows:[{...row,cells:second}]};
+  row.cells=first;
+  part.blocks.splice(part.blocks.indexOf(body)+1,0,{kind:"page-break",id:"cv.sidebar.page-break",pageBreakBefore:true},continuation);
+}

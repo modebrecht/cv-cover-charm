@@ -34,3 +34,21 @@ test("drag reorder retains semantic line IDs and all imported data",()=>{
  p=editCvRubric(p,"hobbys",{type:"moveTo",index:0,target:2});
  assert.deepEqual(p.cv.data.hobbys,["b","c","a"]);assert.deepEqual(p.cv.data.lineIds.hobbys,["y","z","x"]);
 });
+test("explicit rubric page changes preserve contents, siblings and custom layout ownership",()=>{
+ let p=createBlankModernProject();
+ p=editCvRubric(p,"custom:familie",{type:"edit",index:0,field:"ort",value:"Anna Muster"});
+ p=editCvRubric(p,"staerken",{type:"page",value:2});
+ p=editCvRubric(p,"custom:familie",{type:"page",value:2});
+ assert.deepEqual(p.cv.data.sectionLayouts["custom:familie"],{page:2,width:"full",positioning:"flow",packing:"rows"});
+ assert.deepEqual(p.cv.data.sectionOrder.slice(-2),["staerken","custom:familie"]);
+ const saved=parseProject(serializeProject(p));
+ assert.equal(saved.cv.data.customSections[0].entries[0].ort,"Anna Muster");
+ const reset=editCvRubric(saved,"custom:familie",{type:"page",value:1});
+ assert.equal(reset.cv.data.sectionLayouts["custom:familie"].page,1);
+ assert.equal(reset.cv.data.sectionOrder.at(-1),"staerken");
+ assert.deepEqual(reset.cover,saved.cover);
+ assert.deepEqual(reset.letter,saved.letter);
+ assert.deepEqual(reset.cv.data.customSections,saved.cv.data.customSections);
+ const free=structuredClone(reset);free.cv.data.sectionLayouts["custom:familie"]={page:1,width:"half",positioning:"free"};
+ assert.throws(()=>editCvRubric(free,"custom:familie",{type:"page",value:2}),/individuelle Position/);
+});
