@@ -276,3 +276,10 @@
 @media screen and (640px<=width<900px) {
   .editor-bar #editor-home span,.editor-bar #editor-download span {display:none}
 }
+
+/* A small palette impression, not additional text or a fake screenshot. */
+#documents [data-cover-template-grid] button {flex-direction:column;gap:.35rem;min-height:3.2rem;padding:.45rem .3rem}
+#documents .template-color-preview {display:flex;flex:none;width:min(100%,3.25rem);height:.75rem;overflow:hidden;border:1px solid color-mix(in oklab,var(--home-muted-fg) 27%,transparent);border-radius:.25rem;box-sizing:border-box}
+#documents .template-color-preview > span {flex:1;min-width:0}
+#documents .template-color-preview > span[data-color-role="bg"] {flex:1.5}
+#documents .template-choice-name {min-width:0;max-width:100%;overflow-wrap:anywhere;text-align:center;line-height:1.15}

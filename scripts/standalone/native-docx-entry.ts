@@ -3394,7 +3394,11 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
 
 export const standaloneTemplateChoices = [...new Map([...TEMPLATES,...FRESH_TEMPLATE_REGISTRY,...ADDITIONAL_TEMPLATE_DEFINITIONS].map(t=>[t.id,t])).values()]
   .filter(({id})=>!["warm3","warm4","warm5"].includes(id))
-  .map(({id,name,description})=>({id,name,description}))
+  .map(({id,name,description})=>{
+    const slots=coverTemplateSlots(id);
+    const ordered=[...slots.filter(s=>s.key==="bg"),...slots.filter(s=>s.key!=="bg")];
+    return {id,name,description,swatch:ordered.map(s=>({key:s.key,color:s.default}))};
+  })
   .sort((a,b)=>a.name.localeCompare(b.name,"de",{sensitivity:"base"}));
 
 // Main's 12 coordinated palettes are shared by every editor.

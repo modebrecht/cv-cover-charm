@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-23",
+  "widths": [
+    320,
+    390,
+    768,
+    1280
+  ],
+  "templates": 38,
+  "parts": 3,
+  "swatches": {
+    "checked": 456,
+    "passed": 456,
+    "source": "Original template slot colors via coverTemplateSlots"
+  },
+  "extraText": false,
+  "selectionAndScroll": 12,
+  "existingTemplateScroll": 18,
+  "unitTests": 23,
+  "rendererChanged": false
+}

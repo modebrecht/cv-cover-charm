@@ -618,11 +618,17 @@ function drawTemplateChoices(panel,part,templates,active,choose) {
   choices.append(grid);
   const keepFocus=panel.dataset.restoreTemplateFocus==="true";
   delete panel.dataset.restoreTemplateFocus;
-  for (const {id,name,description} of templates) {
+  for (const {id,name,description,swatch} of templates) {
     if (!templateSupported(part,id)) continue;
     const button=document.createElement("button");
     button.type="button";
-    button.textContent=name;
+    button.dataset.templateChoice=id;
+    const sample=document.createElement("span");sample.className="template-color-preview";sample.setAttribute("aria-hidden","true");
+    for(const {key,color} of swatch??[]){
+      const chip=document.createElement("span");chip.dataset.colorRole=key;chip.style.backgroundColor=color;sample.append(chip);
+    }
+    const caption=document.createElement("span");caption.className="template-choice-name";caption.textContent=name;
+    button.append(sample,caption);
     button.title=description;
     button.setAttribute("aria-pressed",String(active===id));
     button.addEventListener("click",()=>{
