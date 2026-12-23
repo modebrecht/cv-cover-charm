@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-23",
+  "palette": {
+    "source": "src/components/cover/palettes.ts",
+    "definitionCases": 114,
+    "presets": 12,
+    "letterBriefExcludedAsMain": true,
+    "actualInteractiveCases": 12,
+    "widths": [
+      320,
+      390,
+      768,
+      1280
+    ],
+    "ownDocumentOnly": true,
+    "customSemanticColorsPreserved": true,
+    "reset": true
+  },
+  "theme": {
+    "movesToMenuUnderPx": 1024,
+    "homeAlwaysVisible": true,
+    "persistence": true,
+    "widths": [
+      320,
+      390,
+      768,
+      1280
+    ]
+  },
+  "scroll": {
+    "passed": 96,
+    "total": 96
+  },
+  "unitTests": 23,
+  "titleCases": 12,
+  "coverTurquoiseExport": {
+    "pdfPages": 1,
+    "libreOfficeDocxPages": 1,
+    "baselineFormatwiseRasterIdentical": true,
+    "explicitCustomPaperColorNativeDiscrepancyPreexisting": true
+  }
+}

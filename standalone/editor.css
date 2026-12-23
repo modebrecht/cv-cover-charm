@@ -248,3 +248,31 @@
 #standalone-actions #editor-content-confirm button {justify-content:center;border:1px solid var(--color-border);border-radius:.45rem;background:var(--color-background);font-weight:500}
 #standalone-actions #editor-content-confirm #editor-content-apply {background:var(--home-primary);color:var(--home-primary-ink);border-color:transparent}
 #standalone-actions #editor-content-confirm #editor-content-apply[data-danger] {background:#b91c1c;color:white}
+
+
+/* Put the less common view setting in the menu whenever the toolbar is tight. */
+#standalone-actions #editor-theme-menu {display:none}
+@media screen and (width<1024px) {
+  .editor-bar #editor-theme-slot {display:none}
+  .editor-menu-open #standalone-actions #editor-theme-menu {display:flex}
+}
+/* Original Main colour-set arrangement (four columns, paper stripe wider). */
+#documents .palette-heading {margin:0 0 .4rem;color:var(--home-muted-fg);text-transform:uppercase;letter-spacing:.04em;font-size:.7rem;font-weight:600}
+#documents .palette-presets {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem;margin-bottom:1rem}
+#documents .palette-preset {display:flex;flex-direction:column;gap:.2rem;align-items:stretch;min-width:0;min-height:3.15rem;margin:0;padding:.3rem;border:1px solid var(--color-border);border-radius:.5rem;background:var(--color-background);color:var(--home-fg);cursor:pointer}
+#documents .palette-preset[aria-pressed="true"] {outline:2px solid var(--home-primary);outline-offset:1px}
+#documents .palette-preset:hover {border-color:var(--home-muted-fg)}
+#documents .palette-preset:focus-visible {outline:2px solid var(--home-primary);outline-offset:2px}
+#documents .palette-preview {display:flex;height:1.6rem;border-radius:.25rem;overflow:hidden}
+#documents .palette-preview > span {flex:1;min-width:0}
+#documents .palette-preview > .palette-paper {flex:1.75}
+#documents .palette-name {font-size:.65rem;line-height:1.1;text-align:center;overflow-wrap:anywhere;font-weight:500}
+#documents .palette-reset {margin:.35rem 0 0;border:1px solid var(--color-border);color:var(--home-fg);background:var(--color-background);font-size:.8rem;padding:.45rem .6rem;border-radius:.375rem}
+
+@media screen and (width<360px) {
+  #documents .palette-presets {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .editor-title-box > h1 {white-space:normal;overflow-wrap:anywhere;line-height:1.1}
+}
+@media screen and (640px<=width<900px) {
+  .editor-bar #editor-home span,.editor-bar #editor-download span {display:none}
+}

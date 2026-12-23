@@ -1,6 +1,7 @@
 import {templateLinearVeilStops} from "../../src/lib/docx-next/template-motifs";
 import { PETROL_COVER_FADE_HEIGHT_MM, petrolCoverGradient } from "../../src/lib/petrol-fade";
 import {color as nativeHex,compositeTextColor} from "../../src/lib/docx-next/colors";
+import {palettesFor,isActive} from "../../src/components/cover/palettes";
 import {coverInlinePrefixMetrics,measuredInlineCoverLines} from "../../src/lib/docx-next/cover-inline-wrap";
 import {FRAME,DEFAULTS,FONT} from "../../src/default-config";
 import {COLORFUL,EDGE,HUMAN,STUDIO_3,nextTemplate,registeredAppCoverProfile,registeredAppCvProfile,registeredAppLetterProfile} from "../../src/lib/docx-next/templates";
@@ -9,7 +10,7 @@ import {recommendedHeaderPatchForTemplate,resolveTemplateChromeOptions} from "..
 import {hasUserStyle,type UserStyledBlock} from "../../src/components/cover/user-style-precedence";
 import {fitScaledCitrusAttachmentHeading} from "./citrus-scaled-cover";
 import {TEMPLATES,DEMO_DATA,EMPTY_META,DEFAULT_COVER_BEILAGEN,type TemplateId} from "../../src/components/cover/types";
-import {coverTemplateSlots, ADDITIONAL_TEMPLATE_DEFINITIONS} from "../../src/components/cover/template-slots";
+import {coverTemplateSlots,resolveCoverPalette, ADDITIONAL_TEMPLATE_DEFINITIONS} from "../../src/components/cover/template-slots";
 import {citrusDateRailMm,citrusLanguageRailMm} from "../../standalone/citrus-cv-rails.mjs";
 import {CITRUS_COVER_CARD,CITRUS_LETTER_HEAD,citrusCvHeadStops} from "../../src/lib/citrus-cv-head";
 import {templateSupported,standaloneClassicCv} from "../../standalone/template-support.mjs";
@@ -3395,6 +3396,16 @@ export const standaloneTemplateChoices = [...new Map([...TEMPLATES,...FRESH_TEMP
   .filter(({id})=>!["warm3","warm4","warm5"].includes(id))
   .map(({id,name,description})=>({id,name,description}))
   .sort((a,b)=>a.name.localeCompare(b.name,"de",{sensitivity:"base"}));
+
+// Main's 12 coordinated palettes are shared by every editor.
+export function standalonePaletteModel(project:any,part:"cover"|"cv"|"letter") {
+  const doc=project[part],template=part==="cover"?doc.template:doc.design.template;
+  const slots=coverTemplateSlots(template);
+  const saved=part==="cover"?(doc.colors?.[template]??{}):(doc.design.colors??{});
+  const defaults=part==="letter"?defaultLetterColors(template):resolveCoverPalette(template);
+  const colors={...defaults,...saved};
+  return {slots,colors,palettes:part==="letter"&&template==="brief"?[]:palettesFor(slots),isActive};
+}
 
 // Original Main examples, without replacing other documents or media.
 export function replaceStandaloneContent(project:any,part:"cover"|"cv"|"letter",mode:"demo"|"clear") {

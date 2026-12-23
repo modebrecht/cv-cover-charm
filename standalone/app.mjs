@@ -31,6 +31,9 @@ function applyHomeTheme(mode) {
   theme.dataset.themeMode=current;
   theme.dataset.nextTheme=next;
   theme.setAttribute("aria-label",`Darstellung ${themeNames[current]}. Zu ${themeNames[next]} wechseln`);
+  const mobile=document.querySelector("#editor-theme-menu");
+  mobile.querySelector(".editor-menu-hint").textContent=themeNames[current];
+  mobile.setAttribute("aria-label",theme.getAttribute("aria-label"));
 }
 try { applyHomeTheme(localStorage.getItem(themeStorageKey)); }
 catch { applyHomeTheme("light"); }
@@ -39,6 +42,7 @@ theme.addEventListener("click",()=>{
   applyHomeTheme(next);
   try { localStorage.setItem(themeStorageKey,next); } catch {}
 });
+document.querySelector("#editor-theme-menu").addEventListener("click",()=>theme.click());
 const documents = document.querySelector("#documents");
 const basicContact=[
   ["Vorname","vorname"],["Nachname","nachname"],["Adresse","adresse"],["PLZ und Ort","plzOrt"],
@@ -678,6 +682,70 @@ function drawTypography(panel,part,module,redraw) {
   });
   card.append(reset);
 }
+// Same colour presets as Main, with a responsive four-column swatch grid.
+// A preset changes only the active template's palette, not document text,
+// explicit semantic overrides, other template palettes or sibling documents.
+function drawPalette(panel,part,module) {
+  const current=project[part];
+  const template=part==="cover"?current.template:current.design.template;
+  const colors=designCard(panel,"Farben",part+"-palette");
+  const {slots,colors:resolved,palettes,isActive}=module.standalonePaletteModel(project,part);
+  const swatches=new Map(),presetButtons=[];
+  const hex=value=>typeof value==="string"&&/^#[0-9a-f]{6}$/i.test(value);
+  const liveSaved=()=>part==="cover"?(project.cover.colors?.[template]??{}):(project[part].design.colors??{});
+  function apply(saved) {
+    const doc=project[part];
+    const next=part==="cover"?{...doc,colors:{...doc.colors,[template]:saved}}
+      :{...doc,design:{...doc.design,colors:saved}};
+    saveLocal({...project,[part]:next},"Änderung im Browser gespeichert.");
+    refreshPreview();
+    const model=module.standalonePaletteModel(project,part);
+    for(const [key,{picker,output}] of swatches){
+      const slot=slots.find(s=>s.key===key);
+      picker.value=hex(model.colors[key])?model.colors[key]:slot.default;output.textContent=picker.value;
+    }
+    for(const [button,preset] of presetButtons)button.setAttribute("aria-pressed",String(isActive(model.colors,preset)));
+  }
+  if(palettes.length){
+    const heading=document.createElement("h3");heading.className="palette-heading";heading.textContent="Farbsets";
+    const grid=document.createElement("div");grid.className="palette-presets";grid.setAttribute("aria-label","Farbsets");
+    const previewSlots=[...slots.filter(s=>s.key==="bg"),...slots.filter(s=>s.key!=="bg")];
+    for(const preset of palettes){
+      const button=document.createElement("button");button.type="button";button.className="palette-preset";
+      button.title=preset.name;button.setAttribute("aria-label","Farbset "+preset.name);
+      button.setAttribute("aria-pressed",String(isActive(resolved,preset)));
+      const strip=document.createElement("span");strip.className="palette-preview";strip.setAttribute("aria-hidden","true");
+      for(const slot of previewSlots){
+        const swatch=document.createElement("span");swatch.style.backgroundColor=preset.colors[slot.key];
+        if(slot.key==="bg")swatch.className="palette-paper";
+        strip.append(swatch);
+      }
+      const caption=document.createElement("span");caption.className="palette-name";caption.textContent=preset.name;
+      button.append(strip,caption);grid.append(button);presetButtons.push([button,preset]);
+      button.addEventListener("click",()=>{
+        if(isActive(module.standalonePaletteModel(project,part).colors,preset))return;
+        apply({...liveSaved(),...preset.colors});
+      });
+    }
+    colors.append(heading,grid);
+  }
+  const heading=document.createElement("h3");heading.className="palette-heading";heading.textContent="Einzelne Farben";colors.append(heading);
+  for(const slot of slots){
+    const label=document.createElement("label");label.className="cover-design-swatch";
+    const picker=document.createElement("input");picker.type="color";picker.id=part+"-color-"+slot.key;
+    picker.value=hex(resolved[slot.key])?resolved[slot.key]:slot.default;
+    const output=document.createElement("span");output.textContent=picker.value;
+    picker.addEventListener("input",()=>{if(hex(picker.value))apply({...liveSaved(),[slot.key]:picker.value});});
+    label.append(slot.label,picker,output);colors.append(label);swatches.set(slot.key,{picker,output});
+  }
+  const restore=document.createElement("button");restore.type="button";restore.className="palette-reset";restore.textContent="Farben zurücksetzen";
+  restore.addEventListener("click",()=>{
+    const saved={...liveSaved()};
+    for(const slot of slots){if(part==="cover")delete saved[slot.key];else saved[slot.key]=slot.default;}
+    apply(saved);
+  });
+  colors.append(restore);
+}
 // Rebuilding the design controls must not lose the user's position in
 // the template chooser, especially on narrow screens. Restore only after
 // the complete replacement is mounted; focusing a button is scroll-free.
@@ -720,6 +788,7 @@ function drawCvDesign(panel,restoreTemplateFocus=false) {
     error.hidden=true;
     error.textContent="Dieses gespeicherte Layout lässt sich noch nicht auf die gewählte Vorlage umstellen. Dein Lebenslauf bleibt unverändert.";
     templates.append(error);
+    drawPalette(panel,"cv",module);
     drawTypography(panel,"cv",module,drawCvDesign);
     restoreScroll();
   }).catch(()=>{templates.textContent="Vorlagen konnten nicht geladen werden.";});
@@ -761,6 +830,7 @@ function drawLetterDesign(panel) {
       refreshPreview();
       drawLetterDesign(panel);
     });
+    drawPalette(panel,"letter",module);
     drawTypography(panel,"letter",module,drawLetterDesign);
     restoreScroll();
   }).catch(()=>{pending.textContent="Gestaltung konnte nicht geladen werden.";});
@@ -781,49 +851,11 @@ function drawCoverDesign(panel) {
       updateCover({template:id});
       drawCoverDesign(panel);
     });
-    const colors=designCard(panel,"Farben","cover-palette");
-    const swatches=new Map();
-    const hex=value=>typeof value==="string" && /^#[0-9a-f]{6}$/i.test(value);
     function updateCover(patch) {
       saveLocal({...project,cover:{...project.cover,...patch}},"Änderung im Browser gespeichert.");
       refreshPreview();
     }
-    for (const slot of controls.slots) {
-      const label=document.createElement("label");
-      label.className="cover-design-swatch";
-      const picker=document.createElement("input");
-      picker.type="color";
-      picker.id="cover-color-"+slot.key;
-      picker.value=hex(model.colors[slot.key])?model.colors[slot.key]:slot.default;
-      const output=document.createElement("span");
-      output.textContent=picker.value;
-      picker.addEventListener("input",()=>{
-        if (!hex(picker.value)) return;
-        output.textContent=picker.value;
-        const all=project.cover.colors ?? {};
-        const saved=all[cover.template] ?? {};
-        updateCover({colors:{...all,[cover.template]:{...saved,[slot.key]:picker.value}}});
-      });
-      label.append(slot.label,picker,output);
-      colors.append(label);
-      swatches.set(slot.key,{picker,output});
-    }
-    const restore=document.createElement("button");
-    restore.type="button";
-    restore.textContent="Farben zurücksetzen";
-    restore.addEventListener("click",()=>{
-      // Preserve other palettes and non-palette overrides such as an imported paper colour.
-      const all=project.cover.colors ?? {};
-      const saved={...all[cover.template]};
-      for (const slot of controls.slots) {
-        delete saved[slot.key];
-        const {picker,output}=swatches.get(slot.key);
-        picker.value=slot.default;
-        output.textContent=picker.value;
-      }
-      updateCover({colors:{...all,[cover.template]:saved}});
-    });
-    colors.append(restore);
+    drawPalette(panel,"cover",module);
     drawTypography(panel,"cover",module,drawCoverDesign);
     restoreScroll();
   };

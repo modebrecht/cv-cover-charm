@@ -20,7 +20,7 @@ try {
     const b=await menu.boundingBox();
     assert.ok(b && b.x>=7 && b.x+b.width<=width-7 && b.width<=448);
     const visible=await menu.locator("button").evaluateAll(bs=>bs.filter(b=>b.getClientRects().length).map(b=>({label:b.textContent.trim(),height:b.getBoundingClientRect().height,background:getComputedStyle(b).backgroundColor})));
-    assert.equal(visible.length,11,JSON.stringify(visible));
+    assert.equal(visible.length,width<1024?12:11,JSON.stringify(visible));
     assert.ok(visible.every(v=>v.height>=44 && v.background!=="rgb(37, 78, 128)"));
     assert.equal(await menu.locator("#browser-pdf").isVisible(),false);
     assert.equal(await menu.locator("#native-docx").isVisible(),false);

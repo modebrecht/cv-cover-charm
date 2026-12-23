@@ -126,7 +126,9 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
     bar.querySelector("#editor-theme-slot").append(theme);
     notice.append(status);
     const [,title,subtitle]=editors[part];
-    bar.querySelector("#editor-title").textContent=title;
+    const heading=bar.querySelector("#editor-title");
+    if(part==="letter")heading.replaceChildren("Motivations",document.createElement("wbr"),"schreiben");
+    else heading.textContent=title;
     bar.querySelector("#editor-subtitle").textContent=subtitle;
     for (const button of actions.querySelectorAll("[data-editor-open]"))
       button.setAttribute("aria-current",button.dataset.editorOpen===part?"page":"false");
