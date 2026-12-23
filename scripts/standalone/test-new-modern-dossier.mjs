@@ -157,8 +157,8 @@ try {
   await selectPart("cv");
   if (!await page.locator("#new").isVisible()) await page.locator("#editor-menu").click();
   await page.locator("#new").click();
-  await clickDownload("#new-dossier-save","previous.json");
-  assert.equal(parseProject(await readFile(output+".previous.json","utf8")).cover.data.vorname,"Mira");
+  assert.equal(await page.locator("#new-dossier-save").isVisible(),false,
+    "A non-destructive new dossier needs no redundant save button.");
   await page.locator("#new-dossier-confirm").click();
   await page.locator("#editor-home").click();
   await page.waitForFunction(()=>document.body.dataset.dossierSaveState==="saved");await page.reload();

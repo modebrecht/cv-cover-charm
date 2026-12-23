@@ -24,13 +24,21 @@ const base64Blob=value=>{
 const dataUrl=blob=>new Promise((resolve,reject)=>{
   const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.readAsDataURL(blob);
 });
-const titleFor=p=>{
-  const cv=p?.cv?.data?.person,cover=p?.cover?.data;
-  const name=[cover?.vorname||cv?.vorname,cover?.nachname||cv?.nachname].filter(v=>typeof v==="string"&&v.trim()).join(" ");
-  const job=typeof cover?.beruf==="string"?cover.beruf.trim():"";
-  const company=typeof cover?.lehrbetrieb==="string"&&cover.lehrbetrieb.trim()?cover.lehrbetrieb.trim():typeof p?.letter?.data?.empfaengerFirma==="string"?p.letter.data.empfaengerFirma.trim():"";
-  return [name,job,company].filter(Boolean).join(" · ")||"Unbenanntes Dossier";
-};
+const cleanText=value=>typeof value==="string"?value.trim().replace(/\s+/g," "):"";
+export function automaticDossierTitle(project) {
+  const cover=project?.cover?.data,letter=project?.letter?.data;
+  let job=cleanText(cover?.beruf);
+  if(!job){
+    const subject=cleanText(letter?.betreff);
+    // Only use the subject if it actually identifies an occupation.
+    const match=subject.match(/(?:lehrstelle|ausbildungsplatz|bewerbung)(?:\s+\S+){0,5}\s+als\s+(.+)/i)
+      ?? subject.match(/^bewerbung\s+als\s+(.+)/i);
+    job=match?match[1].trim():"";
+  }
+  const company=cleanText(cover?.lehrbetrieb)||cleanText(letter?.empfaengerFirma);
+  return [...new Set([job,company].filter(Boolean))].join(" · ");
+}
+const titleFor=automaticDossierTitle;
 export function photoForNewDossier(previous,blank) {
   // Choose the existing title portrait first; a CV-only portrait also works.
   // If both were deliberately different, preserve each one independently.
@@ -103,7 +111,7 @@ export async function openDossierStore(storageKey) {
         if(encoded){
           const id=newDossierId();
           for(const photo of encoded.photos)tx.objectStore("photos").put(photo);
-          tx.objectStore("dossiers").add({id,revision:1,title:"",label:titleFor(legacy),updated:Date.now(),model:encoded.model,photoRefs:encoded.photoRefs});
+          tx.objectStore("dossiers").add({id,revision:1,title:"",label:titleFor(legacy),created:Date.now(),updated:Date.now(),model:encoded.model,photoRefs:encoded.photoRefs});
           meta.put(id,"active");
         }
         meta.put(true,"migrated");
@@ -119,8 +127,15 @@ export async function openDossierStore(storageKey) {
   }
   async function list(){
     const tx=db.transaction("dossiers","readonly");
-    return (await request(tx.objectStore("dossiers").getAll())).sort((a,b)=>b.updated-a.updated)
-      .map(({id,revision,title,label,updated})=>({id,revision,title:title||label,updated}));
+    const records=await request(tx.objectStore("dossiers").getAll());
+    const ranks=new Map([...records].sort((a,b)=>(a.created??a.updated)-(b.created??b.updated)||a.id.localeCompare(b.id)).map((r,i)=>[r.id,i+1]));
+    return records.sort((a,b)=>b.updated-a.updated||a.id.localeCompare(b.id))
+      .map(({id,revision,title,sourceName,model,updated})=>{
+        const automatic=titleFor(model);
+        const custom=title==="Unbenanntes Dossier"?"":title||"";
+        const fallback=sourceName&&!/^(?:cvcc[-_ ]?dossier(?:[-_ ].*)?|unbenanntes dossier)$/i.test(sourceName)?sourceName:"Dossier "+ranks.get(id);
+        return {id,revision,title:custom||automatic||fallback,customTitle:custom,automaticTitle:automatic||fallback,updated};
+      });
   }
   async function read(id){
     const tx=db.transaction(["dossiers","photos"],"readonly");
@@ -134,14 +149,14 @@ export async function openDossierStore(storageKey) {
       const old=await request(dossiers.get(id));
       if((old?.revision??0)!==expectedRevision){
         tx.abort();await done.catch(()=>{});
-        throw new Error("Dieses Dossier wurde in einem anderen Tab geändert. Sichere den aktuellen Stand als JSON.");
+        throw new Error("Dieses Dossier wurde in einem anderen Tab geändert. Sichere deinen aktuellen Zwischenstand.");
       }
       const revision=expectedRevision+1;
       const photoStore=tx.objectStore("photos");
       for(const pic of encoded.photos){
         if(!await request(photoStore.getKey(pic.id)))photoStore.add(pic);
       }
-      dossiers.put({id,revision,title:old?.title??"",label:titleFor(project),updated:Date.now(),model:encoded.model,photoRefs:encoded.photoRefs});
+      dossiers.put({id,revision,title:old?.title??"",sourceName:old?.sourceName??"",label:titleFor(project),created:old?.created??old?.updated??Date.now(),updated:Date.now(),model:encoded.model,photoRefs:encoded.photoRefs});
       if(select)tx.objectStore("meta").put(id,"active");
       // Only scan/collect when portrait references actually changed.
       if(old&&JSON.stringify(old.photoRefs)!==JSON.stringify(encoded.photoRefs))await collectUnreferenced(tx);
@@ -158,7 +173,7 @@ export async function openDossierStore(storageKey) {
       const photos=tx.objectStore("photos"),dossiers=tx.objectStore("dossiers");
       for(const item of entries){
         for(const pic of item.encoded.photos)if(!await request(photos.getKey(pic.id)))photos.add(pic);
-        dossiers.add({id:item.id,revision:1,title:item.title,label:titleFor(item.project),updated:Date.now(),model:item.encoded.model,photoRefs:item.encoded.photoRefs});
+        dossiers.add({id:item.id,revision:1,title:"",sourceName:item.title,label:titleFor(item.project),created:Date.now(),updated:Date.now(),model:item.encoded.model,photoRefs:item.encoded.photoRefs});
       }
       tx.objectStore("meta").put(entries[0].id,"active");
       await done;

@@ -154,7 +154,7 @@ async function flushDossier() {
   if(pendingPhotoReads.size)await Promise.allSettled([...pendingPhotoReads]);
   let pending;
   do {pending=storeTail;await pending;}while(pending!==storeTail);
-  if(unsaved)throw new Error("Der aktuelle Stand ist noch nicht gespeichert. Sichere ihn als JSON oder versuche erneut zu speichern.");
+  if(unsaved)throw new Error("Der aktuelle Stand ist noch nicht gespeichert. Sichere den Zwischenstand oder versuche erneut zu speichern.");
 }
 async function updateLibraryCount() {
   if(!dossierStore)return;
@@ -208,17 +208,17 @@ function saveLocal(next, message) {
       if(!legacyMode)throw new Error("Speicher nicht verfügbar");
       localStorage.setItem(storageKey,serializeProject(next));
       unsaved=false;setSaveState("saved");announce(message);
-    } catch {unsaved=true;setSaveState("error");announce("Browser-Speicher nicht verfügbar oder voll. Sichere deinen Stand als JSON.");}
+    } catch {unsaved=true;setSaveState("error");announce("Browser-Speicher nicht verfügbar oder voll. Sichere deinen Zwischenstand.");}
     return;
   }
   const session=activeSession;
-  if(!session){unsaved=true;setSaveState("error");announce("Dossier nicht gespeichert. Sichere deinen Stand als JSON.");return;}
+  if(!session){unsaved=true;setSaveState("error");announce("Dossier nicht gespeichert. Sichere deinen Zwischenstand.");return;}
   setSaveState("saving");
   storeTail=storeTail.then(async()=>{
     session.revision=await dossierStore.save(session.id,next,session.revision);
     if(sequence===saveSequence&&session===activeSession){unsaved=false;setSaveState("saved");if(notice===announcementVersion)announce(message);}
   }).catch(error=>{
-    if(sequence===saveSequence&&session===activeSession){unsaved=true;setSaveState("error");announce(error.message+" Sichere deinen Stand als JSON.");}
+    if(sequence===saveSequence&&session===activeSession){unsaved=true;setSaveState("error");announce(error.message+" Sichere deinen Zwischenstand.");}
   });
 }
 // Only adding an entry intentionally reveals and focuses a text input.
@@ -921,13 +921,19 @@ function render() {
   refreshCoverTransfer();
 }
 function importFailure(error,bulk,fileName){
-  const detail=error.name==="QuotaExceededError"?"Der Browser-Speicher ist voll. Sichere Dossiers als ZIP oder JSON, bevor du Platz freigibst.":(fileName?"«"+fileName+"»: ":"")+error.message;
+  const friendly=error.message
+    .replace("Die Datei enthält kein gültiges JSON.","Die Datei ist beschädigt.")
+    .replace("Die Datei ist kein CVCC-Dossier im Format 1.","Diese Datei ist kein unterstütztes Bewerbungsdossier.")
+    .replace("Das ZIP enthält keine Dossier-JSON-Dateien.","Die Datei enthält keine Bewerbungsdossiers.")
+    .replace("Das ZIP ist beschädigt oder verwendet ein nicht unterstütztes Format.","Die Datei ist beschädigt oder kann nicht geöffnet werden.")
+    .replace("Bitte JSON- oder ZIP-Dateien auswählen.","Bitte eine gespeicherte Dossierdatei auswählen.");
+  const detail=error.name==="QuotaExceededError"?"Der Browser-Speicher ist voll. Sichere deine Dossiers, bevor du Platz freigibst.":(fileName?"«"+fileName+"»: ":"")+friendly;
   const result=new Error(detail+" "+(bulk?"Keine der Dateien wurde importiert. ":"")+"Deine bestehenden Dossiers wurden nicht verändert.");
   result.importFailure=true;return result;
 }
 function showImportError(message){
   if(libraryDialog.open){
-    libraryStatus.textContent="Import nicht möglich: "+message+" Bitte wähle eine CVCC-JSON-Datei oder ein ZIP mit CVCC-Dossiers.";
+    libraryStatus.textContent="Dossier kann nicht geöffnet werden: "+message+" Wähle eine Datei, die du zuvor mit dieser App gesichert hast.";
     libraryStatus.dataset.error="true";
     return;
   }
@@ -935,7 +941,7 @@ function showImportError(message){
   dialog.querySelector("#import-error-detail").textContent=message;
   if(!dialog.open)dialog.showModal();
 }
-document.querySelector("#import-error-close").addEventListener("click",()=>document.querySelector("#import-error-dialog").close());
+for(const id of ["import-error-close","import-error-x"])document.querySelector("#"+id).addEventListener("click",()=>document.querySelector("#import-error-dialog").close());
 document.querySelector("#import-error-retry").addEventListener("click",()=>{
   document.querySelector("#import-error-dialog").close();input.click();
 });
@@ -950,7 +956,7 @@ input.addEventListener("change", async () => {
     try{
       // Single-file JSON retains the original lossless importer and its limits.
       items=bulk?await importDossierFiles(files):[{project:parseProject(await files[0].text())}];
-      if(bulk&&!dossierStore)throw new Error("Mehrfachimport benötigt den lokalen IndexedDB-Speicher.");
+      if(bulk&&!dossierStore)throw new Error("Mehrere Dossiers können in diesem Browser zurzeit nicht geöffnet werden.");
       for(const item of items){
         const next=item.project;
         if(hasNativePackage&&next.cover?.layout&&typeof next.cover.layout==="object"&&Object.keys(next.cover.layout).length){
@@ -1013,24 +1019,46 @@ document.querySelector("#editor-menu-reset").addEventListener("click",async()=>{
 });
 async function promptNew() {
   await ready;
-  if(libraryDialog.open)libraryDialog.close();
   if(project){
     newDialog.toggleAttribute("data-multiple",!!dossierStore);
+    const photo=!!(project.cover?.data?.foto||project.cv?.data?.person?.foto);
+    const photoNote=photo?" Dein Bewerbungsfoto wird übernommen.":"";
     document.querySelector("#new-dossier-description").textContent=dossierStore
-      ?"Dein bisheriges Dossier bleibt erhalten. Ein vorhandenes Bewerbungsfoto wird übernommen; alle anderen Eingaben beginnen leer."
-      :"Das neue Dossier ersetzt den offenen Entwurf in diesem Browser. Ein vorhandenes Bewerbungsfoto bleibt erhalten. Sichere den bisherigen Stand als JSON.";
-    document.querySelector("#new-dossier-confirm").textContent=dossierStore?"Neues Dossier erstellen":"Entwurf ersetzen";
+      ?"Dein bisheriges Dossier bleibt gespeichert."+photoNote+" Alle anderen Angaben sind im neuen Dossier leer."
+      :"Das neue Dossier ersetzt deinen bisherigen Entwurf."+photoNote+" Sichere ihn vorher, wenn du ihn behalten möchtest.";
+    const save=document.querySelector("#new-dossier-save");save.hidden=!!dossierStore;
+    const confirm=document.querySelector("#new-dossier-confirm");
+    confirm.textContent=dossierStore?"Erstellen":"Ersetzen";
+    confirm.toggleAttribute("data-danger",!dossierStore);
+    confirm.toggleAttribute("data-primary",!!dossierStore);
     newDialog.showModal();
-  }else await startBlankProject();
+  }else{
+    if(libraryDialog.open)libraryDialog.close();
+    await startBlankProject();
+  }
 }
 for(const id of ["new","home-new","library-new"])document.querySelector("#"+id).addEventListener("click",promptNew);
 document.querySelector("#new-dossier-save").addEventListener("click",saveProjectJson);
-document.querySelector("#new-dossier-cancel").addEventListener("click",()=>newDialog.close());
+for(const id of ["new-dossier-cancel","new-dossier-close"])document.querySelector("#"+id).addEventListener("click",()=>newDialog.close());
 document.querySelector("#new-dossier-confirm").addEventListener("click",async()=>{
   if(!newDialog.open)return;
   newDialog.close();
+  if(libraryDialog.open)libraryDialog.close();
   await startBlankProject();
 });
+const deleteDialog=document.querySelector("#delete-dossier-dialog");
+let pendingDelete=null;
+for(const id of ["delete-dossier-cancel","delete-dossier-close"])document.querySelector("#"+id).addEventListener("click",()=>deleteDialog.close());
+deleteDialog.addEventListener("close",()=>{pendingDelete=null;});
+document.querySelector("#delete-dossier-confirm").addEventListener("click",async()=>{
+  const action=pendingDelete;pendingDelete=null;deleteDialog.close();
+  if(action)await action();
+});
+function confirmDelete(title,action){
+  pendingDelete=action;
+  document.querySelector("#delete-dossier-description").textContent="«"+title+"» wird von diesem Gerät gelöscht. Andere Dossiers bleiben erhalten.";
+  deleteDialog.showModal();
+}
 function makeLibraryButton(label,action){
   const button=document.createElement("button");button.type="button";button.textContent=label;
   button.addEventListener("click",action);return button;
@@ -1040,7 +1068,7 @@ async function drawLibrary(){
   const before=host.scrollTop;
   host.replaceChildren();
   const list=await dossierStore.list();
-  if(!list.length){const empty=document.createElement("p");empty.textContent="Noch keine Dossiers. Erstelle eines oder öffne eine JSON-Datei.";host.append(empty);}
+  if(!list.length){const empty=document.createElement("p");empty.textContent="Noch keine Dossiers. Erstelle ein neues Dossier oder öffne einen gespeicherten Stand.";host.append(empty);}
   for(const item of list){
     const row=document.createElement("article");row.className="library-row";row.dataset.dossierId=item.id;
     const current=item.id===activeId;row.toggleAttribute("data-active",current);
@@ -1061,14 +1089,20 @@ async function drawLibrary(){
     const content=document.createElement("span");content.append(title,info);
     const indicator=document.createElement("span");indicator.setAttribute("aria-hidden","true");indicator.textContent="›";
     open.replaceChildren(content,indicator);
-    actions.append(makeLibraryButton("Umbenennen",()=>{
+    actions.append(makeLibraryButton("Name ändern",()=>{
       if(row.querySelector("input"))return;
-      const field=document.createElement("input");field.value=item.title;field.maxLength=150;field.setAttribute("aria-label","Dossiername");
-      row.insertBefore(field,actions);field.focus({preventScroll:true});
-      const save=makeLibraryButton("Name speichern",async()=>{
+      const form=document.createElement("div");form.className="library-rename";
+      const field=document.createElement("input");field.value=item.customTitle;field.placeholder=item.automaticTitle;
+      field.maxLength=150;field.setAttribute("aria-label","Dossiername");
+      const label=document.createElement("label");label.textContent="Dossiername";label.append(field);
+      const buttons=document.createElement("div");buttons.className="library-rename-actions";
+      const cancel=makeLibraryButton("Abbrechen",()=>{form.remove();open.hidden=actions.hidden=false;open.focus({preventScroll:true});});
+      const save=makeLibraryButton("Speichern",async()=>{
         await transition(async()=>{await dossierStore.rename(item.id,field.value);await drawLibrary();});
-      });actions.append(save);
-      field.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();save.click();}});
+      });save.dataset.primary="";
+      buttons.append(cancel,save);form.append(label,buttons);
+      open.hidden=actions.hidden=true;row.append(form);field.focus({preventScroll:true});
+      field.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();save.click();}else if(event.key==="Escape"){event.stopPropagation();cancel.click();}});
     }),makeLibraryButton("Kopie",async()=>{
       await transition(async()=>{
         const selected=await dossierStore.read(item.id);
@@ -1077,9 +1111,8 @@ async function drawLibrary(){
         await dossierStore.rename(activeId,item.title+" (Kopie)");
         await drawLibrary();
       });
-    }),makeLibraryButton("Löschen",async()=>{
-      if(!window.confirm("«"+item.title+"» wirklich aus diesem Browser löschen?"))return;
-      await transition(async()=>{
+    }),makeLibraryButton("Löschen",()=>{
+      confirmDelete(item.title,()=>transition(async()=>{
         await dossierStore.remove(item.id);
         if(current){
           const remaining=await dossierStore.list();
@@ -1088,7 +1121,7 @@ async function drawLibrary(){
           if(!next){editorView.show(null);workArea.hidden=false;}
         }
         await drawLibrary();await updateLibraryCount();
-      });
+      }));
     }));
     row.append(open,actions);host.append(row);
   }
@@ -1119,7 +1152,7 @@ document.querySelector("#library-backup").addEventListener("click",async()=>{
       items.push({title:entry.title,project:record.project});
     }
     saveDownload(await exportDossierZip(items),"cvcc-dossiers-"+new Date().toISOString().slice(0,10)+".zip");
-    delete libraryStatus.dataset.error;libraryStatus.textContent=items.length+" Dossiers im ZIP gesichert.";
+    delete libraryStatus.dataset.error;libraryStatus.textContent=items.length+" Dossiers gesichert.";
   });
 });
 docx.addEventListener("click", () => {
@@ -1301,7 +1334,7 @@ ready=(async()=>{
     }catch{}
     if(record){activeId=record.id;activeSession={id:record.id,revision:record.revision};project=record.project;announce("Gespeichertes Dossier geladen.");}
     if(recovered){
-      const warning=legacy?"Die neuere Dossierablage fehlt. Eine ältere lokale Sicherung wurde wiederhergestellt. Weitere Dossiers kannst du aus einem ZIP-Backup importieren.":"Die bisherige Dossierablage fehlt. Dossiers können aus einem JSON- oder ZIP-Backup wiederhergestellt werden.";
+      const warning=legacy?"Die neuere Dossierablage fehlt. Eine ältere lokale Sicherung wurde wiederhergestellt. Öffne deine Sicherungsdatei, um weitere Dossiers wiederherzustellen.":"Die bisherige Dossierablage fehlt. Öffne eine Sicherungsdatei, um deine Dossiers wiederherzustellen.";
       const note=document.querySelector("#dossier-storage-note");note.hidden=false;note.textContent=warning;announce(warning);
     }
     setSaveState("saved");

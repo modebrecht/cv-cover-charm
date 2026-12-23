@@ -70,8 +70,8 @@
   <button type="button" data-editor-open="letter"><span data-editor-menu-label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-9 6a2 2 0 0 1-2 0L2 6"/></svg><span>Motivationsschreiben</span></span><span class="editor-current" aria-hidden="true">✓</span></button>
 </nav>
 <button type="button" id="editor-library" disabled><span data-editor-menu-label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 7V5h7l2 2h9v13H3z"/></svg><span>Meine Dossiers</span></span></button>
-<button type="button" id="editor-import" hidden><span data-editor-menu-label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v2M3 7h18l-2 12H3L1 9h18"/></svg><span>Dossier öffnen</span></span><span class="editor-menu-hint">.json / .zip</span></button>
-<button type="button" id="download" disabled><span data-editor-menu-label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12l4 4v12a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg><span>Zwischenstand speichern</span></span><span class="editor-menu-hint">.json</span></button>
+<button type="button" id="editor-import" hidden><span data-editor-menu-label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v2M3 7h18l-2 12H3L1 9h18"/></svg><span>Dossier öffnen</span></span></button>
+<button type="button" id="download" disabled><span data-editor-menu-label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12l4 4v12a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg><span>Zwischenstand speichern</span></span></button>
 <button type="button" id="editor-menu-reset"><span data-editor-menu-label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M21 3l-7 7M9 21H3v-6m0 6 7-7"/></svg><span>Gestaltung zurücksetzen</span></span><span class="editor-menu-hint">Eingaben bleiben</span></button>
 <button type="button" id="new"><span data-editor-menu-label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8m-4-4h8"/></svg><span>Neues Dossier</span></span></button>
 <button type="button" id="print" disabled><span data-editor-menu-label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6zM18 12h1"/></svg><span>Drucken</span></span></button>
@@ -81,12 +81,16 @@
 <button type="button" id="docx" disabled>Modern als Word-Textentwurf</button>
 <button type="button" id="native-docx" hidden disabled>Dossier als Word (mit Gestaltung)</button>
 </section>
-<dialog id="new-dossier-dialog" aria-labelledby="new-dossier-title">
-<h2 id="new-dossier-title">Neues Dossier beginnen?</h2>
-<p id="new-dossier-description">Das neue Dossier ersetzt den offenen Entwurf in diesem Browser. Sichere den bisherigen Stand als JSON, wenn du ihn behalten möchtest.</p>
-<button type="button" id="new-dossier-save">Bisherigen Entwurf als JSON speichern</button>
-<button type="button" id="new-dossier-cancel" autofocus>Abbrechen</button>
-<button type="button" id="new-dossier-confirm">Entwurf ersetzen</button>
+<dialog id="new-dossier-dialog" class="dossier-confirm-dialog" aria-labelledby="new-dossier-title">
+  <header><h2 id="new-dossier-title">Neues Dossier</h2><button type="button" class="dossier-close" id="new-dossier-close" aria-label="Neues Dossier schliessen" title="Schliessen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button></header>
+  <div class="dossier-dialog-body">
+    <p id="new-dossier-description">Dein bisheriges Dossier bleibt erhalten.</p>
+    <button type="button" id="new-dossier-save" hidden>Entwurf sichern</button>
+  </div>
+  <footer class="dossier-dialog-actions">
+    <button type="button" id="new-dossier-cancel" autofocus>Abbrechen</button>
+    <button type="button" id="new-dossier-confirm" data-primary>Erstellen</button>
+  </footer>
 </dialog>
 <dialog id="export-dialog" aria-labelledby="dossier-export-title" aria-describedby="dossier-export-description">
   <div class="export-panel">
@@ -95,7 +99,7 @@
         <h2 id="dossier-export-title">Dossier herunterladen</h2>
         <p id="dossier-export-description">Nur lokal auf deinem Gerät · kein Upload.</p>
       </div>
-      <button type="button" id="export-close" aria-label="Download-Dialog schliessen" title="Schliessen" autofocus>
+      <button type="button" class="dossier-close" id="export-close" aria-label="Download-Dialog schliessen" title="Schliessen" autofocus>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg>
       </button>
     </header>
@@ -154,14 +158,18 @@
 <footer>PDF- und Word-Downloads mit Gestaltung unterstützen Modern für alle drei Dokumente und Citrus für das Motivationsschreiben.</footer>
 </main>
 <dialog id="dossier-library-dialog" aria-labelledby="dossier-library-title">
-  <header><div><h2 id="dossier-library-title">Meine Dossiers</h2><p>Nur in diesem Browser gespeichert. Sichere wichtige Dossiers zusätzlich als JSON oder ZIP.</p></div><button type="button" id="library-close" aria-label="Meine Dossiers schliessen">×</button></header>
+  <header><div><h2 id="dossier-library-title">Meine Dossiers</h2><p>Deine Dossiers sind in diesem Browser gespeichert.</p></div><button type="button" class="dossier-close" id="library-close" aria-label="Meine Dossiers schliessen" title="Schliessen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button></header>
   <div id="library-list" aria-live="polite"></div>
   <p id="library-status" role="status"></p>
-  <footer><button type="button" id="library-new">+ Neues Dossier</button><button type="button" id="library-import">JSON / ZIP öffnen</button><button type="button" id="library-backup">Alle als ZIP sichern</button></footer>
+  <footer class="dossier-library-footer"><button type="button" id="library-new" data-primary>+ Neues Dossier</button><button type="button" id="library-import">Dossier öffnen</button><button type="button" id="library-backup" aria-label="Alle Dossiers sichern" title="Alle Dossiers sichern">Alle sichern</button></footer>
 </dialog>
-<dialog id="import-error-dialog" aria-labelledby="import-error-title">
-  <h2 id="import-error-title">Import nicht möglich</h2>
-  <p id="import-error-detail" role="alert"></p>
-  <p>Bitte wähle eine CVCC-JSON-Datei oder ein ZIP mit CVCC-Dossiers.</p>
-  <div><button type="button" id="import-error-close" autofocus>OK</button><button type="button" id="import-error-retry">Andere Datei wählen</button></div>
+<dialog id="delete-dossier-dialog" class="dossier-confirm-dialog" aria-labelledby="delete-dossier-title">
+  <header><h2 id="delete-dossier-title">Dossier löschen?</h2><button type="button" class="dossier-close" id="delete-dossier-close" aria-label="Löschen abbrechen" title="Schliessen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button></header>
+  <div class="dossier-dialog-body"><p id="delete-dossier-description"></p></div>
+  <footer class="dossier-dialog-actions"><button type="button" id="delete-dossier-cancel" autofocus>Abbrechen</button><button type="button" id="delete-dossier-confirm" data-danger>Löschen</button></footer>
+</dialog>
+<dialog id="import-error-dialog" class="dossier-confirm-dialog" aria-labelledby="import-error-title">
+  <header><h2 id="import-error-title">Dossier kann nicht geöffnet werden</h2><button type="button" class="dossier-close" id="import-error-x" aria-label="Fehlermeldung schliessen" title="Schliessen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button></header>
+  <div class="dossier-dialog-body"><p id="import-error-detail" role="alert"></p><p>Wähle eine Datei, die du zuvor mit dieser App gesichert hast.</p></div>
+  <footer class="dossier-dialog-actions"><button type="button" id="import-error-close" autofocus>OK</button><button type="button" id="import-error-retry" data-primary>Andere Datei wählen</button></footer>
 </dialog><script type="module" src="./app.mjs"></script></body></html>

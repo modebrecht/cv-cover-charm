@@ -98,12 +98,6 @@ footer { color: #455569 }
 .paper-cv-authored > .letter-authored-chrome { z-index: 1 }
 
 
-#new-dossier-dialog { border:1px solid #d8e2ef; border-radius:.9rem;
-  max-width:min(32rem,calc(100% - 2rem)); box-sizing:border-box; padding:1.25rem; color:#192435 }
-#new-dossier-dialog::backdrop { background:rgba(25,36,53,.5) }
-#new-dossier-cancel { background:#edf2f7; color:#192435 }
-#new-dossier-confirm { background:#9a2830 }
-
 .cv-edit-list { margin-top: 1rem; border-top: 1px solid #d8e2ef; padding-top: .65rem }
 .cv-edit-list summary { cursor: pointer; font-weight: 700 }
 .cv-edit-list fieldset { min-inline-size: 0; margin: .6rem 0 0; border: 1px solid #d8e2ef; border-radius: .5rem }

@@ -1,0 +1,729 @@
+{
+  "date": "2026-12-23",
+  "layout": [
+    {
+      "width": 320,
+      "home": [
+        {
+          "x": 12,
+          "y": 81,
+          "w": 144,
+          "h": 47.40625
+        },
+        {
+          "x": 164,
+          "y": 81,
+          "w": 144,
+          "h": 47.40625
+        }
+      ],
+      "confirm": [
+        {
+          "x": 36,
+          "y": 502.65625,
+          "w": 120,
+          "h": 44
+        },
+        {
+          "x": 164,
+          "y": 502.65625,
+          "w": 120,
+          "h": 44
+        }
+      ],
+      "footer": [
+        {
+          "x": 32,
+          "y": 604.9375,
+          "w": 80,
+          "h": 48
+        },
+        {
+          "x": 120,
+          "y": 604.9375,
+          "w": 80,
+          "h": 48
+        },
+        {
+          "x": 208,
+          "y": 604.9375,
+          "w": 80,
+          "h": 48
+        }
+      ],
+      "actions": [
+        {
+          "x": 43.390625,
+          "y": 363.03125,
+          "w": 73.734375,
+          "h": 51.5625
+        },
+        {
+          "x": 123.125,
+          "y": 363.03125,
+          "w": 73.734375,
+          "h": 51.5625
+        },
+        {
+          "x": 202.859375,
+          "y": 363.03125,
+          "w": 73.75,
+          "h": 51.5625
+        }
+      ],
+      "rename": [
+        {
+          "x": 43.390625,
+          "y": 385.203125,
+          "w": 113.609375,
+          "h": 40
+        },
+        {
+          "x": 163,
+          "y": 385.203125,
+          "w": 113.609375,
+          "h": 40
+        }
+      ],
+      "destructive": [
+        {
+          "x": 36,
+          "y": 491.484375,
+          "w": 120,
+          "h": 44
+        },
+        {
+          "x": 164,
+          "y": 491.484375,
+          "w": 120,
+          "h": 44
+        }
+      ],
+      "errors": [
+        {
+          "x": 36,
+          "y": 516.828125,
+          "w": 120,
+          "h": 58.375
+        },
+        {
+          "x": 164,
+          "y": 516.828125,
+          "w": 120,
+          "h": 58.375
+        }
+      ],
+      "closes": [
+        {
+          "width": 44,
+          "height": 44,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(193, 0, 7)",
+          "radius": "50%",
+          "icon": true,
+          "top": 307.34375,
+          "right": 284
+        },
+        {
+          "width": 44,
+          "height": 44,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(193, 0, 7)",
+          "radius": "50%",
+          "icon": true,
+          "top": 201.0625,
+          "right": 284
+        },
+        {
+          "width": 44,
+          "height": 44,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(193, 0, 7)",
+          "radius": "50%",
+          "icon": true,
+          "top": 318.5,
+          "right": 284
+        },
+        {
+          "width": 44,
+          "height": 44,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(193, 0, 7)",
+          "radius": "50%",
+          "icon": true,
+          "top": 235.5,
+          "right": 295
+        },
+        {
+          "width": 44,
+          "height": 44,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(193, 0, 7)",
+          "radius": "50%",
+          "icon": true,
+          "top": 283.796875,
+          "right": 284
+        }
+      ],
+      "titles": [
+        "Dossier 2",
+        "Informatikerin EFZ · Muster AG"
+      ],
+      "pass": true
+    },
+    {
+      "width": 390,
+      "home": [
+        {
+          "x": 12,
+          "y": 81,
+          "w": 179,
+          "h": 44
+        },
+        {
+          "x": 199,
+          "y": 81,
+          "w": 179,
+          "h": 44
+        }
+      ],
+      "confirm": [
+        {
+          "x": 36,
+          "y": 491.484375,
+          "w": 155,
+          "h": 44
+        },
+        {
+          "x": 199,
+          "y": 491.484375,
+          "w": 155,
+          "h": 44
+        }
+      ],
+      "footer": [
+        {
+          "x": 32,
+          "y": 582.5625,
+          "w": 103.328125,
+          "h": 48
+        },
+        {
+          "x": 143.328125,
+          "y": 582.5625,
+          "w": 103.328125,
+          "h": 48
+        },
+        {
+          "x": 254.65625,
+          "y": 582.5625,
+          "w": 103.34375,
+          "h": 48
+        }
+      ],
+      "actions": [
+        {
+          "x": 43.390625,
+          "y": 385.390625,
+          "w": 97.0625,
+          "h": 40
+        },
+        {
+          "x": 146.453125,
+          "y": 385.390625,
+          "w": 97.078125,
+          "h": 40
+        },
+        {
+          "x": 249.53125,
+          "y": 385.390625,
+          "w": 97.0625,
+          "h": 40
+        }
+      ],
+      "rename": [
+        {
+          "x": 43.390625,
+          "y": 401.78125,
+          "w": 148.609375,
+          "h": 40
+        },
+        {
+          "x": 198,
+          "y": 401.78125,
+          "w": 148.609375,
+          "h": 40
+        }
+      ],
+      "destructive": [
+        {
+          "x": 36,
+          "y": 480.328125,
+          "w": 155,
+          "h": 44
+        },
+        {
+          "x": 199,
+          "y": 480.328125,
+          "w": 155,
+          "h": 44
+        }
+      ],
+      "errors": [
+        {
+          "x": 36,
+          "y": 516.828125,
+          "w": 155,
+          "h": 58.375
+        },
+        {
+          "x": 199,
+          "y": 516.828125,
+          "w": 155,
+          "h": 58.375
+        }
+      ],
+      "closes": [
+        {
+          "width": 44,
+          "height": 44,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(193, 0, 7)",
+          "radius": "50%",
+          "icon": true,
+          "top": 318.5,
+          "right": 354
+        },
+        {
+          "width": 44,
+          "height": 44,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(193, 0, 7)",
+          "radius": "50%",
+          "icon": true,
+          "top": 223.421875,
+          "right": 354
+        },
+        {
+          "width": 44,
+          "height": 44,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(193, 0, 7)",
+          "radius": "50%",
+          "icon": true,
+          "top": 329.671875,
+          "right": 354
+        },
+        {
+          "width": 44,
+          "height": 44,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(193, 0, 7)",
+          "radius": "50%",
+          "icon": true,
+          "top": 247.5,
+          "right": 365
+        },
+        {
+          "width": 44,
+          "height": 44,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(193, 0, 7)",
+          "radius": "50%",
+          "icon": true,
+          "top": 283.796875,
+          "right": 354
+        }
+      ],
+      "titles": [
+        "Dossier 2",
+        "Informatikerin EFZ · Muster AG"
+      ],
+      "pass": true
+    },
+    {
+      "width": 768,
+      "home": [
+        {
+          "x": 96,
+          "y": 97,
+          "w": 284,
+          "h": 44
+        },
+        {
+          "x": 388,
+          "y": 97,
+          "w": 284,
+          "h": 44
+        }
+      ],
+      "confirm": [
+        {
+          "x": 161,
+          "y": 491.484375,
+          "w": 219,
+          "h": 44
+        },
+        {
+          "x": 388,
+          "y": 491.484375,
+          "w": 219,
+          "h": 44
+        }
+      ],
+      "footer": [
+        {
+          "x": 61,
+          "y": 572.96875,
+          "w": 210,
+          "h": 48
+        },
+        {
+          "x": 279,
+          "y": 572.96875,
+          "w": 210,
+          "h": 48
+        },
+        {
+          "x": 497,
+          "y": 572.96875,
+          "w": 210,
+          "h": 48
+        }
+      ],
+      "actions": [
+        {
+          "x": 72.390625,
+          "y": 375.796875,
+          "w": 203.734375,
+          "h": 40
+        },
+        {
+          "x": 282.125,
+          "y": 375.796875,
+          "w": 203.734375,
+          "h": 40
+        },
+        {
+          "x": 491.859375,
+          "y": 375.796875,
+          "w": 203.734375,
+          "h": 40
+        }
+      ],
+      "rename": [
+        {
+          "x": 72.390625,
+          "y": 392.1875,
+          "w": 308.609375,
+          "h": 40
+        },
+        {
+          "x": 387,
+          "y": 392.1875,
+          "w": 308.609375,
+          "h": 40
+        }
+      ],
+      "destructive": [
+        {
+          "x": 161,
+          "y": 480.328125,
+          "w": 219,
+          "h": 44
+        },
+        {
+          "x": 388,
+          "y": 480.328125,
+          "w": 219,
+          "h": 44
+        }
+      ],
+      "errors": [
+        {
+          "x": 161,
+          "y": 496.6875,
+          "w": 219,
+          "h": 44
+        },
+        {
+          "x": 388,
+          "y": 496.6875,
+          "w": 219,
+          "h": 44
+        }
+      ],
+      "closes": [
+        {
+          "width": 44,
+          "height": 44,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(193, 0, 7)",
+          "radius": "50%",
+          "icon": true,
+          "top": 318.5,
+          "right": 607
+        },
+        {
+          "width": 44,
+          "height": 44,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(193, 0, 7)",
+          "radius": "50%",
+          "icon": true,
+          "top": 233.015625,
+          "right": 703
+        },
+        {
+          "width": 44,
+          "height": 44,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(193, 0, 7)",
+          "radius": "50%",
+          "icon": true,
+          "top": 329.671875,
+          "right": 607
+        },
+        {
+          "width": 44,
+          "height": 44,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(193, 0, 7)",
+          "radius": "50%",
+          "icon": true,
+          "top": 291.5,
+          "right": 731
+        },
+        {
+          "width": 44,
+          "height": 44,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(193, 0, 7)",
+          "radius": "50%",
+          "icon": true,
+          "top": 313.3125,
+          "right": 607
+        }
+      ],
+      "titles": [
+        "Dossier 2",
+        "Informatikerin EFZ · Muster AG"
+      ],
+      "pass": true
+    },
+    {
+      "width": 1280,
+      "home": [
+        {
+          "x": 352,
+          "y": 101,
+          "w": 284,
+          "h": 44
+        },
+        {
+          "x": 644,
+          "y": 101,
+          "w": 284,
+          "h": 44
+        }
+      ],
+      "confirm": [
+        {
+          "x": 417,
+          "y": 491.484375,
+          "w": 219,
+          "h": 44
+        },
+        {
+          "x": 644,
+          "y": 491.484375,
+          "w": 219,
+          "h": 44
+        }
+      ],
+      "footer": [
+        {
+          "x": 317,
+          "y": 572.96875,
+          "w": 210,
+          "h": 48
+        },
+        {
+          "x": 535,
+          "y": 572.96875,
+          "w": 210,
+          "h": 48
+        },
+        {
+          "x": 753,
+          "y": 572.96875,
+          "w": 210,
+          "h": 48
+        }
+      ],
+      "actions": [
+        {
+          "x": 328.390625,
+          "y": 375.796875,
+          "w": 203.734375,
+          "h": 40
+        },
+        {
+          "x": 538.125,
+          "y": 375.796875,
+          "w": 203.734375,
+          "h": 40
+        },
+        {
+          "x": 747.859375,
+          "y": 375.796875,
+          "w": 203.734375,
+          "h": 40
+        }
+      ],
+      "rename": [
+        {
+          "x": 328.390625,
+          "y": 392.1875,
+          "w": 308.609375,
+          "h": 40
+        },
+        {
+          "x": 643,
+          "y": 392.1875,
+          "w": 308.609375,
+          "h": 40
+        }
+      ],
+      "destructive": [
+        {
+          "x": 417,
+          "y": 480.328125,
+          "w": 219,
+          "h": 44
+        },
+        {
+          "x": 644,
+          "y": 480.328125,
+          "w": 219,
+          "h": 44
+        }
+      ],
+      "errors": [
+        {
+          "x": 417,
+          "y": 496.6875,
+          "w": 219,
+          "h": 44
+        },
+        {
+          "x": 644,
+          "y": 496.6875,
+          "w": 219,
+          "h": 44
+        }
+      ],
+      "closes": [
+        {
+          "width": 44,
+          "height": 44,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(193, 0, 7)",
+          "radius": "50%",
+          "icon": true,
+          "top": 318.5,
+          "right": 863
+        },
+        {
+          "width": 44,
+          "height": 44,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(193, 0, 7)",
+          "radius": "50%",
+          "icon": true,
+          "top": 233.015625,
+          "right": 959
+        },
+        {
+          "width": 44,
+          "height": 44,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(193, 0, 7)",
+          "radius": "50%",
+          "icon": true,
+          "top": 329.671875,
+          "right": 863
+        },
+        {
+          "width": 44,
+          "height": 44,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(193, 0, 7)",
+          "radius": "50%",
+          "icon": true,
+          "top": 291.5,
+          "right": 1003
+        },
+        {
+          "width": 44,
+          "height": 44,
+          "color": "rgb(255, 255, 255)",
+          "background": "rgb(193, 0, 7)",
+          "radius": "50%",
+          "icon": true,
+          "top": 313.3125,
+          "right": 863
+        }
+      ],
+      "titles": [
+        "Dossier 2",
+        "Informatikerin EFZ · Muster AG"
+      ],
+      "pass": true
+    }
+  ],
+  "buttonRowChecks": 28,
+  "modalCloseChecks": 20,
+  "scrollChecks": 90,
+  "unitTests": 20,
+  "storage": [
+    {
+      "width": 390,
+      "legacyMigrated": true,
+      "newRetainsPhoto": true,
+      "independentPhotoChanges": true,
+      "dedup": true,
+      "importThird": true,
+      "deleteGarbageCollection": true,
+      "reload": true,
+      "jsonCompatible": true,
+      "zipRoundtrip": true,
+      "multiJson": true,
+      "invalidBatchAtomic": true,
+      "corruptJsonAndUnrelatedZip": true,
+      "noExternalRequests": true
+    },
+    {
+      "width": 1280,
+      "legacyMigrated": true,
+      "newRetainsPhoto": true,
+      "independentPhotoChanges": true,
+      "dedup": true,
+      "importThird": true,
+      "deleteGarbageCollection": true,
+      "reload": true,
+      "jsonCompatible": true,
+      "zipRoundtrip": true,
+      "multiJson": true,
+      "invalidBatchAtomic": true,
+      "corruptJsonAndUnrelatedZip": true,
+      "noExternalRequests": true
+    }
+  ],
+  "other": [
+    "new blank dossier JSON/PDF/DOCX, cancel and independent creation",
+    "export dialog focus, keyboard, mobile PDF, Word and print",
+    "two-tab conflict, quota recovery, legacy fallback"
+  ],
+  "scope": "Standalone only; new UI plus computed labels; no change to document renderers."
+}

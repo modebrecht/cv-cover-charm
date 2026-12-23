@@ -67,9 +67,9 @@ try{
   await oldRow.getByRole("button",{name:/^Öffnen:/}).click();
   await p.waitForFunction(()=>document.querySelector("#cover-vorname")?.value==="Alt");
   await openLibrary(p);const newRow=p.locator(`[data-dossier-id="${second}"]`);
-  await newRow.getByRole("button",{name:"Umbenennen"}).click();
+  await newRow.getByRole("button",{name:"Name ändern"}).click();
   await newRow.getByRole("textbox",{name:"Dossiername"}).fill("Meine Bewerbung 2");
-  await newRow.getByRole("button",{name:"Name speichern"}).click();
+  await newRow.getByRole("button",{name:"Speichern",exact:true}).click();
   await newRow.getByText("Meine Bewerbung 2",{exact:true}).waitFor();
   await newRow.getByRole("button",{name:/^Öffnen:/}).click();
   await p.waitForFunction(()=>document.querySelector("#cover-vorname")?.value==="Neu");
@@ -99,7 +99,8 @@ try{
   state=await info(p);assert.equal(state.list.length,3);assert.equal(state.photos.length,2);
   const third=state.active;assert.notEqual(third,original);assert.notEqual(third,second);
   // Deleting the second releases only its now-unreferenced portrait.
-  await openLibrary(p);p.once("dialog",d=>d.accept());await p.locator(`[data-dossier-id="${second}"]`).getByRole("button",{name:"Löschen"}).click();
+  await openLibrary(p);await p.locator(`[data-dossier-id="${second}"]`).getByRole("button",{name:"Löschen"}).click();
+  await p.locator("#delete-dossier-confirm").click();
   await p.locator(`[data-dossier-id="${second}"]`).waitFor({state:"detached"});
   assert.equal((await info(p)).photos.length,1);
   if(out){await mkdir(out,{recursive:true});await p.mouse.move(1,1);await p.screenshot({path:out+"/library-"+width+".png",animations:"disabled"});}
@@ -115,7 +116,7 @@ try{
   assert.equal((await savedDossier(other)).cover.data.foto,photo);
   // Mixed valid/invalid batch must not add anything.
   await other.locator("#load").setInputFiles([{name:"valid.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(fixture))},{name:"broken.json",mimeType:"application/json",buffer:Buffer.from("not json")}]);
-  await other.locator("#library-status").getByText(/gültiges JSON/).waitFor();
+  await other.locator("#library-status").getByText(/Datei ist beschädigt/).waitFor();
   assert.equal((await info(other)).list.length,2);
   await other.locator("#load").setInputFiles([{name:"A.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(fixture))},{name:"B.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(fixture))}]);
   await other.locator("#library-status").getByText("2 Dossiers hinzugefügt.",{exact:false}).waitFor();

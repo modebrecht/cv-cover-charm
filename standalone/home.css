@@ -143,7 +143,6 @@ body:has(#export-dialog[open]) [data-dossier-sheet-stack] > * { visibility:hidde
 #dossier-library-dialog footer {display:flex;gap:.5rem;flex-wrap:wrap;padding:.75rem;border-top:1px solid var(--color-border)}
 #dossier-library-dialog #library-new {background:var(--home-primary);color:var(--home-primary-ink)}
 #library-status:not(:empty) {padding:.6rem .75rem}
-#new-dossier-dialog[data-multiple] #new-dossier-confirm {background:var(--home-primary);color:var(--home-primary-ink)}
 @media print {#dossier-library-dialog {display:none!important}}
 
 #dossier-library-dialog .library-open {display:flex;align-items:center;justify-content:space-between;gap:.8rem;text-align:left;width:100%;min-height:2.5rem;padding:0;border:0;background:transparent;border-radius:.25rem}
@@ -162,11 +161,50 @@ body:has(#export-dialog[open]) [data-dossier-sheet-stack] > * { visibility:hidde
 
 #library-status[data-error] {color:#b32626;background:color-mix(in srgb,#e63b3b 9%,var(--color-background));border-top:1px solid var(--color-border);overflow-wrap:anywhere}
 :root[data-home-theme="dark"] #library-status[data-error] {color:#ffb2b2}
-#import-error-dialog {box-sizing:border-box;width:min(30rem,calc(100% - 1rem));border:1px solid var(--color-border);border-radius:.75rem;padding:1rem;background:var(--color-background);color:var(--home-fg);max-height:calc(100dvh - 1rem);overflow:auto}
-#import-error-dialog::backdrop {background:#0006;backdrop-filter:blur(2px)}
-#import-error-dialog h2 {font-size:1.1rem;margin:0 0 .6rem}
-#import-error-dialog p {font-size:.87rem;line-height:1.45;overflow-wrap:anywhere}
-#import-error-dialog > div {display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.8rem}
-#import-error-dialog button {margin:0;min-height:2.5rem;border-radius:.5rem;border:1px solid var(--color-border);padding:.4rem .75rem;background:var(--color-background);color:var(--home-fg)}
-#import-error-dialog #import-error-retry {background:var(--home-primary);color:var(--home-primary-ink)}
-@media print {#import-error-dialog {display:none!important}}
+
+/* Shared confirmation and error dialogs. Grid sizing is identical for every
+ * action row: no action ever wraps onto a random extra line. */
+.dossier-confirm-dialog {
+  box-sizing:border-box;width:min(30rem,calc(100% - 1rem));max-height:calc(100dvh - 1rem);
+  padding:0;border:1px solid var(--color-border);border-radius:.75rem;
+  background:var(--color-background);color:var(--home-fg);overflow:auto;
+  box-shadow:0 20px 45px #0003
+}
+.dossier-confirm-dialog::backdrop {background:#0006;backdrop-filter:blur(2px)}
+.dossier-confirm-dialog header {padding:1rem;border-bottom:1px solid var(--color-border)}
+.dossier-confirm-dialog h2 {font-size:1.125rem;font-weight:650;margin:0}
+.dossier-dialog-body {padding:1rem;display:grid;gap:.65rem}
+.dossier-dialog-body p {font-size:.9rem;line-height:1.55;overflow-wrap:anywhere;margin:0}
+.dossier-dialog-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;padding:.75rem 1rem;border-top:1px solid var(--color-border)}
+.dossier-confirm-dialog button {margin:0;min-height:2.75rem;min-width:0;border-radius:.5rem;border:1px solid var(--color-border);padding:.45rem .5rem;background:var(--color-background);color:var(--home-fg);font:inherit;font-weight:550;font-size:.875rem;text-align:center;cursor:pointer}
+.dossier-confirm-dialog button[data-primary],#dossier-library-dialog button[data-primary] {background:var(--home-primary);color:var(--home-primary-ink);border-color:var(--home-primary)}
+.dossier-confirm-dialog button[data-danger] {background:#b32626;color:white;border-color:#b32626}
+.dossier-confirm-dialog button:focus-visible,#dossier-library-dialog button:focus-visible {outline:2px solid var(--home-muted-fg);outline-offset:2px}
+.dossier-confirm-dialog [hidden],#dossier-library-dialog [hidden] {display:none!important}
+@media print {.dossier-confirm-dialog {display:none!important}}
+.dossier-home-controls {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;width:100%;max-width:36rem;margin:auto}
+.dossier-home-controls button {justify-content:center;min-width:0;min-height:2.75rem;padding:.4rem .5rem;text-align:center;line-height:1.2}
+.dossier-home-controls svg {flex:none}
+#dossier-library-dialog header {align-items:flex-start}
+#dossier-library-dialog #library-close {width:2.75rem;height:2.75rem;padding:0;flex:none;display:grid;place-items:center}
+#dossier-library-dialog .library-actions {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.375rem}
+#dossier-library-dialog .library-actions button,#dossier-library-dialog .library-rename-actions button {min-height:2.5rem;min-width:0;white-space:normal;overflow-wrap:break-word;padding:.35rem .25rem;text-align:center;font-weight:500}
+#dossier-library-dialog .library-actions button:last-child {color:#b32626}
+:root[data-home-theme="dark"] #dossier-library-dialog .library-actions button:last-child {color:#ffb2b2}
+#dossier-library-dialog .dossier-library-footer {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;padding:.75rem}
+#dossier-library-dialog .dossier-library-footer button {min-width:0;min-height:3rem;text-align:center;line-height:1.25;padding:.35rem .25rem;font-weight:550}
+.library-rename {display:grid;gap:.5rem}
+.library-rename label {display:grid;gap:.35rem;font-size:.8rem;color:var(--home-muted-fg)}
+.library-rename input {width:100%;min-width:0;box-sizing:border-box;margin:0;padding:.5rem .6rem;border:1px solid var(--color-border);border-radius:.5rem;background:var(--color-background);color:var(--home-fg);font:inherit;font-size:.9rem}
+.library-rename-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.375rem}
+
+/* One clear, touch-friendly close affordance for every modal. */
+.dossier-confirm-dialog header {display:flex;align-items:center;justify-content:space-between;gap:.75rem}
+.dossier-confirm-dialog header h2 {min-width:0;overflow-wrap:anywhere}
+dialog button.dossier-close,#export-dialog #export-close.dossier-close,#dossier-library-dialog #library-close.dossier-close {
+  display:grid;place-items:center;flex:0 0 2.75rem;width:2.75rem;height:2.75rem;min-width:2.75rem;min-height:2.75rem;
+  padding:0;margin:0;border:0;border-radius:50%;color:white;background:#c10007;cursor:pointer
+}
+dialog button.dossier-close:hover,#export-dialog #export-close.dossier-close:hover,#dossier-library-dialog #library-close.dossier-close:hover {background:#9f0712}
+dialog button.dossier-close svg {width:1.25rem;height:1.25rem;display:block}
+dialog button.dossier-close:disabled {opacity:.6;cursor:not-allowed}
