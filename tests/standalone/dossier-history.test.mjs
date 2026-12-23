@@ -42,3 +42,17 @@ test("photo-only changes do not consume history and versions are bounded",()=>{
  assert.equal(h.history.cover[0].state.document.data.vorname,"33");
  assert.equal(h.history.cover.at(-1).state.document.data.vorname,"4");
 });
+
+test("history captures effective shared chrome and retains isolated dormant document branches",()=>{
+ const a=createBlankModernProject(),b=structuredClone(a);
+ a.chrome={version:1,sync:true,shared:{headerMode:"compact",headerGapMm:12},cv:{headerMode:"none"},letter:{headerMode:"contact"}};
+ Object.assign(b,structuredClone(a));b.chrome.shared.headerMode="contact";
+ const h=updateDocumentHistory(a,b,{}, {},2,1000,"Vor Header-Wechsel");
+ assert.equal(h.history.cv.length,1);assert.equal(h.history.letter.length,1);assert.equal(h.history.cover,undefined);
+ assert.deepEqual(h.history.cv[0].state.chrome,{version:1,scope:"cv",options:a.chrome.shared});
+ const syncOn=restoreDocumentHistory(b,"cv",h.history.cv[0].state);
+ assert.deepEqual(syncOn.chrome.shared,a.chrome.shared);assert.deepEqual(syncOn.chrome.letter,b.chrome.letter);
+ b.chrome.sync=false;b.chrome.cv={headerMode:"none"};b.chrome.letter={headerMode:"contact",headerGapMm:9};
+ const syncOff=restoreDocumentHistory(b,"cv",h.history.cv[0].state);
+ assert.deepEqual(syncOff.chrome.cv,a.chrome.shared);assert.deepEqual(syncOff.chrome.letter,b.chrome.letter);assert.deepEqual(syncOff.chrome.shared,b.chrome.shared);
+});

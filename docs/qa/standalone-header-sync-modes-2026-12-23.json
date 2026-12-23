@@ -1,0 +1,454 @@
+{
+  "cases": [
+    {
+      "case": "1280-compact",
+      "pages": [
+        3,
+        3
+      ],
+      "headers": [
+        {
+          "part": "letter",
+          "anchors": {
+            "Lea Müller": 1.415,
+            "Dorfstrasse 12": 1.299,
+            "4535 Hubersdorf": 1.45
+          },
+          "sameNativeText": true
+        },
+        {
+          "part": "cv",
+          "sameNativeText": true,
+          "mode": "compact"
+        }
+      ]
+    },
+    {
+      "case": "1280-flags",
+      "pages": [
+        3,
+        3
+      ],
+      "headers": [
+        {
+          "part": "letter",
+          "anchors": {
+            "Lea Müller": 1.415,
+            "Dorfstrasse 12": 1.299,
+            "4535 Hubersdorf": 1.45
+          },
+          "sameNativeText": true
+        },
+        {
+          "part": "cv",
+          "anchors": {
+            "079 123 45 67": 1.032,
+            "lea.mueller@example.ch": 1.242
+          },
+          "sameNativeText": true
+        }
+      ]
+    },
+    {
+      "case": "1280-inline",
+      "pages": [
+        3,
+        3
+      ],
+      "headers": [
+        {
+          "part": "letter",
+          "anchors": {
+            "Lea Müller": 1.415,
+            "Dorfstrasse 12": 1.299,
+            "4535 Hubersdorf": 1.45
+          },
+          "sameNativeText": true
+        },
+        {
+          "part": "cv",
+          "anchors": {
+            "Lea Müller": 1.412,
+            "Dorfstrasse 12": 1.299,
+            "4535 Hubersdorf": 1.453
+          },
+          "sameNativeText": true
+        }
+      ]
+    },
+    {
+      "case": "1280-separate",
+      "pages": [
+        3,
+        3
+      ],
+      "headers": [
+        {
+          "part": "letter",
+          "anchors": {
+            "Lea Müller": 1.415,
+            "Dorfstrasse 12": 1.299,
+            "4535 Hubersdorf": 1.45
+          },
+          "sameNativeText": true
+        },
+        {
+          "part": "cv",
+          "sameNativeText": true,
+          "mode": "none"
+        }
+      ]
+    },
+    {
+      "case": "1280-stacked",
+      "pages": [
+        3,
+        3
+      ],
+      "headers": [
+        {
+          "part": "letter",
+          "anchors": {
+            "Lea Müller": 1.415,
+            "Dorfstrasse 12": 1.299,
+            "4535 Hubersdorf": 1.45
+          },
+          "sameNativeText": true
+        },
+        {
+          "part": "cv",
+          "anchors": {
+            "Dorfstrasse 12": 1.017,
+            "4535 Hubersdorf": 1.229,
+            "079 123 45 67": 1.365,
+            "lea.mueller@example.ch": 1.53
+          },
+          "sameNativeText": true
+        }
+      ]
+    },
+    {
+      "case": "768-compact",
+      "pages": [
+        3,
+        3
+      ],
+      "headers": [
+        {
+          "part": "letter",
+          "anchors": {
+            "Lea Müller": 1.42,
+            "Dorfstrasse 12": 1.299,
+            "4535 Hubersdorf": 1.445
+          },
+          "sameNativeText": true
+        },
+        {
+          "part": "cv",
+          "sameNativeText": true,
+          "mode": "compact"
+        }
+      ]
+    },
+    {
+      "case": "768-dot",
+      "pages": [
+        3,
+        3
+      ],
+      "headers": [
+        {
+          "part": "letter",
+          "anchors": {
+            "Lea Müller": 1.42,
+            "Dorfstrasse 12": 1.299,
+            "4535 Hubersdorf": 1.445
+          },
+          "sameNativeText": true
+        },
+        {
+          "part": "cv",
+          "anchors": {
+            "079 123 45 67": 1.032,
+            "lea.mueller@example.ch": 1.238
+          },
+          "sameNativeText": true
+        }
+      ]
+    },
+    {
+      "case": "768-flags",
+      "pages": [
+        3,
+        3
+      ],
+      "headers": [
+        {
+          "part": "letter",
+          "anchors": {
+            "Lea Müller": 1.42,
+            "Dorfstrasse 12": 1.299,
+            "4535 Hubersdorf": 1.445
+          },
+          "sameNativeText": true
+        },
+        {
+          "part": "cv",
+          "anchors": {
+            "079 123 45 67": 1.032,
+            "lea.mueller@example.ch": 1.242
+          },
+          "sameNativeText": true
+        }
+      ]
+    },
+    {
+      "case": "768-inline",
+      "pages": [
+        3,
+        3
+      ],
+      "headers": [
+        {
+          "part": "letter",
+          "anchors": {
+            "Lea Müller": 1.42,
+            "Dorfstrasse 12": 1.299,
+            "4535 Hubersdorf": 1.445
+          },
+          "sameNativeText": true
+        },
+        {
+          "part": "cv",
+          "anchors": {
+            "Lea Müller": 1.412,
+            "Dorfstrasse 12": 1.299,
+            "4535 Hubersdorf": 1.453
+          },
+          "sameNativeText": true
+        }
+      ]
+    },
+    {
+      "case": "768-separate",
+      "pages": [
+        3,
+        3
+      ],
+      "headers": [
+        {
+          "part": "letter",
+          "anchors": {
+            "Lea Müller": 1.42,
+            "Dorfstrasse 12": 1.299,
+            "4535 Hubersdorf": 1.445
+          },
+          "sameNativeText": true
+        },
+        {
+          "part": "cv",
+          "sameNativeText": true,
+          "mode": "none"
+        }
+      ]
+    },
+    {
+      "case": "768-stacked",
+      "pages": [
+        3,
+        3
+      ],
+      "headers": [
+        {
+          "part": "letter",
+          "anchors": {
+            "Lea Müller": 1.42,
+            "Dorfstrasse 12": 1.299,
+            "4535 Hubersdorf": 1.445
+          },
+          "sameNativeText": true
+        },
+        {
+          "part": "cv",
+          "anchors": {
+            "Dorfstrasse 12": 1.017,
+            "4535 Hubersdorf": 1.229,
+            "079 123 45 67": 1.365,
+            "lea.mueller@example.ch": 1.53
+          },
+          "sameNativeText": true
+        }
+      ]
+    },
+    {
+      "case": "390-compact",
+      "pages": [
+        3,
+        3
+      ],
+      "headers": [
+        {
+          "part": "letter",
+          "anchors": {
+            "Lea Müller": 1.415,
+            "Dorfstrasse 12": 1.299,
+            "4535 Hubersdorf": 1.45
+          },
+          "sameNativeText": true
+        },
+        {
+          "part": "cv",
+          "sameNativeText": true,
+          "mode": "compact"
+        }
+      ]
+    },
+    {
+      "case": "390-flags",
+      "pages": [
+        3,
+        3
+      ],
+      "headers": [
+        {
+          "part": "letter",
+          "anchors": {
+            "Lea Müller": 1.415,
+            "Dorfstrasse 12": 1.299,
+            "4535 Hubersdorf": 1.45
+          },
+          "sameNativeText": true
+        },
+        {
+          "part": "cv",
+          "anchors": {
+            "079 123 45 67": 1.032,
+            "lea.mueller@example.ch": 1.242
+          },
+          "sameNativeText": true
+        }
+      ]
+    },
+    {
+      "case": "390-inline",
+      "pages": [
+        3,
+        3
+      ],
+      "headers": [
+        {
+          "part": "letter",
+          "anchors": {
+            "Lea Müller": 1.415,
+            "Dorfstrasse 12": 1.299,
+            "4535 Hubersdorf": 1.45
+          },
+          "sameNativeText": true
+        },
+        {
+          "part": "cv",
+          "anchors": {
+            "Lea Müller": 1.412,
+            "Dorfstrasse 12": 1.299,
+            "4535 Hubersdorf": 1.453
+          },
+          "sameNativeText": true
+        }
+      ]
+    },
+    {
+      "case": "390-separate",
+      "pages": [
+        3,
+        3
+      ],
+      "headers": [
+        {
+          "part": "letter",
+          "anchors": {
+            "Lea Müller": 1.415,
+            "Dorfstrasse 12": 1.299,
+            "4535 Hubersdorf": 1.45
+          },
+          "sameNativeText": true
+        },
+        {
+          "part": "cv",
+          "sameNativeText": true,
+          "mode": "none"
+        }
+      ]
+    },
+    {
+      "case": "390-space",
+      "pages": [
+        3,
+        3
+      ],
+      "headers": [
+        {
+          "part": "letter",
+          "anchors": {
+            "Lea Müller": 1.415,
+            "Dorfstrasse 12": 1.299,
+            "4535 Hubersdorf": 1.45
+          },
+          "sameNativeText": true
+        },
+        {
+          "part": "cv",
+          "anchors": {
+            "079 123 45 67": 1.032,
+            "lea.mueller@example.ch": 1.032
+          },
+          "sameNativeText": true
+        }
+      ]
+    },
+    {
+      "case": "390-stacked",
+      "pages": [
+        3,
+        3
+      ],
+      "headers": [
+        {
+          "part": "letter",
+          "anchors": {
+            "Lea Müller": 1.415,
+            "Dorfstrasse 12": 1.299,
+            "4535 Hubersdorf": 1.45
+          },
+          "sameNativeText": true
+        },
+        {
+          "part": "cv",
+          "anchors": {
+            "Dorfstrasse 12": 1.017,
+            "4535 Hubersdorf": 1.229,
+            "079 123 45 67": 1.365,
+            "lea.mueller@example.ch": 1.53
+          },
+          "sameNativeText": true
+        }
+      ]
+    }
+  ],
+  "compact": {
+    "web_pdf": 1938,
+    "web_docx": 1938,
+    "pdf_docx": 1938,
+    "total": 1938,
+    "samePageDossiers": 38
+  },
+  "contact": {
+    "web_pdf": 1938,
+    "web_docx": 1893,
+    "pdf_docx": 1892,
+    "total": 1938,
+    "samePageDossiers": 38,
+    "previousCommitSameCounts": true
+  },
+  "unitTests": 39,
+  "scrollTests": 78
+}

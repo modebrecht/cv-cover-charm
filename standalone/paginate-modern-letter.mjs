@@ -200,3 +200,26 @@ export async function measureLetterRoleFlow(preview) {
     return result;
   }finally{frame.remove();}
 }
+
+// Header text remains a native Word story, not a raster image. Measure the
+// actual page-relative boxes for explicitly configured contact headers.
+export async function measureContactHeaders(preview) {
+  const selected=[...preview.querySelectorAll('[data-document="cv"],[data-document="letter"]')];
+  if(!selected.length)return {};
+  const frame=createA4MeasureFrame();frame.append(...selected.map(page=>page.cloneNode(true)));document.body.append(frame);
+  try{
+    await settleA4Frame(frame);const result={};
+    for(const page of frame.children){
+      const part=page.dataset.document;if(!["cv","letter"].includes(part))continue;
+      const bounds=page.getBoundingClientRect(),scale=210/bounds.width;
+      const el=page.querySelector('.letter-authored-header [data-letter-block="header"]');
+      if(!result[part])result[part]=[];
+      if(!el){result[part].push(null);continue;}
+      const box=el.getBoundingClientRect(),css=getComputedStyle(el);
+      result[part].push({x:(box.x-bounds.x)*scale,y:(box.y-bounds.y)*scale,w:box.width*scale,h:box.height*scale,
+        fontSizePt:parseFloat(css.fontSize)*scale*72/25.4,lineHeightPt:parseFloat(css.lineHeight)*scale*72/25.4,
+        text:el.textContent??"",rows:[...el.children].map(row=>row.textContent??"")});
+    }
+    return result;
+  }finally{frame.remove();}
+}

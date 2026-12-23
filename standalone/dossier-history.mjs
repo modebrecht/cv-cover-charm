@@ -8,8 +8,11 @@ function stateFor(model,part){
   if(part==="cover"&&document.data)delete document.data.foto;
   if(part==="cv"&&document.data?.person)delete document.data.person.foto;
   if(part==="letter"&&document.data)delete document.data.images;
+  const effectiveChrome=part!=="cover" && model.chrome
+    ? model.chrome.sync!==false ? model.chrome.shared : model.chrome[part] : undefined;
   return {document,...(own(model.pageMargins,part)?{margins:structuredClone(model.pageMargins[part])}:{}),
-    ...(own(model.chrome,part)?{chrome:structuredClone(model.chrome[part])}:{})};
+    ...(effectiveChrome?{chrome:{version:1,scope:part,options:structuredClone(effectiveChrome)}}:
+       own(model.chrome,part)?{chrome:structuredClone(model.chrome[part])}:{})};
 }
 function changedPaths(a,b,path="",out=[]){
   if(out.length>=4||JSON.stringify(a)===JSON.stringify(b))return out;
@@ -64,6 +67,14 @@ export function restoreDocumentHistory(project,part,state){
   if(part==="letter")transfer(document.data,current.data,"images");
   const next={...project,[part]:document};
   for(const [root,key] of [["pageMargins","margins"],["chrome","chrome"]]){
+    if(root==="chrome" && part!=="cover" && state.chrome?.version===1 && state.chrome.scope===part &&
+      state.chrome.options && project.chrome){
+      // Restore the current topology exactly as Main: shared if sync is on,
+      // otherwise only the owning document. Never revive another latent branch.
+      const target=project.chrome.sync!==false?"shared":part;
+      next.chrome={...project.chrome,[target]:structuredClone(state.chrome.options)};
+      continue;
+    }
     if(!own(project[root],part)&&!own(state,key))continue;
     next[root]={...project[root]};if(own(state,key))next[root][part]=structuredClone(state[key]);else delete next[root][part];
   }

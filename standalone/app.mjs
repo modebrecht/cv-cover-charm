@@ -10,7 +10,7 @@ import {cvRubrics,editCvRubric} from "./cv-rubrics.mjs";
 import {connectEditorView} from "./editor-view.mjs";
 import {connectHomeStack} from "./home-stack.mjs";
 import {templateSupported,standaloneClassicCv} from "./template-support.mjs";
-import {paginateVisibleModernLetter,measureLetterColumns,measureLetterRoleFlow} from "./paginate-modern-letter.mjs";
+import {paginateVisibleModernLetter,measureLetterColumns,measureLetterRoleFlow,measureContactHeaders} from "./paginate-modern-letter.mjs";
 import {createModernTextDocx,DOCX_MIME} from "./docx.mjs";
 import {paginateVisibleModernCv,measureStudioCvRail,measureExplicitCvContinuation} from "./paginate-modern-cv.mjs";
 import {renderDocuments} from "./document-view.mjs";
@@ -1228,6 +1228,7 @@ function drawCvDesign(panel,restoreTemplateFocus=false) {
     drawCvDocumentColors(panel,module,drawCvDesign);
     drawTypography(panel,"cv",module,drawCvDesign);
     drawCvDetailedTypography(panel,module,drawCvDesign);
+    drawDossierChrome(panel,"cv",module);
     restoreScroll();
   }).catch(()=>{templates.textContent="Vorlagen konnten nicht geladen werden.";});
   const layout=designCard(panel,"Layout","cv-layout-options");
@@ -1434,6 +1435,66 @@ function drawLetterLayout(panel,module) {
   }
 }
 
+// The shared Header & Footer panel keeps the exact portable Main chrome
+// state. Scope changes are deliberate and backed up in dossier history.
+function drawDossierChrome(panel,scope,module) {
+  const card=designCard(panel,"Header & Footer",scope+"-dossier-chrome");
+  card.parentElement.open=false;card.dataset.dossierChromeControls=scope;
+  const state=()=>module.standaloneChromeState(project);
+  const current=()=>{const s=state();return s.sync?s.shared:s[scope];};
+  const change=(patch,historyReason)=>{
+    saveLocal(module.patchStandaloneChrome(project,scope,patch),"Änderung im Browser gespeichert.",historyReason?{historyReason}:{});
+    refreshPreview();refreshLetterTypeControls();
+  };
+  const syncLabel=document.createElement("label");syncLabel.className="chrome-sync-label";
+  const sync=document.createElement("input");sync.type="checkbox";sync.id="dossier-chrome-sync-"+scope;sync.dataset.dossierChromeSync="";
+  const syncText=document.createElement("span"),syncTitle=document.createElement("strong"),syncHint=document.createElement("small");
+  syncTitle.textContent="Header & Footer synchron halten";syncText.append(syncTitle,syncHint);syncLabel.append(sync,syncText);card.append(syncLabel);
+  const block=document.createElement("div");block.className="chrome-option-block";card.append(block);
+  const thisName=scope==="cv"?"Lebenslauf":"Motivationsschreiben",otherName=scope==="cv"?"Motivationsschreiben":"Lebenslauf";
+  const syncStatus=()=>{sync.checked=state().sync;syncHint.textContent=sync.checked?`Änderungen gelten für ${thisName} und ${otherName}.`:`Nur ${thisName} wird geändert. Beim Aktivieren wird dessen Gestaltung übernommen.`;};
+  function redraw(focus) {
+    const scroll=panel.closest("[data-editor-form-scroll]"),top=scroll?.scrollTop??0;
+    block.replaceChildren();syncStatus();
+    const o=current();
+    const select=(key,label,options,value,onChange,host=block)=>{
+      const wrapper=document.createElement("label"),title=document.createElement("span"),input=document.createElement("select");
+      wrapper.className="chrome-option-field";title.textContent=label;input.id=scope+"-chrome-"+key;input.setAttribute("aria-label",label);
+      for(const [v,t] of options){const opt=document.createElement("option");opt.value=v;opt.textContent=t;input.append(opt);}
+      input.value=value;input.addEventListener("change",()=>onChange(input.value,input.id));wrapper.append(title,input);host.append(wrapper);return input;
+    };
+    const check=(key,label,value,onChange,host=block)=>{
+      const wrapper=document.createElement("label"),input=document.createElement("input");wrapper.className="cover-visibility";input.type="checkbox";input.id=scope+"-chrome-"+key;input.checked=!!value;input.setAttribute("aria-label",label);
+      input.addEventListener("change",()=>onChange(input.checked,input.id));wrapper.append(input,document.createTextNode(label));host.append(wrapper);
+    };
+    const heading=document.createElement("strong");heading.textContent="Header";block.append(heading);
+    select("header-mode","Header",[
+      ["compact","Header kompakt"],["contact-stacked","Kontaktdaten in Zeilen"],["contact-inline","Kontaktdaten waagrecht"],["none","Kein Header"]
+    ],o.headerMode==="contact"?"contact-"+o.headerTextLayout:o.headerMode,(v,id)=>{
+      change(v.startsWith("contact-")?{headerMode:"contact",headerTextLayout:v==="contact-inline"?"inline":"stacked",headerHeightMm:null,...(!o.headerInlineSeparator||o.headerInlineSeparator==="icons"?{headerInlineSeparator:"dot"}:{})}:{headerMode:v,headerHeightMm:null},"Vor Header-Wechsel");redraw(id);
+    });
+    const hint=document.createElement("small");hint.className="muted";hint.textContent="Kompakt zeigt nur das Designband. Im Kontaktheader können Angaben gezielt ein- und ausgeblendet werden.";block.append(hint);
+    if(o.headerMode==="contact"||(o.headerDifferentFirstPage!==false&&o.headerContinuationMode==="contact")){
+      const options=document.createElement("div");options.className="chrome-field-grid";block.append(options);
+      for(const [key,label] of [["headerShowName","Name integrieren"],["headerShowAddress","Adresse integrieren"],["headerShowPhone","Telefon integrieren"],["headerShowEmail","E-Mail integrieren"]])
+        check(key,label,o[key],(v)=>change({[key]:v}),options);
+      if(scope==="cv"&&project.cv.design.template==="terracotta"){
+        const templateHint=document.createElement("small");templateHint.className="muted";templateHint.textContent="Bei Terracotta stehen Adresse, Telefon und E-Mail wie in der Originalvorlage im Lebenslauf selbst. Die gemeinsame Auswahl gilt weiterhin für das Motivationsschreiben.";block.append(templateHint);
+      }
+      select("header-separator",o.headerTextLayout==="stacked"?"Trennung innerhalb der Kontaktzeilen":"Trennung der Angaben",[
+        ["dot","Mittelpunkt ·"],["slash","Schrägstrich /"],["pipe","Senkrechter Strich |"],["space","Leerraum"]
+      ],o.headerInlineSeparator==="icons"?"dot":o.headerInlineSeparator??"dot",v=>change({headerInlineSeparator:v}));
+    }
+    if(scroll)scroll.scrollTop=top;
+    if(focus)document.getElementById(focus)?.focus({preventScroll:true});
+  }
+  sync.addEventListener("change",()=>{
+    saveLocal(module.setStandaloneChromeSync(project,scope,sync.checked),"Änderung im Browser gespeichert.",{historyReason:"Vor Header-/Footer-Synchronisierung"});
+    refreshPreview();refreshLetterTypeControls();redraw(sync.id);
+  });
+  redraw();
+}
+
 function drawLetterDesign(panel) {
   const restoreScroll=captureDesignScroll(panel);
   const letter=project.letter;
@@ -1453,6 +1514,7 @@ function drawLetterDesign(panel) {
     drawLetterDocumentColors(panel,module);
     drawTypography(panel,"letter",module,drawLetterDesign);
     drawLetterLayout(panel,module);
+    drawDossierChrome(panel,"letter",module);
     refreshLetterTypeControls();
     restoreScroll();
   }).catch(()=>{pending.textContent="Gestaltung konnte nicht geladen werden.";});
@@ -2140,7 +2202,7 @@ async function runExport(format,fromDialog,scope="dossier") {
         source={...selected};
         for(const sibling of ["cover","cv","letter"])if(sibling!==part&&!exportAvailability[sibling].docx)source[sibling]=blank[sibling];
       }
-      blob=await module.renderModernSidebarProbe(source,measureStudioCvRail(preview.querySelector('[data-document="cv"][data-template="studio"]')),part,measureExplicitCvContinuation(preview),part==="cover"||part==="cv"?undefined:await measureLetterColumns(preview),part==="cover"||part==="cv"||!module.needsStandaloneLetterRoleFlow(source)?undefined:await measureLetterRoleFlow(preview));
+      blob=await module.renderModernSidebarProbe(source,measureStudioCvRail(preview.querySelector('[data-document="cv"][data-template="studio"]')),part,measureExplicitCvContinuation(preview),part==="cover"||part==="cv"?undefined:await measureLetterColumns(preview),part==="cover"||part==="cv"||!module.needsStandaloneLetterRoleFlow(source)?undefined:await measureLetterRoleFlow(preview),part==="cover"||!module.needsStandaloneContactHeaders(source)?undefined:await measureContactHeaders(preview));
     }
     if (selected!==project||revision!==loadRevision) return;
     const modern=selected.cover?.template==="modern"&&selected.letter?.design?.template==="modern"&&selected.cv?.design?.template==="modern";

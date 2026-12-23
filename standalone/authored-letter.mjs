@@ -237,7 +237,10 @@ export function paintChrome(page,letter) {
         !chrome.headerContentOffsetYMm && chrome.headerShowName && chrome.headerShowAddress &&
         chrome.headerShowPhone && chrome.headerShowEmail &&
         [contact.name,contact.address,contact.place,contact.phone,contact.email].every(value=>value && value.length<52 && !/[\r\n\t]/.test(value));
-      const grouped=(citrusChrome || plainStationery || modernStock) && stacked && !letter.reducedContact &&
+      const customContact=chrome.headerHeightMm===null||chrome.headerTextLayout==="inline"||
+        !chrome.headerShowName||!chrome.headerShowAddress||!chrome.headerShowPhone||!chrome.headerShowEmail||
+        !["dot","icons",undefined].includes(chrome.headerInlineSeparator);
+      const grouped=(citrusChrome || plainStationery || modernStock || customContact) && stacked && !letter.reducedContact &&
         !chromeContent.headerTitle && !chromeContent.headerText;
       const fields=[
         chrome.headerShowName && contact.name,
@@ -255,6 +258,20 @@ export function paintChrome(page,letter) {
         color:citrusHeader ? chrome.headerTextColor ?? citrusChrome.ink : letter.headerInk,lineHeight:stacked ? 1.08 : 1.18,
         transform:`translateY(${mm(chrome.headerContentOffsetYMm ?? 0)})`,
       });
+      if(!stacked) {
+        // Match Main's centered, wrapping contact rail. Separators belong to
+        // the following field and stay visible/markable in the direct PDF.
+        info.style.width="100%";info.style.minWidth="0";info.style.textAlign="center";
+        const row=info.firstElementChild;
+        if(row){row.replaceChildren();Object.assign(row.style,{display:"flex",flexWrap:"wrap",justifyContent:"center",alignItems:"center",rowGap:mm(.8)});
+          fields.forEach((value,i)=>{const group=element("span");Object.assign(group.style,{display:"inline-flex",alignItems:"center",minWidth:"0",overflowWrap:"anywhere"});
+            if(i){const joiner=element("span",null,separator.trim());joiner.style.marginInline=mm(1.05);
+              if(chrome.headerInlineSeparator==="space"){joiner.style.width="5ch";joiner.style.marginInline="0";}
+              group.append(joiner);}
+            const text=element("span",null,value);text.style.fontWeight=chrome.headerShowName&&i===0&&value===contact.name?"600":"400";group.append(text);row.append(group);
+          });
+        }
+      }
       if (stacked && chrome.headerShowName && contact.name && info.firstElementChild) info.firstElementChild.style.fontWeight="700";
       if (grouped) {
         header.style.paddingLeft=mm(letter.citrusContactLeft ?? content.left);
@@ -281,7 +298,7 @@ export function paintChrome(page,letter) {
           group.forEach((value,i)=>{
             if (i) {
               const joiner=element("span",null,separator.trim());
-              joiner.setAttribute("aria-hidden","true");
+              if(!customContact)joiner.setAttribute("aria-hidden","true");
               if (chrome.headerInlineSeparator==="space") joiner.style.width="3.5ch";
               else {
                 joiner.style.marginInline=mm(1.05);
