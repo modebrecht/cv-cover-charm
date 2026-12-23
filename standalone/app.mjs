@@ -86,7 +86,7 @@ function refreshPreview() {
   catch { announce("Das gespeicherte Brieflayout konnte nicht übernommen werden."); }
   const allSupported = templateSupported("cover",selected?.cover?.template) &&
     templateSupported("cv",selected?.cv?.design?.template) &&
-    (!standaloneClassicCv(selected?.cv?.design?.template) || !!cvModel) &&
+    (!standaloneClassicCv(selected?.cv?.design?.template,selected?.cv?.portableState?.layout) || !!cvModel) &&
     templateSupported("letter",selected?.letter?.design?.template);
   const count = renderDocuments(preview,selected,coverModel,cvModel,letterModel) || 0;
   cvPagesNote.hidden=true;
@@ -531,7 +531,7 @@ function drawCvDesign(panel,restoreTemplateFocus=false) {
   const design=project.cv.design;
   toggle("cv-design-title","Dokumenttitel anzeigen",design.showDocumentTitle!==false,
     "showDocumentTitle",value=>value);
-  if (standaloneClassicCv(design.template))
+  if (standaloneClassicCv(design.template,project.cv.portableState?.layout))
     toggle("cv-design-rule","Rubrikenlinien anzeigen",design.headingRule!=="none","headingRule",value=>value?"full":"none");
 }
 

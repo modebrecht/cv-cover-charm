@@ -50,6 +50,7 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false) {
       marginTop:mm(cv.sectionGap ?? (cv.template==="studio2" ? 1.86 : 1.3)),
     });
     if (cv.template==="edelDark") Object.assign(heading.style,{fontSize:Number.isFinite(custom.sizePx)?heading.style.fontSize:px(14*cv.headingScale),color:custom.color??cv.palette.accent,letterSpacing:".055em",marginTop:mm(cv.sectionGap??1.2),marginBottom:mm(.5)});
+    if (cv.template==="modern" && cv.layout==="classic") Object.assign(heading.style,{fontSize:Number.isFinite(custom.sizePx) ? heading.style.fontSize : px(14*.9*cv.headingScale),marginTop:mm((cv.sectionGap??1.2)*.9),marginBottom:mm(.44)});
     if (cv.template==="blockig") Object.assign(heading.style,{fontSize:Number.isFinite(custom.sizePx)?heading.style.fontSize:px(14*.995*cv.headingScale),letterSpacing:".12em",marginTop:mm((cv.sectionGap ?? 1.25)*.995),color:custom.color ?? "#1f2937"});
     if (["sonne","studio"].includes(cv.template)) Object.assign(heading.style,{fontSize:Number.isFinite(custom.sizePx)?heading.style.fontSize:px(14*.9*cv.headingScale),letterSpacing:".12em",marginTop:mm((cv.sectionGap ?? 1.25)*.9),color:custom.color ?? (cv.template==="studio" ? cv.palette.accent : "#1f2937")});
     if (cv.template==="freundlich") Object.assign(heading.style,{fontSize:Number.isFinite(custom.sizePx) ? heading.style.fontSize : px(14*.9*cv.headingScale),marginTop:mm((cv.sectionGap ?? 1.2)*.9),marginBottom:mm(.44),letterSpacing:"0",color:custom.color ?? "#1f2937"});
@@ -81,7 +82,7 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false) {
       fontFamily:"Helvetica Neue, Helvetica, Arial, ui-sans-serif, system-ui, sans-serif",
       letterSpacing:".025em",textTransform:"none",paddingLeft:"0",
     });
-    if (standaloneClassicCv(cv.template) && cv.headingRule==="full") {
+    if (standaloneClassicCv(cv.template,cv.layout) && cv.headingRule==="full") {
       const headingRow=node("div","citrus-cv-rubric-row");
       headingRow.dataset.cvRubricRow="";
       heading.dataset.cvSectionTitle="";
@@ -131,7 +132,7 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false) {
       }
     } else if (fields) {
       group.classList.add("cv-authored-dated");
-      if (standaloneClassicCv(cv.template)) applyCitrusRail(group,["edelDark","blockig","diagonal","studio3","studio2","forestFlow","glow","verlauf2","verlauf3"].includes(cv.template) ? {label:27,gap:5} : citrusDateRailMm);
+      if (standaloneClassicCv(cv.template,cv.layout)) applyCitrusRail(group,["edelDark","blockig","diagonal","studio3","studio2","forestFlow","glow","verlauf2","verlauf3"].includes(cv.template) ? {label:27,gap:5} : citrusDateRailMm);
       const body=node("div","cv-authored-entry-body");
       const date=node("p","paper-line",fields.date);
       date.dataset.cvEntry="date";
@@ -145,12 +146,12 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false) {
         body.append(field);
       }
       group.append(date,body);
-    } else if (standaloneClassicCv(cv.template) && key==="sprachen") {
+    } else if (standaloneClassicCv(cv.template,cv.layout) && key==="sprachen") {
       group.classList.add("citrus-cv-language");
       applyCitrusRail(group,["edelDark","blockig","diagonal","studio3","studio2","forestFlow","glow","verlauf2","verlauf3"].includes(cv.template) ? {label:27,gap:5} : citrusLanguageRailMm);
       const language=cv.languages?.[i];
       group.append(node("p","paper-line",language?.name),node("p","paper-line",language?.level));
-    } else if (standaloneClassicCv(cv.template) && ["staerken","hobbys"].includes(key)) {
+    } else if (standaloneClassicCv(cv.template,cv.layout) && ["staerken","hobbys"].includes(key)) {
       group.classList.add("cv-authored-bullet","citrus-cv-bullet");
       const bullet=node("span","","•");
       bullet.setAttribute("aria-hidden","true");
@@ -288,9 +289,10 @@ export function paintAuthoredCv(page,data,cv) {
 }
 
 export function paintClassicCv(page,data,cv) {
+  page.dataset.cvLayout="classic";
   const citrus=cv.template==="citrus";
   page.classList.add("paper-cv-authored",citrus ? "paper-citrus-cv" : "paper-brief-cv");
-  const serioes=["sonne","studio"].includes(cv.template) || cv.template==="pastell" || cv.template==="welle" || cv.template==="edel" || cv.template==="freundlich" || cv.template==="klassisch" || cv.template==="serioes" || cv.template==="human" || cv.template==="warm2" || cv.template==="ledger" || cv.template==="prism";
+  const serioes=["modern","sonne","studio"].includes(cv.template) || cv.template==="pastell" || cv.template==="welle" || cv.template==="edel" || cv.template==="freundlich" || cv.template==="klassisch" || cv.template==="serioes" || cv.template==="human" || cv.template==="warm2" || cv.template==="ledger" || cv.template==="prism";
   if (["klassisch","freundlich","edel","welle","pastell","sonne","studio"].includes(cv.template)) {page.classList.add("paper-"+cv.template+"-cv");page.dataset.classicHeader=cv.chromePages[0].geometry.effectiveHeaderMode;}
   if (cv.template==="edelDark") {page.classList.add("paper-edel-dark-cv");page.style.setProperty("--edel-dark-muted",cv.palette.muted);page.dataset.classicHeader=cv.chromePages[0].geometry.effectiveHeaderMode;}
   if (cv.template==="blockig") {page.classList.add("paper-blockig-cv");page.dataset.classicHeader=cv.chromePages[0].geometry.effectiveHeaderMode;}

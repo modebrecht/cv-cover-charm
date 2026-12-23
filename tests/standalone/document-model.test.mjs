@@ -1,5 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
+import {standaloneClassicCv} from "../../standalone/template-support.mjs";
 import {modernDocuments,modernCv,modernCover,modernLetter} from "../../standalone/document-model.mjs";
 
 test("only selected Modern parts enter the print model",()=>{
@@ -31,4 +32,10 @@ test("cover honours hidden employer and empty attachments, rejects remote photos
   assert.deepEqual(cover.attachments,[]);
   assert.equal(cover.photo,"");
   assert.equal(cover.theme.primary,"#111827");
+});
+
+test("Modern preserves an explicitly saved Classic layout without changing its Sidebar default",()=>{
+  assert.equal(standaloneClassicCv("modern","classic"),true);
+  for (const layout of [undefined,"modern","executive"]) assert.equal(standaloneClassicCv("modern",layout),false);
+  assert.equal(standaloneClassicCv("brief"),true);
 });

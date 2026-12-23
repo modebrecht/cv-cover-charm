@@ -1,4 +1,3 @@
-import {standaloneClassicCv} from "./template-support.mjs";
 import {previewDocuments} from "./document-model.mjs";
 import {paintAuthoredCover} from "./authored-cover.mjs";
 
@@ -35,7 +34,7 @@ export function renderDocuments(container, project, authoredCover, authoredCv, a
       continue;
     }
     if (data.kind === "cv" && authoredCv) {
-      (standaloneClassicCv(data.template) ? paintClassicCv : paintAuthoredCv)(page,data,authoredCv);
+      (authoredCv.layout==="classic" ? paintClassicCv : paintAuthoredCv)(page,data,authoredCv);
       container.append(page);
       continue;
     }

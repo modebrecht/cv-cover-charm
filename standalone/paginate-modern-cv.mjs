@@ -8,7 +8,7 @@ const overflow = () => new Error("Ein Lebenslauf-Abschnitt passt nicht vollstän
 export function paginateModernCv(page, pageHeight, pageLimit) {
   const geometry = JSON.parse(page.dataset.cvContinuation);
   const stories = [...page.querySelectorAll(":scope > [data-cv-story]")];
-  const classic=standaloneClassicCv(page.dataset.template);
+  const classic=standaloneClassicCv(page.dataset.template,page.dataset.cvLayout);
   if (page.querySelector(":scope > .cv-authored-photo") || stories.length !== (classic ? 1 : 2)) throw overflow();
   const continuation = page.cloneNode(false);
   const rail = page.querySelector(".cv-authored-rail")?.cloneNode(false);
