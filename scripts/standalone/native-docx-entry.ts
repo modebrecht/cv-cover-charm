@@ -3121,6 +3121,14 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     const t=plainCv.template;
     const compact=plainCv.chromePages[0].geometry.effectiveHeaderMode==="compact";
     const contact=plainCv.chromePages[0].geometry.effectiveHeaderMode==="contact";
+    if (compact && ["edge","gallery"].includes(t) &&
+        plainCv.chromePages[1].geometry.effectiveHeaderMode==="compact" &&
+        plainCv.mainText.topMm===plainCv.continuationGeometry.mainText.topMm &&
+        plainCv.mainText.topMm<=21 && plainCv.chromePages[0].headerHeight<=8) {
+      // Both pages use the original 20 mm opening instead of the old
+      // contact reserve. Keep Word's editable flow aligned to the browser.
+      applyFlowPageTops(cv,{firstMm:plainCv.mainText.topMm-2.2,continuationMm:plainCv.mainText.topMm-2.2});
+    }
     const photo=cv.blocks.find(b=>b.id==="cv.person.photo");
     const title=cv.blocks.find(b=>b.id==="cv.documentTitle");
     const name=cv.blocks.find(b=>b.id==="cv.person.name");
@@ -3131,6 +3139,14 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       grid?.kind==="table" && grid.decoration && !grid.position && pairs.length===grid.rows.length &&
       pairs.every(([l,r])=>l && r && l.length<40 && r.length<60 && !/[\r\n\t]/.test(l+r));
     if(shortGrid && (compact||contact)) {
+      if(compact && ["edge","gallery","monoLuxe"].includes(t)) {
+        // A short experience entry must not leave its description alone on
+        // the next page. Very long entries remain free to flow in Word.
+        for(const row of walkBlocks(cv.blocks))if(row.kind==="table" && row.id.endsWith(".dateRail") && !row.position &&
+          row.rows.length===1 && row.rows[0].cells.flat().every(p=>p.kind==="paragraph" &&
+            p.runs.every(r=>r.style.sizePt<=14) && p.runs.map(r=>r.text).join("").length<=450))
+          row.rows[0].keepTogether=true;
+      }
       // Browser and Word use the same physical date column instead of
       // retaining the older 27+5 mm offset on the affected profiles.
       if((compact && ["cove","ribbon","sunrise"].includes(t)) ||
@@ -3995,8 +4011,11 @@ export function supportedAuthoredCv(project: Parameters<typeof modernSidebarProb
     const insetClassic=["orbit","ribbon","cove","sunrise","ledger","prism"].includes(template) && !saved.cv;
     if (["gallery","edge"].includes(template) && !saved.cv && !(index>0 && margins.continuationTopMarginMm!=null)) {
       const mode=effectiveDossierHeaderModeForOptions(chrome,index);
-      if (template==="edge") return {leftMm:17,widthMm:176,topMm:mode==="none" ? 24 : 52,bottom:5};
-      return {leftMm:20,widthMm:154,topMm:mode==="none" ? 17 : 52,bottom:5};
+      // The original compact Classic main box starts at 20 mm, not
+      // below the 52 mm contact reserve. Keep larger custom mastheads clear.
+      const compactTop=mode==="compact" ? Math.max(20.7,box.top) : 52;
+      if (template==="edge") return {leftMm:17,widthMm:176,topMm:mode==="none" ? 24 : compactTop,bottom:5};
+      return {leftMm:20,widthMm:154,topMm:mode==="none" ? 17 : compactTop,bottom:mode==="compact" ? 18 : 5};
     }
     const leftMm=template==="sunrise" && !saved.cv ? 17 : warmOpening ? 22 : (insetClassic || citrusOpening) ? 20 : box.left;
     return {leftMm,widthMm:210-leftMm-(template==="sunrise" && !saved.cv ? 17 : warmOpening ? 22 : (insetClassic || citrusOpening) ? 20 : box.right),topMm:template==="terracotta" && !saved.cv && effectiveDossierHeaderModeForOptions(chrome,index)==="compact" ? box.top-0.45 : box.top,bottom:citrusOpening ? 15 : box.bottom};
@@ -4090,14 +4109,13 @@ export function supportedAuthoredCv(project: Parameters<typeof modernSidebarProb
       stroke:{color:frameColor.replace(/^#/,"").toUpperCase(),widthMm:m.stroke?.widthMm ?? 0},
     }));
     if (effectiveDossierHeaderModeForOptions(chrome,index)==="compact" && edgeStock) {
-      const height=dossierHeaderVisualHeightMmForOptions(chrome,index);
-      for (const [i,x,w,color] of [[0,0,6.97,edgeSlots.primary],[1,6.97,1.23,edgeSlots.accent],
-        [2,8.2,3,edgeSlots.accent],[3,11.2,35,edgeSlots.secondary]] as const) {
-        shapes.push({kind:"decorative-shape",id:"cv.edge.compact."+i,semanticText:false,shape:"rect",
-          xMm:x,yMm:i<2 ? 0 : height-1.2,widthMm:w,heightMm:i<2 ? height : 1.2,
-          paintLayer:5+i,radiusMm:0,cornerRadiiMm:i===3 ? [0,.6,.6,0] : undefined,opacity:1,
-          fill:{color:color.replace(/^#/,"").toUpperCase()},stroke:{color:"000000",widthMm:0}});
-      }
+      // Main's compact Edge uses only the two short sheet-background rails.
+      // Do not paint a duplicate full-length frame or a blue chrome stripe.
+      return [[0,0,6.73,9.73,railColor,1],[1,6.73,1.2,28.72,stripeColor,.9]].map(([i,x,w,h,color,opacity])=>({
+        kind:"decorative-shape" as const,id:"cv.edge.compact."+i,semanticText:false as const,shape:"rect" as const,
+        xMm:Number(x),yMm:0,widthMm:Number(w),heightMm:Number(h),paintLayer:5+Number(i),radiusMm:0,
+        opacity:Number(opacity),fill:{color:nativeHex(String(color),"111111")},stroke:{color:"000000",widthMm:0}
+      }));
     }
     return shapes;
   };
@@ -4192,6 +4210,16 @@ export function supportedAuthoredCv(project: Parameters<typeof modernSidebarProb
       xMm,yMm,widthMm,heightMm:.27,radiusMm:0,opacity:1,paintLayer:2,
       fill:{color:nativeHex(color,"EEEEEE")},stroke:{color:"000000",widthMm:0},
     });
+    if (compact && hasStockHeaderSurface(template,colors,chrome)) {
+      const primary=colors.primary ?? "#111111",accent=colors.accent ?? primary;
+      // Original Main sheet-background motifs, not the transparent shared chrome.
+      return [
+        {...line("masthead",0,0,210,primary),heightMm:8.73,paintLayer:1},
+        {...line("brass",20,8.73,170,colors.secondary ?? accent),heightMm:.55,opacity:.82},
+        {...line("top",26.73,16.73,156.55,accent),opacity:.75},
+        {...line("square",26.73,15.23,4,accent),heightMm:4},
+      ];
+    }
     return [
       {...line("frame",10,10,190,"#ffffff"),heightMm:277,fill:undefined,paintLayer:1,
         stroke:{color:compositeTextColor(nativeHex(colors.accent,"111111"),nativeHex(palette.paper,"FFFFFF"),.08),widthMm:.265}},

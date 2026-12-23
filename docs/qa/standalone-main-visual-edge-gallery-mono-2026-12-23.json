@@ -1,0 +1,230 @@
+{
+  "compact": [
+    {
+      "id": "edge",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "positions": 51,
+      "pass": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "failures": []
+    },
+    {
+      "id": "gallery",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "positions": 51,
+      "pass": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "failures": []
+    },
+    {
+      "id": "monoLuxe",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "positions": 51,
+      "pass": {
+        "web_pdf": 50,
+        "web_docx": 51,
+        "pdf_docx": 50
+      },
+      "failures": [
+        {
+          "part": "cv",
+          "label": "079 123 45 67",
+          "web": [
+            53.81002046599496,
+            49.45040908331942
+          ],
+          "pdf": null,
+          "docx": [
+            53.886805555555554,
+            49.6341689215766
+          ],
+          "pdfConfidence": 0.311,
+          "web_pdf": null,
+          "web_docx": 0.199,
+          "pdf_docx": null
+        }
+      ]
+    }
+  ],
+  "contact": [
+    {
+      "id": "edge",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "positions": 51,
+      "pass": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "failures": []
+    },
+    {
+      "id": "gallery",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "positions": 51,
+      "pass": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "failures": []
+    },
+    {
+      "id": "monoLuxe",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "positions": 51,
+      "pass": {
+        "web_pdf": 51,
+        "web_docx": 50,
+        "pdf_docx": 50
+      },
+      "failures": [
+        {
+          "part": "cv",
+          "label": "Sekundarschule",
+          "web": [
+            45.7928605163728,
+            112.4928619135081
+          ],
+          "pdf": [
+            45.7928605163728,
+            112.29286191350809
+          ],
+          "docx": [
+            45.82583118014865,
+            114.54633509318033
+          ],
+          "pdfConfidence": 0.791,
+          "web_pdf": 0.2,
+          "web_docx": 2.054,
+          "pdf_docx": 2.254
+        }
+      ]
+    }
+  ],
+  "mainCv": [
+    {
+      "id": "edge",
+      "mainNameY": 28.926,
+      "before": {
+        "pass": 0,
+        "total": 24,
+        "maxMm": 32.229,
+        "nameY": 60.236
+      },
+      "after": {
+        "pass": 20,
+        "total": 24,
+        "maxMm": 3.069,
+        "nameY": 28.936
+      }
+    },
+    {
+      "id": "gallery",
+      "mainNameY": 28.926,
+      "before": {
+        "pass": 0,
+        "total": 24,
+        "maxMm": 32.229,
+        "nameY": 60.236
+      },
+      "after": {
+        "pass": 20,
+        "total": 24,
+        "maxMm": 3.065,
+        "nameY": 28.936
+      }
+    },
+    {
+      "id": "monoLuxe",
+      "mainNameY": 28.926,
+      "before": {
+        "pass": 20,
+        "total": 24,
+        "maxMm": 3.326,
+        "nameY": 28.498
+      },
+      "after": {
+        "pass": 20,
+        "total": 24,
+        "maxMm": 3.326,
+        "nameY": 28.498
+      }
+    }
+  ],
+  "longCompact": [
+    {
+      "id": "edge",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "entries": 14,
+      "docxPageEntryCounts": [
+        9,
+        5
+      ],
+      "allShortEntriesTogether": true
+    },
+    {
+      "id": "gallery",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "entries": 14,
+      "docxPageEntryCounts": [
+        9,
+        5
+      ],
+      "allShortEntriesTogether": true
+    },
+    {
+      "id": "monoLuxe",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "entries": 14,
+      "docxPageEntryCounts": [
+        10,
+        4
+      ],
+      "allShortEntriesTogether": true
+    }
+  ],
+  "method": "Same canonical fixture as threshold report, 51 anchors per dossier; direct original Main Web anchors (24 CV positions), real standalone browser exports and LibreOffice native DOCX. Contact retested before compact-only final guards. All results retain the existing whole-suite rates."
+}
