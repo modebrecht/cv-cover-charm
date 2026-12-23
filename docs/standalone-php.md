@@ -1416,3 +1416,11 @@ Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textposit
 - Prüfer: `test-sonne-cv-reference.mjs`, `test-brief-cv.mjs` (Vorlage `sonne`, Standard/Lang, Kontakt/Kompakt), `check-sonne-cv-exports.py`.
 
 **108/117 nutzbare Teile (92,3 %), 36/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Studio (legacy `studio`, nicht Studio 2/3) Titelblatt, danach EdelDark und Warm3.
+
+### Studio (studio, ursprüngliche Variante): Titelblatt
+
+- Originale dunkelblaue 72-mm-Seitenspalte, gelbes Berufsband und Fuss, transparente gelbe Kreisfläche, weisses Passepartout am Foto bzw. Initialenplatzhalter. Main-Textrollen, gespeicherte Farben und Rahmen bleiben erhalten. Die native Beilagenposition folgt wieder den aufgelösten Browserankern, nicht der gerundeten Word-Zeilenhöhe.
+- Main-Web ↔ Standalone-Web: 32/32 Text-/Fotorahmen innerhalb 2 mm (max. 0,10 mm), Sans, Foto/Initialen, 390/1280 px; zehn Farbpositionen je Ansicht identisch. Standalone-Web ↔ editierbares DOCX: 27/27 Textanker innerhalb 2 mm (max. 0,76 mm), Exportfarbproben max. 1 RGB-Kanalwert. Beide Dossiers behalten drei Seiten und identische Textpositionen nach LibreOffice-Speichern/Wiederöffnen. Visueller Vergleich, Studio-2-/Sonne-Titelblattexporte und 14 Modultests bestanden. Word Desktop, weitere Gestaltungsvarianten und vollständige Editorregression offen. Kein Deployment.
+- Prüfer: `test-studio-cover-reference.mjs`, `test-brief-cover.mjs` (Vorlage `studio`, Foto/Initialen), `check-studio-cover-exports.py`.
+
+**109/117 nutzbare Teile (93,2 %), 36/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Studio Motivationsschreiben.

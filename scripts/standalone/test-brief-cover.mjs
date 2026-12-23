@@ -9,7 +9,7 @@ const {chromium}=await import(process.env.PLAYWRIGHT_MODULE
   ? pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href : "playwright");
 const browser=await chromium.launch(process.env.CHROMIUM_BIN ? {executablePath:process.env.CHROMIUM_BIN} : {});
 const fixture=citrusQaFixture();
-const templateName=({serioes:"Seriös",human:"Human",brief:"Brief",warm2:"Warm 2",horizon:"Horizon",orbit:"Orbit",diagonal:"Diagonal",violetPulse:"Violet Pulse",ribbon:"Ribbon",cove:"Cove",sunrise:"Sunrise",ledger:"Ledger",prism:"Prism",gallery:"Gallery",edge:"Edge",colorful:"Petrol",studio3:"Studio 3",studio2:"Studio 2",forestFlow:"Forest Flow",aurora:"Aurora",monoLuxe:"Mono Luxe",glow:"Glow",terracotta:"Kolumne",neon:"Neon",verlauf:"Verlauf",verlauf2:"Verlauf 2",verlauf3:"Verlauf 3",klassisch:"Editorial",freundlich:"Warm",edel:"Edel",blockig:"Blockig",welle:"Horizont",pastell:"Rahmen",sonne:"Sonne"})[variant];
+const templateName=({serioes:"Seriös",human:"Human",brief:"Brief",warm2:"Warm 2",horizon:"Horizon",orbit:"Orbit",diagonal:"Diagonal",violetPulse:"Violet Pulse",ribbon:"Ribbon",cove:"Cove",sunrise:"Sunrise",ledger:"Ledger",prism:"Prism",gallery:"Gallery",edge:"Edge",colorful:"Petrol",studio3:"Studio 3",studio2:"Studio 2",forestFlow:"Forest Flow",aurora:"Aurora",monoLuxe:"Mono Luxe",glow:"Glow",terracotta:"Kolumne",neon:"Neon",verlauf:"Verlauf",verlauf2:"Verlauf 2",verlauf3:"Verlauf 3",klassisch:"Editorial",freundlich:"Warm",edel:"Edel",blockig:"Blockig",welle:"Horizont",pastell:"Rahmen",sonne:"Sonne",studio:"Studio"})[variant];
 const profession=templateName+" Titelblatt Test";
 fixture.cover.template=variant;
 if (variant==="freundlich" && process.env.CV_WARM_CABIN==="1") fixture.cover.font="freundlich";
@@ -140,6 +140,9 @@ try {
     } else if (variant==="freundlich") {
       assert.equal(await render.locator('[data-cover-block="decor-top-field"]').count(),1);
       assert.equal(await render.locator('[data-cover-block="decor-large-circle"]').count(),1);
+    } else if (variant==="studio") {
+      assert.equal(await render.locator('[data-cover-block="decor-side-column"]').count(),1);
+      assert.equal(await render.locator('[data-cover-block="decor-name-band"]').count(),1);
     } else if (variant==="sonne") {
       assert.equal(await render.locator('[data-cover-block="decor-top-field"]').evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(251, 191, 36)");
       assert.equal(await render.locator('[data-cover-block="decor-photo-circle"]').count(),1);
