@@ -1,6 +1,6 @@
 /* Bounded, local, per-document version history. Portraits and attached
  * pictures stay current; project JSON and exported files never contain this. */
-const PARTS=["cover","cv","letter"],LIMIT=12,MAX_BYTES=1024*1024,BURST_MS=4500;
+const PARTS=["cover","cv","letter"],LIMIT=30,MAX_BYTES=1024*1024,BURST_MS=4500;
 const own=(o,k)=>Object.hasOwn(o??{},k);
 function stateFor(model,part){
   if(!model?.[part])return null;

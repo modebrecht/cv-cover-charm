@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-23",
+  "unitTests": {
+    "passed": 23,
+    "total": 23
+  },
+  "history": {
+    "viewportWidths": [
+      320,
+      390,
+      768,
+      1280
+    ],
+    "maxVersions": 30,
+    "oldestEvicted": true,
+    "defaultClosed": true,
+    "dedicatedToolbar": true,
+    "nonModal": true,
+    "restorationPreservesPhotosAndSiblings": true,
+    "undoRestore": true,
+    "persistent": true,
+    "partAndDossierIsolation": true
+  },
+  "scroll": {
+    "controlPassed": 75,
+    "templatePassed": 18,
+    "total": 93
+  },
+  "exportDialog": "unchanged"
+}

@@ -1035,7 +1035,8 @@ async function drawHistory(){
     await flushDossier();
     const versions=await dossierStore.listHistory(id,part);
     if(request!==historyRequest||!historyPanel.open||activeId!==id||workArea.dataset.editorPart!==part)return;
-    historyEntries.replaceChildren(historyNote(versions.length?"Wähle einen früheren Stand. Dein Foto bleibt erhalten.":"Es gibt noch keine früheren Stände."));
+    const heading=document.createElement("h2");heading.textContent="Verlauf ("+versions.length+"/30)";
+    historyEntries.replaceChildren(heading,historyNote(versions.length?"Wähle einen früheren Stand. Dein Foto bleibt erhalten.":"Es gibt noch keine früheren Stände."));
     for(const entry of versions){
       const button=document.createElement("button");button.type="button";button.dataset.historyVersion=entry.id;
       const label=document.createElement("span");label.textContent=entry.label;

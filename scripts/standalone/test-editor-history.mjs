@@ -19,17 +19,19 @@ async function fill(p,selector,text){
  await field.fill(text);await saved(p);
 }
 async function history(p){
- await p.locator("#editor-menu").click();
  const panel=p.locator("#editor-history");assert.equal(await panel.evaluate(e=>e.open),false);
  await panel.locator("summary").click();await p.waitForFunction(()=>document.querySelector("#history-entries p")&&!document.querySelector("#history-entries").textContent.includes("wird geladen"));
  assert.equal(await panel.evaluate(e=>e.open),true);
  assert.equal(await p.locator("dialog[open]").count(),0);
+ assert.equal(await p.locator("#editor-menu").getAttribute("aria-expanded"),"false");
+ assert.equal(await panel.evaluate(e=>e.closest(".editor-toolbar")!==null),true);
+ assert.ok(await p.locator("#history-entries").evaluate(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight;}));
  return panel;
 }
 try{
  if(out)await mkdir(out,{recursive:true});
- for(const width of [390,1280]){
-  const p=await browser.newPage({viewport:{width,height:850},hasTouch:width===390});
+ for(const width of [320,390,768,1280]){
+  const p=await browser.newPage({viewport:{width,height:850},hasTouch:width<768});
   const errors=[],outside=[];p.on("pageerror",e=>errors.push(e.message));p.on("request",r=>{if(!r.url().startsWith(url)&&!/^(blob|data):/.test(r.url()))outside.push(r.url())});
   const f=modernQaFixture(),original=f.cv.data.person;
   await p.goto(url);await p.locator("#load").setInputFiles({name:"history.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(f))});
@@ -44,6 +46,7 @@ try{
   await p.reload();await saved(p);await p.locator("#editor-menu").waitFor();
   let panel=await history(p);
   assert.equal(await panel.locator("[data-history-version]").count(),2);
+  assert.equal(await panel.locator("h2").textContent(),"Verlauf (2/30)");
   if(out){await p.mouse.move(1,1);await p.screenshot({path:join(out,"history-"+width+".png"),animations:"disabled"});}
   await panel.locator("[data-history-version]").last().click();await saved(p);
   await p.waitForFunction(value=>document.querySelector("#cv-person-vorname")?.value===value,original.vorname);
@@ -57,13 +60,13 @@ try{
   current=await savedDossier(p);assert.equal(current.cv.data.person.nachname,"Testperson");assert.equal(current.cv.data.person.foto,newPhoto);
   // History is local to this particular document, not shared across parts.
   await showPart(p,"letter");panel=await history(p);assert.equal(await panel.locator("[data-history-version]").count(),0);
-  await p.locator("#editor-menu").click();await fill(p,"#letter-betreff","Neue Betreffzeile");
-  panel=await history(p);assert.equal(await panel.locator("[data-history-version]").count(),1);await p.locator("#editor-menu").click();
+  await panel.locator("summary").click();await fill(p,"#letter-betreff","Neue Betreffzeile");
+  panel=await history(p);assert.equal(await panel.locator("[data-history-version]").count(),1);await panel.locator("summary").click();
   // A new dossier starts with an empty history even with inherited portrait.
   await p.locator("#editor-menu").click();await p.locator("#new").click();await p.locator("#new-dossier-confirm").click();
   await p.waitForFunction(()=>document.querySelector("#cover-vorname")?.value==="");await saved(p);
   await showPart(p,"cv");panel=await history(p);assert.equal(await panel.locator("[data-history-version]").count(),0);
-  await p.locator("#editor-menu").click();await p.locator("#editor-menu").click();await p.locator("#editor-library").click();
+  await p.locator("#editor-menu").click();await p.locator("#editor-library").click();
   const old=p.locator("#library-list .library-row:not([data-active])").first();
   await old.locator(".library-open").click();await p.waitForFunction(()=>document.querySelector("#cv-person-vorname")?.value==="Neu");
   panel=await history(p);assert.ok(await panel.locator("[data-history-version]").count()>=3);

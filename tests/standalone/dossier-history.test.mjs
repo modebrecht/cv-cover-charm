@@ -34,9 +34,11 @@ test("photo-only changes do not consume history and versions are bounded",()=>{
  let a=createBlankModernProject(),b=structuredClone(a);
  b.cover.data.foto="picture";let h=updateDocumentHistory(a,b,{}, {},2,1000);
  assert.equal(h.history.cover,undefined);
- for(let i=0;i<30;i++){
+ for(let i=0;i<35;i++){
   a=b;b=structuredClone(a);b.cover.data.vorname=String(i);
   h=updateDocumentHistory(a,b,h.history,h.burst,i+3,10000+i*10000);
  }
- assert.equal(h.history.cover.length,12);
+ assert.equal(h.history.cover.length,30);
+ assert.equal(h.history.cover[0].state.document.data.vorname,"33");
+ assert.equal(h.history.cover.at(-1).state.document.data.vorname,"4");
 });

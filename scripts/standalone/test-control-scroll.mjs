@@ -46,6 +46,7 @@ try{
   const field=list.locator("[data-row]").nth(5).locator("input").first();
   await check("CV field edit",field,()=>field.fill("QA geändert"));
   await check("theme cycle",p.locator("#home-theme"),()=>p.locator("#home-theme").click(),{setup:false});
+  await check("history open/escape",p.locator("#editor-history summary"),async()=>{await p.locator("#editor-history summary").click();await p.keyboard.press("Escape");assert.equal(await p.locator("#editor-history").evaluate(e=>e.open),false);},{setup:false});
   await check("menu open/escape",p.locator("#editor-menu"),async()=>{await p.locator("#editor-menu").click();await p.keyboard.press("Escape")},{setup:false});
   await check("panel hide/show",p.locator("#editor-form-toggle"),async()=>{await p.locator("#editor-form-toggle").click();await p.locator("#editor-form-toggle").click();},{setup:false});
   await check("menu new cancel",p.locator("#editor-menu"),async()=>{await p.locator("#editor-menu").click();await p.locator("#new").click();await p.locator("#new-dossier-cancel").click();await p.keyboard.press("Escape");},{setup:false});

@@ -221,16 +221,21 @@
 .letter-rich-input table { width:100%; border-collapse:collapse }
 .letter-rich-input td { border:1px solid var(--color-border,#d8e2ef);padding:.2rem }
 
-/* History stays collapsed in the action menu, never opens a modal. */
-#editor-history {margin:0;border:0}
-#editor-history > summary {display:flex;align-items:center;justify-content:space-between;gap:.75rem;min-height:2.75rem;box-sizing:border-box;padding:.625rem .75rem;cursor:pointer;list-style:none;border-top:1px solid var(--color-border);font-size:.875rem}
+/* Dedicated history control, collapsed by default; non-modal dropdown. */
+#editor-history {margin:0;border:0;flex:none}
+#editor-history > summary {display:flex;align-items:center;justify-content:center;gap:.375rem;min-height:2.5rem;min-width:2.5rem;box-sizing:border-box;padding:.45rem .625rem;cursor:pointer;list-style:none;border:1px solid var(--color-border);border-radius:.375rem;font-size:.875rem;font-weight:500;color:var(--home-fg);background:var(--color-background)}
 #editor-history > summary::-webkit-details-marker {display:none}
 #editor-history > summary:focus-visible {outline:2px solid var(--home-primary);outline-offset:-2px}
-#editor-history > summary:hover {background:var(--color-accent)}
-#editor-history .history-chevron {width:1rem;height:1rem;flex:none;transition:transform .15s}
+#editor-history > summary:hover,#editor-history[open] > summary {background:var(--color-accent)}
+#editor-history [data-editor-menu-label] {display:flex;align-items:center;gap:.375rem}
+#editor-history .history-chevron {width:.875rem;height:.875rem;flex:none;transition:transform .15s}
 #editor-history[open] .history-chevron {transform:rotate(180deg)}
-#history-entries {margin:0;background:color-mix(in oklab,var(--color-accent) 50%,var(--color-background));padding:0 .75rem .5rem}
-#history-entries > p {margin:0;padding:.65rem .35rem;color:var(--home-muted-fg);font-size:.75rem;line-height:1.4}
-#standalone-actions #history-entries button {border:1px solid var(--color-border);border-radius:.45rem;background:var(--color-background);margin:0 0 .35rem;min-height:2.75rem;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.25rem .5rem}
+#history-entries {position:absolute;top:calc(100% + .25rem);right:.5rem;width:min(28rem,calc(100% - 1rem));max-height:calc(100dvh - 4.25rem);overflow:auto;overscroll-behavior:contain;box-sizing:border-box;margin:0;background:var(--color-background);border:1px solid var(--color-border);border-radius:.75rem;box-shadow:0 8px 24px rgb(0 0 0 / .15);padding:0 .75rem .5rem;z-index:45}
+#history-entries > h2 {margin:0;padding:.65rem .35rem 0;font-size:.875rem;line-height:1.3;color:var(--home-fg);font-weight:650}
+#history-entries > p {margin:0;padding:.35rem .35rem .65rem;color:var(--home-muted-fg);font-size:.75rem;line-height:1.4}
+#history-entries button {border:1px solid var(--color-border);border-radius:.45rem;background:var(--color-background);margin:0 0 .35rem;min-height:2.75rem;width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.25rem .5rem;text-align:left}
 #history-entries button span {font-weight:550;overflow-wrap:anywhere}
 #history-entries button small {color:var(--home-muted-fg);font-size:.72rem}
+@media (width<768px) {#editor-history .history-title,#editor-history .history-chevron {display:none}}
+@media (width<400px) {.editor-bar,.editor-toolbar {gap:.25rem}.editor-bar button,#editor-history > summary {padding-inline:.4rem}}
+@media (min-width:768px) {#history-entries {right:1rem}}

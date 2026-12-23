@@ -28,9 +28,11 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
   status.after(statusHome);
   let part=null, frame=0;
   let menuOpen=false;
+  const historyPanel=bar.querySelector("#editor-history");
+  const closeHistory=()=>{historyPanel.open=false;};
   const setMenu=(open)=>{
     menuOpen=open;
-    if(!open){const history=actions.querySelector("#editor-history");if(history)history.open=false;}
+    if(open)closeHistory();
     workArea.classList.toggle("editor-menu-open",open);
     menu.setAttribute("aria-expanded",String(open));
   };
@@ -85,11 +87,14 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
   toggle.addEventListener("click",()=>setPanel(toggle.getAttribute("aria-expanded")!=="true"));
   backdrop.addEventListener("click",()=>{setPanel(false);toggle.focus({preventScroll:true})});
   menu.addEventListener("click",()=>setMenu(!menuOpen));
+  historyPanel.addEventListener("toggle",()=>{if(historyPanel.open)setMenu(false);});
   document.addEventListener("pointerdown",e=>{
     if (menuOpen&&!actions.contains(e.target)&&!menu.contains(e.target)) setMenu(false);
+    if(historyPanel.open&&!historyPanel.contains(e.target))closeHistory();
   });
   document.addEventListener("keydown",e=>{
     if (e.key==="Escape"&&menuOpen) {setMenu(false);menu.focus({preventScroll:true})}
+    if(e.key==="Escape"&&historyPanel.open){closeHistory();historyPanel.querySelector("summary").focus({preventScroll:true});}
   });
   editorDownload.addEventListener("click",()=>{setMenu(false);onDownload(editorDownload)});
   actions.querySelector("#editor-library").addEventListener("click",()=>setMenu(false));
@@ -100,6 +105,7 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
     button.addEventListener("click",()=>onPart(button.dataset.editorOpen));
   function apply(next) {
     if (next&&!editors[next]) return;
+    closeHistory();
     if(next===part){setMenu(false);return;}
     part=next;
     setMenu(false);
