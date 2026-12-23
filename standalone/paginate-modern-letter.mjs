@@ -263,6 +263,27 @@ export async function measureContactHeaders(preview) {
       };
       return {main:read(page.querySelector('[data-cv-story="main"]')),side:read(page.querySelector('[data-cv-story="side"]'))};
     });
+    if(cvPages.length===1&&cvPages[0].dataset.template==="citrus"&&cvPages[0].dataset.cvLayout==="classic"){
+      const page=cvPages[0],bounds=page.getBoundingClientRect(),k=210/bounds.width;
+      const story=page.querySelector('[data-cv-story="main"]');
+      if(story){
+        const fields=[...story.querySelectorAll("[data-dossier-field-id]")].filter(e=>e.textContent.trim()).map(e=>{
+          const r=e.getBoundingClientRect(),c=getComputedStyle(e),row=e.closest(".paper-row"),head=e.closest("[data-cv-rubric-row]");
+          const range=document.createRange();range.selectNodeContents(e);
+          const lines=new Set([...range.getClientRects()].map(r=>Math.round(r.y))).size;
+          const margin=(el,key)=>el?(parseFloat(getComputedStyle(el)[key])||0)*k:0;
+          const peers=row?[...row.querySelectorAll("[data-dossier-field-id]")].filter(el=>el.textContent.trim()):[];
+          const next=peers.slice(peers.indexOf(e)+1).find(el=>el.getBoundingClientRect().y>r.y+1);
+          const after=next?Math.max(0,(next.getBoundingClientRect().y-r.bottom)*k):
+            row&&peers.at(-1)===e?margin(row,"marginBottom"):head?margin(head,"marginBottom"):margin(e,"marginBottom");
+          return {id:e.dataset.dossierFieldId,text:e.textContent,x:(r.x-bounds.x)*k,y:(r.y-bounds.y)*k,w:r.width*k,h:r.height*k,
+            pt:parseFloat(c.fontSize)*k*72/25.4,lh:parseFloat(c.lineHeight)*k*72/25.4,
+            bold:Number(c.fontWeight)>=600,italic:c.fontStyle==="italic"||c.fontStyle==="oblique",underline:c.textDecorationLine.includes("underline"),color:c.color,caps:c.textTransform==="uppercase",trackingPt:(parseFloat(c.letterSpacing)||0)*k*72/25.4,
+            before:head?margin(head,"marginTop"):0,after,lines};
+        });
+        result.cvCitrusFields=fields;
+      }
+    }
     if(cvPages.length===2&&cvPages.every(page=>page.dataset.cvLayout==="classic")){
       const story=cvPages[1].querySelector(':scope > [data-cv-story="main"]'),group=story?.firstElementChild;
       const key=group?.dataset.cvSection,row=group?.querySelector(':scope > .paper-row');

@@ -16,7 +16,7 @@ try{
   await p.waitForFunction(()=>!document.querySelector("#native-docx").disabled);const before=await savedDossier(p);
   await p.locator('[data-open-part="cv"]').click();
   if(await p.locator("#editor-form-toggle").getAttribute("aria-expanded")==="false")await p.locator("#editor-form-toggle").click();
-  const card=p.locator('details').filter({has:p.locator('summary').getByText("Vom Dossier übernehmen",{exact:true})}).last();
+  const card=p.locator('details:visible').filter({has:p.locator('summary').getByText("Vom Dossier übernehmen",{exact:true})}).last();
   const open=async()=>{if(!await card.evaluate(e=>e.open))await card.locator(":scope>summary").click();await card.locator(".cv-transfer-options").waitFor();};await open();
   await card.getByRole("button",{name:"Alles übernehmen"}).click();await card.getByRole("button",{name:"Abbrechen",exact:true}).click();assert.deepEqual((await savedDossier(p)).cv,before.cv);
   for(const k of ["template","colors","typography","photo"])await card.locator('input[value="'+k+'"]').uncheck();

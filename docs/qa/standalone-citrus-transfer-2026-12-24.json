@@ -1,0 +1,2716 @@
+{
+  "date": "2026-12-24",
+  "issues": [
+    279,
+    287
+  ],
+  "scope": "standalone-php only; browser PDF and native editable DOCX rendered in LibreOffice",
+  "baseline": {
+    "commit": "eefce84eea0d65353876285d7a0e51fb0a101d76",
+    "webPdfPages": 3,
+    "writerPages": 4
+  },
+  "cases": [
+    {
+      "case": "scaled",
+      "pages": 3,
+      "rows": [
+        {
+          "id": "cv.person.name",
+          "text": "Mira Müller",
+          "webPdf": 0.001,
+          "webDocx": 0.504,
+          "pdfDocx": 0.503
+        },
+        {
+          "id": "cv.person.address",
+          "text": "Neue Strasse 7",
+          "webPdf": 0.003,
+          "webDocx": 0.51,
+          "pdfDocx": 0.507
+        },
+        {
+          "id": "cv.person.place",
+          "text": "4535 Hubersdorf",
+          "webPdf": 0.006,
+          "webDocx": 0.516,
+          "pdfDocx": 0.511
+        },
+        {
+          "id": "cv.person.phone",
+          "text": "079 123 45 67",
+          "webPdf": 0.008,
+          "webDocx": 0.522,
+          "pdfDocx": 0.514
+        },
+        {
+          "id": "cv.person.email",
+          "text": "lea.mueller@example.ch",
+          "webPdf": 0.01,
+          "webDocx": 0.529,
+          "pdfDocx": 0.518
+        },
+        {
+          "id": "cv.documentTitle",
+          "text": "Lebenslauf",
+          "webPdf": 0.022,
+          "webDocx": 0.293,
+          "pdfDocx": 0.272
+        },
+        {
+          "id": "cv.person.name",
+          "text": "Mira Müller",
+          "webPdf": 0.026,
+          "webDocx": 1.533,
+          "pdfDocx": 1.508
+        },
+        {
+          "id": "cv.person.subtitle",
+          "text": "3. Sek",
+          "webPdf": 0.033,
+          "webDocx": 0.219,
+          "pdfDocx": 0.187
+        },
+        {
+          "id": "cv.person.geburtsdatum",
+          "text": "Geburtsdatum: 14.03.2010",
+          "webPdf": 0.038,
+          "webDocx": 0.206,
+          "pdfDocx": 0.243
+        },
+        {
+          "id": "cv.person.nationalitaet",
+          "text": "Nationalität: Schweiz",
+          "webPdf": 0.04,
+          "webDocx": 0.204,
+          "pdfDocx": 0.244
+        },
+        {
+          "id": "cv.section.custom:familie.heading",
+          "text": "Familie",
+          "webPdf": 0.045,
+          "webDocx": 1.068,
+          "pdfDocx": 1.024
+        },
+        {
+          "id": "cv.entry.custom:familie:demo-familie.place",
+          "text": "Sohn von Monika Müller, Detailhandelsfachfrau und Peter Müller, Maurer",
+          "webPdf": 0.047,
+          "webDocx": 0.702,
+          "pdfDocx": 0.655
+        },
+        {
+          "id": "cv.entry.custom:familie:demo-familie.description",
+          "text": "Bruder von Aline, 2004, Medizinische Praxisassistentin und Jaro, 2015, Schüler",
+          "webPdf": 0.049,
+          "webDocx": 0.533,
+          "pdfDocx": 0.484
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "text": "Schulbildung",
+          "webPdf": 0.052,
+          "webDocx": 1.03,
+          "pdfDocx": 0.979
+        },
+        {
+          "id": "cv.entry.schule:demo-s1.date",
+          "text": "2023 – heute",
+          "webPdf": 0.054,
+          "webDocx": 0.705,
+          "pdfDocx": 0.651
+        },
+        {
+          "id": "cv.entry.schule:demo-s1.title",
+          "text": "Sekundarschule, Niveau A",
+          "webPdf": 0.054,
+          "webDocx": 0.877,
+          "pdfDocx": 0.823
+        },
+        {
+          "id": "cv.entry.schule:demo-s1.place",
+          "text": "Schulhaus Zentrum, Hubersdorf",
+          "webPdf": 0.056,
+          "webDocx": 0.563,
+          "pdfDocx": 0.507
+        },
+        {
+          "id": "cv.entry.schule:demo-s1.description",
+          "text": "Schwerpunkt Mathematik und Informatik",
+          "webPdf": 0.059,
+          "webDocx": 0.807,
+          "pdfDocx": 0.748
+        },
+        {
+          "id": "cv.entry.schule:demo-s2.date",
+          "text": "2017 – 2023",
+          "webPdf": 0.061,
+          "webDocx": 0.673,
+          "pdfDocx": 0.611
+        },
+        {
+          "id": "cv.entry.schule:demo-s2.title",
+          "text": "Primarschule",
+          "webPdf": 0.061,
+          "webDocx": 0.844,
+          "pdfDocx": 0.783
+        },
+        {
+          "id": "cv.entry.schule:demo-s2.place",
+          "text": "Primarschule Hubersdorf",
+          "webPdf": 0.064,
+          "webDocx": 0.53,
+          "pdfDocx": 0.467
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "text": "Praktika & Schnuppertage",
+          "webPdf": 0.066,
+          "webDocx": 0.613,
+          "pdfDocx": 0.547
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p1.date",
+          "text": "Sept. 2026",
+          "webPdf": 0.069,
+          "webDocx": 0.289,
+          "pdfDocx": 0.221
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p1.title",
+          "text": "Schnupperlehre Informatik",
+          "webPdf": 0.068,
+          "webDocx": 0.46,
+          "pdfDocx": 0.392
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p1.place",
+          "text": "Beispiel AG, Hubersdorf",
+          "webPdf": 0.071,
+          "webDocx": 0.151,
+          "pdfDocx": 0.088
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p1.description",
+          "text": "Support, kleine Automatisierungen mit Python",
+          "webPdf": 0.073,
+          "webDocx": 0.391,
+          "pdfDocx": 0.318
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p2.date",
+          "text": "März 2026",
+          "webPdf": 0.076,
+          "webDocx": 0.257,
+          "pdfDocx": 0.182
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p2.title",
+          "text": "Schnupperlehre Mediamatik",
+          "webPdf": 0.076,
+          "webDocx": 0.428,
+          "pdfDocx": 0.353
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p2.place",
+          "text": "Muster GmbH, Hubersdorf",
+          "webPdf": 0.078,
+          "webDocx": 0.121,
+          "pdfDocx": 0.06
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p2.description",
+          "text": "Website-Pflege, Bildbearbeitung",
+          "webPdf": 0.081,
+          "webDocx": 0.358,
+          "pdfDocx": 0.279
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "text": "Sprachen",
+          "webPdf": 0.083,
+          "webDocx": 0.205,
+          "pdfDocx": 0.125
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l1.name",
+          "text": "Deutsch",
+          "webPdf": 0.085,
+          "webDocx": 0.12,
+          "pdfDocx": 0.202
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l1.level",
+          "text": "Muttersprache",
+          "webPdf": 0.085,
+          "webDocx": 0.118,
+          "pdfDocx": 0.201
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l2.name",
+          "text": "Englisch",
+          "webPdf": 0.087,
+          "webDocx": 0.16,
+          "pdfDocx": 0.246
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l2.level",
+          "text": "Gute Schulkenntnisse (B1)",
+          "webPdf": 0.087,
+          "webDocx": 0.159,
+          "pdfDocx": 0.245
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l3.name",
+          "text": "Französisch",
+          "webPdf": 0.09,
+          "webDocx": 0.201,
+          "pdfDocx": 0.29
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l3.level",
+          "text": "Grundkenntnisse (A2)",
+          "webPdf": 0.09,
+          "webDocx": 0.2,
+          "pdfDocx": 0.289
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "text": "Hobbys & Interessen",
+          "webPdf": 0.092,
+          "webDocx": 0.273,
+          "pdfDocx": 0.365
+        },
+        {
+          "id": "cv.entry.hobbys:0",
+          "text": "Volleyball im Verein",
+          "webPdf": 0.094,
+          "webDocx": 0.62,
+          "pdfDocx": 0.715
+        },
+        {
+          "id": "cv.entry.hobbys:1",
+          "text": "Programmieren kleiner Spiele",
+          "webPdf": 0.097,
+          "webDocx": 0.617,
+          "pdfDocx": 0.713
+        },
+        {
+          "id": "cv.entry.hobbys:2",
+          "text": "Fotografieren",
+          "webPdf": 0.099,
+          "webDocx": 0.614,
+          "pdfDocx": 0.712
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "text": "Stärken",
+          "webPdf": 0.101,
+          "webDocx": 0.29,
+          "pdfDocx": 0.391
+        },
+        {
+          "id": "cv.entry.staerken:0",
+          "text": "Zuverlässig und pünktlich",
+          "webPdf": 0.103,
+          "webDocx": 0.638,
+          "pdfDocx": 0.741
+        },
+        {
+          "id": "cv.entry.staerken:1",
+          "text": "Arbeitet gern im Team",
+          "webPdf": 0.106,
+          "webDocx": 0.634,
+          "pdfDocx": 0.74
+        },
+        {
+          "id": "cv.entry.staerken:2",
+          "text": "Lernt schnell Neues",
+          "webPdf": 0.108,
+          "webDocx": 0.631,
+          "pdfDocx": 0.739
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "text": "Referenzen",
+          "webPdf": 0.111,
+          "webDocx": 0.308,
+          "pdfDocx": 0.417
+        },
+        {
+          "id": "cv.entry.referenzen:demo-r1.name",
+          "text": "Herr Thomas Weber",
+          "webPdf": 0.113,
+          "webDocx": 0.438,
+          "pdfDocx": 0.55
+        },
+        {
+          "id": "cv.entry.referenzen:demo-r1.role",
+          "text": "Klassenlehrer, Schulhaus Zentrum",
+          "webPdf": 0.115,
+          "webDocx": 0.77,
+          "pdfDocx": 0.885
+        },
+        {
+          "id": "cv.entry.referenzen:demo-r1.contact",
+          "text": "079 555 12 34",
+          "webPdf": 0.117,
+          "webDocx": 0.897,
+          "pdfDocx": 1.014
+        }
+      ],
+      "photoEdgesMm": [
+        [
+          20.108,
+          51.976,
+          46.802,
+          78.787
+        ],
+        [
+          20.579,
+          52.446,
+          46.331,
+          78.434
+        ]
+      ],
+      "maxPhotoEdgeDeltaMm": 0.471,
+      "stationery": {
+        "header": {
+          "pdf": [
+            32,
+            95,
+            88
+          ],
+          "writer": [
+            32,
+            95,
+            87
+          ],
+          "maxRgbDelta": 1
+        },
+        "footer": {
+          "pdf": [
+            135,
+            86,
+            51
+          ],
+          "writer": [
+            135,
+            87,
+            51
+          ],
+          "maxRgbDelta": 1
+        }
+      }
+    },
+    {
+      "case": "body-only",
+      "pages": 3,
+      "rows": [
+        {
+          "id": "cv.person.name",
+          "text": "Mira Müller",
+          "webPdf": 0.001,
+          "webDocx": 0.504,
+          "pdfDocx": 0.503
+        },
+        {
+          "id": "cv.person.address",
+          "text": "Neue Strasse 7",
+          "webPdf": 0.003,
+          "webDocx": 0.51,
+          "pdfDocx": 0.507
+        },
+        {
+          "id": "cv.person.place",
+          "text": "4535 Hubersdorf",
+          "webPdf": 0.006,
+          "webDocx": 0.516,
+          "pdfDocx": 0.511
+        },
+        {
+          "id": "cv.person.phone",
+          "text": "079 123 45 67",
+          "webPdf": 0.008,
+          "webDocx": 0.522,
+          "pdfDocx": 0.514
+        },
+        {
+          "id": "cv.person.email",
+          "text": "lea.mueller@example.ch",
+          "webPdf": 0.01,
+          "webDocx": 0.529,
+          "pdfDocx": 0.518
+        },
+        {
+          "id": "cv.documentTitle",
+          "text": "Lebenslauf",
+          "webPdf": 0.022,
+          "webDocx": 0.293,
+          "pdfDocx": 0.272
+        },
+        {
+          "id": "cv.person.name",
+          "text": "Mira Müller",
+          "webPdf": 0.026,
+          "webDocx": 1.231,
+          "pdfDocx": 1.206
+        },
+        {
+          "id": "cv.person.subtitle",
+          "text": "3. Sek",
+          "webPdf": 0.033,
+          "webDocx": 0.227,
+          "pdfDocx": 0.196
+        },
+        {
+          "id": "cv.person.geburtsdatum",
+          "text": "Geburtsdatum: 14.03.2010",
+          "webPdf": 0.037,
+          "webDocx": 0.198,
+          "pdfDocx": 0.235
+        },
+        {
+          "id": "cv.person.nationalitaet",
+          "text": "Nationalität: Schweiz",
+          "webPdf": 0.04,
+          "webDocx": 0.196,
+          "pdfDocx": 0.236
+        },
+        {
+          "id": "cv.section.custom:familie.heading",
+          "text": "Familie",
+          "webPdf": 0.044,
+          "webDocx": 0.999,
+          "pdfDocx": 0.955
+        },
+        {
+          "id": "cv.entry.custom:familie:demo-familie.place",
+          "text": "Sohn von Monika Müller, Detailhandelsfachfrau und Peter Müller, Maurer",
+          "webPdf": 0.046,
+          "webDocx": 0.742,
+          "pdfDocx": 0.696
+        },
+        {
+          "id": "cv.entry.custom:familie:demo-familie.description",
+          "text": "Bruder von Aline, 2004, Medizinische Praxisassistentin und Jaro, 2015, Schüler",
+          "webPdf": 0.049,
+          "webDocx": 0.574,
+          "pdfDocx": 0.525
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "text": "Schulbildung",
+          "webPdf": 0.051,
+          "webDocx": 0.994,
+          "pdfDocx": 0.943
+        },
+        {
+          "id": "cv.entry.schule:demo-s1.date",
+          "text": "2023 – heute",
+          "webPdf": 0.053,
+          "webDocx": 0.779,
+          "pdfDocx": 0.725
+        },
+        {
+          "id": "cv.entry.schule:demo-s1.title",
+          "text": "Sekundarschule, Niveau A",
+          "webPdf": 0.053,
+          "webDocx": 0.95,
+          "pdfDocx": 0.897
+        },
+        {
+          "id": "cv.entry.schule:demo-s1.place",
+          "text": "Schulhaus Zentrum, Hubersdorf",
+          "webPdf": 0.056,
+          "webDocx": 0.636,
+          "pdfDocx": 0.581
+        },
+        {
+          "id": "cv.entry.schule:demo-s1.description",
+          "text": "Schwerpunkt Mathematik und Informatik",
+          "webPdf": 0.058,
+          "webDocx": 0.88,
+          "pdfDocx": 0.822
+        },
+        {
+          "id": "cv.entry.schule:demo-s2.date",
+          "text": "2017 – 2023",
+          "webPdf": 0.061,
+          "webDocx": 0.746,
+          "pdfDocx": 0.685
+        },
+        {
+          "id": "cv.entry.schule:demo-s2.title",
+          "text": "Primarschule",
+          "webPdf": 0.06,
+          "webDocx": 0.917,
+          "pdfDocx": 0.857
+        },
+        {
+          "id": "cv.entry.schule:demo-s2.place",
+          "text": "Primarschule Hubersdorf",
+          "webPdf": 0.063,
+          "webDocx": 0.603,
+          "pdfDocx": 0.541
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "text": "Praktika & Schnuppertage",
+          "webPdf": 0.065,
+          "webDocx": 0.609,
+          "pdfDocx": 0.544
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p1.date",
+          "text": "Sept. 2026",
+          "webPdf": 0.068,
+          "webDocx": 0.394,
+          "pdfDocx": 0.327
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p1.title",
+          "text": "Schnupperlehre Informatik",
+          "webPdf": 0.067,
+          "webDocx": 0.565,
+          "pdfDocx": 0.499
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p1.place",
+          "text": "Beispiel AG, Hubersdorf",
+          "webPdf": 0.07,
+          "webDocx": 0.253,
+          "pdfDocx": 0.186
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p1.description",
+          "text": "Support, kleine Automatisierungen mit Python",
+          "webPdf": 0.072,
+          "webDocx": 0.496,
+          "pdfDocx": 0.424
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p2.date",
+          "text": "März 2026",
+          "webPdf": 0.075,
+          "webDocx": 0.361,
+          "pdfDocx": 0.287
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p2.title",
+          "text": "Schnupperlehre Mediamatik",
+          "webPdf": 0.075,
+          "webDocx": 0.533,
+          "pdfDocx": 0.459
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p2.place",
+          "text": "Muster GmbH, Hubersdorf",
+          "webPdf": 0.077,
+          "webDocx": 0.221,
+          "pdfDocx": 0.147
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p2.description",
+          "text": "Website-Pflege, Bildbearbeitung",
+          "webPdf": 0.08,
+          "webDocx": 0.463,
+          "pdfDocx": 0.384
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "text": "Sprachen",
+          "webPdf": 0.082,
+          "webDocx": 0.233,
+          "pdfDocx": 0.153
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l1.name",
+          "text": "Deutsch",
+          "webPdf": 0.084,
+          "webDocx": 0.048,
+          "pdfDocx": 0.072
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l1.level",
+          "text": "Muttersprache",
+          "webPdf": 0.084,
+          "webDocx": 0.041,
+          "pdfDocx": 0.067
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l2.name",
+          "text": "Englisch",
+          "webPdf": 0.086,
+          "webDocx": 0.044,
+          "pdfDocx": 0.111
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l2.level",
+          "text": "Gute Schulkenntnisse (B1)",
+          "webPdf": 0.086,
+          "webDocx": 0.037,
+          "pdfDocx": 0.108
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l3.name",
+          "text": "Französisch",
+          "webPdf": 0.089,
+          "webDocx": 0.072,
+          "pdfDocx": 0.153
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l3.level",
+          "text": "Grundkenntnisse (A2)",
+          "webPdf": 0.089,
+          "webDocx": 0.067,
+          "pdfDocx": 0.151
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "text": "Hobbys & Interessen",
+          "webPdf": 0.091,
+          "webDocx": 0.213,
+          "pdfDocx": 0.303
+        },
+        {
+          "id": "cv.entry.hobbys:0",
+          "text": "Volleyball im Verein",
+          "webPdf": 0.093,
+          "webDocx": 0.45,
+          "pdfDocx": 0.543
+        },
+        {
+          "id": "cv.entry.hobbys:1",
+          "text": "Programmieren kleiner Spiele",
+          "webPdf": 0.095,
+          "webDocx": 0.446,
+          "pdfDocx": 0.542
+        },
+        {
+          "id": "cv.entry.hobbys:2",
+          "text": "Fotografieren",
+          "webPdf": 0.098,
+          "webDocx": 0.443,
+          "pdfDocx": 0.541
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "text": "Stärken",
+          "webPdf": 0.1,
+          "webDocx": 0.198,
+          "pdfDocx": 0.297
+        },
+        {
+          "id": "cv.entry.staerken:0",
+          "text": "Zuverlässig und pünktlich",
+          "webPdf": 0.102,
+          "webDocx": 0.435,
+          "pdfDocx": 0.536
+        },
+        {
+          "id": "cv.entry.staerken:1",
+          "text": "Arbeitet gern im Team",
+          "webPdf": 0.104,
+          "webDocx": 0.431,
+          "pdfDocx": 0.535
+        },
+        {
+          "id": "cv.entry.staerken:2",
+          "text": "Lernt schnell Neues",
+          "webPdf": 0.107,
+          "webDocx": 0.428,
+          "pdfDocx": 0.534
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "text": "Referenzen",
+          "webPdf": 0.109,
+          "webDocx": 0.183,
+          "pdfDocx": 0.291
+        },
+        {
+          "id": "cv.entry.referenzen:demo-r1.name",
+          "text": "Herr Thomas Weber",
+          "webPdf": 0.111,
+          "webDocx": 0.204,
+          "pdfDocx": 0.314
+        },
+        {
+          "id": "cv.entry.referenzen:demo-r1.role",
+          "text": "Klassenlehrer, Schulhaus Zentrum",
+          "webPdf": 0.113,
+          "webDocx": 0.535,
+          "pdfDocx": 0.648
+        },
+        {
+          "id": "cv.entry.referenzen:demo-r1.contact",
+          "text": "079 555 12 34",
+          "webPdf": 0.116,
+          "webDocx": 0.662,
+          "pdfDocx": 0.777
+        }
+      ],
+      "photoEdgesMm": [
+        [
+          20.108,
+          51.976,
+          46.802,
+          78.787
+        ],
+        [
+          20.579,
+          52.446,
+          46.331,
+          78.434
+        ]
+      ],
+      "maxPhotoEdgeDeltaMm": 0.471,
+      "stationery": {
+        "header": {
+          "pdf": [
+            32,
+            95,
+            88
+          ],
+          "writer": [
+            32,
+            95,
+            87
+          ],
+          "maxRgbDelta": 1
+        },
+        "footer": {
+          "pdf": [
+            135,
+            86,
+            51
+          ],
+          "writer": [
+            135,
+            87,
+            51
+          ],
+          "maxRgbDelta": 1
+        }
+      }
+    },
+    {
+      "case": "unscaled",
+      "pages": 3,
+      "rows": [
+        {
+          "id": "cv.person.name",
+          "text": "Mira Müller",
+          "webPdf": 0.001,
+          "webDocx": 0.504,
+          "pdfDocx": 0.503
+        },
+        {
+          "id": "cv.person.address",
+          "text": "Neue Strasse 7",
+          "webPdf": 0.003,
+          "webDocx": 0.51,
+          "pdfDocx": 0.507
+        },
+        {
+          "id": "cv.person.place",
+          "text": "4535 Hubersdorf",
+          "webPdf": 0.006,
+          "webDocx": 0.516,
+          "pdfDocx": 0.511
+        },
+        {
+          "id": "cv.person.phone",
+          "text": "079 123 45 67",
+          "webPdf": 0.008,
+          "webDocx": 0.522,
+          "pdfDocx": 0.514
+        },
+        {
+          "id": "cv.person.email",
+          "text": "lea.mueller@example.ch",
+          "webPdf": 0.01,
+          "webDocx": 0.529,
+          "pdfDocx": 0.518
+        },
+        {
+          "id": "cv.documentTitle",
+          "text": "Lebenslauf",
+          "webPdf": 0.022,
+          "webDocx": 0.293,
+          "pdfDocx": 0.272
+        },
+        {
+          "id": "cv.person.name",
+          "text": "Mira Müller",
+          "webPdf": 0.026,
+          "webDocx": 1.231,
+          "pdfDocx": 1.206
+        },
+        {
+          "id": "cv.person.subtitle",
+          "text": "3. Sek",
+          "webPdf": 0.033,
+          "webDocx": 0.07,
+          "pdfDocx": 0.07
+        },
+        {
+          "id": "cv.person.geburtsdatum",
+          "text": "Geburtsdatum: 14.03.2010",
+          "webPdf": 0.037,
+          "webDocx": 0.193,
+          "pdfDocx": 0.229
+        },
+        {
+          "id": "cv.person.nationalitaet",
+          "text": "Nationalität: Schweiz",
+          "webPdf": 0.039,
+          "webDocx": 0.191,
+          "pdfDocx": 0.23
+        },
+        {
+          "id": "cv.section.custom:familie.heading",
+          "text": "Familie",
+          "webPdf": 0.044,
+          "webDocx": 1.004,
+          "pdfDocx": 0.961
+        },
+        {
+          "id": "cv.entry.custom:familie:demo-familie.place",
+          "text": "Sohn von Monika Müller, Detailhandelsfachfrau und Peter Müller, Maurer",
+          "webPdf": 0.046,
+          "webDocx": 0.324,
+          "pdfDocx": 0.279
+        },
+        {
+          "id": "cv.entry.custom:familie:demo-familie.description",
+          "text": "Bruder von Aline, 2004, Medizinische Praxisassistentin und Jaro, 2015, Schüler",
+          "webPdf": 0.048,
+          "webDocx": 0.8,
+          "pdfDocx": 0.752
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "text": "Schulbildung",
+          "webPdf": 0.05,
+          "webDocx": 0.991,
+          "pdfDocx": 0.941
+        },
+        {
+          "id": "cv.entry.schule:demo-s1.date",
+          "text": "2023 – heute",
+          "webPdf": 0.053,
+          "webDocx": 1.051,
+          "pdfDocx": 0.999
+        },
+        {
+          "id": "cv.entry.schule:demo-s1.title",
+          "text": "Sekundarschule, Niveau A",
+          "webPdf": 0.052,
+          "webDocx": 0.959,
+          "pdfDocx": 0.906
+        },
+        {
+          "id": "cv.entry.schule:demo-s1.place",
+          "text": "Schulhaus Zentrum, Hubersdorf",
+          "webPdf": 0.055,
+          "webDocx": 0.875,
+          "pdfDocx": 0.82
+        },
+        {
+          "id": "cv.entry.schule:demo-s1.description",
+          "text": "Schwerpunkt Mathematik und Informatik",
+          "webPdf": 0.057,
+          "webDocx": 0.424,
+          "pdfDocx": 0.368
+        },
+        {
+          "id": "cv.entry.schule:demo-s2.date",
+          "text": "2017 – 2023",
+          "webPdf": 0.06,
+          "webDocx": 1.015,
+          "pdfDocx": 0.955
+        },
+        {
+          "id": "cv.entry.schule:demo-s2.title",
+          "text": "Primarschule",
+          "webPdf": 0.059,
+          "webDocx": 0.922,
+          "pdfDocx": 0.863
+        },
+        {
+          "id": "cv.entry.schule:demo-s2.place",
+          "text": "Primarschule Hubersdorf",
+          "webPdf": 0.062,
+          "webDocx": 0.838,
+          "pdfDocx": 0.777
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "text": "Praktika & Schnuppertage",
+          "webPdf": 0.064,
+          "webDocx": 0.607,
+          "pdfDocx": 0.544
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p1.date",
+          "text": "Sept. 2026",
+          "webPdf": 0.066,
+          "webDocx": 0.667,
+          "pdfDocx": 0.601
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p1.title",
+          "text": "Schnupperlehre Informatik",
+          "webPdf": 0.066,
+          "webDocx": 0.575,
+          "pdfDocx": 0.509
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p1.place",
+          "text": "Beispiel AG, Hubersdorf",
+          "webPdf": 0.068,
+          "webDocx": 0.491,
+          "pdfDocx": 0.424
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p1.description",
+          "text": "Support, kleine Automatisierungen mit Python",
+          "webPdf": 0.07,
+          "webDocx": 0.062,
+          "pdfDocx": 0.061
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p2.date",
+          "text": "März 2026",
+          "webPdf": 0.073,
+          "webDocx": 0.63,
+          "pdfDocx": 0.558
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p2.title",
+          "text": "Schnupperlehre Mediamatik",
+          "webPdf": 0.072,
+          "webDocx": 0.538,
+          "pdfDocx": 0.466
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p2.place",
+          "text": "Muster GmbH, Hubersdorf",
+          "webPdf": 0.075,
+          "webDocx": 0.455,
+          "pdfDocx": 0.381
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p2.description",
+          "text": "Website-Pflege, Bildbearbeitung",
+          "webPdf": 0.077,
+          "webDocx": 0.05,
+          "pdfDocx": 0.092
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "text": "Sprachen",
+          "webPdf": 0.079,
+          "webDocx": 0.224,
+          "pdfDocx": 0.147
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l1.name",
+          "text": "Deutsch",
+          "webPdf": 0.081,
+          "webDocx": 0.201,
+          "pdfDocx": 0.281
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l1.level",
+          "text": "Muttersprache",
+          "webPdf": 0.081,
+          "webDocx": 0.2,
+          "pdfDocx": 0.28
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l2.name",
+          "text": "Englisch",
+          "webPdf": 0.083,
+          "webDocx": 0.244,
+          "pdfDocx": 0.326
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l2.level",
+          "text": "Gute Schulkenntnisse (B1)",
+          "webPdf": 0.083,
+          "webDocx": 0.243,
+          "pdfDocx": 0.326
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l3.name",
+          "text": "Französisch",
+          "webPdf": 0.085,
+          "webDocx": 0.287,
+          "pdfDocx": 0.372
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l3.level",
+          "text": "Grundkenntnisse (A2)",
+          "webPdf": 0.085,
+          "webDocx": 0.286,
+          "pdfDocx": 0.371
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "text": "Hobbys & Interessen",
+          "webPdf": 0.088,
+          "webDocx": 0.227,
+          "pdfDocx": 0.313
+        },
+        {
+          "id": "cv.entry.hobbys:0",
+          "text": "Volleyball im Verein",
+          "webPdf": 0.089,
+          "webDocx": 0.736,
+          "pdfDocx": 0.819
+        },
+        {
+          "id": "cv.entry.hobbys:1",
+          "text": "Programmieren kleiner Spiele",
+          "webPdf": 0.092,
+          "webDocx": 0.738,
+          "pdfDocx": 0.823
+        },
+        {
+          "id": "cv.entry.hobbys:2",
+          "text": "Fotografieren",
+          "webPdf": 0.094,
+          "webDocx": 0.74,
+          "pdfDocx": 0.827
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "text": "Stärken",
+          "webPdf": 0.096,
+          "webDocx": 0.228,
+          "pdfDocx": 0.323
+        },
+        {
+          "id": "cv.entry.staerken:0",
+          "text": "Zuverlässig und pünktlich",
+          "webPdf": 0.098,
+          "webDocx": 0.738,
+          "pdfDocx": 0.828
+        },
+        {
+          "id": "cv.entry.staerken:1",
+          "text": "Arbeitet gern im Team",
+          "webPdf": 0.1,
+          "webDocx": 0.74,
+          "pdfDocx": 0.832
+        },
+        {
+          "id": "cv.entry.staerken:2",
+          "text": "Lernt schnell Neues",
+          "webPdf": 0.102,
+          "webDocx": 0.742,
+          "pdfDocx": 0.836
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "text": "Referenzen",
+          "webPdf": 0.104,
+          "webDocx": 0.229,
+          "pdfDocx": 0.332
+        },
+        {
+          "id": "cv.entry.referenzen:demo-r1.name",
+          "text": "Herr Thomas Weber",
+          "webPdf": 0.106,
+          "webDocx": 0.444,
+          "pdfDocx": 0.55
+        },
+        {
+          "id": "cv.entry.referenzen:demo-r1.role",
+          "text": "Klassenlehrer, Schulhaus Zentrum",
+          "webPdf": 0.109,
+          "webDocx": 0.351,
+          "pdfDocx": 0.459
+        },
+        {
+          "id": "cv.entry.referenzen:demo-r1.contact",
+          "text": "079 555 12 34",
+          "webPdf": 0.111,
+          "webDocx": 0.475,
+          "pdfDocx": 0.585
+        }
+      ],
+      "photoEdgesMm": [
+        [
+          20.108,
+          51.976,
+          46.802,
+          78.787
+        ],
+        [
+          20.579,
+          52.446,
+          46.331,
+          78.434
+        ]
+      ],
+      "maxPhotoEdgeDeltaMm": 0.471,
+      "stationery": {
+        "header": {
+          "pdf": [
+            32,
+            95,
+            88
+          ],
+          "writer": [
+            32,
+            95,
+            87
+          ],
+          "maxRgbDelta": 1
+        },
+        "footer": {
+          "pdf": [
+            135,
+            86,
+            51
+          ],
+          "writer": [
+            135,
+            87,
+            51
+          ],
+          "maxRgbDelta": 1
+        }
+      }
+    },
+    {
+      "case": "cv-only",
+      "pages": 1,
+      "rows": [
+        {
+          "id": "cv.person.name",
+          "text": "Mira Müller",
+          "webPdf": 0.001,
+          "webDocx": 0.504,
+          "pdfDocx": 0.503
+        },
+        {
+          "id": "cv.person.address",
+          "text": "Neue Strasse 7",
+          "webPdf": 0.003,
+          "webDocx": 0.51,
+          "pdfDocx": 0.507
+        },
+        {
+          "id": "cv.person.place",
+          "text": "4535 Hubersdorf",
+          "webPdf": 0.006,
+          "webDocx": 0.516,
+          "pdfDocx": 0.511
+        },
+        {
+          "id": "cv.person.phone",
+          "text": "079 123 45 67",
+          "webPdf": 0.008,
+          "webDocx": 0.522,
+          "pdfDocx": 0.514
+        },
+        {
+          "id": "cv.person.email",
+          "text": "lea.mueller@example.ch",
+          "webPdf": 0.01,
+          "webDocx": 0.529,
+          "pdfDocx": 0.518
+        },
+        {
+          "id": "cv.documentTitle",
+          "text": "Lebenslauf",
+          "webPdf": 0.022,
+          "webDocx": 0.293,
+          "pdfDocx": 0.272
+        },
+        {
+          "id": "cv.person.name",
+          "text": "Mira Müller",
+          "webPdf": 0.026,
+          "webDocx": 1.533,
+          "pdfDocx": 1.508
+        },
+        {
+          "id": "cv.person.subtitle",
+          "text": "3. Sek",
+          "webPdf": 0.033,
+          "webDocx": 0.219,
+          "pdfDocx": 0.187
+        },
+        {
+          "id": "cv.person.geburtsdatum",
+          "text": "Geburtsdatum: 14.03.2010",
+          "webPdf": 0.038,
+          "webDocx": 0.206,
+          "pdfDocx": 0.243
+        },
+        {
+          "id": "cv.person.nationalitaet",
+          "text": "Nationalität: Schweiz",
+          "webPdf": 0.04,
+          "webDocx": 0.204,
+          "pdfDocx": 0.244
+        },
+        {
+          "id": "cv.section.custom:familie.heading",
+          "text": "Familie",
+          "webPdf": 0.045,
+          "webDocx": 1.068,
+          "pdfDocx": 1.024
+        },
+        {
+          "id": "cv.entry.custom:familie:demo-familie.place",
+          "text": "Sohn von Monika Müller, Detailhandelsfachfrau und Peter Müller, Maurer",
+          "webPdf": 0.047,
+          "webDocx": 0.702,
+          "pdfDocx": 0.655
+        },
+        {
+          "id": "cv.entry.custom:familie:demo-familie.description",
+          "text": "Bruder von Aline, 2004, Medizinische Praxisassistentin und Jaro, 2015, Schüler",
+          "webPdf": 0.049,
+          "webDocx": 0.533,
+          "pdfDocx": 0.484
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "text": "Schulbildung",
+          "webPdf": 0.052,
+          "webDocx": 1.03,
+          "pdfDocx": 0.979
+        },
+        {
+          "id": "cv.entry.schule:demo-s1.date",
+          "text": "2023 – heute",
+          "webPdf": 0.054,
+          "webDocx": 0.705,
+          "pdfDocx": 0.651
+        },
+        {
+          "id": "cv.entry.schule:demo-s1.title",
+          "text": "Sekundarschule, Niveau A",
+          "webPdf": 0.054,
+          "webDocx": 0.877,
+          "pdfDocx": 0.823
+        },
+        {
+          "id": "cv.entry.schule:demo-s1.place",
+          "text": "Schulhaus Zentrum, Hubersdorf",
+          "webPdf": 0.056,
+          "webDocx": 0.563,
+          "pdfDocx": 0.507
+        },
+        {
+          "id": "cv.entry.schule:demo-s1.description",
+          "text": "Schwerpunkt Mathematik und Informatik",
+          "webPdf": 0.059,
+          "webDocx": 0.807,
+          "pdfDocx": 0.748
+        },
+        {
+          "id": "cv.entry.schule:demo-s2.date",
+          "text": "2017 – 2023",
+          "webPdf": 0.061,
+          "webDocx": 0.673,
+          "pdfDocx": 0.611
+        },
+        {
+          "id": "cv.entry.schule:demo-s2.title",
+          "text": "Primarschule",
+          "webPdf": 0.061,
+          "webDocx": 0.844,
+          "pdfDocx": 0.783
+        },
+        {
+          "id": "cv.entry.schule:demo-s2.place",
+          "text": "Primarschule Hubersdorf",
+          "webPdf": 0.064,
+          "webDocx": 0.53,
+          "pdfDocx": 0.467
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "text": "Praktika & Schnuppertage",
+          "webPdf": 0.066,
+          "webDocx": 0.613,
+          "pdfDocx": 0.547
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p1.date",
+          "text": "Sept. 2026",
+          "webPdf": 0.069,
+          "webDocx": 0.289,
+          "pdfDocx": 0.221
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p1.title",
+          "text": "Schnupperlehre Informatik",
+          "webPdf": 0.068,
+          "webDocx": 0.46,
+          "pdfDocx": 0.392
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p1.place",
+          "text": "Beispiel AG, Hubersdorf",
+          "webPdf": 0.071,
+          "webDocx": 0.151,
+          "pdfDocx": 0.088
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p1.description",
+          "text": "Support, kleine Automatisierungen mit Python",
+          "webPdf": 0.073,
+          "webDocx": 0.391,
+          "pdfDocx": 0.318
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p2.date",
+          "text": "März 2026",
+          "webPdf": 0.076,
+          "webDocx": 0.257,
+          "pdfDocx": 0.182
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p2.title",
+          "text": "Schnupperlehre Mediamatik",
+          "webPdf": 0.076,
+          "webDocx": 0.428,
+          "pdfDocx": 0.353
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p2.place",
+          "text": "Muster GmbH, Hubersdorf",
+          "webPdf": 0.078,
+          "webDocx": 0.121,
+          "pdfDocx": 0.06
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p2.description",
+          "text": "Website-Pflege, Bildbearbeitung",
+          "webPdf": 0.081,
+          "webDocx": 0.358,
+          "pdfDocx": 0.279
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "text": "Sprachen",
+          "webPdf": 0.083,
+          "webDocx": 0.205,
+          "pdfDocx": 0.125
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l1.name",
+          "text": "Deutsch",
+          "webPdf": 0.085,
+          "webDocx": 0.12,
+          "pdfDocx": 0.202
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l1.level",
+          "text": "Muttersprache",
+          "webPdf": 0.085,
+          "webDocx": 0.118,
+          "pdfDocx": 0.201
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l2.name",
+          "text": "Englisch",
+          "webPdf": 0.087,
+          "webDocx": 0.16,
+          "pdfDocx": 0.246
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l2.level",
+          "text": "Gute Schulkenntnisse (B1)",
+          "webPdf": 0.087,
+          "webDocx": 0.159,
+          "pdfDocx": 0.245
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l3.name",
+          "text": "Französisch",
+          "webPdf": 0.09,
+          "webDocx": 0.201,
+          "pdfDocx": 0.29
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l3.level",
+          "text": "Grundkenntnisse (A2)",
+          "webPdf": 0.09,
+          "webDocx": 0.2,
+          "pdfDocx": 0.289
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "text": "Hobbys & Interessen",
+          "webPdf": 0.092,
+          "webDocx": 0.273,
+          "pdfDocx": 0.365
+        },
+        {
+          "id": "cv.entry.hobbys:0",
+          "text": "Volleyball im Verein",
+          "webPdf": 0.094,
+          "webDocx": 0.62,
+          "pdfDocx": 0.715
+        },
+        {
+          "id": "cv.entry.hobbys:1",
+          "text": "Programmieren kleiner Spiele",
+          "webPdf": 0.097,
+          "webDocx": 0.617,
+          "pdfDocx": 0.713
+        },
+        {
+          "id": "cv.entry.hobbys:2",
+          "text": "Fotografieren",
+          "webPdf": 0.099,
+          "webDocx": 0.614,
+          "pdfDocx": 0.712
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "text": "Stärken",
+          "webPdf": 0.101,
+          "webDocx": 0.29,
+          "pdfDocx": 0.391
+        },
+        {
+          "id": "cv.entry.staerken:0",
+          "text": "Zuverlässig und pünktlich",
+          "webPdf": 0.103,
+          "webDocx": 0.638,
+          "pdfDocx": 0.741
+        },
+        {
+          "id": "cv.entry.staerken:1",
+          "text": "Arbeitet gern im Team",
+          "webPdf": 0.106,
+          "webDocx": 0.634,
+          "pdfDocx": 0.74
+        },
+        {
+          "id": "cv.entry.staerken:2",
+          "text": "Lernt schnell Neues",
+          "webPdf": 0.108,
+          "webDocx": 0.631,
+          "pdfDocx": 0.739
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "text": "Referenzen",
+          "webPdf": 0.111,
+          "webDocx": 0.308,
+          "pdfDocx": 0.417
+        },
+        {
+          "id": "cv.entry.referenzen:demo-r1.name",
+          "text": "Herr Thomas Weber",
+          "webPdf": 0.113,
+          "webDocx": 0.438,
+          "pdfDocx": 0.55
+        },
+        {
+          "id": "cv.entry.referenzen:demo-r1.role",
+          "text": "Klassenlehrer, Schulhaus Zentrum",
+          "webPdf": 0.115,
+          "webDocx": 0.77,
+          "pdfDocx": 0.885
+        },
+        {
+          "id": "cv.entry.referenzen:demo-r1.contact",
+          "text": "079 555 12 34",
+          "webPdf": 0.117,
+          "webDocx": 0.897,
+          "pdfDocx": 1.014
+        }
+      ],
+      "photoEdgesMm": [
+        [
+          20.108,
+          51.976,
+          46.802,
+          78.787
+        ],
+        [
+          20.579,
+          52.446,
+          46.331,
+          78.434
+        ]
+      ],
+      "maxPhotoEdgeDeltaMm": 0.471,
+      "stationery": {
+        "header": {
+          "pdf": [
+            32,
+            95,
+            88
+          ],
+          "writer": [
+            32,
+            95,
+            87
+          ],
+          "maxRgbDelta": 1
+        },
+        "footer": {
+          "pdf": [
+            135,
+            86,
+            51
+          ],
+          "writer": [
+            135,
+            87,
+            51
+          ],
+          "maxRgbDelta": 1
+        }
+      }
+    }
+  ],
+  "ui": {
+    "viewportWidths": [
+      390,
+      768,
+      1280
+    ],
+    "selectiveAndAll": true,
+    "cancel": true,
+    "history": true,
+    "siblingsPreserved": true,
+    "fullTransferWebPdfWriterPages": [
+      3,
+      3,
+      3
+    ]
+  },
+  "unitTests": 44,
+  "canonical": {
+    "compact": {
+      "dossiers": 38,
+      "samePages": 38,
+      "perTemplateCountsUnchanged": true,
+      "total": 1938,
+      "passes": {
+        "web_pdf": 1938,
+        "web_docx": 1938,
+        "pdf_docx": 1938
+      },
+      "cases": {
+        "aurora": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "blockig": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "brief": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "citrus": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "colorful": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "cove": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "diagonal": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "edel": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "edelDark": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "edge": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "forestFlow": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "freundlich": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "gallery": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "glow": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "horizon": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "human": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "klassisch": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "ledger": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "modern": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "monoLuxe": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "neon": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "orbit": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "pastell": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "prism": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "ribbon": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "serioes": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "sonne": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "studio": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "studio2": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "studio3": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "sunrise": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "terracotta": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "verlauf": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "verlauf2": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "verlauf3": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "violetPulse": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "warm2": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "welle": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        }
+      }
+    },
+    "contact": {
+      "dossiers": 38,
+      "samePages": 38,
+      "perTemplateCountsUnchanged": true,
+      "total": 1938,
+      "passes": {
+        "web_pdf": 1938,
+        "web_docx": 1937,
+        "pdf_docx": 1937
+      },
+      "cases": {
+        "aurora": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "blockig": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "brief": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "citrus": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "colorful": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "cove": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "diagonal": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "edel": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "edelDark": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "edge": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "forestFlow": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "freundlich": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "gallery": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "glow": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "horizon": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "human": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "klassisch": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "ledger": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "modern": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "monoLuxe": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 50,
+          "pdf_docx": 50
+        },
+        "neon": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "orbit": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "pastell": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "prism": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "ribbon": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "serioes": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "sonne": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "studio": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "studio2": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "studio3": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "sunrise": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "terracotta": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "verlauf": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "verlauf2": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "verlauf3": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "violetPulse": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "warm2": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        "welle": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "rows": 51,
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        }
+      }
+    }
+  },
+  "regression284": {
+    "case": "regression284-full",
+    "pages": 5,
+    "nativePictureCount": 8,
+    "paragraphs": [
+      {
+        "label": "Abschnitt 1.",
+        "page": 2,
+        "webPdf": 1.565,
+        "webDocx": 0.724,
+        "pdfDocx": 0.843
+      },
+      {
+        "label": "Abschnitt 2.",
+        "page": 2,
+        "webPdf": 1.58,
+        "webDocx": 0.652,
+        "pdfDocx": 0.93
+      },
+      {
+        "label": "Abschnitt 3.",
+        "page": 2,
+        "webPdf": 1.59,
+        "webDocx": 0.604,
+        "pdfDocx": 0.988
+      },
+      {
+        "label": "Abschnitt 4.",
+        "page": 2,
+        "webPdf": 1.598,
+        "webDocx": 0.568,
+        "pdfDocx": 1.032
+      },
+      {
+        "label": "Abschnitt 5.",
+        "page": 2,
+        "webPdf": 1.606,
+        "webDocx": 0.532,
+        "pdfDocx": 1.076
+      },
+      {
+        "label": "Abschnitt 6.",
+        "page": 2,
+        "webPdf": 1.613,
+        "webDocx": 0.496,
+        "pdfDocx": 1.119
+      },
+      {
+        "label": "Abschnitt 7.",
+        "page": 2,
+        "webPdf": 1.621,
+        "webDocx": 0.46,
+        "pdfDocx": 1.163
+      },
+      {
+        "label": "Abschnitt 8.",
+        "page": 2,
+        "webPdf": 1.629,
+        "webDocx": 0.424,
+        "pdfDocx": 1.207
+      },
+      {
+        "label": "Abschnitt 9.",
+        "page": 3,
+        "webPdf": 1.544,
+        "webDocx": 1.066,
+        "pdfDocx": 0.479
+      },
+      {
+        "label": "Abschnitt 10.",
+        "page": 3,
+        "webPdf": 1.551,
+        "webDocx": 1.03,
+        "pdfDocx": 0.523
+      },
+      {
+        "label": "Abschnitt 11.",
+        "page": 3,
+        "webPdf": 1.559,
+        "webDocx": 0.994,
+        "pdfDocx": 0.567
+      },
+      {
+        "label": "Abschnitt 12.",
+        "page": 3,
+        "webPdf": 1.567,
+        "webDocx": 0.958,
+        "pdfDocx": 0.61
+      },
+      {
+        "label": "Abschnitt 13.",
+        "page": 3,
+        "webPdf": 1.574,
+        "webDocx": 0.922,
+        "pdfDocx": 0.654
+      },
+      {
+        "label": "Abschnitt 14.",
+        "page": 3,
+        "webPdf": 1.582,
+        "webDocx": 0.886,
+        "pdfDocx": 0.698
+      },
+      {
+        "label": "Abschnitt 15.",
+        "page": 3,
+        "webPdf": 1.59,
+        "webDocx": 0.85,
+        "pdfDocx": 0.741
+      },
+      {
+        "label": "Abschnitt 16.",
+        "page": 3,
+        "webPdf": 1.597,
+        "webDocx": 0.814,
+        "pdfDocx": 0.785
+      },
+      {
+        "label": "Abschnitt 17.",
+        "page": 3,
+        "webPdf": 1.605,
+        "webDocx": 0.778,
+        "pdfDocx": 0.829
+      }
+    ],
+    "images": [
+      {
+        "page": 1,
+        "id": "custom-1798065967951-2",
+        "pdfBoxMm": [
+          149.049,
+          114.653,
+          173.038,
+          138.642
+        ],
+        "writerBoxMm": [
+          149.401,
+          115.006,
+          172.685,
+          138.289
+        ],
+        "maxEdgeDeltaMm": 0.353
+      },
+      {
+        "page": 1,
+        "id": "custom-1798065975183-8",
+        "pdfBoxMm": [
+          128.058,
+          192.969,
+          152.753,
+          212.725
+        ],
+        "writerBoxMm": [
+          128.411,
+          193.322,
+          152.4,
+          212.372
+        ],
+        "maxEdgeDeltaMm": 0.353
+      },
+      {
+        "page": 2,
+        "id": "qa-flow-0",
+        "pdfBoxMm": [
+          31.926,
+          129.646,
+          62.794,
+          160.337
+        ],
+        "writerBoxMm": [
+          31.926,
+          129.293,
+          62.794,
+          160.161
+        ],
+        "maxEdgeDeltaMm": 0.353
+      },
+      {
+        "page": 2,
+        "id": "qa-flow-1",
+        "pdfBoxMm": [
+          146.05,
+          133.526,
+          180.799,
+          156.633
+        ],
+        "writerBoxMm": [
+          145.874,
+          133.174,
+          180.799,
+          156.457
+        ],
+        "maxEdgeDeltaMm": 0.352
+      },
+      {
+        "page": 4,
+        "id": "custom-1798065968178-2",
+        "pdfBoxMm": [
+          138.112,
+          204.964,
+          161.749,
+          228.776
+        ],
+        "writerBoxMm": [
+          138.289,
+          205.317,
+          161.396,
+          228.424
+        ],
+        "maxEdgeDeltaMm": 0.353
+      },
+      {
+        "page": 5,
+        "id": "custom-1798065975379-8",
+        "pdfBoxMm": [
+          52.035,
+          230.011,
+          76.729,
+          249.59
+        ],
+        "writerBoxMm": [
+          52.387,
+          230.364,
+          76.376,
+          249.414
+        ],
+        "maxEdgeDeltaMm": 0.353
+      }
+    ],
+    "stationery": [
+      {
+        "page": 2,
+        "role": "header",
+        "maxRgbDelta": 1
+      },
+      {
+        "page": 2,
+        "role": "footer",
+        "maxRgbDelta": 0
+      },
+      {
+        "page": 3,
+        "role": "header",
+        "maxRgbDelta": 1
+      },
+      {
+        "page": 3,
+        "role": "footer",
+        "maxRgbDelta": 0
+      }
+    ]
+  }
+}

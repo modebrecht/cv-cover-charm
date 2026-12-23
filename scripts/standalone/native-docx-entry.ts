@@ -483,17 +483,18 @@ function matchNativePlainStationeryPaint(part:DocumentPart,letter:PlainStationer
 function matchNativeCitrusCvPaint(
   part:DocumentPart,
   surface:Extract<NonNullable<ReturnType<typeof supportedAuthoredCv>>,{template:"citrus"}>,
+  allowMixed=false,
 ) {
   const [opening,next]=surface.chromePages;
   const {chrome,citrusChrome,geometry}=opening;
   const compact=geometry.effectiveHeaderMode==="compact";
-  if (!citrusChrome || !next || (!chrome.headerDifferentFirstPage && [opening,next].some(page=>page.geometry.effectiveHeaderMode!==(compact ? "compact" : "contact") ||
+  if ((!citrusChrome&&!allowMixed) || !next || (!chrome.headerDifferentFirstPage && [opening,next].some(page=>page.geometry.effectiveHeaderMode!==(compact ? "compact" : "contact") ||
       (!compact && page.headerHeight!==32 && !customContactHeader(chrome)))) || chrome.borderEnabled ||
       chrome.headerBackgroundColor || chrome.headerGradientColor ||
       (!customFooterGeometry(chrome)&&(chrome.footerBackgroundColor || chrome.footerGradientColor || geometry.effectiveFooterMode!=="compact")) || (!compact && !part.firstHeader)) return;
   const hex=(value:string)=>value.replace(/^#/,"").toUpperCase();
   const {widthMm,heightMm}=part.page, head=opening.headerHeight;
-  const {primary,secondary,paper,ink}=citrusChrome;
+  const {primary,secondary,paper,ink}=citrusChrome??{primary:opening.header,secondary:opening.footer,paper:surface.palette.paper,ink:opening.headerInk};
   const shape=(id:string,layer:number,xMm:number,yMm:number,widthMm:number,heightMm:number,
     fill:DecorativeShape["fill"],extra:Partial<DecorativeShape>={}):DecorativeShape=>({
       kind:"decorative-shape",id:"cv.standalone.citrus."+id,semanticText:false,shape:"rect",
@@ -518,6 +519,7 @@ function matchNativeCitrusCvPaint(
     ...((chrome.headerDifferentFirstPage?[{model:opening,repeat:"first" as const},{model:next,repeat:"continuation" as const}]:[{model:opening,repeat:undefined}]).flatMap(({model,repeat})=>{
       const h=model.headerHeight;if(model.geometry.effectiveHeaderMode==="none"||h<=0)return [];
       const extra=repeat?{repeat}:{};
+      if(!citrusChrome)return [shape("masthead",3,0,0,widthMm,h,{color:hex(model.header),...(model.chrome.headerGradientColor?{endColor:hex(model.chrome.headerGradientColor),angleDeg:90}:{})},extra)];
       return [
         shape("masthead"+(repeat?"."+repeat:""),3,0,0,widthMm,h,{color:hex(primary),angleDeg:112,stops:[
           {color:hex(primary),offsetPct:0},{color:hex(primary),offsetPct:48},{color:hex(secondary),offsetPct:100},
@@ -528,14 +530,14 @@ function matchNativeCitrusCvPaint(
     })),
     ...(footerHeight>0&&geometry.effectiveFooterMode==="compact"?[
       shape("footer",5,0,heightMm-footerHeight,widthMm,footerHeight,
-        {color:hex(secondary),endColor:hex(primary),angleDeg:90}),
-      shape("footer-edge",6,0,heightMm-footerHeight,widthMm,.35,
-        {color:hex(paper)},{opacity:.48}),
+        citrusChrome?{color:hex(secondary),endColor:hex(primary),angleDeg:90}:{color:hex(opening.footer)}),
+      ...(citrusChrome?[shape("footer-edge",6,0,heightMm-footerHeight,widthMm,.35,
+        {color:hex(paper)},{opacity:.48})]:[]),
     ]:[]),
   ];
   for (const row of new Set([...part.header,...(part.firstHeader??[])]))
     for (const run of row.runs) run.style={...run.style,color:hex(chrome.headerTextColor ?? ink)};
-  if (!opening.chromeContent.footerTitle?.trim() && !opening.chromeContent.footerText?.trim()) {
+  if (citrusChrome && !opening.chromeContent.footerTitle?.trim() && !opening.chromeContent.footerText?.trim()) {
     part.footer=[];
     if (part.firstFooter) part.firstFooter=[];
   }
@@ -841,9 +843,10 @@ function matchHorizonNativeRubrics(part:DocumentPart,
 function addClassicRubricRules(
   part:DocumentPart,
   surface:Extract<NonNullable<ReturnType<typeof supportedAuthoredCv>>,{template:"citrus"|"brief"|"modern"|"serioes"|"human"|"warm2"|"horizon"|"orbit"|"diagonal"|"violetPulse"|"ribbon"|"cove"|"sunrise"|"ledger"|"prism"|"gallery"|"edge"|"colorful"|"studio3"|"studio2"|"forestFlow"|"aurora"|"monoLuxe"|"glow"|"terracotta"|"neon"|"verlauf"|"verlauf2"|"verlauf3"|"klassisch"|"freundlich"|"edel"|"edelDark"|"blockig"|"welle"|"pastell"|"sonne"|"studio"}>,
+  allowScaled=false,
 ) {
   if (surface.headingRule!=="full" || surface.rubric.pill || surface.sectionTitle.italic ||
-      surface.sectionTitle.underline || surface.sectionTitle.color || surface.headingScale!==1) return false;
+      surface.sectionTitle.underline || surface.sectionTitle.color || (!allowScaled&&surface.headingScale!==1)) return false;
   const context=document.createElement("canvas").getContext("2d");
   if (!context) return false;
   const color=(["freundlich","sonne"].includes(surface.template) ? "#1f2937" : surface.template==="neon" ? "#a995c4" : surface.template==="forestFlow" ? surface.forestRubricInk : surface.palette.accent).replace(/^#/,"").toUpperCase();
@@ -878,7 +881,8 @@ type LetterRoleWitness={region:{x:number;y:number;w:number;h:number;bottomMm?:nu
 type ContactHeaderBox={x:number;y:number;w:number;h:number;fontSizePt:number;lineHeightPt:number;text:string;rows:string[]};
 type CvMeasuredStory={left:number;right:number;top:number;bottom:number;rubrics:{key:string;rows:{index:number;title:string}[]}[]};
 type CvMeasuredFlow={main:CvMeasuredStory|null;side:CvMeasuredStory|null}[];
-type ContactHeaderWitness=Partial<Record<"cv"|"letter",(ContactHeaderBox|null)[]>> & {cvSeam?:{key:string;index:number;titles:string[];whole?:boolean;heading?:string};sidebarSeam?:{key:string;lastRow:number;lastEnd:number;nextEnd:number};cvFlow?:CvMeasuredFlow;cvPhoto?:{x:number;y:number;w:number;h:number};letterImages?:{id:string;x:number;y:number;w:number;h:number}[]};
+type ScaledCitrusField={id:string;text:string;x:number;y:number;w:number;h:number;pt:number;lh:number;bold:boolean;italic:boolean;underline:boolean;color:string;caps:boolean;trackingPt:number;before:number;after:number;lines:number};
+type ContactHeaderWitness=Partial<Record<"cv"|"letter",(ContactHeaderBox|null)[]>> & {cvCitrusFields?:ScaledCitrusField[];cvSeam?:{key:string;index:number;titles:string[];whole?:boolean;heading?:string};sidebarSeam?:{key:string;lastRow:number;lastEnd:number;nextEnd:number};cvFlow?:CvMeasuredFlow;cvPhoto?:{x:number;y:number;w:number;h:number};letterImages?:{id:string;x:number;y:number;w:number;h:number}[]};
 function customHeaderGeometry(o:ReturnType<typeof normalizeDossierChromeState>["shared"]){
   return !!o.headerDifferentFirstPage||!!o.headerContentOffsetYMm||(o.headerMode==="compact"?![4,12].includes(o.headerGapMm??12):(o.headerGapMm??12)!==12)||(o.headerHeightMm!=null&&o.headerHeightMm!==(o.headerMode==="compact"?4:o.headerTextLayout==="inline"?26:32));
 }
@@ -891,7 +895,10 @@ export function needsStandaloneContactHeaders(project:any):boolean {
   const c=standaloneChromeState(project);
   const raw=project.cv?.portableState;
   const customAutoSide=raw?.photoPlacement?.mode==="right"||raw?.photoPlacement?.mode==="left"||raw?.infoPosition==="mirrored"||raw?.mirrored===true;
-  return !!project.letter?.data?.images?.some((i:any)=>["left","right","free"].includes(i.placement)) || !!customAutoSide || !!normalizeDossierPageMarginsState(project.pageMargins).cv || project.cv?.portableState?.continuationTopMarginMm!=null || project.cv?.portableState?.continuationGapMm!=null || (c.sync?customContactHeader(c.shared)||customFooterGeometry(c.shared):customContactHeader(c.cv)||customContactHeader(c.letter)||customFooterGeometry(c.cv)||customFooterGeometry(c.letter));
+  const scaledCitrus=project.cv?.design?.template==="citrus"&&(
+    ["bodyScale","headingScale","titleScale"].some(k=>(project.cv.design[k]??1)!==1)||
+    ["untertitel","nationalitaet","geburtsort","heimatort"].some(k=>!!project.cv.data?.person?.[k]?.trim()));
+  return scaledCitrus || !!project.letter?.data?.images?.some((i:any)=>["left","right","free"].includes(i.placement)) || !!customAutoSide || !!normalizeDossierPageMarginsState(project.pageMargins).cv || project.cv?.portableState?.continuationTopMarginMm!=null || project.cv?.portableState?.continuationGapMm!=null || (c.sync?customContactHeader(c.shared)||customFooterGeometry(c.shared):customContactHeader(c.cv)||customContactHeader(c.letter)||customFooterGeometry(c.cv)||customFooterGeometry(c.letter));
 }
 function projectCustomContactHeader(part:DocumentPart,opening:any,witnesses:(ContactHeaderBox|null)[]|undefined,force=false) {
   const o=opening.chrome;
@@ -2940,6 +2947,14 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     }
     briefRubricRules=addClassicRubricRules(cv,plainCv);
   }
+  const scaledCitrusFields=source.cv.design.template==="citrus"&&
+    ([cvDesign.bodyScale,cvDesign.headingScale,cvDesign.titleScale].some(v=>(v??1)!==1)||
+      [data.person.untertitel,data.person.nationalitaet,data.person.geburtsort,data.person.heimatort].some(v=>!!v?.trim()))&&
+    !source.settings.margins?.cv&&!freeCv&&!source.cv.design.useElements&&
+    !Object.keys(source.settings.fieldStyles??{}).some(id=>id.startsWith("cv."))&&
+    contactHeaderWitness?.cvCitrusFields?.every(f=>f.lines===1&&Number.isFinite(f.lh)&&Number.isFinite(f.pt))?
+      contactHeaderWitness.cvCitrusFields:undefined;
+  let citrusMeasured=false;
   let citrusRubricSurface:Parameters<typeof addCitrusRubricRules>[1] | undefined;
   if (source.cv.design.template==="citrus" && cvSectionOrder(data)[0]==="person") {
     const surface=supportedAuthoredCv(project);
@@ -2992,6 +3007,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       // Reserve only the actual three rendered rows, not the precursor's
       // five separate lines. The browser positions the portrait at this edge.
       const canGroup=opening.headerHeight===32 &&
+        (!scaledCitrusFields||contactHeaderWitness?.cv?.[0]?.rows.length===3) &&
         !Object.keys(source.settings.fieldStyles ?? {}).some(id=>id.startsWith("cv."));
       const calibratePortrait=canGroup && surface.tighterHeader && !!data.person.foto &&
         !surface.bodyContact.length && surface.personalInfo.length===1 &&
@@ -3210,6 +3226,96 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       }
     }
   }
+  // A customised Classic Citrus with extra identity rows must not fall
+  // back to the generic Word paragraph rhythm. Use the actual one-page
+  // browser fields only when each semantic field is mapped exactly once and
+  // every field fits a single source line. Other flows remain adaptive.
+  if(scaledCitrusFields?.length&&cv.layout.mode==="classic"&&(!part||part==="cv")){
+    const surf=supportedAuthoredCv(project);
+    const fields=new Map(scaledCitrusFields.map(f=>[f.id,f]));
+    const paragraph=(id:string)=>walkBlocks(cv.blocks).find((p):p is Paragraph=>p.kind==="paragraph"&&p.id===id);
+    const photo=cv.blocks.find((b):b is ImageBlock=>b.kind==="image"&&b.id==="cv.person.photo"),person=cv.blocks.find(b=>b.kind==="section"&&b.id==="cv.section.person");
+    const title=paragraph("cv.documentTitle"),name=paragraph("cv.person.name"),subtitle=paragraph("cv.person.subtitle");
+    const identity=[title,name,subtitle].filter((p):p is Paragraph=>!!p),detail=person?.kind==="section"?person.blocks.find(b=>b.kind==="table"&&b.id==="cv.person.details"):undefined;
+    const norm=(v:string)=>v.replace(/\s+/g,"").trim();
+    const matches=(p:Paragraph,f:ScaledCitrusField)=>norm(p.runs.map(r=>r.text).join(""))===norm(f.text);
+    const pairs=detail?.kind==="table"?detail.rows.map(row=>{
+      if(row.cells.length!==2||row.cells.some(cell=>cell.length!==1))return null;
+      const [left,right]=row.cells.flat();return left?.kind==="paragraph"&&right?.kind==="paragraph"&&fields.has(right.id)&&
+        norm(left.runs.map(r=>r.text).join("")+" "+right.runs.map(r=>r.text).join(""))===norm(fields.get(right.id)!.text)?{left,right,f:fields.get(right.id)!}:null;
+    }):[];
+    const textFields=walkBlocks(cv.blocks).filter((b):b is Paragraph=>b.kind==="paragraph"&&!b.id.startsWith("cv.person."));
+    const accounted=new Set([...textFields,...identity,...pairs.flatMap(pair=>pair?[pair.right]:[])].map(p=>p.id));
+    const regular=!!surf&&"mainText" in surf&&surf.template==="citrus"&&
+      surf.chromePages[0].geometry.effectiveHeaderMode==="contact"&&
+      !customContactHeader(surf.chromePages[0].chrome)&&!customFooterGeometry(surf.chromePages[0].chrome)&&
+      !surf.chromePages[0].chromeContent.headerTitle&&!surf.chromePages[0].chromeContent.headerText&&
+      !surf.chromePages[0].chromeContent.footerTitle&&!surf.chromePages[0].chromeContent.footerText&&
+      !surf.rubric.pill&&!surf.rubric.horizontalMm&&!surf.rubric.contentIndentMm&&surf.sectionGap==null&&
+      !Object.values(surf.sectionTitle).some(v=>v!=null)&&normalizeCvPhotoPlacement(source.settings.cvPhotoPlacement).mode==="auto";
+    const valid=regular&&!!photo&&photo.placement==="left"&&person?.kind==="section"&&
+      !!detail&&pairs.length>0&&pairs.every(Boolean)&&person.blocks.length===1&&
+      !!title&&!!name&&identity.every(p=>fields.has(p.id)&&matches(p,fields.get(p.id)!))&&
+      textFields.every(p=>fields.has(p.id)&&matches(p,fields.get(p.id)!))&&
+      fields.size===scaledCitrusFields.length&&fields.size===accounted.size&&
+      [...fields.keys()].every(id=>accounted.has(id));
+    if(valid&&surf&&"mainText" in surf&&person?.kind==="section"&&photo&&title&&name&&detail?.kind==="table"){
+      const set=(p:Paragraph,f:ScaledCitrusField)=>{
+        p.beforeMm=f.before;p.afterMm=f.after;p.lineHeight=1;
+        // Same physical font and line pitch as Web, not a smaller font.
+        p.exactLineHeightPt=Math.max(f.lh,f.pt);delete p.minimumLineHeightPt;delete p.fontLineHeightFactor;
+        for(const r of p.runs)r.style={...r.style,sizePt:f.pt,bold:f.bold,italic:f.italic,underline:f.underline,color:cssFooterRgb(f.color)??r.style.color,allCaps:f.caps,trackingPt:f.trackingPt};
+        if(p.list){p.listIndentMm=3.66;p.listMarkerStyle={color:nativeHex(surf.palette.accent,"974450"),bold:false};}
+      };
+      for(const p of textFields)set(p,fields.get(p.id)!);
+      for(const p of identity)set(p,fields.get(p.id)!);
+      // Rebuild the legacy two-column labels as real editable field runs,
+      // matching Citrus's stacked contact lines without a separate block.
+      const details=pairs.map(pair=>{
+        const {left,right,f}=pair!;
+        const p:Paragraph={...right,id:right.id+".row",runs:[
+          ...left.runs.map(r=>({...r,fieldId:left.id})),{id:right.id+".space",text:" ",style:right.runs[0].style},
+          ...right.runs.map(r=>({...r,fieldId:right.id}))]};
+        set(p,f);return p;
+      });
+      person.blocks=details;
+      const allIdentity=[...identity,...details];
+      for(let i=0;i<allIdentity.length;i++){
+        const p=allIdentity[i],f=fields.get(p.id.replace(/\.row$/,""))!;
+        const next=allIdentity[i+1],n=next?fields.get(next.id.replace(/\.row$/,"")):undefined;
+        if(n)p.afterMm=Math.max(0,n.y-f.y-p.exactLineHeightPt!*25.4/72);
+        else{
+          const first=textFields.find(q=>q.role==="heading"&&q.id!=="cv.documentTitle");
+          if(first){const target=fields.get(first.id)!;p.afterMm=Math.max(0,target.y-f.y-p.exactLineHeightPt!*25.4/72-first.beforeMm);}
+        }
+      }
+      // The centred portrait begins at the body top, while the compact
+      // title is lifted relative to it in the browser.
+      cv.page.margins.top=Math.max(0,fields.get(title.id)!.y);
+      delete cv.layout.pagination;
+      photo.yMm=Math.max(0,(contactHeaderWitness?.cvPhoto?.y??surf.mainText.topMm)-cv.page.margins.top);
+      photo.gapMm=Math.max(0,surf.photo.gapMm-(photo.frame?.borderWidthMm??0));
+      for(const p of details)p.indentMm=Math.max(0,fields.get(p.id.replace(/\.row$/,""))!.x-cv.page.margins.left);
+      for(const row of walkBlocks(cv.blocks))if(row.kind==="table"&&row.rows.length===1&&row.columnWidthsMm?.length===2){
+        const rail=row.id.endsWith(".dateRail")?citrusDateRailMm:row.id.endsWith(".languageRow")?{label:citrusLanguageRailMm.label+3.5,gap:citrusLanguageRailMm.gap-3.5}:undefined;
+        if(rail){row.columnWidthsMm=[rail.label,null];for(const field of row.rows[0].cells[1])if(field.kind==="paragraph")field.indentMm=rail.gap;}
+      }
+      // The one-reference row already fills the width; avoid redundant
+      // native table boundary paragraphs.
+      for(const section of cv.blocks)if(section.kind==="section"&&section.id==="cv.section.referenzen")
+        section.blocks=section.blocks.flatMap(b=>b.kind==="table"&&b.rows.length===1&&b.rows[0].cells.length===1?b.rows[0].cells[0]:[b]);
+      matchNativeCitrusCvPaint(cv,surf,true);
+      if(!surf.chromePages[0].citrusChrome){
+        cv.page.footerDistanceMm=0;
+        for(const rows of new Set([cv.footer,cv.firstFooter??[]]))for(const p of rows){
+          p.beforeMm=0;p.afterMm=0;p.exactLineHeightPt=9;p.lineHeight=1;
+          for(const r of p.runs)r.style.color=nativeHex(surf.chromePages[0].footerInk,"FFFFFF");
+        }
+      }
+      citrusMeasured=true;
+      citrusRubricSurface=surf;
+    }
+  }
   if(sharedSidebar) {
     const plan = sidebarPlan(data);
     const sidebar = cv.blocks.find(block=>block.kind==="table" && block.id==="cv.sidebar");
@@ -3379,7 +3485,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       reserve(cv.firstFooter ?? [],footerDistanceMm));
   }
   if (citrusRubricSurface) matchCitrusNativeLabels(cv,citrusRubricSurface,cvDesign);
-  const citrusRubricRules=citrusRubricSurface ? addClassicRubricRules(cv,citrusRubricSurface) : false;
+  const citrusRubricRules=citrusRubricSurface ? addClassicRubricRules(cv,citrusRubricSurface,citrusMeasured) : false;
   if (["studio3","studio2"].includes(source.cover.template) && coverMetrics) {
     const shapes=model.cover.headerShapes ?? [];
     const frame=shapes.filter(shape=>["cover.photo.mat","cover.photo.placeholder-paint"].includes(shape.id));
@@ -4058,7 +4164,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   }
   // Citrus has its own Classic path. Leave the contact masthead and
   // body origin intact; tighten the default school rubric lead slightly.
-  if (citrusRubricSurface && citrusRubricSurface.chromePages[0].geometry.effectiveHeaderMode==="contact" &&
+  if (citrusRubricSurface && !citrusMeasured && citrusRubricSurface.chromePages[0].geometry.effectiveHeaderMode==="contact" &&
       !citrusRubricSurface.chromePages[0].chrome.headerDifferentFirstPage &&
       !citrusRubricSurface.rubric.pill && !Object.keys(source.settings.fieldStyles??{}).some(id=>id.startsWith("cv."))) {
     const school=cv.blocks.find(b=>b.kind==="section" && b.id==="cv.section.schule");
@@ -4423,7 +4529,14 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   if(contactHeaderWitness){
     const opening=chromeOpening;
     if((!part||part==="cv")&&opening){
-      projectCustomContactHeader(model.cv,opening,contactHeaderWitness.cv,projectCvFlow);
+      projectCustomContactHeader(model.cv,opening,contactHeaderWitness.cv,projectCvFlow||citrusMeasured);
+      if(citrusMeasured&&contactHeaderWitness.cv?.[0]){
+        const h=contactHeaderWitness.cv[0];
+        for(const rows of new Set([model.cv.header,model.cv.firstHeader??[]]))for(const p of rows){
+          p.exactLineHeightPt=h.lineHeightPt;delete p.minimumLineHeightPt;p.beforeMm=0;p.afterMm=0;
+        }
+        model.cv.page.headerDistanceMm=Math.max(0,h.y);
+      }
       // Word expands a small recurring top margin to fit the opening header.
       // The first-only lead must not reserve that same physical height twice.
       const first=contactHeaderWitness.cv?.[0],native=model.cv;
