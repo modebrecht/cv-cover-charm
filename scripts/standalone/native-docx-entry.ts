@@ -2997,6 +2997,110 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       briefRubricRules=addClassicRubricRules(cv,plainCv)||briefRubricRules;
     }
   }
+  // Compact variants use the same editable flow as their browser header:
+  // reserve a measured contact column rather than a half-width Word table,
+  // and keep the birth date on the regular contact-row baseline.
+  if (plainCv && ["welle","klassisch","prism","verlauf2","verlauf3","horizon","diagonal","violetPulse","edelDark"].includes(plainCv.template) &&
+      plainCv.chromePages[0].geometry.effectiveHeaderMode==="compact" &&
+      plainCv.chromePages[1].geometry.effectiveHeaderMode==="compact" &&
+      ["compact","none"].includes(plainCv.chromePages[0].geometry.effectiveFooterMode) &&
+      !plainCv.chromePages[0].chromeContent.headerTitle && !plainCv.chromePages[0].chromeContent.headerText &&
+      !plainCv.chromePages[0].chromeContent.footerTitle && !plainCv.chromePages[0].chromeContent.footerText &&
+      normalizeCvPhotoPlacement(source.settings.cvPhotoPlacement).mode==="auto" &&
+      !plainCv.chromePages[0].chrome.headerDifferentFirstPage && !plainCv.chromePages[0].chrome.borderEnabled &&
+      !source.settings.margins?.cv && source.settings.cvContinuationTopMarginMm===undefined &&
+      !Object.keys(source.settings.fieldStyles??{}).some(id=>id.startsWith("cv.")) && !Object.keys(source.cv.elementStyles??{}).length &&
+      plainCv.bodyScale===1 && plainCv.headingScale===1 && plainCv.sectionGap==null &&
+      !plainCv.rubric.pill && !plainCv.rubric.horizontalOverride && !plainCv.rubric.contentIndentOverride &&
+      !Object.values(plainCv.sectionTitle).some(v=>v!=null) && !source.cv.design.useElements &&
+      !Object.values(plainCv.docTitleStyle).some(v=>v!=null) && !Object.keys(plainCv.nameStyle??{}).length &&
+      plainCv.titleSizePx===CV_DOC_TITLE_DEFAULTS.fontSizePx && plainCv.titleGapPx===CV_DOC_TITLE_DEFAULTS.marginBottomPx &&
+      plainCv.personalInfoAligned && plainCv.contactVisible && !source.cv.data.person.untertitel &&
+      Array.from([source.cv.data.person.vorname,source.cv.data.person.nachname].filter(Boolean).join(" ")).length<=27) {
+    const t=plainCv.template;
+    const serif=["welle","klassisch","edelDark"].includes(t);
+    const small=["welle","klassisch","prism"].includes(t);
+    const gradient=["verlauf2","verlauf3"].includes(t);
+    const photo=cv.blocks.find(b=>b.id==="cv.person.photo");
+    const title=cv.blocks.find(b=>b.id==="cv.documentTitle");
+    const name=cv.blocks.find(b=>b.id==="cv.person.name");
+    const person=cv.blocks.find(b=>b.id==="cv.section.person");
+    const grid=person?.kind==="section" && person.blocks.find(b=>b.id==="cv.person.contact");
+    const pairs=[...plainCv.briefContactRows,...plainCv.briefPersonalRows];
+    const ctx=document.createElement("canvas").getContext("2d");
+    if (photo?.kind==="image" && photo.placement==="left" && plainCv.photo.shape==="portrait" &&
+        !plainCv.photo.borderWidth && grid?.kind==="table" && grid.widthMm && grid.decoration && !grid.position &&
+        ctx && pairs.length===grid.rows.length && pairs.every(([l,r])=>l && r && l.length<40 && r.length<60 && !/[\r\n\t]/.test(l+r)) &&
+        ((serif && source.cv.design.font==="times") || (!serif && source.cv.design.font==="sans"))) {
+      photo.widthMm=plainCv.photo.width;photo.gapMm=plainCv.photo.gapMm;photo.verticalWrapGapMm=0;
+      if(t==="welle" || t==="prism" || t==="horizon"){
+        cv.page.margins.bottom=plainCv.mainText.bottom;cv.page.footerDistanceMm=0;
+        if(plainCv.mainText.topMm>=plainCv.continuationGeometry.mainText.topMm)
+          applyFlowPageTops(cv,{firstMm:plainCv.mainText.topMm,continuationMm:plainCv.continuationGeometry.mainText.topMm});
+      }
+      const contactPt=t==="edelDark"?11.04:small?10.476:10.5;
+      ctx.font=contactPt+"pt "+plainCv.font;
+      const gap=t==="welle"||t==="klassisch"?1:gradient?4.9:t==="horizon"?5.05:t==="diagonal"?6:t==="violetPulse"?5.2:t==="edelDark"?3.4:2.25;
+      const track=Math.max(...pairs.map(([l])=>ctx.measureText(l).width*25.4/96))+gap;
+      if(track>12&&track<grid.widthMm*.5){grid.columnWidthsMm=[track,null];grid.indentMm=plainCv.photo.width+plainCv.photo.gapMm;grid.decoration.paddingXMm=0;}
+      // Keep each contact row at the source pitch; no birth-date-only gap.
+      for(const row of walkBlocks([grid]))if(row.kind==="paragraph"){
+        row.beforeMm=0;
+        row.afterMm=0;
+        row.lineHeight=1.15;
+        for(const run of row.runs)run.style={...run.style,sizePt:contactPt};
+      }
+      if(title?.kind==="paragraph" && (t==="welle"||t==="klassisch"||gradient||t==="edelDark")){
+        title.afterMm=Math.max(0,title.afterMm-(t==="welle"?1.1:t==="klassisch"?2.1:gradient?1.7:2.1));
+      }
+      if(name?.kind==="paragraph"){
+        if(t==="klassisch"){
+          const size=plainCv.namePt*.9;
+          for(const run of name.runs)run.style={...run.style,sizePt:size,trackingPt:-.02*size};
+          name.lineHeight=1.02;
+          name.afterMm=1.5;
+        }else if(t==="welle")name.afterMm=Math.max(0,name.afterMm-1);
+        else if(gradient)name.afterMm+=1.5;
+        else if(t==="diagonal"||t==="violetPulse"||t==="horizon")name.afterMm+=t==="horizon"?1:2.4;
+        else if(t==="edelDark")name.afterMm+=2;
+      }
+      grid.afterMm=t==="welle"?0:t==="klassisch"?0:t==="prism"?0:gradient?.5:t==="edelDark"?0:1.1;
+      for(const section of cv.blocks){
+        if(section.kind!=="section"||section===person)continue;
+        const first=section.id.startsWith("cv.section.custom:");
+        const dated=["cv.section.schule","cv.section.erfahrung"].includes(section.id);
+        const heading=section.heading;
+        if(heading?.kind==="paragraph"){
+          if(first && ["horizon","violetPulse","diagonal","edelDark"].includes(t))heading.beforeMm+=.8;
+          if(t==="prism")heading.beforeMm=Math.max(0,heading.beforeMm-(first?.3:.45));
+          if(t==="welle"||t==="klassisch")heading.beforeMm=Math.max(0,heading.beforeMm-.45);
+          if(gradient)heading.beforeMm=Math.max(0,heading.beforeMm-.12);
+          if(t==="horizon" && section.id==="cv.section.schule")heading.beforeMm=Math.max(0,heading.beforeMm-.3);
+        }
+        for(const row of walkBlocks(section.blocks)){
+          if(row.kind==="table" && !row.position && row.rows.length===1 && row.columnWidthsMm?.[1]===null &&
+             (row.id.endsWith(".dateRail")||row.id.endsWith(".languageRow"))){
+            if(["welle","horizon","violetPulse"].includes(t)){
+              const rail=row.id.endsWith(".languageRow")?citrusLanguageRailMm:citrusDateRailMm;
+              row.columnWidthsMm=[rail.label,null];
+              for(const field of row.rows[0].cells[1]??[])if(field.kind==="paragraph")field.indentMm=rail.gap;
+            }
+            if(row.id.endsWith(".dateRail") && row.rows[0].cells.flat().every(p=>p.kind==="paragraph" && p.runs.map(r=>r.text).join("").length<=450 && p.runs.every(r=>r.style.sizePt<=14)))row.rows[0].keepTogether=true;
+          }
+          if(row.kind!=="paragraph"||row.position||row.exactLineHeightPt||row.minimumLineHeightPt)continue;
+          if(t==="prism"||t==="welle"||t==="klassisch") {
+            if(dated && row.id.endsWith(".title"))row.lineHeight=Math.max(1,row.lineHeight-.14);
+            else if(!dated)row.lineHeight=Math.max(1,row.lineHeight-.08);
+          }
+          if(t==="edelDark" && dated)row.afterMm+=.4;
+          if(t==="welle" && dated)row.afterMm+=.34;
+          if(t==="welle" && section.id==="cv.section.sprachen")row.afterMm+=.34;
+          if(gradient && section.id==="cv.section.sprachen")row.afterMm+=.45;
+          if(t==="horizon" && dated)row.afterMm=Math.max(0,row.afterMm-.18);
+        }
+      }
+    }
+  }
   const blob = await renderDossierDocx(model, {
     allowUnacceptedModelIssues:sharedSidebar || sharedLetter || !!coverMetrics || citrusRubricRules || briefRubricRules,
     onDecorationFailure: (id) => issues.push(id),

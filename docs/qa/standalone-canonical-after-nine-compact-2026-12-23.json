@@ -1,0 +1,2909 @@
+{
+  "method": "Fresh full 38-template canonical UI download test after compact CV corrections across nine templates. 51 semantic positions per dossier; 2mm; LibreOffice native DOCX; missing/unresolved positions counted as failures.",
+  "cases": [
+    {
+      "id": "aurora",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "parts": {
+        "cover": {
+          "web_pdf": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          }
+        },
+        "letter": {
+          "web_pdf": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          }
+        },
+        "cv": {
+          "web_pdf": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          }
+        }
+      },
+      "failures": []
+    },
+    {
+      "id": "blockig",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "parts": {
+        "cover": {
+          "web_pdf": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          }
+        },
+        "letter": {
+          "web_pdf": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          }
+        },
+        "cv": {
+          "web_pdf": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 20,
+            "total": 24,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 20,
+            "total": 24,
+            "unresolved": 0
+          }
+        }
+      },
+      "failures": [
+        {
+          "part": "cv",
+          "label": "Dorfstrasse 12",
+          "web_pdf": 0.283,
+          "web_docx": 3.267,
+          "pdf_docx": 3.076
+        },
+        {
+          "part": "cv",
+          "label": "4535 Hubersdorf",
+          "web_pdf": 0.283,
+          "web_docx": 3.266,
+          "pdf_docx": 3.075
+        },
+        {
+          "part": "cv",
+          "label": "079 123 45 67",
+          "web_pdf": 0.283,
+          "web_docx": 2.338,
+          "pdf_docx": 2.151
+        },
+        {
+          "part": "cv",
+          "label": "lea.mueller@example.ch",
+          "web_pdf": 0.283,
+          "web_docx": 2.338,
+          "pdf_docx": 2.15
+        }
+      ]
+    },
+    {
+      "id": "brief",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "parts": {
+        "cover": {
+          "web_pdf": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          }
+        },
+        "letter": {
+          "web_pdf": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          }
+        },
+        "cv": {
+          "web_pdf": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          }
+        }
+      },
+      "failures": []
+    },
+    {
+      "id": "citrus",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "parts": {
+        "cover": {
+          "web_pdf": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          }
+        },
+        "letter": {
+          "web_pdf": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          }
+        },
+        "cv": {
+          "web_pdf": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          }
+        }
+      },
+      "failures": []
+    },
+    {
+      "id": "colorful",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "parts": {
+        "cover": {
+          "web_pdf": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          }
+        },
+        "letter": {
+          "web_pdf": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          }
+        },
+        "cv": {
+          "web_pdf": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 22,
+            "total": 24,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 21,
+            "total": 24,
+            "unresolved": 0
+          }
+        }
+      },
+      "failures": [
+        {
+          "part": "cv",
+          "label": "Dorfstrasse 12",
+          "web_pdf": 0.283,
+          "web_docx": 2.182,
+          "pdf_docx": 2.006
+        },
+        {
+          "part": "cv",
+          "label": "4535 Hubersdorf",
+          "web_pdf": 0.283,
+          "web_docx": 2.188,
+          "pdf_docx": 2.021
+        },
+        {
+          "part": "cv",
+          "label": "Referenzen",
+          "web_pdf": 0.2,
+          "web_docx": 1.878,
+          "pdf_docx": 2.078
+        }
+      ]
+    },
+    {
+      "id": "cove",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "parts": {
+        "cover": {
+          "web_pdf": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          }
+        },
+        "letter": {
+          "web_pdf": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          }
+        },
+        "cv": {
+          "web_pdf": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 18,
+            "total": 24,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 18,
+            "total": 24,
+            "unresolved": 0
+          }
+        }
+      },
+      "failures": [
+        {
+          "part": "cv",
+          "label": "Familie",
+          "web_pdf": 0.2,
+          "web_docx": 2.232,
+          "pdf_docx": 2.432
+        },
+        {
+          "part": "cv",
+          "label": "Sohn von Monika",
+          "web_pdf": 0.2,
+          "web_docx": 2.748,
+          "pdf_docx": 2.948
+        },
+        {
+          "part": "cv",
+          "label": "Sekundarschule",
+          "web_pdf": 0.0,
+          "web_docx": 4.178,
+          "pdf_docx": 4.178
+        },
+        {
+          "part": "cv",
+          "label": "Primarschule",
+          "web_pdf": 0.0,
+          "web_docx": 3.487,
+          "pdf_docx": 3.487
+        },
+        {
+          "part": "cv",
+          "label": "Schnupperlehre Informatik",
+          "web_pdf": 0.2,
+          "web_docx": 3.65,
+          "pdf_docx": 3.746
+        },
+        {
+          "part": "cv",
+          "label": "Schnupperlehre Mediamatik",
+          "web_pdf": 0.2,
+          "web_docx": 3.258,
+          "pdf_docx": 3.284
+        }
+      ]
+    },
+    {
+      "id": "diagonal",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "parts": {
+        "cover": {
+          "web_pdf": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          }
+        },
+        "letter": {
+          "web_pdf": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          }
+        },
+        "cv": {
+          "web_pdf": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          }
+        }
+      },
+      "failures": []
+    },
+    {
+      "id": "edel",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "parts": {
+        "cover": {
+          "web_pdf": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          }
+        },
+        "letter": {
+          "web_pdf": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          }
+        },
+        "cv": {
+          "web_pdf": {
+            "pass": 23,
+            "total": 24,
+            "unresolved": 1
+          },
+          "web_docx": {
+            "pass": 15,
+            "total": 24,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 13,
+            "total": 24,
+            "unresolved": 1
+          }
+        }
+      },
+      "failures": [
+        {
+          "part": "cv",
+          "label": "Lea",
+          "web_pdf": 0.2,
+          "web_docx": 3.023,
+          "pdf_docx": 3.216
+        },
+        {
+          "part": "cv",
+          "label": "079 123 45 67",
+          "web_pdf": null,
+          "web_docx": 1.054,
+          "pdf_docx": null
+        },
+        {
+          "part": "cv",
+          "label": "Sprachen",
+          "web_pdf": 0.0,
+          "web_docx": 2.126,
+          "pdf_docx": 2.126
+        },
+        {
+          "part": "cv",
+          "label": "Deutsch",
+          "web_pdf": 0.0,
+          "web_docx": 2.424,
+          "pdf_docx": 2.424
+        },
+        {
+          "part": "cv",
+          "label": "Englisch",
+          "web_pdf": 0.2,
+          "web_docx": 1.876,
+          "pdf_docx": 2.076
+        },
+        {
+          "part": "cv",
+          "label": "Hobbys",
+          "web_pdf": 0.0,
+          "web_docx": 2.063,
+          "pdf_docx": 2.063
+        },
+        {
+          "part": "cv",
+          "label": "Volleyball",
+          "web_pdf": 0.0,
+          "web_docx": 2.438,
+          "pdf_docx": 2.438
+        },
+        {
+          "part": "cv",
+          "label": "Stärken",
+          "web_pdf": 0.0,
+          "web_docx": 2.122,
+          "pdf_docx": 2.122
+        },
+        {
+          "part": "cv",
+          "label": "Zuverlässig",
+          "web_pdf": 0.0,
+          "web_docx": 2.495,
+          "pdf_docx": 2.495
+        },
+        {
+          "part": "cv",
+          "label": "Referenzen",
+          "web_pdf": 0.0,
+          "web_docx": 2.181,
+          "pdf_docx": 2.181
+        },
+        {
+          "part": "cv",
+          "label": "Herr Thomas Weber",
+          "web_pdf": 0.2,
+          "web_docx": 2.183,
+          "pdf_docx": 2.383
+        }
+      ]
+    },
+    {
+      "id": "edelDark",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "parts": {
+        "cover": {
+          "web_pdf": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          }
+        },
+        "letter": {
+          "web_pdf": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          }
+        },
+        "cv": {
+          "web_pdf": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          }
+        }
+      },
+      "failures": []
+    },
+    {
+      "id": "edge",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "parts": {
+        "cover": {
+          "web_pdf": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          }
+        },
+        "letter": {
+          "web_pdf": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          }
+        },
+        "cv": {
+          "web_pdf": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 21,
+            "total": 24,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 21,
+            "total": 24,
+            "unresolved": 0
+          }
+        }
+      },
+      "failures": [
+        {
+          "part": "cv",
+          "label": "Lea",
+          "web_pdf": 0.0,
+          "web_docx": 2.034,
+          "pdf_docx": 2.034
+        },
+        {
+          "part": "cv",
+          "label": "Dorfstrasse 12",
+          "web_pdf": 0.2,
+          "web_docx": 2.287,
+          "pdf_docx": 2.087
+        },
+        {
+          "part": "cv",
+          "label": "4535 Hubersdorf",
+          "web_pdf": 0.283,
+          "web_docx": 2.29,
+          "pdf_docx": 2.111
+        }
+      ]
+    },
+    {
+      "id": "forestFlow",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "parts": {
+        "cover": {
+          "web_pdf": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          }
+        },
+        "letter": {
+          "web_pdf": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          }
+        },
+        "cv": {
+          "web_pdf": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          }
+        }
+      },
+      "failures": []
+    },
+    {
+      "id": "freundlich",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "parts": {
+        "cover": {
+          "web_pdf": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          }
+        },
+        "letter": {
+          "web_pdf": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          }
+        },
+        "cv": {
+          "web_pdf": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          }
+        }
+      },
+      "failures": []
+    },
+    {
+      "id": "gallery",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "parts": {
+        "cover": {
+          "web_pdf": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          }
+        },
+        "letter": {
+          "web_pdf": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          }
+        },
+        "cv": {
+          "web_pdf": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 21,
+            "total": 24,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 21,
+            "total": 24,
+            "unresolved": 0
+          }
+        }
+      },
+      "failures": [
+        {
+          "part": "cv",
+          "label": "Dorfstrasse 12",
+          "web_pdf": 0.2,
+          "web_docx": 2.287,
+          "pdf_docx": 2.087
+        },
+        {
+          "part": "cv",
+          "label": "4535 Hubersdorf",
+          "web_pdf": 0.283,
+          "web_docx": 2.29,
+          "pdf_docx": 2.111
+        },
+        {
+          "part": "cv",
+          "label": "Schnupperlehre Informatik",
+          "web_pdf": 0.2,
+          "web_docx": 2.126,
+          "pdf_docx": 2.14
+        }
+      ]
+    },
+    {
+      "id": "glow",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "parts": {
+        "cover": {
+          "web_pdf": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          }
+        },
+        "letter": {
+          "web_pdf": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          }
+        },
+        "cv": {
+          "web_pdf": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 19,
+            "total": 24,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 18,
+            "total": 24,
+            "unresolved": 0
+          }
+        }
+      },
+      "failures": [
+        {
+          "part": "cv",
+          "label": "Dorfstrasse 12",
+          "web_pdf": 0.2,
+          "web_docx": 2.502,
+          "pdf_docx": 2.302
+        },
+        {
+          "part": "cv",
+          "label": "4535 Hubersdorf",
+          "web_pdf": 0.283,
+          "web_docx": 2.8,
+          "pdf_docx": 2.533
+        },
+        {
+          "part": "cv",
+          "label": "Englisch",
+          "web_pdf": 0.0,
+          "web_docx": 2.528,
+          "pdf_docx": 2.528
+        },
+        {
+          "part": "cv",
+          "label": "Französisch",
+          "web_pdf": 0.0,
+          "web_docx": 3.1,
+          "pdf_docx": 3.1
+        },
+        {
+          "part": "cv",
+          "label": "Volleyball",
+          "web_pdf": 0.2,
+          "web_docx": 1.996,
+          "pdf_docx": 2.188
+        },
+        {
+          "part": "cv",
+          "label": "Zuverlässig",
+          "web_pdf": 0.2,
+          "web_docx": 2.046,
+          "pdf_docx": 2.237
+        }
+      ]
+    },
+    {
+      "id": "horizon",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "parts": {
+        "cover": {
+          "web_pdf": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          }
+        },
+        "letter": {
+          "web_pdf": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          }
+        },
+        "cv": {
+          "web_pdf": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          }
+        }
+      },
+      "failures": []
+    },
+    {
+      "id": "human",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "parts": {
+        "cover": {
+          "web_pdf": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          }
+        },
+        "letter": {
+          "web_pdf": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          }
+        },
+        "cv": {
+          "web_pdf": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          }
+        }
+      },
+      "failures": []
+    },
+    {
+      "id": "klassisch",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "parts": {
+        "cover": {
+          "web_pdf": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          }
+        },
+        "letter": {
+          "web_pdf": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          }
+        },
+        "cv": {
+          "web_pdf": {
+            "pass": 23,
+            "total": 24,
+            "unresolved": 1
+          },
+          "web_docx": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 22,
+            "total": 24,
+            "unresolved": 1
+          }
+        }
+      },
+      "failures": [
+        {
+          "part": "cv",
+          "label": "Lea",
+          "web_pdf": 0.2,
+          "web_docx": 1.832,
+          "pdf_docx": 2.032
+        },
+        {
+          "part": "cv",
+          "label": "079 123 45 67",
+          "web_pdf": null,
+          "web_docx": 0.748,
+          "pdf_docx": null
+        }
+      ]
+    },
+    {
+      "id": "ledger",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "parts": {
+        "cover": {
+          "web_pdf": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          }
+        },
+        "letter": {
+          "web_pdf": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          }
+        },
+        "cv": {
+          "web_pdf": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 23,
+            "total": 24,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 23,
+            "total": 24,
+            "unresolved": 0
+          }
+        }
+      },
+      "failures": [
+        {
+          "part": "cv",
+          "label": "Familie",
+          "web_pdf": 0.0,
+          "web_docx": 34.067,
+          "pdf_docx": 34.067
+        }
+      ]
+    },
+    {
+      "id": "modern",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "parts": {
+        "cover": {
+          "web_pdf": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          }
+        },
+        "letter": {
+          "web_pdf": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          }
+        },
+        "cv": {
+          "web_pdf": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          }
+        }
+      },
+      "failures": []
+    },
+    {
+      "id": "monoLuxe",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "parts": {
+        "cover": {
+          "web_pdf": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          }
+        },
+        "letter": {
+          "web_pdf": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          }
+        },
+        "cv": {
+          "web_pdf": {
+            "pass": 23,
+            "total": 24,
+            "unresolved": 1
+          },
+          "web_docx": {
+            "pass": 17,
+            "total": 24,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 15,
+            "total": 24,
+            "unresolved": 1
+          }
+        }
+      },
+      "failures": [
+        {
+          "part": "cv",
+          "label": "4535 Hubersdorf",
+          "web_pdf": 0.2,
+          "web_docx": 3.135,
+          "pdf_docx": 3.301
+        },
+        {
+          "part": "cv",
+          "label": "079 123 45 67",
+          "web_pdf": null,
+          "web_docx": 0.825,
+          "pdf_docx": null
+        },
+        {
+          "part": "cv",
+          "label": "lea.mueller@example.ch",
+          "web_pdf": 0.283,
+          "web_docx": 2.699,
+          "pdf_docx": 2.84
+        },
+        {
+          "part": "cv",
+          "label": "14.03.2010",
+          "web_pdf": 0.283,
+          "web_docx": 2.981,
+          "pdf_docx": 3.256
+        },
+        {
+          "part": "cv",
+          "label": "Sekundarschule",
+          "web_pdf": 0.2,
+          "web_docx": 2.519,
+          "pdf_docx": 2.719
+        },
+        {
+          "part": "cv",
+          "label": "Schnupperlehre Informatik",
+          "web_pdf": 0.0,
+          "web_docx": 2.114,
+          "pdf_docx": 2.114
+        },
+        {
+          "part": "cv",
+          "label": "Volleyball",
+          "web_pdf": 0.0,
+          "web_docx": 2.308,
+          "pdf_docx": 2.308
+        },
+        {
+          "part": "cv",
+          "label": "Zuverlässig",
+          "web_pdf": 0.0,
+          "web_docx": 2.164,
+          "pdf_docx": 2.164
+        },
+        {
+          "part": "cv",
+          "label": "Herr Thomas Weber",
+          "web_pdf": 0.2,
+          "web_docx": 1.943,
+          "pdf_docx": 2.143
+        }
+      ]
+    },
+    {
+      "id": "neon",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "parts": {
+        "cover": {
+          "web_pdf": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          }
+        },
+        "letter": {
+          "web_pdf": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          }
+        },
+        "cv": {
+          "web_pdf": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 23,
+            "total": 24,
+            "unresolved": 0
+          }
+        }
+      },
+      "failures": [
+        {
+          "part": "cv",
+          "label": "Volleyball",
+          "web_pdf": 0.2,
+          "web_docx": 1.929,
+          "pdf_docx": 2.12
+        }
+      ]
+    },
+    {
+      "id": "orbit",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "parts": {
+        "cover": {
+          "web_pdf": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          }
+        },
+        "letter": {
+          "web_pdf": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          }
+        },
+        "cv": {
+          "web_pdf": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          }
+        }
+      },
+      "failures": []
+    },
+    {
+      "id": "pastell",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "parts": {
+        "cover": {
+          "web_pdf": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          }
+        },
+        "letter": {
+          "web_pdf": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          }
+        },
+        "cv": {
+          "web_pdf": {
+            "pass": 23,
+            "total": 24,
+            "unresolved": 1
+          },
+          "web_docx": {
+            "pass": 15,
+            "total": 24,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 13,
+            "total": 24,
+            "unresolved": 1
+          }
+        }
+      },
+      "failures": [
+        {
+          "part": "cv",
+          "label": "Lea",
+          "web_pdf": 0.2,
+          "web_docx": 3.023,
+          "pdf_docx": 3.216
+        },
+        {
+          "part": "cv",
+          "label": "079 123 45 67",
+          "web_pdf": null,
+          "web_docx": 1.054,
+          "pdf_docx": null
+        },
+        {
+          "part": "cv",
+          "label": "Sprachen",
+          "web_pdf": 0.0,
+          "web_docx": 2.126,
+          "pdf_docx": 2.126
+        },
+        {
+          "part": "cv",
+          "label": "Deutsch",
+          "web_pdf": 0.0,
+          "web_docx": 2.424,
+          "pdf_docx": 2.424
+        },
+        {
+          "part": "cv",
+          "label": "Englisch",
+          "web_pdf": 0.2,
+          "web_docx": 1.876,
+          "pdf_docx": 2.076
+        },
+        {
+          "part": "cv",
+          "label": "Hobbys",
+          "web_pdf": 0.0,
+          "web_docx": 2.063,
+          "pdf_docx": 2.063
+        },
+        {
+          "part": "cv",
+          "label": "Volleyball",
+          "web_pdf": 0.0,
+          "web_docx": 2.438,
+          "pdf_docx": 2.438
+        },
+        {
+          "part": "cv",
+          "label": "Stärken",
+          "web_pdf": 0.0,
+          "web_docx": 2.122,
+          "pdf_docx": 2.122
+        },
+        {
+          "part": "cv",
+          "label": "Zuverlässig",
+          "web_pdf": 0.0,
+          "web_docx": 2.495,
+          "pdf_docx": 2.495
+        },
+        {
+          "part": "cv",
+          "label": "Referenzen",
+          "web_pdf": 0.0,
+          "web_docx": 2.181,
+          "pdf_docx": 2.181
+        },
+        {
+          "part": "cv",
+          "label": "Herr Thomas Weber",
+          "web_pdf": 0.2,
+          "web_docx": 2.183,
+          "pdf_docx": 2.383
+        }
+      ]
+    },
+    {
+      "id": "prism",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "parts": {
+        "cover": {
+          "web_pdf": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          }
+        },
+        "letter": {
+          "web_pdf": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          }
+        },
+        "cv": {
+          "web_pdf": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          }
+        }
+      },
+      "failures": []
+    },
+    {
+      "id": "ribbon",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "parts": {
+        "cover": {
+          "web_pdf": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 12,
+            "total": 13,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 12,
+            "total": 13,
+            "unresolved": 0
+          }
+        },
+        "letter": {
+          "web_pdf": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          }
+        },
+        "cv": {
+          "web_pdf": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 19,
+            "total": 24,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 19,
+            "total": 24,
+            "unresolved": 0
+          }
+        }
+      },
+      "failures": [
+        {
+          "part": "cover",
+          "label": "Bewerbung um eine Lehrstelle als",
+          "web_pdf": 0.283,
+          "web_docx": 9.114,
+          "pdf_docx": 8.928
+        },
+        {
+          "part": "cv",
+          "label": "Sohn von Monika",
+          "web_pdf": 0.2,
+          "web_docx": 2.219,
+          "pdf_docx": 2.419
+        },
+        {
+          "part": "cv",
+          "label": "Sekundarschule",
+          "web_pdf": 0.0,
+          "web_docx": 4.178,
+          "pdf_docx": 4.178
+        },
+        {
+          "part": "cv",
+          "label": "Primarschule",
+          "web_pdf": 0.0,
+          "web_docx": 3.487,
+          "pdf_docx": 3.487
+        },
+        {
+          "part": "cv",
+          "label": "Schnupperlehre Informatik",
+          "web_pdf": 0.2,
+          "web_docx": 3.65,
+          "pdf_docx": 3.746
+        },
+        {
+          "part": "cv",
+          "label": "Schnupperlehre Mediamatik",
+          "web_pdf": 0.2,
+          "web_docx": 3.353,
+          "pdf_docx": 3.409
+        }
+      ]
+    },
+    {
+      "id": "serioes",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "parts": {
+        "cover": {
+          "web_pdf": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          }
+        },
+        "letter": {
+          "web_pdf": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          }
+        },
+        "cv": {
+          "web_pdf": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          }
+        }
+      },
+      "failures": []
+    },
+    {
+      "id": "sonne",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "parts": {
+        "cover": {
+          "web_pdf": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          }
+        },
+        "letter": {
+          "web_pdf": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          }
+        },
+        "cv": {
+          "web_pdf": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          }
+        }
+      },
+      "failures": []
+    },
+    {
+      "id": "studio",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "parts": {
+        "cover": {
+          "web_pdf": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          }
+        },
+        "letter": {
+          "web_pdf": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          }
+        },
+        "cv": {
+          "web_pdf": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          }
+        }
+      },
+      "failures": []
+    },
+    {
+      "id": "studio2",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "parts": {
+        "cover": {
+          "web_pdf": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          }
+        },
+        "letter": {
+          "web_pdf": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          }
+        },
+        "cv": {
+          "web_pdf": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          }
+        }
+      },
+      "failures": []
+    },
+    {
+      "id": "studio3",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "parts": {
+        "cover": {
+          "web_pdf": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          }
+        },
+        "letter": {
+          "web_pdf": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          }
+        },
+        "cv": {
+          "web_pdf": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          }
+        }
+      },
+      "failures": []
+    },
+    {
+      "id": "sunrise",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "parts": {
+        "cover": {
+          "web_pdf": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          }
+        },
+        "letter": {
+          "web_pdf": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          }
+        },
+        "cv": {
+          "web_pdf": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 16,
+            "total": 24,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 16,
+            "total": 24,
+            "unresolved": 0
+          }
+        }
+      },
+      "failures": [
+        {
+          "part": "cv",
+          "label": "Dorfstrasse 12",
+          "web_pdf": 0.0,
+          "web_docx": 2.565,
+          "pdf_docx": 2.565
+        },
+        {
+          "part": "cv",
+          "label": "4535 Hubersdorf",
+          "web_pdf": 0.2,
+          "web_docx": 2.564,
+          "pdf_docx": 2.575
+        },
+        {
+          "part": "cv",
+          "label": "079 123 45 67",
+          "web_pdf": 0.0,
+          "web_docx": 2.492,
+          "pdf_docx": 2.492
+        },
+        {
+          "part": "cv",
+          "label": "lea.mueller@example.ch",
+          "web_pdf": 0.2,
+          "web_docx": 2.491,
+          "pdf_docx": 2.502
+        },
+        {
+          "part": "cv",
+          "label": "Sekundarschule",
+          "web_pdf": 0.2,
+          "web_docx": 3.226,
+          "pdf_docx": 3.234
+        },
+        {
+          "part": "cv",
+          "label": "Primarschule",
+          "web_pdf": 0.0,
+          "web_docx": 3.287,
+          "pdf_docx": 3.287
+        },
+        {
+          "part": "cv",
+          "label": "Schnupperlehre Informatik",
+          "web_pdf": 0.2,
+          "web_docx": 3.365,
+          "pdf_docx": 3.427
+        },
+        {
+          "part": "cv",
+          "label": "Schnupperlehre Mediamatik",
+          "web_pdf": 0.2,
+          "web_docx": 3.581,
+          "pdf_docx": 3.673
+        }
+      ]
+    },
+    {
+      "id": "terracotta",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "parts": {
+        "cover": {
+          "web_pdf": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          }
+        },
+        "letter": {
+          "web_pdf": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          }
+        },
+        "cv": {
+          "web_pdf": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 23,
+            "total": 24,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 23,
+            "total": 24,
+            "unresolved": 0
+          }
+        }
+      },
+      "failures": [
+        {
+          "part": "cv",
+          "label": "Herr Thomas Weber",
+          "web_pdf": 0.2,
+          "web_docx": 2.156,
+          "pdf_docx": 2.168
+        }
+      ]
+    },
+    {
+      "id": "verlauf",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "parts": {
+        "cover": {
+          "web_pdf": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          }
+        },
+        "letter": {
+          "web_pdf": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          }
+        },
+        "cv": {
+          "web_pdf": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          }
+        }
+      },
+      "failures": []
+    },
+    {
+      "id": "verlauf2",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "parts": {
+        "cover": {
+          "web_pdf": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          }
+        },
+        "letter": {
+          "web_pdf": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          }
+        },
+        "cv": {
+          "web_pdf": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          }
+        }
+      },
+      "failures": []
+    },
+    {
+      "id": "verlauf3",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "parts": {
+        "cover": {
+          "web_pdf": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          }
+        },
+        "letter": {
+          "web_pdf": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          }
+        },
+        "cv": {
+          "web_pdf": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          }
+        }
+      },
+      "failures": []
+    },
+    {
+      "id": "violetPulse",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "parts": {
+        "cover": {
+          "web_pdf": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          }
+        },
+        "letter": {
+          "web_pdf": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          }
+        },
+        "cv": {
+          "web_pdf": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          }
+        }
+      },
+      "failures": []
+    },
+    {
+      "id": "warm2",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "parts": {
+        "cover": {
+          "web_pdf": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          }
+        },
+        "letter": {
+          "web_pdf": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          }
+        },
+        "cv": {
+          "web_pdf": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          }
+        }
+      },
+      "failures": []
+    },
+    {
+      "id": "welle",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "parts": {
+        "cover": {
+          "web_pdf": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 13,
+            "total": 13,
+            "unresolved": 0
+          }
+        },
+        "letter": {
+          "web_pdf": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "web_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 14,
+            "total": 14,
+            "unresolved": 0
+          }
+        },
+        "cv": {
+          "web_pdf": {
+            "pass": 23,
+            "total": 24,
+            "unresolved": 1
+          },
+          "web_docx": {
+            "pass": 24,
+            "total": 24,
+            "unresolved": 0
+          },
+          "pdf_docx": {
+            "pass": 23,
+            "total": 24,
+            "unresolved": 1
+          }
+        }
+      },
+      "failures": [
+        {
+          "part": "cv",
+          "label": "079 123 45 67",
+          "web_pdf": null,
+          "web_docx": 0.765,
+          "pdf_docx": null
+        }
+      ]
+    }
+  ]
+}
