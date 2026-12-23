@@ -1605,3 +1605,20 @@ Die direkt gemessene Main-A4-Classic-Fläche beginnt im Kompaktmodus bei 20 mm. 
 Matthias möchte im kompakten Edge-Lebenslaufkopf keine zwei kurzen dekorativen Eckstriche. Beide sind entfernt; andere Oberflächen, Rubriken, Seitenränder und Dossierteile bleiben unverändert. Die gemeinsame Paint-Liste gilt für Web, PDF und natives DOCX, auch auf Folgeseiten. Direkter Vorher/Nachher-Vergleich: ausschliesslich Pixel im 30 × 109 px grossen Eckbereich unterscheiden sich im Kompakt-CV; Titelblatt/Brief sowie alle drei Kontaktkopf-Webseiten pixelidentisch. Alle 51 Textanker in beiden Modi exakt gleich im Web, **51/51** in jedem internen Vergleich vor und nach Änderung, jeweils 3/3 Seiten. [Messdaten](qa/standalone-edge-quiet-header-2026-12-23.json). Gewollte gestalterische Abweichung vom alten Main-Eckmotiv; Main selbst bleibt unverändert.
 
 Neues Ziel: **mindestens 99,9 % je Vergleich bei unveränderten 2 mm**, über alle 38 sichtbaren Vorlagen, jeweils Kompakt und Kontaktkopf. Nicht mit der direkten Main-Optik-Kennzahl verwechseln. Aktuelle letzte Gesamtmessung 99,74/100/99,74 % Kompakt; 100/99,69/99,59 % Kontaktkopf. Es fehlen höchstens vier weitere Treffer in Kompakt bzw. sieben weitere PDF/DOCX-Treffer im Kontaktkopf, um die neue Schwelle zu überschreiten. Fehlende Rasterregistrierungen bleiben Fehler; keine Lockerung des Tests.
+
+### Neues 99,9-%-Ziel erreicht und übertroffen (23.12.2026)
+
+Nach dem neuen Auftrag wurden alle fünf bislang ungeklärten Times-Telefonnummern im kompakten CV untersucht. Der sichtbare Inhalt war vorhanden; die Rasterauflösung des Direkt-PDF war für kleine Times-Glyphen beim unveränderten Bildabgleich zu gering. Nur CV-Seiten mit Times New Roman werden nun mit 3× statt 2× CSS-Pixeldichte gerastert (288 statt 192 dpi); andere Seiten bleiben unverändert (Mobil-Speicher). Alle fünf zuvor ungeklärten Anker werden damit zuverlässig gefunden, je 0,2 mm Versatz. Kein Wechsel der Messmethode oder Toleranz.
+
+Die letzten acht Kontaktkopf-PDF/DOCX-Ausreisser wurden mit kleinen relativen Standard-Rubrikabständen (0,36–0,5 mm) korrigiert: Citrus, Forest Flow, Mono Luxe, Orbit, Prism. Kontaktkopf, Text, benutzerdefinierte Ränder/Schrift/Rubriken und andere Vorlagen bleiben unverändert. Das Word-Dokument bleibt editierbar.
+
+**Vollständige neue Messung aus dem finalen Paket**, 38 sichtbare Vorlagen × 51 semantische Anker je Modus, echte Downloads, LibreOffice-Render; 2 mm:
+
+| Fall | Web ↔ PDF | Web ↔ DOCX | PDF ↔ DOCX |
+|---|---:|---:|---:|
+| Kompakt | 1938/1938 = **100 %** | 1938/1938 = **100 %** | 1938/1938 = **100 %** |
+| Kontaktkopf | 1938/1938 = **100 %** | 1938/1938 = **100 %** | 1938/1938 = **100 %** |
+
+76/76 gleiche Seitenzahlen, keine fehlenden oder ungeklärten Anker, keine Downloadfehler. [Kompakt](qa/standalone-compact-99-9-threshold-2026-12-23.json), [Kontaktkopf](qa/standalone-contact-99-9-threshold-2026-12-23.json). 11 gezielte Langdossiers bei 390 px (je 14 Praxisstationen), je vier Seiten in allen drei Formaten; sämtliche 154 Praxisstationen enthalten, keine Browserfehler oder externen Anfragen. [Langtests](qa/standalone-99-9-long-2026-12-23.json). 15 Unit-Tests bestanden. Das ist **100 % in dieser definierten 2-mm-Stichprobe**, keine Behauptung pixelgenauer Identität oder einer Word-Desktop-Abnahme. Keine weitere Toleranzverschärfung empfohlen.
+
+Funktions-Smoke-Test: Citrus über den tatsächlichen Knopf «Drucken / als PDF speichern» (Chromium-Print) ergibt drei Seiten, ordentlich und durchsuchbar (Betreff, Schnupperlehre Informatik, Französisch). Der direkte PDF-Download ist noch ein Raster-PDF ohne durchsuchbaren Text; der Print-Pfad hat ausserdem aktuell die Reihenfolge Titelblatt/CV/Brief statt Titelblatt/Brief/CV. Diese funktionale Differenz bleibt bewusst offen für die finale Standalone-Abnahme; numerisches Ziel nicht wieder aufmachen. Kein Livegang, Main/Render/Dev unverändert.

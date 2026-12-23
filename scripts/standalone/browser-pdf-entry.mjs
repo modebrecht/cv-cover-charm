@@ -102,13 +102,16 @@ export async function renderBrowserPdf(preview) {
     const pdf = new jsPDF({unit:"mm", format:"a4", compress:true});
     let hasPage = false;
     for (const {page,height,slices} of jobs) {
-      const canvas = await html2canvas(page, {scale:2, width, height, logging:false, backgroundColor:"#fff"});
+      // Small Times text retains noticeably finer detail at 288 dpi. Keep
+      // the existing 192-dpi default on other pages to limit mobile memory.
+      const rasterScale=page.dataset.document==="cv" && /Times New Roman/.test(getComputedStyle(page).fontFamily) ? 3 : 2;
+      const canvas = await html2canvas(page, {scale:rasterScale, width, height, logging:false, backgroundColor:"#fff"});
       try {
         for (const {from,to,inset} of slices) {
           const chunk = document.createElement("canvas");
           chunk.width = canvas.width;
-          chunk.height = 2*(to-from);
-          chunk.getContext("2d").drawImage(canvas,0,from*2,chunk.width,chunk.height,0,0,chunk.width,chunk.height);
+          chunk.height = rasterScale*(to-from);
+          chunk.getContext("2d").drawImage(canvas,0,from*rasterScale,chunk.width,chunk.height,0,0,chunk.width,chunk.height);
           if (hasPage) pdf.addPage();
           hasPage = true;
           const y = inset*297/a4Height;

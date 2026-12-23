@@ -3240,6 +3240,22 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
         heading.afterMm=Math.max(0,heading.afterMm-.28);
       if(contact && ["prism","terracotta","orbit"].includes(t) && ["cv.section.hobbys","cv.section.staerken","cv.section.referenzen"].includes(section.id))
         heading.afterMm=Math.max(0,heading.afterMm-.32);
+      // Match the remaining stock contact-mode rhythm without moving
+      // the header itself or changing custom section styles.
+      if(contact && t==="monoLuxe" && section.id==="cv.section.schule") {
+        const prior=cv.blocks[cv.blocks.indexOf(section)-1];
+        if(heading.beforeMm>=.42)heading.beforeMm-=.42;
+        else if(prior?.kind==="section" && prior.id==="cv.section.custom:familie"){
+          const tail=[...walkBlocks(prior.blocks)].reverse().find(b=>b.kind==="paragraph");
+          if(tail?.kind==="paragraph" && tail.afterMm>=.42)tail.afterMm-=.42;
+        }
+      }
+      if(contact && t==="prism" && section.id==="cv.section.hobbys")
+        heading.beforeMm=Math.max(0,heading.beforeMm-.5);
+      if(contact && t==="orbit" && section.id==="cv.section.referenzen")
+        heading.beforeMm=Math.max(0,heading.beforeMm-.36);
+      if(contact && t==="forestFlow" && section.id==="cv.section.referenzen")
+        heading.beforeMm+=.48;
       if(t==="terracotta"&&section.id==="cv.section.referenzen")heading.beforeMm=Math.max(0,heading.beforeMm-.55);
       if(compact&&t==="neon"&&section.id==="cv.section.hobbys")heading.beforeMm+=.5;
       if(contact&&t==="neon"&&section.id==="cv.section.erfahrung")heading.beforeMm=Math.max(0,heading.beforeMm-.5);
@@ -3330,6 +3346,15 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
         }finally{probe.remove();}
       }
     }
+  }
+  // Citrus has its own Classic path. Leave the contact masthead and
+  // body origin intact; tighten the default school rubric lead slightly.
+  if (citrusRubricSurface && citrusRubricSurface.chromePages[0].geometry.effectiveHeaderMode==="contact" &&
+      !citrusRubricSurface.chromePages[0].chrome.headerDifferentFirstPage &&
+      !citrusRubricSurface.rubric.pill && !Object.keys(source.settings.fieldStyles??{}).some(id=>id.startsWith("cv."))) {
+    const school=cv.blocks.find(b=>b.kind==="section" && b.id==="cv.section.schule");
+    if(school?.kind==="section" && school.heading && !school.heading.position)
+      school.heading.afterMm=Math.max(0,school.heading.afterMm-.42);
   }
   const blob = await renderDossierDocx(model, {
     allowUnacceptedModelIssues:sharedSidebar || sharedLetter || !!coverMetrics || citrusRubricRules || briefRubricRules,

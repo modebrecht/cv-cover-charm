@@ -1,0 +1,112 @@
+[
+  {
+    "id": "edel",
+    "mode": "compact",
+    "pages": 4,
+    "external": [],
+    "errors": [],
+    "pdfPages": 4,
+    "docxPages": 4,
+    "entries": 14
+  },
+  {
+    "id": "edelDark",
+    "mode": "compact",
+    "pages": 4,
+    "external": [],
+    "errors": [],
+    "pdfPages": 4,
+    "docxPages": 4,
+    "entries": 14
+  },
+  {
+    "id": "klassisch",
+    "mode": "compact",
+    "pages": 4,
+    "external": [],
+    "errors": [],
+    "pdfPages": 4,
+    "docxPages": 4,
+    "entries": 14
+  },
+  {
+    "id": "monoLuxe",
+    "mode": "compact",
+    "pages": 4,
+    "external": [],
+    "errors": [],
+    "pdfPages": 4,
+    "docxPages": 4,
+    "entries": 14
+  },
+  {
+    "id": "pastell",
+    "mode": "compact",
+    "pages": 4,
+    "external": [],
+    "errors": [],
+    "pdfPages": 4,
+    "docxPages": 4,
+    "entries": 14
+  },
+  {
+    "id": "welle",
+    "mode": "compact",
+    "pages": 4,
+    "external": [],
+    "errors": [],
+    "pdfPages": 4,
+    "docxPages": 4,
+    "entries": 14
+  },
+  {
+    "id": "citrus",
+    "mode": "contact",
+    "pages": 4,
+    "external": [],
+    "errors": [],
+    "pdfPages": 4,
+    "docxPages": 4,
+    "entries": 14
+  },
+  {
+    "id": "forestFlow",
+    "mode": "contact",
+    "pages": 4,
+    "external": [],
+    "errors": [],
+    "pdfPages": 4,
+    "docxPages": 4,
+    "entries": 14
+  },
+  {
+    "id": "monoLuxe",
+    "mode": "contact",
+    "pages": 4,
+    "external": [],
+    "errors": [],
+    "pdfPages": 4,
+    "docxPages": 4,
+    "entries": 14
+  },
+  {
+    "id": "orbit",
+    "mode": "contact",
+    "pages": 4,
+    "external": [],
+    "errors": [],
+    "pdfPages": 4,
+    "docxPages": 4,
+    "entries": 14
+  },
+  {
+    "id": "prism",
+    "mode": "contact",
+    "pages": 4,
+    "external": [],
+    "errors": [],
+    "pdfPages": 4,
+    "docxPages": 4,
+    "entries": 14
+  }
+]
