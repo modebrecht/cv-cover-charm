@@ -1,0 +1,30 @@
+{
+  "issue": 280,
+  "scope": "Individual CV name, document-title and rubric typography; horizontal offsets, indents, separate title/content and rubric spacing. Remaining layout, page fit, colors and free positioning are not claimed complete.",
+  "ui": {
+    "viewportTemplateCases": [[390, "modern"], [768, "citrus"], [1280, "studio3"]],
+    "checked": ["real interactive controls", "automatic defaults and separate reset", "saved and reopened", "collapsed advanced cards", "cover and letter unchanged"],
+    "renderedName": {"font": "Times New Roman", "sizePt": 20, "color": "#156a39", "bold": false, "italic": true, "underline": true},
+    "renderedTitle": {"sizePt": 11, "color": "#204099", "bold": false, "topPx": 8, "bottomPx": 4},
+    "renderedRubric": {"sizePt": 11, "color": "#963312", "bold": false, "offsetMm": 2, "contentIndentMm": 3, "sectionGapMm": 2, "titleGapPx": 2}
+  },
+  "nativeAndPdf": {
+    "cases": 3,
+    "samePageCounts": 3,
+    "pagesEach": 3,
+    "nativeWordXml": "all exact font, size, color, weight, italic and underline overrides found in editable runs",
+    "writerRendered": "all three chosen colors and exact point sizes present in actual printed CV text",
+    "pdfRaster": "all three chosen colors physically present in each exported third page",
+    "separateNativeOffsets": {"rubricTitleMm": [1.99, 1.99, 1.99], "schoolBodyMm": [2.98, 3, 2.98], "documentTitleTop12PxExpectedMm": 3.175, "documentTitleTopActualMm": {"modern": 3.175, "citrus": 1.764, "studio3": 3.175}},
+    "caveat": "Native line/float geometry can differ in customised layouts; the Citrus title top spacing changes by 1.764 mm rather than the expected 3.175 mm (1.411 mm absolute delta). The pre-existing scaled Citrus page-count edge case from #279/#287 remains tracked separately. Microsoft Word Desktop not tested."
+  },
+  "standardRegression": {
+    "toleranceMm": 2,
+    "samePageCount": "76/76",
+    "compact": {"dossiers": 38, "webPdf": [1938,1938], "webDocx": [1938,1938], "pdfDocx": [1938,1938]},
+    "contact": {"dossiers": 38, "webPdf": [1938,1938], "webDocx": [1921,1938], "pdfDocx": [1920,1938]},
+    "newFailedAnchors": 0,
+    "comparison": "identical fixture JSON and same scorer against #279 report"
+  },
+  "unitTests": "31/31"
+}

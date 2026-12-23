@@ -213,7 +213,7 @@ function portableCvSettings(value: unknown): boolean {
     // Older exported projects use null for automatic/default spacing.
     fields(
       value,
-      ["sectionGapMm", "continuationTopMarginMm", "continuationGapMm"],
+      ["sectionGapMm", "continuationTopMarginMm", "continuationGapMm","documentTitleMarginTopPx"],
       nullable(finiteNumber),
     ) &&
     optional(

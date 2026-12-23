@@ -21,6 +21,7 @@ const corrupt=[
  ["CV invalid family",d=>d.cv.data.customSections=[{entries:{}}]],
  ["CV invalid rubric",d=>d.cv.data.sectionLayouts={schule:{page:3}}],
  ["CV invalid portable mode",d=>d.cv.portableState.layout="unsupported"],
+ ["CV invalid document title top spacing",d=>d.cv.portableState.documentTitleMarginTopPx="not-a-number"],
  ["CV invalid photo style",d=>d.cv.portableState.photoStyle={zoom:"bad",shape:"invalid"}],
  ["CV invalid element styles",d=>d.cv.elementStyles={test:{x:"25"}}],
  ["CV invalid typography",d=>d.cv.design.sectionTitlePill="false"],
@@ -52,7 +53,7 @@ test("Main-compatible legacy optional/numeric values and unknown sidecars are no
  const f=createBlankModernProject(new Date(0));
  f.chrome={shared:{headerHeightMm:"20",headerInlineSeparator:"icons"},future:true};
  f.pageMargins={letter:{top:"12",right:14,bottom:16,left:18}};
- f.cv.portableState={layout:"executive",continuationTopMarginMm:null,continuationGapMm:8,photoStyle:{zoom:1.6,x:30,y:70},photoPlacement:{mode:"auto",frameColor:null},futureAddition:{retained:true}};
+ f.cv.portableState={layout:"executive",documentTitleMarginTopPx:12,continuationTopMarginMm:null,continuationGapMm:8,photoStyle:{zoom:1.6,x:30,y:70},photoPlacement:{mode:"auto",frameColor:null},futureAddition:{retained:true}};
  f.fieldTypography={version:1,cv:{field:{value:"Person",style:{bold:true}}}};
  f.hyphenation={enabled:true};
  f.futureField={keep:[null,1]};

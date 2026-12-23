@@ -1,3 +1,4 @@
+import { CV_DOC_TITLE_MARGIN_TOP_STORAGE_KEY, setCvDocumentTitleMarginTopPx } from "@/lib/cv-document-title-spacing";
 import { reportDossierStorageWriteFailure } from "@/lib/dossier-storage-write";
 import {
   CV_CONTINUATION_GAP_STORAGE_KEY,
@@ -57,6 +58,7 @@ const PORTABLE_CV_STORAGE_KEYS = [
   PHOTO_KEY,
   PHOTO_PLACEMENT_KEY,
   CV_TEXT_ALIGNMENT_STORAGE_KEY,
+  CV_DOC_TITLE_MARGIN_TOP_STORAGE_KEY,
 ] as const;
 
 /**
@@ -69,6 +71,7 @@ export type PortableCvState = {
   mirrored?: boolean;
   infoPosition?: CvInfoPosition;
   sectionGapMm?: number;
+  documentTitleMarginTopPx?: number;
   continuationTopMarginMm?: number;
   /** Legacy field accepted when opening project files created before this control was renamed. */
   continuationGapMm?: number;
@@ -116,6 +119,7 @@ export function readPortableCvState(): PortableCvState | undefined {
     const photoRaw = storage.getItem(PHOTO_KEY);
     const photoPlacementRaw = storage.getItem(PHOTO_PLACEMENT_KEY);
     const textAlign = readPersistedCvTextAlignment();
+    const titleTop=storage.getItem(CV_DOC_TITLE_MARGIN_TOP_STORAGE_KEY);
     const sectionGapMm = sectionGapRaw === null ? null : normalizeCvSectionGapMm(sectionGapRaw);
     const continuationTopMarginMm =
       continuationTopMarginRaw === null
@@ -165,6 +169,7 @@ export function readPortableCvState(): PortableCvState | undefined {
       ...(layout ? { layout } : {}),
       ...(mirroredRaw !== null ? { mirrored: mirroredRaw === "true" } : {}),
       ...(infoPosition ? { infoPosition } : {}),
+      ...(titleTop!==null && Number.isFinite(Number(titleTop)) ? {documentTitleMarginTopPx:Math.max(0,Math.min(100,Math.round(Number(titleTop))))} : {}),
       ...(sectionGapMm !== null ? { sectionGapMm } : {}),
       ...(continuationTopMarginMm !== undefined ? { continuationTopMarginMm } : {}),
       ...(placements ? { placements } : {}),
@@ -188,6 +193,7 @@ export function clearPortableCvState() {
     // Blockierter Browser-Speicher darf den restlichen Import nicht abbrechen.
   }
   setCvPageFitMode(null);
+  setCvDocumentTitleMarginTopPx(0);
   clearCvTextAlignment();
 }
 
@@ -204,6 +210,7 @@ export function applyPortableCvState(state?: PortableCvState | null) {
   if (state.infoPosition === "standard" || state.infoPosition === "mirrored") {
     setCvInfoPosition(state.infoPosition);
   }
+  if (typeof state.documentTitleMarginTopPx === "number") setCvDocumentTitleMarginTopPx(state.documentTitleMarginTopPx);
   if (typeof state.sectionGapMm === "number") setCvSectionGapMm(state.sectionGapMm);
   if (typeof state.continuationTopMarginMm === "number") {
     setCvContinuationTopMarginMm(state.continuationTopMarginMm);

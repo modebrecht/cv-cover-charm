@@ -56,6 +56,7 @@ import {resolveCvRubricOptions} from "../../src/components/cv/citrus-rubric";
 import { normalizeCvPhotoPlacement } from "../../src/components/cv/photo-place";
 import { normalizeDossierPhotoStyle } from "../../src/lib/dossier-photo";
 import { cvWordLayout } from "../../src/lib/docx-next/layouts";
+import {wordFont} from "../../src/lib/docx-next/fonts";
 import type { PortableCvState } from "../../src/components/cv/portable-state";
 import type { DossierAppSnapshot } from "../../src/lib/docx-next/source";
 
@@ -110,6 +111,7 @@ export function modernSidebarProbeSnapshot(project: {
       ...(savedPlacements.length ? { placements: Object.fromEntries(savedPlacements) } : {}),
       cvAlignment: portable?.textAlign === "justify" ? "justify" : "left",
       cvSectionGapMm: millimetres(portable?.sectionGapMm),
+      cvDocumentTitleMarginTopPx:millimetres(portable?.documentTitleMarginTopPx),
       cvContinuationTopMarginMm: millimetres(portable?.continuationTopMarginMm ?? portable?.continuationGapMm),
       ...(portable?.photoStyle ? { cvPhotoStyle: normalizeDossierPhotoStyle(portable.photoStyle) } : {}),
       ...(portable?.photoPlacement ? { cvPhotoPlacement: normalizeCvPhotoPlacement(portable.photoPlacement) } : {}),
@@ -3629,6 +3631,34 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       },...(extra?[{...extra,afterMm:layout.rowGapMm*density}]:[])];
     }
   }
+  // Template calibrations only own defaults. Reapply explicit document-level
+  // typography to real editable native runs and paragraphs, after the
+  // template-specific projection. Individual semantic overrides still win.
+  for(const paragraph of walkBlocks(cv.blocks)) {
+    if(paragraph.kind!=="paragraph"||source.settings.fieldStyles?.[paragraph.id])continue;
+    const name=paragraph.id==="cv.person.name",title=paragraph.id==="cv.documentTitle";
+    const heading=paragraph.role==="heading"&&/^cv\.section\..+\.heading$/.test(paragraph.id);
+    if(!name&&!title&&!heading)continue;
+    const style=name?data.person.nameStyle:title?{
+      fontSizePt:cvDesign.docTitleFontSizePx==null?undefined:cvDesign.docTitleFontSizePx*.75,
+      color:cvDesign.docTitleColor,bold:cvDesign.docTitleBold,italic:cvDesign.docTitleItalic,underline:cvDesign.docTitleUnderline
+    }:{
+      fontSizePt:cvDesign.sectionTitleFontSizePx==null?undefined:cvDesign.sectionTitleFontSizePx*.75,
+      color:cvDesign.sectionTitleColor,bold:cvDesign.sectionTitleBold,italic:cvDesign.sectionTitleItalic,underline:cvDesign.sectionTitleUnderline
+    };
+    if(style)for(const run of paragraph.runs) {
+      if(style.fontSizePt!==undefined)run.style.sizePt=style.fontSizePt;
+      if(name&&data.person.nameStyle?.font)run.style.font=wordFont(data.person.nameStyle.font,run.style.font);
+      if(style.color)run.style.color=nativeHex(style.color,run.style.color??"111111");
+      if(style.bold!==undefined)run.style.bold=style.bold;
+      if(style.italic!==undefined)run.style.italic=style.italic;
+      if(style.underline!==undefined)run.style.underline=style.underline;
+    }
+    const gap=title?cvDesign.docTitleMarginBottomPx:heading?cvDesign.sectionTitleMarginBottomPx:undefined;
+    if(gap!==undefined)paragraph.afterMm=gap*25.4/96;
+    if(title&&source.settings.cvDocumentTitleMarginTopPx!==undefined)paragraph.beforeMm+=Math.max(0,Math.min(100,source.settings.cvDocumentTitleMarginTopPx))*25.4/96;
+    if(heading&&source.settings.cvSectionGapMm!==undefined)paragraph.beforeMm=Math.max(0,Math.min(12,source.settings.cvSectionGapMm));
+  }
   const blob = await renderDossierDocx(model, {
     ...(part ? {part} : {}),
     allowUnacceptedModelIssues:sharedSidebar || sharedLetter || !!coverMetrics || citrusRubricRules || briefRubricRules,
@@ -3706,7 +3736,7 @@ export function resetStandaloneDesign(project:any,part:"cover"|"cv"|"letter") {
     const data={...current.data,person:{...current.data.person},sectionLayouts:{}};
     delete data.person.nameStyle;delete data.sectionOrder;delete data.referencesSideBySide;
     const portableState={...current.portableState,layout:standaloneClassicCv(template)?"classic":"modern"};
-    for (const key of ["mirrored","sectionGapMm","continuationTopMarginMm","continuationGapMm","photoStyle","photoPlacement","textAlign"]) delete portableState[key];
+    for (const key of ["mirrored","sectionGapMm","documentTitleMarginTopPx","continuationTopMarginMm","continuationGapMm","photoStyle","photoPlacement","textAlign"]) delete portableState[key];
     return {...shared,cv:{...current,data,portableState,elementStyles:{},design:{template,
       colors:Object.fromEntries(coverTemplateSlots(template).map(s=>[s.key,s.default])),
       paperColor:null,font:DEFAULTS.DOCUMENT_FONT,bgOpacity:.25,useElements:false,
@@ -3956,11 +3986,13 @@ export function modernAuthoredCv(project: Parameters<typeof modernSidebarProbeSn
       underline:design.docTitleUnderline,color:design.docTitleColor},
     namePt:p.nameStyle?.fontSizePt ?? smartNameSize([p.vorname,p.nachname].filter(Boolean).join(" "), "modern")*1.2*(design.titleScale ?? 1),
     nameStyle:p.nameStyle,
+    explicitDocTitle:{sizePx:design.docTitleFontSizePx,color:design.docTitleColor,bold:design.docTitleBold,italic:design.docTitleItalic,underline:design.docTitleUnderline,gapPx:design.docTitleMarginBottomPx,topPx:millimetres(state?.documentTitleMarginTopPx)},
     familyLayouts:Object.fromEntries((cv.data.customSections ?? []).filter(section=>section.preset==="familie"||section.id==="familie")
       .map(section=>["custom:"+section.id,normalizeCvStructuredRowLayout(section.rowLayout)])),
     languages:cv.data.sprachen.map(row=>({name:row.name.trim(),level:row.niveau.trim()}))
       .filter(row=>row.name || row.level),
-    font: FONT_STACKS[design.font ?? "sans"], headingScale:design.headingScale ?? 1,
+    fonts:FONT_STACKS,font: FONT_STACKS[design.font ?? "sans"], headingScale:design.headingScale ?? 1,
+    rubric:resolveCvRubricOptions(design),
     bodyScale:design.bodyScale ?? 1, titleScale:design.titleScale ?? 1,
     sideBody:(sidebar.veryCompact ? 8.7 : sidebar.compact ? 9.1 : 9.5)*1.2*(design.bodyScale ?? 1),
     sideLine:1.23,
@@ -4843,7 +4875,7 @@ export function supportedAuthoredCv(project: Parameters<typeof modernSidebarProb
   const model={
     layout:"classic" as const,
     edelOuterPaper:template==="edel" ? "#fffdfb" : undefined,
-    palette,colors,font,forestRubricInk:colors.primary ?? "#111111",humanMotifs,diagonalMotifs,sunriseOpacity:humanMotifOpacity,horizonPaper:horizonPaper(0),horizonContinuationPaper:horizonPaper(1),softHead:citrus ? citrusCvHeadStops(colors,design.paperColor,design.bgOpacity) : null,
+    palette,colors,font,fonts:FONT_STACKS,forestRubricInk:colors.primary ?? "#111111",humanMotifs,diagonalMotifs,sunriseOpacity:humanMotifOpacity,horizonPaper:horizonPaper(0),horizonContinuationPaper:horizonPaper(1),softHead:citrus ? citrusCvHeadStops(colors,design.paperColor,design.bgOpacity) : null,
     tighterHeader:Array.from([p.vorname,p.nachname].filter(Boolean).join(" ")).length<=32 &&
       !!([body.adresse,body.plzOrt,body.telefon,body.email].some(v=>v.trim()) || cvPersonalInfoLines(p,design).length),
     mainText:cvBox(0),continuationGeometry:{mainText:cvBox(1)},
@@ -4865,7 +4897,9 @@ export function supportedAuthoredCv(project: Parameters<typeof modernSidebarProb
     titleVisible:design.showDocumentTitle!==false,titleSizePx:design.docTitleFontSizePx ?? CV_DOC_TITLE_DEFAULTS.fontSizePx,
     titleGapPx:design.docTitleMarginBottomPx ?? CV_DOC_TITLE_DEFAULTS.marginBottomPx,
     namePt:p.nameStyle?.fontSizePt ?? smartNameSize([p.vorname,p.nachname].filter(Boolean).join(" "),"classic")*1.2*(design.titleScale ?? 1),
-    nameStyle:p.nameStyle,alignment:state?.textAlign==="justify"?"justify":"left",
+    nameStyle:p.nameStyle,
+    explicitDocTitle:{sizePx:design.docTitleFontSizePx,color:design.docTitleColor,bold:design.docTitleBold,italic:design.docTitleItalic,underline:design.docTitleUnderline,gapPx:design.docTitleMarginBottomPx,topPx:millimetres(state?.documentTitleMarginTopPx)},
+    alignment:state?.textAlign==="justify"?"justify":"left",
     rubric:resolveCvRubricOptions(design),bodyScale:design.bodyScale ?? 1,headingScale:design.headingScale ?? 1,
     languages:cv.data.sprachen.filter(row=>row.name.trim() || row.niveau.trim()).map(row=>({name:row.name,level:row.niveau})),
     familyLayouts:Object.fromEntries((cv.data.customSections ?? []).filter(section=>section.preset==="familie"||section.id==="familie")

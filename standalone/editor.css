@@ -304,3 +304,6 @@
 .cv-drag-handle{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 .cv-drag-handle[aria-grabbed=true]{cursor:grabbing}
 .cv-drag-target{outline:2px dashed #3b82f6;outline-offset:-2px}
+
+.cv-typography-color {display:grid;grid-template-columns:minmax(40px,1fr) auto;gap:8px;align-items:center}
+.cv-typography-color input[type=color] {width:100%}

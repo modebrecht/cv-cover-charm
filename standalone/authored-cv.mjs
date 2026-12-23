@@ -15,6 +15,20 @@ function node(tag,klass,text) {
   if (text) el.textContent = text;
   return el;
 }
+// Explicit typography must win over template rules, including their
+// !important declarations. Defaults retain the calibrated visual geometry.
+function applyExplicitTypography(el,{font,sizePt,sizePx,color,bold,italic,underline,gapPx,topPx}={},fonts) {
+  const set=(name,value)=>{if(value!==undefined)el.style.setProperty(name,value,"important");};
+  if(font&&fonts?.[font])set("font-family",fonts[font]);
+  if(Number.isFinite(sizePt))set("font-size",pt(sizePt));
+  if(Number.isFinite(sizePx))set("font-size",px(sizePx));
+  if(color)set("color",color),set("opacity","1");
+  if(bold!==undefined)set("font-weight",bold?"700":"400");
+  if(italic!==undefined)set("font-style",italic?"italic":"normal");
+  if(underline!==undefined)set("text-decoration",underline?"underline":"none");
+  if(Number.isFinite(gapPx))set("margin-bottom",px(gapPx));
+  if(Number.isFinite(topPx))set("margin-top",px(Math.max(0,Math.min(100,topPx))));
+}
 function applyCitrusRail(group,rail) {
   group.style.gridTemplateColumns=`${mm(rail.label)} minmax(0,1fr)`;
   group.style.columnGap=mm(rail.gap);
@@ -82,6 +96,8 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false,sideBySide=false) {
       fontFamily:"Helvetica Neue, Helvetica, Arial, ui-sans-serif, system-ui, sans-serif",
       letterSpacing:".025em",textTransform:"none",paddingLeft:"0",
     });
+    if(cv.sectionGap!=null)heading.style.marginTop=mm(cv.sectionGap);
+    applyExplicitTypography(heading,{sizePx:custom.sizePx,color:custom.color,bold:custom.bold,italic:custom.italic,underline:custom.underline,gapPx:custom.gapPx},cv.fonts);
     if (standaloneClassicCv(cv.template,cv.layout) && cv.headingRule==="full") {
       const headingRow=node("div","citrus-cv-rubric-row");
       headingRow.dataset.cvRubricRow="";
@@ -95,7 +111,7 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false,sideBySide=false) {
       headingRow.style.marginTop=heading.style.marginTop;
       headingRow.style.marginBottom=heading.style.marginBottom;
       heading.style.marginTop="0";
-      heading.style.marginBottom="0";
+      heading.style.removeProperty("margin-bottom");heading.style.marginBottom="0";
       headingRow.append(heading,rule);
       block.append(headingRow);
     } else block.append(heading);
@@ -210,6 +226,10 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false,sideBySide=false) {
       group.style.minWidth="0";group.classList.remove("paper-row");group.classList.add("cv-reference-card");pair.append(group);
     } else block.append(group);
   }
+  if(cv.rubric?.horizontalOverride){
+    const label=block.querySelector(".paper-label");if(label)(label.closest("[data-cv-rubric-row]")??label).style.marginLeft=mm(cv.rubric.horizontalMm);
+  }
+  if(cv.rubric?.contentIndentOverride)for(const row of block.querySelectorAll(":scope>.paper-row"))row.style.marginLeft=mm(cv.rubric.contentIndentMm);
   return block;
 }
 function photoElement(photo) {
@@ -275,6 +295,7 @@ export function paintAuthoredCv(page,data,cv) {
       letterSpacing:".16em",textTransform:"uppercase",fontWeight:cv.docTitle.bold?"700":"400",
       fontStyle:cv.docTitle.italic?"italic":"normal",textDecoration:cv.docTitle.underline?"underline":"none",
       color:cv.docTitle.color ?? cv.palette.muted,marginBottom:px(cv.docTitle.gapPx*mainDensity)});
+    applyExplicitTypography(title,cv.explicitDocTitle,cv.fonts);
     main.append(title);
   }
   if (data.name) {
@@ -283,6 +304,7 @@ export function paintAuthoredCv(page,data,cv) {
       fontWeight:cv.nameStyle?.bold===undefined?"760":cv.nameStyle.bold?"700":"400",
       fontStyle:cv.nameStyle?.italic?"italic":"normal",
       textDecoration:cv.nameStyle?.underline?"underline":"none",marginBottom:mm(data.subtitle?0:3.3*mainDensity)});
+    applyExplicitTypography(name,{...cv.nameStyle,sizePt:cv.nameStyle?.fontSizePt},cv.fonts);
     main.append(name);
   }
   if (data.subtitle) main.append(node("p","paper-line",data.subtitle));
@@ -531,6 +553,7 @@ export function paintClassicCv(page,data,cv) {
       fontWeight:cv.docTitleStyle.bold===undefined ? "800" : cv.docTitleStyle.bold ? "700" : "400",
       letterSpacing:".14em",
     });
+    applyExplicitTypography(title,cv.explicitDocTitle,cv.fonts);
     identity.append(title);
   }
   if (data.name) {
@@ -542,6 +565,7 @@ export function paintClassicCv(page,data,cv) {
       fontStyle:cv.nameStyle?.italic?"italic":"normal",textDecoration:cv.nameStyle?.underline?"underline":"none"});
     if (cv.verlaufInk) Object.assign(name.style,{color:cv.verlaufInk.name,fontWeight:cv.nameStyle?.bold===undefined?"720":cv.nameStyle.bold?"700":"400",letterSpacing:"-.03em"});
     if (["studio3","studio2"].includes(cv.template)) Object.assign(name.style,{fontSize:pt(cv.nameStyle?.fontSizePt ?? 25),lineHeight:.98,letterSpacing:"-.025em"});
+    applyExplicitTypography(name,{...cv.nameStyle,sizePt:cv.nameStyle?.fontSizePt},cv.fonts);
     identity.append(name);
   }
   if (data.subtitle) {

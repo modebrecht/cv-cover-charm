@@ -915,6 +915,79 @@ function drawPalette(panel,part,module) {
   });
   colors.append(restore);
 }
+// Main stores explicit typography independently from the general CV scales.
+function drawCvDetailedTypography(panel,module,redraw) {
+  const cv=project.cv,design=cv.design;
+  const model=module.supportedAuthoredCv(project);
+  const palette=model?.palette??{ink:"#111111",muted:"#777777",accent:"#333333"};
+  const save=(scope,key,value)=>{
+    const current=project.cv;
+    const next=scope==="name"?{...current.data.person.nameStyle}:{...current.design};
+    if(value===undefined)delete next[key];else next[key]=value;
+    let edited;
+    if(scope==="name"){
+      const person={...current.data.person};
+      if(Object.keys(next).length)person.nameStyle=next;else delete person.nameStyle;
+      edited={...current,data:{...current.data,person}};
+    }else edited={...current,design:next};
+    saveLocal({...project,cv:edited},"Änderung im Browser gespeichert.");refreshPreview();
+  };
+  const value=(scope,key)=>scope==="name"?project.cv.data.person.nameStyle?.[key]:project.cv.design[key];
+  const label=(card,id,text,control)=>{const l=document.createElement("label");l.htmlFor=id;l.textContent=text;control.id=id;card.append(l,control);};
+  function select(card,scope,key,caption,entries) {
+    const el=document.createElement("select");for(const [key,text] of entries){const o=document.createElement("option");o.value=key;o.textContent=text;el.append(o);}
+    const current=value(scope,key);el.value=current===undefined?"":String(current);
+    label(card,"cv-"+scope+"-"+key,caption,el);
+    el.addEventListener("change",()=>save(scope,key,el.value===""?undefined:el.value==="true"?true:el.value==="false"?false:el.value));
+  }
+  function number(card,scope,key,caption,{min,max,step=1,fallback,from=x=>x,to=x=>x}) {
+    const el=document.createElement("input");el.type="number";el.min=min;el.max=max;el.step=step;
+    const current=value(scope,key);el.value=Number.isFinite(current)?from(current):"";el.placeholder="Vorlage ("+fallback+")";
+    label(card,"cv-"+scope+"-"+key,caption,el);
+    el.addEventListener("change",()=>{if(!el.value){save(scope,key,undefined);return;}if(!el.checkValidity()){const v=value(scope,key);el.value=Number.isFinite(v)?from(v):"";return;}save(scope,key,to(Number(el.value)));});
+  }
+  function color(card,scope,key,caption,fallback) {
+    const row=document.createElement("div");row.className="cv-typography-color";
+    const el=document.createElement("input");el.type="color";el.id="cv-"+scope+"-"+key;
+    const automatic=document.createElement("button");automatic.type="button";automatic.textContent="Automatisch";
+    const sync=()=>{const v=value(scope,key);el.value=/^#[0-9a-f]{6}$/i.test(v??"")?v:(/^#[0-9a-f]{6}$/i.test(fallback??"")?fallback:"#111111");automatic.disabled=!v;};
+    sync();el.addEventListener("input",()=>{save(scope,key,el.value);sync();});automatic.addEventListener("click",()=>{save(scope,key,undefined);sync();});
+    row.append(el,automatic);const l=document.createElement("label");l.htmlFor=el.id;l.textContent=caption;card.append(l,row);
+  }
+  const bools=[["","Vorlage"],["true","Ja"],["false","Nein"]];
+  const style=(card,scope,prefix)=>{for(const [suffix,caption] of [["bold","Fett"],["italic","Kursiv"],["underline","Unterstrichen"]])select(card,scope,prefix?prefix+suffix[0].toUpperCase()+suffix.slice(1):suffix,caption,bools);};
+  function reset(card,scope,keys) {
+    const b=document.createElement("button");b.type="button";b.textContent="Vorlagengestaltung wiederherstellen";b.className="design-reset";
+    b.addEventListener("click",()=>{
+      const cv=project.cv;let next;
+      if(scope==="name"){const person={...cv.data.person};delete person.nameStyle;next={...cv,data:{...cv.data,person}};}
+      else{const design={...cv.design};for(const k of keys)delete design[k];const portableState={...cv.portableState};if(scope==="title")delete portableState.documentTitleMarginTopPx;next={...cv,design,portableState};}
+      saveLocal({...project,cv:next},"Gestaltung zurückgesetzt. Eingaben bleiben erhalten.");refreshPreview();redraw(panel);
+    });card.append(b);
+  }
+  const name=designCard(panel,"Vorname & Nachname","cv-name-typography");name.parentElement.open=false;
+  select(name,"name","font","Schriftart",[["","Vorlagenschrift"],...module.standaloneFontChoices]);
+  number(name,"name","fontSizePt","Schriftgrösse (pt)",{min:10,max:48,step:.5,fallback:"24 pt"});
+  color(name,"name","color","Schriftfarbe",palette.ink);style(name,"name","");reset(name,"name",[]);
+  const title=designCard(panel,"Dokumenttitel","cv-doc-title-typography");title.parentElement.open=false;
+  number(title,"title","docTitleFontSizePx","Schriftgrösse (pt)",{min:7.5,max:36,step:.5,fallback:"13.5 pt",from:x=>Number((x*.75).toFixed(2)),to:x=>x/.75});
+  color(title,"title","docTitleColor","Schriftfarbe",palette.muted);
+  const top=document.createElement("input");top.type="number";top.min=0;top.max=100;top.step=1;
+  top.value=project.cv.portableState?.documentTitleMarginTopPx??0;
+  label(title,"cv-title-documentTitleMarginTopPx","Abstand darüber (px)",top);
+  top.addEventListener("change",()=>{
+    const cv=project.cv,portableState={...cv.portableState};
+    if(top.value===""){delete portableState.documentTitleMarginTopPx;top.value=0;}else if(top.checkValidity())portableState.documentTitleMarginTopPx=Number(top.value);else {top.value=portableState.documentTitleMarginTopPx??0;return;}
+    saveLocal({...project,cv:{...cv,portableState}},"Änderung im Browser gespeichert.");refreshPreview();
+  });
+  number(title,"title","docTitleMarginBottomPx","Abstand darunter (px)",{min:0,max:100,fallback:"10 px"});
+  style(title,"title","docTitle");reset(title,"title",["docTitleFontSizePx","docTitleColor","docTitleMarginBottomPx","docTitleBold","docTitleItalic","docTitleUnderline"]);
+  const rubric=designCard(panel,"Rubriktitel","cv-rubric-typography");rubric.parentElement.open=false;
+  number(rubric,"rubric","sectionTitleFontSizePx","Schriftgrösse (pt)",{min:7.5,max:24,step:.5,fallback:"12 pt",from:x=>Number((x*.75).toFixed(2)),to:x=>x/.75});
+  color(rubric,"rubric","sectionTitleColor","Schriftfarbe",palette.accent);
+  number(rubric,"rubric","sectionTitleMarginBottomPx","Abstand darunter (px)",{min:0,max:100,fallback:"7 px"});
+  style(rubric,"rubric","sectionTitle");reset(rubric,"rubric",["sectionTitleFontSizePx","sectionTitleColor","sectionTitleMarginBottomPx","sectionTitleBold","sectionTitleItalic","sectionTitleUnderline"]);
+}
 // Rebuilding the design controls must not lose the user's position in
 // the template chooser, especially on narrow screens. Restore only after
 // the complete replacement is mounted; focusing a button is scroll-free.
@@ -959,6 +1032,7 @@ function drawCvDesign(panel,restoreTemplateFocus=false) {
     templates.append(error);
     drawPalette(panel,"cv",module);
     drawTypography(panel,"cv",module,drawCvDesign);
+    drawCvDetailedTypography(panel,module,drawCvDesign);
     restoreScroll();
   }).catch(()=>{templates.textContent="Vorlagen konnten nicht geladen werden.";});
   const layout=designCard(panel,"Layout","cv-layout-options");
@@ -979,6 +1053,31 @@ function drawCvDesign(panel,restoreTemplateFocus=false) {
     });
   }
   const design=project.cv.design;
+  const set=(bucket,key,value)=>{
+    const cv=project.cv,next={...cv[bucket]};
+    if(value===undefined)delete next[key];else next[key]=value;
+    if(bucket==="design"){const legacy={sectionTitleOffsetMm:"citrusRubricOffsetMm",sectionContentIndentMm:"citrusContentIndentMm",sectionTitlePill:"citrusRubricPill"}[key];if(legacy)delete next[legacy];}
+    saveLocal({...project,cv:{...cv,[bucket]:next}},"Änderung im Browser gespeichert.");refreshPreview();
+  };
+  const dim=(key,caption,bucket,min,max,step,fallback,legacy)=>{
+    const box=document.createElement("div");box.className="cv-layout-range";
+    const label=document.createElement("label");label.htmlFor="cv-layout-"+key;label.textContent=caption;
+    const range=document.createElement("input");range.id=label.htmlFor;range.type="number";range.min=min;range.max=max;range.step=step;range.placeholder="Vorlage ("+fallback+")";
+    const read=()=>project.cv[bucket]?.[key]??(legacy?project.cv[bucket]?.[legacy]:undefined);
+    range.value=Number.isFinite(read())?read():"";
+    range.addEventListener("change",()=>{if(!range.value){set(bucket,key,undefined);return;}if(range.checkValidity())set(bucket,key,Number(range.value));else range.value=Number.isFinite(read())?read():"";});
+    box.append(label,range);layout.append(box);
+  };
+  dim("sectionTitleOffsetMm","Rubriktitel horizontal (mm)","design",-6,6,1,"0 mm","citrusRubricOffsetMm");
+  dim("sectionContentIndentMm","Inhaltseinzug unter Rubrik (mm)","design",0,12,1,"0 mm","citrusContentIndentMm");
+  dim("sectionGapMm","Abstand zwischen Rubriken (mm)","portableState",0,12,.5,"automatisch");
+  const resetLayout=document.createElement("button");resetLayout.type="button";resetLayout.className="design-reset";resetLayout.textContent="Rubrikabstände zurücksetzen";
+  resetLayout.addEventListener("click",()=>{
+    const cv=project.cv,design={...cv.design},portableState={...cv.portableState};
+    for(const key of ["sectionTitleOffsetMm","sectionContentIndentMm","citrusRubricOffsetMm","citrusContentIndentMm"])delete design[key];
+    delete portableState.sectionGapMm;saveLocal({...project,cv:{...cv,design,portableState}},"Rubrikabstände zurückgesetzt.");refreshPreview();drawCvDesign(panel);
+  });
+  layout.append(resetLayout);
   toggle("cv-design-title","Dokumenttitel anzeigen",design.showDocumentTitle!==false,
     "showDocumentTitle",value=>value);
   if (standaloneClassicCv(design.template,project.cv.portableState?.layout))
