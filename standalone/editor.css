@@ -117,7 +117,7 @@
   #editor-notice { position:absolute; inset:4rem .75rem auto; display:flex; justify-content:center;
     pointer-events:none; z-index:31 }
   #editor-notice[hidden],#editor-notice .editor-status-quiet,#editor-notice #status:empty { display:none }
-  #editor-notice #status { pointer-events:auto; max-width:36rem; margin:0; padding:.45rem .65rem;
+  #editor-notice #status { pointer-events:none; max-width:36rem; margin:0; padding:.45rem .65rem;
     border:1px solid var(--color-border); border-radius:.5rem; background:var(--color-background);
     box-shadow:0 2px 6px rgb(0 0 0 / .12); font-size:.8rem; text-align:center }
   @media (width<768px) {

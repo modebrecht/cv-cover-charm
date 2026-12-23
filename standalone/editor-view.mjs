@@ -82,13 +82,13 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
   const mobile=matchMedia("(max-width:767px)");
   mobile.addEventListener("change",()=>setPanel(toggle.getAttribute("aria-expanded")==="true"));
   toggle.addEventListener("click",()=>setPanel(toggle.getAttribute("aria-expanded")!=="true"));
-  backdrop.addEventListener("click",()=>{setPanel(false);toggle.focus()});
+  backdrop.addEventListener("click",()=>{setPanel(false);toggle.focus({preventScroll:true})});
   menu.addEventListener("click",()=>setMenu(!menuOpen));
   document.addEventListener("pointerdown",e=>{
     if (menuOpen&&!actions.contains(e.target)&&!menu.contains(e.target)) setMenu(false);
   });
   document.addEventListener("keydown",e=>{
-    if (e.key==="Escape"&&menuOpen) {setMenu(false);menu.focus()}
+    if (e.key==="Escape"&&menuOpen) {setMenu(false);menu.focus({preventScroll:true})}
   });
   editorDownload.addEventListener("click",()=>{setMenu(false);onDownload(editorDownload)});
   actions.querySelector("#editor-import").addEventListener("click",()=>{setMenu(false);onImport()});
@@ -98,6 +98,7 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
     button.addEventListener("click",()=>onPart(button.dataset.editorOpen));
   function apply(next) {
     if (next&&!editors[next]) return;
+    if(next===part){setMenu(false);return;}
     part=next;
     setMenu(false);
     bar.hidden=viewport.hidden=backdrop.hidden=notice.hidden=!part;
@@ -142,5 +143,5 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
     document.querySelector(`[data-open-part="${previous}"]`)?.focus({preventScroll:true});
   });
   window.addEventListener("popstate",()=>{const target=matchHash(); if (target) onPart(target); else apply(null);});
-  return {show,matchHash,openPanel:()=>setPanel(true),setDownloadEnabled(enabled){editorDownload.disabled=!enabled}};
+  return {show,matchHash,resetPosition(){setPanel(true);viewport.scrollTop=formScroll.scrollTop=0;},openPanel:()=>setPanel(true),setDownloadEnabled(enabled){editorDownload.disabled=!enabled}};
 }

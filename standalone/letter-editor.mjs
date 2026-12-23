@@ -26,7 +26,7 @@ export function createLetterEditor({module,project,onEdit,onError,id="letter-tex
   let savedRange;
   const remember=()=>{if(selectionInside())savedRange=window.getSelection().getRangeAt(0).cloneRange();};
   for(const event of ["keyup","pointerup","focusout"])editor.addEventListener(event,remember);
-  const apply=(command,value)=>{editor.focus();if(savedRange && editor.contains(savedRange.commonAncestorContainer)){
+  const apply=(command,value)=>{editor.focus({preventScroll:true});if(savedRange && editor.contains(savedRange.commonAncestorContainer)){
     const s=window.getSelection();s.removeAllRanges();s.addRange(savedRange);
   }
   document.execCommand("styleWithCSS",false,false);

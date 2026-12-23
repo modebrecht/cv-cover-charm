@@ -1,7 +1,7 @@
 import {standaloneClassicCv} from "./template-support.mjs";
 const mm = value => `${value*100/210}cqw`;
 export const CV_PAGE_LIMIT=5;
-const overflow = () => new Error("Ein Lebenslauf-Abschnitt passt nicht vollständig auf eine A4-Seite. Nutze «Drucken / als PDF speichern».");
+const overflow = () => new Error("Ein Lebenslauf-Abschnitt passt nicht vollständig auf eine A4-Seite. Nutze «Drucken».");
 
 // The rail and main content are independent stories, not stripes from one
 // tall screenshot. Move each intact entry into the next page of its own story.
@@ -36,7 +36,7 @@ export function paginateModernCv(page, pageHeight, pageLimit) {
   const pages = [page];
   const at = index => {
     if (index === pageLimit)
-      throw new Error("Das Dokument überschreitet das Limit von fünf Seiten. Nutze «Drucken / als PDF speichern».");
+      throw new Error("Das Dokument überschreitet das Limit von fünf Seiten. Nutze «Drucken».");
     if (!pages[index]) {
       pages[index] = continuation.cloneNode(true);
       pages[index-1].after(pages[index]);

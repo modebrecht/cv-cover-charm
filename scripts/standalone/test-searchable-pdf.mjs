@@ -44,7 +44,7 @@ try {
     await open.click();
     await page.evaluate(()=>window.print=()=>document.body.dataset.printRequested="yes");
     await dialog.locator("summary").click();
-    await dialog.getByRole("button",{name:"Drucken / als PDF speichern",exact:true}).click();
+    await dialog.getByRole("button",{name:"Drucken",exact:true}).click();
     assert.equal(await page.locator("body").getAttribute("data-print-requested"),"yes");
     await page.pdf({path:prefix+"-"+tag+"-print.pdf",printBackground:true,preferCSSPageSize:true});
     assert.deepEqual(await page.locator("#preview [data-document]").evaluateAll(p=>p.map(x=>x.dataset.document)),original);

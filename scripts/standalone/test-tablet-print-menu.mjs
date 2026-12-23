@@ -19,7 +19,7 @@ try {
  await p.locator("#editor-menu").click();
  const menu=p.locator("#standalone-actions");await menu.waitFor();
  await p.evaluate(()=>window.print=()=>document.body.dataset.printCalled="true");
- await menu.getByRole("button",{name:"Drucken / als PDF speichern"}).click();
+ await menu.getByRole("button",{name:"Drucken"}).click();
  assert.equal(await p.locator("body").getAttribute("data-print-called"),"true");
  await menu.waitFor({state:"hidden"});
  await p.pdf({path:prefix+"-print.pdf",printBackground:true,preferCSSPageSize:true});

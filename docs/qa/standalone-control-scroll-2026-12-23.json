@@ -1,0 +1,1768 @@
+{
+  "date": "2026-12-23",
+  "browser": "Chromium, simulated touch at 390px",
+  "controlChecks": [
+    {
+      "width": 390,
+      "name": "attachment move",
+      "before": {
+        "top": 539,
+        "max": 539,
+        "body": 0,
+        "preview": 0,
+        "focus": "SUMMARY"
+      },
+      "after": {
+        "top": 539,
+        "max": 539,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "expected": 539,
+      "pass": true
+    },
+    {
+      "width": 390,
+      "name": "attachment remove",
+      "before": {
+        "top": 539,
+        "max": 539,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "after": {
+        "top": 457,
+        "max": 457,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "expected": 457,
+      "pass": true
+    },
+    {
+      "width": 390,
+      "name": "cover transfer",
+      "before": {
+        "top": 0,
+        "max": 539,
+        "body": 0,
+        "preview": 0,
+        "focus": "INPUT"
+      },
+      "after": {
+        "top": 0,
+        "max": 570,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "expected": 0,
+      "pass": true
+    },
+    {
+      "width": 390,
+      "name": "cover visibility",
+      "before": {
+        "top": 483,
+        "max": 570,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "after": {
+        "top": 483,
+        "max": 570,
+        "body": 0,
+        "preview": 0,
+        "focus": "INPUT"
+      },
+      "expected": 483,
+      "pass": true
+    },
+    {
+      "width": 390,
+      "name": "CV move",
+      "before": {
+        "top": 3712,
+        "max": 6809,
+        "body": 0,
+        "preview": 0,
+        "focus": "SUMMARY"
+      },
+      "after": {
+        "top": 3712,
+        "max": 6809,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "expected": 3712,
+      "pass": true
+    },
+    {
+      "width": 390,
+      "name": "CV delete",
+      "before": {
+        "top": 3774,
+        "max": 6809,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "after": {
+        "top": 3774,
+        "max": 6306,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "expected": 3774,
+      "pass": true
+    },
+    {
+      "width": 390,
+      "name": "CV field edit",
+      "before": {
+        "top": 3396,
+        "max": 6306,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "after": {
+        "top": 3396,
+        "max": 6306,
+        "body": 0,
+        "preview": 0,
+        "focus": "INPUT"
+      },
+      "expected": 3396,
+      "pass": true
+    },
+    {
+      "width": 390,
+      "name": "theme cycle",
+      "before": {
+        "top": 3396,
+        "max": 6306,
+        "body": 0,
+        "preview": 0,
+        "focus": "INPUT"
+      },
+      "after": {
+        "top": 3396,
+        "max": 6306,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "expected": 3396,
+      "pass": true
+    },
+    {
+      "width": 390,
+      "name": "menu open/escape",
+      "before": {
+        "top": 3396,
+        "max": 6306,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "after": {
+        "top": 3396,
+        "max": 6306,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "expected": 3396,
+      "pass": true
+    },
+    {
+      "width": 390,
+      "name": "panel hide/show",
+      "before": {
+        "top": 3396,
+        "max": 6306,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "after": {
+        "top": 3396,
+        "max": 6306,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "expected": 3396,
+      "pass": true
+    },
+    {
+      "width": 390,
+      "name": "menu new cancel",
+      "before": {
+        "top": 3396,
+        "max": 6306,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "after": {
+        "top": 3396,
+        "max": 6306,
+        "body": 0,
+        "preview": 0,
+        "focus": "BODY"
+      },
+      "expected": 3396,
+      "pass": true
+    },
+    {
+      "width": 390,
+      "name": "JSON download",
+      "before": {
+        "top": 3396,
+        "max": 6306,
+        "body": 0,
+        "preview": 0,
+        "focus": "BODY"
+      },
+      "after": {
+        "top": 3396,
+        "max": 6306,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "expected": 3396,
+      "pass": true
+    },
+    {
+      "width": 390,
+      "name": "menu same document",
+      "before": {
+        "top": 3396,
+        "max": 6306,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "after": {
+        "top": 3396,
+        "max": 6306,
+        "body": 0,
+        "preview": 0,
+        "focus": "BODY"
+      },
+      "expected": 3396,
+      "pass": true
+    },
+    {
+      "width": 390,
+      "name": "download modal cancel",
+      "before": {
+        "top": 3396,
+        "max": 6306,
+        "body": 0,
+        "preview": 0,
+        "focus": "BODY"
+      },
+      "after": {
+        "top": 3396,
+        "max": 6306,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "expected": 3396,
+      "pass": true
+    },
+    {
+      "width": 390,
+      "name": "print",
+      "before": {
+        "top": 3396,
+        "max": 6306,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "after": {
+        "top": 3396,
+        "max": 6306,
+        "body": 0,
+        "preview": 0,
+        "focus": "BODY"
+      },
+      "expected": 3396,
+      "pass": true
+    },
+    {
+      "width": 390,
+      "name": "active tab",
+      "before": {
+        "top": 3396,
+        "max": 6306,
+        "body": 0,
+        "preview": 0,
+        "focus": "BODY"
+      },
+      "after": {
+        "top": 3396,
+        "max": 6306,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "expected": 3396,
+      "pass": true
+    },
+    {
+      "width": 390,
+      "name": "font choice",
+      "before": {
+        "top": 723,
+        "max": 736,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "after": {
+        "top": 723,
+        "max": 736,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "expected": 723,
+      "pass": true
+    },
+    {
+      "width": 390,
+      "name": "design reset",
+      "before": {
+        "top": 736,
+        "max": 736,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "after": {
+        "top": 736,
+        "max": 736,
+        "body": 0,
+        "preview": 0,
+        "focus": "BODY"
+      },
+      "expected": 736,
+      "pass": true
+    },
+    {
+      "width": 390,
+      "name": "return fill tab",
+      "before": {
+        "top": 736,
+        "max": 736,
+        "body": 0,
+        "preview": 0,
+        "focus": "BODY"
+      },
+      "after": {
+        "top": 3396,
+        "max": 6306,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "expected": 3396,
+      "pass": true
+    },
+    {
+      "width": 390,
+      "name": "return design tab",
+      "before": {
+        "top": 3396,
+        "max": 6306,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "after": {
+        "top": 736,
+        "max": 736,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "expected": 736,
+      "pass": true
+    },
+    {
+      "width": 390,
+      "name": "menu design reset",
+      "before": {
+        "top": 736,
+        "max": 736,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "after": {
+        "top": 736,
+        "max": 736,
+        "body": 0,
+        "preview": 0,
+        "focus": "BODY"
+      },
+      "expected": 736,
+      "pass": true
+    },
+    {
+      "width": 390,
+      "name": "accordion collapse",
+      "before": {
+        "top": 755,
+        "max": 6809,
+        "body": 0,
+        "preview": 0,
+        "focus": "INPUT"
+      },
+      "after": {
+        "top": 698,
+        "max": 698,
+        "body": 0,
+        "preview": 0,
+        "focus": "SUMMARY"
+      },
+      "expected": 698,
+      "pass": true
+    },
+    {
+      "width": 390,
+      "name": "accordion reopen",
+      "before": {
+        "top": 698,
+        "max": 698,
+        "body": 0,
+        "preview": 0,
+        "focus": "SUMMARY"
+      },
+      "after": {
+        "top": 698,
+        "max": 6809,
+        "body": 0,
+        "preview": 0,
+        "focus": "SUMMARY"
+      },
+      "expected": 698,
+      "pass": true
+    },
+    {
+      "width": 390,
+      "name": "letter formatting",
+      "before": {
+        "top": 678,
+        "max": 845,
+        "body": 0,
+        "preview": 0,
+        "focus": "BODY"
+      },
+      "after": {
+        "top": 678,
+        "max": 845,
+        "body": 0,
+        "preview": 0,
+        "focus": "DIV"
+      },
+      "expected": 678,
+      "pass": true
+    },
+    {
+      "width": 768,
+      "name": "attachment move",
+      "before": {
+        "top": 567,
+        "max": 567,
+        "body": 0,
+        "preview": 0,
+        "focus": "SUMMARY"
+      },
+      "after": {
+        "top": 567,
+        "max": 567,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "expected": 567,
+      "pass": true
+    },
+    {
+      "width": 768,
+      "name": "attachment remove",
+      "before": {
+        "top": 567,
+        "max": 567,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "after": {
+        "top": 485,
+        "max": 485,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "expected": 485,
+      "pass": true
+    },
+    {
+      "width": 768,
+      "name": "cover transfer",
+      "before": {
+        "top": 0,
+        "max": 567,
+        "body": 0,
+        "preview": 0,
+        "focus": "INPUT"
+      },
+      "after": {
+        "top": 0,
+        "max": 598,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "expected": 0,
+      "pass": true
+    },
+    {
+      "width": 768,
+      "name": "cover visibility",
+      "before": {
+        "top": 507,
+        "max": 598,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "after": {
+        "top": 507,
+        "max": 598,
+        "body": 0,
+        "preview": 0,
+        "focus": "INPUT"
+      },
+      "expected": 507,
+      "pass": true
+    },
+    {
+      "width": 768,
+      "name": "CV move",
+      "before": {
+        "top": 3510,
+        "max": 6610,
+        "body": 0,
+        "preview": 0,
+        "focus": "SUMMARY"
+      },
+      "after": {
+        "top": 3510,
+        "max": 6610,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "expected": 3510,
+      "pass": true
+    },
+    {
+      "width": 768,
+      "name": "CV delete",
+      "before": {
+        "top": 3572,
+        "max": 6610,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "after": {
+        "top": 3572,
+        "max": 6107,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "expected": 3572,
+      "pass": true
+    },
+    {
+      "width": 768,
+      "name": "CV field edit",
+      "before": {
+        "top": 3194,
+        "max": 6107,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "after": {
+        "top": 3194,
+        "max": 6107,
+        "body": 0,
+        "preview": 0,
+        "focus": "INPUT"
+      },
+      "expected": 3194,
+      "pass": true
+    },
+    {
+      "width": 768,
+      "name": "theme cycle",
+      "before": {
+        "top": 3194,
+        "max": 6107,
+        "body": 0,
+        "preview": 0,
+        "focus": "INPUT"
+      },
+      "after": {
+        "top": 3194,
+        "max": 6107,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "expected": 3194,
+      "pass": true
+    },
+    {
+      "width": 768,
+      "name": "menu open/escape",
+      "before": {
+        "top": 3194,
+        "max": 6107,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "after": {
+        "top": 3194,
+        "max": 6107,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "expected": 3194,
+      "pass": true
+    },
+    {
+      "width": 768,
+      "name": "panel hide/show",
+      "before": {
+        "top": 3194,
+        "max": 6107,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "after": {
+        "top": 3194,
+        "max": 6107,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "expected": 3194,
+      "pass": true
+    },
+    {
+      "width": 768,
+      "name": "menu new cancel",
+      "before": {
+        "top": 3194,
+        "max": 6107,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "after": {
+        "top": 3194,
+        "max": 6107,
+        "body": 0,
+        "preview": 0,
+        "focus": "BODY"
+      },
+      "expected": 3194,
+      "pass": true
+    },
+    {
+      "width": 768,
+      "name": "JSON download",
+      "before": {
+        "top": 3194,
+        "max": 6107,
+        "body": 0,
+        "preview": 0,
+        "focus": "BODY"
+      },
+      "after": {
+        "top": 3194,
+        "max": 6107,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "expected": 3194,
+      "pass": true
+    },
+    {
+      "width": 768,
+      "name": "menu same document",
+      "before": {
+        "top": 3194,
+        "max": 6107,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "after": {
+        "top": 3194,
+        "max": 6107,
+        "body": 0,
+        "preview": 0,
+        "focus": "BODY"
+      },
+      "expected": 3194,
+      "pass": true
+    },
+    {
+      "width": 768,
+      "name": "download modal cancel",
+      "before": {
+        "top": 3194,
+        "max": 6107,
+        "body": 0,
+        "preview": 0,
+        "focus": "BODY"
+      },
+      "after": {
+        "top": 3194,
+        "max": 6107,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "expected": 3194,
+      "pass": true
+    },
+    {
+      "width": 768,
+      "name": "print",
+      "before": {
+        "top": 3194,
+        "max": 6107,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "after": {
+        "top": 3194,
+        "max": 6107,
+        "body": 0,
+        "preview": 0,
+        "focus": "BODY"
+      },
+      "expected": 3194,
+      "pass": true
+    },
+    {
+      "width": 768,
+      "name": "active tab",
+      "before": {
+        "top": 3194,
+        "max": 6107,
+        "body": 0,
+        "preview": 0,
+        "focus": "BODY"
+      },
+      "after": {
+        "top": 3194,
+        "max": 6107,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "expected": 3194,
+      "pass": true
+    },
+    {
+      "width": 768,
+      "name": "font choice",
+      "before": {
+        "top": 755,
+        "max": 771,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "after": {
+        "top": 755,
+        "max": 771,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "expected": 755,
+      "pass": true
+    },
+    {
+      "width": 768,
+      "name": "design reset",
+      "before": {
+        "top": 771,
+        "max": 771,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "after": {
+        "top": 771,
+        "max": 771,
+        "body": 0,
+        "preview": 0,
+        "focus": "BODY"
+      },
+      "expected": 771,
+      "pass": true
+    },
+    {
+      "width": 768,
+      "name": "return fill tab",
+      "before": {
+        "top": 771,
+        "max": 771,
+        "body": 0,
+        "preview": 0,
+        "focus": "BODY"
+      },
+      "after": {
+        "top": 3194,
+        "max": 6107,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "expected": 3194,
+      "pass": true
+    },
+    {
+      "width": 768,
+      "name": "return design tab",
+      "before": {
+        "top": 3194,
+        "max": 6107,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "after": {
+        "top": 771,
+        "max": 771,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "expected": 771,
+      "pass": true
+    },
+    {
+      "width": 768,
+      "name": "menu design reset",
+      "before": {
+        "top": 771,
+        "max": 771,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "after": {
+        "top": 771,
+        "max": 771,
+        "body": 0,
+        "preview": 0,
+        "focus": "BODY"
+      },
+      "expected": 771,
+      "pass": true
+    },
+    {
+      "width": 768,
+      "name": "accordion collapse",
+      "before": {
+        "top": 553,
+        "max": 6610,
+        "body": 0,
+        "preview": 0,
+        "focus": "INPUT"
+      },
+      "after": {
+        "top": 499,
+        "max": 499,
+        "body": 0,
+        "preview": 0,
+        "focus": "SUMMARY"
+      },
+      "expected": 499,
+      "pass": true
+    },
+    {
+      "width": 768,
+      "name": "accordion reopen",
+      "before": {
+        "top": 499,
+        "max": 499,
+        "body": 0,
+        "preview": 0,
+        "focus": "SUMMARY"
+      },
+      "after": {
+        "top": 499,
+        "max": 6610,
+        "body": 0,
+        "preview": 0,
+        "focus": "SUMMARY"
+      },
+      "expected": 499,
+      "pass": true
+    },
+    {
+      "width": 768,
+      "name": "letter formatting",
+      "before": {
+        "top": 686,
+        "max": 921,
+        "body": 0,
+        "preview": 0,
+        "focus": "BODY"
+      },
+      "after": {
+        "top": 686,
+        "max": 921,
+        "body": 0,
+        "preview": 0,
+        "focus": "DIV"
+      },
+      "expected": 686,
+      "pass": true
+    },
+    {
+      "width": 1280,
+      "name": "attachment move",
+      "before": {
+        "top": 523,
+        "max": 523,
+        "body": 0,
+        "preview": 0,
+        "focus": "SUMMARY"
+      },
+      "after": {
+        "top": 523,
+        "max": 523,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "expected": 523,
+      "pass": true
+    },
+    {
+      "width": 1280,
+      "name": "attachment remove",
+      "before": {
+        "top": 523,
+        "max": 523,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "after": {
+        "top": 441,
+        "max": 441,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "expected": 441,
+      "pass": true
+    },
+    {
+      "width": 1280,
+      "name": "cover transfer",
+      "before": {
+        "top": 0,
+        "max": 523,
+        "body": 0,
+        "preview": 0,
+        "focus": "INPUT"
+      },
+      "after": {
+        "top": 0,
+        "max": 555,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "expected": 0,
+      "pass": true
+    },
+    {
+      "width": 1280,
+      "name": "cover visibility",
+      "before": {
+        "top": 464,
+        "max": 555,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "after": {
+        "top": 464,
+        "max": 555,
+        "body": 0,
+        "preview": 0,
+        "focus": "INPUT"
+      },
+      "expected": 464,
+      "pass": true
+    },
+    {
+      "width": 1280,
+      "name": "CV move",
+      "before": {
+        "top": 3202,
+        "max": 5871,
+        "body": 0,
+        "preview": 0,
+        "focus": "SUMMARY"
+      },
+      "after": {
+        "top": 3202,
+        "max": 5871,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "expected": 3202,
+      "pass": true
+    },
+    {
+      "width": 1280,
+      "name": "CV delete",
+      "before": {
+        "top": 3202,
+        "max": 5871,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "after": {
+        "top": 3202,
+        "max": 5430,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "expected": 3202,
+      "pass": true
+    },
+    {
+      "width": 1280,
+      "name": "CV field edit",
+      "before": {
+        "top": 2886,
+        "max": 5430,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "after": {
+        "top": 2886,
+        "max": 5430,
+        "body": 0,
+        "preview": 0,
+        "focus": "INPUT"
+      },
+      "expected": 2886,
+      "pass": true
+    },
+    {
+      "width": 1280,
+      "name": "theme cycle",
+      "before": {
+        "top": 2886,
+        "max": 5430,
+        "body": 0,
+        "preview": 0,
+        "focus": "INPUT"
+      },
+      "after": {
+        "top": 2886,
+        "max": 5430,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "expected": 2886,
+      "pass": true
+    },
+    {
+      "width": 1280,
+      "name": "menu open/escape",
+      "before": {
+        "top": 2886,
+        "max": 5430,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "after": {
+        "top": 2886,
+        "max": 5430,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "expected": 2886,
+      "pass": true
+    },
+    {
+      "width": 1280,
+      "name": "panel hide/show",
+      "before": {
+        "top": 2886,
+        "max": 5430,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "after": {
+        "top": 2886,
+        "max": 5430,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "expected": 2886,
+      "pass": true
+    },
+    {
+      "width": 1280,
+      "name": "menu new cancel",
+      "before": {
+        "top": 2886,
+        "max": 5430,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "after": {
+        "top": 2886,
+        "max": 5430,
+        "body": 0,
+        "preview": 0,
+        "focus": "BODY"
+      },
+      "expected": 2886,
+      "pass": true
+    },
+    {
+      "width": 1280,
+      "name": "JSON download",
+      "before": {
+        "top": 2886,
+        "max": 5430,
+        "body": 0,
+        "preview": 0,
+        "focus": "BODY"
+      },
+      "after": {
+        "top": 2886,
+        "max": 5430,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "expected": 2886,
+      "pass": true
+    },
+    {
+      "width": 1280,
+      "name": "menu same document",
+      "before": {
+        "top": 2886,
+        "max": 5430,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "after": {
+        "top": 2886,
+        "max": 5430,
+        "body": 0,
+        "preview": 0,
+        "focus": "BODY"
+      },
+      "expected": 2886,
+      "pass": true
+    },
+    {
+      "width": 1280,
+      "name": "download modal cancel",
+      "before": {
+        "top": 2886,
+        "max": 5430,
+        "body": 0,
+        "preview": 0,
+        "focus": "BODY"
+      },
+      "after": {
+        "top": 2886,
+        "max": 5430,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "expected": 2886,
+      "pass": true
+    },
+    {
+      "width": 1280,
+      "name": "print",
+      "before": {
+        "top": 2886,
+        "max": 5430,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "after": {
+        "top": 2886,
+        "max": 5430,
+        "body": 0,
+        "preview": 0,
+        "focus": "BODY"
+      },
+      "expected": 2886,
+      "pass": true
+    },
+    {
+      "width": 1280,
+      "name": "active tab",
+      "before": {
+        "top": 2886,
+        "max": 5430,
+        "body": 0,
+        "preview": 0,
+        "focus": "BODY"
+      },
+      "after": {
+        "top": 2886,
+        "max": 5430,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "expected": 2886,
+      "pass": true
+    },
+    {
+      "width": 1280,
+      "name": "font choice",
+      "before": {
+        "top": 707,
+        "max": 723,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "after": {
+        "top": 707,
+        "max": 723,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "expected": 707,
+      "pass": true
+    },
+    {
+      "width": 1280,
+      "name": "design reset",
+      "before": {
+        "top": 723,
+        "max": 723,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "after": {
+        "top": 723,
+        "max": 723,
+        "body": 0,
+        "preview": 0,
+        "focus": "BODY"
+      },
+      "expected": 723,
+      "pass": true
+    },
+    {
+      "width": 1280,
+      "name": "return fill tab",
+      "before": {
+        "top": 723,
+        "max": 723,
+        "body": 0,
+        "preview": 0,
+        "focus": "BODY"
+      },
+      "after": {
+        "top": 2886,
+        "max": 5430,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "expected": 2886,
+      "pass": true
+    },
+    {
+      "width": 1280,
+      "name": "return design tab",
+      "before": {
+        "top": 2886,
+        "max": 5430,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "after": {
+        "top": 723,
+        "max": 723,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "expected": 723,
+      "pass": true
+    },
+    {
+      "width": 1280,
+      "name": "menu design reset",
+      "before": {
+        "top": 723,
+        "max": 723,
+        "body": 0,
+        "preview": 0,
+        "focus": "BUTTON"
+      },
+      "after": {
+        "top": 723,
+        "max": 723,
+        "body": 0,
+        "preview": 0,
+        "focus": "BODY"
+      },
+      "expected": 723,
+      "pass": true
+    },
+    {
+      "width": 1280,
+      "name": "accordion collapse",
+      "before": {
+        "top": 553,
+        "max": 5871,
+        "body": 0,
+        "preview": 0,
+        "focus": "INPUT"
+      },
+      "after": {
+        "top": 499,
+        "max": 499,
+        "body": 0,
+        "preview": 0,
+        "focus": "SUMMARY"
+      },
+      "expected": 499,
+      "pass": true
+    },
+    {
+      "width": 1280,
+      "name": "accordion reopen",
+      "before": {
+        "top": 499,
+        "max": 499,
+        "body": 0,
+        "preview": 0,
+        "focus": "SUMMARY"
+      },
+      "after": {
+        "top": 499,
+        "max": 5871,
+        "body": 0,
+        "preview": 0,
+        "focus": "SUMMARY"
+      },
+      "expected": 499,
+      "pass": true
+    },
+    {
+      "width": 1280,
+      "name": "letter formatting",
+      "before": {
+        "top": 686,
+        "max": 856,
+        "body": 0,
+        "preview": 0,
+        "focus": "BODY"
+      },
+      "after": {
+        "top": 686,
+        "max": 856,
+        "body": 0,
+        "preview": 0,
+        "focus": "DIV"
+      },
+      "expected": 686,
+      "pass": true
+    }
+  ],
+  "templateChecks": [
+    {
+      "width": 390,
+      "part": "cover",
+      "name": "Studio 3",
+      "before": {
+        "scroll": 257,
+        "x": 42,
+        "y": 408
+      },
+      "after": {
+        "scroll": 257,
+        "x": 42,
+        "y": 408,
+        "active": "true",
+        "focus": true
+      }
+    },
+    {
+      "width": 390,
+      "part": "cover",
+      "name": "Violet Pulse",
+      "before": {
+        "scroll": 305,
+        "x": 252.65625,
+        "y": 408
+      },
+      "after": {
+        "scroll": 305,
+        "x": 252.65625,
+        "y": 408,
+        "active": "true",
+        "focus": true
+      }
+    },
+    {
+      "width": 390,
+      "part": "cv",
+      "name": "Studio 3",
+      "before": {
+        "scroll": 257,
+        "x": 42,
+        "y": 408
+      },
+      "after": {
+        "scroll": 257,
+        "x": 42,
+        "y": 408,
+        "active": "true",
+        "focus": true
+      }
+    },
+    {
+      "width": 390,
+      "part": "cv",
+      "name": "Violet Pulse",
+      "before": {
+        "scroll": 305,
+        "x": 252.65625,
+        "y": 408
+      },
+      "after": {
+        "scroll": 305,
+        "x": 252.65625,
+        "y": 408,
+        "active": "true",
+        "focus": true
+      }
+    },
+    {
+      "width": 390,
+      "part": "letter",
+      "name": "Studio 3",
+      "before": {
+        "scroll": 257,
+        "x": 42,
+        "y": 408
+      },
+      "after": {
+        "scroll": 257,
+        "x": 42,
+        "y": 408,
+        "active": "true",
+        "focus": true
+      }
+    },
+    {
+      "width": 390,
+      "part": "letter",
+      "name": "Violet Pulse",
+      "before": {
+        "scroll": 305,
+        "x": 252.65625,
+        "y": 408
+      },
+      "after": {
+        "scroll": 305,
+        "x": 252.65625,
+        "y": 408,
+        "active": "true",
+        "focus": true
+      }
+    },
+    {
+      "width": 768,
+      "part": "cover",
+      "name": "Studio 3",
+      "before": {
+        "scroll": 280,
+        "x": 27,
+        "y": 412.1875
+      },
+      "after": {
+        "scroll": 280,
+        "x": 27,
+        "y": 412.1875,
+        "active": "true",
+        "focus": true
+      }
+    },
+    {
+      "width": 768,
+      "part": "cover",
+      "name": "Violet Pulse",
+      "before": {
+        "scroll": 332,
+        "x": 201,
+        "y": 408.1875
+      },
+      "after": {
+        "scroll": 332,
+        "x": 201,
+        "y": 408.1875,
+        "active": "true",
+        "focus": true
+      }
+    },
+    {
+      "width": 768,
+      "part": "cv",
+      "name": "Studio 3",
+      "before": {
+        "scroll": 280,
+        "x": 27,
+        "y": 412.1875
+      },
+      "after": {
+        "scroll": 280,
+        "x": 27,
+        "y": 412.1875,
+        "active": "true",
+        "focus": true
+      }
+    },
+    {
+      "width": 768,
+      "part": "cv",
+      "name": "Violet Pulse",
+      "before": {
+        "scroll": 332,
+        "x": 201,
+        "y": 408.1875
+      },
+      "after": {
+        "scroll": 332,
+        "x": 201,
+        "y": 408.1875,
+        "active": "true",
+        "focus": true
+      }
+    },
+    {
+      "width": 768,
+      "part": "letter",
+      "name": "Studio 3",
+      "before": {
+        "scroll": 280,
+        "x": 27,
+        "y": 412.1875
+      },
+      "after": {
+        "scroll": 280,
+        "x": 27,
+        "y": 412.1875,
+        "active": "true",
+        "focus": true
+      }
+    },
+    {
+      "width": 768,
+      "part": "letter",
+      "name": "Violet Pulse",
+      "before": {
+        "scroll": 332,
+        "x": 201,
+        "y": 408.1875
+      },
+      "after": {
+        "scroll": 332,
+        "x": 201,
+        "y": 408.1875,
+        "active": "true",
+        "focus": true
+      }
+    },
+    {
+      "width": 1280,
+      "part": "cover",
+      "name": "Studio 3",
+      "before": {
+        "scroll": 264,
+        "x": 27,
+        "y": 412.1875
+      },
+      "after": {
+        "scroll": 264,
+        "x": 27,
+        "y": 412.1875,
+        "active": "true",
+        "focus": true
+      }
+    },
+    {
+      "width": 1280,
+      "part": "cover",
+      "name": "Violet Pulse",
+      "before": {
+        "scroll": 312,
+        "x": 267.65625,
+        "y": 412.1875
+      },
+      "after": {
+        "scroll": 312,
+        "x": 267.65625,
+        "y": 412.1875,
+        "active": "true",
+        "focus": true
+      }
+    },
+    {
+      "width": 1280,
+      "part": "cv",
+      "name": "Studio 3",
+      "before": {
+        "scroll": 264,
+        "x": 27,
+        "y": 412.1875
+      },
+      "after": {
+        "scroll": 264,
+        "x": 27,
+        "y": 412.1875,
+        "active": "true",
+        "focus": true
+      }
+    },
+    {
+      "width": 1280,
+      "part": "cv",
+      "name": "Violet Pulse",
+      "before": {
+        "scroll": 312,
+        "x": 267.65625,
+        "y": 412.1875
+      },
+      "after": {
+        "scroll": 312,
+        "x": 267.65625,
+        "y": 412.1875,
+        "active": "true",
+        "focus": true
+      }
+    },
+    {
+      "width": 1280,
+      "part": "letter",
+      "name": "Studio 3",
+      "before": {
+        "scroll": 264,
+        "x": 27,
+        "y": 412.1875
+      },
+      "after": {
+        "scroll": 264,
+        "x": 27,
+        "y": 412.1875,
+        "active": "true",
+        "focus": true
+      }
+    },
+    {
+      "width": 1280,
+      "part": "letter",
+      "name": "Violet Pulse",
+      "before": {
+        "scroll": 312,
+        "x": 267.65625,
+        "y": 412.1875
+      },
+      "after": {
+        "scroll": 312,
+        "x": 267.65625,
+        "y": 412.1875,
+        "active": "true",
+        "focus": true
+      }
+    }
+  ],
+  "intentionalMovement": [
+    "new entry focuses new input, scroll only nearest",
+    "new/imported dossier and another document begin at top",
+    "collapse/delete can clamp to shorter content",
+    "returning to fill/design restores that tab previous position"
+  ],
+  "otherChecks": [
+    "three responsive action menus",
+    "tablet print/direct PDF successful",
+    "editor shell navigation plus zoom and reload",
+    "design reset persistence with PDF/DOCX",
+    "download dialog keyboard/focus/exports"
+  ],
+  "storage": "Proposal only; no data model changes."
+}

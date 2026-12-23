@@ -145,6 +145,19 @@ function saveLocal(next, message) {
   try { localStorage.setItem(storageKey, serializeProject(project)); announce(message); }
   catch { announce("Browser-Speicher nicht verfügbar oder voll. Sichere deinen Stand als JSON."); }
 }
+// Only adding an entry intentionally reveals and focuses a text input.
+// Moving/deleting must not activate the mobile keyboard or scroll the form.
+function restoreListAction(list, action, input, row, top) {
+  const scroll=list.closest("[data-editor-form-scroll]");
+  if(scroll)scroll.scrollTop=top;
+  if(action.type==="add" && input) {
+    input.focus({preventScroll:true});
+    input.scrollIntoView({block:"nearest",inline:"nearest"});
+  } else {
+    const exact=row?.querySelector(`[data-list-action="${action.type}:${action.direction??0}"]:not(:disabled)`);
+    (exact??row?.querySelector("button:not(:disabled)")??list.querySelector("[data-add]"))?.focus({preventScroll:true});
+  }
+}
 function renderCvList(key, label, fields) {
   const details = document.createElement("details");
   details.className = "cv-edit-list editor-form-card";
@@ -158,15 +171,17 @@ function renderCvList(key, label, fields) {
     control.type = "button";
     control.textContent = text;
     control.disabled = disabled;
+    control.dataset.listAction=action.type+":"+(action.direction??0);
     control.addEventListener("click",() => {
+      const top=list.closest("[data-editor-form-scroll]")?.scrollTop??0;
       try {
         saveLocal(editCvList(project,key,action),"Änderung im Browser gespeichert.");
         refreshPreview();
         draw();
         const index = action.type === "move" ? action.index + action.direction :
           action.type === "add" ? project.cv.data[key].length - 1 : action.index;
-        (list.querySelector(`[data-row="${index}"] input, [data-row="${index}"] textarea`)
-          ?? list.querySelector("[data-add]"))?.focus();
+        const row=list.querySelector(`[data-row="${index}"]`)??list.querySelector("[data-row]:last-of-type");
+        restoreListAction(list,action,row?.querySelector("input,textarea"),row,top);
       } catch (error) { announce(error.message); }
     });
     return control;
@@ -336,12 +351,16 @@ function renderCoverAttachments() {
       control.setAttribute("aria-label",`Beilage ${action.index+1}: ${caption}`);
     }
     control.disabled = disabled;
+    control.dataset.listAction=action.type+":"+(action.direction??0);
     control.addEventListener("click",()=>{
+      const top=list.closest("[data-editor-form-scroll]")?.scrollTop??0;
       if (!changeCoverDetails(action)) return;
       draw();
       const index = action.type === "add" ? coverAttachments(project).length-1
         : action.index + (action.direction ?? 0);
-      (list.querySelector("#cover-beilage-" + index) ?? list.querySelector("[data-add]"))?.focus();
+      const field=list.querySelector("#cover-beilage-" + index);
+      const row=field?.closest(".cover-attachment-row")??list.querySelector(".cover-attachment-row:last-of-type");
+      restoreListAction(list,action,field,row,top);
     });
     return control;
   }
@@ -437,7 +456,7 @@ function wrapDesignEditor(section,heading,part,draw) {
       if (!next) return;
       event.preventDefault();
       choose(next);
-      tabs[next].focus();
+      tabs[next].focus({preventScroll:true});
     });
     const panel=document.createElement("div");
     panel.id=part+"-panel-"+key;
@@ -451,15 +470,23 @@ function wrapDesignEditor(section,heading,part,draw) {
   }
   panels.fill.append(...[...section.children].filter(el=>el!==heading));
   section.append(bar,panels.fill,panels.design);
+  let activeKey;
+  const positions={fill:0,design:0};
   function choose(key) {
+    if(activeKey===key)return;
+    const scroll=section.closest("[data-editor-form-scroll]");
+    if(activeKey && scroll)positions[activeKey]=scroll.scrollTop;
+    activeKey=key;
     for (const name of Object.keys(tabs)) {
       const selected=key===name;
       tabs[name].setAttribute("aria-selected",String(selected));
       tabs[name].tabIndex=selected?0:-1;
       panels[name].hidden=!selected;
     }
-    if (key==="design") draw(panels.design);
-    section.closest("[data-editor-form-scroll]")?.scrollTo({top:0});
+    if (key==="design") {
+      panels.design.dataset.restoreScrollTop=String(positions.design);
+      draw(panels.design);
+    } else if(scroll)scroll.scrollTop=positions.fill;
   }
   choose("fill");
 }
@@ -553,7 +580,8 @@ function drawTypography(panel,part,module,redraw) {
 // the complete replacement is mounted; focusing a button is scroll-free.
 function captureDesignScroll(panel) {
   const scroll=panel.closest("[data-editor-form-scroll]");
-  const top=scroll?.scrollTop??0,left=scroll?.scrollLeft??0;
+  const top=panel.dataset.restoreScrollTop!==undefined?Number(panel.dataset.restoreScrollTop):scroll?.scrollTop??0,left=scroll?.scrollLeft??0;
+  delete panel.dataset.restoreScrollTop;
   const expanded=new Map([...panel.querySelectorAll("details")].map(d=>[d.firstElementChild?.textContent,d.open]));
   return ()=>{
     if(!panel.isConnected || panel.hidden || !scroll)return;
@@ -830,6 +858,7 @@ input.addEventListener("change", async () => {
     const active=editorView.matchHash();
     saveLocal(next,"Dossier geöffnet.");
     render();
+    editorView.resetPosition();
     if (active&&!Object.hasOwn(next,active)) editorView.show(null);
   } catch (error) {
     if (revision === loadRevision) announce(error.message + " Der offene Entwurf wurde nicht verändert.");
@@ -855,6 +884,7 @@ function startBlankProject(part="cover") {
   input.value="";
   saveLocal(createBlankModernProject(),"Leeres Modern-Dossier angelegt.");
   render();
+  editorView.resetPosition();
   focusPart(part);
 }
 document.querySelector("#editor-menu-reset").addEventListener("click",async()=>{
@@ -949,7 +979,7 @@ exportDialog.querySelector(".export-formats").addEventListener("keydown",event=>
     :available[(index+direction+available.length)%available.length];
   exportFormat=next.dataset.exportFormat;
   syncExportDialog();
-  next.focus();
+  next.focus({preventScroll:true});
 });
 exportClose.addEventListener("click",()=>{ if (!busy()) exportDialog.close(); });
 exportDialog.addEventListener("cancel",event=>{ if (busy()) event.preventDefault(); });

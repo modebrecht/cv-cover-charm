@@ -16,3 +16,9 @@ Stand: 23.12.2026. Vergleich mit der tatsächlich veröffentlichten Main-Anwendu
 | Export-/Import-/Neudossier-Abnahme | JSON-Verträglichkeit, bearbeitbare Word-Dateien, PDF, keine externen Uploads; neue Eingaben bleiben bei Gestaltungsreset | Einzeldateien, ältere Versionen, sichere Teil-Resets und tatsächliche Safari/Word-Desktop-Testfälle |
  
 **Abgrenzung:** Keine alten Studio-3-Schrägen, Edge-Eckstriche, senkrechte CV-Rubrikstriche oder gesonderte Anrede-/Grussfelder zurückbringen. Nutzerpräferenzen sind absichtliche Main-Abweichungen. Die 100-%-Formatparität der 76 Standarddossiers darf nicht durch Änderungen am UI beschädigt werden. Keine weiteren numerischen Toleranzoptimierungen.  
+
+## Scroll-Abnahme (23.12., nach Menüangleichung)
+
+72 Bedienprüfungen (24 pro Bildschirmbreite 390/768/1280) bestanden; 18 zusätzliche Vorlagenwechsel ohne Scrollsprung. Verschieben und Löschen fokussieren keinen Texteingang mehr, Tabwechsel bewahren eigene Scrollposition, wiederholte Auswahl des aktiven Dossierteils ändert sie nicht. Statusmeldungen blockieren keine Bedienelemente mehr. Addieren zeigt gezielt das neue Eingabefeld; Kürzen darf am natürlichen Scrollende begrenzen; neue Dossiers bzw. Dokumentwechsel beginnen oben. Menü, Download-Dialog, PDF-Direktdownload, Druck, Formular/Zoom und bestehende Reset-Tests bleiben funktionsfähig. Button heisst jetzt ausschliesslich «Drucken»; Download-Pfeil bleibt erster PDF-Weg. Tablet-Chromium, kein echter iPadOS/Safari-Test. Rohdaten: [Scroll-Abnahme](qa/standalone-control-scroll-2026-12-23.json).
+
+Mehrere Dossiers: [IndexedDB-Architekturvorschlag](standalone-local-dossiers.md), noch keine Datenmigration.
