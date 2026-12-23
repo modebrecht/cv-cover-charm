@@ -1424,3 +1424,11 @@ Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textposit
 - Prüfer: `test-studio-cover-reference.mjs`, `test-brief-cover.mjs` (Vorlage `studio`, Foto/Initialen), `check-studio-cover-exports.py`.
 
 **109/117 nutzbare Teile (93,2 %), 36/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Studio Motivationsschreiben.
+
+### Studio (studio, ursprüngliche Variante): Motivationsschreiben
+
+- Main-getreue 20-mm-Seitenspalte in Dunkelblau, gelb getönter Abschnitt unter dem Kopf, schmaler gelber Fuss. Die ursprünglichen Motivpositionen und Deckkraft werden aus dem registrierten Profil übernommen; Kopf-/Fussbänder bleiben darüber, nicht wie bei Studio 2/3 als Ersatzmasthead. Kontakt und Kompakt übernehmen die ursprüngliche Textfläche.
+- Main-Web ↔ Standalone-Web: 32/32 Textanker innerhalb 2 mm (max. 0,05 mm), Sans, Kontakt/Kompakt, 390/1280 px; elf Farbpositionen je Ansicht max. 1 RGB-Kanalwert. Web ↔ editierbares DOCX: 22/22 Textanker innerhalb 2 mm (max. 1,36 mm), Exportfarben max. 1 RGB-Kanalwert. Drei Seiten und identische Textpositionen nach LibreOffice-Speichern/Wiederöffnen. Visueller Vergleich, Studio-2-/Sonne-Briefregression und 14 Modultests bestanden. Word Desktop, individuelle Gestaltungsvarianten und vollständige Editorregression offen.
+- Prüfer: `test-studio-letter-reference.mjs`, `test-brief-letter.mjs` (Kontakt/Kompakt), `check-studio-letter-exports.py`.
+
+**110/117 nutzbare Teile (94,0 %), 36/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Studio Lebenslauf.
