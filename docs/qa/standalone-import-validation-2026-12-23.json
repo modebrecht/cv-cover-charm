@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-23",
+  "issue": 288,
+  "validator": {
+    "source": "src/lib/dossier-project-validation.ts",
+    "mainCommit": "edd62e18933c26670f22901b2b19057d7240ae53",
+    "frameworkFreeBundle": true,
+    "bundleBytes": 14960,
+    "historicalExactHashesPassed": 67,
+    "corruptPatternsRejected": 24,
+    "mainFontOnlyPlaceholdersHandled": true,
+    "unexpectedPlaceholdersRejected": true
+  },
+  "units": 28,
+  "actualBrowser": {
+    "widths": [
+      390,
+      1280
+    ],
+    "badNestedJson": true,
+    "badSettings": true,
+    "atomicMultiAndZip": true,
+    "previousCorruptRecordPreserved": true,
+    "rawRecoveryBackupAndRetry": true,
+    "badStoredSelectionRejected": true,
+    "validSiblingAccessible": true,
+    "unparseableLegacyByteExactBackup": true,
+    "concurrentTabQuotaFallbackRegression": true,
+    "multiDossierPhotoZipRegression": true
+  },
+  "MainActualRoundtrip": {
+    "full": true,
+    "partial": true,
+    "photo": true,
+    "letterImage": true,
+    "customSection": true,
+    "fieldTypography": true,
+    "chrome": true,
+    "pageMargins": true,
+    "portableCv": true,
+    "knownMainNormalization": [
+      "CV bottom margin fixed to 1 mm",
+      "font-only missing-document marker omitted when exact matching sibling font"
+    ]
+  },
+  "renderAlgorithmChanged": false
+}

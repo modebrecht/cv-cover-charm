@@ -1,4 +1,5 @@
 /* CVCC static: lossless transport of existing dossier-v1 data. */
+import {validDossierProjectPart,validDossierProjectSettings} from "./dossier-validation.mjs";
 export const KIND = "cv-cover-charm-dossier";
 export const PARTS = Object.freeze(["cover", "cv", "letter"]);
 const record = value => value !== null && typeof value === "object" &&
@@ -25,12 +26,28 @@ export function createBlankModernProject(stamp = new Date()) {
   };
 }
 
-export function parseProject(text) {
+// Internal storage stays readable even if an old pre-validation import
+// contains legacy values. Explicit imports below must pass the Main contract.
+export function parseStoredProject(text,{mainFontPlaceholder=false}={}) {
   let value;
   try { value = JSON.parse(text); }
   catch { throw new Error("Die Datei enthält kein gültiges JSON."); }
   if (!record(value) || value.kind !== KIND || value.version !== 1) {
     throw new Error("Die Datei ist kein CVCC-Dossier im Format 1.");
+  }
+  // Main's dossier-font-sync.ts can write a font-only record for an
+  // unopened CV/letter, then include it in a partial JSON export. It is
+  // not a document and must not create an empty extra page. Accept only
+  // the exact shape and a concrete matching font in the real sibling.
+  if(mainFontPlaceholder)for(const [part,sibling,version] of [["cv","letter",6],["letter","cv",1]]){
+    const stub=value[part],other=value[sibling];
+    if(record(stub)&&Object.keys(stub).length===2&&stub.version===version&&
+      record(stub.design)&&Object.keys(stub.design).length===1&&own(stub.design,"font")&&
+      typeof stub.design.font==="string"&&
+      record(other?.data)&&other.design?.font===stub.design.font&&
+      validDossierProjectSettings({letter:{design:{bodyFont:stub.design.font}}})){
+      delete value[part];
+    }
   }
   if (!PARTS.some(key => own(value, key))) {
     throw new Error("Die Datei enthält keine Dossierteile.");
@@ -40,6 +57,20 @@ export function parseProject(text) {
       throw new Error("Mindestens ein Dokument ist beschädigt.");
     }
   }
+  return value;
+}
+
+/** Validate before importing into any local store. Unknown additive fields and
+ * missing legacy extensions remain intact, as in Main; never coerce bad data. */
+export function parseProject(text) {
+  const value=parseStoredProject(text,{mainFontPlaceholder:true});
+  const labels={cover:"Titelblatt",cv:"Lebenslauf",letter:"Motivationsschreiben"};
+  for(const part of PARTS){
+    if(own(value,part)&&!validDossierProjectPart(part,value[part]))
+      throw new Error(labels[part]+" enthält ungültige oder beschädigte Daten. Das bisherige Dossier bleibt erhalten.");
+  }
+  if(!validDossierProjectSettings(value))
+    throw new Error("Die gespeicherten Gestaltungseinstellungen sind ungültig oder beschädigt. Das bisherige Dossier bleibt erhalten.");
   return value;
 }
 

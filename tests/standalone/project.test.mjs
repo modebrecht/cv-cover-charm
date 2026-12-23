@@ -1,12 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {KIND,createBlankModernProject,parseProject,serializeProject,setText} from "../../standalone/project.mjs";
+import {KIND,createBlankModernProject,parseProject,parseStoredProject,serializeProject,setText} from "../../standalone/project.mjs";
 
 const fixture = {kind:KIND,version:1,savedAt:"2026-12-18T19:00:00.000Z",
   cover:{data:{vorname:"Lea",foto:"data:image/png;base64,AA=="},template:"modern"},
   cv:{data:{person:{vorname:"Lea"},education:[{label:"Schule"}]},portableState:{chronology:"asc"}},
   letter:{data:{text:"Text",richTextHtml:"<b>Text</b>"}},
-  chrome:{future:true},pageMargins:{cv:{top:12}},futureField:{a:[null,1]}};
+  chrome:{future:true},pageMargins:{cv:{top:12,right:12,bottom:12,left:12}},futureField:{a:[null,1]}};
 
 test("Dossier v1 preserves source data and settings outside the edited field",()=>{
   const source=parseProject(JSON.stringify(fixture));

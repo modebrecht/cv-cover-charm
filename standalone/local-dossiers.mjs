@@ -1,7 +1,7 @@
 import {updateDocumentHistory} from "./dossier-history.mjs";
 /* Browser-only dossier repository. The public v1 model is unchanged. Only
  * internal records omit embedded portraits; binary data lives in photos. */
-import {parseProject,serializeProject} from "./project.mjs";
+import {parseProject,parseStoredProject,serializeProject} from "./project.mjs";
 const request=req=>new Promise((resolve,reject)=>{
   req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
 });
@@ -65,7 +65,7 @@ export async function openDossierStore(storageKey) {
   db.onversionchange=()=>db.close();
   const cache=new Map();
   async function encode(project) {
-    const model=parseProject(serializeProject(project)),photoRefs={},photos=[];
+    const model=parseStoredProject(serializeProject(project)),photoRefs={},photos=[];
     for(const [slot,get] of photoSlots){
       const obj=get(model),value=obj?.foto;
       if(typeof value!=="string")continue;
@@ -95,7 +95,7 @@ export async function openDossierStore(storageKey) {
         if(dest)dest.foto=await dataUrl(item.blob);
       }
     }
-    return {id:record.id,revision:record.revision,title:record.title,project:parseProject(JSON.stringify(model))};
+    return {id:record.id,revision:record.revision,title:record.title,project:parseStoredProject(JSON.stringify(model))};
   }
   async function collectUnreferenced(tx) {
     const records=await request(tx.objectStore("dossiers").getAll());
@@ -184,9 +184,10 @@ export async function openDossierStore(storageKey) {
     }catch(error){try{tx.abort();}catch{}await done.catch(()=>{});throw error;}
     return entries.map(({id,title,project})=>({id,title,revision:1,project}));
   }
-  async function select(id){
+  async function select(id,{validateEditor=false}={}){
     const selected=await read(id);
     if(!selected)return null;
+    if(validateEditor)parseProject(JSON.stringify(selected.project));
     const tx=db.transaction(["dossiers","meta"],"readwrite"),done=finished(tx);
     const record=await request(tx.objectStore("dossiers").get(id));
     if(!record||record.revision!==selected.revision){

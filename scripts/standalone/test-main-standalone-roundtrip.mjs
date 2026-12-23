@@ -1,0 +1,102 @@
+// Synthetic document only. Both deployed Main and local Standalone run in
+// independent Playwright browser profiles; no account/session data is used.
+import assert from "node:assert/strict";
+import {pathToFileURL} from "node:url";
+import {resolve,join} from "node:path";
+import {mkdir,writeFile} from "node:fs/promises";
+import {modernQaFixture} from "./modern-qa-fixture.mjs";
+import {savedDossier} from "./persisted-dossier.mjs";
+import {parseProject} from "../../standalone/project.mjs";
+const [standalone,main,out]=process.argv.slice(2);
+const {chromium}=await import(pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href);
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_BIN});
+const file=(name,data)=>({name,mimeType:"application/json",buffer:Buffer.from(JSON.stringify(data))});
+async function downloaded(page,click){
+ const dl=page.waitForEvent("download",{timeout:60000});await click();const f=await dl;
+ const chunks=[];for await(const chunk of await f.createReadStream())chunks.push(chunk);
+ const raw=Buffer.concat(chunks).toString();
+ try{return parseProject(raw);}catch(error){await writeFile(join(out,"invalid-roundtrip.json"),raw);throw error;}
+}
+try{
+ await mkdir(out,{recursive:true});
+ const f=modernQaFixture();
+ f.cover.data.vorname="Rundreise";f.cv.data.person.vorname="Rundreise";
+ f.cover.data.foto=f.cv.data.person.foto;
+ f.cv.data.customSections=[...(f.cv.data.customSections??[]),{id:"qa-extra",title:"Digitale QA Kenntnisse",preset:"digitale-kenntnisse",entries:[{id:"qa-one",zeit:"",titel:"QA Tabellen",ort:"Anwendung",beschreibung:"Testdaten"}]}];
+ f.cv.portableState.sectionGapMm=2.5;f.cv.portableState.continuationTopMarginMm=18;
+ f.pageMargins={cv:{top:25,right:19,bottom:20,left:19},letter:{top:42,right:22,bottom:20,left:22}};
+ f.fieldTypography={version:1,cv:{"field:cv:qa-field":{section:"Schulbildung",label:"Titel",value:f.cv.data.schule[0].titel,fieldId:"qa-field",style:{bold:true}}},letter:{}};
+ f.letter.data.images=[{id:"qa-image",src:f.cv.data.person.foto,side:"right",placement:"right",topMm:110,widthMm:25,gapMm:3}];
+ f.chrome.shared.headerShowEmail=false;f.chrome.shared.headerGapMm=9;
+ const a=await browser.newPage({viewport:{width:1280,height:900}});
+ await a.goto(standalone);await a.locator("#load").setInputFiles(file("qa-main-legacy.json",f));
+ await a.locator("#cover-vorname").waitFor({state:"attached"});
+ await a.locator('[data-open-part="cover"]').click();
+ const group=a.locator("#cover-vorname").locator("xpath=ancestor::details[1]");
+ if(!(await group.evaluate(e=>e.open)))await group.locator("summary").click();
+ await a.locator("#cover-vorname").fill("Rundreise Neu");await a.waitForFunction(()=>document.body.dataset.dossierSaveState==="saved");
+ await a.locator("#editor-menu").click();
+ const exported=await downloaded(a,()=>a.locator("#download").click());
+ assert.equal(exported.cover.data.vorname,"Rundreise Neu");
+ assert.deepEqual(exported.pageMargins,f.pageMargins);
+ assert.deepEqual(exported.fieldTypography,f.fieldTypography);
+ assert.equal(exported.cv.portableState.sectionGapMm,2.5);
+ assert.equal(exported.letter.data.images[0].src,f.letter.data.images[0].src);
+ const c=await browser.newContext({viewport:{width:1280,height:900},...(process.env.HTTPS_PROXY?{proxy:{server:process.env.HTTPS_PROXY},ignoreHTTPSErrors:true}:{})});
+ const m=await c.newPage();m.setDefaultTimeout(45000);const alerts=[];
+ m.on("dialog",async d=>{if(d.type()==="confirm")await d.accept();else{alerts.push(d.message());await d.dismiss();}});
+ await m.goto(main,{waitUntil:"domcontentloaded"});await m.getByRole("link",{name:"Titelblatt",exact:true}).waitFor();
+ await m.locator('input[type="file"][accept*="json"]').setInputFiles(file("qa-standalone-roundtrip.json",exported));
+ await m.waitForFunction(()=>{try{return JSON.parse(localStorage.getItem("titelblatt:v3"))?.data?.vorname==="Rundreise Neu"}catch{return false;}},{timeout:45000});
+ await m.getByRole("link",{name:"Titelblatt",exact:true}).waitFor();
+ assert.equal(await m.evaluate(()=>JSON.parse(localStorage.getItem("titelblatt:v3")).data.foto),f.cover.data.foto);
+ assert.equal(await m.evaluate(()=>JSON.parse(localStorage.getItem("lebenslauf:v1")).data.customSections.some(s=>s.id==="qa-extra")),true);
+ await m.getByRole("link",{name:"Titelblatt",exact:true}).click();
+ await m.getByRole("tab",{name:"Ausfüllen",exact:true}).waitFor();
+ await m.locator('button[aria-label="Download"],button[title="Download"]').first().click();
+ const save=m.getByRole("menuitem",{name:"Zwischenstand speichern",exact:true});
+ await save.waitFor();
+ const returned=await downloaded(m,()=>save.click());
+ assert.equal(returned.cover.data.vorname,"Rundreise Neu");
+ assert.equal(returned.cover.data.foto,f.cover.data.foto);
+ assert.equal(returned.cv.data.customSections.find(s=>s.id==="qa-extra").entries[0].titel,"QA Tabellen");
+ assert.equal(returned.letter.data.images[0].src,f.letter.data.images[0].src);
+ assert.equal(returned.cv.portableState.sectionGapMm,2.5);
+ // Main intentionally migrates the CV bottom margin to its fixed 1 mm value.
+ assert.deepEqual(returned.pageMargins,{...exported.pageMargins,cv:{...exported.pageMargins.cv,bottom:1}});
+ assert.equal(returned.chrome.shared.headerShowEmail,false);
+ assert.equal(returned.chrome.shared.headerGapMm,9);
+ assert.ok(Object.values(returned.fieldTypography.cv).some(x=>x.fieldId==="qa-field"&&x.style.bold===true));
+ const b=await browser.newPage();await b.goto(standalone);await b.locator("#load").setInputFiles(file("qa-main-return.json",returned));
+ await b.locator("#cover-vorname").waitFor({state:"attached"});
+ const back=await savedDossier(b);
+ assert.deepEqual(back.fieldTypography,returned.fieldTypography);
+ assert.deepEqual(back.pageMargins,returned.pageMargins);
+ assert.deepEqual(back.cv.data.customSections,returned.cv.data.customSections);
+ assert.deepEqual(back.letter.data.images,returned.letter.data.images);
+ assert.deepEqual(back.chrome,returned.chrome);
+ // Explicit single-document replacement must not silently combine parts.
+ const partial={...returned};delete partial.cover;delete partial.letter;
+ await b.locator("#load").setInputFiles(file("qa-nur-cv.json",partial));
+ await b.waitForFunction(()=>document.querySelectorAll("#documents > section").length===1);
+ const partialSaved=await savedDossier(b);assert.equal(partialSaved.cover,undefined);assert.equal(partialSaved.letter,undefined);
+ await b.locator('[data-open-part="cv"]').click();await b.locator("#editor-download").click();
+ const partialExport=await downloaded(b,()=>b.locator("#export-save-draft").click());
+ await m.goto(main,{waitUntil:"domcontentloaded"});await m.getByRole("link",{name:"Lebenslauf",exact:true}).waitFor();
+ await m.locator('input[type="file"][accept*="json"]').setInputFiles(file("qa-nur-cv-standalone.json",partialExport));
+ await m.waitForFunction(()=>localStorage.getItem("titelblatt:v3")===null&&localStorage.getItem("anschreiben:v1")===null&&JSON.parse(localStorage.getItem("lebenslauf:v1"))?.data?.person?.vorname==="Rundreise");
+ await m.getByRole("link",{name:"Lebenslauf",exact:true}).click();await m.getByRole("tab",{name:"Ausfüllen",exact:true}).waitFor();
+ await m.waitForFunction(()=>[...document.querySelectorAll("input")].some(e=>e.value==="Rundreise"));
+ await m.locator('button[aria-label="Download"],button[title="Download"]').first().click();
+ const partialReturn=await downloaded(m,()=>m.getByRole("menuitem",{name:"Zwischenstand speichern",exact:true}).click());
+ assert.equal(partialReturn.cover,undefined);assert.equal(partialReturn.letter,undefined);
+ const pc=await browser.newPage();await pc.goto(standalone);await pc.locator("#load").setInputFiles(file("qa-nur-cv-main.json",partialReturn));
+ await pc.locator("#cv-person-vorname").waitFor({state:"attached"});
+ const finalPartial=await savedDossier(pc);assert.equal(finalPartial.cover,undefined);assert.equal(finalPartial.letter,undefined);
+ assert.equal(finalPartial.cv.data.customSections.find(s=>s.id==="qa-extra").entries[0].titel,"QA Tabellen");
+ await pc.close();
+ assert.deepEqual(alerts,[]);
+ await writeFile(join(out,"summary.json"),JSON.stringify({main:"https://bo2026.vercel.app/",roundtrip:true,partialRoundtrip:true,photo:true,customSection:true,fieldTypography:true,pageMargins:true,chrome:true,letterImage:true,portableCv:true},null,2));
+ await c.close();await a.close();await b.close();
+ console.log("PASS: real Main ↔ Standalone roundtrip of advanced synthetic fields, photo, image, rubrics, all sidecars.");
+}finally{await browser.close()}

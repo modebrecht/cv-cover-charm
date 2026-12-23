@@ -10,7 +10,7 @@ import {paginateVisibleModernLetter} from "./paginate-modern-letter.mjs";
 import {createModernTextDocx,DOCX_MIME} from "./docx.mjs";
 import {paginateVisibleModernCv,measureStudioCvRail} from "./paginate-modern-cv.mjs";
 import {renderDocuments} from "./document-view.mjs";
-import {CV_LISTS,coverAttachments,createBlankModernProject,editCoverDetails,editCvList,parseProject,setText,serializeProject} from "./project.mjs";
+import {CV_LISTS,coverAttachments,createBlankModernProject,editCoverDetails,editCvList,parseProject,parseStoredProject,setText,serializeProject} from "./project.mjs";
 
 const storageKey = "cvcc-standalone:v1:" + new URL("./", location.href).pathname;
 const input = document.querySelector("#load");
@@ -167,7 +167,24 @@ let dossierStore=null,activeId=null,activeSession=null,legacyMode=false;
 let storeTail=Promise.resolve(),saveSequence=0,unsaved=false,transitioning=false;
 const pendingPhotoReads=new Set();
 let announcementVersion=0;
-let ready;
+let ready,recoveryProject=null;
+const recoveryPanel=document.querySelector("#dossier-storage-recovery");
+const recoverySave=document.querySelector("#recovery-save");
+const recoveryNote=document.querySelector("#dossier-storage-note");
+function showRecovery(message,saved=null){
+  recoveryProject=saved;recoverySave.hidden=!saved;
+  recoveryNote.hidden=false;recoveryNote.textContent=message;
+  recoveryPanel.hidden=false;
+  announce(message);
+}
+function dismissRecovery(){
+  if(recoveryPanel.hidden)return;
+  recoveryProject=null;recoveryPanel.hidden=true;recoveryNote.hidden=true;
+}
+recoverySave.addEventListener("click",()=>{
+  if(recoveryProject)saveDownload(new Blob([typeof recoveryProject==="string"?recoveryProject:JSON.stringify(recoveryProject,null,2)+"\n"],{type:"application/json"}),"cvcc-dossier-wiederherstellung.json");
+});
+document.querySelector("#recovery-retry").addEventListener("click",()=>{if(!project)location.reload();});
 const libraryDialog=document.querySelector("#dossier-library-dialog");
 const libraryStatus=document.querySelector("#library-status");
 const warnUnsaved=event=>{event.preventDefault();event.returnValue="";};
@@ -200,14 +217,18 @@ async function transition(action) {
   finally{transitioning=false;documents.inert=false;}
 }
 function activateStored(record) {
+  if(record)parseProject(JSON.stringify(record.project));
+  dismissRecovery();
   ++loadRevision;++saveSequence;activeId=record?.id??null;activeSession=record?{id:record.id,revision:record.revision}:null;
   project=record?.project??null;unsaved=false;setSaveState("saved");
   lastCoverModel=null;render();editorView.resetPosition();
   const part=editorView.matchHash();
   if(part&&!Object.hasOwn(project??{},part))editorView.show(null);
+  else if(part&&!workArea.dataset.editorPart)focusPart(part);
   updateLibraryCount();
 }
 async function createStored(next,message,part) {
+  parseProject(JSON.stringify(next));
   if(!dossierStore){
     ++loadRevision;
     saveLocal(next,message);render();editorView.resetPosition();
@@ -1023,6 +1044,7 @@ input.addEventListener("change", async () => {
         if(hasNativePackage&&next.cover?.layout&&typeof next.cover.layout==="object"&&Object.keys(next.cover.layout).length){
           const renderer=await originalRenderer();item.project=renderer.migrateStandaloneCoverLayout(next);
         }
+        parseProject(JSON.stringify(item.project));
       }
     }catch(error){throw importFailure(error,bulk,bulk?null:files[0].name);}
     const batch=bulk;
@@ -1248,7 +1270,7 @@ async function drawLibrary(){
     const open=makeLibraryButton(current?"Weiterbearbeiten":"Öffnen",async()=>{
       if(current){libraryDialog.close();if(!editorView.matchHash())focusPart(["cover","cv","letter"].find(part=>Object.hasOwn(project,part)));return;}
       await transition(async()=>{
-        const selected=await dossierStore.select(item.id);
+        const selected=await dossierStore.select(item.id,{validateEditor:true});
         if(!selected)throw new Error("Dieses Dossier wurde bereits gelöscht.");
         activateStored(selected);libraryDialog.close();announce("Gespeichertes Dossier geladen.");
         if(!editorView.matchHash())focusPart(["cover","cv","letter"].find(part=>Object.hasOwn(project,part)));
@@ -1276,6 +1298,7 @@ async function drawLibrary(){
       await transition(async()=>{
         const selected=await dossierStore.read(item.id);
         if(!selected)throw new Error("Dieses Dossier wurde bereits gelöscht.");
+        parseProject(JSON.stringify(selected.project));
         await createStored(selected.project,"Dossier kopiert.");
         await dossierStore.rename(activeId,item.title+" (Kopie)");
         await drawLibrary();
@@ -1285,7 +1308,10 @@ async function drawLibrary(){
         await dossierStore.remove(item.id);
         if(current){
           const remaining=await dossierStore.list();
-          const next=remaining.length?await dossierStore.select(remaining[0].id):null;
+          let next=null;
+          for(const entry of remaining){
+            try{next=await dossierStore.select(entry.id,{validateEditor:true});if(next)break;}catch{}
+          }
           activateStored(next);
           if(!next){editorView.show(null);workArea.hidden=false;}
         }
@@ -1518,11 +1544,11 @@ const editorView=connectEditorView({preview,workArea,theme,onPart:openPart,
   onDownload:openExport,onImport:()=>input.click()});
 connectHomeStack(document.querySelector("[data-dossier-sheet-stack]"),preview,openPart);
 ready=(async()=>{
-  let legacy=null,legacyError=null,hasMigrated=false;
+  let legacy=null,legacyError=null,legacyRaw=null,hasMigrated=false;
   try{
-    const raw=localStorage.getItem(storageKey);
-    if(raw!==null)legacy=parseProject(raw);
     hasMigrated=localStorage.getItem(storageKey+":indexeddb")==="1";
+    legacyRaw=localStorage.getItem(storageKey);
+    if(legacyRaw!==null)legacy=parseStoredProject(legacyRaw);
   }catch(error){legacyError=error;}
   try{
     const candidate=await openDossierStore(storageKey);
@@ -1530,16 +1556,26 @@ ready=(async()=>{
     const migrated=await candidate.isMigrated();
     if(legacyError&&!migrated)throw legacyError;
     if(!migrated)await candidate.migrate(legacy);
-    const record=await candidate.readActive();
     const recovered=hasMigrated&&!migrated;
     dossierStore=candidate;
+    const record=await candidate.readActive();
     try{
       // Keep the original legacy JSON as an untouched one-time safety copy.
       // No further project writes go to Local Storage in IndexedDB mode.
       localStorage.setItem(storageKey+":indexeddb","1");
     }catch{}
-    if(record){activeId=record.id;activeSession={id:record.id,revision:record.revision};project=record.project;announce("Gespeichertes Dossier geladen.");}
-    if(recovered){
+    if(record){
+      try{
+        parseProject(JSON.stringify(record.project));
+        activeId=record.id;activeSession={id:record.id,revision:record.revision};project=record.project;
+        announce("Gespeichertes Dossier geladen.");
+      }catch(error){
+        // Do not replace or activate a damaged older record. Other dossiers
+        // remain usable, and the original can be exported for recovery.
+        showRecovery(error.message+" Sichere den alten Stand oder öffne ein anderes Dossier.",record.project);
+      }
+    }
+    if(recovered&&recoveryPanel.hidden){
       const warning=legacy?"Die neuere Dossierablage fehlt. Eine ältere lokale Sicherung wurde wiederhergestellt. Öffne deine Sicherungsdatei, um weitere Dossiers wiederherzustellen.":"Die bisherige Dossierablage fehlt. Öffne eine Sicherungsdatei, um deine Dossiers wiederherzustellen.";
       const note=document.querySelector("#dossier-storage-note");note.hidden=false;note.textContent=warning;announce(warning);
     }
@@ -1547,14 +1583,22 @@ ready=(async()=>{
     for(const id of ["home-library","editor-library"])document.querySelector("#"+id).disabled=false;
     await updateLibraryCount();
   }catch(error){
-    dossierStore=null;
     // If the new storage previously existed, never masquerade an old
     // backup as the current dossier or overwrite it with stale edits.
-    legacyMode=!hasMigrated&&!legacyError;
-    if(legacyMode&&legacy)project=legacy;
-    const warning=legacyMode?"Lokaler Mehrdossierspeicher nicht verfügbar. Der bisherige Entwurf bleibt erhalten.":"Der Dossierspeicher konnte nicht geöffnet werden. Bestehende Daten wurden nicht verändert.";
-    const note=document.querySelector("#dossier-storage-note");note.hidden=false;note.textContent=warning;
-    setSaveState(legacyMode?"saved":"unavailable");announce(warning);
+    legacyMode=!dossierStore&&!hasMigrated&&!legacyError;
+    if(legacyMode&&legacy){
+      try{parseProject(JSON.stringify(legacy));project=legacy;}catch{legacyMode=false;showRecovery("Der ältere Entwurf ist beschädigt. Bestehende Daten wurden nicht verändert.",legacy);}
+    }
+    if(recoveryPanel.hidden){
+      const warning=legacyMode?"Lokaler Mehrdossierspeicher nicht verfügbar. Der bisherige Entwurf bleibt erhalten.":"Der Dossierspeicher konnte nicht geöffnet werden. Bestehende Daten wurden nicht verändert.";
+      if(legacyMode){recoveryNote.hidden=false;recoveryNote.textContent=warning;announce(warning);}
+      else showRecovery(warning,legacyError&&!hasMigrated?legacyRaw:null);
+    }
+    if(dossierStore){
+      for(const id of ["home-library","editor-library"])document.querySelector("#"+id).disabled=false;
+      await updateLibraryCount();
+    }
+    setSaveState(legacyMode||dossierStore?"saved":"unavailable");
   }
   document.querySelector("#home-new").disabled=false;
   const beforeCoverMigration=project;
@@ -1568,4 +1612,4 @@ ready=(async()=>{
   }
   render();
 })();
-ready.then(()=>{const initial=editorView.matchHash();if(initial)openPart(initial);});
+ready.then(()=>{const initial=editorView.matchHash();if(initial&&recoveryPanel.hidden)openPart(initial);});

@@ -13,6 +13,10 @@ const stage = mkdtempSync(join(dirname(output),".cvcc-static-"));
 try {
   for(const file of ["app.css","app.mjs","home.css","home-stack.mjs","editor.css","editor-view.mjs","project.mjs","local-dossiers.mjs","dossier-history.mjs","dossier-archive.mjs","cover-transfer.mjs","template-support.mjs","document-model.mjs","document-view.mjs","authored-cover.mjs","authored-cv.mjs","citrus-cv-rails.mjs","authored-letter.mjs","letter-editor.mjs","paginate-modern-cv.mjs","paginate-modern-letter.mjs","docx.mjs","zip.mjs"])
     copyFileSync(join(root,"standalone",file),join(stage,file));
+  const validator=spawnSync(process.execPath,[join(root,"scripts/standalone/build-dossier-validation.mjs"),join(stage,"dossier-validation.mjs")],{cwd:root,stdio:"inherit"});
+  if(validator.error||validator.status!==0)throw validator.error??new Error("Failed to build shared import validator.");
+  if(!readFileSync(join(stage,"dossier-validation.mjs")).equals(readFileSync(join(root,"standalone/dossier-validation.mjs"))))
+    throw new Error("Main import validation changed. Regenerate standalone/dossier-validation.mjs and run unit tests.");
   // Share the original frame, transforms and responsive gates without
   // importing the CSS module runtime or touching the Main component.
   const stackCss=readFileSync(join(root,"src/components/dossier/DossierSheetStack.module.css"),"utf8")
