@@ -1565,3 +1565,20 @@ Welle/Horizont, Editorial, Prism, Verlauf 2/3, Horizon, Diagonal, Violet Pulse u
 - [Kompakt-Messdaten](qa/standalone-canonical-after-nine-compact-2026-12-23.json), [Kontaktkopf-Messdaten](qa/standalone-contact-after-nine-compact-2026-12-23.json).
 
 Nächste Ausreisser: Edel und Pastell (je 40/51 Kompakt), Mono Luxe (42/51), Sunrise (43/51), Cove/Glow/Ribbon (45/51), Modern Kontaktkopf (33/51). Ziel 99,5 % je Vergleich auf beiden Messbasen noch nicht erreicht; Main/Dev/Render unverändert.
+
+### 99,5-%-Ziel bei 2 mm in allen drei Kennzahlen erreicht (23.12.2026)
+
+Die verbleibenden Classic-Profile wurden an die tatsächlichen editierbaren Kontaktraster, Datums-/Sprachspalten und Absatzabstände der Web-Ausgabe angepasst. Ribbon übernimmt die ausgeglichene Zeilenaufteilung des Browser-Titels. Modern Kontaktkopf war zuvor der grösste Ausreisser (33/51); jetzt 51/51 in allen drei Vergleichen. CV und Brief verwenden dieselbe dunkle Kontaktfläche, gruppierte Kontaktdaten und den sichtbaren Footer-Balken (Main-Optik). Studio 2 und Studio 3 hatten in der Kontaktkopf-Variante weisse Schrift auf weissem bzw. zu hellem Hintergrund; die Standalone-CVs übernehmen nun bewusst den passenden Brief-Masthead, statt den Kontrastfehler des Originals zu kopieren. Kompaktvarianten bleiben ohne diesen zusätzlichen Kontaktbalken. Keine Änderungen an Main.
+
+**Messbasis:** zweimal vollständig 38 sichtbare Vorlagen × 51 bekannte semantische Anker (13 Titelblatt, 14 Brief, 24 CV), tatsächliche Downloads, 2 mm, native DOCX mit LibreOffice. Fehlende/ungeklärte Treffer zählen als Fehler. Abschliessend Modern in beiden Modi erneut gemessen (je 51/51), nachdem Kontakte und sichtbares Band auf Main-Optik korrigiert wurden.
+
+| Fall | Web ↔ PDF | Web ↔ DOCX | PDF ↔ DOCX |
+|---|---:|---:|---:|
+| Kompakt | 1933/1938 = **99,74 %** | 1938/1938 = **100,00 %** | 1933/1938 = **99,74 %** |
+| Kontaktkopf | 1938/1938 = **100,00 %** | 1932/1938 = **99,69 %** | 1930/1938 = **99,59 %** |
+
+Alle sechs Quoten über 99,5 %, 38/38 gleiche Seitenzahl in beiden Fällen; je 33 Dossiers haben sämtliche 51 Anker in allen drei Vergleichen innerhalb der Toleranz. Kompakt: einzig fünf Telefonnummern bei Times (Edel, Editorial, Mono Luxe, Pastell, Welle) lassen sich im Rasterabgleich nicht sicher zuordnen; direkter Ausschnitt zeigt die Telefonnummer in Web und PDF lesbar und augenscheinlich gleich positioniert. Diese Treffer bleiben konservativ ungewertet. Kontaktkopf: acht PDF/DOCX-Abweichungen zwischen 2,024 und 2,383 mm (Citrus, Forest Flow, Mono Luxe, Orbit, Prism). Keine OCR- oder Bewertungsänderung. [Kompakt](qa/standalone-canonical-99-5-threshold-2026-12-23.json), [Kontaktkopf](qa/standalone-contact-99-5-threshold-2026-12-23.json).
+
+24 gezielte Langdossiers mit 14 Praxisstationen bei 390 px während der Korrekturen: jedes vier Seiten Web/PDF/DOCX, alle 336 Praxisstationen enthalten; keine Browserfehler, keine externen Anfragen. 15 Unit-Tests.
+
+**Weitere visuelle Abnahme:** Main/Standalone/DOCX direkt verglichen. Modern Kontaktkopf und Brief passen jetzt wesentlich besser zusammen. Bei Edge und Gallery liegt der kompakte CV-Inhalt im Standalone gegenüber Main noch ungefähr 30 mm tiefer; Mono Luxe kompakt fehlen die dunkle obere Banderole und feine Zierlinie aus Main. Pastell fehlt die dezente Titel-Hinterlegung; Ribbon die zweite feine Kopf-Linie; Sunrise/Horizon zeigen unterschiedliche Schatten-/Flächenbehandlung. Native Titel-/Rubriktypografie teilweise uneinheitlich. Das interne 99,5-%-Ziel ist erreicht, aber nicht gleichbedeutend mit 1:1 Main-Optik, vollständiger funktionaler Abnahme oder Microsoft-Word-Desktop-Test. Weiterhin nur Standalone-Branch, kein Livegang.

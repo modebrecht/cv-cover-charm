@@ -228,7 +228,12 @@ export function paintChrome(page,letter) {
     if (chrome.borderEnabled && !["verlauf2","verlauf3"].includes(letter.design?.template)) header.style.borderBottom=`${mm(chrome.borderWidthMm)} solid ${chrome.borderColor ?? letter.palette.accent}`;
     if (geometry.effectiveHeaderMode === "contact") {
       const stacked=chrome.headerTextLayout === "stacked";
-      const grouped=(citrusChrome || plainStationery) && stacked && !letter.reducedContact &&
+      const modernStock=letter.design?.template==="modern" && headerHeight===32 &&
+        chrome.headerFontSizePt===14 && !chrome.headerDifferentFirstPage && !chrome.headerFontOverride &&
+        !chrome.headerContentOffsetYMm && chrome.headerShowName && chrome.headerShowAddress &&
+        chrome.headerShowPhone && chrome.headerShowEmail &&
+        [contact.name,contact.address,contact.place,contact.phone,contact.email].every(value=>value && value.length<52 && !/[\r\n\t]/.test(value));
+      const grouped=(citrusChrome || plainStationery || modernStock) && stacked && !letter.reducedContact &&
         !chromeContent.headerTitle && !chromeContent.headerText;
       const fields=[
         chrome.headerShowName && contact.name,
@@ -320,7 +325,7 @@ export function paintChrome(page,letter) {
     footer.style.fontSize=pt(chrome.footerFontSizePt ?? 8);
     if (chrome.borderEnabled && !["verlauf2","verlauf3"].includes(letter.design?.template)) footer.style.borderTop=`${mm(chrome.borderWidthMm)} solid ${chrome.borderColor ?? letter.palette.accent}`;
     if (geometry.footer.showAttachments) block(footer,"attachments",["Beilagen",...letter.attachments]);
-    else if ((citrusChrome || plainStationery) && geometry.effectiveFooterMode==="compact") {
+    else if ((citrusChrome || plainStationery || (letter.design?.template==="modern" && geometry.effectiveHeaderMode==="contact" && headerHeight===32 && chrome.headerFontSizePt===14)) && geometry.effectiveFooterMode==="compact") {
       const caption=[chromeContent.footerTitle,chromeContent.footerText].filter(Boolean).join(" · ");
       if (caption) block(footer,"footer",[caption]);
     } else block(footer,"footer",[chromeContent.footerText || contact.name]);

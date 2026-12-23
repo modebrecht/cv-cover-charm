@@ -3101,6 +3101,220 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       }
     }
   }
+  // The remaining stock Classic profiles use two distinct header rhythms,
+  // but share the authored date track. Avoid touching explicit placements,
+  // custom typography or manual margins.
+  if (plainCv && ordinaryFlow && !source.settings.margins?.cv &&
+      source.settings.cvContinuationTopMarginMm===undefined &&
+      normalizeCvPhotoPlacement(source.settings.cvPhotoPlacement).mode==="auto" &&
+      !plainCv.chromePages[0].chrome.headerDifferentFirstPage && !plainCv.chromePages[0].chrome.borderEnabled &&
+      !plainCv.chromePages[0].chromeContent.headerTitle && !plainCv.chromePages[0].chromeContent.headerText &&
+      !Object.keys(source.settings.fieldStyles??{}).some(id=>id.startsWith("cv.")) &&
+      !Object.keys(source.cv.elementStyles??{}).length && !source.cv.design.useElements &&
+      plainCv.bodyScale===1 && plainCv.headingScale===1 && plainCv.sectionGap==null &&
+      !plainCv.rubric.pill && !plainCv.rubric.horizontalOverride && !plainCv.rubric.contentIndentOverride &&
+      !Object.values(plainCv.sectionTitle).some(v=>v!=null) &&
+      !Object.values(plainCv.docTitleStyle).some(v=>v!=null) && !Object.keys(plainCv.nameStyle??{}).length &&
+      plainCv.titleSizePx===CV_DOC_TITLE_DEFAULTS.fontSizePx && plainCv.titleGapPx===CV_DOC_TITLE_DEFAULTS.marginBottomPx &&
+      plainCv.personalInfoAligned && plainCv.contactVisible && !source.cv.data.person.untertitel &&
+      Array.from([source.cv.data.person.vorname,source.cv.data.person.nachname].filter(Boolean).join(" ")).length<=27) {
+    const t=plainCv.template;
+    const compact=plainCv.chromePages[0].geometry.effectiveHeaderMode==="compact";
+    const contact=plainCv.chromePages[0].geometry.effectiveHeaderMode==="contact";
+    const photo=cv.blocks.find(b=>b.id==="cv.person.photo");
+    const title=cv.blocks.find(b=>b.id==="cv.documentTitle");
+    const name=cv.blocks.find(b=>b.id==="cv.person.name");
+    const person=cv.blocks.find(b=>b.id==="cv.section.person");
+    const grid=person?.kind==="section" && person.blocks.find(b=>b.id==="cv.person.contact");
+    const pairs=[...plainCv.briefContactRows,...plainCv.briefPersonalRows];
+    const shortGrid=photo?.kind==="image" && photo.placement==="left" && plainCv.photo.shape==="portrait" && !plainCv.photo.borderWidth &&
+      grid?.kind==="table" && grid.decoration && !grid.position && pairs.length===grid.rows.length &&
+      pairs.every(([l,r])=>l && r && l.length<40 && r.length<60 && !/[\r\n\t]/.test(l+r));
+    if(shortGrid && (compact||contact)) {
+      // Browser and Word use the same physical date column instead of
+      // retaining the older 27+5 mm offset on the affected profiles.
+      if((compact && ["cove","ribbon","sunrise"].includes(t)) ||
+          (contact && ["cove","ribbon","sunrise","horizon","human","orbit","warm2","violetPulse","serioes"].includes(t))) {
+        for(const row of walkBlocks(cv.blocks))if(row.kind==="table" && row.id.endsWith(".dateRail") && !row.position &&
+          row.rows.length===1 && row.columnWidthsMm?.[1]===null){
+          row.columnWidthsMm=[citrusDateRailMm.label,null];
+          for(const field of row.rows[0].cells[1]??[])if(field.kind==="paragraph")field.indentMm=citrusDateRailMm.gap;
+          if(row.rows[0].cells.flat().every(p=>p.kind==="paragraph" && p.runs.every(r=>r.style.sizePt<=14) &&
+              p.runs.map(r=>r.text).join("").length<=450))row.rows[0].keepTogether=true;
+        }
+      }
+      if(compact && ["edel","pastell"].includes(t) && source.cv.design.font==="times" && title?.kind==="paragraph")
+        title.afterMm=Math.max(0,title.afterMm-1.6);
+      if(compact && ["monoLuxe","glow","sunrise","blockig","colorful","gallery","edge"].includes(t) &&
+         name?.kind==="paragraph" && (source.cv.design.font==="sans" || (t==="monoLuxe" && source.cv.design.font==="times"))) {
+        const lift=t==="edge"?.6:0;
+        if(lift && title?.kind==="paragraph")title.afterMm+=lift;
+        name.afterMm+=t==="blockig"?2.7:t==="colorful"||t==="glow"?1.65:t==="gallery"?1.25:t==="edge"?.75:t==="sunrise"?2:1.5;
+        for(const row of walkBlocks([grid]))if(row.kind==="paragraph"){
+          if(t!=="sunrise")row.beforeMm=0;
+          if(["monoLuxe","blockig","glow"].includes(t))row.afterMm=Math.max(0,row.afterMm-.5);
+          if(t==="sunrise" && row.beforeMm>0) row.beforeMm=0;
+        }
+        const ctx=document.createElement("canvas").getContext("2d");
+        if(ctx && grid.widthMm && ["monoLuxe","glow"].includes(t)){
+          ctx.font="10.476pt "+plainCv.font;
+          grid.columnWidthsMm=[Math.max(...pairs.map(([l])=>ctx.measureText(l).width*25.4/96))+(t==="glow"?4.8:5.04),null];
+          grid.decoration.paddingXMm=0;
+        }
+        if(t==="blockig")grid.afterMm=Math.max(0,(grid.afterMm??0)-.7);
+        if(t==="glow"){
+          grid.afterMm=(grid.afterMm??0)+2.3;
+          for(const row of walkBlocks(cv.blocks))if(row.kind==="paragraph"&&row.id.startsWith("cv.entry.sprachen:"))row.afterMm+=.3;
+        }
+        if(t==="monoLuxe"||t==="gallery")for(const section of cv.blocks){
+          if(section.kind!=="section")continue;
+          if(section.heading && section.id==="cv.section.schule")section.heading.beforeMm=Math.max(0,section.heading.beforeMm-.45);
+          for(const row of walkBlocks(section.blocks))if(row.kind==="paragraph" && /cv\.entry\.(schule|erfahrung):.*\.title$/.test(row.id))
+            row.lineHeight=Math.max(1,row.lineHeight-.05);
+        }
+      }
+      if(compact && ["ribbon","cove"].includes(t) && source.cv.design.font==="sans"){
+        for(const row of walkBlocks([grid]))if(row.kind==="paragraph")row.beforeMm=0;
+        photo.verticalWrapGapMm=0;
+        for(const section of cv.blocks)if(section.kind==="section"&&section.id==="cv.section.schule"&&section.heading)
+          section.heading.beforeMm=Math.max(0,section.heading.beforeMm-.4);
+      }
+      if(contact && ["orbit","warm2","violetPulse"].includes(t)){
+        photo.verticalWrapGapMm=0;
+        if(t==="violetPulse")grid.afterMm=(grid.afterMm??0)+.9;
+      }
+      if(contact && t==="human")grid.afterMm=Math.max(0,(grid.afterMm??0)-1.0);
+      if((compact && ["cove","ribbon","monoLuxe","glow"].includes(t)) || (contact && t==="human"))
+        for(const section of cv.blocks)if(section.kind==="section"&&section.heading&&section.id==="cv.section.sprachen")
+          section.heading.beforeMm+=contact?1.4:t==="glow"?.6:.8;
+      if(t==="sunrise")for(const section of cv.blocks)if(section.kind==="section"&&["cv.section.schule","cv.section.erfahrung"].includes(section.id))
+        for(const row of walkBlocks(section.blocks))if(row.kind==="paragraph"&&!row.id.endsWith(".date"))
+          row.afterMm=Math.max(0,row.afterMm-(compact?.13:.065));
+      if(contact && t==="orbit"){
+        grid.afterMm=(grid.afterMm??0)+1.15;
+        const school=cv.blocks.find(b=>b.id==="cv.section.schule");
+        if(school?.kind==="section"&&school.heading)school.heading.beforeMm=Math.max(0,school.heading.beforeMm-1.2);
+      }
+      if(contact && t==="monoLuxe" && source.cv.design.font==="sans"){
+        for(const section of cv.blocks)if(section.kind==="section"){
+          if(section.heading && ["cv.section.schule","cv.section.erfahrung"].includes(section.id))section.heading.beforeMm=Math.max(0,section.heading.beforeMm-.3);
+          if(section.heading && section.id==="cv.section.sprachen")section.heading.beforeMm=Math.max(0,section.heading.beforeMm-.35);
+        }
+      }
+      if(contact && t==="serioes")for(const section of cv.blocks)if(section.kind==="section"){
+        if(section.heading && ["cv.section.hobbys","cv.section.staerken","cv.section.referenzen"].includes(section.id))
+          section.heading.beforeMm=Math.max(0,section.heading.beforeMm-.45);
+        for(const row of walkBlocks(section.blocks))if(row.kind==="paragraph" && row.id.startsWith("cv.entry.staerken:"))
+          row.afterMm=Math.max(0,row.afterMm-.32);
+      }
+      if(contact && ["horizon","sunrise"].includes(t))for(const section of cv.blocks)if(section.kind==="section"&&section.heading&&section.id==="cv.section.sprachen")
+        section.heading.beforeMm=Math.max(0,section.heading.beforeMm-.8);
+      if((compact && t==="ledger") || (contact && ["edge","gallery"].includes(t))){
+        photo.verticalWrapGapMm=0;grid.afterMm=(grid.afterMm??0)+(compact?.8:1.25);
+      }
+    }
+    if(contact && ["monoLuxe","studio"].includes(t) && cv.header.length===3 &&
+        cv.header.every(r=>r.runs.every(run=>run.style.sizePt===14)))cv.page.headerDistanceMm+=t==="monoLuxe"?1.0:.55;
+    if(compact && t==="klassisch" && title?.kind==="paragraph")title.afterMm=Math.max(0,title.afterMm-.2);
+    for(const section of cv.blocks){
+      if(section.kind!=="section"||!section.heading)continue;
+      const heading=section.heading;
+      if(contact && ["citrus","ledger","forestFlow","monoLuxe"].includes(t) &&
+         ["cv.section.schule","cv.section.erfahrung"].includes(section.id))
+        heading.afterMm=Math.max(0,heading.afterMm-.28);
+      if(contact && ["prism","terracotta","orbit"].includes(t) && ["cv.section.hobbys","cv.section.staerken","cv.section.referenzen"].includes(section.id))
+        heading.afterMm=Math.max(0,heading.afterMm-.32);
+      if(t==="terracotta"&&section.id==="cv.section.referenzen")heading.beforeMm=Math.max(0,heading.beforeMm-.55);
+      if(compact&&t==="neon"&&section.id==="cv.section.hobbys")heading.beforeMm+=.5;
+      if(contact&&t==="neon"&&section.id==="cv.section.erfahrung")heading.beforeMm=Math.max(0,heading.beforeMm-.5);
+      if(contact&&["verlauf2","verlauf3"].includes(t)&&section.id==="cv.section.sprachen")
+        for(const row of walkBlocks(section.blocks))if(row.kind==="paragraph")row.afterMm+=.16;
+    }
+  }
+  // Modern's full-width contact band is deliberately five stacked rows,
+  // unlike the grouped three-row headers. Keep its editable lines inside
+  // the 32mm band and use the actual browser rail inset for the CV.
+  const modernHeader=(part:DocumentPart,chrome:NonNullable<typeof letter>["chrome"],content:NonNullable<typeof letter>["chromeContent"],left:number,ink:string,headerColor:string,footerColor:string,footerHeight:number)=>{
+    if(chrome.headerMode!=="contact" || chrome.headerHeightMm!==32 || chrome.headerFontSizePt!==14 ||
+       chrome.headerDifferentFirstPage || chrome.headerTextLayout!=="stacked" || chrome.headerContentOffsetYMm ||
+       chrome.headerFontOverride || content.headerTitle || content.headerText) return;
+    const stories=[part.header,part.firstHeader??part.header];
+    if(!stories.every(rows=>rows.length===5 && rows.every((row,i)=>row.id.replace(/\.first$/,"")===part.id+".header."+["name","address","place","phone","email"][i] &&
+        row.runs.length===1 && row.runs[0].style.sizePt===14 && row.runs[0].text.length<52 && !/[\r\n\t]/.test(row.runs[0].text))))return;
+    groupNativeContactRows(part,{chrome,chromeContent:content,headerHeight:32},left);
+    // Native Modern sidebar/letter omitted the paint surfaces entirely.
+    // Keep the existing body artwork and add only the authored chrome.
+    const band=(id:string,yMm:number,heightMm:number,color:string,end?:string|null):DecorativeShape=>({
+      kind:"decorative-shape",id:part.id+".standalone.modern."+id,semanticText:false,shape:"rect",
+      xMm:0,yMm,widthMm:part.page.widthMm,heightMm,paintLayer:10,radiusMm:0,opacity:1,
+      fill:{color:nativeHex(color,"1F2937"),...(end?{endColor:nativeHex(end,"1F2937"),angleDeg:90}:{})},
+      stroke:{color:"000000",widthMm:0}
+    });
+    part.headerShapes=[...(part.headerShapes??[]),band("contact-band",0,32,headerColor,chrome.headerGradientColor),
+      ...(chrome.footerMode==="compact"&&footerHeight>0?[band("footer",part.page.heightMm-footerHeight,footerHeight,footerColor,chrome.footerGradientColor)]:[])];
+    for(const art of part.artwork)art.paintLayer=0;
+    if(chrome.footerMode==="compact"&&!content.footerText&&!content.footerTitle){part.footer=[];if(part.firstFooter)part.firstFooter=[];}
+    part.paintOrder="layer";part.pagePaintComposition="single-asset";
+    for(const rows of new Set(stories))for(const row of rows){
+      for(const run of row.runs)run.style={...run.style,color:nativeHex(ink,"FFFFFF")};
+    }
+  };
+  if(source.letter.design.template==="modern" && letter && !source.settings.margins?.letter &&
+     !Object.keys(source.settings.fieldStyles??{}).some(id=>id.startsWith("letter.header.")))
+    modernHeader(model.letter,letter.chrome,letter.chromeContent,letter.geometry.content.left,letter.headerInk,letter.header,letter.footer,letter.geometry.footer.height);
+  if(source.cv.design.template==="modern" && alignNativeCv && authored &&
+      authored.chromePages[0].geometry.effectiveHeaderMode==="contact" &&
+      !source.settings.margins?.cv && authored.bodyScale===1 && authored.headingScale===1 && authored.sectionGap==null &&
+      !authored.nameStyle?.fontSizePt) {
+    const opening=authored.chromePages[0];
+    modernHeader(cv,opening.chrome,opening.chromeContent,opening.geometry.content.left,opening.headerInk,opening.header,opening.footer,opening.geometry.footer.height);
+    const table=cv.blocks.find(b=>b.kind==="table"&&b.id==="cv.sidebar");
+    if(table?.kind==="table"){
+      const idx=cv.layout.side==="right"?2:0;
+      for(const row of walkBlocks(table.rows[0].cells[idx]))if(row.kind==="paragraph"){
+        if(row.id==="cv.section.hobbys.heading")row.afterMm+=2.7;
+        if(row.id.startsWith("cv.entry.hobbys:"))row.afterMm+=.38;
+      }
+      for(const row of walkBlocks(table.rows[0].cells[2-idx]))if(row.kind==="paragraph"){
+        if(row.id==="cv.person.name")row.afterMm=Math.max(0,row.afterMm-.9);
+        if(row.role==="heading")row.afterMm=Math.max(0,row.afterMm-.35);
+        if(/^cv\.entry\.(schule|erfahrung):/.test(row.id) && !row.id.endsWith(".date")) {
+          row.afterMm=Math.max(0,row.afterMm-.13);
+          if(row.minimumLineHeightPt)row.minimumLineHeightPt*=.97;
+          row.lineHeight*=.97;
+        }
+      }
+    }
+  }
+  if(source.cover.template==="ribbon" && coverMetrics) {
+    const title=source.cover.blocks.find(b=>b.id==="beruf");
+    const frame=model.cover.blocks.find(b=>b.id==="cover.profession.frame");
+    const visual=modernAuthoredCover(project.cover)?.blocks.find(b=>b.id==="beruf");
+    if(title?.kind==="text" && visual?.kind==="text" && frame?.kind==="paragraph-frame" &&
+       !["x","w","align","size","font","tracking","weight"].some(k=>hasUserStyle(title,k as "x")) &&
+       frame.paragraphs.length===1 && frame.paragraphs[0].runs.length===2 && visual.lines[0]?.length===1 &&
+       frame.paragraphs[0].align==="center"){
+      const run=frame.paragraphs[0].runs[0],value=visual.lines[0][0].t,st=visual.style;
+      if(run.text===value && !/[\r\n\t]/.test(value)){
+        const probe=document.createElement("div");
+        Object.assign(probe.style,{position:"absolute",visibility:"hidden",left:"-10000px",
+          width:st.w+"mm",fontFamily:st.fontFamily,fontSize:visual.size+"pt",fontWeight:String(st.weight),
+          letterSpacing:st.tracking+"em",lineHeight:String(st.lineHeight),textWrap:"balance",whiteSpace:"pre-wrap"});
+        probe.textContent=value;document.body.append(probe);
+        try {
+          const range=document.createRange(),node=probe.firstChild!;
+          let y:number|undefined;const breaks:number[]=[];
+          for(const match of value.matchAll(/\S+/g)){
+            range.setStart(node,match.index!);range.setEnd(node,match.index!+match[0].length);
+            const next=range.getBoundingClientRect().y;
+            if(y!==undefined&&next>y+1)breaks.push(match.index!);
+            y=next;
+          }
+          if(breaks.length===1)run.text=value.slice(0,breaks[0]).trimEnd()+"\n"+value.slice(breaks[0]);
+        }finally{probe.remove();}
+      }
+    }
+  }
   const blob = await renderDossierDocx(model, {
     allowUnacceptedModelIssues:sharedSidebar || sharedLetter || !!coverMetrics || citrusRubricRules || briefRubricRules,
     onDecorationFailure: (id) => issues.push(id),
@@ -3308,10 +3522,10 @@ export function modernAuthoredCv(project: Parameters<typeof modernSidebarProbeSn
     if (localContact[key]) cvContact[key]=localContact[key];
   }
   const defaults=dossierChromePaletteDefaults("modern",design.colors);
-  const header=chrome.headerBackgroundColor ?? defaults.header;
+  const header=chrome.headerBackgroundColor ?? (chrome.headerMode==="contact" ? (chrome.resolvedPalette?.colors ?? design.colors).primary ?? defaults.header : defaults.header);
   const footer=chrome.footerBackgroundColor ?? defaults.footer;
   const chromePage=(index:number)=>({
-    chrome,contact:cvContact,chromeContent,header,footer,fonts:FONT_STACKS,palette,
+    chrome,contact:cvContact,chromeContent,header,footer,fonts:FONT_STACKS,palette,design:{template:"modern"},scope:"cv",
     font:FONT_STACKS[design.font ?? "sans"],
     headerInk:chrome.headerTextColor ?? onColorRoles(header).ink,
     footerInk:chrome.footerTextColor ?? onColorRoles(footer).ink,
@@ -3921,6 +4135,21 @@ export function supportedAuthoredCv(project: Parameters<typeof modernSidebarProb
       xMm:9.74,yMm:9.74,widthMm:190.52,heightMm:277.52,paintLayer:2,radiusMm:0,
       opacity:.46*humanMotifOpacity,stroke:{color:nativeHex(colors.accent,"111111"),widthMm:.265}} as DecorativeShape,
   ] : undefined;
+  // Studio's original transparent interior treatment left the enabled
+  // white contact text unreadable on the paper. Use the matching letter's
+  // primary contact band only when contact chrome is actually enabled.
+  const studioCvArt=(index:number):DecorativeShape[]|undefined=>{
+    if(!studio3CvArt)return undefined;
+    if(effectiveDossierHeaderModeForOptions(chrome,index)!=="contact")return studio3CvArt;
+    const height=dossierHeaderVisualHeightMmForOptions(chrome,index);
+    const primary=nativeHex(chrome.headerBackgroundColor ?? (chrome.resolvedPalette?.colors ?? colors).primary,"1F2937");
+    const end=chrome.headerGradientColor ? nativeHex(chrome.headerGradientColor,primary) : undefined;
+    return [...studio3CvArt,{
+      kind:"decorative-shape",id:"cv."+template+".contact-band",semanticText:false,shape:"rect",
+      xMm:0,yMm:0,widthMm:210,heightMm:height,paintLayer:5,radiusMm:0,opacity:1,
+      fill:{color:primary,...(end?{endColor:end,angleDeg:90}:{})},stroke:{color:"000000",widthMm:0},
+    }];
+  };
   const forestCvProfile=template==="forestFlow" ? registeredAppCvProfile(template) : undefined;
   const forestSlots=forestCvProfile ? dossierChromePaintSlots(template,chrome.resolvedPalette?.colors ?? colors) : undefined;
   const forestArt=(index:number):DecorativeShape[]|undefined=>{
@@ -4094,7 +4323,7 @@ export function supportedAuthoredCv(project: Parameters<typeof modernSidebarProb
       })),
     ].map((motif,i):DecorativeShape=>({stroke:{color:"000000",widthMm:0},...motif,shape:motif.shape as "circle"|"rect",...(motif.shape==="circle" ? {clipToPage:true as const} : {}),
       kind:"decorative-shape",semanticText:false,paintLayer:i+1,radiusMm:0})) : undefined,
-    monoLuxeArt:monoCvArt(index),studioArt:studio3CvArt,forestArt:forestArt(index),edgeArt:edgeRects(index),edgeChrome:edgeSlots ? {ink:edgeSlots.ink,
+    monoLuxeArt:monoCvArt(index),studioArt:studioCvArt(index),forestArt:forestArt(index),edgeArt:edgeRects(index),edgeChrome:edgeSlots ? {ink:edgeSlots.ink,
       contactPanel:false,
       quietHeader:edgeStock,
       quietFooter:!chrome.footerBackgroundColor && !chrome.footerGradientColor} : undefined,
@@ -4106,7 +4335,7 @@ export function supportedAuthoredCv(project: Parameters<typeof modernSidebarProb
     design:{template},
     citrusChrome:!["verlauf2","verlauf3"].includes(template) && template!=="verlauf" && template!=="neon" && template!=="terracotta" && template!=="horizon" && template!=="orbit" && template!=="diagonal" && template!=="violetPulse" && template!=="ribbon" && template!=="cove" && chrome.resolvedPalette?.template==="citrus"
       ? {scope:"cv",...dossierChromePaintSlots("citrus",chrome.resolvedPalette.colors)} : null,
-    headerInk:edelSlots && !chrome.headerTextColor && !chrome.headerBackgroundColor && !chrome.headerGradientColor ? edelSlots.ink : verlauf2Slots && !chrome.headerTextColor ? "#ffffff" : neonStock && effectiveDossierHeaderModeForOptions(chrome,index)==="contact" ? chrome.headerTextColor ?? "#ffffff" : template==="terracotta" ? chrome.headerTextColor ?? "#ffffff" : template==="monoLuxe" ? palette.ink : auroraChrome ? "#ffffff" : forestArt(index) && forestSlots ? forestSlots.ink : studio3CvArt ? "#ffffff" : diagonalMotifs ? palette.ink : chrome.headerTextColor ?? (coveChrome && !chrome.headerBackgroundColor && !chrome.headerGradientColor ? coveChrome.paper : horizonSlots || prismChrome ? "#ffffff" : edgeStock ? palette.ink : galleryStock && gallerySlots ? gallerySlots.ink : onColorRoles(header).ink),
+    headerInk:edelSlots && !chrome.headerTextColor && !chrome.headerBackgroundColor && !chrome.headerGradientColor ? edelSlots.ink : verlauf2Slots && !chrome.headerTextColor ? "#ffffff" : neonStock && effectiveDossierHeaderModeForOptions(chrome,index)==="contact" ? chrome.headerTextColor ?? "#ffffff" : template==="terracotta" ? chrome.headerTextColor ?? "#ffffff" : template==="monoLuxe" ? palette.ink : auroraChrome ? "#ffffff" : forestArt(index) && forestSlots ? forestSlots.ink : studio3CvArt ? chrome.headerTextColor ?? onColorRoles(chrome.headerBackgroundColor ?? (chrome.resolvedPalette?.colors ?? colors).primary ?? "#1f2937").ink : diagonalMotifs ? palette.ink : chrome.headerTextColor ?? (coveChrome && !chrome.headerBackgroundColor && !chrome.headerGradientColor ? coveChrome.paper : horizonSlots || prismChrome ? "#ffffff" : edgeStock ? palette.ink : galleryStock && gallerySlots ? gallerySlots.ink : onColorRoles(header).ink),
     footerInk:chrome.footerTextColor ?? edelSlots?.ink ?? gallerySlots?.ink ?? onColorRoles(footer).ink,
     headerHeight:dossierHeaderVisualHeightMmForOptions(chrome,index),
     reducedContact:hasReducedContinuationHeader(chrome,index),
