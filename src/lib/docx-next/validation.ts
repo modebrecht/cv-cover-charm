@@ -800,6 +800,19 @@ export function validateDossierDocModel(model: DossierDocModel): void {
         throw new Error(`DOCX Next missing image source ${block.id}`);
       if (
         block.kind === "image" &&
+        block.standaloneFreeOverlay !== undefined &&
+        (block.standaloneFreeOverlay !== true || part.id !== "cv" || part.layout.mode !== "sidebar" ||
+          block.id !== "cv.person.photo" || block.placement !== "free" || block.coordinateOrigin !== "page" ||
+          block.nativeOwner !== "page-picture" || !block.sourceLayout || !block.frame ||
+          block.standalonePageAnchor !== true || block.measuredPageAnchor !== true ||
+          block.verticalOrigin !== "margin" || block.wrapMode !== "none" || block.gapMm !== 0 ||
+          block.xMm < (block.frame?.borderWidthMm ?? 0) - .01 || block.yMm < (block.frame?.borderWidthMm ?? 0) - .01 ||
+          block.xMm + block.widthMm + (block.frame?.borderWidthMm ?? 0) > part.page.widthMm + .01 ||
+          block.yMm + block.widthMm * (block.frame?.heightRatio ?? 1) + (block.frame?.borderWidthMm ?? 0) > part.page.heightMm + .01)
+      )
+        throw Error(`DOCX Next invalid Standalone free photo overlay ${block.id}`);
+      if (
+        block.kind === "image" &&
         block.nativeOwner !== undefined &&
         (!["page-frame", "page-picture"].includes(block.nativeOwner) ||
           part.id !== "cv" ||
@@ -827,7 +840,7 @@ export function validateDossierDocModel(model: DossierDocModel): void {
         block.verticalOrigin !== undefined &&
         (block.nativeOwner !== "page-picture" ||
           (block.verticalOrigin === "margin"
-            ? !block.measuredPageAnchor || block.yMm < part.page.margins.top
+            ? !block.measuredPageAnchor || (!block.standaloneFreeOverlay && block.yMm < part.page.margins.top)
             : block.verticalOrigin !== "paragraph" || block.yMm !== 0))
       )
         throw Error(`DOCX Next invalid ordinary picture vertical anchor ${block.id}`);
@@ -847,7 +860,7 @@ export function validateDossierDocModel(model: DossierDocModel): void {
         block.standalonePageAnchor !== undefined &&
         (block.standalonePageAnchor !== true ||
           block.id !== "cv.person.photo" ||
-          part.layout.side !== "left" ||
+          (!block.standaloneFreeOverlay && part.layout.side !== "left") ||
           block.measuredPageAnchor !== true ||
           block.verticalOrigin !== "margin" ||
           block.wrapMode !== "none")

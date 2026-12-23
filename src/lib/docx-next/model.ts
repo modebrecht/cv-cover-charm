@@ -150,6 +150,8 @@ export type ImageBlock = {
   measuredPageAnchor?: true;
   /** An automatically placed portrait that needs a body, not cell, anchor. */
   standalonePageAnchor?: true;
+  /** Explicit user-controlled free overlay anchored outside a continuous CV Sidebar table. */
+  standaloneFreeOverlay?: true;
   /** The body flow reserves space for the picture independently of text wrap. */
   wrapMode?: "none";
   sourceLayout?: ElementSourceLayout;

@@ -1686,3 +1686,7 @@ Die drei verbliebenen Kontakt-Standardprofile Modern Classic, Edel Dark und Mono
 ### Fotoform, Rahmen und Zuschnitt (23.12.2026)
 
 Gemeinsame originale Foto-Werkzeuge für Titelblatt und CV: vier Formen, Rahmen/Farbe, Ausschnitt/Zoom und Reset, lokales Bild bei fehlerhafter Datei erhalten. Explizite Rahmen erscheinen auch im direkt heruntergeladenen PDF (echte Ringe in der Exportkopie), native Word-Bilder bleiben bearbeitbar. 4/4 reale Drei-Seiten-Dossiers, 8/8 Fotoobjekte samt Rahmen, maximale Kantenabweichung 1,68 mm; Ausschnitt-Farbproben exakt gleich. JSON/Reload und zurücksetzen geprüft. 76 Standarddossiers unverändert ≥99,9 %. [QA](qa/standalone-photo-style-2026-12-23.md).
+
+### Freie CV-Fotoposition (23.12.2026)
+
+CV-Foto folgt der Vorlage oder lässt sich frei in mm, per Maus/Touch und Pfeiltasten verschieben und skalieren; Spiegeln und Positions-Reset wie Main. Originalbild, Ausschnitt, Rahmen und Dossierhistorie bleiben erhalten. Native Word-Anker statt Bild des ganzen Dokuments, nur auf erster CV-Seite. 6/6 lange Dossiers (390/768/1280) plus 2/2 Touch-Exporte, Kantenabweichung ≤0,70 mm; 38/38 gespiegelte Classic-Fotos ≤1,85 mm, alle Seitenzahlen gleich. Der bereits vorher abweichende individuelle gespiegelte CV-Textfluss bleibt in #287 offen; kanonisch 76 Standarddossiers exakt unverändert ≥99,9 %. [QA](qa/standalone-photo-position-2026-12-23.md).

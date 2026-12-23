@@ -42,7 +42,7 @@ import { captureCoverBadgeAdvances, captureCoverHeaderRailAdvances, captureUnwra
 import { prepareBriefFontProfile } from "../../src/lib/docx-next/brief-fonts.browser";
 import { buildDossierDocModel } from "../../src/lib/docx-next/build-model";
 import { alignModernNativeCv } from "./modern-native-cv-spacing";
-import { walkBlocks, type DecorativeShape, type DocumentPart, type Paragraph, type DocBlock, type TextRun } from "../../src/lib/docx-next/model";
+import { walkBlocks, type DecorativeShape, type DocumentPart, type Paragraph, type DocBlock, type TextRun, type ImageBlock } from "../../src/lib/docx-next/model";
 import { renderDossierDocx } from "../../src/lib/docx-next/renderer";
 import { applyFlowPageTops } from "../../src/lib/docx-next/continuation-margin";
 import { chromeTextHeight } from "../../src/lib/docx-next/template-composition";
@@ -55,7 +55,7 @@ import { toDossierSource } from "../../src/lib/docx-next/source-adapter";
 import { normalizeDossierPageMarginsState,clampDossierPageMarginsToMinimums } from "../../src/lib/dossier-page-margins";
 import { DEFAULT_DOSSIER_CHROME_STATE,dossierChromeStateFromLegacyLetter, normalizeDossierChromeState, patchDossierChromeState, setDossierChromeSyncState } from "../../src/lib/dossier-chrome";
 import {resolveCvRubricOptions} from "../../src/components/cv/citrus-rubric";
-import { normalizeCvPhotoPlacement } from "../../src/components/cv/photo-place";
+import { normalizeCvPhotoPlacement, DEFAULT_CV_PHOTO_PLACEMENT, CV_PHOTO_MIN_MM, CV_PHOTO_MAX_MM } from "../../src/components/cv/photo-place";
 import { normalizeDossierPhotoStyle, dossierPhotoStyleFromBlockStyle, dossierPhotoPatchToBlockStyle, DOSSIER_PHOTO_SHAPES, type DossierPhotoStyle } from "../../src/lib/dossier-photo";
 import { cvWordLayout } from "../../src/lib/docx-next/layouts";
 import {wordFont} from "../../src/lib/docx-next/fonts";
@@ -859,7 +859,7 @@ type LetterRoleWitness={region:{x:number;y:number;w:number;h:number;bottomMm?:nu
 type ContactHeaderBox={x:number;y:number;w:number;h:number;fontSizePt:number;lineHeightPt:number;text:string;rows:string[]};
 type CvMeasuredStory={left:number;right:number;top:number;bottom:number;rubrics:{key:string;rows:{index:number;title:string}[]}[]};
 type CvMeasuredFlow={main:CvMeasuredStory|null;side:CvMeasuredStory|null}[];
-type ContactHeaderWitness=Partial<Record<"cv"|"letter",(ContactHeaderBox|null)[]>> & {cvSeam?:{key:string;index:number;titles:string[];whole?:boolean;heading?:string};sidebarSeam?:{key:string;lastRow:number;lastEnd:number;nextEnd:number};cvFlow?:CvMeasuredFlow};
+type ContactHeaderWitness=Partial<Record<"cv"|"letter",(ContactHeaderBox|null)[]>> & {cvSeam?:{key:string;index:number;titles:string[];whole?:boolean;heading?:string};sidebarSeam?:{key:string;lastRow:number;lastEnd:number;nextEnd:number};cvFlow?:CvMeasuredFlow;cvPhoto?:{x:number;y:number;w:number;h:number}};
 function customHeaderGeometry(o:ReturnType<typeof normalizeDossierChromeState>["shared"]){
   return !!o.headerDifferentFirstPage||!!o.headerContentOffsetYMm||(o.headerMode==="compact"?![4,12].includes(o.headerGapMm??12):(o.headerGapMm??12)!==12)||(o.headerHeightMm!=null&&o.headerHeightMm!==(o.headerMode==="compact"?4:o.headerTextLayout==="inline"?26:32));
 }
@@ -870,7 +870,9 @@ function customContactHeader(o:ReturnType<typeof normalizeDossierChromeState>["s
 }
 export function needsStandaloneContactHeaders(project:any):boolean {
   const c=standaloneChromeState(project);
-  return !!normalizeDossierPageMarginsState(project.pageMargins).cv || project.cv?.portableState?.continuationTopMarginMm!=null || project.cv?.portableState?.continuationGapMm!=null || (c.sync?customContactHeader(c.shared)||customFooterGeometry(c.shared):customContactHeader(c.cv)||customContactHeader(c.letter)||customFooterGeometry(c.cv)||customFooterGeometry(c.letter));
+  const raw=project.cv?.portableState;
+  const customAutoSide=raw?.photoPlacement?.mode==="right"||raw?.photoPlacement?.mode==="left"||raw?.infoPosition==="mirrored"||raw?.mirrored===true;
+  return !!customAutoSide || !!normalizeDossierPageMarginsState(project.pageMargins).cv || project.cv?.portableState?.continuationTopMarginMm!=null || project.cv?.portableState?.continuationGapMm!=null || (c.sync?customContactHeader(c.shared)||customFooterGeometry(c.shared):customContactHeader(c.cv)||customContactHeader(c.letter)||customFooterGeometry(c.cv)||customFooterGeometry(c.letter));
 }
 function projectCustomContactHeader(part:DocumentPart,opening:any,witnesses:(ContactHeaderBox|null)[]|undefined,force=false) {
   const o=opening.chrome;
@@ -1236,6 +1238,15 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     project={...project,chrome};
   }
   const source = modernSidebarProbeSnapshot(project);
+  // A free portrait overlays the page, not the text track. Build the same
+  // editable text flow as an opening without an inline photo, then attach
+  // the original native picture exactly once at its authored physical point.
+  const photoPosition=standaloneCvPhotoPlacementSettings(project);
+  const freeCvPhoto=photoPosition?.position==="free"&&source.cv.data.person.foto
+    ? {source:source.cv.data.person.foto,...photoPosition,style:standalonePhotoSettings(project,"cv")!}:null;
+  if(freeCvPhoto){
+    source.cv.data={...source.cv.data,person:{...source.cv.data.person,foto:null}};
+  }
   if(part!=="cover"){
     const state=standaloneChromeState(project);
     for(const scope of (part?[part]:["cv","letter"]) as ("cv"|"letter")[]){
@@ -1298,7 +1309,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   });
   const explicitSidebarPages=source.settings.cvLayout==="sidebar"&&cvSectionOrder(data).some(key=>cvSectionLayout(data,key).page===2);
   const sharedSidebar = ordinaryFlow && !!geometry && source.settings.cvLayout === "sidebar" &&
-    source.settings.cvContinuationTopMarginMm === undefined && source.settings.cvPhotoPlacement?.mode !== "frei";
+    source.settings.cvContinuationTopMarginMm === undefined && (source.settings.cvPhotoPlacement?.mode !== "frei"||!!freeCvPhoto);
   const cvDesign=source.cv.design;
   const alignNativeCv=sharedSidebar && cvDesign.font==="sans" && !cvDesign.useElements &&
     !cvDesign.sectionTitlePill && !cvDesign.sectionTitleOffsetMm && !cvDesign.sectionContentIndentMm &&
@@ -4543,6 +4554,43 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     }
   }
   if(projectCvFlow&&contactHeaderWitness?.cvFlow)footerMeasured=projectMeasuredCvMargins(model.cv,contactHeaderWitness.cvFlow)||footerMeasured;
+  if(!freeCvPhoto&&(!part||part==="cv")&&model.cv.layout.mode==="classic"&&contactHeaderWitness?.cvPhoto&&
+      (source.settings.sidebarSide==="right"||source.settings.cvPhotoPlacement?.mode==="right"||source.settings.cvPhotoPlacement?.mode==="left")){
+    const photo=model.cv.blocks.find(b=>b.kind==="image"&&b.id==="cv.person.photo");
+    const measured=contactHeaderWitness.cvPhoto,body=model.cv.page.margins;
+    if(photo?.kind==="image"&&(photo.placement==="right"||photo.placement==="left")&&Math.abs(measured.w-photo.widthMm)<=8&&measured.w>=15&&measured.w<=60){
+      // Some artistic identity rows are narrower than the document body.
+      // Keep the editable picture aligned with the authored browser header.
+      const inset=photo.placement==="right"?210-body.right-measured.x-measured.w:measured.x-body.left;
+      if(inset>=-.05&&inset<=95){
+        photo.widthMm=measured.w;
+        if(photo.placement==="right")photo.rightInsetMm=Math.max(0,inset);
+        else photo.leftInsetMm=Math.max(0,inset);
+      }
+    }
+  }
+
+  if(freeCvPhoto&&(!part||part==="cv")){
+    const {style,physicalX,place,source:imageSource}=freeCvPhoto;
+    const box={x:physicalX,y:place.yMm,w:place.widthMm,h:place.widthMm*style.ratio};
+    const border=style.style.borderWidth;
+    if(box.x-border<-.01||box.y-border<-.01||box.x+box.w+border>210.01||box.y+box.h+border>297.01)
+      throw Error("Das frei platzierte CV-Foto liegt teilweise ausserhalb der A4-Seite. Verschiebe es für Word vollständig aufs Blatt.");
+    const image:ImageBlock={kind:"image",id:"cv.person.photo",source:imageSource,alt:"Bewerbungsfoto",
+      widthMm:box.w,maxHeightMm:297,placement:"free",coordinateOrigin:"page",wrapMode:"none",
+      xMm:box.x,yMm:box.y,gapMm:0,frame:{heightRatio:style.ratio,radiusMm:style.style.shape==="circle"?999:1.5,
+      zoom:style.style.zoom,xPct:style.style.x,yPct:style.style.y,borderWidthMm:border,borderColor:nativeHex(style.color,"000000")}};
+    // Anchor outside the first continuous sidebar row, avoiding Writer's
+    // cell-relative offset. Classic uses the first real text paragraph.
+    if(model.cv.layout.mode==="sidebar"){
+      image.nativeOwner="page-picture";image.standalonePageAnchor=true;image.standaloneFreeOverlay=true;
+      image.measuredPageAnchor=true;image.verticalOrigin="margin";
+      image.sourceLayout={xMm:box.x,yMm:box.y,widthMm:box.w,minimumHeightMm:box.h};
+      const firstTable=model.cv.blocks.findIndex(b=>b.kind==="table"&&b.bodyBoundary==="section-start");
+      if(firstTable<0)throw Error("Die freie CV-Fotoposition benötigt einen unterstützten Seitenaufbau.");
+      model.cv.blocks.splice(firstTable,0,image);
+    }else model.cv.blocks.unshift(image);
+  }
   const blob = await renderDossierDocx(model, {
     ...(part ? {part} : {}),
     allowUnacceptedModelIssues:sharedSidebar || sharedLetter || !!coverMetrics || citrusRubricRules || briefRubricRules || footerMeasured,
@@ -4590,6 +4638,37 @@ export function patchStandalonePhotoFrameColor(project:any,part:"cover"|"cv",col
   const place=normalizeCvPhotoPlacement(project.cv.portableState?.photoPlacement);
   return {...project,cv:{...project.cv,portableState:{...project.cv.portableState,photoPlacement:{...place,frameColor:color}}}};
 }
+export function standaloneCvPhotoPlacementSettings(project:any){
+  const cv=cvPdfDocumentFromSaved(project.cv);if(!cv)return null;
+  const raw=project.cv.portableState??{},place=normalizeCvPhotoPlacement(raw.photoPlacement);
+  const layout=raw.layout==="modern"||raw.layout==="executive"?"modern":"classic",
+    mirrored=raw.infoPosition==="mirrored"||(raw.infoPosition===undefined&&raw.mirrored===true),
+    position=resolveCvPhotoPosition(place,{template:cv.design.template,layout,legacyMirrored:mirrored}),
+    style=normalizeDossierPhotoStyle(raw.photoStyle),physicalX=position==="free"&&layout==="modern"&&mirrored?210-place.xMm-place.widthMm:place.xMm;
+  return {place,layout,mirrored,position,physicalX,ratio:dossierPhotoRatio(style.shape),border:style.borderWidth,min:CV_PHOTO_MIN_MM,max:CV_PHOTO_MAX_MM};
+}
+export function patchStandaloneCvPhotoPlacement(project:any,patch:{mode?:"auto"|"frei";x?:number;y?:number;width?:number;mirrored?:boolean}){
+  const current=standaloneCvPhotoPlacementSettings(project);if(!current)return project;
+  const {place,ratio,border,layout}=current,raw={...project.cv.portableState};
+  if(patch.mirrored!==undefined){raw.infoPosition=patch.mirrored?"mirrored":"standard";raw.mirrored=patch.mirrored;}
+  if(patch.mode==="auto"){raw.photoPlacement={...place,mode:"auto"};return {...project,cv:{...project.cv,portableState:raw}};}
+  if(patch.mode==="frei"||current.position==="free"&&[patch.x,patch.y,patch.width].some(v=>typeof v==="number")){
+    const finite=(v:unknown,f:number)=>typeof v==="number"&&Number.isFinite(v)?v:f;
+    const half=(v:number)=>Math.round(v*2)/2;
+    const width=half(Math.max(CV_PHOTO_MIN_MM,Math.min(CV_PHOTO_MAX_MM,finite(patch.width,place.widthMm))));
+    const min=Math.ceil(border*2)/2,xMax=Math.floor((210-width-border)*2)/2,yMax=Math.floor((297-width*ratio-border)*2)/2;
+    const x=half(Math.min(xMax,Math.max(min,finite(patch.x,current.physicalX)))),y=half(Math.min(yMax,Math.max(min,finite(patch.y,place.yMm))));
+    const logicalX=layout==="modern"&&(patch.mirrored??current.mirrored)?210-x-width:x;
+    raw.photoPlacement=normalizeCvPhotoPlacement({...place,mode:"frei",xMm:logicalX,yMm:y,widthMm:width});
+  }
+  return {...project,cv:{...project.cv,portableState:raw}};
+}
+export function resetStandaloneCvPhotoPlacement(project:any){
+  const current=standaloneCvPhotoPlacementSettings(project);if(!current)return project;
+  const place={...DEFAULT_CV_PHOTO_PLACEMENT,frameColor:current.place.frameColor};
+  return {...project,cv:{...project.cv,portableState:{...project.cv.portableState,photoPlacement:place}}};
+}
+
 export function resetStandalonePhotoStyle(project:any,part:"cover"|"cv"){
   if(part==="cover")return patchCoverPhotoBlock(project,{},["ratio","radius","imgZoom","imgX","imgY","borderWidth","borderColor"]);
   const raw={...project.cv.portableState};delete raw.photoStyle;
@@ -4962,7 +5041,7 @@ export function modernAuthoredCv(project: Parameters<typeof modernSidebarProbeSn
       src:p.foto,shape:shape.shape,ratio:dossierPhotoRatio(shape.shape),crop:dossierPhotoCropStyle(shape),
       width:sidebarPhoto ? cvSidebarPhotoWidthMm(frame,design.sidebarPct,sidebar.veryCompact) : place.widthMm,
       sideGap:sidebar.compact ? 3.8 : 5.3,
-      x:place.xMm,y:place.yMm,borderWidth:shape.borderWidth,borderColor:place.frameColor,frameExplicit:state?.photoStyle?.borderWidth!=null||!!place.frameColor},
+      x:position==="free"&&mirrored?210-place.xMm-place.widthMm:place.xMm,y:place.yMm,borderWidth:shape.borderWidth,borderColor:place.frameColor,frameExplicit:state?.photoStyle?.borderWidth!=null||!!place.frameColor},
   };
 }
 
@@ -5493,7 +5572,6 @@ type SavedCv = NonNullable<ReturnType<typeof cvPdfDocumentFromSaved>>;
 
 function classicFlowSupported(cv:SavedCv,state?:PortableCvState) {
   return (state?.layout ?? "classic")==="classic" && !cv.design.useElements &&
-    normalizeCvPhotoPlacement(state?.photoPlacement).mode!=="frei" &&
     cvSectionOrder(cv.data).every(key=>{
       const sec=cvSectionLayout(cv.data,key);
       return (key!=="person"||sec.page===1) && sec.positioning==="flow" && sec.width==="full" && sec.packing==="rows";
@@ -5965,8 +6043,8 @@ export function supportedAuthoredCv(project: Parameters<typeof modernSidebarProb
     personalInfoAligned:design.personalInfoAligned!==false,
     docTitleStyle:{color:design.docTitleColor,bold:design.docTitleBold,italic:design.docTitleItalic,underline:design.docTitleUnderline},
     sectionGap:normalizeCvSectionGapMm(state?.sectionGapMm),
-    photo:{src:p.foto,shape:shape.shape,width:30*(["studio3","studio2","edelDark"].includes(template) ? 1 : citrus || template==="modern" || template==="serioes" || template==="human" || template==="warm2" || template==="aurora" || template==="orbit" || template==="ribbon" || template==="cove" || template==="ledger" || template==="prism" || template==="terracotta" || template==="neon" || template==="verlauf" || template==="klassisch" || template==="freundlich" || ["edel","welle","pastell","sonne","studio"].includes(template) ? .9 : .995),gapMm:7*(["studio3","studio2","edelDark"].includes(template) ? 1 : citrus || template==="modern" || template==="serioes" || template==="human" || template==="warm2" || template==="aurora" || template==="orbit" || template==="ledger" || template==="prism" || template==="klassisch" || template==="freundlich" || ["edel","welle","pastell","sonne","studio"].includes(template) ? .9 : .995),ratio:dossierPhotoRatio(shape.shape),crop:dossierPhotoCropStyle(shape),
-      borderWidth:shape.borderWidth,borderColor:photoPlace.frameColor,frameExplicit:state?.photoStyle?.borderWidth!=null||!!photoPlace.frameColor,position},
+    photo:{src:p.foto,shape:shape.shape,width:position==="free"?photoPlace.widthMm:30*(["studio3","studio2","edelDark"].includes(template) ? 1 : citrus || template==="modern" || template==="serioes" || template==="human" || template==="warm2" || template==="aurora" || template==="orbit" || template==="ribbon" || template==="cove" || template==="ledger" || template==="prism" || template==="terracotta" || template==="neon" || template==="verlauf" || template==="klassisch" || template==="freundlich" || ["edel","welle","pastell","sonne","studio"].includes(template) ? .9 : .995),gapMm:7*(["studio3","studio2","edelDark"].includes(template) ? 1 : citrus || template==="modern" || template==="serioes" || template==="human" || template==="warm2" || template==="aurora" || template==="orbit" || template==="ledger" || template==="prism" || template==="klassisch" || template==="freundlich" || ["edel","welle","pastell","sonne","studio"].includes(template) ? .9 : .995),ratio:dossierPhotoRatio(shape.shape),crop:dossierPhotoCropStyle(shape),
+      borderWidth:shape.borderWidth,borderColor:photoPlace.frameColor,frameExplicit:state?.photoStyle?.borderWidth!=null||!!photoPlace.frameColor,position,x:photoPlace.xMm,y:photoPlace.yMm},
   };
   return template==="modern" ? {...model,template:"modern" as const} : citrus ? {...model,template:"citrus" as const} :
     template==="serioes" ? {...model,template:"serioes" as const} :

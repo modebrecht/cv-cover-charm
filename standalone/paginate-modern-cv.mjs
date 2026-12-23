@@ -10,7 +10,9 @@ export function paginateModernCv(page, pageHeight, pageLimit) {
   const geometry = JSON.parse(page.dataset.cvContinuation);
   const stories = [...page.querySelectorAll(":scope > [data-cv-story]")];
   const classic=standaloneClassicCv(page.dataset.template,page.dataset.cvLayout);
-  if (page.querySelector(":scope > .cv-authored-photo") || stories.length !== (classic ? 1 : 2)) throw overflow();
+  // The page-owned free portrait remains on the opening page as an overlay.
+  // Never copy it to the continuation or count it as story content.
+  if (page.querySelector(":scope > .cv-authored-photo:not([data-cv-photo-free])") || stories.length !== (classic ? 1 : 2)) throw overflow();
   const continuation = page.cloneNode(false);
   const rail = page.querySelector(".cv-authored-rail")?.cloneNode(false);
   if (rail) Object.assign(rail.style, {

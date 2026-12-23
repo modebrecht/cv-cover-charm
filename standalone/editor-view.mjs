@@ -8,7 +8,7 @@ const editors={
 const WIDTH=794,HEIGHT=1123;
 
 /** Framework-free editor shell. The scaled copies never participate in export or measurement. */
-export function connectEditorView({preview,workArea,theme,onPart,onDownload,onImport}) {
+export function connectEditorView({preview,workArea,theme,onPart,onDownload,onImport,onCvPhotoPosition}) {
   const bar=workArea.querySelector(".editor-bar");
   const home=bar.querySelector("#editor-home");
   const toggle=bar.querySelector("#editor-form-toggle");
@@ -67,6 +67,14 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
       const area=document.createElement("div");
       area.className="editor-a4-source";
       const copy=cloneSheet(source);
+      if(part==="cv"&&onCvPhotoPosition)for(const photo of copy.querySelectorAll("[data-cv-photo-free]")){
+        photo.tabIndex=0;photo.setAttribute("role","button");photo.setAttribute("aria-label","Foto verschieben");
+        // Keep the image itself clipped, but allow the resize handle to sit
+        // outside a circular outline. This wrapper lives only in the clone.
+        const clip=document.createElement("div");clip.className="photo-editor-clip";
+        clip.append(...photo.childNodes);photo.append(clip);photo.style.overflow="visible";
+        const handle=document.createElement("button");handle.type="button";handle.className="photo-resize-handle";handle.setAttribute("aria-label","Fotobreite ändern");photo.append(handle);
+      }
       area.append(copy);
       wrapper.append(area);
       const width=source.offsetWidth;
@@ -84,6 +92,39 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
   changes.observe(preview,{childList:true,subtree:true,attributes:true});
   new ResizeObserver(scale).observe(viewport);
   zoom.addEventListener("change",scale);
+  // The visible editor owns interaction; the offscreen measured A4 source is
+  // never edited or decorated by gestures. Commit only once on pointer release.
+  function physicalPhoto(photo){
+    const page=photo.closest('[data-document="cv"]'),b=page.getBoundingClientRect(),r=photo.getBoundingClientRect(),k=210/b.width;
+    return {x:(r.x-b.x)*k,y:(r.y-b.y)*k,width:r.width*k,ratio:r.height/r.width,k};
+  }
+  let photoGesture=null;
+  sheets.addEventListener("pointerdown",e=>{
+    const photo=e.target.closest("[data-cv-photo-free]");if(!photo||part!=="cv"||!onCvPhotoPosition||e.button!==0)return;
+    e.preventDefault();e.stopPropagation();photo.focus({preventScroll:true});
+    const start=physicalPhoto(photo),resize=!!e.target.closest(".photo-resize-handle");
+    photoGesture={photo,start,resize,id:e.pointerId,clientX:e.clientX,clientY:e.clientY,next:start};
+    photo.setPointerCapture?.(e.pointerId);
+  });
+  sheets.addEventListener("pointermove",e=>{
+    const g=photoGesture;if(!g||g.id!==e.pointerId)return;
+    const dx=(e.clientX-g.clientX)*g.start.k,dy=(e.clientY-g.clientY)*g.start.k;
+    const width=g.resize?Math.max(15,Math.min(90,g.start.width+dx)):g.start.width;
+    const x=Math.max(0,Math.min(210-width,g.start.x+(g.resize?0:dx))),y=Math.max(0,Math.min(297-width*g.start.ratio,g.start.y+(g.resize?0:dy)));
+    g.next={x,y,width};Object.assign(g.photo.style,{left:x*100/210+"cqw",top:y*100/210+"cqw",width:width*100/210+"cqw",height:width*g.start.ratio*100/210+"cqw"});
+  });
+  sheets.addEventListener("pointerup",e=>{
+    const g=photoGesture;if(!g||g.id!==e.pointerId)return;photoGesture=null;
+    onCvPhotoPosition(g.next);
+  });
+  sheets.addEventListener("pointercancel",e=>{if(photoGesture?.id===e.pointerId){photoGesture=null;sync();}});
+  sheets.addEventListener("keydown",e=>{
+    const photo=e.target.closest("[data-cv-photo-free]");if(!photo||part!=="cv"||!onCvPhotoPosition)return;
+    const step=e.shiftKey?.5:2,deltas={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]},d=deltas[e.key];if(!d)return;
+    e.preventDefault();const box=physicalPhoto(photo);
+    if(e.target.closest(".photo-resize-handle"))onCvPhotoPosition({width:box.width+(d[0]||d[1])});
+    else onCvPhotoPosition({x:box.x+d[0],y:box.y+d[1]});
+  });
   function setPanel(open) {
     toggle.setAttribute("aria-expanded",String(open));
     workArea.classList.toggle("editor-panel-closed",!open);

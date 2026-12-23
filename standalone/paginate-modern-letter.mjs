@@ -235,6 +235,9 @@ export async function measureContactHeaders(preview) {
     // A Classic CV may naturally continue inside a dated rubric. Carry its
     // exact first row identity, not OCR, screenshots, or a guessed page count.
     const cvPages=[...frame.children].filter(page=>page.dataset.document==="cv");
+    const photo=cvPages[0]?.querySelector('img[alt="Bewerbungsfoto"]')?.parentElement;
+    if(photo){const page=cvPages[0].getBoundingClientRect(),r=photo.getBoundingClientRect(),k=210/page.width;
+      result.cvPhoto={x:(r.x-page.x)*k,y:(r.y-page.y)*k,w:r.width*k,h:r.height*k};}
     result.cvFlow=cvPages.map(page=>{
       const b=page.getBoundingClientRect(),k=210/b.width;
       const read=el=>{

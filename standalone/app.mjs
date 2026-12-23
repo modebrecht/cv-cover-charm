@@ -134,6 +134,7 @@ function refreshPreview() {
     templateSupported("letter",selected?.letter?.design?.template);
   const count = renderDocuments(preview,selected,coverModel,cvModel,letterModel,continuation,earlyOpening,earlyContinuation) || 0;
   for(const card of document.querySelectorAll("[data-standalone-page-margins]"))card.syncMarginValues?.();
+  for(const card of document.querySelectorAll("[data-photo-picker]"))card.syncPhotoStyle?.();
   cvPagesNote.hidden=true;
   const cvSheet=preview.querySelector('[data-document="cv"][data-cv-continuation]');
   if (cvSheet) paginateVisibleModernCv(cvSheet).catch(() => {
@@ -535,7 +536,7 @@ async function readLocalPhoto(file) {
   } finally { URL.revokeObjectURL(url); }
 }
 function renderPhotoPicker(part) {
-  const group = document.createElement("div");
+  const group = document.createElement("div");group.dataset.photoPicker=part;
   const label = document.createElement("label");
   const picker = document.createElement("input");
   picker.type = "file";
@@ -601,7 +602,7 @@ function drawPhotoStyle(group,part,module){
   const save=(next,reason)=>{if(next===project)return;saveLocal(next,"Fotogestaltung im Browser gespeichert.",reason?{historyReason:reason}:{});sync();refreshPreview();};
   const patch=(value,reason)=>save(module.patchStandalonePhotoStyle(project,part,value),reason);
   const row=label=>{const box=document.createElement("div"),title=document.createElement("span");box.className="photo-style-row";title.className="photo-style-label";title.textContent=label;box.append(title);root.append(box);return {box,title}};
-  const preview=document.createElement("div"),frame=document.createElement("div"),img=document.createElement("img"),previewLabel=document.createElement("small");preview.className="photo-style-preview";frame.className="photo-style-frame";img.alt="Fotoausschnitt";frame.append(img);previewLabel.textContent="Vorschau des Fotoausschnitts";preview.append(frame,previewLabel);root.append(preview);
+  const photoPreview=document.createElement("div"),frame=document.createElement("div"),img=document.createElement("img"),previewLabel=document.createElement("small");photoPreview.className="photo-style-preview";frame.className="photo-style-frame";img.alt="Fotoausschnitt";frame.append(img);previewLabel.textContent="Vorschau des Fotoausschnitts";photoPreview.append(frame,previewLabel);root.append(photoPreview);
   const shape=row("Form"),buttons=document.createElement("div"),shapeButtons={};buttons.className="photo-style-options";shape.box.append(buttons);
   for(const {id,label} of current()?.shapes??[]){const b=document.createElement("button");b.type="button";b.textContent=label;b.id=part+"-photo-shape-"+id;b.addEventListener("click",()=>patch({shape:id},"Vor Fotoformänderung"));buttons.append(b);shapeButtons[id]=b;}
   const border=row("Rahmen"),borderRow=document.createElement("div");borderRow.className="photo-style-options";border.box.append(borderRow);
@@ -620,16 +621,53 @@ function drawPhotoStyle(group,part,module){
   }
   crop.box.append(cropReset);
   const reset=document.createElement("button");reset.type="button";reset.id=part+"-photo-style-reset";reset.className="design-reset";reset.textContent="Fotogestaltung zurücksetzen";reset.addEventListener("click",()=>save(module.resetStandalonePhotoStyle(project,part),"Vor Fotogestaltung-Reset"));root.append(reset);
+  let syncPlacement=()=>{};
+  if(part==="cv"){
+    const place=row("Foto auf dem Blatt"),modes=document.createElement("div");modes.className="photo-style-options";place.box.append(modes);
+    const control=(id,text,action,host=modes)=>{const b=document.createElement("button");b.type="button";b.id="cv-photo-position-"+id;b.textContent=text;b.addEventListener("click",action);host.append(b);return b};
+    const change=(patch,reason)=>save(module.patchStandaloneCvPhotoPlacement(project,patch),reason);
+    const getPhysical=()=>{
+      const sheet=preview.querySelector('[data-document="cv"]'),frame=sheet?.querySelector('img[alt="Bewerbungsfoto"]')?.parentElement;
+      if(!sheet||!frame)return {};
+      const b=sheet.getBoundingClientRect(),r=frame.getBoundingClientRect(),k=210/b.width;
+      return {x:(r.x-b.x)*k,y:(r.y-b.y)*k,width:r.width*k};
+    };
+    const auto=control("auto","Foto folgt Seitenaufbau",()=>change({mode:"auto"},"Vor Fotoposition"));
+    const free=control("free","Frei positionieren",()=>change({mode:"frei",...getPhysical()},"Vor Fotoposition"));
+    const mirrorLabel=document.createElement("span");mirrorLabel.className="photo-style-label";mirrorLabel.textContent="Seitenaufbau";place.box.append(mirrorLabel);
+    const sides=document.createElement("div");sides.className="photo-style-options";place.box.append(sides);
+    const standard=control("standard","Standard",()=>change({mirrored:false},"Vor Seitenaufbauänderung"),sides);
+    const mirrored=control("mirrored","Gespiegelt",()=>change({mirrored:true},"Vor Seitenaufbauänderung"),sides);
+    const options=document.createElement("div");options.className="photo-position-grid";place.box.append(options);const fields={};
+    for(const [key,label] of [["x","Von links"],["y","Von oben"],["width","Breite"]]){
+      const lab=document.createElement("label"),cap=document.createElement("span"),input=document.createElement("input");lab.className="margin-control-field";cap.textContent=label+" (mm)";input.type="number";input.step=.5;input.id="cv-photo-position-"+key;input.setAttribute("aria-label",label+" in Millimetern");
+      lab.append(cap,input);options.append(lab);fields[key]=input;
+      const commit=()=>{const n=Number(input.value);if(input.value.trim()&&Number.isFinite(n))change({[key]:n},"Vor Fotoposition");syncPlacement(true);};
+      input.addEventListener("blur",commit);input.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();input.blur();}if(e.key==="Escape"){e.preventDefault();syncPlacement(true);input.blur();}});
+    }
+    const hint=document.createElement("small");hint.className="muted";hint.textContent="Im Seitenbild kannst du das freie Foto ziehen oder am Griff vergrössern. Pfeiltasten bewegen es; Shift = 0,5 mm. Achte darauf, dass es keinen Text verdeckt.";place.box.append(hint);
+    const resetPos=control("reset","Position zurücksetzen",()=>save(module.resetStandaloneCvPhotoPlacement(project),"Vor Fotopositions-Reset"),place.box);
+    resetPos.className="design-reset";
+    syncPlacement=(force=false)=>{
+      const v=module.standaloneCvPhotoPlacementSettings(project);if(!v)return;
+      const isFree=v.position==="free";auto.setAttribute("aria-pressed",String(!isFree));free.setAttribute("aria-pressed",String(isFree));standard.setAttribute("aria-pressed",String(!v.mirrored));mirrored.setAttribute("aria-pressed",String(v.mirrored));options.hidden=hint.hidden=!isFree;
+      for(const [key,input] of Object.entries(fields)){
+        input.min=key==="width"?v.min:Math.ceil(v.border*2)/2;
+        input.max=key==="width"?v.max:key==="x"?Math.floor((210-v.place.widthMm-v.border)*2)/2:Math.floor((297-v.place.widthMm*v.ratio-v.border)*2)/2;
+        if(force||document.activeElement!==input)input.value=key==="x"?v.physicalX:key==="y"?v.place.yMm:v.place.widthMm;
+      }
+    };
+  }
   const sync=()=>{
     const v=current();if(!v){root.hidden=true;return}root.hidden=false;const s=v.style;
     for(const [id,b] of Object.entries(shapeButtons))b.setAttribute("aria-pressed",String(id===s.shape));
     none.setAttribute("aria-pressed",String(!s.borderWidth));on.setAttribute("aria-pressed",String(!!s.borderWidth));width.hidden=colorRow.hidden=!s.borderWidth;
     width.value=s.borderWidth;border.title.textContent=s.borderWidth?"Rahmen · "+Math.round(s.borderWidth*10)/10+" mm":"Rahmen";color.value=/^#[0-9a-f]{6}$/i.test(v.color)?v.color:"#000000";colorReset.disabled=!v.explicitColor;
-    preview.hidden=crop.box.hidden=!v.src;if(v.src&&img.getAttribute("src")!==v.src)img.src=v.src;
+    photoPreview.hidden=crop.box.hidden=!v.src;if(v.src&&img.getAttribute("src")!==v.src)img.src=v.src;
     frame.style.width=s.shape==="rect"?"80px":"64px";frame.style.height=(s.shape==="rect"?80:64)*v.ratio+"px";frame.style.borderRadius=s.shape==="circle"?"50%":"4px";frame.style.boxShadow=s.borderWidth?"0 0 0 "+Math.max(1,s.borderWidth*2)+"px "+v.color:"none";
     Object.assign(img.style,v.crop);zoom.value=s.zoom;crop.title.textContent="Foto zuschneiden · "+Math.round(s.zoom*100)+" %";cropReset.disabled=s.zoom===1&&s.x===50&&s.y===50;
     for(const [key,a] of Object.entries(axes)){a.box.hidden=s.zoom<=1;a.caption.textContent="Ausschnitt "+a.label+" · "+Math.round(s[key])+" %";a.r.value=s[key];}
-    reset.disabled=!v.custom;
+    reset.disabled=!v.custom;syncPlacement();
   };
   group.syncPhotoStyle=sync;sync();
 }
@@ -2488,7 +2526,12 @@ async function openPart(part) {
 for (const button of document.querySelectorAll("[data-open-part]"))
   button.addEventListener("click",()=>openPart(button.dataset.openPart));
 const editorView=connectEditorView({preview,workArea,theme,onPart:openPart,
-  onDownload:openExport,onImport:()=>input.click()});
+  onDownload:openExport,onImport:()=>input.click(),onCvPhotoPosition:async patch=>{
+    const original=project,revision=loadRevision,module=await originalRenderer();
+    if(original!==project||revision!==loadRevision||workArea.dataset.editorPart!=="cv")return;
+    const next=module.patchStandaloneCvPhotoPlacement(project,patch);if(next===project)return;
+    saveLocal(next,"Fotoposition im Browser gespeichert.",{historyReason:"Vor Fotoposition"});refreshPreview();
+  }});
 connectHomeStack(document.querySelector("[data-dossier-sheet-stack]"),preview,openPart);
 ready=(async()=>{
   let legacy=null,legacyError=null,legacyRaw=null,hasMigrated=false;

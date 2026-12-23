@@ -296,7 +296,7 @@ export function paintAuthoredCv(page,data,cv) {
     Object.assign(photo.style,{float:cv.geometry.side === "left" ? "right" : "left",margin:mm(2)});
     main.append(photo);
   } else if (photo) {
-    Object.assign(photo.style,{position:"absolute",left:mm(cv.photo.x),top:mm(cv.photo.y),zIndex:2});
+    Object.assign(photo.style,{position:"absolute",left:mm(cv.photo.x),top:mm(cv.photo.y),zIndex:6});photo.dataset.cvPhotoFree="true";
     page.append(photo);
   }
   if (data.title && cv.docTitle.visible) {
@@ -535,8 +535,13 @@ export function paintClassicCv(page,data,cv) {
   if (citrus && cv.tighterHeader) header.classList.add("citrus-cv-compact-contact");
   const photo=photoElement(cv.photo);
   if (photo) {
-    if (cv.photo.position==="right") header.style.flexDirection="row-reverse";
-    header.append(photo);
+    if(cv.photo.position==="free"){
+      Object.assign(photo.style,{position:"absolute",left:mm(cv.photo.x),top:mm(cv.photo.y),zIndex:6});
+      photo.dataset.cvPhotoFree="true";page.append(photo);
+    }else{
+      if (cv.photo.position==="right") header.style.flexDirection="row-reverse";
+      header.append(photo);
+    }
   }
   const identity=node("div","citrus-cv-identity");
   if (data.title && cv.titleVisible) {
