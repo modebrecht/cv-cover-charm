@@ -8,6 +8,9 @@ const [url,out,variant="combined"]=process.argv.slice(2);
 const f=JSON.parse(await readFile(new URL("../../tests/fixtures/standalone/combined-long-images.json",import.meta.url),"utf8"));
 if(variant==="without-letter-images")f.letter.data.images=[];
 else if(variant==="default-letter-margins"){delete f.pageMargins.letter;delete f.letter.design.continuationTopMarginMm;}
+else if(variant==="unified"){const d=f.letter.data;d.bodyMode="unified-v1";d.text=[d.anrede,d.text,d.gruss,d.unterschrift].join("\n\n");d.richTextHtml="";}
+else if(variant==="one-letter-image")f.letter.data.images=f.letter.data.images.slice(0,1);
+else if(variant==="short-letter"){const d=f.letter.data;d.text=d.text.split("\n\n").slice(0,3).join("\n\n");}
 else if(variant!=="combined")throw Error("Unknown variant");
 const {chromium}=await import(pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href);
 await mkdir(out,{recursive:true});await writeFile(join(out,"fixture.json"),JSON.stringify(f));
@@ -19,7 +22,14 @@ try{
  await p.waitForFunction(()=>!document.querySelector("#native-docx").disabled);await p.waitForTimeout(400);
  const web=await p.evaluate(()=>[...document.querySelectorAll("#preview [data-document]")].map(page=>{
   const b=page.getBoundingClientRect(),k=210/b.width;
-  return {part:page.dataset.document,images:[...page.querySelectorAll("img")].map(el=>{const r=el.getBoundingClientRect();return {name:el.alt,custom:el.closest("[data-free-element]")?.dataset.freeElement,flow:el.dataset.letterFlowImage,geometry:{x:(r.x-b.x)*k,y:(r.y-b.y)*k,w:r.width*k,h:r.height*k}}})};
+  const paragraphs=[...page.querySelectorAll('[data-letter-block="body"] > *')].flatMap(el=>{
+    const m=el.textContent.match(/^Abschnitt (\d+)\./);if(!m)return [];
+    const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);const first=walker.nextNode();
+    if(!first||!first.textContent.startsWith(m[0]))throw Error("No plain paragraph anchor");
+    const range=document.createRange();range.setStart(first,0);range.setEnd(first,m[0].length);
+    const r=range.getBoundingClientRect();return [{label:m[0],x:(r.x-b.x)*k,y:(r.y-b.y)*k}];
+  });
+  return {part:page.dataset.document,paragraphs,images:[...page.querySelectorAll("img")].map(el=>{const r=el.getBoundingClientRect();return {name:el.alt,custom:el.closest("[data-free-element]")?.dataset.freeElement,flow:el.dataset.letterFlowImage,geometry:{x:(r.x-b.x)*k,y:(r.y-b.y)*k,w:r.width*k,h:r.height*k}}})};
  }));
  console.log("Web",JSON.stringify(web));await writeFile(join(out,"web.json"),JSON.stringify(web,null,2));
  await p.locator('[data-open-part="letter"]').click();

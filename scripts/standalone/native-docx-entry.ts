@@ -873,7 +873,7 @@ function addClassicRubricRules(
   return added;
 }
 
-type LetterRoleBox={x:number;y:number;w:number;h:number;lineHeightPt:number;fontSizePt:number;text:string;rule?:{y:number;h:number};children:{x:number;y:number;w:number;h:number;text:string;trailingWordStart?:number}[]};
+type LetterRoleBox={x:number;y:number;w:number;h:number;lineHeightPt:number;fontSizePt:number;text:string;rule?:{y:number;h:number};children:{x:number;y:number;w:number;h:number;text:string;trailingWordStart?:number;lineStarts?:number[]}[]};
 type LetterRoleWitness={region:{x:number;y:number;w:number;h:number;bottomMm?:number};boxes:Record<string,LetterRoleBox>}[];
 type ContactHeaderBox={x:number;y:number;w:number;h:number;fontSizePt:number;lineHeightPt:number;text:string;rows:string[]};
 type CvMeasuredStory={left:number;right:number;top:number;bottom:number;rubrics:{key:string;rows:{index:number;title:string}[]}[]};
@@ -1227,7 +1227,9 @@ export function needsStandaloneLetterRoleFlow(project:any):boolean {
   const c=normalizeDossierChromeState(project.chrome ?? dossierChromeStateFromLegacyLetter(project.letter));
   const scope=c.sync?c.shared:c.letter;
   const modernClassicContact=d.template==="modern"&&project.cv?.design?.template==="modern"&&project.cv?.portableState?.layout==="classic"&&scope.headerMode==="contact";
-  return !project.letter.data?.images?.length && (modernClassicContact||
+  const modernFloats=d.template==="modern"&&scope.headerMode==="contact"&&
+    project.letter.data?.images?.some((image:any)=>["left","right"].includes(image.placement));
+  return !!modernFloats || !project.letter.data?.images?.length && (modernClassicContact||
     [d.senderTypography,d.recipientTypography,d.subjectTypography,d.bodyFont,d.bodyFontSizePt,d.dateFont,d.dateFontSizePt,d.attachmentsFont,d.attachmentsFontSizePt].some(v=>v!=null)||
     [d.senderAlign,d.recipientAlign,d.dateAlign].includes("right")||
     [d.ruleAfterSender,d.ruleAfterRecipient,d.ruleAfterSubject].some(Boolean)||!!scope.letterRecipientOffsetYMm||customHeaderGeometry(scope)||customContactHeader(scope)||customFooterGeometry(scope)||!!d.chromeContent?.headerTitleEnabled||!!d.chromeContent?.headerTextEnabled||
@@ -1715,13 +1717,19 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     }
     return buildDossierDocModel(source,nativeOptions);
   })();
-  // Unified plain-text letters already contain the greeting, blank lines and
-  // closing. Use the same line-height and attachment gap as the Web composer,
-  // including a custom body font size and native image. Never shrink text.
-  const modernPlainUnified=letter?.design.template==="modern" && letter.complete &&
+  // Modern plain letters share the browser's line rhythm. Imported legacy
+  // letters still have separate greeting/closing fields; preserve those.
+  // Restrict the extra measured float path to supported native stationery.
+  const modernFloat=letter?.design.template==="modern" && ordinaryContactLetter &&
+    letter.images.some(image=>["left","right"].includes(image.placement??"")) &&
+    !customFooterGeometry(letter.chrome) && !freeLetter &&
+    !source.letter.design.recipientTypography && !source.letter.design.subjectTypography &&
+    !source.letter.design.ruleAfterRecipient && !source.letter.design.ruleAfterSubject;
+  const modernLegacyFloat=modernFloat&&!!letter&&!letter.complete;
+  const modernPlainFlow=letter?.design.template==="modern" && (letter.complete || modernLegacyFloat) &&
     !source.letter.data.richTextHtml?.trim() && !source.letter.design.freeElements?.items.length &&
     !Object.keys(source.settings.fieldStyles??{}).some(id=>id.startsWith("letter."));
-  if (modernPlainUnified && letter) {
+  if (modernPlainFlow && letter) {
     const part=model.letter;
     if(letter.images.length && letter.complete) {
       const bodies=walkBlocks(part.blocks).filter((p):p is Paragraph=>p.kind==="paragraph"&&p.id.startsWith("letter.body.paragraph:"));
@@ -1735,6 +1743,11 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
         p.afterMm=0;p.beforeMm=0;p.lineHeight=1.55;
         const size=Math.max(source.letter.design.bodyFontSizePt??10.5,...p.runs.map(r=>r.style.sizePt));
         p.minimumLineHeightPt=size*1.55;
+      } else if(modernLegacyFloat && ["letter.salutation","letter.closing","letter.signature"].includes(p.id)) {
+        const size=p.runs.length?Math.max(...p.runs.map(r=>r.style.sizePt)):10.5;
+        p.lineHeight=1.48;p.minimumLineHeightPt=size*1.48;
+        p.beforeMm=p.id==="letter.closing"?letter.closingGap:p.id==="letter.signature"?letter.signatureGap:0;
+        p.afterMm=p.id==="letter.salutation"?5:0;
       } else if(p.id==="letter.attachments-heading") {
         p.beforeMm=9;p.afterMm=0;p.lineHeight=1.45;p.minimumLineHeightPt=(source.letter.design.attachmentsFontSizePt??10)*1.45;
       } else if(p.id.startsWith("letter.attachment:")) {p.afterMm=0;p.beforeMm=0;p.lineHeight=1.45;p.minimumLineHeightPt=(source.letter.design.attachmentsFontSizePt??10)*1.45;}
@@ -3922,10 +3935,12 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       for(const run of row.runs)run.style={...run.style,color:nativeHex(ink,"FFFFFF")};
     }
   };
-  if(source.letter.design.template==="modern" && letter && !source.settings.margins?.letter &&
+  // Custom text margins do not remove the physical full-width chrome.
+  // Preserve its paint even when the native role/float flow owns the margins.
+  if(source.letter.design.template==="modern" && letter && (!source.settings.margins?.letter||ordinaryContactLetter) &&
      !Object.keys(source.settings.fieldStyles??{}).some(id=>id.startsWith("letter.header.")))
     modernHeader(model.letter,letter.chrome,letter.chromeContent,letter.geometry.content.left,letter.headerInk,letter.header,letter.footer,letter.geometry.footer.height);
-  if(modernPlainUnified && letter) {
+  if(modernPlainFlow && letter) {
     const part=model.letter;
     // The Web float occupies its margin-box from the body opening. A Word
     // floating photo ordinarily wraps only around the visible rectangle.
@@ -4219,7 +4234,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   }
   // Native custom-role flow uses the same measured opening as Web/PDF.
   // Keep every paragraph/run editable, and avoid legacy double header gaps.
-  if((!part||part==="letter")&&letter&&letterRoleWitness?.length&&needsStandaloneLetterRoleFlow(project)){
+  if((!part||part==="letter")&&letter&&letterRoleWitness?.length&&!letter.images.length&&needsStandaloneLetterRoleFlow(project)){
     const native=model.letter,first=letterRoleWitness[0],boxes=first.boxes;
     if(customFooterGeometry(letter.chrome)||letter.design.template==="modern"&&source.settings.cvLayout==="classic"&&letter.geometry.effectiveHeaderMode==="contact"){
       // The stock source-line composition stores the recipient guard in a
@@ -4364,6 +4379,44 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
         next.push(...rows);
       }
       native.blocks=next;
+    }
+  }
+  // A distinct continuation margin cannot be represented by the opening
+  // section's single margin. Insert native section seams only where the
+  // measured browser paragraphs map exactly; keep floats on the opening.
+  // No saved legacy fields are combined or migrated.
+  if(modernFloat&&modernPlainFlow&&letter&&letterRoleWitness?.length&&(!part||part==="letter")){
+    const native=model.letter;
+    const body=native.blocks.filter((b):b is Paragraph=>b.kind==="paragraph"&&b.id.startsWith("letter.body.paragraph:"));
+    const witness=letterRoleWitness.flatMap((p,pageIndex)=>(p.boxes.body?.children??[]).map(c=>({...c,pageIndex})));
+    const norm=(s:string)=>s.replace(/\s+/g," ").trim();
+    if(body.length===witness.length&&body.every((b,i)=>norm(b.runs.map(r=>r.text).join(""))===norm(witness[i].text))){
+      // Word's fallback font packs more words beside the two floats.
+      // Preserve measured wraps only where the browser text shares the
+      // opening image band and remains a single plain editable run.
+      const floatIds=new Set(letter.images.filter(i=>i.box.placement!=="free").map(i=>i.id));
+      const maxImageEnd=Math.max(...(contactHeaderWitness?.letterImages??[]).filter(i=>floatIds.has(i.id)).map(i=>i.y+i.h),0)+10;
+      for(const [idx,b] of body.entries()){
+        const w=witness[idx];
+        if(w.pageIndex!==0||w.y>=maxImageEnd||b.runs.length!==1||b.runs[0].text!==w.text||!w.lineStarts?.length)continue;
+        let text=w.text;
+        for(const at of [...w.lineStarts].reverse()){
+          if(at>0&&/\s/.test(text[at-1]))text=text.slice(0,at-1)+"\n"+text.slice(at);
+        }
+        b.runs[0].text=text;
+      }
+      const seams=new Map<DocBlock,DocBlock>();
+      for(let i=1;i<body.length;i++){
+        const page=witness[i].pageIndex;
+        if(page===witness[i-1].pageIndex)continue;
+        const r=letterRoleWitness[page].region;
+        seams.set(body[i],{kind:"page-break",id:"letter.margin.page."+(page+1),pageBreakBefore:true,
+          continuationMargin:{leftMm:r.x,rightMm:210-r.x-r.w,topMm:Math.max(0,r.y-2.5),bottomMm:r.bottomMm??letter.geometry.content.bottom}});
+      }
+      if(seams.size>0&&seams.size===letterRoleWitness.length-1){
+        native.blocks=native.blocks.flatMap(b=>seams.has(b)?[seams.get(b)!,b]:[b]);
+        delete native.layout.pagination;
+      }
     }
   }
   const chromeOpening=profiledClassicSurface?.chromePages[0]??supportedAuthoredCv(project)?.chromePages[0]??authored?.chromePages[0];
@@ -4626,6 +4679,11 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
         // Explicit image controls own both the horizontal text gutter and
         // the top reserve; the historic outer 3 mm remains unchanged.
         picture.placement=box.placement;picture.widthMm=box.widthMm;picture.gapMm=box.gapMm;picture.letterWrapTopMm=box.topMm;
+        if(modernFloat&&modernPlainFlow){
+          // CSS float margin starts at the body line-box; native drawing
+          // offsets are relative to the preceding text baseline instead.
+          picture.yMm=box.topMm+1.5;picture.letterWrapTopMm=box.topMm+1.5;
+        }
         if(box.placement==="left"){picture.leftInsetMm=3;delete picture.rightInsetMm;}
         else{picture.rightInsetMm=3;delete picture.leftInsetMm;}
       }

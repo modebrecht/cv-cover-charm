@@ -220,6 +220,7 @@ export async function measureLetterRoleFlow(preview) {
                 else lines.at(-1).count++;
               }
               if(lines.length>1&&lines.at(-1).count===1)result.trailingWordStart=lines.at(-1).index;
+              if(lines.length>1)result.lineStarts=lines.slice(1).map(l=>l.index);
             }
             return result;
           })};
