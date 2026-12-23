@@ -874,6 +874,7 @@ function drawPalette(panel,part,module) {
       picker.value=hex(model.colors[key])?model.colors[key]:slot.default;output.textContent=picker.value;
     }
     for(const [button,preset] of presetButtons)button.setAttribute("aria-pressed",String(isActive(model.colors,preset)));
+    if(part==="cv")panel.querySelector("#cv-document-colors")?.dispatchEvent(new Event("cv-palette-change"));
   }
   if(palettes.length){
     const heading=document.createElement("h3");heading.className="palette-heading";heading.textContent="Farbsets";
@@ -914,6 +915,36 @@ function drawPalette(panel,part,module) {
     apply(saved);
   });
   colors.append(restore);
+}
+function drawCvDocumentColors(panel,module,redraw) {
+  const card=designCard(panel,"Dokumentfarben","cv-document-colors");card.parentElement.open=false;
+  const roles=[["paperColor","Papier","paper"],["cvInk","Haupttext","ink"],["cvMuted","Sekundärtext","muted"],["cvHeading","Überschriften","accent"]];
+  const controls=[];
+  const read=key=>key==="paperColor"?project.cv.design.paperColor:project.cv.design.colors?.[key];
+  const change=(key,v)=>{
+    const cv=project.cv,design={...cv.design,colors:{...cv.design.colors}};
+    if(key==="paperColor")design.paperColor=v??null;
+    else if(v===undefined)delete design.colors[key];else design.colors[key]=v;
+    saveLocal({...project,cv:{...cv,design}},"Änderung im Browser gespeichert.");refreshPreview();sync();
+  };
+  function sync(){
+    const palette=module.supportedAuthoredCv(project)?.palette??{};
+    for(const {key,role,input,auto,output} of controls){
+      const raw=read(key),fallback=palette[role];
+      const v=/^#[0-9a-f]{6}$/i.test(raw??"")?raw:/^#[0-9a-f]{6}$/i.test(fallback??"")?fallback:"#111111";
+      input.value=v;auto.disabled=!raw;output.textContent=raw?v:"Automatisch";
+    }
+  }
+  for(const [key,caption,role] of roles){
+    const label=document.createElement("label"),row=document.createElement("div"),input=document.createElement("input"),auto=document.createElement("button"),output=document.createElement("span");
+    row.className="cv-typography-color";input.type="color";input.id="cv-document-color-"+key;label.htmlFor=input.id;label.textContent=caption;
+    auto.type="button";auto.textContent="Automatisch";auto.addEventListener("click",()=>change(key,undefined));
+    input.addEventListener("input",()=>change(key,input.value));output.className="muted";
+    row.append(input,auto);card.append(label,row,output);controls.push({key,role,input,auto,output});
+  }
+  const reset=document.createElement("button");reset.type="button";reset.className="design-reset";reset.textContent="Dokumentfarben zurücksetzen";
+  reset.addEventListener("click",()=>{const cv=project.cv,colors={...cv.design.colors};for(const k of ["cvInk","cvMuted","cvHeading"])delete colors[k];saveLocal({...project,cv:{...cv,design:{...cv.design,colors,paperColor:null}}},"Dokumentfarben zurückgesetzt.");refreshPreview();sync();});
+  card.append(reset);card.addEventListener("cv-palette-change",sync);sync();
 }
 // Main stores explicit typography independently from the general CV scales.
 function drawCvDetailedTypography(panel,module,redraw) {
@@ -1030,7 +1061,16 @@ function drawCvDesign(panel,restoreTemplateFocus=false) {
     error.hidden=true;
     error.textContent="Dieses gespeicherte Layout lässt sich noch nicht auf die gewählte Vorlage umstellen. Dein Lebenslauf bleibt unverändert.";
     templates.append(error);
+    const motif=document.createElement("div");motif.className="cv-motif-control";
+    const range=document.createElement("input");range.type="range";range.id="cv-motif-opacity";range.min=0;range.max=100;range.step=1;range.value=Math.round((project.cv.design.bgOpacity??.25)*100);
+    const label=document.createElement("label");label.htmlFor=range.id;const reset=document.createElement("button");reset.type="button";reset.textContent="25 % (Standard)";
+    const sync=()=>label.textContent="Hintergrundmotiv "+range.value+" % sichtbar";sync();
+    const apply=()=>{const cv=project.cv;saveLocal({...project,cv:{...cv,design:{...cv.design,bgOpacity:Number(range.value)/100}}},"Änderung im Browser gespeichert.");refreshPreview();sync();};
+    range.addEventListener("input",apply);reset.addEventListener("click",()=>{range.value=25;apply();});
+    const hint=document.createElement("small");hint.textContent="Nur Zierformen; feste Farbflächen bleiben sichtbar.";
+    motif.append(label,range,reset,hint);templates.querySelector("#cv-template-options")?.append(motif);
     drawPalette(panel,"cv",module);
+    drawCvDocumentColors(panel,module,drawCvDesign);
     drawTypography(panel,"cv",module,drawCvDesign);
     drawCvDetailedTypography(panel,module,drawCvDesign);
     restoreScroll();
@@ -1068,6 +1108,35 @@ function drawCvDesign(panel,restoreTemplateFocus=false) {
     range.addEventListener("change",()=>{if(!range.value){set(bucket,key,undefined);return;}if(range.checkValidity())set(bucket,key,Number(range.value));else range.value=Number.isFinite(read())?read():"";});
     box.append(label,range);layout.append(box);
   };
+  const layoutSelect=(id,caption,current,opts,change)=>{
+    const label=document.createElement("label");label.htmlFor=id;label.textContent=caption;
+    const sel=document.createElement("select");sel.id=id;
+    for(const [v,t] of opts){const o=document.createElement("option");o.value=v;o.textContent=t;sel.append(o);}
+    sel.value=current;sel.addEventListener("change",()=>change(sel.value));layout.append(label,sel);return sel;
+  };
+  const state=project.cv.portableState??{};
+  layoutSelect("cv-layout-mirror","Seitenaufbau",state.infoPosition??(state.mirrored?"mirrored":"standard"),[["standard","Standard"],["mirrored","Gespiegelt"]],infoPosition=>{
+    const cv=project.cv;saveLocal({...project,cv:{...cv,portableState:{...cv.portableState,infoPosition,mirrored:infoPosition==="mirrored"}}},"Änderung im Browser gespeichert.");refreshPreview();
+  });
+  layoutSelect("cv-layout-alignment","Fliesstext ausrichten",state.textAlign??"left",[["left","Linksbündig"],["justify","Blocksatz"]],v=>set("portableState","textAlign",v));
+  if(!standaloneClassicCv(design.template,state.layout)){
+    const label=document.createElement("label"),range=document.createElement("input");range.type="range";range.id="cv-layout-sidebar-width";range.min=22;range.max=50;range.step=1;range.value=Math.round((design.sidebarPct??.3)*100);
+    const sync=()=>{label.textContent="Seitenspalte "+range.value+" / "+(100-Number(range.value));};sync();label.htmlFor=range.id;
+    range.addEventListener("input",()=>{sync();set("design","sidebarPct",Number(range.value)/100);});
+    layout.append(label,range);
+    const sideDefault=new Set(["kontakt","sprachen","hobbys","staerken"]);
+    const placements=document.createElement("details");placements.className="cv-column-placements";
+    const summary=document.createElement("summary");summary.textContent="Rubriken auf Spalten verteilen";placements.append(summary);
+    for(const {key,title} of [{key:"kontakt",title:"Kontakt"},...cvRubrics(project)]){
+      const id="cv-placement-"+key,l=document.createElement("label"),sel=document.createElement("select");l.htmlFor=id;l.textContent=title;sel.id=id;
+      for(const [value,text] of [["main","Hauptspalte"],["side","Seitenspalte"]]){const o=document.createElement("option");o.value=value;o.textContent=text;sel.append(o);}
+      sel.value=state.placements?.[key]??(sideDefault.has(key)?"side":"main");sel.addEventListener("change",()=>{const cv=project.cv;set("portableState","placements",{...cv.portableState?.placements,[key]:sel.value});});
+      placements.append(l,sel);
+    }
+    const reset=document.createElement("button");reset.type="button";reset.textContent="Spalten zurücksetzen";reset.className="design-reset";
+    reset.addEventListener("click",()=>{const cv=project.cv,design={...cv.design},portableState={...cv.portableState};delete design.sidebarPct;delete portableState.placements;delete portableState.infoPosition;delete portableState.mirrored;saveLocal({...project,cv:{...cv,design,portableState}},"Spalten zurückgesetzt.");refreshPreview();drawCvDesign(panel);});
+    placements.append(reset);layout.append(placements);
+  }
   dim("sectionTitleOffsetMm","Rubriktitel horizontal (mm)","design",-6,6,1,"0 mm","citrusRubricOffsetMm");
   dim("sectionContentIndentMm","Inhaltseinzug unter Rubrik (mm)","design",0,12,1,"0 mm","citrusContentIndentMm");
   dim("sectionGapMm","Abstand zwischen Rubriken (mm)","portableState",0,12,.5,"automatisch");

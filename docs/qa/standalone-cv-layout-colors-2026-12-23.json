@@ -1,0 +1,165 @@
+{
+  "issue": 280,
+  "scope": "Ordinary Modern sidebar layout and separate document colours; motif opacity. Half-width, masonry, explicit page assignments, page fit and free positioning remain separately open.",
+  "ui": {
+    "viewportTests": [
+      390,
+      768,
+      1280
+    ],
+    "sidebar": {
+      "widthControl": "30% to 36%",
+      "actualRailWidthMm": [
+        62.997,
+        75.999
+      ],
+      "mirroredRailXmm": 133.997,
+      "sections": "Sprachen on main; Referenzen on side",
+      "justify": "actual computed block alignment and native w:jc both",
+      "resetAndReload": true,
+      "documentContentPreserved": true
+    },
+    "documentColors": {
+      "testedTemplates": [
+        "modern",
+        "citrus",
+        "studio3"
+      ],
+      "paper": "#f7efd8",
+      "ink": "#134b64",
+      "muted": "#6b5530",
+      "heading": "#893443",
+      "switchTemplatePreservesIndependentColors": true,
+      "resetAndReload": true
+    },
+    "motifOpacity": {
+      "testedTemplates": [
+        "citrus",
+        "human"
+      ],
+      "testedPercent": [
+        0,
+        75
+      ],
+      "resetPercent": 25,
+      "actualPdfChangedPixelFraction": {
+        "citrus": 0.1031,
+        "human": 0.0355
+      },
+      "actualWriterChangedPixelFraction": {
+        "citrus": 0.0981,
+        "human": 0.0383
+      }
+    },
+    "scrollChecks": 78,
+    "scrollFailures": 0,
+    "threeDocumentDesignReset": "passed, 390/1280 px"
+  },
+  "native": {
+    "sidebarCustomConfiguration": {
+      "pdfPages": 3,
+      "writerPages": 3,
+      "headingPlacementMatches": true,
+      "justifiedProse": true,
+      "knownGap": "Native y-position in deliberately mirrored/36%-wide layout is not yet within 2 mm for all text. The language heading at x 20 mm was about 29 mm lower in Writer. Keep #280 layout parity open."
+    },
+    "compactColorProof": "38/38, all four actual colours found as physical PDF and Writer pixels and all three text roles found in native printable text (not raster-only).",
+    "contactColorProof": "38/38, all four physical colours present in PDF and Writer, all three native text roles and same page counts."
+  },
+  "anchorToleranceMm": 2,
+  "standardRegression": {
+    "samePageCount": "76/76",
+    "compact": {
+      "webPdf": [
+        1938,
+        1938
+      ],
+      "webDocx": [
+        1938,
+        1938
+      ],
+      "pdfDocx": [
+        1938,
+        1938
+      ]
+    },
+    "contact": {
+      "webPdf": [
+        1938,
+        1938
+      ],
+      "webDocx": [
+        1921,
+        1938
+      ],
+      "pdfDocx": [
+        1920,
+        1938
+      ]
+    },
+    "newFailedAnchors": 0,
+    "finalPaintGuardSpot": "6/6 dossiers, 306/306 all pairs. The final colour-only/opacity guard has the same default-path predicate on all 76 canonical fixtures."
+  },
+  "colorOverrideRegression": {
+    "samePageCount": "76/76",
+    "compactBeforeGeometryFix": {
+      "cvWebDocx": [
+        416,
+        912
+      ],
+      "cvPdfDocx": [
+        419,
+        912
+      ]
+    },
+    "compactAfterGeometryFix": {
+      "webPdf": [
+        1938,
+        1938
+      ],
+      "webDocx": [
+        1938,
+        1938
+      ],
+      "pdfDocx": [
+        1938,
+        1938
+      ]
+    },
+    "contactAfterGeometryFix": {
+      "webPdf": [
+        1938,
+        1938
+      ],
+      "webDocx": [
+        1921,
+        1938
+      ],
+      "pdfDocx": [
+        1920,
+        1938
+      ]
+    },
+    "newFailedAnchors": 0,
+    "rootCause": "Pure document-colour changes disabled reviewed native geometry guards. Separate layout conditions from paper and document text role colours; retained actual exported paint and default values."
+  },
+  "unitTests": "31/31",
+  "externalWordDesktop": "not executed",
+  "motif75Regression": {
+    "compactDossiers": 38,
+    "samePages": 38,
+    "webPdf": [
+      1938,
+      1938
+    ],
+    "webDocx": [
+      1938,
+      1938
+    ],
+    "pdfDocx": [
+      1938,
+      1938
+    ],
+    "rootCause": "Motif opacity changes are paint only; keep reviewed native text rhythm and photo geometry regardless of opacity. Default 25% remains unchanged."
+  }
+}

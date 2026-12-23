@@ -307,3 +307,10 @@
 
 .cv-typography-color {display:grid;grid-template-columns:minmax(40px,1fr) auto;gap:8px;align-items:center}
 .cv-typography-color input[type=color] {width:100%}
+.cv-column-placements {display:grid;gap:6px;margin-top:8px}
+.cv-column-placements[open] {padding:8px;border:1px solid var(--editor-border, #d1d5db);border-radius:6px}
+.cv-column-placements > summary {cursor:pointer}
+.cv-column-placements > label {display:block;font-size:.8rem;margin-top:6px}
+.cv-column-placements select {width:100%}
+
+.cv-motif-control {display:grid;gap:6px;margin-top:12px}.cv-motif-control small {opacity:.85}

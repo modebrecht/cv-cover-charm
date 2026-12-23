@@ -483,15 +483,15 @@ function matchNativeCitrusCvPaint(
   part.paintOrder="layer";
   part.pagePaintComposition="single-asset";
   part.headerShapes=[
-    shape("paper",0,0,0,widthMm,heightMm,{color:"FFFDF9"}),
+    shape("paper",0,0,0,widthMm,heightMm,{color:surface.explicitPaper?nativeHex(surface.palette.paper,"FFFDF9"):"FFFDF9"}),
     shape("opening",1,0,0,widthMm,46,{color:start,endColor:end,angleDeg:105},
       {repeat:"first"}),
     shape("rose",2,0,46,widthMm,heightMm-46,{color:"FB7185",radialFade:{
       innerPct:0,outerPct:100,placement:{xMm:widthMm*.94,yMm:(heightMm-46)*.08,radiusMm:31},
-    }},{repeat:"first",opacity:.16}),
+    }},{repeat:"first",opacity:.64*surface.motifOpacity}),
     shape("gold",2,0,46,widthMm,heightMm-46,{color:"FBBF24",radialFade:{
       innerPct:0,outerPct:100,placement:{xMm:widthMm*.09,yMm:(heightMm-46)*.98,radiusMm:38},
-    }},{repeat:"first",opacity:.13}),
+    }},{repeat:"first",opacity:.52*surface.motifOpacity}),
     shape("masthead",3,0,0,widthMm,head,{color:hex(primary),angleDeg:112,stops:[
       {color:hex(primary),offsetPct:0},{color:hex(primary),offsetPct:48},{color:hex(secondary),offsetPct:100},
     ]}),
@@ -3631,6 +3631,24 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       },...(extra?[{...extra,afterMm:layout.rowGapMm*density}]:[])];
     }
   }
+  // Document-specific CV colours are independent of cover/template slots.
+  // Explicit field/name/rubric overrides remain the last, most specific choice.
+  const cvPalette=resolveCvPalette(cvDesign);
+  const customRoles=cvDesign.colors;
+  if(customRoles.cvInk||customRoles.cvMuted||customRoles.cvHeading||cvDesign.paperColor){
+    for(const p of walkBlocks(cv.blocks)){
+      if(p.kind!=="paragraph"||source.settings.fieldStyles?.[p.id])continue;
+      const isHeading=/^cv\.section\..+\.heading$/.test(p.id);
+      const isName=p.id==="cv.person.name",isTitle=p.id==="cv.documentTitle";
+      const muted=/\.(date|place|level|role)$/.test(p.id)||p.id.includes("custom:familie")&&p.id.endsWith(".description");
+      const color=isHeading?(customRoles.cvHeading||cvDesign.paperColor?cvPalette.accent:undefined):
+        isTitle?(customRoles.cvMuted||cvDesign.paperColor?cvPalette.muted:undefined):
+        muted?(customRoles.cvMuted||cvDesign.paperColor?cvPalette.muted:undefined):
+        customRoles.cvInk||cvDesign.paperColor?cvPalette.ink:undefined;
+      if(color&&!(isName&&data.person.nameStyle?.color)&&!(isTitle&&cvDesign.docTitleColor)&&!(isHeading&&cvDesign.sectionTitleColor))
+        for(const run of p.runs)run.style.color=nativeHex(color,run.style.color??"111111");
+    }
+  }
   // Template calibrations only own defaults. Reapply explicit document-level
   // typography to real editable native runs and paragraphs, after the
   // template-specific projection. Individual semantic overrides still win.
@@ -3736,7 +3754,7 @@ export function resetStandaloneDesign(project:any,part:"cover"|"cv"|"letter") {
     const data={...current.data,person:{...current.data.person},sectionLayouts:{}};
     delete data.person.nameStyle;delete data.sectionOrder;delete data.referencesSideBySide;
     const portableState={...current.portableState,layout:standaloneClassicCv(template)?"classic":"modern"};
-    for (const key of ["mirrored","sectionGapMm","documentTitleMarginTopPx","continuationTopMarginMm","continuationGapMm","photoStyle","photoPlacement","textAlign"]) delete portableState[key];
+    for (const key of ["mirrored","infoPosition","placements","sectionGapMm","documentTitleMarginTopPx","continuationTopMarginMm","continuationGapMm","photoStyle","photoPlacement","textAlign"]) delete portableState[key];
     return {...shared,cv:{...current,data,portableState,elementStyles:{},design:{template,
       colors:Object.fromEntries(coverTemplateSlots(template).map(s=>[s.key,s.default])),
       paperColor:null,font:DEFAULTS.DOCUMENT_FONT,bgOpacity:.25,useElements:false,
@@ -3974,7 +3992,7 @@ export function modernAuthoredCv(project: Parameters<typeof modernSidebarProbeSn
       side,false,custom),
     chromePages:[chromePage(0),chromePage(1)],
     bodyContact:[bodyPerson.adresse,bodyPerson.plzOrt,bodyPerson.telefon,bodyPerson.email].map(value=>value.trim()).filter(Boolean),
-    placements, palette, railColors, tint, fullRail:frame.id === "column",
+    placements, palette, explicitPaper:design.paperColor, documentColors:{ink:design.colors.cvInk,muted:design.colors.cvMuted,heading:design.colors.cvHeading},railColors, tint, fullRail:frame.id === "column",
     headingStyle:dossierThemeFor("modern").headingStyle,
     sectionTitle:{sizePx:design.sectionTitleFontSizePx,gapPx:design.sectionTitleMarginBottomPx,
       bold:design.sectionTitleBold,italic:design.sectionTitleItalic,underline:design.sectionTitleUnderline,
@@ -4061,7 +4079,7 @@ export function switchStandaloneCvTemplate(
   const chrome=patch ? patchDossierChromeState(
     normalizeDossierChromeState(project.chrome ?? dossierChromeStateFromLegacyLetter(project.letter)),"cv",patch) : undefined;
   return {...project,...(chrome ? {chrome} : {}),cv:{...cv,
-    design:{...cv.design,template,colors:Object.fromEntries(target.slots.map(slot=>[slot.key,slot.default]))},
+    design:{...cv.design,template,colors:{...Object.fromEntries(target.slots.map(slot=>[slot.key,slot.default])),...Object.fromEntries(Object.entries((cv.design?.colors??{}) as Record<string,string>).filter(([k])=>["cvInk","cvMuted","cvHeading"].includes(k))) }},
     portableState:{...state,layout}}};
 }
 
@@ -4875,7 +4893,7 @@ export function supportedAuthoredCv(project: Parameters<typeof modernSidebarProb
   const model={
     layout:"classic" as const,
     edelOuterPaper:template==="edel" ? "#fffdfb" : undefined,
-    palette,colors,font,fonts:FONT_STACKS,forestRubricInk:colors.primary ?? "#111111",humanMotifs,diagonalMotifs,sunriseOpacity:humanMotifOpacity,horizonPaper:horizonPaper(0),horizonContinuationPaper:horizonPaper(1),softHead:citrus ? citrusCvHeadStops(colors,design.paperColor,design.bgOpacity) : null,
+    palette,colors,font,fonts:FONT_STACKS,motifOpacity:humanMotifOpacity,explicitPaper:design.paperColor,documentColors:{ink:design.colors.cvInk,muted:design.colors.cvMuted,heading:design.colors.cvHeading},forestRubricInk:colors.primary ?? "#111111",humanMotifs,diagonalMotifs,sunriseOpacity:humanMotifOpacity,horizonPaper:horizonPaper(0),horizonContinuationPaper:horizonPaper(1),softHead:citrus ? citrusCvHeadStops(colors,design.paperColor,design.bgOpacity) : null,
     tighterHeader:Array.from([p.vorname,p.nachname].filter(Boolean).join(" ")).length<=32 &&
       !!([body.adresse,body.plzOrt,body.telefon,body.email].some(v=>v.trim()) || cvPersonalInfoLines(p,design).length),
     mainText:cvBox(0),continuationGeometry:{mainText:cvBox(1)},

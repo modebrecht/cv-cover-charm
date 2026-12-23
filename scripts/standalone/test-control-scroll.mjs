@@ -65,7 +65,7 @@ try{
   await design.click();await cv.locator("[data-cover-template-grid] button").last().waitFor();
   const font=cv.locator("#cv-design-font");
   await check("font choice",font,()=>font.selectOption({index:1}));
-  await check("design reset",cv.locator(".design-reset"),()=>cv.locator(".design-reset").click());
+  await check("design reset",cv.getByRole("button",{name:"Gestaltung zurücksetzen",exact:true}),()=>cv.getByRole("button",{name:"Gestaltung zurücksetzen",exact:true}).click());
   const beforeDesign=await p.evaluate(scroll);
   await check("return fill tab",fill,()=>fill.click(),{setup:false,expected:beforeTab.top});
   await check("return design tab",design,()=>design.click(),{setup:false,expected:beforeDesign.top});

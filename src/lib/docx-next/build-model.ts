@@ -196,6 +196,12 @@ export function buildDossierDocModel(
   // browser measurements still match the native layout source key.
   const letterColors = dossierInteriorColors(letter.design.template, letter.design.colors);
   const cvColors = dossierInteriorColors(cv.design.template, cv.design.colors);
+  // Document-level paper/ink roles cannot change paragraph geometry. Keep the
+  // proven default rhythm for colour-only overrides, while retaining the
+  // separate template-specific palette guard where paint geometry differs.
+  const stockCvRhythmPalette = !Object.keys(cv.design.colors).some(
+    key => !["cvInk", "cvMuted", "cvHeading"].includes(key),
+  );
   if (options.cvOnly !== undefined && options.cvOnly !== true)
     throw Error("DOCX Next invalid CV-only composition");
   const exportPart = options.exportPart ?? (options.cvOnly ? "cv" : undefined);
@@ -659,7 +665,7 @@ export function buildDossierDocModel(
   // or the height of any paragraph, contact header, or rubric heading.
   const standardEntryLeading =
     readingRows && appCvProfile?.reviewedDefaultEntryLeading &&
-    !cv.design.paperColor && !Object.keys(cv.design.colors).length &&
+    stockCvRhythmPalette &&
     (cv.design.bodyScale ?? 1) === 1 && !Object.keys(cv.elementStyles ?? {}).length &&
     !Object.keys(settings.margins?.cv ?? {}).length &&
     !Object.keys(settings.fieldStyles ?? {}).some((id) => id.startsWith("cv."))
@@ -1231,21 +1237,21 @@ export function buildDossierDocModel(
     const rubricLeadProfile = appCvProfile?.reviewedRubricLeadMm;
     const reviewedRubricLead =
       useReviewedRhythm &&
-      (!rubricLeadProfile?.defaultPaletteOnly || (!cd.paperColor && !Object.keys(cd.colors).length))
+      (!rubricLeadProfile?.defaultPaletteOnly || stockCvRhythmPalette)
         ? rubricLeadProfile
         : undefined;
     const entryGapProfile = appCvProfile?.reviewedClassicEntryGapsMm;
     const reviewedEntryGaps =
       useReviewedRhythm &&
-      (!entryGapProfile?.defaultPaletteOnly || (!cd.paperColor && !Object.keys(cd.colors).length))
+      (!entryGapProfile?.defaultPaletteOnly || stockCvRhythmPalette)
         ? entryGapProfile
         : undefined;
     const reviewedPortraitGapCap =
-      nativeClassicCv && useReviewedRhythm && !cd.paperColor && !Object.keys(cd.colors).length
+      nativeClassicCv && useReviewedRhythm && stockCvRhythmPalette
         ? template.cv.reviewedDefaultCvPortraitGapMm : undefined;
     const mastheadProfile = template.cv.reviewedDefaultCvMasthead;
     const reviewedDefaultMasthead =
-      useReviewedRhythm && !cd.paperColor && !Object.keys(cd.colors).length &&
+      useReviewedRhythm && stockCvRhythmPalette &&
       !Object.keys(person.nameStyle ?? {}).length && (cd.titleScale ?? 1) === 1 &&
       (!mastheadProfile?.requireDefaultLeftPortrait ||
         (person.foto && photoPosition === "left" && !!data.titel?.trim() &&
@@ -1253,12 +1259,11 @@ export function buildDossierDocModel(
           cd.docTitleMarginBottomPx == null && !person.untertitel))
         ? mastheadProfile : undefined;
     const defaultVisibleFlow =
-      useReviewedRhythm && !cd.paperColor && !Object.keys(cd.colors).length;
-    if (defaultVisibleFlow && !cd.useElements && (cd.bgOpacity ?? 0.25) === 0.25 &&
+      useReviewedRhythm && stockCvRhythmPalette;
+    if (defaultVisibleFlow && !cd.useElements &&
         appCvProfile?.owner === cd.template && (appCvProfile.font ?? "sans") === cd.font)
       reviewedDatedWindow = appCvProfile.reviewedDefaultDatedWindow;
-    if (legacyDated && defaultVisibleFlow && !cd.useElements && cd.font === "sans" &&
-        (cd.bgOpacity ?? 0.25) === 0.25)
+    if (legacyDated && defaultVisibleFlow && !cd.useElements && cd.font === "sans")
       reviewedDatedWindow = { from: "dated", leadTwips: legacyDated.leadTwips };
     if (defaultVisibleFlow && !cd.useElements && photoPosition === "left" && !!person.foto)
       reviewedLanguageAndValue = appCvProfile?.reviewedDefaultLanguageAndValue;
@@ -1269,8 +1274,7 @@ export function buildDossierDocModel(
         cd.font === "sans" && Array.from(name(person.vorname, person.nachname)).length <= 28 &&
         cd.showDocumentTitle !== false && !!data.titel?.trim() &&
         cd.docTitleFontSizePx == null && cd.docTitleMarginBottomPx == null &&
-        cd.docTitleBold == null && cd.docTitleItalic == null && cd.docTitleUnderline == null &&
-        (cd.bgOpacity ?? 0.25) === 0.25)
+        cd.docTitleBold == null && cd.docTitleItalic == null && cd.docTitleUnderline == null)
       reviewedDefaultNameLeadTwips = appCvProfile.reviewedDefaultNameLeadTwips;
     if (defaultVisibleFlow && !cd.useElements && cd.headingRule == null &&
         appCvProfile?.owner === template.id) {
@@ -1306,7 +1310,7 @@ export function buildDossierDocModel(
     const reviewedFamilyAndLanguageFlow = defaultVisibleFlow
       ? appCvProfile?.reviewedFamilyAndLanguageFlow : undefined;
     const reviewedDefaultTitleAfterMm =
-      useReviewedRhythm && !cd.paperColor && !Object.keys(cd.colors).length
+      useReviewedRhythm && stockCvRhythmPalette
         ? reviewedDefaultMasthead?.titleAfterMm ?? template.cv.reviewedDefaultCvTitleAfterMm
         : undefined;
     if (cd.docTitleMarginBottomPx == null && template.cv.reviewedDefaultCvTitleAfterMm !== undefined)
@@ -1395,7 +1399,7 @@ export function buildDossierDocModel(
       cd.docTitleFontSizePx == null && cd.docTitleMarginBottomPx == null &&
       cd.docTitleBold == null && cd.docTitleItalic == null && cd.docTitleUnderline == null &&
       (cd.titleScale ?? 1) === 1 && !Object.keys(person.nameStyle ?? {}).length &&
-      Array.from(personName).length <= 28 && (cd.bgOpacity ?? 0.25) === 0.25
+      Array.from(personName).length <= 28
         ? appCvProfile?.reviewedDefaultNameAdvancePct : undefined;
     cvPart.blocks.push(
       compound(
@@ -1464,7 +1468,7 @@ export function buildDossierDocModel(
           : undefined;
       const authoredPhotoOffset = cvClassicBody?.photoYOffsetMm ?? 0;
       const photoNudge =
-        defaultVisibleFlow && !cd.useElements && (cd.bgOpacity ?? 0.25) === 0.25 &&
+        defaultVisibleFlow && !cd.useElements &&
         appCvProfile?.owner === cd.template && (appCvProfile.font ?? "sans") === cd.font &&
         photoPlacement.mode === "auto" && position === "left" && autoWidth !== undefined &&
         photoStyle.shape === "portrait" && photoStyle.zoom === 1 && photoStyle.x === 50 &&
@@ -3547,7 +3551,7 @@ export function buildDossierDocModel(
   }
   const reviewedCompactRows =
     readingRows && cvVariant === "classic" && appCvProfile?.reviewedCompactRowBoundaries &&
-    !cd.paperColor && !Object.keys(cd.colors).length && (cd.bodyScale ?? 1) === 1 &&
+    stockCvRhythmPalette && (cd.bodyScale ?? 1) === 1 &&
     !Object.keys(settings.margins?.cv ?? {}).length &&
     !Object.keys(settings.fieldStyles ?? {}).some((id) => id.startsWith("cv.")) &&
     !Object.keys(cv.elementStyles ?? {}).length &&
