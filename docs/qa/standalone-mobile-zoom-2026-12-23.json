@@ -1,0 +1,13 @@
+{
+  "scope": "standalone-php",
+  "date": "2026-12-23",
+  "zoomControl": "The same native select is moved into the action menu below 768 px, restored to the toolbar at 768 px and above. No duplicate state or change to export geometry.",
+  "viewports": [320, 390, 767, 768, 1280],
+  "options": ["auto", "50%", "65%", "80%", "100%", "125%", "150%", "200%"],
+  "actualScaleAt125Percent": 1.25,
+  "autoAndViewportResizePreserveState": true,
+  "escapeRestoresMenuFocus": true,
+  "toolbarOverflow": false,
+  "actionMenuRegression": {"widths": [390, 768, 1280], "allPassed": true},
+  "scrollRegression": {"passed": 78, "total": 78}
+}

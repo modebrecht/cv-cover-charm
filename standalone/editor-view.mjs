@@ -20,6 +20,14 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
   const formScroll=workArea.querySelector("[data-editor-form-scroll]");
   const backdrop=workArea.querySelector(".editor-backdrop");
   const zoom=bar.querySelector("#editor-zoom");
+  const zoomLabel=zoom.closest("label"),zoomSlot=actions.querySelector("#editor-zoom-slot");
+  const zoomHome=document.createComment("zoom home");zoomLabel.after(zoomHome);
+  const compactZoom=matchMedia("(max-width:767px)");
+  const placeZoom=()=>{
+    if(compactZoom.matches){zoomSlot.hidden=false;zoomSlot.append(zoomLabel);}
+    else {zoomHome.before(zoomLabel);zoomSlot.hidden=true;}
+  };
+  placeZoom();compactZoom.addEventListener("change",placeZoom);
   const themeHome=document.createComment("theme home");
   theme.after(themeHome);
   const notice=workArea.querySelector("#editor-notice");
