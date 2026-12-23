@@ -1488,3 +1488,34 @@ Alle **38 auswählbaren Vorlagen**, je ein vollständiges synthetisches Dossier,
 Alle 114 Dokumente haben dieselbe Seitenzahl; 17/38 Vorlagen bestehen alle 51 Anker. Das ist keine vollständige Abnahme: PDF/DOCX, mobile Varianten und individuelle Layouts sind separat zu messen. Priorität sind CV Seriös (6/24), Brief (9/24), Citrus (16/24), Forest Flow (17/24), Aurora (18/24) und Modern/Studio 2/3 (19/24); oft Kontaktkopf oder vertikale Rubrikabstände. Messwerte inkl. Einzelabweichungen: [JSON](qa/standalone-main-web-2mm-2026-12-23.json), reproduzierbarer Test `scripts/standalone/measure-all-main-parity.mjs <main-reference-url> <static-url> 1280`.
 
 Vorher 1808/1938 (93,29 %). Der Gesamttest hat eine reale Regression aufgedeckt: `modernAuthoredCv` referenzierte durch versehentlich hineinkopierte, unbenutzte Petrol-/Forest-Flow-Dekorationslogik eine nicht definierte Variable. Der Editor fiel auf generischen Text zurück. Nur diese überflüssige Duplikation entfernt; die eigentliche Forest-Flow-/Petrol-Implementierung blieb erhalten. Modern erneut mit Original-Sidebar, 19/24 Anker (Kontaktkopf bleibt offen), Standard/Lang/Standard nach JSON-Import (1/2/1 Seiten), alle zwölf Praxisstationen erhalten. 14 Unit-Tests bestanden. Vollmessung nach Fix erneut komplett ausgeführt, Ergebnis exakt bestätigt.
+
+## Interner Dreiervergleich (23.12.2026): neues Abnahmeziel 99,5 % je Kennzahl
+
+Matthias verlangt **jeweils mindestens 99,5 % bei 2 mm** für Standalone Web ↔ PDF, Web ↔ DOCX und PDF ↔ DOCX, nicht einen Durchschnitt. Das Main-Design und die sichtbare Vorlagenauswahl bleiben unverändert. Keine Änderungen an Main, Render oder Dev.
+
+Neue gemeinsame Messbasis: 38 auswählbare Vorlagen mit je 51 fest vorgegebenen Textankern (Titelblatt 13, Lebenslauf 24, Brief 14), 1'938 pro Version. Tatsächlich heruntergeladene PDF- und native DOCX-Dateien, Word gerendert mit LibreOffice. Keine OCR: PDF-Rasteranker werden anhand bekannter Web-Textausschnitte lokal registriert; native DOCX-Textpositionen werden aus dem Writer-PDF gelesen. Fehlende, nicht sicher zuordenbare oder ausserhalb 2 mm liegende Anker bleiben im Nenner. Seitenzahl wird gesondert geprüft. Das ist nicht die alte OCR-gestützte, nachgeprüfte 39-CV-Messung vom 16.12.; deren Nenner und Einstellungen waren anders. Microsoft Word Desktop und Trebuchet MS sind in der Cloud nicht verfügbar.
+
+### Kompakter Standardfall (Foto, Classic-CV, Vorlagen-Originalschrift)
+
+Fixture entsprechend dem Main-Standardgalerietest `tests/qa/export-visual.qa.ts`, über die echte Main-UI importiert, Editor-Screenshots und echte PDF-/DOCX-Downloads. Standalone verwendet exakt dasselbe importierte JSON. 38 statt 39 öffentliche Vorlagen (Warm 3 verborgen).
+
+| Vergleich | Main | Standalone vor Fix | Standalone nach Mono-Luxe-Fix* |
+| --- | ---: | ---: | ---: |
+| Web ↔ PDF | 1929/1938 = 99,54 % | 1909/1938 = 98,50 % | 98,50 % |
+| Web ↔ DOCX | 1154/1938 = 59,55 % | 1419/1938 = 73,22 % | 1463/1938 = 75,49 % |
+| PDF ↔ DOCX | 1099/1938 = 56,71 % | 1410/1938 = 72,76 % | 1452/1938 = 74,92 % |
+| Gleiche Seitenzahl | 36/38 | 36/38 | 37/38 |
+
+* Nach Fix nur Mono Luxe erneut getestet; die Änderung ist auf dessen Cover-Schriftprofil begrenzt, übrige Ergebnisse sind der unmittelbar davor vollständig gemessene Ausgangsstand. Nächster Gesamtlauf muss die Fortschritte bestätigen.
+
+Main-CV deutlich weniger positionsgetreu in dieser neuen Messbasis; reale Kontrollsichtung Edel Dark zeigt Serif-Web vs Sans-DOCX und tiefer versetzte Rubriken. Citrus und Rahmen/Pastell auf Main erzeugen je vier statt drei Seiten. Nicht mit den früheren 99,9 % aus der anderen CV-Messung verwechseln. Keine Main-Korrekturen vorgenommen.
+
+### Kontaktkopf-Fall (identischer gespeicherter Standardfall aus der Web-Messung)
+
+Standalone 1932/1938 = **99,69 % Web/PDF**, 1851/1938 = **95,51 % Web/DOCX**, 1844/1938 = **95,15 % PDF/DOCX**; 38/38 gleiche Seitenzahl. Main wurde hier über den Original-Renderer und die Original-Exportfunktionen im QA-Harness geprüft, nicht über die vollständige Main-UI; viele adaptive DOCX-Fallbacks mit Extraseiten, daher nur diagnostisch (nicht als Main-Abnahmewert interpretieren). Für die nächste direkte Kontaktkopf-Abnahme tatsächliche Main-UI verwenden.
+
+### Erster Fix aus dem Kompakttest: Mono Luxe
+
+Das Standarddossier mit Times-Cover erzeugte aufgrund eines fehlenden Times-Profils im nativen Cover-Messadapter ein generisches Dokument mit einer vom Renderer abgelehnten Mindest-Zeilenhöhe. Statt Diagnose-Gates zu öffnen, den schon vorhandenen korrekten Times-Cover-Pfad für Mono Luxe zugelassen. Tatsächlicher UI-Download funktioniert jetzt; drei Seiten, alle 51 nativen Textanker messbar, 44/51 innerhalb 2 mm, PDF/DOCX 42/51. Titelblatt und Brief je 100 %, Rest CV. 14 Unit-Tests bestanden. Moderne Classic-Variante (3 Web-/4 PDF-/4 DOCX-Seiten), Brief, Citrus, Warm 2, Seriös und weitere Kompakt-CVs als nächste Prioritäten.
+
+[Einzelmessung und Ausreisser](qa/standalone-internal-triads-2mm-2026-12-23.json). QA-Skripte: `measure-internal-triads.mjs <main-reference-url> <standalone-url> <output-dir>` (CV_CANONICAL=1 für kompaktes Standarddossier, CV_ONLY/CV_VERSIONS für gezielten Nachtest), `measure-main-ui-triads.mjs <main-app-url> <fixture-dir> <output-dir>` (importiert die Standalone-Fixtures aus dem vorherigen Lauf), `score-internal-triads.py <output-dir> --expect 38` (benötigt PyMuPDF, Pillow, NumPy, OpenCV, LibreOffice; fehlende/unklare Anker zählen als Fehler). Keine QA-Dependencies im Hosting-Paket.

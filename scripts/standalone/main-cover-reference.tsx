@@ -35,3 +35,12 @@ Object.assign(window,{renderReferenceLetter(project:DossierProject){
   root.render(<DossierPdfCanvas cover={cover} letter={letter} cv={cv}
     chromeState={normalizeDossierChromeState(project.chrome)}/>);
 }});
+
+import {downloadCombinedDossierPdf} from "../../src/lib/dossier-pdf";
+import {downloadSavedDossierDocxNext} from "../../src/lib/dossier-docx-next-export";
+Object.assign(window,{
+ async exportReferencePdf(){return downloadCombinedDossierPdf(document.querySelector("[data-dossier-pdf-canvas]")! as HTMLElement,"dossier.pdf",{title:"Dossier QA",author:"Lea Müller"});},
+ async exportReferenceDocx(){return downloadSavedDossierDocxNext();}
+});
+import {registeredAppCoverProfile,registeredAppCvProfile,registeredAppLetterProfile} from "../../src/lib/docx-next/templates";
+Object.assign(window,{referenceFonts(id:string){return {cover:registeredAppCoverProfile(id)?.font??"sans",cv:registeredAppCvProfile(id)?.font??"sans",letter:registeredAppLetterProfile(id)?.font??"sans"};}});
