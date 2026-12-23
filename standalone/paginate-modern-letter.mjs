@@ -38,14 +38,30 @@ export function paginateModernLetter(page, limit) {
   if (!paragraphs.length) throw new Error("Der Briefkopf ist zu hoch für eine A4-Seite.");
   const tail = [...original.children].slice([...original.children].indexOf(body)+1);
   const alternate=page.querySelector('template[data-letter-continuation]');
-  const continuation = alternate?.content.firstElementChild?.cloneNode(true) ?? page.cloneNode(false);
-  if(!alternate){
+  const earlyFirst=page.querySelector('template[data-letter-early-opening]')?.content.firstElementChild;
+  const earlyNext=page.querySelector('template[data-letter-early-continuation]')?.content.firstElementChild;
+  const finalFirst=earlyFirst?page.cloneNode(false):null;
+  if(finalFirst){finalFirst.append(...[...page.children].filter(n=>n.tagName!=="TEMPLATE").map(n=>n.cloneNode(true)));}
+  const finalNext=alternate?.content.firstElementChild?.cloneNode(true);
+  const continuation = earlyNext?.cloneNode(true) ?? finalNext?.cloneNode(true) ?? page.cloneNode(false);
+  if(!earlyNext&&!finalNext){
     continuation.append(...[...page.children].filter(node=>node!==original && !node.hasAttribute("data-letter-opening-motif")).map(node=>node.cloneNode(true)));
     const flow = original.cloneNode(false);
     flow.append(body.cloneNode(false));
     continuation.append(flow);
   }
-  alternate?.remove();
+  const switchSurface=(target,variant)=>{
+    if(!variant)return;
+    const flow=target.querySelector('[data-letter-region="text"]');
+    const reference=variant.querySelector('[data-letter-region="text"]');
+    // Keep real text nodes and rich paragraphs; replace only nonsemantic
+    // chrome and the footer's physical space requirements.
+    for(const node of [...target.children])if(node!==flow)node.remove();
+    for(const node of variant.children)if(node!==reference&&node.tagName!=="TEMPLATE")target.insertBefore(node.cloneNode(true),flow);
+    flow.style.marginBottom=reference.style.marginBottom;
+  };
+  if(earlyFirst)switchSurface(page,earlyFirst);
+  else alternate?.remove();
   const pages = [page];
   body.replaceChildren();
   tail.forEach(node=>node.remove());
@@ -75,12 +91,15 @@ export function paginateModernLetter(page, limit) {
     };
     let current = pages.at(-1);
     place(current);
+    if(isLast&&earlyFirst)switchSurface(current,current===page?finalFirst:finalNext);
     if (fits(current,limit)) continue;
     nodes.forEach(node=>node.remove());
+    if(isLast&&earlyFirst)switchSurface(current,current===page?earlyFirst:earlyNext);
     if (!bodyOf(current).childElementCount)
       throw new Error("Ein Briefabsatz passt nicht vollständig auf eine A4-Seite. Nutze «Drucken».");
     current = next();
     place(current);
+    if(isLast&&earlyFirst)switchSurface(current,finalNext);
     if (!fits(current,limit))
       throw new Error("Ein Briefabsatz passt nicht vollständig auf eine A4-Seite. Nutze «Drucken».");
   }
@@ -199,7 +218,7 @@ export async function measureLetterRoleFlow(preview) {
       }
       const region=page.querySelector('[data-letter-region="text"]');
       if(!region)throw Error("Die Briefgeometrie konnte nicht vermessen werden.");
-      result.push({region:physical(region),boxes});
+      result.push({region:{...physical(region),bottomMm:parseFloat(getComputedStyle(region).marginBottom)*scale},boxes});
     }
     return result;
   }finally{frame.remove();}
@@ -219,7 +238,10 @@ export async function measureContactHeaders(preview) {
     if(cvPages.length===2&&cvPages.every(page=>page.dataset.cvLayout==="classic")){
       const story=cvPages[1].querySelector(':scope > [data-cv-story="main"]'),group=story?.firstElementChild;
       const key=group?.dataset.cvSection,row=group?.querySelector(':scope > .paper-row');
-      if(key&&row&&["schule","erfahrung"].includes(key)&&row.dataset.cvRowIndex!=null){
+      const heading=group?.querySelector(".paper-label");
+      if(key&&row&&heading&&heading.textContent.trim()&&!cvPages[0].querySelector('[data-cv-section="'+CSS.escape(key)+'"]'))
+        result.cvSeam={key,index:0,titles:[],whole:true,heading:heading.textContent};
+      else if(key&&row&&["schule","erfahrung"].includes(key)&&row.dataset.cvRowIndex!=null){
         const rows=cvPages.flatMap(p=>[...p.querySelectorAll('[data-cv-section="'+key+'"] > .paper-row')]);
         const titles=rows.map(r=>r.querySelector('[data-cv-entry="title"]')?.textContent??"");
         const index=Number(row.dataset.cvRowIndex);
@@ -237,6 +259,33 @@ export async function measureContactHeaders(preview) {
       result[part].push({x:(box.x-bounds.x)*scale,y:(box.y-bounds.y)*scale,w:box.width*scale,h:box.height*scale,
         fontSizePt:parseFloat(css.fontSize)*scale*72/25.4,lineHeightPt:parseFloat(css.lineHeight)*scale*72/25.4,
         text:el.textContent??"",rows:[...el.children].map(row=>row.textContent??"")});
+    }
+    return result;
+  }finally{frame.remove();}
+}
+
+
+// Actual editable footer fields and their painted surface at physical A4 size.
+export async function measureDossierFooters(preview) {
+  const selected=[...preview.querySelectorAll('[data-document="cv"],[data-document="letter"]')];
+  if(!selected.length)return {};
+  const frame=createA4MeasureFrame();frame.append(...selected.map(page=>page.cloneNode(true)));document.body.append(frame);
+  try {
+    await settleA4Frame(frame);const result={};
+    for(const page of frame.children){
+      const part=page.dataset.document,bounds=page.getBoundingClientRect(),scale=210/bounds.width;
+      const physical=rect=>({x:(rect.x-bounds.x)*scale,y:(rect.y-bounds.y)*scale,w:rect.width*scale,h:rect.height*scale});
+      const footer=page.querySelector(".letter-authored-footer"),region=page.querySelector('[data-letter-region="text"]')??page.querySelector('[data-cv-story="main"]');
+      if(!result[part])result[part]=[];
+      const bodyBottomMm=region?parseFloat(getComputedStyle(region)[part==="letter"?"marginBottom":"paddingBottom"])*scale:undefined;
+      if(!footer){result[part].push({box:{x:0,y:297,w:210,h:0},mode:"none",background:"rgba(0, 0, 0, 0)",gradient:"none",fields:[],bodyBottomMm});continue;}
+      const css=getComputedStyle(footer);
+      const fields=[...footer.querySelectorAll("[data-footer-field]")].filter(e=>e.textContent.trim()).map(e=>{
+        const range=document.createRange();range.selectNodeContents(e);const text=physical(range.getBoundingClientRect()),box=physical(e.getBoundingClientRect()),style=getComputedStyle(e);
+        return {...text,width:Math.max(text.w,box.w),text:e.textContent,style:{sizePt:parseFloat(style.fontSize)*scale*72/25.4,lineHeightPt:parseFloat(style.lineHeight)*scale*72/25.4,font:style.fontFamily,color:style.color,bold:Number(style.fontWeight)>=600}};
+      });
+      result[part].push({box:physical(footer.getBoundingClientRect()),mode:footer.dataset.footerMode,background:css.backgroundColor,gradient:css.backgroundImage,fields,
+        bodyBottomMm});
     }
     return result;
   }finally{frame.remove();}

@@ -413,6 +413,11 @@ export type DocumentPart = {
   footer: Paragraph[];
   /** Guarded first-page footer with independent native story identities. */
   firstFooter?: Paragraph[];
+  /** Measured editable footer fields and nonsemantic band, kept in the native
+   * footer story. Last-page-only content is owned by the final physical section. */
+  footerFrames?: (ParagraphFrameBlock & {pageRole?: "earlier"|"last"})[];
+  footerShapes?: (DecorativeShape & {pageRole?: "earlier"|"last"})[];
+  footerPageScoped?: true;
   chrome: {
     headerBackground?: string;
     footerBackground?: string;

@@ -20,7 +20,7 @@ function group(parent,css,label,rows) {
   for(const row of rows) line(el,"p","paper-line",row);
   parent.append(el);
 }
-export function renderDocuments(container, project, authoredCover, authoredCv, authoredLetter, continuationLetter) {
+export function renderDocuments(container, project, authoredCover, authoredCv, authoredLetter, continuationLetter, earlyOpening, earlyContinuation) {
   container.replaceChildren();
   const docs = previewDocuments(project,authoredLetter,authoredCover,authoredCv);
   container.hidden = docs.length === 0;
@@ -40,13 +40,14 @@ export function renderDocuments(container, project, authoredCover, authoredCv, a
     }
     if (data.kind === "letter" && authoredLetter) {
       paintAuthoredLetter(page,authoredLetter);
-      if(continuationLetter){
+      for(const [key,model,later] of [["letterContinuation",continuationLetter,true],["letterEarlyOpening",earlyOpening,false],["letterEarlyContinuation",earlyContinuation,true]]){
+        if(!model)continue;
         const alternate=page.cloneNode(false),template=document.createElement("template");
-        paintAuthoredLetter(alternate,continuationLetter);
-        alternate.querySelectorAll("[data-letter-opening-motif]").forEach(el=>el.remove());
+        paintAuthoredLetter(alternate,model);
+        if(later)alternate.querySelectorAll("[data-letter-opening-motif]").forEach(el=>el.remove());
         const region=alternate.querySelector('[data-letter-region="text"]'),body=region.querySelector('[data-letter-block="body"]');
         body.replaceChildren();region.replaceChildren(body);
-        template.dataset.letterContinuation="";
+        template.dataset[key]="";
         template.content.append(alternate);page.append(template);
       }
       container.append(page);

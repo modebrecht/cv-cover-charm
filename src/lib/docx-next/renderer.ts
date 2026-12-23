@@ -209,6 +209,8 @@ export async function renderDossierDocx(
     ...(part.headerShapes ?? []),
     ...(part.headerFrames ?? []),
     ...(part.headerImages ?? []),
+    ...(part.footerFrames ?? []),
+    ...(part.footerShapes ?? []),
   ]);
   if (
     blocks.some((block) => block.kind === "paragraph-frame") &&
@@ -234,6 +236,8 @@ export async function renderDossierDocx(
       ...(part.headerShapes ?? []),
       ...(part.headerFrames ?? []),
       ...(part.headerImages ?? []),
+      ...(part.footerFrames ?? []),
+      ...(part.footerShapes ?? []),
     ]),
   );
   if (
@@ -313,11 +317,15 @@ export async function renderDossierDocx(
   for (const part of parts) {
     if (part.pagePaintComposition)
       for (const first of [false, true]) {
+        // Word-compatible readers draw the full-sheet header background
+        // above footer-anchored behind-text artwork. Compose only the
+        // nonsemantic footer band into that same page paint carrier.
+        const paintedPart=part.footerShapes?.length?{...part,headerShapes:[...part.headerShapes??[],...part.footerShapes.filter(s=>s.pageRole!=="last")]}:part;
         const split =
           first && part.firstPageChromePaintOwner === "body"
-            ? firstPageChromePaint(part)
+            ? firstPageChromePaint(paintedPart)
             : undefined;
-        const paint = split ? split.header : compositePagePaint(part, first);
+        const paint = split ? split.header : compositePagePaint(paintedPart, first);
         if (paint) composedPaint.set(paint.id, paint);
         if (split) {
           bodyPaints.set(part.id, split.body);
@@ -328,6 +336,11 @@ export async function renderDossierDocx(
           }
         }
       }
+    if(part.pagePaintComposition&&part.footerPageScoped){
+      const paintedPart={...part,headerShapes:[...part.headerShapes??[],...part.footerShapes?.filter(s=>s.pageRole!=="earlier")??[]]};
+      const paint=compositePagePaint(paintedPart,false);
+      if(paint){paint.id=part.id+".page-paint.last";composedPaint.set(paint.id,paint);}
+    }
   }
   for (const part of parts)
     for (const block of [
@@ -1057,8 +1070,9 @@ export async function renderDossierDocx(
     return result;
   }
   const chromeReferences = new Map<string, string>();
-  function chrome(part: DocumentPart, scope: "header" | "footer", first = false): string {
-    const id = `${part.id}-${scope}${first ? "-first" : ""}`;
+  function chrome(part: DocumentPart, scope: "header" | "footer", first = false,last=false): string {
+    const id = `${part.id}-${scope}${first ? "-first" : last ? "-last" : ""}`;
+    const footerRole=(value:{pageRole?:"earlier"|"last"})=>!value.pageRole||value.pageRole===(last?"last":"earlier");
     if (chromeReferences.has(id)) return chromeReferences.get(id)!;
     const content = first
       ? scope === "header"
@@ -1070,7 +1084,7 @@ export async function renderDossierDocx(
       scope === "header"
         ? (part.pagePaintComposition
             ? [
-                composedPaint.get(`${part.id}.page-paint.${first ? "first" : "continuation"}`),
+                composedPaint.get(`${part.id}.page-paint.${first ? "first" : last ? "last" : "continuation"}`),
               ].filter((value): value is DecorationPaint => !!value)
             : orderedPagePaint(part, first)
           )
@@ -1106,7 +1120,7 @@ export async function renderDossierDocx(
             .filter((value) => value.repeat === (first ? "first" : "continuation"))
             .map((frame) => frame.paragraphs.map((p) => renderParagraph(p, "", 0, frame)).join(""))
             .join("")
-        : "";
+        : (part.footerFrames??[]).filter(footerRole).map(frame=>frame.paragraphs.map(p=>renderParagraph(p,"",0,frame)).join("")).join("");
     const paragraphs =
       (content.length
         ? content
@@ -1135,15 +1149,15 @@ export async function renderDossierDocx(
       !part.header.some(p=>p.runs.some(r=>r.text.trim())) ? 0 : part.page.headerDistanceMm;
     let references = "";
     // Even empty headers/footers explicitly break inheritance between dossier parts.
-    references += chrome(part, "header");
-    references += chrome(part, "footer");
+    references += chrome(part, "header",false,!!planned.finalFooter);
+    references += chrome(part, "footer",false,!!planned.finalFooter);
     if (part.firstHeader && planned.logicalStart) {
       references += chrome(part, "header", true);
       // titlePg selects both first-page stories. Reuse the known footer part
       // explicitly so a different first header does not leave its footer blank.
       references += part.firstFooter
         ? chrome(part, "footer", true)
-        : `<w:footerReference w:type="first" r:id="${part.id}-footer"/>`;
+        : `<w:footerReference w:type="first" r:id="${part.id}-footer${planned.finalFooter?"-last":""}"/>`;
     }
     return `<w:sectPr>${references}<w:type w:val="${planned.breakBefore}"/><w:pgSz w:w="${twips(part.page.widthMm)}" w:h="${twips(part.page.heightMm)}"/><w:pgMar w:top="${twips(m.top)}" w:right="${twips(m.right)}" w:bottom="${twips(m.bottom)}" w:left="${twips(m.left)}" w:header="${twips(continuationHeaderDistance)}" w:footer="${twips(part.page.footerDistanceMm)}" w:gutter="0"/>${part.chrome.borderColor ? `<w:pgBorders w:offsetFrom="page">${["top", "left", "bottom", "right"].map((edge) => `<w:${edge} w:val="single" w:sz="${Math.max(1, Math.round(((part.chrome.borderWidthMm * 72) / 25.4) * 8))}" w:space="12" w:color="${part.chrome.borderColor}"/>`).join("")}</w:pgBorders>` : ""}<w:cols w:equalWidth="1" w:num="${planned.columns.count}" w:space="${twips(planned.columns.gapMm)}"/>${part.firstHeader && planned.logicalStart ? "<w:titlePg/>" : ""}</w:sectPr>`;
   }
@@ -1230,6 +1244,7 @@ export async function renderDossierDocx(
       ...part.footer,
       ...(part.firstFooter ?? []),
       ...(part.headerFrames ?? []),
+      ...(part.footerFrames ?? []),
     ]))
       if (block.kind === "paragraph") block.runs.forEach((value) => fonts.add(value.style.font));
   if (embeddedCabin && !fonts.has("Cabin"))

@@ -10,7 +10,7 @@ import {cvRubrics,editCvRubric} from "./cv-rubrics.mjs";
 import {connectEditorView} from "./editor-view.mjs";
 import {connectHomeStack} from "./home-stack.mjs";
 import {templateSupported,standaloneClassicCv} from "./template-support.mjs";
-import {paginateVisibleModernLetter,measureLetterColumns,measureLetterRoleFlow,measureContactHeaders} from "./paginate-modern-letter.mjs";
+import {paginateVisibleModernLetter,measureLetterColumns,measureLetterRoleFlow,measureContactHeaders,measureDossierFooters} from "./paginate-modern-letter.mjs";
 import {createModernTextDocx,DOCX_MIME} from "./docx.mjs";
 import {paginateVisibleModernCv,measureStudioCvRail,measureExplicitCvContinuation} from "./paginate-modern-cv.mjs";
 import {renderDocuments} from "./document-view.mjs";
@@ -120,14 +120,19 @@ function refreshPreview() {
   let cvModel;
   try { cvModel = cvLayout?.(selected); }
   catch { announce("Das gespeicherte Lebenslauflayout konnte nicht übernommen werden."); }
-  let letterModel,continuation;
-  try { letterModel = letterLayout?.(selected); continuation=letterModel?.chrome.headerDifferentFirstPage?letterLayout?.(selected,1):null; }
+  let letterModel,continuation,earlyOpening,earlyContinuation;
+  try {
+    letterModel=letterLayout?.(selected);
+    const details=letterModel?.chrome.footerMode==="details";
+    continuation=(letterModel?.chrome.headerDifferentFirstPage||details)?letterLayout?.(selected,1):null;
+    if(details){earlyOpening=letterLayout?.(selected,0,false);earlyContinuation=letterLayout?.(selected,1,false);}
+  }
   catch { announce("Das gespeicherte Brieflayout konnte nicht übernommen werden."); }
   const allSupported = templateSupported("cover",selected?.cover?.template) &&
     templateSupported("cv",selected?.cv?.design?.template) &&
     (!standaloneClassicCv(selected?.cv?.design?.template,selected?.cv?.portableState?.layout) || !!cvModel) &&
     templateSupported("letter",selected?.letter?.design?.template);
-  const count = renderDocuments(preview,selected,coverModel,cvModel,letterModel,continuation) || 0;
+  const count = renderDocuments(preview,selected,coverModel,cvModel,letterModel,continuation,earlyOpening,earlyContinuation) || 0;
   cvPagesNote.hidden=true;
   const cvSheet=preview.querySelector('[data-document="cv"][data-cv-continuation]');
   if (cvSheet) paginateVisibleModernCv(cvSheet).catch(() => {
@@ -1491,7 +1496,7 @@ function drawDossierChrome(panel,scope,module) {
       const row=document.createElement("label"),cap=document.createElement("span"),range=document.createElement("input"),reset=document.createElement("button");
       row.className="chrome-option-field";range.type="range";range.min=min;range.max=max;range.step=1;range.id=scope+"-chrome-"+key;range.setAttribute("aria-label",label);
       reset.type="button";reset.className="design-reset";reset.textContent="Standard";
-      const update=()=>{const v=value();range.value=v??defaultValue;cap.textContent=label+": "+range.value+" "+unit;reset.disabled=v==null||(key!=="header-height"&&v===defaultValue);};
+      const update=()=>{const v=value();range.value=v??defaultValue;cap.textContent=label+": "+range.value+" "+unit;reset.disabled=v==null||(!key.endsWith("-height")&&v===defaultValue);};
       range.addEventListener("input",()=>{change(patch(Number(range.value)));update();});
       reset.addEventListener("click",()=>{change(patch(null));update();});row.append(cap,range,reset);host.append(row);update();
     };
@@ -1541,6 +1546,42 @@ function drawDossierChrome(panel,scope,module) {
       const update=()=>{const v=current().headerFontSizePt;size.value=v??14;cap.textContent="Header-Schriftgrösse: "+size.value+" pt";reset.disabled=v==null;note.textContent=v==null?"Automatisch passend zur Vorlage":"";};
       size.addEventListener("input",()=>{change({headerFontSizePt:Number(size.value)});update();});
       reset.addEventListener("click",()=>{change({headerFontSizePt:null});update();});line.append(cap,size,reset,note);block.append(line);update();
+    }
+    const footer=document.createElement("div");footer.className="chrome-option-subblock";block.append(footer);
+    const footerHeading=document.createElement("strong");footerHeading.textContent="Footer";footer.append(footerHeading);
+    select("footer-mode","Footer",[["compact","Footerband kompakt"],["details","Footerband mit Details"],["none","Kein Footer"]],o.footerMode,(v,id)=>{
+      change({footerMode:v,footerHeightMm:null},"Vor Footer-Wechsel");redraw(id);
+    },footer);
+    const footerHint=document.createElement("small");footerHint.className="muted";footerHint.textContent="Kompakt zeigt das Designband. Mit Details stehen im Lebenslauf der Name und im Motivationsschreiben die Beilagen auf der letzten Seite.";footer.append(footerHint);
+    if(o.footerMode!=="none"){
+      if(o.footerMode==="details"){
+        slider("footer-content-offset","Footer-Inhalt – vertikale Position",-8,8,0,()=>current().footerContentOffsetYMm,v=>({footerContentOffsetYMm:v??0}),"mm",footer);
+        select("footer-layout","Anordnung der Angaben",[["inline","Alle Angaben nebeneinander"],["stacked","Alle Angaben untereinander"]],o.footerTextLayout,v=>change({footerTextLayout:v}),footer);
+      }
+      slider("footer-height","Footerhöhe",o.footerMode==="details"?4:1,o.footerMode==="details"?40:18,o.footerMode==="details"?10:4,()=>current().footerHeightMm,v=>({footerHeightMm:v}),"mm",footer);
+      const custom=o.footerBackgroundColor!=null||o.footerGradientColor!=null;
+      const colorField=(key,label,value,onChange,host)=>{
+        const row=document.createElement("label"),input=document.createElement("input");row.className="cv-typography-color";
+        row.append(document.createTextNode(label));input.type="color";input.id=scope+"-chrome-"+key;input.setAttribute("aria-label",label);input.value=value;
+        input.addEventListener("input",()=>onChange(input.value));row.append(input);host.append(row);
+      };
+      select("footer-background-mode","Footer-Hintergrund",[["template","Wie Vorlage"],["custom","Eigene Farbe"]],custom?"custom":"template",(v,id)=>{
+        change(v==="template"?{footerBackgroundColor:null,footerGradientColor:null}:{footerBackgroundColor:o.footerBackgroundColor??"#64748b"});redraw(id);
+      },footer);
+      if(custom){
+        colorField("footer-color","Footer-Hintergrund erste Farbe",o.footerBackgroundColor??"#64748b",v=>change({footerBackgroundColor:v}),footer);
+        check("footer-gradient","Verlauf mit zweiter Farbe",!!o.footerGradientColor,(v,id)=>{change({footerGradientColor:v?"#ffffff":null});redraw(id);},footer);
+        if(o.footerGradientColor)colorField("footer-gradient-color","Footer-Hintergrund zweite Farbe",o.footerGradientColor,v=>change({footerGradientColor:v}),footer);
+      }
+      select("footer-text-mode","Footer-Schriftfarbe",[["automatic","Automatisch"],["custom","Eigene Farbe"]],o.footerTextColor?"custom":"automatic",(v,id)=>{
+        change({footerTextColor:v==="custom"?o.footerTextColor??"#ffffff":null});redraw(id);
+      },footer);
+      if(o.footerTextColor)colorField("footer-text-color","Footer-Schriftfarbe eigene Farbe",o.footerTextColor,v=>change({footerTextColor:v}),footer);
+      const row=document.createElement("label"),title=document.createElement("span"),input=document.createElement("input"),reset=document.createElement("button");
+      row.className="chrome-option-field";input.type="range";input.min=6;input.max=30;input.step=.5;input.id=scope+"-chrome-footer-font-size";input.setAttribute("aria-label","Footer-Schriftgrösse");
+      reset.type="button";reset.className="design-reset";reset.textContent="Wie Vorlage";
+      const update=()=>{const v=current().footerFontSizePt;input.value=v??(current().footerMode==="details"?8.5:6.5);title.textContent="Footer-Schriftgrösse: "+input.value+" pt";reset.disabled=v==null;};
+      input.addEventListener("input",()=>{change({footerFontSizePt:Number(input.value)});update();});reset.addEventListener("click",()=>{change({footerFontSizePt:null});update();});row.append(title,input,reset);footer.append(row);update();
     }
     if(scroll)scroll.scrollTop=top;
     if(focus)document.getElementById(focus)?.focus({preventScroll:true});
@@ -2259,7 +2300,7 @@ async function runExport(format,fromDialog,scope="dossier") {
         source={...selected};
         for(const sibling of ["cover","cv","letter"])if(sibling!==part&&!exportAvailability[sibling].docx)source[sibling]=blank[sibling];
       }
-      blob=await module.renderModernSidebarProbe(source,measureStudioCvRail(preview.querySelector('[data-document="cv"][data-template="studio"]')),part,measureExplicitCvContinuation(preview),part==="cover"||part==="cv"?undefined:await measureLetterColumns(preview),part==="cover"||part==="cv"||!module.needsStandaloneLetterRoleFlow(source)?undefined:await measureLetterRoleFlow(preview),part==="cover"||!module.needsStandaloneContactHeaders(source)?undefined:await measureContactHeaders(preview));
+      blob=await module.renderModernSidebarProbe(source,measureStudioCvRail(preview.querySelector('[data-document="cv"][data-template="studio"]')),part,measureExplicitCvContinuation(preview),part==="cover"||part==="cv"?undefined:await measureLetterColumns(preview),part==="cover"||part==="cv"||!module.needsStandaloneLetterRoleFlow(source)?undefined:await measureLetterRoleFlow(preview),part==="cover"||!module.needsStandaloneContactHeaders(source)?undefined:await measureContactHeaders(preview),part==="cover"||!module.needsStandaloneFooters(source)?undefined:await measureDossierFooters(preview));
     }
     if (selected!==project||revision!==loadRevision) return;
     const modern=selected.cover?.template==="modern"&&selected.letter?.design?.template==="modern"&&selected.cv?.design?.template==="modern";

@@ -88,6 +88,10 @@ export function validateDossierDocModel(model: DossierDocModel): void {
         ))
     )
       throw Error("DOCX Next invalid measured header story");
+    if((part.footerFrames?.length||part.footerShapes?.length||part.footerPageScoped)&&
+      (part.id==="cover"||part.footerPageScoped&&part.id!=="letter"||
+        [...part.footerFrames??[],...part.footerShapes??[]].some(b=>b.pageRole!==undefined&&(!part.footerPageScoped||!["earlier","last"].includes(b.pageRole)))))
+      throw Error("DOCX Next invalid measured footer story");
     if (
       part.firstFooter !== undefined &&
       (!part.firstHeader ||
@@ -212,6 +216,8 @@ export function validateDossierDocModel(model: DossierDocModel): void {
       ...(part.headerShapes ?? []),
       ...(part.headerFrames ?? []),
       ...(part.headerImages ?? []),
+      ...(part.footerFrames ?? []),
+      ...(part.footerShapes ?? []),
     ])) {
       if (ids.has(block.id)) throw new Error(`DOCX Next duplicate semantic identity ${block.id}`);
       ids.add(block.id);
@@ -420,7 +426,7 @@ export function validateDossierDocModel(model: DossierDocModel): void {
           throw Error(`DOCX Next invalid native page frame wrap ${block.id}`);
         const inHeader = part.headerFrames?.includes(
           block as NonNullable<typeof part.headerFrames>[number],
-        );
+        ) || part.footerFrames?.includes(block as NonNullable<typeof part.footerFrames>[number]);
         if (!part.blocks.includes(block) && !inHeader)
           throw new Error(`DOCX Next nested paragraph frame is unsupported ${block.id}`);
         if (
