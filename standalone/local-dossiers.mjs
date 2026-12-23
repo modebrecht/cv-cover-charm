@@ -1,3 +1,4 @@
+import {updateDocumentHistory} from "./dossier-history.mjs";
 /* Browser-only dossier repository. The public v1 model is unchanged. Only
  * internal records omit embedded portraits; binary data lives in photos. */
 import {parseProject,serializeProject} from "./project.mjs";
@@ -141,7 +142,7 @@ export async function openDossierStore(storageKey) {
     const tx=db.transaction(["dossiers","photos"],"readonly");
     return hydrate(await request(tx.objectStore("dossiers").get(id)),tx);
   }
-  async function save(id,project,expectedRevision,{select=false}={}){
+  async function save(id,project,expectedRevision,{select=false,historyReason,recordHistory=true}={}){
     const encoded=await encode(project);
     const tx=db.transaction(["meta","photos","dossiers"],"readwrite"),done=finished(tx);
     try{
@@ -156,7 +157,9 @@ export async function openDossierStore(storageKey) {
       for(const pic of encoded.photos){
         if(!await request(photoStore.getKey(pic.id)))photoStore.add(pic);
       }
-      dossiers.put({id,revision,title:old?.title??"",sourceName:old?.sourceName??"",label:titleFor(project),created:old?.created??old?.updated??Date.now(),updated:Date.now(),model:encoded.model,photoRefs:encoded.photoRefs});
+      const versions=old&&recordHistory?updateDocumentHistory(old.model,encoded.model,old.history,old.historyBurst,revision,Date.now(),historyReason)
+        :{history:old?.history??{},burst:old?.historyBurst??{}};
+      dossiers.put({id,revision,title:old?.title??"",sourceName:old?.sourceName??"",label:titleFor(project),created:old?.created??old?.updated??Date.now(),updated:Date.now(),model:encoded.model,photoRefs:encoded.photoRefs,history:versions.history,historyBurst:versions.burst});
       if(select)tx.objectStore("meta").put(id,"active");
       // Only scan/collect when portrait references actually changed.
       if(old&&JSON.stringify(old.photoRefs)!==JSON.stringify(encoded.photoRefs))await collectUnreferenced(tx);
@@ -207,6 +210,14 @@ export async function openDossierStore(storageKey) {
     if(active===id)meta.delete("active");
     await collectUnreferenced(tx);await done;
   }
+  async function listHistory(id,part){
+    const record=await request(db.transaction("dossiers","readonly").objectStore("dossiers").get(id));
+    return (record?.history?.[part]??[]).map(({id,at,label})=>({id,at,label}));
+  }
+  async function readHistory(id,part,version){
+    const record=await request(db.transaction("dossiers","readonly").objectStore("dossiers").get(id));
+    return record?.history?.[part]?.find(entry=>entry.id===version)?.state??null;
+  }
   const isMigrated=()=>request(db.transaction("meta","readonly").objectStore("meta").get("migrated"));
-  return {migrate,isMigrated,readActive,list,read,save,saveBatch,select,rename,remove,close:()=>db.close()};
+  return {migrate,isMigrated,readActive,list,read,save,saveBatch,select,rename,remove,listHistory,readHistory,close:()=>db.close()};
 }

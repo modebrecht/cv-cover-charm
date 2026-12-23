@@ -72,6 +72,10 @@
 <button type="button" id="editor-library" disabled><span data-editor-menu-label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 7V5h7l2 2h9v13H3z"/></svg><span>Meine Dossiers</span></span></button>
 <button type="button" id="editor-import" hidden><span data-editor-menu-label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v2M3 7h18l-2 12H3L1 9h18"/></svg><span>Dossier öffnen</span></span></button>
 <button type="button" id="download" disabled><span data-editor-menu-label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12l4 4v12a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg><span>Zwischenstand speichern</span></span></button>
+<details id="editor-history">
+  <summary><span data-editor-menu-label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 1 2.5 6.25M3 4v8h8M12 7v5l3 2"/></svg><span>Verlauf</span></span><svg class="history-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+  <div id="history-entries" aria-live="polite"></div>
+</details>
 <button type="button" id="editor-menu-reset"><span data-editor-menu-label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M21 3l-7 7M9 21H3v-6m0 6 7-7"/></svg><span>Gestaltung zurücksetzen</span></span><span class="editor-menu-hint">Eingaben bleiben</span></button>
 <button type="button" id="new"><span data-editor-menu-label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8m-4-4h8"/></svg><span>Neues Dossier</span></span></button>
 <button type="button" id="print" disabled><span data-editor-menu-label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6zM18 12h1"/></svg><span>Drucken</span></span></button>
@@ -104,6 +108,10 @@
       </button>
     </header>
     <div class="export-scroll">
+      <div id="export-scope" class="export-scope" role="group" aria-label="Was möchtest du herunterladen?" hidden>
+        <button type="button" id="export-part" aria-pressed="false">Dieses Dokument</button>
+        <button type="button" id="export-all" aria-pressed="true">Gesamtdossier</button>
+      </div>
       <div class="export-formats" role="radiogroup" aria-label="Downloadformat">
         <button type="button" role="radio" aria-checked="false" data-export-format="pdf">
           <svg viewBox="0 0 40 48" aria-hidden="true" focusable="false">
@@ -127,13 +135,14 @@
       <details class="export-check">
         <summary><span id="export-check-label">Export prüfen</span><span aria-hidden="true">▾</span></summary>
         <div>
-          <p>Vor dem Versenden Inhalt, Rechtschreibung und Kontaktdaten selbst kontrollieren. Die Gestaltung der Standalone-Vorlagen ist noch nicht vollständig abgenommen.</p>
+          <p>Prüfe vor dem Versenden Inhalt, Rechtschreibung, Kontaktdaten und die Darstellung.</p>
           <p>Der PDF-Download erhält die sichtbare Gestaltung und enthält eine durchsuchbare Textebene. Alternativ im Druckdialog «Als PDF speichern» wählen: A4, 100 %, ohne Kopf- und Fusszeilen.</p>
           <p>Word-Dateien bleiben bearbeitbar.</p>
           <button type="button" id="export-print">Drucken</button>
         </div>
       </details>
       <div class="export-actions">
+        <button type="button" id="export-save-draft">Zwischenstand speichern</button>
         <button type="button" id="export-submit">PDF herunterladen</button>
       </div>
       <p id="export-error" role="alert" hidden></p>

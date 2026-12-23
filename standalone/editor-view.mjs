@@ -30,6 +30,7 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
   let menuOpen=false;
   const setMenu=(open)=>{
     menuOpen=open;
+    if(!open){const history=actions.querySelector("#editor-history");if(history)history.open=false;}
     workArea.classList.toggle("editor-menu-open",open);
     menu.setAttribute("aria-expanded",String(open));
   };

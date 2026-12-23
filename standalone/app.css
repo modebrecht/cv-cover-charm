@@ -567,3 +567,9 @@ footer { color: #455569 }
 }
 
 .letter-authored-body [data-letter-text-color], .letter-rich-input [data-letter-text-color] { color:attr(data-letter-text-color type(<color>), currentColor) }
+
+@media print {
+ body[data-print-part="cover"] #preview > [data-document]:not([data-document="cover"]),
+ body[data-print-part="cv"] #preview > [data-document]:not([data-document="cv"]),
+ body[data-print-part="letter"] #preview > [data-document]:not([data-document="letter"]) {display:none!important}
+}

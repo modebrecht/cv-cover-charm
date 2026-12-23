@@ -57,19 +57,23 @@ function verticalSlices(page, height, pageHeight, margin) {
   return pages;
 }
 
-export async function renderBrowserPdf(preview) {
+export async function renderBrowserPdf(preview,part) {
   const frame=createA4MeasureFrame();
-  // Preserve document order, including Web CV continuation sheets.
+  // Preserve document order, including Web CV continuation sheets. A single
+  // document uses exactly the same painter and pagination as the full dossier.
   const children=[...preview.children];
-  const kinds=["cover","letter","cv"];
+  const allKinds=["cover","letter","cv"];
+  if(part!==undefined&&!allKinds.includes(part))throw new Error("Unbekannter Dossierteil.");
+  const kinds=part?[part]:allKinds;
   const groups=kinds.map(kind=>children.filter(page=>page.dataset.document===kind));
-  const [cover,letter,cv]=groups;
-  if (cover.length!==1 || !letter.length || letter.length>PAGE_LIMIT || !cv.length || cv.length>PAGE_LIMIT ||
-    children.length!==1+letter.length+cv.length ||
-    children.some(page=>!templateSupported(page.dataset.document,page.dataset.template)) ||
-    (letter.length>1 && !letter.every((page,i)=>page.dataset.letterPagination==="ready" && page.dataset.letterPage===String(i+1))) ||
-    (cv.length>1 && !cv.every((page,i)=>page.dataset.cvPagination==="ready" && page.dataset.cvPage===String(i+1))))
-    throw new Error("Für den Direktdownload müssen alle drei Vorlagen unterstützt sein.");
+  const valid=groups.every((pages,i)=>{
+    const kind=kinds[i];
+    return pages.length>0&&pages.length<=(kind==="cover"?1:PAGE_LIMIT)&&
+      pages.every(page=>templateSupported(kind,page.dataset.template))&&
+      (pages.length===1||pages.every((page,j)=>page.dataset[kind+"Pagination"]==="ready"&&page.dataset[kind+"Page"]===String(j+1)));
+  });
+  if(!valid||(!part&&children.length!==groups.flat().length))
+    throw new Error(part?"Dieses Dokument ist noch nicht für den Direktdownload verfügbar.":"Für den Direktdownload müssen alle drei Vorlagen unterstützt sein.");
   const pages=groups.flat().map(page=>page.cloneNode(true));
   frame.append(...pages);
   document.body.append(frame);

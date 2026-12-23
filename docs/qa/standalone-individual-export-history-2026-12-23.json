@@ -1,0 +1,151 @@
+{
+  "date": "2026-12-23",
+  "history": [
+    {
+      "width": 390,
+      "closed": true,
+      "noModal": true,
+      "restore": true,
+      "undoRestore": true,
+      "photoPreserved": true,
+      "siblingsPreserved": true,
+      "persistence": true,
+      "dossierIsolation": true,
+      "partIsolation": true
+    },
+    {
+      "width": 1280,
+      "closed": true,
+      "noModal": true,
+      "restore": true,
+      "undoRestore": true,
+      "photoPreserved": true,
+      "siblingsPreserved": true,
+      "persistence": true,
+      "dossierIsolation": true,
+      "partIsolation": true
+    }
+  ],
+  "singleDocumentExport": [
+    {
+      "width": 390,
+      "counts": {
+        "cover": 1,
+        "cv": 2,
+        "letter": 1
+      },
+      "individualPdf": true,
+      "individualDocx": true,
+      "partial": true,
+      "print": true,
+      "draft": true,
+      "noExternalRequests": true
+    },
+    {
+      "width": 1280,
+      "counts": {
+        "cover": 1,
+        "cv": 2,
+        "letter": 1
+      },
+      "individualPdf": true,
+      "individualDocx": true,
+      "partial": true,
+      "print": true,
+      "draft": true,
+      "noExternalRequests": true
+    }
+  ],
+  "mixedExport": {
+    "templates": [
+      "Studio 3",
+      "Violet Pulse",
+      "Forest Flow"
+    ],
+    "fullPages": 4,
+    "individualPages": {
+      "cover": 1,
+      "letter": 1,
+      "cv": 2
+    },
+    "partialPagesPdfAndNativeWord": {
+      "cover": 1,
+      "letter": 1,
+      "cv": 2
+    },
+    "correspondingFullPageComparison": [
+      {
+        "mode": "PDF",
+        "part": "cover",
+        "page": 1,
+        "exactRaster": true,
+        "exactText": true
+      },
+      {
+        "mode": "PDF",
+        "part": "letter",
+        "page": 1,
+        "exactRaster": false,
+        "exactText": true
+      },
+      {
+        "mode": "PDF",
+        "part": "cv",
+        "page": 1,
+        "exactRaster": true,
+        "exactText": true
+      },
+      {
+        "mode": "PDF",
+        "part": "cv",
+        "page": 2,
+        "exactRaster": true,
+        "exactText": true
+      },
+      {
+        "mode": "Word→PDF",
+        "part": "cover",
+        "page": 1,
+        "exactRaster": true,
+        "exactText": true
+      },
+      {
+        "mode": "Word→PDF",
+        "part": "letter",
+        "page": 1,
+        "exactRaster": true,
+        "exactText": true
+      },
+      {
+        "mode": "Word→PDF",
+        "part": "cv",
+        "page": 1,
+        "exactRaster": true,
+        "exactText": true
+      },
+      {
+        "mode": "Word→PDF",
+        "part": "cv",
+        "page": 2,
+        "exactRaster": true,
+        "exactText": true
+      }
+    ],
+    "letterPdfDifference": {
+      "extractedWordPositionDeviationMm": 0,
+      "pixelsWithDifferenceOver20Percent": 0.0053444473
+    }
+  },
+  "modernFullVersusSingle": {
+    "pages": 4,
+    "exactRasterPdfAndLibreOffice": 8,
+    "exactText": true
+  },
+  "scrollTests": 90,
+  "unitTests": 23,
+  "regressions": [
+    "export dialog and print, native Word and searchable PDF",
+    "multiple dossiers, image deduplication, ZIP, malformed import, new dossier inherits photo"
+  ],
+  "limits": "Chromium and LibreOffice; not actual Microsoft Word or iPad Safari. Document rendering model unchanged for full dossier; no fresh all-template 2 mm benchmark claimed."
+}

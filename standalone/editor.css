@@ -220,3 +220,17 @@
 .letter-rich-input [data-list="dot"]::before { content:"· " }
 .letter-rich-input table { width:100%; border-collapse:collapse }
 .letter-rich-input td { border:1px solid var(--color-border,#d8e2ef);padding:.2rem }
+
+/* History stays collapsed in the action menu, never opens a modal. */
+#editor-history {margin:0;border:0}
+#editor-history > summary {display:flex;align-items:center;justify-content:space-between;gap:.75rem;min-height:2.75rem;box-sizing:border-box;padding:.625rem .75rem;cursor:pointer;list-style:none;border-top:1px solid var(--color-border);font-size:.875rem}
+#editor-history > summary::-webkit-details-marker {display:none}
+#editor-history > summary:focus-visible {outline:2px solid var(--home-primary);outline-offset:-2px}
+#editor-history > summary:hover {background:var(--color-accent)}
+#editor-history .history-chevron {width:1rem;height:1rem;flex:none;transition:transform .15s}
+#editor-history[open] .history-chevron {transform:rotate(180deg)}
+#history-entries {margin:0;background:color-mix(in oklab,var(--color-accent) 50%,var(--color-background));padding:0 .75rem .5rem}
+#history-entries > p {margin:0;padding:.65rem .35rem;color:var(--home-muted-fg);font-size:.75rem;line-height:1.4}
+#standalone-actions #history-entries button {border:1px solid var(--color-border);border-radius:.45rem;background:var(--color-background);margin:0 0 .35rem;min-height:2.75rem;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.25rem .5rem}
+#history-entries button span {font-weight:550;overflow-wrap:anywhere}
+#history-entries button small {color:var(--home-muted-fg);font-size:.72rem}

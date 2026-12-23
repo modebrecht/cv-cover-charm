@@ -208,3 +208,13 @@ dialog button.dossier-close,#export-dialog #export-close.dossier-close,#dossier-
 dialog button.dossier-close:hover,#export-dialog #export-close.dossier-close:hover,#dossier-library-dialog #library-close.dossier-close:hover {background:#9f0712}
 dialog button.dossier-close svg {width:1.25rem;height:1.25rem;display:block}
 dialog button.dossier-close:disabled {opacity:.6;cursor:not-allowed}
+
+/* Scope is explicit within the familiar export modal; the home arrow still
+ * exports the full dossier. All buttons share the same responsive grid. */
+.export-scope {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin-bottom:.75rem}
+.export-scope[hidden] {display:none}
+#export-dialog .export-scope button {min-height:2.75rem;padding:.45rem .35rem;text-align:center;background:var(--color-background);color:var(--home-fg);border:1px solid var(--color-border);border-radius:.5rem;font-size:.85rem;font-weight:550}
+#export-dialog .export-scope button[aria-pressed="true"] {background:var(--color-accent);border-color:var(--home-primary)}
+#export-dialog .export-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+#export-dialog .export-actions button {min-width:0;min-height:2.75rem;padding:.45rem .35rem;font-size:.85rem;font-weight:550;text-align:center;line-height:1.25;border-radius:.5rem}
+#export-save-draft {background:var(--color-background);border:1px solid var(--color-border);color:var(--home-fg)}

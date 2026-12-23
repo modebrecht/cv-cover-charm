@@ -1,3 +1,4 @@
+import {restoreDocumentHistory} from "./dossier-history.mjs";
 import {importDossierFiles,exportDossierZip} from "./dossier-archive.mjs";
 import {openDossierStore,newDossierId,photoForNewDossier} from "./local-dossiers.mjs";
 import {createLetterEditor} from "./letter-editor.mjs";
@@ -60,17 +61,20 @@ const schemas = [
 const preview = document.querySelector("#preview");
 // Keep browser print's document order identical to the direct PDF and
 // Word downloads. Restore the source DOM immediately after printing.
-let prePrintPages;
+let prePrintPages,nextPrintPart;
+function requestPrint(part){nextPrintPart=part;window.print();}
 window.addEventListener("beforeprint",()=>{
   if(prePrintPages)return;
   prePrintPages=[...preview.children];
-  const order=["cover","letter","cv"];
+  const selected=nextPrintPart;nextPrintPart=undefined;
+  const order=selected?[selected,...["cover","letter","cv"].filter(kind=>kind!==selected)]:["cover","letter","cv"];
+  if(selected)document.body.dataset.printPart=selected;
   for(const kind of order)for(const page of prePrintPages)
     if(page.dataset.document===kind)preview.append(page);
 });
 window.addEventListener("afterprint",()=>{
   for(const page of prePrintPages??[])if(page.parentElement===preview)preview.append(page);
-  prePrintPages=undefined;
+  prePrintPages=undefined;delete document.body.dataset.printPart;
 });
 const previewNote = document.querySelector("#preview-note");
 const cvPagesNote = document.querySelector("#cv-pages-note");
@@ -88,6 +92,12 @@ const browserPdf = document.querySelector("#browser-pdf");
 const hasBrowserPdf = document.documentElement.dataset.browserPdf === "enabled";
 browserPdf.hidden = !hasBrowserPdf;
 let pdfBusy = false;
+const exportAvailability={cover:{},cv:{},letter:{},dossier:{}};
+function updateEditorDownload(){
+  const available=exportAvailability[workArea.dataset.editorPart]??{};
+  const full=exportAvailability.dossier;
+  editorView.setDownloadEnabled(!nativeBusy&&!pdfBusy&&(available.pdf||available.docx||full.pdf||full.docx||!!project));
+}
 function refreshPreview() {
   const selected = project;
   if (hasNativePackage && (templateSupported("cover",selected?.cover?.template) || templateSupported("cv",selected?.cv?.design?.template) || templateSupported("letter",selected?.letter?.design?.template)) && !coverLayout && !coverLoadPending) {
@@ -127,14 +137,26 @@ function refreshPreview() {
   });
   print.disabled = count === 0;
   docx.disabled = count === 0;
-  nativeDocx.disabled = !hasNativePackage || !allSupported || count !== 3 || nativeBusy || pdfBusy;
-  browserPdf.disabled = !hasBrowserPdf || !allSupported || count !== 3 || !coverModel || pdfBusy || nativeBusy;
-  previewNote.hidden = count === 0;
-  homeDownload.disabled = count !== 3 || (browserPdf.disabled && nativeDocx.disabled);
-  editorView.setDownloadEnabled(!homeDownload.disabled);
+  const availableParts={
+    cover:templateSupported("cover",selected?.cover?.template)&&!!coverModel,
+    cv:templateSupported("cv",selected?.cv?.design?.template)&&(!standaloneClassicCv(selected?.cv?.design?.template,selected?.cv?.portableState?.layout)||!!cvModel),
+    letter:templateSupported("letter",selected?.letter?.design?.template),
+  };
+  for(const [part,supported] of Object.entries(availableParts)){
+    const exists=!!coverLayout&&supported&&!!preview.querySelector(`[data-document="${part}"]`);
+    exportAvailability[part]={pdf:!!(hasBrowserPdf&&exists),docx:!!(hasNativePackage&&exists)};
+  }
+  exportAvailability.dossier={pdf:!!(hasBrowserPdf&&allSupported&&count===3&&coverModel),
+    docx:!!(hasNativePackage&&allSupported&&count===3)};
+  const full=exportAvailability.dossier;
+  nativeDocx.disabled=!full.docx||nativeBusy||pdfBusy;
+  browserPdf.disabled=!full.pdf||nativeBusy||pdfBusy;
+  previewNote.hidden=count===0;
+  homeDownload.disabled=nativeBusy||pdfBusy||(!full.pdf&&!full.docx);
+  updateEditorDownload();
   syncExportDialog();
 }
-print.addEventListener("click",()=>{ if(!print.disabled) window.print(); });
+print.addEventListener("click",()=>{ if(!print.disabled) requestPrint(); });
 let project = null;
 let loadRevision = 0;
 let dossierStore=null,activeId=null,activeSession=null,legacyMode=false;
@@ -200,7 +222,7 @@ const announce = message => {
   status.textContent=message;
   status.classList.toggle("editor-status-quiet",/^(Änderung im Browser gespeichert|Foto im Browser gespeichert|Gespeichertes Dossier geladen|Dossier geöffnet|Leeres Modern-Dossier angelegt)/.test(message));
 };
-function saveLocal(next, message) {
+function saveLocal(next, message, historyOptions={}) {
   project = next;
   const sequence=++saveSequence,notice=announcementVersion;
   if(!dossierStore) {
@@ -215,7 +237,8 @@ function saveLocal(next, message) {
   if(!session){unsaved=true;setSaveState("error");announce("Dossier nicht gespeichert. Sichere deinen Zwischenstand.");return;}
   setSaveState("saving");
   storeTail=storeTail.then(async()=>{
-    session.revision=await dossierStore.save(session.id,next,session.revision);
+    const historyReason=message.startsWith("Gestaltung zurückgesetzt")?"Vor Gestaltungsreset":undefined;
+    session.revision=await dossierStore.save(session.id,next,session.revision,{historyReason,...historyOptions});
     if(sequence===saveSequence&&session===activeSession){unsaved=false;setSaveState("saved");if(notice===announcementVersion)announce(message);}
   }).catch(error=>{
     if(sequence===saveSequence&&session===activeSession){unsaved=true;setSaveState("error");announce(error.message+" Sichere deinen Zwischenstand.");}
@@ -997,6 +1020,70 @@ function saveProjectJson() {
   if (project) saveDownload(new Blob([serializeProject(project)],{type:"application/json"}),"cvcc-dossier.json");
 }
 download.addEventListener("click",saveProjectJson);
+const historyPanel=document.querySelector("#editor-history");
+const historyEntries=document.querySelector("#history-entries");
+let historyRequest=0;
+function historyNote(text){
+  const note=document.createElement("p");note.textContent=text;return note;
+}
+async function drawHistory(){
+  const request=++historyRequest,part=workArea.dataset.editorPart,id=activeId;
+  if(!historyPanel.open)return;
+  historyEntries.replaceChildren(historyNote("Verlauf wird geladen …"));
+  if(!dossierStore||!id){historyEntries.replaceChildren(historyNote("Der Verlauf ist in diesem Browser nicht verfügbar."));return;}
+  try{
+    await flushDossier();
+    const versions=await dossierStore.listHistory(id,part);
+    if(request!==historyRequest||!historyPanel.open||activeId!==id||workArea.dataset.editorPart!==part)return;
+    historyEntries.replaceChildren(historyNote(versions.length?"Wähle einen früheren Stand. Dein Foto bleibt erhalten.":"Es gibt noch keine früheren Stände."));
+    for(const entry of versions){
+      const button=document.createElement("button");button.type="button";button.dataset.historyVersion=entry.id;
+      const label=document.createElement("span");label.textContent=entry.label;
+      const time=document.createElement("small");time.textContent=new Date(entry.at).toLocaleString("de-CH",{dateStyle:"short",timeStyle:"medium"});
+      button.setAttribute("aria-label",entry.label+" – "+time.textContent+" wiederherstellen");
+      button.append(label,time);button.addEventListener("click",()=>restoreHistory(id,part,entry.id));
+      historyEntries.append(button);
+    }
+  }catch(error){
+    if(request===historyRequest&&historyPanel.open)historyEntries.replaceChildren(historyNote(error.message));
+  }
+}
+historyPanel.addEventListener("toggle",()=>{
+  if(historyPanel.open)void drawHistory();
+  else{++historyRequest;historyEntries.replaceChildren();}
+});
+function currentFormState(part){
+  const section=documents.querySelector(`[data-editor-part="${part}"]`);
+  const scroll=document.querySelector("[data-editor-form-scroll]");
+  const details=new Map([...section?.querySelectorAll("details")??[]].map(el=>[el.querySelector("summary")?.textContent.trim().replace(/\s*\(\d+\)$/,""),el.open]));
+  const tab=section?.querySelector('[data-editor-area-tab][aria-selected="true"]')?.dataset.editorAreaTab;
+  return {top:scroll.scrollTop,details,tab};
+}
+async function restoreHistory(id,part,version){
+  await transition(async()=>{
+    const session=activeSession;
+    if(!session||session.id!==id||part!==workArea.dataset.editorPart)throw new Error("Das Dossier wurde gewechselt.");
+    const snapshot=await dossierStore.readHistory(id,part,version);
+    const next=restoreDocumentHistory(project,part,snapshot);
+    const previous=currentFormState(part);
+    // A restore first writes the current version to history; its changes can
+    // therefore be undone. The active project changes only after commit.
+    session.revision=await dossierStore.save(id,next,session.revision,{historyReason:"Vor Wiederherstellung"});
+    ++loadRevision;++saveSequence;project=next;lastCoverModel=null;setSaveState("saved");render();editorView.show(part);
+    const section=documents.querySelector(`[data-editor-part="${part}"]`);
+    if(previous.tab==="design"){
+      section?.querySelector('[data-editor-area-tab="design"]')?.click();
+      await originalRenderer();await Promise.resolve();
+    }
+    for(const el of section?.querySelectorAll("details")??[]){
+      const key=el.querySelector("summary")?.textContent.trim().replace(/\s*\(\d+\)$/,"");
+      if(previous.details.has(key))el.open=previous.details.get(key);
+    }
+    const scroll=document.querySelector("[data-editor-form-scroll]");
+    scroll.scrollTop=previous.top;updateEditorDownload();
+    announce("Früherer Stand wiederhergestellt. Dein Foto bleibt erhalten.");
+  });
+}
 const newDialog=document.querySelector("#new-dossier-dialog");
 async function startBlankProject(part="cover") {
   await transition(async()=>{
@@ -1170,10 +1257,14 @@ const exportPrint=exportDialog.querySelector("#export-print");
 const exportError=exportDialog.querySelector("#export-error");
 const exportCheck=exportDialog.querySelector("#export-check-label");
 const labels={pdf:["PDF herunterladen","PDF wird erstellt…"],docx:["DOCX herunterladen","DOCX wird erstellt…"]};
-let exportFormat="pdf";
+let exportFormat="pdf",exportScope="dossier",editorExportPart;
+const scopePanel=exportDialog.querySelector("#export-scope");
+const scopePart=exportDialog.querySelector("#export-part"),scopeAll=exportDialog.querySelector("#export-all");
+const exportSaveDraft=exportDialog.querySelector("#export-save-draft");
+const docLabels={cover:"Titelblatt",cv:"Lebenslauf",letter:"Motivationsschreiben"};
 const busy=()=>pdfBusy||nativeBusy;
-function canExport(format) {
-  return !(format==="pdf" ? browserPdf : nativeDocx).disabled;
+function canExport(format,scope=exportScope) {
+  return !!exportAvailability[scope]?.[format];
 }
 function syncExportDialog() {
   if (!exportDialog.open) return;
@@ -1181,8 +1272,15 @@ function syncExportDialog() {
     const next=exportOptions.find(el=>canExport(el.dataset.exportFormat));
     if (next) exportFormat=next.dataset.exportFormat;
   }
+  scopePart.disabled=busy()||!editorExportPart||!preview.querySelector(`[data-document="${editorExportPart}"]`);
+  scopeAll.disabled=busy()||(!canExport("pdf","dossier")&&!canExport("docx","dossier"));
+  scopePart.setAttribute("aria-pressed",String(exportScope!=="dossier"));
+  scopeAll.setAttribute("aria-pressed",String(exportScope==="dossier"));
   exportOptions.forEach(option=>{
     const format=option.dataset.exportFormat;
+    option.querySelector("strong").textContent=exportScope==="dossier"
+      ?format==="pdf"?"Fertiges Dossier (PDF)":"Bearbeitbares Dossier (DOCX)"
+      :format==="pdf"?"PDF-Dokument":"Word-Dokument (DOCX)";
     option.disabled=busy()||!canExport(format);
     option.setAttribute("aria-checked",String(format===exportFormat));
     option.tabIndex=format===exportFormat?0:-1;
@@ -1194,13 +1292,21 @@ function syncExportDialog() {
   exportSubmit.disabled=busy()||!canExport(exportFormat);
   exportSubmit.textContent=labels[exportFormat][(exportFormat==="pdf"?pdfBusy:nativeBusy)?1:0];
   exportClose.disabled=busy();
-  exportPrint.disabled=busy()||print.disabled;
+  exportPrint.disabled=busy()||print.disabled||
+    (exportScope!=="dossier"&&!preview.querySelector(`[data-document="${exportScope}"]`));
+  exportSaveDraft.disabled=busy()||!project;
   exportCheck.textContent=busy() ? "Datei wird erstellt…" : "Hinweise zum Export";
 }
 let exportTrigger=homeDownload;
 function openExport(trigger) {
-  if (homeDownload.disabled||exportDialog.open) return;
+  if(trigger.disabled||exportDialog.open)return;
   exportTrigger=trigger;
+  editorExportPart=trigger===homeDownload?undefined:workArea.dataset.editorPart;
+  scopePanel.hidden=!editorExportPart;
+  scopePart.textContent=docLabels[editorExportPart]??"Dieses Dokument";
+  // Keep the existing full-dossier default for a complete project. For an
+  // imported single document, open directly on that document instead.
+  exportScope=editorExportPart&&!canExport("pdf","dossier")&&!canExport("docx","dossier")?editorExportPart:"dossier";
   exportFormat=canExport("pdf")?"pdf":"docx";
   exportError.hidden=true;
   exportError.textContent="";
@@ -1208,6 +1314,14 @@ function openExport(trigger) {
   syncExportDialog();
 }
 homeDownload.addEventListener("click",()=>openExport(homeDownload));
+function changeExportScope(scope){
+  if(busy())return;
+  exportScope=scope;exportFormat=canExport("pdf")?"pdf":"docx";
+  exportError.hidden=true;exportError.textContent="";syncExportDialog();
+}
+scopePart.addEventListener("click",()=>changeExportScope(editorExportPart));
+scopeAll.addEventListener("click",()=>changeExportScope("dossier"));
+exportSaveDraft.addEventListener("click",()=>{if(!busy()&&project){saveProjectJson();exportDialog.close();}});
 for (const option of exportOptions) option.addEventListener("click",()=>{
   exportFormat=option.dataset.exportFormat;
   syncExportDialog();
@@ -1237,13 +1351,14 @@ exportDialog.addEventListener("click",event=>{
 exportPrint.addEventListener("click",()=>{
   if (exportPrint.disabled) return;
   exportDialog.close();
-  window.print();
+  requestPrint(exportScope==="dossier"?undefined:exportScope);
 });
-exportSubmit.addEventListener("click",()=>void runExport(exportFormat,true));
-browserPdf.addEventListener("click",()=>void runExport("pdf",false));
-nativeDocx.addEventListener("click",()=>void runExport("docx",false));
-async function runExport(format,fromDialog) {
-  if (busy()||!canExport(format)) return;
+exportSubmit.addEventListener("click",()=>void runExport(exportFormat,true,exportScope));
+browserPdf.addEventListener("click",()=>void runExport("pdf",false,"dossier"));
+nativeDocx.addEventListener("click",()=>void runExport("docx",false,"dossier"));
+async function runExport(format,fromDialog,scope="dossier") {
+  if (busy()||!canExport(format,scope)) return;
+  const part=scope==="dossier"?undefined:scope;
   const selected=project;
   const revision=loadRevision;
   const pdf=format==="pdf";
@@ -1261,19 +1376,28 @@ async function runExport(format,fromDialog) {
     if (pdf) {
       const {renderBrowserPdf}=await import("./browser-pdf.mjs");
       if (selected!==project||revision!==loadRevision) return;
-      blob=await renderBrowserPdf(preview);
+      blob=await renderBrowserPdf(preview,part);
     } else {
       const module=await originalRenderer();
       if (selected!==project||revision!==loadRevision) return;
       await document.fonts.ready;
       if (selected!==project||revision!==loadRevision) return;
-      blob=await module.renderModernSidebarProbe(selected,measureStudioCvRail(preview.querySelector('[data-document="cv"][data-template="studio"]')));
+      let source=selected;
+      if(part){
+        // An imported individual document need not have valid siblings.
+        // Supply private empty siblings only for native model preparation;
+        // the renderer's explicit part scope excludes them from the file.
+        const blank=createBlankModernProject();
+        source={...selected};
+        for(const sibling of ["cover","cv","letter"])if(sibling!==part&&!exportAvailability[sibling].docx)source[sibling]=blank[sibling];
+      }
+      blob=await module.renderModernSidebarProbe(source,measureStudioCvRail(preview.querySelector('[data-document="cv"][data-template="studio"]')),part);
     }
     if (selected!==project||revision!==loadRevision) return;
-    const modern=selected.cover.template==="modern"&&selected.letter.design.template==="modern"&&selected.cv.design.template==="modern";
-    saveDownload(blob,(modern?"cvcc-modern-dossier-beta":"cvcc-dossier-beta")+"."+format);
+    const modern=selected.cover?.template==="modern"&&selected.letter?.design?.template==="modern"&&selected.cv?.design?.template==="modern";
+    saveDownload(blob,(part?docLabels[part].toLowerCase():modern?"cvcc-modern-dossier-beta":"cvcc-dossier-beta")+"."+format);
     announce(pdf?"PDF erstellt. Text ist durchsuchbar und markierbar."
-      :"Word-Dossier erstellt. Das Layout ist noch nicht abgenommen.");
+      :"Word-Datei erstellt. Bitte prüfe die Darstellung vor dem Versenden.");
     success=true;
   } catch (error) {
     if (selected===project&&revision===loadRevision) {
@@ -1298,7 +1422,7 @@ function focusPart(part) {
     return;
   }
   if (part==="cover") refreshCoverTransfer();
-  editorView.show(part);
+  editorView.show(part);updateEditorDownload();
 }
 async function openPart(part) {
   await ready;
@@ -1357,7 +1481,7 @@ ready=(async()=>{
     originalRenderer().then(renderer=>{
       if(loadRevision!==revision||project!==beforeCoverMigration)return;
       const migrated=renderer.migrateStandaloneCoverLayout(project);
-      if(migrated!==project){saveLocal(migrated,"Gespeichertes Dossier geladen.");render();}
+      if(migrated!==project){saveLocal(migrated,"Gespeichertes Dossier geladen.",{recordHistory:false});render();}
     }).catch(()=>{});
   }
   render();

@@ -839,7 +839,7 @@ function addClassicRubricRules(
   return added;
 }
 
-export async function renderModernSidebarProbe(project: Parameters<typeof modernSidebarProbeSnapshot>[0],studioRail?:{topMm:number;heightMm:number}) {
+export async function renderModernSidebarProbe(project: Parameters<typeof modernSidebarProbeSnapshot>[0],studioRail?:{topMm:number;heightMm:number},part?:DocumentPart["id"]) {
   const issues: string[] = [];
   const source = modernSidebarProbeSnapshot(project);
   if (["klassisch","edel","edelDark"].includes(source.cover.template)) {
@@ -3383,6 +3383,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     }
   }
   const blob = await renderDossierDocx(model, {
+    ...(part ? {part} : {}),
     allowUnacceptedModelIssues:sharedSidebar || sharedLetter || !!coverMetrics || citrusRubricRules || briefRubricRules,
     onDecorationFailure: (id) => issues.push(id),
   });
