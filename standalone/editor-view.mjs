@@ -1,9 +1,9 @@
 import {cloneSheet} from "./home-stack.mjs";
 
 const editors={
-  cover:["titelblatt","Lehrstellen-Titelblatt","Deckblatt für deine Bewerbung – Schweiz"],
-  cv:["lebenslauf","Lebenslauf","Dein Lebenslauf für die Lehrstellenbewerbung"],
-  letter:["anschreiben","Motivationsschreiben","Anschreiben für deine Lehrstellenbewerbung"],
+  cover:["titelblatt","Titelblatt","Für deine Lehrstellenbewerbung"],
+  cv:["lebenslauf","Lebenslauf","Für deine Lehrstellenbewerbung"],
+  letter:["anschreiben","Motivationsschreiben","Für deine Lehrstellenbewerbung"],
 };
 const WIDTH=794,HEIGHT=1123;
 
