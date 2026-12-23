@@ -239,3 +239,12 @@
 @media (width<768px) {#editor-history .history-title,#editor-history .history-chevron {display:none}}
 @media (width<400px) {.editor-bar,.editor-toolbar {gap:.25rem}.editor-bar button,#editor-history > summary {padding-inline:.4rem}}
 @media (min-width:768px) {#history-entries {right:1rem}}
+
+/* Confirm a content replacement inline, without another modal. */
+#editor-content-confirm[hidden] {display:none}
+#editor-content-confirm {padding:.75rem;border-top:1px solid var(--color-border);background:var(--color-accent)}
+#editor-content-confirm p {margin:0 0 .625rem;font-size:.8rem;line-height:1.45;color:var(--home-fg)}
+#editor-content-confirm .editor-content-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+#standalone-actions #editor-content-confirm button {justify-content:center;border:1px solid var(--color-border);border-radius:.45rem;background:var(--color-background);font-weight:500}
+#standalone-actions #editor-content-confirm #editor-content-apply {background:var(--home-primary);color:var(--home-primary-ink);border-color:transparent}
+#standalone-actions #editor-content-confirm #editor-content-apply[data-danger] {background:#b91c1c;color:white}

@@ -142,7 +142,7 @@ export async function openDossierStore(storageKey) {
     const tx=db.transaction(["dossiers","photos"],"readonly");
     return hydrate(await request(tx.objectStore("dossiers").get(id)),tx);
   }
-  async function save(id,project,expectedRevision,{select=false,historyReason,recordHistory=true}={}){
+  async function save(id,project,expectedRevision,{select=false,historyReason,recordHistory=true,requireHistoryPart}={}){
     const encoded=await encode(project);
     const tx=db.transaction(["meta","photos","dossiers"],"readwrite"),done=finished(tx);
     try{
@@ -159,6 +159,7 @@ export async function openDossierStore(storageKey) {
       }
       const versions=old&&recordHistory?updateDocumentHistory(old.model,encoded.model,old.history,old.historyBurst,revision,Date.now(),historyReason)
         :{history:old?.history??{},burst:old?.historyBurst??{}};
+      if(requireHistoryPart&&!versions.history[requireHistoryPart]?.some(entry=>entry.id===revision+"-"+requireHistoryPart))throw new Error("Dieser Stand konnte nicht im Verlauf gesichert werden. Der bisherige Inhalt bleibt erhalten.");
       dossiers.put({id,revision,title:old?.title??"",sourceName:old?.sourceName??"",label:titleFor(project),created:old?.created??old?.updated??Date.now(),updated:Date.now(),model:encoded.model,photoRefs:encoded.photoRefs,history:versions.history,historyBurst:versions.burst});
       if(select)tx.objectStore("meta").put(id,"active");
       // Only scan/collect when portrait references actually changed.

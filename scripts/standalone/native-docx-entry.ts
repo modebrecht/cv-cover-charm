@@ -8,7 +8,7 @@ import {paintDefaultCompactMasthead,paintOrbitCompactMasthead,paintCoveCompactMa
 import {recommendedHeaderPatchForTemplate,resolveTemplateChromeOptions} from "../../src/lib/template-chrome";
 import {hasUserStyle,type UserStyledBlock} from "../../src/components/cover/user-style-precedence";
 import {fitScaledCitrusAttachmentHeading} from "./citrus-scaled-cover";
-import {TEMPLATES,type TemplateId} from "../../src/components/cover/types";
+import {TEMPLATES,DEMO_DATA,EMPTY_META,DEFAULT_COVER_BEILAGEN,type TemplateId} from "../../src/components/cover/types";
 import {coverTemplateSlots, ADDITIONAL_TEMPLATE_DEFINITIONS} from "../../src/components/cover/template-slots";
 import {citrusDateRailMm,citrusLanguageRailMm} from "../../standalone/citrus-cv-rails.mjs";
 import {CITRUS_COVER_CARD,CITRUS_LETTER_HEAD,citrusCvHeadStops} from "../../src/lib/citrus-cv-head";
@@ -21,7 +21,7 @@ import {resolveDossierChromeSnapshot} from "../../src/lib/dossier-resolved-chrom
 import {resolveCvPalette} from "../../src/components/cv/cv-paper";
 import {onColorRoles} from "../../src/components/cv/palette";
 import {sidebarPlan,smartNameSize,cvVisualPolicy} from "../../src/components/cv/intelligence";
-import {DEFAULT_CV_PLACEMENTS,CV_DOC_TITLE_DEFAULTS,normalizeCvStructuredRowLayout,resolveCvHeadingRule,cvSectionLayout,cvSectionOrder,isCustomSectionKey} from "../../src/components/cv/types";
+import {DEMO_CV,emptyCv,DEFAULT_CV_PLACEMENTS,CV_DOC_TITLE_DEFAULTS,normalizeCvStructuredRowLayout,resolveCvHeadingRule,cvSectionLayout,cvSectionOrder,isCustomSectionKey} from "../../src/components/cv/types";
 import {resolveCvPhotoPosition} from "../../src/components/cv/photo-place";
 import {dossierPhotoRatio,dossierPhotoCropStyle} from "../../src/lib/dossier-photo";
 import {dossierContactFromCv} from "../../src/lib/dossier-contact-data";
@@ -3396,6 +3396,34 @@ export const standaloneTemplateChoices = [...new Map([...TEMPLATES,...FRESH_TEMP
   .map(({id,name,description})=>({id,name,description}))
   .sort((a,b)=>a.name.localeCompare(b.name,"de",{sensitivity:"base"}));
 
+// Original Main examples, without replacing other documents or media.
+export function replaceStandaloneContent(project:any,part:"cover"|"cv"|"letter",mode:"demo"|"clear") {
+  const current=project?.[part];
+  if(!current || !["demo","clear"].includes(mode))throw new Error("Dieses Dokument ist nicht verfügbar.");
+  const demo=mode==="demo";
+  let data:any;
+  if(part==="cover"){
+    const blank={meta:{...EMPTY_META},hideDefaultEyebrow:true,kicker:"",eyebrow:"",beruf:"",lehrbeginn:"",
+      vorname:"",nachname:"",adresse:"",plzOrt:"",telefon:"",email:"",geburtsdatum:"",
+      lehrbetrieb:"",ansprechperson:"",betriebAdresse:"",ort:"",datum:"",labelKontakt:"",labelEmpfaenger:""};
+    data={...structuredClone(demo?DEMO_DATA:blank),kicker:DEFAULTS.KICKER,
+      showBetriebOnCover:current.data.showBetriebOnCover===true,showBeilagenOnCover:current.data.showBeilagenOnCover!==false,
+      beilagen:[...DEFAULT_COVER_BEILAGEN],foto:current.data.foto??null};
+  }else if(part==="cv"){
+    data=structuredClone(demo?DEMO_CV:emptyCv);
+    data.person={...data.person,foto:current.data.person?.foto??null};
+    // Keep the document's chosen presentation; reset content-created rubrics.
+    if(current.data.person?.nameStyle!==undefined)data.person.nameStyle=structuredClone(current.data.person.nameStyle);
+    for(const key of ["sectionLayouts","referencesSideBySide"])if(current.data[key]!==undefined)data[key]=structuredClone(current.data[key]);
+  }else{
+    data={...structuredClone(demo?DEMO_LETTER:EMPTY_LETTER),
+      ...(demo?{text:completeLetterEditorValue({...DEMO_LETTER,bodyMode:"imported-unified-v1"}).text}:{}),
+      bodyMode:"unified-v1",anrede:"",gruss:"",unterschrift:"",
+      images:structuredClone(current.data.images??[]),beilagen:[...DEFAULT_LETTER_BEILAGEN]};
+  }
+  return {...project,[part]:{...current,data}};
+}
+
 // Pure portable equivalents of the Main editor's typography controls and
 // reset actions. Never clear input text, photos, custom-element contents, or
 // the selected template. Keep shared stationery when resetting a single part.
@@ -3718,7 +3746,7 @@ import {dossierThemeFor,effectiveDossierFont} from "../../src/lib/dossier-theme"
 import {dossierChromePaletteDefaults,dossierChromePaintSlots} from "../../src/lib/dossier-chrome-colors";
 import {dossierHeaderVisualHeightMmForOptions,dossierFooterVisualHeightMmForOptions,effectiveDossierHeaderModeForOptions,hasReducedContinuationHeader} from "../../src/lib/dossier-chrome";
 import {
-  defaultLetterColors,emptyLetterDesign,normalizeLetterMotifOpacity,normalizeLetterSpacingMm,DEFAULT_LETTER_CLOSING_GAP_MM,DEFAULT_LETTER_SIGNATURE_GAP_MM,
+  DEMO_LETTER,EMPTY_LETTER,DEFAULT_LETTER_BEILAGEN,defaultLetterColors,emptyLetterDesign,normalizeLetterMotifOpacity,normalizeLetterSpacingMm,DEFAULT_LETTER_CLOSING_GAP_MM,DEFAULT_LETTER_SIGNATURE_GAP_MM,
 } from "../../src/components/letter/types";
 import {normalizeLetterImageGeometry,LETTER_IMAGE_MAX_TOP_MM,LETTER_IMAGE_DEFAULT_TOP_MM,LETTER_IMAGE_DEFAULT_WIDTH_MM,LETTER_IMAGE_DEFAULT_GAP_MM} from "../../src/components/letter/letter-image-geometry";
 

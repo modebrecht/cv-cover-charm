@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-23",
+  "historySafeReplacement": {
+    "allParts": 3,
+    "screenWidths": [
+      320,
+      390,
+      768,
+      1280
+    ],
+    "cancel": true,
+    "demo": true,
+    "clear": true,
+    "restoreAfterReload": true,
+    "mediaAndDesignRetained": true,
+    "siblingsRetained": true,
+    "oversizeSnapshotAbortsAtomically": true
+  },
+  "units": 23,
+  "scroll": {
+    "control": 78,
+    "templates": 18,
+    "pass": 96
+  },
+  "nativeOriginalDemo": {
+    "pdfPages": 3,
+    "libreOfficeDocxPages": 3,
+    "baselineFormatwiseRasterEqual": true,
+    "existingDesignDifferences": true
+  },
+  "customImageLetter": {
+    "pdfPages": 3,
+    "libreOfficeDocxPages": 4,
+    "baselineFormatwiseRasterEqual": true,
+    "existingIssue": true
+  },
+  "baselineCommit": "299f0ee98ebed9ec494e0e6b3388e0490fdef28b",
+  "baselineIdenticalRasterPages": 13
+}

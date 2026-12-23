@@ -1060,6 +1060,20 @@ function currentFormState(part){
   const tab=section?.querySelector('[data-editor-area-tab][aria-selected="true"]')?.dataset.editorAreaTab;
   return {top:scroll.scrollTop,details,tab};
 }
+async function restoreFormAfterReplacement(part,previous){
+  lastCoverModel=null;render();editorView.show(part);
+  const section=documents.querySelector(`[data-editor-part="${part}"]`);
+  if(previous.tab==="design"){
+    section?.querySelector('[data-editor-area-tab="design"]')?.click();
+    await originalRenderer();await Promise.resolve();
+  }
+  for(const el of section?.querySelectorAll("details")??[]){
+    const key=el.querySelector("summary")?.textContent.trim().replace(/\s*\(\d+\)$/,"");
+    if(previous.details.has(key))el.open=previous.details.get(key);
+  }
+  document.querySelector("[data-editor-form-scroll]").scrollTop=previous.top;
+  updateEditorDownload();
+}
 async function restoreHistory(id,part,version){
   await transition(async()=>{
     const session=activeSession;
@@ -1067,24 +1081,53 @@ async function restoreHistory(id,part,version){
     const snapshot=await dossierStore.readHistory(id,part,version);
     const next=restoreDocumentHistory(project,part,snapshot);
     const previous=currentFormState(part);
-    // A restore first writes the current version to history; its changes can
-    // therefore be undone. The active project changes only after commit.
-    session.revision=await dossierStore.save(id,next,session.revision,{historyReason:"Vor Wiederherstellung"});
-    ++loadRevision;++saveSequence;project=next;lastCoverModel=null;setSaveState("saved");render();editorView.show(part);
-    const section=documents.querySelector(`[data-editor-part="${part}"]`);
-    if(previous.tab==="design"){
-      section?.querySelector('[data-editor-area-tab="design"]')?.click();
-      await originalRenderer();await Promise.resolve();
-    }
-    for(const el of section?.querySelectorAll("details")??[]){
-      const key=el.querySelector("summary")?.textContent.trim().replace(/\s*\(\d+\)$/,"");
-      if(previous.details.has(key))el.open=previous.details.get(key);
-    }
-    const scroll=document.querySelector("[data-editor-form-scroll]");
-    scroll.scrollTop=previous.top;updateEditorDownload();
+    if(JSON.stringify(next)===JSON.stringify(project)){editorView.show(part);return;}
+    session.revision=await dossierStore.save(id,next,session.revision,{historyReason:"Vor Wiederherstellung",requireHistoryPart:part});
+    ++loadRevision;++saveSequence;project=next;setSaveState("saved");
+    await restoreFormAfterReplacement(part,previous);
     announce("Früherer Stand wiederhergestellt. Dein Foto bleibt erhalten.");
   });
 }
+const contentConfirm=document.querySelector("#editor-content-confirm");
+const contentApply=document.querySelector("#editor-content-apply");
+let contentChoice=null;
+function confirmContent(mode){
+  const part=workArea.dataset.editorPart;
+  if(!project?.[part])return;
+  if(!dossierStore||!activeSession){announce("Der Verlauf ist nicht verfügbar. Dein bisheriger Inhalt bleibt erhalten.");return;}
+  const title={cover:"das Titelblatt",cv:"der Lebenslauf",letter:"das Motivationsschreiben"}[part];
+  contentChoice={part,mode,id:activeId};
+  document.querySelector("#editor-content-question").textContent=(mode==="demo"?"Beispieldaten übernehmen?":"Inhalt leeren?")+" Nur "+title+" wird geändert. Gestaltung, Fotos und andere Dokumente bleiben erhalten. Den bisherigen Stand findest du im Verlauf.";
+  contentApply.textContent=mode==="demo"?"Übernehmen":"Leeren";
+  contentApply.toggleAttribute("data-danger",mode==="clear");
+  contentConfirm.hidden=false;
+  contentConfirm.scrollIntoView({block:"nearest",inline:"nearest"});
+}
+document.querySelector("#editor-demo").addEventListener("click",()=>confirmContent("demo"));
+document.querySelector("#editor-clear").addEventListener("click",()=>confirmContent("clear"));
+document.querySelector("#editor-content-cancel").addEventListener("click",()=>{
+  contentConfirm.hidden=true;
+  document.querySelector(contentChoice?.mode==="clear"?"#editor-clear":"#editor-demo").focus({preventScroll:true});
+  contentChoice=null;
+});
+contentApply.addEventListener("click",async()=>{
+  if(contentConfirm.hidden||!contentChoice)return;
+  const {part,mode,id}=contentChoice;
+  contentApply.disabled=true;
+  await transition(async()=>{
+    if(!dossierStore||!activeSession||id!==activeId||part!==workArea.dataset.editorPart)throw new Error("Das Dossier wurde gewechselt.");
+    const module=await originalRenderer(),session=activeSession;
+    const next=module.replaceStandaloneContent(project,part,mode);
+    const previous=currentFormState(part);
+    if(JSON.stringify(next)===JSON.stringify(project)){editorView.show(part);announce("Der Dokumentinhalt ist bereits auf diesem Stand.");return;}
+    session.revision=await dossierStore.save(id,next,session.revision,{historyReason:mode==="demo"?"Vor Beispieldaten":"Vor dem Leeren",requireHistoryPart:part});
+    ++loadRevision;++saveSequence;project=next;setSaveState("saved");
+    await restoreFormAfterReplacement(part,previous);
+    announce(mode==="demo"?"Beispieldaten übernommen.":"Dokumentinhalt geleert.");
+  });
+  contentApply.disabled=false;contentConfirm.hidden=true;contentChoice=null;
+  document.querySelector("#editor-menu").focus({preventScroll:true});
+});
 const newDialog=document.querySelector("#new-dossier-dialog");
 async function startBlankProject(part="cover") {
   await transition(async()=>{
