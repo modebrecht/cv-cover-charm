@@ -1392,3 +1392,11 @@ Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textposit
 - Prüfer: `test-pastell-cv-reference.mjs`, `test-brief-cv.mjs` (Vorlage `pastell`, Standard/Lang, Kontakt/Kompakt, `CV_PASTELL_TIMES=1`), `check-pastell-cv-exports.py`.
 
 **105/117 nutzbare Teile (89,7 %), 35/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Sonne Titelblatt.
+
+### Sonne (sonne): Titelblatt
+
+- Originale 50/50-Flächen in Gelb und Dunkelgrau, dunkler Kreis hinter dem runden Foto bzw. den Initialen, ursprüngliche Textrollen, Farben und Ankerfluss. Das Titelblatt nutzt die gespeicherten Dekorationen und das vorhandene native Exportprofil statt eines neuen Designs.
+- Main-Web ↔ Standalone-Web: 32/32 Text-/Fotorahmen innerhalb 2 mm (max. 0,10 mm), Foto/Initialen, Sans, 390/1280 px; zehn Farbpositionen je Ansicht identisch. Standalone-Web ↔ editierbares DOCX: 27/27 Textanker innerhalb 2 mm (max. 1,28 mm), Farbproben Webdruck/Direkt-PDF/DOCX/Wiederöffnung max. 1 RGB-Kanalwert. Beide Dossiers behalten drei Seiten und identische Textpositionen nach LibreOffice-Speichern/Wiederöffnen. Visueller Vergleich, Rahmen-/Horizont-Titelblattexporte und 14 Modultests bestanden. Word Desktop, weitere Schrift-/Gestaltungsvarianten und vollständige Editorregression offen. Kein Deployment.
+- Prüfer: `test-sonne-cover-reference.mjs`, `test-brief-cover.mjs` (Vorlage `sonne`, Foto/Initialen), `check-sonne-cover-exports.py`.
+
+**106/117 nutzbare Teile (90,6 %), 35/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Sonne Motivationsschreiben.
