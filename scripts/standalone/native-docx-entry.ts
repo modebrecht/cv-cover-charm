@@ -2890,6 +2890,113 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       }
     }
   }
+  // The first line of Warm 2's centered hero is regular-weight text;
+  // only the occupation on the second line is bold in the browser.
+  if(source.cover.template==="warm2" && coverMetrics?.blocks.beruf?.lines===2) {
+    const title=source.cover.blocks.find(b=>b.id==="beruf");
+    const frame=model.cover.blocks.find(b=>b.id==="cover.profession.frame");
+    if(title?.kind==="text" && title.lines.length===2 && typeof title.lines[0]==="string" &&
+        !hasUserStyle(title,"weight") && !hasUserStyle(title,"tracking") &&
+        frame?.kind==="paragraph-frame" && frame.paragraphs.length===1) {
+      const run=frame.paragraphs[0].runs[0];
+      if(run?.text===title.lines[0] && frame.paragraphs[0].align==="center")
+        run.style={...run.style,bold:title.style.weight>=600,trackingPt:title.style.tracking*run.style.sizePt};
+    }
+  }
+  // Stock compact Classic profiles share a left portrait and a browser
+  // contact grid. Their former contact masthead reserves must not survive
+  // in the compact native story. Keep the continuation in ordinary Word flow.
+  if (plainCv && ["warm2","serioes","human","aurora","freundlich","orbit","sonne"].includes(plainCv.template) &&
+      plainCv.chromePages[0].geometry.effectiveHeaderMode==="compact" &&
+      plainCv.chromePages[1].geometry.effectiveHeaderMode==="compact" &&
+      ["compact","none"].includes(plainCv.chromePages[0].geometry.effectiveFooterMode) &&
+      plainCv.mainText.topMm>=plainCv.continuationGeometry.mainText.topMm &&
+      !plainCv.chromePages[0].chrome.headerDifferentFirstPage && !plainCv.chromePages[0].chrome.borderEnabled &&
+      !plainCv.chromePages[0].chromeContent.headerTitle && !plainCv.chromePages[0].chromeContent.headerText &&
+      !plainCv.chromePages[0].chromeContent.footerTitle && !plainCv.chromePages[0].chromeContent.footerText &&
+      !source.settings.margins?.cv && source.settings.cvContinuationTopMarginMm===undefined &&
+      !Object.keys(source.settings.fieldStyles??{}).some(id=>id.startsWith("cv.")) && !Object.keys(source.cv.elementStyles??{}).length) {
+    const opening=plainCv.chromePages[0];
+    const frame=plainCv.template==="warm2" ? cv.headerShapes?.filter(shape=>shape.id.startsWith("cv.artwork.motif.") && shape.heightMm>250) : undefined;
+    matchNativePlainStationeryPaint(cv,{...opening,paper:plainCv.palette.paper,humanMotifs:plainCv.humanMotifs},true);
+    if(frame?.length) cv.headerShapes?.push(...frame.map(shape=>({...shape,paintLayer:2})));
+    cv.page.margins.bottom=plainCv.mainText.bottom;
+    cv.page.footerDistanceMm=0;
+    applyFlowPageTops(cv,{firstMm:plainCv.mainText.topMm,continuationMm:plainCv.continuationGeometry.mainText.topMm});
+    const photo=cv.blocks.find(b=>b.id==="cv.person.photo");
+    const title=cv.blocks.find(b=>b.id==="cv.documentTitle");
+    const name=cv.blocks.find(b=>b.id==="cv.person.name");
+    const person=cv.blocks.find(b=>b.id==="cv.section.person");
+    const grid=person?.kind==="section" && person.blocks.find(b=>b.id==="cv.person.contact");
+    const pairs=[...plainCv.briefContactRows,...plainCv.briefPersonalRows];
+    const ctx=document.createElement("canvas").getContext("2d");
+    if (plainCv.bodyScale===1 && plainCv.headingScale===1 && plainCv.sectionGap==null &&
+        source.cv.design.font==="sans" && !plainCv.rubric.pill && !plainCv.rubric.horizontalOverride &&
+        !plainCv.rubric.contentIndentOverride && !Object.values(plainCv.sectionTitle).some(v=>v!=null) &&
+        !source.cv.design.useElements && plainCv.personalInfoAligned && plainCv.contactVisible &&
+        !source.cv.data.person.untertitel && photo?.kind==="image" && photo.placement==="left" &&
+        plainCv.photo.shape==="portrait" && !plainCv.photo.borderWidth && grid?.kind==="table" &&
+        grid.widthMm && grid.decoration && !grid.position && ctx && pairs.length===grid.rows.length &&
+        pairs.every(([l,r])=>l && r && l.length<40 && r.length<60 && !/[\r\n\t]/.test(l+r))) {
+      photo.widthMm=plainCv.photo.width;photo.gapMm=plainCv.photo.gapMm;photo.verticalWrapGapMm=.6;
+      const faceDensity=["aurora","orbit"].includes(plainCv.template)?.995:.9;
+      if(title?.kind==="paragraph" && !Object.values(plainCv.docTitleStyle??{}).some(v=>v!=null) &&
+          plainCv.titleSizePx===CV_DOC_TITLE_DEFAULTS.fontSizePx && plainCv.titleGapPx===CV_DOC_TITLE_DEFAULTS.marginBottomPx) {
+        const size=plainCv.titleSizePx*.75*faceDensity;
+        const oldSize=title.runs[0]?.style.sizePt??size;
+        // Keep the measured native paragraph advance while matching the
+        // source title's grey uppercase role and tracking.
+        for(const run of title.runs)run.style={...run.style,sizePt:size,color:"777777",allCaps:true,trackingPt:size*.16};
+        title.lineHeight=(title.lineHeight??1)*oldSize/size;
+      }
+      if(name?.kind==="paragraph" && !Object.keys(plainCv.nameStyle??{}).length) {
+        for(const run of name.runs)run.style={...run.style,sizePt:plainCv.namePt*faceDensity,color:nativeHex(plainCv.palette.ink,"111111"),trackingPt:-.02*plainCv.namePt*faceDensity};
+        name.lineHeight=1.02;name.afterMm=plainCv.template==="aurora"?.2:plainCv.template==="human"?.05:plainCv.template==="warm2"?.65:plainCv.template==="orbit"?1.2:plainCv.template==="sonne"?2.1:1.7;
+      }
+      ctx.font="10.476pt "+plainCv.font;
+      const track=Math.max(...pairs.map(([left])=>ctx.measureText(left).width*25.4/96))+
+        (["freundlich","sonne"].includes(plainCv.template)?.95:2.25);
+      if(track>12 && track<grid.widthMm*.5) {
+        grid.columnWidthsMm=[track,null];grid.decoration.paddingXMm=0;
+        grid.indentMm=plainCv.photo.width+plainCv.photo.gapMm;
+      }
+      for(const row of walkBlocks([grid]))if(row.kind==="paragraph"){
+        row.beforeMm=0;row.afterMm=0;row.lineHeight=1.15;
+      }
+      grid.afterMm=plainCv.template==="serioes"?3.5:["freundlich","sonne"].includes(plainCv.template)?1.1:plainCv.template==="human"?0:.55;
+      for(const section of cv.blocks) {
+        if(section.kind!=="section"||section===person)continue;
+        for(const row of walkBlocks([section])) {
+          if(row.kind==="table" && !row.position && row.rows.length===1 && row.columnWidthsMm?.[1]===null &&
+             (row.id.endsWith(".dateRail")||row.id.endsWith(".languageRow"))) {
+            const rail=row.id.endsWith(".languageRow")?citrusLanguageRailMm:citrusDateRailMm;
+            row.columnWidthsMm=[rail.label,null];
+            for(const p of row.rows[0].cells[1]??[])if(p.kind==="paragraph")p.indentMm=rail.gap;
+            if(row.id.endsWith(".dateRail") && row.rows[0].cells[1]?.length<=4 &&
+                row.rows[0].cells.flat().every(p=>p.kind==="paragraph" && p.runs.every(r=>r.style.sizePt<=14) &&
+                  p.runs.map(r=>r.text).join("").length<=450 && p.runs.map(r=>r.text).join("").split(/\r?\n/).length<=8))
+              row.rows[0].keepTogether=true;
+          }
+          if(row.kind!=="paragraph"||row.position||row.exactLineHeightPt||row.minimumLineHeightPt)continue;
+          if(row.role==="heading"){
+            const size=["freundlich","sonne"].includes(plainCv.template)?9.45:11.016;
+            for(const run of row.runs)run.style={...run.style,sizePt:size,color:nativeHex(plainCv.palette.accent,"1F2937"),allCaps:plainCv.headingStyle.uppercase,trackingPt:plainCv.template==="freundlich"?0:plainCv.template==="orbit"?.045*size:plainCv.headingStyle.trackingEm*size};
+            row.lineHeight=1.02;
+            row.beforeMm=["cv.section.hobbys","cv.section.staerken","cv.section.referenzen"].includes(section.id)?
+              (["serioes","freundlich","sonne"].includes(plainCv.template)?1.05:.65):1.1;
+            row.afterMm=.45;delete row.bottomRule;delete row.ruleColor;delete row.measuredInlineRule;
+          }else{
+            const dated=["cv.section.schule","cv.section.erfahrung"].includes(section.id);
+            row.lineHeight=dated?(plainCv.template==="serioes"?1.095:1.08):
+              ["cv.section.hobbys","cv.section.staerken"].includes(section.id)?1.12:1.08;
+            row.afterMm=Math.min(.35,row.afterMm);
+            if(row.id.endsWith(".date"))for(const run of row.runs)run.style={...run.style,italic:false,color:nativeHex(plainCv.palette.muted,"5D5D5D")};
+          }
+        }
+      }
+      briefRubricRules=addClassicRubricRules(cv,plainCv)||briefRubricRules;
+    }
+  }
   const blob = await renderDossierDocx(model, {
     allowUnacceptedModelIssues:sharedSidebar || sharedLetter || !!coverMetrics || citrusRubricRules || briefRubricRules,
     onDecorationFailure: (id) => issues.push(id),
