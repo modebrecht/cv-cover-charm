@@ -1,0 +1,57 @@
+{
+  "scope": "Studio 3 compact CV first-page motif only",
+  "toleranceMm": 2,
+  "results": {
+    "compact": {
+      "webAnchorsUnchanged": true,
+      "pixelDiffWeb": {
+        "cover": null,
+        "cv": [
+          484,
+          1,
+          794,
+          218
+        ],
+        "letter": null
+      },
+      "pages": 3,
+      "score": {
+        "web_pdf": {
+          "pass": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "maxMm": 1.72
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "maxMm": 1.92
+        }
+      }
+    },
+    "contact": {
+      "webAnchorsUnchanged": true,
+      "pixelDiffWeb": {
+        "cover": null,
+        "cv": null,
+        "letter": null
+      },
+      "pages": 3,
+      "score": {
+        "web_pdf": {
+          "pass": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "maxMm": 1.571
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "maxMm": 1.752
+        }
+      }
+    }
+  }
+}

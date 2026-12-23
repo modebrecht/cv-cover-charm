@@ -4237,9 +4237,10 @@ export function supportedAuthoredCv(project: Parameters<typeof modernSidebarProb
       ];
       if(index>0)return [];
       const primary=nativeHex(colors.secondary,"1E1E1E");
-      return [{...space,id:"cv.studio3.0",shape:"path",xMm:128,yMm:0,widthMm:82,heightMm:60,paintLayer:1,
-        repeat:"first",path:"M 0 0 L 100 0 L 100 74 L 25 96 C 8 87 0 68 0 46 L 0 0",
-        fill:{color:primary,angleDeg:130,stops:[{offsetPct:0,color:compositeTextColor("FFFFFF",primary,.2)},
+      // Match the clear 64 × 22 mm rectangular corner of the letter.
+      // The user explicitly rejected the angled, rounded compact CV motif.
+      return [{...space,id:"cv.studio3.0",shape:"rect",xMm:146,yMm:0,widthMm:64,heightMm:22,paintLayer:1,
+        repeat:"first",fill:{color:primary,angleDeg:130,stops:[{offsetPct:0,color:compositeTextColor("FFFFFF",primary,.2)},
           {offsetPct:70,color:primary},{offsetPct:100,color:primary}]}}];
     }
     if(mode!=="contact")return studio3CvArt;
