@@ -1690,3 +1690,7 @@ Gemeinsame originale Foto-Werkzeuge für Titelblatt und CV: vier Formen, Rahmen/
 ### Freie CV-Fotoposition (23.12.2026)
 
 CV-Foto folgt der Vorlage oder lässt sich frei in mm, per Maus/Touch und Pfeiltasten verschieben und skalieren; Spiegeln und Positions-Reset wie Main. Originalbild, Ausschnitt, Rahmen und Dossierhistorie bleiben erhalten. Native Word-Anker statt Bild des ganzen Dokuments, nur auf erster CV-Seite. 6/6 lange Dossiers (390/768/1280) plus 2/2 Touch-Exporte, Kantenabweichung ≤0,70 mm; 38/38 gespiegelte Classic-Fotos ≤1,85 mm, alle Seitenzahlen gleich. Der bereits vorher abweichende individuelle gespiegelte CV-Textfluss bleibt in #287 offen; kanonisch 76 Standarddossiers exakt unverändert ≥99,9 %. [QA](qa/standalone-photo-position-2026-12-23.md).
+
+### Bildwerkzeuge im Motivationsschreiben (23.12.2026)
+
+Eigene Bildrubrik für mehrere lokale Bilder, Ersetzen/Entfernen, links/rechts mit Umfluss oder frei, mm-Felder, Maus/Touch und proportionale Skalierung. Native Word-Anker und echte PDF-Ausgaben, keine externen Uploads. 6/6 Standard-Dossiers (3 Seiten) und 2/2 lange 15pt-Dossiers (5 Seiten), 12/12 Bildobjekte innerhalb 2 mm. Legacy-Brief A/B alle fünf Web-/PDF-Raster und 33 DOCX-Einträge identisch; 76 Standardfälle unverändert ≥99,9 %. [QA](qa/standalone-letter-images-2026-12-23.md).

@@ -474,13 +474,15 @@ export function paintAuthoredLetter(page,letter) {
     if (!/^data:image\/(?:png|jpe?g|webp);base64,[a-z0-9+/]+=*$/i.test(item.src ?? "")) continue;
     const image=element("img");
     image.src=item.src;
-    image.alt=item.alt ?? "";
+    image.alt=item.alt ?? "";image.dataset.letterFlowImage=item.id;image.dataset.letterImagePlacement=item.box.placement;
     image.style.width=mm(item.box.widthMm);
     if (item.box.placement === "free") {
       Object.assign(image.style,{position:"absolute",left:mm(item.box.xMm),top:mm(item.box.topMm)});
     } else {
       image.style.float=item.box.placement;
-      image.style.margin=`${mm(item.box.topMm)} ${mm(3)} ${mm(3)}`;
+      const explicit=["left","right","free"].includes(item.placement);
+      const gap=explicit?item.box.gapMm:3;
+      image.style.margin=`${mm(item.box.topMm)} ${mm(item.box.placement==="left"?gap:3)} ${mm(gap)} ${mm(item.box.placement==="right"?gap:3)}`;
     }
     text.append(image);
   }

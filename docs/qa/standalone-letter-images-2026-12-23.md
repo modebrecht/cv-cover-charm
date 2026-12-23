@@ -1,0 +1,11 @@
+# Standalone – Bilder im Motivationsschreiben (#284)
+
+Eigene einklappbare Rubrik Bilder: lokal hinzufügen, ersetzen und entfernen; mehrere Bilder. Links/Rechts mit Textumfluss oder frei; X/oben/Breite/Textabstand in mm, einschliesslich 0 mm. Vorschau mit Ziehen und proportionalem Resize per Maus/Touch sowie Pfeiltasten. Originale Main-Geometrien werden verwendet; Alt-Side/X-Werte werden beim Export normalisiert, nicht im gespeicherten JSON überschrieben. Eine fehlerhafte Datei oder ein Dossierwechsel während des Dateilesens verändert keine bestehenden Bilder.
+
+Freie Bilder sind echte editierbare Word-Bildanker ohne Textumfluss am gemessenen physischen Ort, nur auf erster Briefseite. Linke/rechte Bilder bleiben native Wrap-Bilder; expliziter Textabstand wirkt in der Web-Float-Geometrie und Word. Bestehende Legacy-Float-Ränder bleiben unverändert. Frei platzierte Bilder ausserhalb der ersten A4-Seite werden nicht still abgeschnitten.
+
+**Abnahme:** drei UI-Breiten 390/768/1280, echte Touch- und Mausbewegung/Resize, Einfügen/Ersetzen/Entfernen mehrerer Bilder, korrupte lokale Datei, 0 und 6 mm Textabstand, JSON-Reimport (390), Reload (alle), kein ausgehender Request. 6/6 vollständige Dossiers mit identischen 3 Seiten, zusätzlich zwei lange 15-pt-Briefe mit 3 Briefseiten (gesamtes Dossier 5 Seiten in allen Formaten). 12/12 Bildobjekte innerhalb 2 mm gegenüber Web (PDF max 0,272 mm; LibreOffice-DOCX max 2,0 mm); jeder freie native Anker wrapNone, jeder Flow-Anker normaler Umfluss. Kein auf Folgeseiten wiederholtes Bild im Web. 90/90 Scrollchecks und 41/41 Unit-Tests.
+
+**Legacy-Regression:** identisches importiertes langes 15-pt-Dossier mit rechtem Altbild (top60, width34, gap4) vorher/nachher: alle fünf Web-Raster, fünf PDF-Raster und alle 33 DOCX-ZIP-Einträge byte-identisch. 76 kompakte/Kontakt-Standardfälle exakt unverändert je Einzelanker: 100/100/100 % und 100/99,95/99,95 %. Microsoft Word Desktop bleibt separat offen. Weitere freie Elemente auf Titelblatt/CV sowie die gemeinsame Mehrbild-Abnahme verbleiben.
+
+[Messdaten](standalone-letter-images-2026-12-23.json). `test-letter-image-tools.mjs` und `score-letter-image-tools.py` (synthetische Bilder, echte PDF/Writer-Ausgaben).

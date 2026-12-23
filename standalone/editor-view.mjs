@@ -8,7 +8,7 @@ const editors={
 const WIDTH=794,HEIGHT=1123;
 
 /** Framework-free editor shell. The scaled copies never participate in export or measurement. */
-export function connectEditorView({preview,workArea,theme,onPart,onDownload,onImport,onCvPhotoPosition}) {
+export function connectEditorView({preview,workArea,theme,onPart,onDownload,onImport,onCvPhotoPosition,onLetterImagePosition}) {
   const bar=workArea.querySelector(".editor-bar");
   const home=bar.querySelector("#editor-home");
   const toggle=bar.querySelector("#editor-form-toggle");
@@ -75,6 +75,13 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
         clip.append(...photo.childNodes);photo.append(clip);photo.style.overflow="visible";
         const handle=document.createElement("button");handle.type="button";handle.className="photo-resize-handle";handle.setAttribute("aria-label","Fotobreite ändern");photo.append(handle);
       }
+      if(part==="letter"&&onLetterImagePosition)for(const img of copy.querySelectorAll("img[data-letter-flow-image]")){
+        const box=document.createElement("div");box.className="letter-image-editor-box";box.dataset.letterImageEditor=img.dataset.letterFlowImage;box.dataset.placement=img.dataset.letterImagePlacement;
+        box.style.cssText=img.style.cssText;if(box.dataset.placement!=="free")box.style.position="relative";
+        box.tabIndex=0;box.setAttribute("role","button");box.setAttribute("aria-label","Bild verschieben");
+        img.replaceWith(box);img.removeAttribute("style");img.draggable=false;
+        const handle=document.createElement("button");handle.type="button";handle.className="letter-image-resize";handle.setAttribute("aria-label","Bildbreite ändern");box.append(img,handle);
+      }
       area.append(copy);
       wrapper.append(area);
       const width=source.offsetWidth;
@@ -124,6 +131,43 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
     e.preventDefault();const box=physicalPhoto(photo);
     if(e.target.closest(".photo-resize-handle"))onCvPhotoPosition({width:box.width+(d[0]||d[1])});
     else onCvPhotoPosition({x:box.x+d[0],y:box.y+d[1]});
+  });
+  function letterPhysical(box){
+    const page=box.closest('[data-document="letter"]'),region=box.closest('[data-letter-region="text"]'),p=page.getBoundingClientRect(),r=region.getBoundingClientRect(),b=box.getBoundingClientRect(),k=210/p.width;
+    return {x:(b.x-r.x)*k,y:(b.y-r.y)*k,width:b.width*k,contentWidth:r.width*k,k,placement:box.dataset.placement};
+  }
+  let letterGesture=null;
+  sheets.addEventListener("pointerdown",e=>{
+    const box=e.target.closest("[data-letter-image-editor]");if(!box||part!=="letter"||!onLetterImagePosition||e.button!==0)return;
+    e.preventDefault();e.stopPropagation();box.focus({preventScroll:true});
+    const start=letterPhysical(box);
+    letterGesture={box,start,resize:!!e.target.closest(".letter-image-resize"),pointer:e.pointerId,x:e.clientX,y:e.clientY,patch:null};
+    box.setPointerCapture?.(e.pointerId);
+  });
+  sheets.addEventListener("pointermove",e=>{
+    const g=letterGesture;if(!g||g.pointer!==e.pointerId)return;
+    const dx=(e.clientX-g.x)*g.start.k,dy=(e.clientY-g.y)*g.start.k,s=g.start;
+    if(g.resize){
+      const max=Math.min(78,s.placement==="free"?s.contentWidth-s.x:s.contentWidth-12);
+      const w=Math.max(16,Math.min(max,s.width+(s.placement==="right"?-dx:dx)));
+      g.patch={widthMm:w};g.box.style.width=w*100/210+"cqw";
+    }else{
+      const x=Math.max(0,Math.min(s.contentWidth-s.width,s.x+dx)),y=Math.max(0,Math.min(150,s.y+dy));
+      g.patch={placement:"free",xMm:x,topMm:y};
+      Object.assign(g.box.style,{position:"absolute",float:"none",margin:"0",left:x*100/210+"cqw",top:y*100/210+"cqw"});
+    }
+  });
+  sheets.addEventListener("pointerup",e=>{
+    const g=letterGesture;if(!g||g.pointer!==e.pointerId)return;letterGesture=null;
+    if(g.patch)onLetterImagePosition(g.box.dataset.letterImageEditor,g.patch);else sync();
+  });
+  sheets.addEventListener("pointercancel",e=>{if(letterGesture?.pointer===e.pointerId){letterGesture=null;sync();}});
+  sheets.addEventListener("keydown",e=>{
+    const box=e.target.closest("[data-letter-image-editor]");if(!box||part!=="letter"||!onLetterImagePosition)return;
+    const step=e.shiftKey?.5:2,deltas={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]},d=deltas[e.key];if(!d)return;
+    e.preventDefault();const b=letterPhysical(box);
+    const patch=e.target.closest(".letter-image-resize")?{widthMm:b.width+(d[0]||d[1])}:{placement:"free",xMm:b.x+d[0],topMm:b.y+d[1]};
+    onLetterImagePosition(box.dataset.letterImageEditor,patch);
   });
   function setPanel(open) {
     toggle.setAttribute("aria-expanded",String(open));

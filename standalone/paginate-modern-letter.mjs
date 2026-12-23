@@ -21,6 +21,14 @@ export function paginateModernLetter(page, limit) {
       if(rects[i].some(a=>rects[j].some(b=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>2)))
         throw new Error("Die Adress- oder Briefkopfzeilen überlappen. Ändere die Schriftgrösse oder die Position der Firma.");
   }
+  // Free images must remain wholly on page 1. Absolute positioning does
+  // not contribute to the flow height, so reject an off-paper picture explicitly.
+  const bounds=page.getBoundingClientRect(),a4Bottom=bounds.top+bounds.width*297/210;
+  for(const img of page.querySelectorAll('[data-letter-image-placement="free"]')){
+    const r=img.getBoundingClientRect();
+    if(r.left<bounds.left-1||r.right>bounds.right+1||r.top<bounds.top-1||r.bottom>a4Bottom+1)
+      throw new Error("Ein frei platziertes Bild liegt ausserhalb der ersten Briefseite. Verschiebe oder verkleinere es.");
+  }
   if (fits(page,limit)) return [page];
   const original = page.querySelector('[data-letter-region="text"]');
   const body = bodyOf(page);
@@ -32,7 +40,7 @@ export function paginateModernLetter(page, limit) {
   // Refuse arbitrary inline/nested images rather than duplicating or clipping.
   const pictures = [...original.querySelectorAll("img")];
   if (pictures.some(img => img.parentElement !== original ||
-      !["left","right"].includes(getComputedStyle(img).float)))
+      !(["left","right"].includes(getComputedStyle(img).float)||img.dataset.letterImagePlacement==="free")))
     throw new Error("Dieses Brieflayout lässt sich nicht automatisch aufteilen. Nutze «Drucken».");
   const paragraphs = [...body.children];
   if (!paragraphs.length) throw new Error("Der Briefkopf ist zu hoch für eine A4-Seite.");
@@ -238,6 +246,11 @@ export async function measureContactHeaders(preview) {
     const photo=cvPages[0]?.querySelector('img[alt="Bewerbungsfoto"]')?.parentElement;
     if(photo){const page=cvPages[0].getBoundingClientRect(),r=photo.getBoundingClientRect(),k=210/page.width;
       result.cvPhoto={x:(r.x-page.x)*k,y:(r.y-page.y)*k,w:r.width*k,h:r.height*k};}
+    const opening=[...frame.children].find(page=>page.dataset.document==="letter");
+    if(opening){const page=opening.getBoundingClientRect(),k=210/page.width;
+      result.letterImages=[...opening.querySelectorAll('[data-letter-flow-image]')].map(img=>{
+        const r=img.getBoundingClientRect();return {id:img.dataset.letterFlowImage,x:(r.x-page.x)*k,y:(r.y-page.y)*k,w:r.width*k,h:r.height*k};
+      });}
     result.cvFlow=cvPages.map(page=>{
       const b=page.getBoundingClientRect(),k=210/b.width;
       const read=el=>{

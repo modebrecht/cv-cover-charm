@@ -859,7 +859,7 @@ type LetterRoleWitness={region:{x:number;y:number;w:number;h:number;bottomMm?:nu
 type ContactHeaderBox={x:number;y:number;w:number;h:number;fontSizePt:number;lineHeightPt:number;text:string;rows:string[]};
 type CvMeasuredStory={left:number;right:number;top:number;bottom:number;rubrics:{key:string;rows:{index:number;title:string}[]}[]};
 type CvMeasuredFlow={main:CvMeasuredStory|null;side:CvMeasuredStory|null}[];
-type ContactHeaderWitness=Partial<Record<"cv"|"letter",(ContactHeaderBox|null)[]>> & {cvSeam?:{key:string;index:number;titles:string[];whole?:boolean;heading?:string};sidebarSeam?:{key:string;lastRow:number;lastEnd:number;nextEnd:number};cvFlow?:CvMeasuredFlow;cvPhoto?:{x:number;y:number;w:number;h:number}};
+type ContactHeaderWitness=Partial<Record<"cv"|"letter",(ContactHeaderBox|null)[]>> & {cvSeam?:{key:string;index:number;titles:string[];whole?:boolean;heading?:string};sidebarSeam?:{key:string;lastRow:number;lastEnd:number;nextEnd:number};cvFlow?:CvMeasuredFlow;cvPhoto?:{x:number;y:number;w:number;h:number};letterImages?:{id:string;x:number;y:number;w:number;h:number}[]};
 function customHeaderGeometry(o:ReturnType<typeof normalizeDossierChromeState>["shared"]){
   return !!o.headerDifferentFirstPage||!!o.headerContentOffsetYMm||(o.headerMode==="compact"?![4,12].includes(o.headerGapMm??12):(o.headerGapMm??12)!==12)||(o.headerHeightMm!=null&&o.headerHeightMm!==(o.headerMode==="compact"?4:o.headerTextLayout==="inline"?26:32));
 }
@@ -872,7 +872,7 @@ export function needsStandaloneContactHeaders(project:any):boolean {
   const c=standaloneChromeState(project);
   const raw=project.cv?.portableState;
   const customAutoSide=raw?.photoPlacement?.mode==="right"||raw?.photoPlacement?.mode==="left"||raw?.infoPosition==="mirrored"||raw?.mirrored===true;
-  return !!customAutoSide || !!normalizeDossierPageMarginsState(project.pageMargins).cv || project.cv?.portableState?.continuationTopMarginMm!=null || project.cv?.portableState?.continuationGapMm!=null || (c.sync?customContactHeader(c.shared)||customFooterGeometry(c.shared):customContactHeader(c.cv)||customContactHeader(c.letter)||customFooterGeometry(c.cv)||customFooterGeometry(c.letter));
+  return !!project.letter?.data?.images?.some((i:any)=>["left","right","free"].includes(i.placement)) || !!customAutoSide || !!normalizeDossierPageMarginsState(project.pageMargins).cv || project.cv?.portableState?.continuationTopMarginMm!=null || project.cv?.portableState?.continuationGapMm!=null || (c.sync?customContactHeader(c.shared)||customFooterGeometry(c.shared):customContactHeader(c.cv)||customContactHeader(c.letter)||customFooterGeometry(c.cv)||customFooterGeometry(c.letter));
 }
 function projectCustomContactHeader(part:DocumentPart,opening:any,witnesses:(ContactHeaderBox|null)[]|undefined,force=false) {
   const o=opening.chrome;
@@ -1317,6 +1317,9 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     !Object.keys(source.cv.elementStyles ?? {}).length &&
     !Object.keys(source.settings.fieldStyles ?? {}).some(id=>id.startsWith("cv."));
   const letter=modernAuthoredLetter(project);
+  if(letter)source.letter.data={...source.letter.data,images:letter.images.map(image=>{
+    const box=image.box;return {...image,widthMm:box.widthMm,topMm:box.topMm,gapMm:box.gapMm,side:box.side,xMm:box.placement==="free"?box.xMm:undefined};
+  })};
   const ordinaryContactLetter=letter?.geometry.effectiveHeaderMode==="contact" &&
     !letter.chrome.letterRecipientOffsetYMm && !letter.chrome.headerContentOffsetYMm &&
     !letter.chromeContent.headerTitle && !letter.chromeContent.headerText &&
@@ -4570,6 +4573,26 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     }
   }
 
+  if(letter&&(!part||part==="letter")){
+    for(const input of letter.images){
+      const box=input.box,explicit=["left","right","free"].includes((input as any).placement);
+      const picture=walkBlocks(model.letter.blocks).find(b=>b.kind==="image"&&b.id==="letter.image:"+input.id);
+      if(picture?.kind!=="image"||!explicit)continue;
+      if(box.placement==="free"){
+        const measured=contactHeaderWitness?.letterImages?.find(i=>i.id===input.id);
+        if(!measured||measured.x<0||measured.y<0||measured.x+measured.w>210.1||measured.y+measured.h>297.1)
+          throw Error("Das frei platzierte Bild liegt nicht vollständig auf der ersten Briefseite. Verschiebe es auf das Blatt.");
+        Object.assign(picture,{placement:"free",coordinateOrigin:"page",wrapMode:"none",xMm:measured.x,yMm:measured.y,widthMm:measured.w,maxHeightMm:297,gapMm:0});
+        delete picture.leftInsetMm;delete picture.rightInsetMm;delete picture.letterWrapTopMm;
+      }else{
+        // Explicit image controls own both the horizontal text gutter and
+        // the top reserve; the historic outer 3 mm remains unchanged.
+        picture.placement=box.placement;picture.widthMm=box.widthMm;picture.gapMm=box.gapMm;picture.letterWrapTopMm=box.topMm;
+        if(box.placement==="left"){picture.leftInsetMm=3;delete picture.rightInsetMm;}
+        else{picture.rightInsetMm=3;delete picture.leftInsetMm;}
+      }
+    }
+  }
   if(freeCvPhoto&&(!part||part==="cv")){
     const {style,physicalX,place,source:imageSource}=freeCvPhoto;
     const box={x:physicalX,y:place.yMm,w:place.widthMm,h:place.widthMm*style.ratio};
@@ -5080,7 +5103,7 @@ import {dossierHeaderVisualHeightMmForOptions,dossierFooterVisualHeightMmForOpti
 import {
   DEMO_LETTER,EMPTY_LETTER,DEFAULT_LETTER_BEILAGEN,defaultLetterColors,emptyLetterDesign,normalizeLetterMotifOpacity,normalizeLetterSpacingMm,DEFAULT_LETTER_CLOSING_GAP_MM,DEFAULT_LETTER_SIGNATURE_GAP_MM,
 } from "../../src/components/letter/types";
-import {normalizeLetterImageGeometry,LETTER_IMAGE_MAX_TOP_MM,LETTER_IMAGE_DEFAULT_TOP_MM,LETTER_IMAGE_DEFAULT_WIDTH_MM,LETTER_IMAGE_DEFAULT_GAP_MM} from "../../src/components/letter/letter-image-geometry";
+import {normalizeLetterImageGeometry,letterImagePlacementPatch,LETTER_IMAGE_MIN_WIDTH_MM,LETTER_IMAGE_MAX_WIDTH_MM,LETTER_IMAGE_MAX_TOP_MM,LETTER_IMAGE_DEFAULT_TOP_MM,LETTER_IMAGE_DEFAULT_WIDTH_MM,LETTER_IMAGE_DEFAULT_GAP_MM} from "../../src/components/letter/letter-image-geometry";
 
 /** Reuse Main's palette and chrome recommendation. Only choose layouts supported here. */
 export function switchStandaloneCvTemplate(
@@ -5131,6 +5154,38 @@ export function transferStandaloneCv(project:CvTransferProject,requested:CvTrans
   const next={...project,cv:{...cv,design,portableState,data:{...cv.data,person},coverFingerprint:coverDraftFingerprint(draft)}};
   if(!supportedAuthoredCv(next))throw Error("Die gewählte Vorlage ist mit dem aktuellen Lebenslauf-Layout noch nicht kompatibel. Deine Daten bleiben erhalten.");
   return next;
+}
+/** Keep the original portable image format and its measured content width. */
+export function standaloneLetterImageSettings(project:any){
+  const letter=modernAuthoredLetter(project);
+  if(!letter)return null;
+  return {width:letter.geometry.content.width,images:letter.images,min:LETTER_IMAGE_MIN_WIDTH_MM,max:LETTER_IMAGE_MAX_WIDTH_MM,maxTop:LETTER_IMAGE_MAX_TOP_MM};
+}
+export function editStandaloneLetterImage(project:any,action:any){
+  const settings=standaloneLetterImageSettings(project);if(!settings||!project.letter?.data)throw Error("Das Motivationsschreiben fehlt.");
+  const original=project.letter.data.images??[],width=settings.width;
+  const validSource=(src:unknown)=>typeof src==="string"&&/^data:image\/(?:png|jpe?g|webp);base64,[a-z0-9+/]+=*$/i.test(src);
+  let images=original;
+  if(action.type==="add"){
+    if(typeof action.id!=="string"||!action.id||original.some((i:any)=>i.id===action.id)||!validSource(action.src))throw Error("Dieses Bild konnte nicht gespeichert werden.");
+    images=[...original,{id:action.id,src:action.src,placement:"right",side:"right",widthMm:LETTER_IMAGE_DEFAULT_WIDTH_MM,topMm:LETTER_IMAGE_DEFAULT_TOP_MM,gapMm:LETTER_IMAGE_DEFAULT_GAP_MM}];
+  }else{
+    const old=original.find((i:any)=>i.id===action.id);
+    if(!old)throw Error("Dieses Bild ist nicht mehr vorhanden.");
+    if(action.type==="remove")images=original.filter((i:any)=>i.id!==action.id);
+    else if(action.type==="replace"){
+      if(!validSource(action.src))throw Error("Dieses Bild konnte nicht gespeichert werden.");
+      images=original.map((i:any)=>i.id===action.id?{...i,src:action.src}:i);
+    }else if(action.type==="geometry"){
+      const p=action.patch??{},current=normalizeLetterImageGeometry(old,width);
+      let next={...old,...letterImagePlacementPatch(old,["left","right","free"].includes(p.placement)?p.placement:current.placement,width)};
+      for(const key of ["xMm","topMm","widthMm","gapMm"])if(typeof p[key]==="number"&&Number.isFinite(p[key]))next[key]=p[key];
+      const g=normalizeLetterImageGeometry(next,width);
+      next={...next,side:g.side,placement:g.placement,widthMm:g.widthMm,topMm:g.topMm,gapMm:g.gapMm,xMm:g.placement==="free"?g.xMm:undefined};
+      images=original.map((i:any)=>i.id===action.id?next:i);
+    }else throw Error("Unbekannte Bildaktion.");
+  }
+  return {...project,letter:{...project.letter,data:{...project.letter.data,images}}};
 }
 /** Main's exact pure transfer rules, applied to the selected local dossier.
  * The standalone catalogue includes all supported migrated template families. */

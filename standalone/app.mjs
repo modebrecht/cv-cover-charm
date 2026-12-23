@@ -272,7 +272,7 @@ function syncLetterFormHints() {
     notice.textContent=readiness.readyToSend?"":"Noch nicht versandbereit: "+readiness.missing.join(", ")+". Du kannst den Entwurf weiterhin bearbeiten und speichern.";
   }).catch(()=>{});
   const filled=keys=>keys.filter(key=>typeof d[key]==="string"&&d[key].trim()).length;
-  const hints={person:`${filled(["absenderName","absenderAdresse","absenderPlzOrt","absenderTelefon","absenderEmail"])} / 5`,employer:`${filled(["empfaengerFirma","empfaengerName","empfaengerAdresse","empfaengerPlzOrt"])} / 4`,attachments:d.showBeilagen!==false?"angezeigt":"ausgeblendet"};
+  const hints={person:`${filled(["absenderName","absenderAdresse","absenderPlzOrt","absenderTelefon","absenderEmail"])} / 5`,employer:`${filled(["empfaengerFirma","empfaengerName","empfaengerAdresse","empfaengerPlzOrt"])} / 4`,images:(d.images?.length??0)+" Bilder",attachments:d.showBeilagen!==false?"angezeigt":"ausgeblendet"};
   for(const [key,value] of Object.entries(hints)){
     const hint=documents.querySelector('[data-letter-form-hint="'+key+'"]');
     if(hint)hint.textContent=value;
@@ -594,6 +594,60 @@ function renderPhotoPicker(part) {
   update();
   group.append(label,picker,note,document.createElement("br"),remove);
   if(hasNativePackage)originalRenderer().then(module=>{if(group.isConnected)drawPhotoStyle(group,part,module);}).catch(()=>{});
+  return group;
+}
+function renderLetterImages(){
+  const group=document.createElement("div");group.id="letter-image-tools";
+  const pending=document.createElement("p");pending.textContent="Bildwerkzeuge werden geladen …";group.append(pending);
+  originalRenderer().then(module=>{
+    if(!group.isConnected)return;
+    const localReads=new Map();
+    const add=document.createElement("button"),addPicker=document.createElement("input"),list=document.createElement("div"),note=document.createElement("small");
+    add.type="button";add.id="letter-image-add";add.textContent="Bild hinzufügen";addPicker.type="file";addPicker.id="letter-image-file";addPicker.accept=PHOTO_TYPES;addPicker.hidden=true;
+    add.addEventListener("click",()=>addPicker.click());note.textContent="JPG, PNG oder WebP. Bilder bleiben in deinem Browser.";
+    const apply=(action,reason)=>{
+      try{const next=module.editStandaloneLetterImage(project,action);if(next===project)return;saveLocal(next,"Bilder im Browser gespeichert.",{historyReason:reason});refreshPreview();draw();}
+      catch(error){announce(error.message);}
+    };
+    function upload(picker,id=null){
+      picker.addEventListener("change",async()=>{
+        const file=picker.files?.[0];picker.value="";if(!file)return;
+        const revision=loadRevision,key=id??"new",token=Symbol();localReads.set(key,token);
+        const valid=()=>loadRevision===revision&&group.isConnected&&localReads.get(key)===token;
+        const task=(async()=>{try{const src=await readLocalPhoto(file);if(valid())apply(id?{type:"replace",id,src}:{type:"add",id:"letter-image-"+newDossierId(),src},"Vor Bildänderung");}
+          catch(error){if(valid())announce(error.message+" Die bisherigen Bilder bleiben erhalten.");}})();
+        pendingPhotoReads.add(task);try{await task;}finally{pendingPhotoReads.delete(task);}
+      });
+    }
+    upload(addPicker);
+    function draw(){
+      const scroller=group.closest("[data-editor-form-scroll]"),top=scroller?.scrollTop??0,active=document.activeElement?.id;
+      list.replaceChildren();const model=module.standaloneLetterImageSettings(project);if(!model)return;
+      if(!model.images.length){const empty=document.createElement("small");empty.textContent="Noch keine Bilder im Brief.";list.append(empty);}
+      model.images.forEach((entry,index)=>{
+        const id=entry.id,box=entry.box,card=document.createElement("div");card.className="letter-image-card";card.dataset.letterImageCard=id;
+        const title=document.createElement("strong"),thumb=document.createElement("img"),actions=document.createElement("div");title.textContent="Bild "+(index+1);thumb.src=entry.src;thumb.alt="Vorschau Bild "+(index+1);thumb.draggable=false;actions.className="letter-image-actions";
+        const replace=document.createElement("button"),remove=document.createElement("button"),picker=document.createElement("input");replace.type=remove.type="button";replace.id="letter-image-replace-"+index;remove.id="letter-image-remove-"+index;replace.textContent="Ersetzen";remove.textContent="Entfernen";picker.type="file";picker.accept=PHOTO_TYPES;picker.hidden=true;
+        replace.addEventListener("click",()=>picker.click());remove.addEventListener("click",()=>{localReads.delete(id);apply({type:"remove",id},"Vor dem Entfernen des Bilds");});upload(picker,id);actions.append(replace,remove,picker);
+        const placement=document.createElement("div");placement.className="photo-style-options";
+        const patch=p=>apply({type:"geometry",id,patch:p},"Vor Bildgestaltung");
+        for(const [value,label] of [["left","Links"],["right","Rechts"],["free","Frei"]]){
+          const button=document.createElement("button");button.type="button";button.id="letter-image-"+index+"-"+value;button.textContent=label;button.setAttribute("aria-pressed",String(box.placement===value));button.addEventListener("click",()=>patch({placement:value}));placement.append(button);
+        }
+        const fields=document.createElement("div");fields.className="photo-position-grid";
+        for(const [name,label,min,max] of [["widthMm","Breite",model.min,Math.min(model.max,model.width-12)],["topMm","Abstand oben",0,model.maxTop],["gapMm","Textabstand",0,12],["xMm","Von links",0,model.width-box.widthMm]]){
+          if(name==="xMm"&&box.placement!=="free"||name==="gapMm"&&box.placement==="free")continue;
+          const lab=document.createElement("label"),cap=document.createElement("span"),f=document.createElement("input");lab.className="margin-control-field";cap.textContent=label+" (mm)";f.type="number";f.min=min;f.max=Math.max(min,max);f.step=.5;f.value=box[name];f.id="letter-image-"+index+"-"+name;f.setAttribute("aria-label",label+" in Millimetern");lab.append(cap,f);fields.append(lab);
+          f.addEventListener("change",()=>{const value=Number(f.value);if(f.value.trim()&&Number.isFinite(value))patch({[name]:value});else f.value=box[name];});
+          f.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();f.blur();}if(e.key==="Escape"){e.preventDefault();f.value=box[name];f.blur();}});
+        }
+        card.append(title,thumb,actions,placement,fields);list.append(card);
+      });
+      if(scroller)scroller.scrollTop=top;
+      if(active?.startsWith("letter-image-"))document.getElementById(active)?.focus({preventScroll:true});
+    }
+    group.replaceChildren(add,addPicker,note,list);group.syncLetterImageTools=draw;draw();
+  }).catch(()=>{pending.textContent="Bildwerkzeuge konnten nicht geladen werden.";});
   return group;
 }
 function drawPhotoStyle(group,part,module){
@@ -1874,7 +1928,7 @@ function render() {
     if(letterGrouped){const warning=document.createElement("p");warning.id="letter-form-page-error";warning.className="letter-form-warning";warning.setAttribute("role","alert");warning.hidden=true;section.append(warning);}
     const cards=grouped ? [["application","Bewerbung"],["employer","Firma / Lehrbetrieb"],
       ["person","Persönliche Angaben"],["photo","Foto"],["attachments","Beilagen"]]
-      : cvGrouped ? [["person","Persönliche Angaben"],["photo","Foto"]] : letterGrouped ? [["brief","Briefinhalt"],["person","Meine Kontaktdaten"],["employer","Firma / Lehrbetrieb"],["attachments","Beilagen"]] : [];
+      : cvGrouped ? [["person","Persönliche Angaben"],["photo","Foto"]] : letterGrouped ? [["brief","Briefinhalt"],["person","Meine Kontaktdaten"],["employer","Firma / Lehrbetrieb"],["images","Bilder"],["attachments","Beilagen"]] : [];
     for (const [key,title] of cards) {
       const card=document.createElement("details");
       card.className="editor-form-card";
@@ -1904,6 +1958,7 @@ function render() {
       groups.attachments.append(realign,note);
     }
     if(letterGrouped){
+      if(hasNativePackage)groups.images.append(renderLetterImages());
       const notice=document.createElement("p");notice.id="letter-form-readiness";notice.className="letter-form-warning";notice.setAttribute("role","status");notice.hidden=true;groups.brief.append(notice);
       const label=document.createElement("label");label.className="cover-visibility";
       const check=document.createElement("input");check.type="checkbox";check.id="letter-showBeilagen";check.checked=project.letter.data.showBeilagen!==false;
@@ -2531,6 +2586,11 @@ const editorView=connectEditorView({preview,workArea,theme,onPart:openPart,
     if(original!==project||revision!==loadRevision||workArea.dataset.editorPart!=="cv")return;
     const next=module.patchStandaloneCvPhotoPlacement(project,patch);if(next===project)return;
     saveLocal(next,"Fotoposition im Browser gespeichert.",{historyReason:"Vor Fotoposition"});refreshPreview();
+  },onLetterImagePosition:async(id,patch)=>{
+    const original=project,revision=loadRevision,module=await originalRenderer();
+    if(original!==project||revision!==loadRevision||workArea.dataset.editorPart!=="letter")return;
+    try{const next=module.editStandaloneLetterImage(project,{type:"geometry",id,patch});saveLocal(next,"Bildposition im Browser gespeichert.",{historyReason:"Vor Bildposition"});refreshPreview();document.querySelector("#letter-image-tools")?.syncLetterImageTools?.();}
+    catch(error){announce(error.message);}
   }});
 connectHomeStack(document.querySelector("[data-dossier-sheet-stack]"),preview,openPart);
 ready=(async()=>{

@@ -1,0 +1,460 @@
+{
+  "physicalExports": [
+    {
+      "case": "test284-letter6b/1280-left",
+      "webLetterPages": 1,
+      "images": [
+        {
+          "id": "letter-image-90ba95806306e21d5b01544518c1e686",
+          "web": [
+            26.996220174816912,
+            118.13843609733048,
+            66.99444838176234,
+            144.80392156862743
+          ],
+          "pdf": [
+            27.154,
+            118.136,
+            66.826,
+            144.584
+          ],
+          "pdf_max_error": 0.22,
+          "docx": [
+            26.977,
+            116.196,
+            67.003,
+            142.997
+          ],
+          "docx_max_error": 1.942
+        }
+      ],
+      "pdfPages": 3,
+      "docxPages": 3,
+      "anchors": [
+        {
+          "id": "letter.image:letter-image-90ba95806306e21d5b01544518c1e686",
+          "wrapNone": false
+        }
+      ]
+    },
+    {
+      "case": "test284-letter6b/1280-mixed",
+      "webLetterPages": 1,
+      "images": [
+        {
+          "id": "letter-image-90ba95806306e21d5b01544518c1e686",
+          "web": [
+            108.99775572879753,
+            66.99858256555633,
+            152.9937396645405,
+            96.32648240018898
+          ],
+          "pdf": [
+            108.967,
+            67.179,
+            152.872,
+            96.272
+          ],
+          "pdf_max_error": 0.18,
+          "docx": [
+            108.967,
+            66.826,
+            153.048,
+            96.272
+          ],
+          "docx_max_error": 0.173
+        },
+        {
+          "id": "letter-image-5275340fffd650b0b2bd7e24293723cd",
+          "web": [
+            150.00059059768483,
+            114.14068036853294,
+            184.00011811953695,
+            136.80427592723834
+          ],
+          "pdf": [
+            150.05,
+            114.081,
+            183.728,
+            136.65
+          ],
+          "pdf_max_error": 0.272,
+          "docx": [
+            149.874,
+            112.141,
+            184.081,
+            135.063
+          ],
+          "docx_max_error": 2.0
+        }
+      ],
+      "pdfPages": 3,
+      "docxPages": 3,
+      "anchors": [
+        {
+          "id": "letter.image:letter-image-90ba95806306e21d5b01544518c1e686",
+          "wrapNone": true
+        },
+        {
+          "id": "letter.image:letter-image-5275340fffd650b0b2bd7e24293723cd",
+          "wrapNone": false
+        }
+      ]
+    },
+    {
+      "case": "test284-letter6b/390-left",
+      "webLetterPages": 1,
+      "images": [
+        {
+          "id": "letter-image-92889c122af454b293d7dcfb71dd5c99",
+          "web": [
+            26.996220174816912,
+            118.13843609733048,
+            66.99444838176234,
+            144.80392156862743
+          ],
+          "pdf": [
+            27.154,
+            118.136,
+            66.826,
+            144.584
+          ],
+          "pdf_max_error": 0.22,
+          "docx": [
+            26.977,
+            116.196,
+            67.003,
+            142.997
+          ],
+          "docx_max_error": 1.942
+        }
+      ],
+      "pdfPages": 3,
+      "docxPages": 3,
+      "anchors": [
+        {
+          "id": "letter.image:letter-image-92889c122af454b293d7dcfb71dd5c99",
+          "wrapNone": false
+        }
+      ]
+    },
+    {
+      "case": "test284-letter6b/390-mixed",
+      "webLetterPages": 1,
+      "images": [
+        {
+          "id": "letter-image-92889c122af454b293d7dcfb71dd5c99",
+          "web": [
+            108.89853531774155,
+            67.09780297661233,
+            152.59685802031655,
+            96.227261989133
+          ],
+          "pdf": [
+            108.967,
+            67.179,
+            152.343,
+            96.096
+          ],
+          "pdf_max_error": 0.254,
+          "docx": [
+            108.791,
+            67.003,
+            152.519,
+            96.272
+          ],
+          "docx_max_error": 0.108
+        },
+        {
+          "id": "letter-image-d0427be671627862001ad1b72b3d6261",
+          "web": [
+            150.00059059768483,
+            114.14068036853294,
+            184.00011811953695,
+            136.80427592723834
+          ],
+          "pdf": [
+            150.05,
+            114.081,
+            183.728,
+            136.65
+          ],
+          "pdf_max_error": 0.272,
+          "docx": [
+            149.874,
+            112.141,
+            184.081,
+            135.063
+          ],
+          "docx_max_error": 2.0
+        }
+      ],
+      "pdfPages": 3,
+      "docxPages": 3,
+      "anchors": [
+        {
+          "id": "letter.image:letter-image-92889c122af454b293d7dcfb71dd5c99",
+          "wrapNone": true
+        },
+        {
+          "id": "letter.image:letter-image-d0427be671627862001ad1b72b3d6261",
+          "wrapNone": false
+        }
+      ]
+    },
+    {
+      "case": "test284-letter6b/768-left",
+      "webLetterPages": 1,
+      "images": [
+        {
+          "id": "letter-image-fa63f4990053166ea4a74688bd2d2715",
+          "web": [
+            26.996220174816912,
+            118.13843609733048,
+            66.99444838176234,
+            144.80392156862743
+          ],
+          "pdf": [
+            27.154,
+            118.136,
+            66.826,
+            144.584
+          ],
+          "pdf_max_error": 0.22,
+          "docx": [
+            26.977,
+            116.196,
+            67.003,
+            142.997
+          ],
+          "docx_max_error": 1.942
+        }
+      ],
+      "pdfPages": 3,
+      "docxPages": 3,
+      "anchors": [
+        {
+          "id": "letter.image:letter-image-fa63f4990053166ea4a74688bd2d2715",
+          "wrapNone": false
+        }
+      ]
+    },
+    {
+      "case": "test284-letter6b/768-mixed",
+      "webLetterPages": 1,
+      "images": [
+        {
+          "id": "letter-image-fa63f4990053166ea4a74688bd2d2715",
+          "web": [
+            108.99775572879753,
+            66.99858256555633,
+            152.9937396645405,
+            96.32648240018898
+          ],
+          "pdf": [
+            108.967,
+            67.179,
+            152.872,
+            96.272
+          ],
+          "pdf_max_error": 0.18,
+          "docx": [
+            108.967,
+            66.826,
+            153.048,
+            96.272
+          ],
+          "docx_max_error": 0.173
+        },
+        {
+          "id": "letter-image-9b3bd4a72367c194ed163801bca5f3f0",
+          "web": [
+            150.00059059768483,
+            114.14068036853294,
+            184.00011811953695,
+            136.80427592723834
+          ],
+          "pdf": [
+            150.05,
+            114.081,
+            183.728,
+            136.65
+          ],
+          "pdf_max_error": 0.272,
+          "docx": [
+            149.874,
+            112.141,
+            184.081,
+            135.063
+          ],
+          "docx_max_error": 2.0
+        }
+      ],
+      "pdfPages": 3,
+      "docxPages": 3,
+      "anchors": [
+        {
+          "id": "letter.image:letter-image-fa63f4990053166ea4a74688bd2d2715",
+          "wrapNone": true
+        },
+        {
+          "id": "letter.image:letter-image-9b3bd4a72367c194ed163801bca5f3f0",
+          "wrapNone": false
+        }
+      ]
+    },
+    {
+      "case": "test284-letter5-long/768-left",
+      "webLetterPages": 3,
+      "images": [
+        {
+          "id": "letter-image-8acfa2882b70008a613c03c772a7fbb6",
+          "web": [
+            26.996220174816912,
+            118.13843609733048,
+            66.99444838176234,
+            144.80392156862743
+          ],
+          "pdf": [
+            27.154,
+            118.136,
+            66.826,
+            144.584
+          ],
+          "pdf_max_error": 0.22,
+          "docx": [
+            26.977,
+            116.196,
+            67.003,
+            142.997
+          ],
+          "docx_max_error": 1.942
+        }
+      ],
+      "pdfPages": 5,
+      "docxPages": 5,
+      "anchors": [
+        {
+          "id": "letter.image:letter-image-8acfa2882b70008a613c03c772a7fbb6",
+          "wrapNone": false
+        }
+      ]
+    },
+    {
+      "case": "test284-letter5-long/768-mixed",
+      "webLetterPages": 3,
+      "images": [
+        {
+          "id": "letter-image-8acfa2882b70008a613c03c772a7fbb6",
+          "web": [
+            103.99539333805811,
+            63.99716513111268,
+            143.99362154500352,
+            90.66265060240963
+          ],
+          "pdf": [
+            104.03,
+            64.005,
+            143.879,
+            90.453
+          ],
+          "pdf_max_error": 0.21,
+          "docx": [
+            103.854,
+            63.829,
+            144.055,
+            90.63
+          ],
+          "docx_max_error": 0.168
+        },
+        {
+          "id": "letter-image-47b8bb5774a516a5875ebb459d68cad5",
+          "web": [
+            150.00059059768483,
+            114.14068036853294,
+            184.00011811953695,
+            136.80427592723834
+          ],
+          "pdf": [
+            150.05,
+            114.081,
+            183.728,
+            136.65
+          ],
+          "pdf_max_error": 0.272,
+          "docx": [
+            149.874,
+            112.141,
+            184.081,
+            135.063
+          ],
+          "docx_max_error": 2.0
+        }
+      ],
+      "pdfPages": 5,
+      "docxPages": 5,
+      "anchors": [
+        {
+          "id": "letter.image:letter-image-8acfa2882b70008a613c03c772a7fbb6",
+          "wrapNone": true
+        },
+        {
+          "id": "letter.image:letter-image-47b8bb5774a516a5875ebb459d68cad5",
+          "wrapNone": false
+        }
+      ]
+    }
+  ],
+  "canonical": {
+    "compact": {
+      "web_pdf": [
+        1938,
+        1938
+      ],
+      "web_docx": [
+        1938,
+        1938
+      ],
+      "pdf_docx": [
+        1938,
+        1938
+      ],
+      "dossiers": 38,
+      "perTemplateExact": true
+    },
+    "contact": {
+      "web_pdf": [
+        1938,
+        1938
+      ],
+      "web_docx": [
+        1937,
+        1938
+      ],
+      "pdf_docx": [
+        1937,
+        1938
+      ],
+      "dossiers": 38,
+      "perTemplateExact": true
+    }
+  },
+  "letterLegacyAB": {
+    "webPages": 5,
+    "sameAllWebImages": true,
+    "sameAllPdfRasterPages": true,
+    "sameAll33DocxEntries": true
+  },
+  "scroll": {
+    "passed": 90,
+    "total": 90
+  },
+  "unit": {
+    "passed": 41,
+    "total": 41
+  },
+  "roundtrip": {
+    "touch390": true,
+    "allWidthsReload": true
+  }
+}

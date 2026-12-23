@@ -76,7 +76,8 @@ export function normalizeLetterImageGeometry(
         : clampLetterImageValue(storedX ?? maxX, 0, maxX);
   const side = xMm + widthMm / 2 < contentWidthMm / 2 ? "left" : "right";
   const topMm = clampLetterImageValue(Number(image.topMm) || 0, 0, LETTER_IMAGE_MAX_TOP_MM);
-  const gapMm = clampLetterImageValue(Number(image.gapMm) || LETTER_IMAGE_DEFAULT_GAP_MM, 0, 12);
+  const gapValue = image.gapMm == null ? NaN : Number(image.gapMm);
+  const gapMm = clampLetterImageValue(Number.isFinite(gapValue) ? gapValue : LETTER_IMAGE_DEFAULT_GAP_MM, 0, 12);
   return {
     placement,
     side,
