@@ -34,9 +34,9 @@ async function loadFont(file: string): Promise<string> {
 }
 
 /** Register the locally bundled Cabin family on one jsPDF instance. */
-export async function registerCabinPdfFonts(pdf: JsPdf): Promise<void> {
+export async function registerCabinPdfFonts(pdf: JsPdf, readFont = loadFont): Promise<void> {
   const fonts = await Promise.all(
-    CABIN_FILES.map(async ({ file, style }) => ({ file, style, data: await loadFont(file) })),
+    CABIN_FILES.map(async ({ file, style }) => ({ file, style, data: await readFont(file) })),
   );
   for (const { file, style, data } of fonts) {
     pdf.addFileToVFS(file, data);

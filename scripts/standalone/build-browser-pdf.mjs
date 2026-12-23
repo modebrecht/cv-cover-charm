@@ -9,7 +9,7 @@ const output = resolve(process.argv[2]), meta = output + ".meta.json";
 try {
   const cmd = spawnSync(process.env.ESBUILD_BIN ?? "esbuild", [
     "scripts/standalone/browser-pdf-entry.mjs", "--bundle", "--platform=browser", "--format=esm",
-    "--target=es2022", "--minify", "--metafile=" + meta, "--outfile=" + output,
+    "--target=es2022", "--loader:.ttf=base64", "--define:__CVCC_STANDALONE_PDF__=true", "--minify", "--metafile=" + meta, "--outfile=" + output,
   ], {cwd:root,stdio:"inherit"});
   if (cmd.error) throw cmd.error;
   if (cmd.status !== 0) throw new Error("Browser PDF renderer did not compile.");

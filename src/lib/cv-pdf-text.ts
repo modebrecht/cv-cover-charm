@@ -207,14 +207,16 @@ function unionRects(rects: DOMRect[]): DOMRect {
   return new DOMRect(left, top, right - left, bottom - top);
 }
 
-function drawCvTextLayer(pdf: JsPdf, page: HTMLElement) {
+/** Optional physical crop of a tall source, used by the static exporter. */
+type PdfTextSlice = { from: number; to: number; inset: number; pageHeight: number };
+function drawCvTextLayer(pdf: JsPdf, page: HTMLElement, slice?: PdfTextSlice) {
   const pageRect = page.getBoundingClientRect();
   if (pageRect.width <= 0 || pageRect.height <= 0) {
     throw new Error("Lebenslauf konnte für den PDF-Text nicht vermessen werden");
   }
 
   const mmX = 210 / pageRect.width;
-  const mmY = 297 / pageRect.height;
+  const mmY = 297 / (slice?.pageHeight ?? pageRect.height);
   const walker = document.createTreeWalker(page, NodeFilter.SHOW_TEXT);
   const range = document.createRange();
   let node = walker.nextNode();
@@ -283,7 +285,15 @@ function drawCvTextLayer(pdf: JsPdf, page: HTMLElement) {
 
       for (const fragment of fragments) {
         const x = (fragment.rect.left - pageRect.left) * mmX;
-        const top = (fragment.rect.top - pageRect.top) * mmY;
+        const sourceTop = fragment.rect.top - pageRect.top;
+        // For a sliced page, match only the visible raster crop. The
+        // midpoint avoids duplicate search hits at the whitespace seam.
+        if (slice) {
+          const center = sourceTop + fragment.rect.height / 2;
+          if (center < slice.from || center >= slice.to ||
+              x >= 210 || x + fragment.rect.width * mmX <= 0) continue;
+        }
+        const top = (sourceTop - (slice?.from ?? 0) + (slice?.inset ?? 0)) * mmY;
 
         pdf.setFont(font, fontStyle);
         const ascentRatio = activePdfFontAscentRatio(pdf);
@@ -320,8 +330,8 @@ function drawCvTextLayer(pdf: JsPdf, page: HTMLElement) {
  * PDF-Textebene. Die sichtbare Typografie selbst bleibt Browser-Raster und ist
  * damit identisch zur Vorschau und zum Motivationsschreiben.
  */
-export function addCvTextLayer(pdf: JsPdf, page: HTMLElement) {
-  withRasterTextVisible(() => drawCvTextLayer(pdf, page));
+export function addCvTextLayer(pdf: JsPdf, page: HTMLElement, slice?: PdfTextSlice) {
+  withRasterTextVisible(() => drawCvTextLayer(pdf, page, slice));
 }
 
 function exportRoots(): HTMLElement[] {
@@ -405,4 +415,8 @@ function installJsPdfPlugin() {
   installRasterTextMask();
 }
 
-if (typeof window !== "undefined") installJsPdfPlugin();
+// Static export calls the shared writer explicitly. It has no legacy
+// standalone CV output hook and no need to insert the empty inline mask.
+declare const __CVCC_STANDALONE_PDF__: boolean | undefined;
+if (typeof window !== "undefined" &&
+    (typeof __CVCC_STANDALONE_PDF__ === "undefined" || !__CVCC_STANDALONE_PDF__)) installJsPdfPlugin();

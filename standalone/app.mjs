@@ -55,6 +55,20 @@ const schemas = [
     ["Anrede","anrede"],["Brieftext","text"],["Grussformel","gruss"],["Unterschrift","unterschrift"]]],
 ];
 const preview = document.querySelector("#preview");
+// Keep browser print's document order identical to the direct PDF and
+// Word downloads. Restore the source DOM immediately after printing.
+let prePrintPages;
+window.addEventListener("beforeprint",()=>{
+  if(prePrintPages)return;
+  prePrintPages=[...preview.children];
+  const order=["cover","letter","cv"];
+  for(const kind of order)for(const page of prePrintPages)
+    if(page.dataset.document===kind)preview.append(page);
+});
+window.addEventListener("afterprint",()=>{
+  for(const page of prePrintPages??[])if(page.parentElement===preview)preview.append(page);
+  prePrintPages=undefined;
+});
 const previewNote = document.querySelector("#preview-note");
 const cvPagesNote = document.querySelector("#cv-pages-note");
 const print = document.querySelector("#print");
@@ -926,7 +940,7 @@ async function runExport(format,fromDialog) {
     if (selected!==project||revision!==loadRevision) return;
     const modern=selected.cover.template==="modern"&&selected.letter.design.template==="modern"&&selected.cv.design.template==="modern";
     saveDownload(blob,(modern?"cvcc-modern-dossier-beta":"cvcc-dossier-beta")+"."+format);
-    announce(pdf?"PDF erstellt. Dargestellter Text ist im Direktdownload nicht markierbar."
+    announce(pdf?"PDF erstellt. Text ist durchsuchbar und markierbar."
       :"Word-Dossier erstellt. Das Layout ist noch nicht abgenommen.");
     success=true;
   } catch (error) {

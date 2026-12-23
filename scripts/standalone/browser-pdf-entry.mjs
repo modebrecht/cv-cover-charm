@@ -1,5 +1,15 @@
 import html2canvas from "html2canvas-pro";
 import {jsPDF} from "jspdf";
+import {addCvTextLayer} from "../../src/lib/cv-pdf-text";
+import {registerCabinPdfFonts} from "../../src/lib/pdf-fonts";
+// Build-time bytes from the same bundled, OFL-licensed Cabin family.
+// Do not relax CSP or issue fetches containing document data.
+import cabinRegular from "../../public/fonts/Cabin-Regular.ttf";
+import cabinBold from "../../public/fonts/Cabin-Bold.ttf";
+import cabinItalic from "../../public/fonts/Cabin-Italic.ttf";
+import cabinBoldItalic from "../../public/fonts/Cabin-BoldItalic.ttf";
+const cabinFonts={"Cabin-Regular.ttf":cabinRegular,"Cabin-Bold.ttf":cabinBold,
+  "Cabin-Italic.ttf":cabinItalic,"Cabin-BoldItalic.ttf":cabinBoldItalic};
 
 import {paginateModernCv,createA4MeasureFrame,settleA4Frame,CV_PAGE_LIMIT} from "../../standalone/paginate-modern-cv.mjs";
 
@@ -99,7 +109,10 @@ export async function renderBrowserPdf(preview) {
       return {page,height,slices:height <= a4Height ? [{from:0,to:height,inset:0}]
         : verticalSlices(page,height,a4Height,margin)};
     });
-    const pdf = new jsPDF({unit:"mm", format:"a4", compress:true});
+    const pdf = new jsPDF({unit:"mm", format:"a4", compress:true, putOnlyUsedFonts:true});
+    // Reuse Main's invisible text-layer writer, with fonts embedded at
+    // build time so strict CSP and offline operation remain intact.
+    await registerCabinPdfFonts(pdf,async file=>cabinFonts[file]);
     let hasPage = false;
     for (const {page,height,slices} of jobs) {
       // Small Times text retains noticeably finer detail at 288 dpi. Keep
@@ -119,6 +132,7 @@ export async function renderBrowserPdf(preview) {
           pdf.setFillColor(...color);
           pdf.rect(0,0,210,297,"F");
           pdf.addImage(chunk,"PNG",0,y,210,(to-from)*297/a4Height,undefined,"FAST");
+          addCvTextLayer(pdf,page,{from,to,inset,pageHeight:a4Height});
           chunk.width = chunk.height = 0;
         }
       } finally {
