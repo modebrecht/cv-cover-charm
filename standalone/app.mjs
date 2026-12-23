@@ -548,7 +548,24 @@ function drawTypography(panel,part,module,redraw) {
   });
   card.append(reset);
 }
+// Rebuilding the design controls must not lose the user's position in
+// the template chooser, especially on narrow screens. Restore only after
+// the complete replacement is mounted; focusing a button is scroll-free.
+function captureDesignScroll(panel) {
+  const scroll=panel.closest("[data-editor-form-scroll]");
+  const top=scroll?.scrollTop??0,left=scroll?.scrollLeft??0;
+  const expanded=new Map([...panel.querySelectorAll("details")].map(d=>[d.firstElementChild?.textContent,d.open]));
+  return ()=>{
+    if(!panel.isConnected || panel.hidden || !scroll)return;
+    for(const d of panel.querySelectorAll("details")){
+      const name=d.firstElementChild?.textContent;
+      if(expanded.has(name))d.open=expanded.get(name);
+    }
+    scroll.scrollTop=top;scroll.scrollLeft=left;
+  };
+}
 function drawCvDesign(panel,restoreTemplateFocus=false) {
+  const restoreScroll=captureDesignScroll(panel);
   panel.replaceChildren();
   const templates=document.createElement("div");
   panel.append(templates);
@@ -573,6 +590,7 @@ function drawCvDesign(panel,restoreTemplateFocus=false) {
     error.textContent="Dieses gespeicherte Layout lässt sich noch nicht auf die gewählte Vorlage umstellen. Dein Lebenslauf bleibt unverändert.";
     templates.append(error);
     drawTypography(panel,"cv",module,drawCvDesign);
+    restoreScroll();
   }).catch(()=>{templates.textContent="Vorlagen konnten nicht geladen werden.";});
   const layout=designCard(panel,"Layout","cv-layout-options");
   function toggle(id,text,checked,key,convert) {
@@ -599,6 +617,7 @@ function drawCvDesign(panel,restoreTemplateFocus=false) {
 }
 
 function drawLetterDesign(panel) {
+  const restoreScroll=captureDesignScroll(panel);
   const letter=project.letter;
   const pending=document.createElement("p");
   pending.textContent="Gestaltung wird geladen …";
@@ -612,10 +631,12 @@ function drawLetterDesign(panel) {
       drawLetterDesign(panel);
     });
     drawTypography(panel,"letter",module,drawLetterDesign);
+    restoreScroll();
   }).catch(()=>{pending.textContent="Gestaltung konnte nicht geladen werden.";});
 }
 
 function drawCoverDesign(panel) {
+  const restoreScroll=captureDesignScroll(panel);
   const pending=document.createElement("p");
   pending.textContent="Gestaltung wird geladen …";
   panel.replaceChildren(pending);
@@ -673,7 +694,7 @@ function drawCoverDesign(panel) {
     });
     colors.append(restore);
     drawTypography(panel,"cover",module,drawCoverDesign);
-
+    restoreScroll();
   };
   originalRenderer().then(module=>mount(lastCoverModel?.template===cover.template?lastCoverModel:module.modernAuthoredCover(cover),module))
     .catch(()=>{pending.textContent="Gestaltung konnte nicht geladen werden.";});
@@ -836,6 +857,19 @@ function startBlankProject(part="cover") {
   render();
   focusPart(part);
 }
+document.querySelector("#editor-menu-reset").addEventListener("click",async()=>{
+  const part=workArea.dataset.editorPart;
+  if(!project || !part)return;
+  try{
+    const module=await originalRenderer();
+    if(!project?.[part])return;
+    const next=module.resetStandaloneDesign(project,part);
+    saveLocal(next,"Gestaltung zurückgesetzt. Eingaben bleiben erhalten.");
+    lastCoverModel=null;refreshPreview();
+    const panel=document.querySelector("#"+part+"-panel-design");
+    if(panel && !panel.hidden) ({cover:drawCoverDesign,cv:drawCvDesign,letter:drawLetterDesign})[part](panel);
+  }catch(error){announce(error.message);}
+});
 document.querySelector("#new").addEventListener("click",()=>{
   if (project) newDialog.showModal();
   else startBlankProject();

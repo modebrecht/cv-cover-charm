@@ -1,0 +1,795 @@
+{
+  "baselineMaxJumpPx": 332,
+  "fixedMaxJumpPx": 0,
+  "before": [
+    {
+      "width": 390,
+      "part": "cover",
+      "name": "Studio 3",
+      "before": {
+        "scroll": 257,
+        "x": 42,
+        "y": 408
+      },
+      "after": {
+        "scroll": 0,
+        "x": 42,
+        "y": 665,
+        "active": "true",
+        "focus": true
+      }
+    },
+    {
+      "width": 390,
+      "part": "cover",
+      "name": "Violet Pulse",
+      "before": {
+        "scroll": 305,
+        "x": 252.65625,
+        "y": 408
+      },
+      "after": {
+        "scroll": 0,
+        "x": 252.65625,
+        "y": 713,
+        "active": "true",
+        "focus": true
+      }
+    },
+    {
+      "width": 390,
+      "part": "cv",
+      "name": "Studio 3",
+      "before": {
+        "scroll": 257,
+        "x": 42,
+        "y": 408
+      },
+      "after": {
+        "scroll": 0,
+        "x": 42,
+        "y": 665,
+        "active": "true",
+        "focus": true
+      }
+    },
+    {
+      "width": 390,
+      "part": "cv",
+      "name": "Violet Pulse",
+      "before": {
+        "scroll": 305,
+        "x": 252.65625,
+        "y": 408
+      },
+      "after": {
+        "scroll": 0,
+        "x": 252.65625,
+        "y": 713,
+        "active": "true",
+        "focus": true
+      }
+    },
+    {
+      "width": 390,
+      "part": "letter",
+      "name": "Studio 3",
+      "before": {
+        "scroll": 257,
+        "x": 42,
+        "y": 408
+      },
+      "after": {
+        "scroll": 0,
+        "x": 42,
+        "y": 665,
+        "active": "true",
+        "focus": true
+      }
+    },
+    {
+      "width": 390,
+      "part": "letter",
+      "name": "Violet Pulse",
+      "before": {
+        "scroll": 305,
+        "x": 252.65625,
+        "y": 408
+      },
+      "after": {
+        "scroll": 0,
+        "x": 252.65625,
+        "y": 713,
+        "active": "true",
+        "focus": true
+      }
+    },
+    {
+      "width": 768,
+      "part": "cover",
+      "name": "Studio 3",
+      "before": {
+        "scroll": 280,
+        "x": 27,
+        "y": 412.1875
+      },
+      "after": {
+        "scroll": 0,
+        "x": 27,
+        "y": 692.1875,
+        "active": "true",
+        "focus": true
+      }
+    },
+    {
+      "width": 768,
+      "part": "cover",
+      "name": "Violet Pulse",
+      "before": {
+        "scroll": 332,
+        "x": 201,
+        "y": 408.1875
+      },
+      "after": {
+        "scroll": 0,
+        "x": 201,
+        "y": 740.1875,
+        "active": "true",
+        "focus": true
+      }
+    },
+    {
+      "width": 768,
+      "part": "cv",
+      "name": "Studio 3",
+      "before": {
+        "scroll": 280,
+        "x": 27,
+        "y": 412.1875
+      },
+      "after": {
+        "scroll": 0,
+        "x": 27,
+        "y": 692.1875,
+        "active": "true",
+        "focus": true
+      }
+    },
+    {
+      "width": 768,
+      "part": "cv",
+      "name": "Violet Pulse",
+      "before": {
+        "scroll": 332,
+        "x": 201,
+        "y": 408.1875
+      },
+      "after": {
+        "scroll": 0,
+        "x": 201,
+        "y": 740.1875,
+        "active": "true",
+        "focus": true
+      }
+    },
+    {
+      "width": 768,
+      "part": "letter",
+      "name": "Studio 3",
+      "before": {
+        "scroll": 280,
+        "x": 27,
+        "y": 412.1875
+      },
+      "after": {
+        "scroll": 0,
+        "x": 27,
+        "y": 692.1875,
+        "active": "true",
+        "focus": true
+      }
+    },
+    {
+      "width": 768,
+      "part": "letter",
+      "name": "Violet Pulse",
+      "before": {
+        "scroll": 332,
+        "x": 201,
+        "y": 408.1875
+      },
+      "after": {
+        "scroll": 0,
+        "x": 201,
+        "y": 740.1875,
+        "active": "true",
+        "focus": true
+      }
+    },
+    {
+      "width": 1280,
+      "part": "cover",
+      "name": "Studio 3",
+      "before": {
+        "scroll": 264,
+        "x": 27,
+        "y": 412.1875
+      },
+      "after": {
+        "scroll": 0,
+        "x": 27,
+        "y": 676.1875,
+        "active": "true",
+        "focus": true
+      }
+    },
+    {
+      "width": 1280,
+      "part": "cover",
+      "name": "Violet Pulse",
+      "before": {
+        "scroll": 312,
+        "x": 267.65625,
+        "y": 412.1875
+      },
+      "after": {
+        "scroll": 0,
+        "x": 267.65625,
+        "y": 724.1875,
+        "active": "true",
+        "focus": true
+      }
+    },
+    {
+      "width": 1280,
+      "part": "cv",
+      "name": "Studio 3",
+      "before": {
+        "scroll": 264,
+        "x": 27,
+        "y": 412.1875
+      },
+      "after": {
+        "scroll": 0,
+        "x": 27,
+        "y": 676.1875,
+        "active": "true",
+        "focus": true
+      }
+    },
+    {
+      "width": 1280,
+      "part": "cv",
+      "name": "Violet Pulse",
+      "before": {
+        "scroll": 312,
+        "x": 267.65625,
+        "y": 412.1875
+      },
+      "after": {
+        "scroll": 0,
+        "x": 267.65625,
+        "y": 724.1875,
+        "active": "true",
+        "focus": true
+      }
+    },
+    {
+      "width": 1280,
+      "part": "letter",
+      "name": "Studio 3",
+      "before": {
+        "scroll": 264,
+        "x": 27,
+        "y": 412.1875
+      },
+      "after": {
+        "scroll": 0,
+        "x": 27,
+        "y": 676.1875,
+        "active": "true",
+        "focus": true
+      }
+    },
+    {
+      "width": 1280,
+      "part": "letter",
+      "name": "Violet Pulse",
+      "before": {
+        "scroll": 312,
+        "x": 267.65625,
+        "y": 412.1875
+      },
+      "after": {
+        "scroll": 0,
+        "x": 267.65625,
+        "y": 724.1875,
+        "active": "true",
+        "focus": true
+      }
+    }
+  ],
+  "after": [
+    {
+      "width": 390,
+      "part": "cover",
+      "name": "Studio 3",
+      "before": {
+        "scroll": 257,
+        "x": 42,
+        "y": 408
+      },
+      "after": {
+        "scroll": 257,
+        "x": 42,
+        "y": 408,
+        "active": "true",
+        "focus": true
+      }
+    },
+    {
+      "width": 390,
+      "part": "cover",
+      "name": "Violet Pulse",
+      "before": {
+        "scroll": 305,
+        "x": 252.65625,
+        "y": 408
+      },
+      "after": {
+        "scroll": 305,
+        "x": 252.65625,
+        "y": 408,
+        "active": "true",
+        "focus": true
+      }
+    },
+    {
+      "width": 390,
+      "part": "cv",
+      "name": "Studio 3",
+      "before": {
+        "scroll": 257,
+        "x": 42,
+        "y": 408
+      },
+      "after": {
+        "scroll": 257,
+        "x": 42,
+        "y": 408,
+        "active": "true",
+        "focus": true
+      }
+    },
+    {
+      "width": 390,
+      "part": "cv",
+      "name": "Violet Pulse",
+      "before": {
+        "scroll": 305,
+        "x": 252.65625,
+        "y": 408
+      },
+      "after": {
+        "scroll": 305,
+        "x": 252.65625,
+        "y": 408,
+        "active": "true",
+        "focus": true
+      }
+    },
+    {
+      "width": 390,
+      "part": "letter",
+      "name": "Studio 3",
+      "before": {
+        "scroll": 257,
+        "x": 42,
+        "y": 408
+      },
+      "after": {
+        "scroll": 257,
+        "x": 42,
+        "y": 408,
+        "active": "true",
+        "focus": true
+      }
+    },
+    {
+      "width": 390,
+      "part": "letter",
+      "name": "Violet Pulse",
+      "before": {
+        "scroll": 305,
+        "x": 252.65625,
+        "y": 408
+      },
+      "after": {
+        "scroll": 305,
+        "x": 252.65625,
+        "y": 408,
+        "active": "true",
+        "focus": true
+      }
+    },
+    {
+      "width": 768,
+      "part": "cover",
+      "name": "Studio 3",
+      "before": {
+        "scroll": 280,
+        "x": 27,
+        "y": 412.1875
+      },
+      "after": {
+        "scroll": 280,
+        "x": 27,
+        "y": 412.1875,
+        "active": "true",
+        "focus": true
+      }
+    },
+    {
+      "width": 768,
+      "part": "cover",
+      "name": "Violet Pulse",
+      "before": {
+        "scroll": 332,
+        "x": 201,
+        "y": 408.1875
+      },
+      "after": {
+        "scroll": 332,
+        "x": 201,
+        "y": 408.1875,
+        "active": "true",
+        "focus": true
+      }
+    },
+    {
+      "width": 768,
+      "part": "cv",
+      "name": "Studio 3",
+      "before": {
+        "scroll": 280,
+        "x": 27,
+        "y": 412.1875
+      },
+      "after": {
+        "scroll": 280,
+        "x": 27,
+        "y": 412.1875,
+        "active": "true",
+        "focus": true
+      }
+    },
+    {
+      "width": 768,
+      "part": "cv",
+      "name": "Violet Pulse",
+      "before": {
+        "scroll": 332,
+        "x": 201,
+        "y": 408.1875
+      },
+      "after": {
+        "scroll": 332,
+        "x": 201,
+        "y": 408.1875,
+        "active": "true",
+        "focus": true
+      }
+    },
+    {
+      "width": 768,
+      "part": "letter",
+      "name": "Studio 3",
+      "before": {
+        "scroll": 280,
+        "x": 27,
+        "y": 412.1875
+      },
+      "after": {
+        "scroll": 280,
+        "x": 27,
+        "y": 412.1875,
+        "active": "true",
+        "focus": true
+      }
+    },
+    {
+      "width": 768,
+      "part": "letter",
+      "name": "Violet Pulse",
+      "before": {
+        "scroll": 332,
+        "x": 201,
+        "y": 408.1875
+      },
+      "after": {
+        "scroll": 332,
+        "x": 201,
+        "y": 408.1875,
+        "active": "true",
+        "focus": true
+      }
+    },
+    {
+      "width": 1280,
+      "part": "cover",
+      "name": "Studio 3",
+      "before": {
+        "scroll": 264,
+        "x": 27,
+        "y": 412.1875
+      },
+      "after": {
+        "scroll": 264,
+        "x": 27,
+        "y": 412.1875,
+        "active": "true",
+        "focus": true
+      }
+    },
+    {
+      "width": 1280,
+      "part": "cover",
+      "name": "Violet Pulse",
+      "before": {
+        "scroll": 312,
+        "x": 267.65625,
+        "y": 412.1875
+      },
+      "after": {
+        "scroll": 312,
+        "x": 267.65625,
+        "y": 412.1875,
+        "active": "true",
+        "focus": true
+      }
+    },
+    {
+      "width": 1280,
+      "part": "cv",
+      "name": "Studio 3",
+      "before": {
+        "scroll": 264,
+        "x": 27,
+        "y": 412.1875
+      },
+      "after": {
+        "scroll": 264,
+        "x": 27,
+        "y": 412.1875,
+        "active": "true",
+        "focus": true
+      }
+    },
+    {
+      "width": 1280,
+      "part": "cv",
+      "name": "Violet Pulse",
+      "before": {
+        "scroll": 312,
+        "x": 267.65625,
+        "y": 412.1875
+      },
+      "after": {
+        "scroll": 312,
+        "x": 267.65625,
+        "y": 412.1875,
+        "active": "true",
+        "focus": true
+      }
+    },
+    {
+      "width": 1280,
+      "part": "letter",
+      "name": "Studio 3",
+      "before": {
+        "scroll": 264,
+        "x": 27,
+        "y": 412.1875
+      },
+      "after": {
+        "scroll": 264,
+        "x": 27,
+        "y": 412.1875,
+        "active": "true",
+        "focus": true
+      }
+    },
+    {
+      "width": 1280,
+      "part": "letter",
+      "name": "Violet Pulse",
+      "before": {
+        "scroll": 312,
+        "x": 267.65625,
+        "y": 412.1875
+      },
+      "after": {
+        "scroll": 312,
+        "x": 267.65625,
+        "y": 412.1875,
+        "active": "true",
+        "focus": true
+      }
+    }
+  ],
+  "menus": [
+    {
+      "width": 390,
+      "part": "cv",
+      "box": {
+        "x": 8,
+        "y": 56.796875,
+        "width": 374,
+        "height": 354
+      },
+      "visible": [
+        {
+          "label": "Titelblatt✓",
+          "height": 44,
+          "background": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "label": "Lebenslauf✓",
+          "height": 44,
+          "background": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "label": "Motivationsschreiben✓",
+          "height": 44,
+          "background": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "label": "Dossier öffnen.json",
+          "height": 44,
+          "background": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "label": "Zwischenstand speichern.json",
+          "height": 44,
+          "background": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "label": "Gestaltung zurücksetzenEingaben bleiben",
+          "height": 44,
+          "background": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "label": "Neues Dossier",
+          "height": 44,
+          "background": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "label": "Drucken / als PDF speichern",
+          "height": 44,
+          "background": "rgba(0, 0, 0, 0)"
+        }
+      ]
+    },
+    {
+      "width": 768,
+      "part": "letter",
+      "box": {
+        "x": 304,
+        "y": 56.796875,
+        "width": 448,
+        "height": 354
+      },
+      "visible": [
+        {
+          "label": "Titelblatt✓",
+          "height": 44,
+          "background": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "label": "Lebenslauf✓",
+          "height": 44,
+          "background": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "label": "Motivationsschreiben✓",
+          "height": 44,
+          "background": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "label": "Dossier öffnen.json",
+          "height": 44,
+          "background": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "label": "Zwischenstand speichern.json",
+          "height": 44,
+          "background": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "label": "Gestaltung zurücksetzenEingaben bleiben",
+          "height": 44,
+          "background": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "label": "Neues Dossier",
+          "height": 44,
+          "background": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "label": "Drucken / als PDF speichern",
+          "height": 44,
+          "background": "rgba(0, 0, 0, 0)"
+        }
+      ]
+    },
+    {
+      "width": 1280,
+      "part": "cover",
+      "box": {
+        "x": 816,
+        "y": 56.796875,
+        "width": 448,
+        "height": 354
+      },
+      "visible": [
+        {
+          "label": "Titelblatt✓",
+          "height": 44,
+          "background": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "label": "Lebenslauf✓",
+          "height": 44,
+          "background": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "label": "Motivationsschreiben✓",
+          "height": 44,
+          "background": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "label": "Dossier öffnen.json",
+          "height": 44,
+          "background": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "label": "Zwischenstand speichern.json",
+          "height": 44,
+          "background": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "label": "Gestaltung zurücksetzenEingaben bleiben",
+          "height": 44,
+          "background": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "label": "Neues Dossier",
+          "height": 44,
+          "background": "rgba(0, 0, 0, 0)"
+        },
+        {
+          "label": "Drucken / als PDF speichern",
+          "height": 44,
+          "background": "rgba(0, 0, 0, 0)"
+        }
+      ]
+    }
+  ],
+  "tabletPrint": {
+    "viewport": [
+      820,
+      1180
+    ],
+    "engine": "Chromium (not actual iPadOS)",
+    "printPages": 4,
+    "directPdfPages": 4,
+    "practiceEntries": 14,
+    "perCvPage": [
+      10,
+      4
+    ]
+  },
+  "assetChecks": {
+    "renderModulesUnchanged": true
+  }
+}

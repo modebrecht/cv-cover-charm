@@ -48,6 +48,7 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
   const sync=()=>{
     frame=0;
     if (!part) return;
+    const previousTop=viewport.scrollTop,previousLeft=viewport.scrollLeft;
     const copies=[...preview.children].filter(node=>node.dataset.document===part).map(source=>{
       const wrapper=document.createElement("div");
       wrapper.className="editor-scaled-page";
@@ -63,6 +64,7 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
     });
     sheets.replaceChildren(...copies);
     scale();
+    viewport.scrollTop=previousTop;viewport.scrollLeft=previousLeft;
   };
   const changes=new MutationObserver(()=>{
     if (part&&!frame) frame=requestAnimationFrame(sync);
@@ -90,6 +92,8 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
   });
   editorDownload.addEventListener("click",()=>{setMenu(false);onDownload(editorDownload)});
   actions.querySelector("#editor-import").addEventListener("click",()=>{setMenu(false);onImport()});
+  actions.querySelector("#editor-menu-reset").addEventListener("click",()=>setMenu(false));
+  actions.querySelector("#print").addEventListener("click",()=>setMenu(false));
   for (const button of actions.querySelectorAll("[data-editor-open]"))
     button.addEventListener("click",()=>onPart(button.dataset.editorOpen));
   function apply(next) {

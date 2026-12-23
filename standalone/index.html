@@ -58,19 +58,22 @@
   </div>
 </header>
 <div id="editor-notice" hidden></div>
-<section aria-label="Dossier speichern" class="controls" id="standalone-actions">
+<section aria-label="Dossieraktionen" class="controls" id="standalone-actions" data-editor-action-menu>
 <nav class="editor-switch" aria-label="Dossierteil wechseln" hidden>
-  <button type="button" data-editor-open="cover">Titelblatt</button>
-  <button type="button" data-editor-open="cv">Lebenslauf</button>
-  <button type="button" data-editor-open="letter">Motivationsschreiben</button>
+  <button type="button" data-editor-open="cover"><span data-editor-menu-label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8m-8 4h8"/></svg><span>Titelblatt</span></span><span class="editor-current" aria-hidden="true">✓</span></button>
+  <button type="button" data-editor-open="cv"><span data-editor-menu-label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><circle cx="12" cy="9" r="2"/><path d="M8 17a4 4 0 0 1 8 0"/></svg><span>Lebenslauf</span></span><span class="editor-current" aria-hidden="true">✓</span></button>
+  <button type="button" data-editor-open="letter"><span data-editor-menu-label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-9 6a2 2 0 0 1-2 0L2 6"/></svg><span>Motivationsschreiben</span></span><span class="editor-current" aria-hidden="true">✓</span></button>
 </nav>
-<button type="button" id="editor-import" hidden>Dossier öffnen</button>
-<button type="button" id="new">Neues Dossier</button>
-<button type="button" id="download" disabled>Dossier-JSON speichern</button>
-<button type="button" id="browser-pdf" hidden disabled>Dossier als PDF herunterladen (Beta)</button>
-<button type="button" id="print" disabled>Drucken / als PDF speichern</button>
+<button type="button" id="editor-import" hidden><span data-editor-menu-label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v2M3 7h18l-2 12H3L1 9h18"/></svg><span>Dossier öffnen</span></span><span class="editor-menu-hint">.json</span></button>
+<button type="button" id="download" disabled><span data-editor-menu-label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12l4 4v12a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg><span>Zwischenstand speichern</span></span><span class="editor-menu-hint">.json</span></button>
+<button type="button" id="editor-menu-reset"><span data-editor-menu-label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M21 3l-7 7M9 21H3v-6m0 6 7-7"/></svg><span>Gestaltung zurücksetzen</span></span><span class="editor-menu-hint">Eingaben bleiben</span></button>
+<button type="button" id="new"><span data-editor-menu-label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8m-4-4h8"/></svg><span>Neues Dossier</span></span></button>
+<button type="button" id="print" disabled><span data-editor-menu-label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6zM18 12h1"/></svg><span>Drucken / als PDF speichern</span></span></button>
+<!-- Export engines are also driven by the Download dialog; keep the
+     duplicate internal buttons out of the action menu. -->
+<button type="button" id="browser-pdf" hidden disabled>Dossier als PDF herunterladen</button>
 <button type="button" id="docx" disabled>Modern als Word-Textentwurf</button>
-<button type="button" id="native-docx" hidden disabled>Dossier als Word (mit Gestaltung, Beta)</button>
+<button type="button" id="native-docx" hidden disabled>Dossier als Word (mit Gestaltung)</button>
 </section>
 <dialog id="new-dossier-dialog" aria-labelledby="new-dossier-title">
 <h2 id="new-dossier-title">Neues Dossier beginnen?</h2>
