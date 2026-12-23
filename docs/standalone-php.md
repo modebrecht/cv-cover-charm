@@ -1448,3 +1448,11 @@ Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textposit
 - Prüfer: `test-edel-dark-cover-reference.mjs`, `test-brief-cover.mjs` (Vorlage `edelDark`, Foto/Initialen, `CV_EDEL_TIMES=1`), `check-edel-dark-cover-exports.py`.
 
 **112/117 nutzbare Teile (95,7 %), 37/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Edel Dark Motivationsschreiben.
+
+### Edel Dark (edelDark): Motivationsschreiben
+
+- Originale anthrazitfarbene Schreibfläche mit warmweissem Text, goldener Kopf-/Fussfläche und den beiden feinen Rahmen bei 9/12 mm. Der äussere Rahmen bleibt fest gold, der innere übernimmt Akzentfarbe und Motivdeckkraft; beide liegen unter der Kopf-/Fussfläche. Die native DOCX-Komposition benutzt dieselben dekorativen Flächen und editierbare Absatz-/Kontaktstruktur. Sans und Times im Kontakt-/Kompaktmodus getestet.
+- Main-Web ↔ Standalone-Web: 64/64 Textanker innerhalb 2 mm (max. 0,05 mm), 390/1280 px; zehn Farbpositionen je Ansicht identisch. Web ↔ natives DOCX: 44/44 Textanker innerhalb 2 mm (max. 1,36 mm); Papier und Goldflächen über Web/PDF/DOCX max. 1 RGB-Kanalwert, beide Rahmenlinien innerhalb 0,5 mm. Drei Seiten und identische Textpositionen nach LibreOffice-Speichern/Wiederöffnen. Vergleichsmontagen beider Schriften und Kopfvarianten geprüft, Edel-/Studio-Brief und Edel-Dark-Titelblatt sowie 14 Modultests bestanden. Word Desktop, weitere individuelle Einstellungen und Gesamtabnahme offen.
+- Prüfer: `test-edel-dark-letter-reference.mjs`, `test-brief-letter.mjs` (Vorlage `edelDark`, Kontakt/Kompakt, `CV_EDEL_TIMES=1`), `check-edel-dark-letter-exports.py`.
+
+**113/117 nutzbare Teile (96,6 %), 37/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Edel Dark Classic-CV.
