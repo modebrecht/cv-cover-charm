@@ -4,7 +4,7 @@ import {connectHomeStack} from "./home-stack.mjs";
 import {templateSupported,standaloneClassicCv} from "./template-support.mjs";
 import {paginateVisibleModernLetter} from "./paginate-modern-letter.mjs";
 import {createModernTextDocx,DOCX_MIME} from "./docx.mjs";
-import {paginateVisibleModernCv} from "./paginate-modern-cv.mjs";
+import {paginateVisibleModernCv,measureStudioCvRail} from "./paginate-modern-cv.mjs";
 import {renderDocuments} from "./document-view.mjs";
 import {CV_LISTS,coverAttachments,createBlankModernProject,editCoverDetails,editCvList,parseProject,setText,serializeProject} from "./project.mjs";
 
@@ -864,7 +864,9 @@ async function runExport(format,fromDialog) {
     } else {
       const module=await originalRenderer();
       if (selected!==project||revision!==loadRevision) return;
-      blob=await module.renderModernSidebarProbe(selected);
+      await document.fonts.ready;
+      if (selected!==project||revision!==loadRevision) return;
+      blob=await module.renderModernSidebarProbe(selected,measureStudioCvRail(preview.querySelector('[data-document="cv"][data-template="studio"]')));
     }
     if (selected!==project||revision!==loadRevision) return;
     const modern=selected.cover.template==="modern"&&selected.letter.design.template==="modern"&&selected.cv.design.template==="modern";

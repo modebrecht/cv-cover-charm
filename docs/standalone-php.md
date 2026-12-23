@@ -1432,3 +1432,11 @@ Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textposit
 - Prüfer: `test-studio-letter-reference.mjs`, `test-brief-letter.mjs` (Kontakt/Kompakt), `check-studio-letter-exports.py`.
 
 **110/117 nutzbare Teile (94,0 %), 36/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Studio Lebenslauf.
+
+### Studio (studio, ursprüngliche Variante): Classic-Lebenslauf
+
+- Originale 20-mm-Seitenspalte, vollbreiter Kopf und gelber Fuss, ruhige horizontale Rubriklinien. Die Akzentfläche wird wie im Original vom Namen bis zum letzten sichtbaren Personendatum gemessen (auf halbe mm gerundet), bei Folgeblättern entfällt sie. Die gemessene Web-Geometrie wird auch für das native DOCX verwendet. Benutzerfarben bleiben erhalten, einschliesslich kontrastbereinigter Rubrikfarbe; der alte JSON-Standard ohne Farben behält den originalen dunklen Fallback.
+- Main-Web ↔ Standalone-Web: 28/28 Textanker innerhalb 2 mm (max. 1,27 mm), Sans, Kontakt/Kompakt, 390/1280 px; 13 Farbpositionen je Ansicht identisch. Web ↔ editierbares DOCX: 22/22 Textanker innerhalb 2 mm (max. 1,42 mm), Exportfarbproben max. 1 RGB-Kanalwert. Standard-/Langdossiers behalten 3/4 Seiten, alle 14 Praxisstationen und gleichen Wortbestand nach LibreOffice-Speichern/Wiederöffnen. Zusätzlich explizite Blau-/Goldpalette: 28 weitere Webanker, 22 native Anker und Beginn/Ende des sichtbaren Akzentbalkens in Web/PDF/DOCX innerhalb 2 mm; Rubrikfarbe identisch zur Main-DOM-Farbe. Vergleichsmontage kontrolliert. Sonne-/Studio-2-CV, Studio-Brief und 14 Modultests bestanden. Andere CV-Layouts, Word Desktop, Shared Hosting und Gesamtabnahme offen.
+- Prüfer: `test-studio-cv-reference.mjs`, `test-brief-cv.mjs` (Standard/Lang, Kontakt/Kompakt, optional `CV_STUDIO_COLORS=1`), `check-studio-cv-exports.py`.
+
+**111/117 nutzbare Teile (94,9 %), 37/39 Grunddossiers, 0/39 vollständig abgenommen.** Noch Edel Dark und Warm 3, danach Gesamtabnahme.

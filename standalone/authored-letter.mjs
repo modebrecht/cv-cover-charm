@@ -466,6 +466,7 @@ export function paintGalleryArt(page,motifs,{cardShadow=false}={}) {
   for (const motif of motifs ?? []) {
     const plane=element("div");
     plane.dataset.galleryInteriorMotif="";
+    if (motif.id==="cv.studio.accent") plane.dataset.studioCvAccent="";
     plane.setAttribute("aria-hidden","true");
     Object.assign(plane.style,{position:"absolute",left:mm(motif.xMm),top:mm(motif.yMm),
       width:mm(motif.widthMm),height:mm(motif.heightMm),pointerEvents:"none",
