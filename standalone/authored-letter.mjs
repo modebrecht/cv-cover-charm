@@ -26,9 +26,12 @@ function typography(el,type,fonts,defaults={}) {
     ...(fonts[type?.font ?? font] ? {fontFamily:fonts[type?.font ?? font]} : {}),
     ...(type?.color || color ? {color:type?.color ?? color} : {}),
     fontWeight:type?.bold === undefined ? (weight ?? "normal") : type.bold ? "bold" : "normal",
-    fontStyle:type?.italic ? "italic" : "normal",textDecoration:type?.underline ? "underline" : "none",
+    fontStyle:type?.italic ? "italic" : "normal",textDecoration:type?.underline && !el.childElementCount ? "underline" : "none",
     ...(align ? {textAlign:align} : {}),
   });
+  // html2canvas needs the decoration on the element containing the text,
+  // not on a wrapping block (browser CSS propagates it, the rasterizer doesn't).
+  if(type?.underline)for(const child of el.children)child.style.textDecoration="underline";
 }
 function divider(parent,color) {
   const rule=element("hr","letter-authored-divider");
@@ -222,6 +225,7 @@ export function paintChrome(page,letter) {
         transform:`translateY(${mm(chrome.headerContentOffsetYMm ?? 0)})`,textAlign:letter.design.senderAlign ?? "left",
       });
       if (letter.data.absenderName?.trim()) Object.assign(sender.firstElementChild.style,{fontSize:pt(11),fontWeight:600,lineHeight:1.25,marginBottom:mm(1)});
+      if(letter.design.senderTypography){const role=letter.design.senderTypography;typography(sender,role,fonts,{fontSize:9.3,color:letter.headerInk,align:letter.design.senderAlign});if(letter.data.absenderName?.trim()){if(role.fontSizePt!=null)sender.firstElementChild.style.fontSize=pt(role.fontSizePt);if(role.bold!=null)sender.firstElementChild.style.fontWeight=role.bold?"bold":"normal";}}
     }
     header.style.height=mm(headerHeight);
     header.style.padding=inset;
@@ -247,7 +251,7 @@ export function paintChrome(page,letter) {
         ...(letter.monoLuxeArt ? {marginTop:mm(letter.scope==="cv" ? 5 : 4)} : {}),
         ...(letter.prismMasthead ? {position:"relative",textShadow:`0 ${mm(.25)} ${mm(.55)} rgba(3,10,28,.3)`} : {}),
         fontSize:pt(chrome.headerFontSizePt ?? (stacked ? 8 : 8.5)),
-        fontFamily:letter.design?.template==="aurora" ? '"Helvetica Neue", Helvetica, Arial, ui-sans-serif, system-ui, sans-serif' : fonts[chrome.headerFontOverride ?? chrome.textFont] ?? letter.font,
+        fontFamily:fonts[chrome.headerFontOverride] ?? (letter.design?.template==="aurora" ? '"Helvetica Neue", Helvetica, Arial, ui-sans-serif, system-ui, sans-serif' : fonts[chrome.textFont] ?? letter.font),
         color:citrusHeader ? chrome.headerTextColor ?? citrusChrome.ink : letter.headerInk,lineHeight:stacked ? 1.08 : 1.18,
         transform:`translateY(${mm(chrome.headerContentOffsetYMm ?? 0)})`,
       });
@@ -324,7 +328,7 @@ export function paintChrome(page,letter) {
     footer.style.color=letter.footerInk;
     footer.style.fontSize=pt(chrome.footerFontSizePt ?? 8);
     if (chrome.borderEnabled && !["verlauf2","verlauf3"].includes(letter.design?.template)) footer.style.borderTop=`${mm(chrome.borderWidthMm)} solid ${chrome.borderColor ?? letter.palette.accent}`;
-    if (geometry.footer.showAttachments) block(footer,"attachments",["Beilagen",...letter.attachments]);
+    if (geometry.footer.showAttachments) { const attachments=block(footer,"attachments",["Beilagen",...letter.attachments]);if(fonts[chrome.footerFontOverride])attachments.style.fontFamily=fonts[chrome.footerFontOverride]; }
     else if ((citrusChrome || plainStationery || (letter.design?.template==="modern" && geometry.effectiveHeaderMode==="contact" && headerHeight===32 && chrome.headerFontSizePt===14)) && geometry.effectiveFooterMode==="compact") {
       const caption=[chromeContent.footerTitle,chromeContent.footerText].filter(Boolean).join(" · ");
       if (caption) block(footer,"footer",[caption]);
@@ -337,6 +341,9 @@ export function paintChrome(page,letter) {
 export function paintAuthoredLetter(page,letter) {
   const {data,design,chrome,geometry,palette,font,fonts}=letter;
   page.classList.add("paper-letter-authored");
+  if(chrome.letterRecipientOffsetYMm || design.senderTypography || design.recipientTypography ||
+    design.subjectTypography || design.dateFontSizePt || design.dateFont)
+    page.dataset.letterCustomOpening="true";
   page.style.backgroundColor=letter.paper;
   page.style.color=palette.ink;
   page.style.fontFamily=font;

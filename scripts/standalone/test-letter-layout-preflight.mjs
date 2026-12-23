@@ -1,0 +1,30 @@
+import assert from "node:assert/strict";
+import {resolve} from "node:path";
+import {pathToFileURL} from "node:url";
+import {modernQaFixture} from "./modern-qa-fixture.mjs";
+import {savedDossier,waitForPersisted} from "./persisted-dossier.mjs";
+const [url]=process.argv.slice(2);
+const {chromium}=await import(pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href);
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_BIN});
+try{
+  const p=await browser.newPage({viewport:{width:390,height:844},hasTouch:true});
+  const f=modernQaFixture();
+  f.chrome.sync=false;Object.assign(f.chrome.letter,{headerMode:"compact",headerHeightMm:4,headerGapMm:4,letterRecipientOffsetYMm:0});
+  Object.assign(f.letter.design,{senderAlign:"right",recipientAlign:"right",dateAlign:"right",ruleAfterRecipient:false,recipientTypography:{fontSizePt:20}});
+  await p.goto(url);await p.locator("#load").setInputFiles({name:"qa.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(f))});
+  await waitForPersisted(p,j=>j?.letter.design.recipientTypography?.fontSizePt===20);
+  const initial=await savedDossier(p);await p.locator('[data-open-part="letter"]').click();
+  const panel=p.locator('#editor-panel [data-editor-part="letter"]'),fill=panel.getByRole("tab",{name:"Ausfüllen"}),design=panel.getByRole("tab",{name:"Gestalten"});
+  await design.click();const layout=panel.locator("#letter-layout");await layout.waitFor({state:"attached"});if(!await layout.locator("..").evaluate(el=>el.open))await layout.locator("..").locator("summary").click();
+  await panel.locator("#letter-recipient-offset").fill("12");await fill.click();
+  await p.locator("#letter-form-page-error").waitFor({state:"visible",timeout:15000});assert.match(await p.locator("#letter-form-page-error").innerText(),/überlappen/);
+  assert.deepEqual((await savedDossier(p)).letter.data,initial.letter.data);
+  await p.locator("#editor-download").click();await p.locator("#export-part").click();await p.locator('[data-export-format="pdf"]').click();
+  const downloads=[];p.on("download",d=>downloads.push(d));await p.locator("#export-submit").click();
+  await p.locator("#export-dialog [role=alert]").waitFor({state:"visible",timeout:20000});assert.match(await p.locator("#export-dialog [role=alert]").innerText(),/überlappen/);assert.equal(downloads.length,0);
+  await p.keyboard.press("Escape");await p.locator("#export-dialog").waitFor({state:"hidden"});
+  await design.click();await layout.waitFor({state:"attached"});if(!await layout.locator("..").evaluate(el=>el.open))await layout.locator("..").locator("summary").click();
+  await layout.getByRole("button",{name:"Zentrierte Standardposition"}).click();await fill.click();
+  await p.locator("#letter-form-page-error").waitFor({state:"hidden",timeout:15000});assert.deepEqual((await savedDossier(p)).letter.data,initial.letter.data);
+  console.log("PASS collision shown inline, export blocked, data retained and layout reset.");
+}finally{await browser.close();}

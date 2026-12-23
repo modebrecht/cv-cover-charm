@@ -8,6 +8,12 @@ const [url,out]=process.argv.slice(2);
 const {chromium}=await import(pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href);
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_BIN});
 const fixture=modernQaFixture();
+if(process.env.CV_CUSTOM_LETTER_ROLES==="1"){
+  fixture.letter.design.bodyFontSizePt=11.5;
+  fixture.letter.design.bodyFont="sans";
+  fixture.letter.design.recipientTypography={font:"times",fontSizePt:12,italic:true};
+  fixture.letter.design.ruleAfterRecipient=true;
+}
 const lines=["Lernfreude und Informatik","Zwei Spalten sind für kurze Texte geeignet, wenn beide Inhalte gut lesbar bleiben und die Zeilen ordentlich umbrechen.","Erste Zeile der Liste","Zweite Zeile der Liste","Schlusssatz bleibt unverändert."];
 Object.assign(fixture.letter.data,{bodyMode:"unified-v1",text:lines.join("\n"),richTextHtml:"",anrede:"",gruss:"",unterschrift:""});
 try {

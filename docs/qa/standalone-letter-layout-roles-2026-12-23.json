@@ -1,0 +1,394 @@
+{
+  "baseline": "ba230af16c9df180bd52bc49ad562d6ae8c40515",
+  "contactFixture": {
+    "headerMode": "contact",
+    "headerHeightMm": 32,
+    "headerGapMm": 12,
+    "headerFontSizePt": 14
+  },
+  "toleranceMm": 2,
+  "compact": {
+    "web_pdf": {
+      "pass": 1938,
+      "total": 1938
+    },
+    "web_docx": {
+      "pass": 1938,
+      "total": 1938
+    },
+    "pdf_docx": {
+      "pass": 1938,
+      "total": 1938
+    }
+  },
+  "contact": {
+    "web_pdf": {
+      "pass": 1938,
+      "total": 1938
+    },
+    "web_docx": {
+      "pass": 1893,
+      "total": 1938
+    },
+    "pdf_docx": {
+      "pass": 1892,
+      "total": 1938
+    }
+  },
+  "contactBaselineEqual": true,
+  "contactExistingMisses": [
+    {
+      "template": "edelDark",
+      "part": "cv",
+      "label": "Sekundarschule",
+      "web_docx": 2.17,
+      "pdf_docx": 2.182
+    },
+    {
+      "template": "edelDark",
+      "part": "cv",
+      "label": "Praktika",
+      "web_docx": 4.336,
+      "pdf_docx": 4.336
+    },
+    {
+      "template": "edelDark",
+      "part": "cv",
+      "label": "Schnupperlehre Informatik",
+      "web_docx": 4.841,
+      "pdf_docx": 4.846
+    },
+    {
+      "template": "edelDark",
+      "part": "cv",
+      "label": "Schnupperlehre Mediamatik",
+      "web_docx": 6.613,
+      "pdf_docx": 6.416
+    },
+    {
+      "template": "edelDark",
+      "part": "cv",
+      "label": "Sprachen",
+      "web_docx": 6.311,
+      "pdf_docx": 6.311
+    },
+    {
+      "template": "edelDark",
+      "part": "cv",
+      "label": "Deutsch",
+      "web_docx": 6.469,
+      "pdf_docx": 6.469
+    },
+    {
+      "template": "edelDark",
+      "part": "cv",
+      "label": "Englisch",
+      "web_docx": 6.177,
+      "pdf_docx": 6.177
+    },
+    {
+      "template": "edelDark",
+      "part": "cv",
+      "label": "Französisch",
+      "web_docx": 5.886,
+      "pdf_docx": 5.886
+    },
+    {
+      "template": "edelDark",
+      "part": "cv",
+      "label": "Hobbys",
+      "web_docx": 5.263,
+      "pdf_docx": 5.063
+    },
+    {
+      "template": "edelDark",
+      "part": "cv",
+      "label": "Volleyball",
+      "web_docx": 5.53,
+      "pdf_docx": 5.53
+    },
+    {
+      "template": "edelDark",
+      "part": "cv",
+      "label": "Stärken",
+      "web_docx": 6.673,
+      "pdf_docx": 6.673
+    },
+    {
+      "template": "edelDark",
+      "part": "cv",
+      "label": "Zuverlässig",
+      "web_docx": 6.939,
+      "pdf_docx": 7.139
+    },
+    {
+      "template": "edelDark",
+      "part": "cv",
+      "label": "Referenzen",
+      "web_docx": 7.483,
+      "pdf_docx": 7.483
+    },
+    {
+      "template": "edelDark",
+      "part": "cv",
+      "label": "Herr Thomas Weber",
+      "web_docx": 7.814,
+      "pdf_docx": 7.614
+    },
+    {
+      "template": "modern",
+      "part": "letter",
+      "label": "15.11.2026",
+      "web_docx": 3.157,
+      "pdf_docx": 3.004
+    },
+    {
+      "template": "modern",
+      "part": "letter",
+      "label": "Bewerbung um eine Lehrstelle",
+      "web_docx": 3.943,
+      "pdf_docx": 3.743
+    },
+    {
+      "template": "modern",
+      "part": "letter",
+      "label": "Guten Tag Herr Weber",
+      "web_docx": 7.387,
+      "pdf_docx": 7.387
+    },
+    {
+      "template": "modern",
+      "part": "letter",
+      "label": "Die Informatik",
+      "web_docx": 9.749,
+      "pdf_docx": 9.949
+    },
+    {
+      "template": "modern",
+      "part": "letter",
+      "label": "In der Schule",
+      "web_docx": 6.239,
+      "pdf_docx": 6.239
+    },
+    {
+      "template": "modern",
+      "part": "letter",
+      "label": "Gerne möchte ich",
+      "web_docx": 2.108,
+      "pdf_docx": 2.108
+    },
+    {
+      "template": "modern",
+      "part": "letter",
+      "label": "Freundliche Grüsse",
+      "web_docx": 3.342,
+      "pdf_docx": 3.342
+    },
+    {
+      "template": "modern",
+      "part": "letter",
+      "label": "Beilagen",
+      "web_docx": 7.587,
+      "pdf_docx": 7.587
+    },
+    {
+      "template": "modern",
+      "part": "letter",
+      "label": "Zeugnis",
+      "web_docx": 6.866,
+      "pdf_docx": 6.866
+    },
+    {
+      "template": "modern",
+      "part": "cv",
+      "label": "14.03.2010",
+      "web_docx": 13.028,
+      "pdf_docx": 13.227
+    },
+    {
+      "template": "modern",
+      "part": "cv",
+      "label": "Familie",
+      "web_docx": 39.437,
+      "pdf_docx": 39.385
+    },
+    {
+      "template": "modern",
+      "part": "cv",
+      "label": "Sohn von Monika",
+      "web_docx": 38.827,
+      "pdf_docx": 38.827
+    },
+    {
+      "template": "modern",
+      "part": "cv",
+      "label": "Schulbildung",
+      "web_docx": 4.301,
+      "pdf_docx": 4.301
+    },
+    {
+      "template": "modern",
+      "part": "cv",
+      "label": "Sekundarschule",
+      "web_docx": 7.393,
+      "pdf_docx": 7.393
+    },
+    {
+      "template": "modern",
+      "part": "cv",
+      "label": "Primarschule",
+      "web_docx": 7.92,
+      "pdf_docx": 8.003
+    },
+    {
+      "template": "modern",
+      "part": "cv",
+      "label": "Praktika",
+      "web_docx": 6.455,
+      "pdf_docx": 6.455
+    },
+    {
+      "template": "modern",
+      "part": "cv",
+      "label": "Schnupperlehre Informatik",
+      "web_docx": 10.765,
+      "pdf_docx": 10.914
+    },
+    {
+      "template": "modern",
+      "part": "cv",
+      "label": "Schnupperlehre Mediamatik",
+      "web_docx": 12.102,
+      "pdf_docx": 12.102
+    },
+    {
+      "template": "modern",
+      "part": "cv",
+      "label": "Sprachen",
+      "web_docx": 12.498,
+      "pdf_docx": 12.688
+    },
+    {
+      "template": "modern",
+      "part": "cv",
+      "label": "Deutsch",
+      "web_docx": 15.3,
+      "pdf_docx": 15.3
+    },
+    {
+      "template": "modern",
+      "part": "cv",
+      "label": "Englisch",
+      "web_docx": 16.129,
+      "pdf_docx": 16.129
+    },
+    {
+      "template": "modern",
+      "part": "cv",
+      "label": "Französisch",
+      "web_docx": 16.96,
+      "pdf_docx": 16.96
+    },
+    {
+      "template": "modern",
+      "part": "cv",
+      "label": "Hobbys",
+      "web_docx": 18.184,
+      "pdf_docx": 18.379
+    },
+    {
+      "template": "modern",
+      "part": "cv",
+      "label": "Volleyball",
+      "web_docx": 21.168,
+      "pdf_docx": 21.168
+    },
+    {
+      "template": "modern",
+      "part": "cv",
+      "label": "Stärken",
+      "web_docx": 23.365,
+      "pdf_docx": 23.365
+    },
+    {
+      "template": "modern",
+      "part": "cv",
+      "label": "Zuverlässig",
+      "web_docx": 26.35,
+      "pdf_docx": 26.35
+    },
+    {
+      "template": "modern",
+      "part": "cv",
+      "label": "Referenzen",
+      "web_docx": 28.584,
+      "pdf_docx": 28.584
+    },
+    {
+      "template": "modern",
+      "part": "cv",
+      "label": "Herr Thomas Weber",
+      "web_docx": 31.487,
+      "pdf_docx": 31.487
+    },
+    {
+      "template": "monoLuxe",
+      "part": "cv",
+      "label": "14.03.2010",
+      "web_docx": 3.109,
+      "pdf_docx": 3.275
+    },
+    {
+      "template": "monoLuxe",
+      "part": "cv",
+      "label": "Sekundarschule",
+      "web_docx": 2.141,
+      "pdf_docx": 2.141
+    },
+    {
+      "template": "monoLuxe",
+      "part": "cv",
+      "label": "Schnupperlehre Informatik",
+      "web_docx": 2.335,
+      "pdf_docx": 2.335
+    },
+    {
+      "template": "monoLuxe",
+      "part": "cv",
+      "label": "Deutsch",
+      "web_docx": 1.947,
+      "pdf_docx": 2.147
+    }
+  ],
+  "customRoleProof": [
+    {
+      "case": "citrus-contact",
+      "pages": 1,
+      "editableText": true,
+      "roleFontStyleAndRules": true,
+      "samePageText": true
+    },
+    {
+      "case": "human-compact",
+      "pages": 2,
+      "editableText": true,
+      "roleFontStyleAndRules": true,
+      "samePageText": true
+    },
+    {
+      "case": "modern-compact",
+      "pages": 1,
+      "editableText": true,
+      "roleFontStyleAndRules": true,
+      "samePageText": true
+    },
+    {
+      "case": "modern-contact-footer",
+      "pages": 1,
+      "editableText": true,
+      "roleFontStyleAndRules": true,
+      "samePageText": true,
+      "footerPlacement": "native body fallback, #283 open"
+    }
+  ]
+}

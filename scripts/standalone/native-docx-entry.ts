@@ -845,7 +845,19 @@ function addClassicRubricRules(
   return added;
 }
 
-export async function renderModernSidebarProbe(project: Parameters<typeof modernSidebarProbeSnapshot>[0],studioRail?:{topMm:number;heightMm:number},part?:DocumentPart["id"],explicitContinuation?:{key?:string;inkTopMm?:number;natural?:true},letterColumns?:{count:number;strings:string[];gapMm:number}[]) {
+type LetterRoleBox={x:number;y:number;w:number;h:number;lineHeightPt:number;fontSizePt:number;text:string;rule?:{y:number;h:number};children:{x:number;y:number;w:number;h:number;text:string;trailingWordStart?:number}[]};
+type LetterRoleWitness={region:{x:number;y:number;w:number;h:number};boxes:Record<string,LetterRoleBox>}[];
+export function needsStandaloneLetterRoleFlow(project:any):boolean {
+  const d=project?.letter?.design;if(!d)return false;
+  const c=normalizeDossierChromeState(project.chrome ?? dossierChromeStateFromLegacyLetter(project.letter));
+  const scope=c.sync?c.shared:c.letter;
+  return !project.letter.data?.images?.length && !d.freeElements?.items?.length && (
+    [d.senderTypography,d.recipientTypography,d.subjectTypography,d.bodyFont,d.bodyFontSizePt,d.dateFont,d.dateFontSizePt,d.attachmentsFont,d.attachmentsFontSizePt].some(v=>v!=null)||
+    [d.senderAlign,d.recipientAlign,d.dateAlign].includes("right")||
+    [d.ruleAfterSender,d.ruleAfterRecipient,d.ruleAfterSubject].some(Boolean)||!!scope.letterRecipientOffsetYMm
+  );
+}
+export async function renderModernSidebarProbe(project: Parameters<typeof modernSidebarProbeSnapshot>[0],studioRail?:{topMm:number;heightMm:number},part?:DocumentPart["id"],explicitContinuation?:{key?:string;inkTopMm?:number;natural?:true},letterColumns?:{count:number;strings:string[];gapMm:number}[],letterRoleWitness?:LetterRoleWitness) {
   const issues: string[] = [];
   const source = modernSidebarProbeSnapshot(project);
   // Imported files may list rubric order independently of physical pages.
@@ -3752,6 +3764,128 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       }
     }
   }
+  // Native custom-role flow uses the same measured opening as Web/PDF.
+  // Keep every paragraph/run editable, and avoid legacy double header gaps.
+  if((!part||part==="letter")&&letter&&letterRoleWitness?.length&&needsStandaloneLetterRoleFlow(project)){
+    const native=model.letter,first=letterRoleWitness[0],boxes=first.boxes;
+    const left=first.region.x,right=210-left-first.region.w;
+    const groups=(key:string)=>native.blocks.filter((b):b is Paragraph=>b.kind==="paragraph"&&
+      (b.id==="letter."+key||b.id.startsWith("letter."+key+".")));
+    const sender=groups("sender"),recipient=groups("recipient"),date=groups("date"),subject=groups("subject");
+    const body=native.blocks.filter(b=>b.id.startsWith("letter.body.paragraph:"));
+    const salutation=groups("salutation"),closing=groups("closing"),signature=groups("signature");
+    const attachments=native.blocks.filter((b):b is Paragraph=>b.kind==="paragraph"&&(b.id==="letter.attachments-heading"||b.id.startsWith("letter.attachment:")));
+    // Only reconstruct a fully recognised flow. Preserve complex/foreign
+    // blocks and attachments instead of silently dropping their content.
+    const known=new Set([...sender,...recipient,...date,...subject,...body,...salutation,...closing,...signature,...attachments]);
+    const supported=native.blocks.every(b=>b.kind==="spacer"||known.has(b))&&
+      (!attachments.length||letterRoleWitness.some(w=>w.boxes.attachments)||letter.geometry.requestedFooterMode==="attachments");
+    const normalize=(v:string)=>v.replace(/\s+/g," ").trim();
+    const bodyWitness=letterRoleWitness.flatMap((page,pageIndex)=>(page.boxes.body?.children??[]).map(child=>({...child,pageIndex})));
+    const exactBody=body.length===bodyWitness.length&&body.every((b,i)=>b.kind==="paragraph"&&!b.list&&normalize(b.runs.map(r=>r.text).join(""))===normalize(bodyWitness[i].text));
+
+    if(supported&&recipient.length&&body.length&&boxes.recipient&&boxes.body&&(!sender.length||boxes.sender)){
+      const next:DocBlock[]=[];
+      const set=(p:Paragraph,lineHeight:number,size?:number)=>{
+        p.beforeMm=0;p.afterMm=0;p.lineHeight=1.45;
+        if(size!==undefined)for(const r of p.runs)r.style.sizePt=size;
+        p.minimumLineHeightPt=lineHeight;delete p.exactLineHeightPt;delete p.fontLineHeightFactor;
+      };
+      const addSpace=(id:string,mm:number)=>{if(mm>.05)next.push({kind:"spacer",id,heightMm:mm});};
+      const roleGroups=[["sender",sender],["recipient",recipient],["date",date],["subject",subject],["salutation",salutation]] as const;
+      let origin=boxes.sender?.y??boxes.recipient.y;
+      native.page.margins={...native.page.margins,top:Math.max(0,Math.min(origin,...letterRoleWitness.map(w=>w.region.y))-2.5),left,right,bottom:letter.geometry.content.bottom};
+      delete native.layout.pagination;
+      if([...native.header,...native.firstHeader??[]].every(p=>p.runs.every(r=>!r.text.trim())))native.page.headerDistanceMm=0;
+      if(boxes.footer)native.page.footerDistanceMm=Math.max(0,297-boxes.footer.y-boxes.footer.h);
+      if(!boxes.footer&&!letterRoleWitness.some(w=>w.boxes.footer||w.boxes.attachments&&letter.geometry.requestedFooterMode==="attachments")){
+        native.footer=[];if(native.firstFooter)native.firstFooter=[];native.page.footerDistanceMm=0;
+      }
+      for(const story of new Set([native.header,native.firstHeader??[]]))for(const p of story)for(const r of p.runs)
+        if(source.letter.design.senderTypography?.font)r.style.font=wordFont(source.letter.design.senderTypography.font,r.style.font);
+      for(const story of new Set([native.footer,native.firstFooter??[]]))for(const p of story)for(const r of p.runs)
+        if(source.letter.design.attachmentsFont&&letter.geometry.requestedFooterMode==="attachments")r.style.font=wordFont(source.letter.design.attachmentsFont,r.style.font);
+      if(boxes.header&&letter.geometry.effectiveHeaderMode==="contact"){
+        const h=boxes.header,stories=new Set([native.header,native.firstHeader??[]]);
+        for(const story of stories){
+          if(story.length===5&&h.children.length===3&&story.every(p=>p.runs.length===1)){
+            const [name,address,place,phone,email]=story;
+            const separator={dot:" · ",icons:" · ",slash:" / ",pipe:" | ",space:"    "}[letter.chrome.headerInlineSeparator??"dot"];
+            const pair=(a:Paragraph,b:Paragraph)=>({...a,id:a.id+".row",fieldControls:true,controlPlacement:"field-runs" as const,
+              runs:[{...a.runs[0],fieldId:a.id},{id:a.id+".sep",text:separator,style:a.runs[0].style},{...b.runs[0],fieldId:b.id}]});
+            story.splice(0,story.length,name,pair(address,place),pair(phone,email));
+          }
+          for(const [i,p] of story.entries()){
+            set(p,h.lineHeightPt,h.fontSizePt);p.indentMm=h.x-left;p.align="left";
+            if(i===0&&story.length===3){p.afterMm=.2;for(const r of p.runs)r.style.bold=true;}
+          }
+        }
+        native.page.headerDistanceMm=Math.max(0,h.y);
+      }
+      // Text-layer baseline of Word differs from the browser's line box.
+      // Start the editable flow slightly above the measured line-box origin.
+      const initialTop=Math.min(origin,...letterRoleWitness.map(w=>w.region.y));
+      addSpace("letter.role-gap.opening",origin-initialTop);
+      for(const [key,rows] of roleGroups){
+        const box=boxes[key];if(!box||!rows.length)continue;
+        addSpace("letter.role-gap."+key,box.y-origin);
+        const lh=box.lineHeightPt;
+        for(const p of rows){
+          set(p,lh,box.fontSizePt);p.keepNext=false;
+          const role=key==="sender"?source.letter.design.senderTypography:key==="recipient"?source.letter.design.recipientTypography:key==="subject"?source.letter.design.subjectTypography:undefined;
+          if(key==="date")for(const r of p.runs)r.style.color=nativeHex(letter.palette.muted,"666666");
+          if(role?.color)for(const r of p.runs)r.style.color=nativeHex(role.color,"111111");
+        }
+        const height=box.children.length?box.children.reduce((sum,c)=>sum+c.h,0):rows.length*lh*25.4/72;
+        origin=Math.max(origin,box.y)+height;
+        const last=rows.at(-1)!;
+        if(last.ruleColor){
+          const color=last.ruleColor;delete last.ruleColor;
+          const heightMm=box.rule?.h??.265;
+          const gapMm=box.rule?Math.max(0,Math.min(10,box.rule.y-(box.y+height))):4;
+          last.bottomRule={color:compositeTextColor(color,letter.paper.slice(1),.72),gapMm,heightMm};
+          origin+=gapMm+heightMm;
+        }
+        next.push(...rows);
+      }
+      addSpace("letter.role-gap.body",boxes.body.y-origin);
+      const bodySize=source.letter.design.bodyFontSizePt??10.5;
+      for(const b of walkBlocks(body))if(b.kind==="paragraph"){
+        b.beforeMm=0;b.afterMm=0;b.lineHeight=1.55;
+        b.minimumLineHeightPt=Math.max(bodySize,...b.runs.map(r=>r.style.sizePt))*1.55;
+        delete b.exactLineHeightPt;delete b.fontLineHeightFactor;
+        if(b.runs.length===1&&b.runs[0].text==="\n")b.runs[0].text="";
+        b.keepLines=true;b.keepNext=false;
+      }
+      if(exactBody&&letter.geometry.effectiveHeaderMode==="contact"){
+        // Browser and Word may differ by one final word on a narrow line.
+        // Keep the measured orphan line as a native editable soft break,
+        // but never rewrite rich runs, lists, fields or the saved dossier.
+        for(const [i,b] of body.entries()){
+          const witness=bodyWitness[i],at=witness.trailingWordStart;
+          if(b.kind==="paragraph"&&b.runs.length===1&&at&&b.runs[0].text===witness.text)
+            b.runs[0].text=witness.text.slice(0,at)+"\n"+witness.text.slice(at);
+        }
+      }
+      if(exactBody&&letterRoleWitness.length>1){
+        for(const [i,b] of body.entries()){
+          if(i>0&&bodyWitness[i].pageIndex!==bodyWitness[i-1].pageIndex){
+            next.push({kind:"page-break",id:"letter.role-page:"+bodyWitness[i].pageIndex,pageBreakBefore:true});
+            addSpace("letter.role-continuation-gap:"+i,Math.max(0,letterRoleWitness[bodyWitness[i].pageIndex].region.y-initialTop));
+          }
+          next.push(b);
+        }
+      }else next.push(...body);
+      for(const [key,rows,gap] of [["closing",closing,letter.closingGap],["signature",signature,letter.signatureGap],["attachments",attachments,9]] as const){
+        if(!rows.length)continue;
+        const box=letterRoleWitness.find(w=>w.boxes[key])?.boxes[key];
+        if(!box){if(key!=="attachments"||letter.geometry.requestedFooterMode!=="attachments")next.push(...rows);continue;}
+        for(const [i,p] of rows.entries()){set(p,box.lineHeightPt,box.fontSizePt);p.beforeMm=i===0?gap:0;p.keepNext=i<rows.length-1;}
+        next.push(...rows);
+      }
+      native.blocks=next;
+    }
+  }
   // The Web witness gives editable column tracks, avoiding inconsistent
   // balancing of a single rich paragraph in Word-compatible editors.
   if(!part||part==="letter"){
@@ -4270,6 +4404,11 @@ export function transferStandaloneLetter(project:any,requested:string[]) {
   if(!modernAuthoredLetter(next))throw Error("Diese Gestaltung ist mit dem vorhandenen Motivationsschreiben noch nicht kompatibel.");
   return next;
 }
+/** Apply Main's sync-aware stationery patch without touching Main's store. */
+export function patchStandaloneLetterChrome(project:any,patch:Parameters<typeof patchDossierChromeState>[2]) {
+  const state=normalizeDossierChromeState(project.chrome ?? dossierChromeStateFromLegacyLetter(project.letter));
+  return {...project,chrome:patchDossierChromeState(state,"letter",patch)};
+}
 /** Same deliberate switch as the letter editor, without writing Main's store. */
 export function switchStandaloneLetterTemplate(
   project: Parameters<typeof modernSidebarProbeSnapshot>[0] & {letter?:{design?:Record<string,unknown>;[key:string]:unknown}},
@@ -4582,7 +4721,7 @@ export function modernAuthoredLetter(project: Parameters<typeof modernSidebarPro
   // pass it to the browser PDF font, where it can map to a visible glyph.
   const attachments=data.showBeilagen !== false ? visibleLetterAttachments(data).map(value=>value.replace(/\u2060/g,"")) : [];
   return {
-    data,design,chrome:verlauf2Gradient ? {...chrome,headerGradientColor:verlauf2Gradient} : chrome,contact,chromeContent,geometry,
+    data,design,chrome:{...chrome,...(verlauf2Gradient?{headerGradientColor:verlauf2Gradient}:{}),...(design.senderTypography?.font?{headerFontOverride:design.senderTypography.font}:{}),...(design.attachmentsFont?{footerFontOverride:design.attachmentsFont}:{})},contact,chromeContent,geometry,
     diagonalMotifs:template==="diagonal" ? diagonalCornerPaint(
       registeredAppLetterProfile(template)?.baseMotifs,design.colors.primary ?? "#156082",paper) : undefined,
     humanMotifs:template==="human" ? (registeredAppLetterProfile(template)?.motifs ?? []).map(motif=>({

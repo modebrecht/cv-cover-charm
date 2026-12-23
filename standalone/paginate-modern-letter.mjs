@@ -6,6 +6,21 @@ const bodyOf = page => page.querySelector('[data-letter-block="body"]');
 // The page and its A4 measuring frame are already connected. Keep formatted
 // paragraphs intact rather than slicing the rendered image through the text.
 export function paginateModernLetter(page, limit) {
+  if(page.dataset.letterCustomOpening==="true"){
+    // Compare only the painted text, not the minimum-height recipient box.
+    // This permits an envelope-position adjustment across blank space but
+    // warns before the address actually collides with neighbouring text.
+    const roles=["header","sender","recipient","date","subject"];
+    const rects=roles.map(id=>{
+      const box=page.querySelector('[data-letter-block="'+id+'"]');if(!box)return [];
+      const r=document.createRange(),walker=document.createTreeWalker(box,NodeFilter.SHOW_TEXT),out=[];
+      for(let n=walker.nextNode();n;n=walker.nextNode())if(n.data.trim()){r.selectNodeContents(n);out.push(...r.getClientRects());}
+      return out;
+    });
+    for(let i=0;i<rects.length;i++)for(let j=i+1;j<rects.length;j++)
+      if(rects[i].some(a=>rects[j].some(b=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>2)))
+        throw new Error("Die Adress- oder Briefkopfzeilen überlappen. Ändere die Schriftgrösse oder die Position der Firma.");
+  }
   if (fits(page,limit)) return [page];
   const original = page.querySelector('[data-letter-region="text"]');
   const body = bodyOf(page);
@@ -140,6 +155,47 @@ export async function measureLetterColumns(preview) {
       }
       walk(block);
       result.push({count,strings,gapMm:gap*210/width});
+    }
+    return result;
+  }finally{frame.remove();}
+}
+
+// Physical CSS role boxes from the actual authored letter at A4 size.
+export async function measureLetterRoleFlow(preview) {
+  const pages=[...preview.querySelectorAll('.paper-letter-authored[data-document="letter"]')];
+  if(!pages.length)return;
+  const frame=createA4MeasureFrame();frame.append(...pages.map(page=>page.cloneNode(true)));document.body.append(frame);
+  try {
+    await settleA4Frame(frame);
+    const result=[];
+    for(const page of frame.children){
+      const bounds=page.getBoundingClientRect(),scale=210/bounds.width;
+      const physical=el=>{const r=el.getBoundingClientRect();return {x:(r.x-bounds.x)*scale,y:(r.y-bounds.y)*scale,w:r.width*scale,h:r.height*scale}};
+      const boxes={};
+      for(const id of ["sender","header","recipient","date","subject","salutation","body","closing","signature","attachments","footer"]){
+        const node=page.querySelector('[data-letter-block="'+id+'"]');if(!node)continue;
+        const css=getComputedStyle(node),pos=physical(node);
+        const divider=node.nextElementSibling?.classList.contains("letter-authored-divider")?node.nextElementSibling:null;
+        boxes[id]={...pos,...(divider?{rule:physical(divider)}:{}),lineHeightPt:parseFloat(css.lineHeight)*scale*72/25.4,fontSizePt:parseFloat(css.fontSize)*scale*72/25.4,
+          text:node.textContent,children:[...node.children].map(child=>{
+            const value=child.textContent??"",result={...physical(child),text:value};
+            // Only measure plain paragraphs. A single trailing word, when
+            // present, is a stable editable soft-wrap witness.
+            if(id==="body"&&child.childNodes.length===1&&child.firstChild.nodeType===Node.TEXT_NODE){
+              const words=[...value.matchAll(/\S+/g)],range=document.createRange(),lines=[];
+              for(const word of words){range.setStart(child.firstChild,word.index);range.setEnd(child.firstChild,word.index+word[0].length);
+                const rect=range.getClientRects()[0];if(!rect)continue;
+                if(!lines.length||Math.abs(rect.y-lines.at(-1).y)>1)lines.push({y:rect.y,index:word.index,count:1});
+                else lines.at(-1).count++;
+              }
+              if(lines.length>1&&lines.at(-1).count===1)result.trailingWordStart=lines.at(-1).index;
+            }
+            return result;
+          })};
+      }
+      const region=page.querySelector('[data-letter-region="text"]');
+      if(!region)throw Error("Die Briefgeometrie konnte nicht vermessen werden.");
+      result.push({region:physical(region),boxes});
     }
     return result;
   }finally{frame.remove();}

@@ -345,3 +345,15 @@
 .letter-table-grid button { min-width:0; width:100%; aspect-ratio:1; min-height:0; padding:0 }
 .letter-table-grid button[data-highlight="true"] { background:var(--home-primary); opacity:.7 }
 .letter-rich-input [data-letter-text-color] { color:attr(data-letter-text-color type(<color>), currentColor) }
+
+/* Letter typography lives in the relevant form group, as in Main. */
+.letter-context-details{border:1px solid var(--color-border);border-radius:.55rem;padding:.55rem;min-width:0}
+.letter-context-details>summary{cursor:pointer;font-weight:600}
+.letter-context-type{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.45rem;border:1px solid var(--color-border);border-radius:.5rem;padding:.55rem;margin:.4rem 0;min-width:0}
+.letter-context-type>small,.letter-context-type>select,.letter-context-type>input,.letter-context-type>div,.letter-context-type>button{grid-column:1/-1;min-width:0}
+.letter-context-type>input[type=range]{width:100%;padding:0}
+.letter-context-size-value{font-size:.8rem;font-variant-numeric:tabular-nums;align-self:center}
+.letter-layout-row{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:.35rem;margin:.35rem 0}
+.letter-layout-format{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem}
+.letter-layout-row button,.letter-layout-format button{border:1px solid var(--color-border);border-radius:.35rem;background:var(--color-background);color:var(--home-fg);min-height:2rem;padding:.25rem;font-size:.75rem}
+.letter-layout-row button[aria-pressed=true],.letter-layout-format button[aria-pressed=true]{background:var(--home-primary);color:var(--home-primary-ink)}

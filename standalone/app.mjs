@@ -10,7 +10,7 @@ import {cvRubrics,editCvRubric} from "./cv-rubrics.mjs";
 import {connectEditorView} from "./editor-view.mjs";
 import {connectHomeStack} from "./home-stack.mjs";
 import {templateSupported,standaloneClassicCv} from "./template-support.mjs";
-import {paginateVisibleModernLetter,measureLetterColumns} from "./paginate-modern-letter.mjs";
+import {paginateVisibleModernLetter,measureLetterColumns,measureLetterRoleFlow} from "./paginate-modern-letter.mjs";
 import {createModernTextDocx,DOCX_MIME} from "./docx.mjs";
 import {paginateVisibleModernCv,measureStudioCvRail,measureExplicitCvContinuation} from "./paginate-modern-cv.mjs";
 import {renderDocuments} from "./document-view.mjs";
@@ -866,7 +866,7 @@ function wrapDesignEditor(section,heading,part,draw) {
     if (key==="design") {
       panels.design.dataset.restoreScrollTop=String(positions.design);
       draw(panels.design);
-    } else if(scroll)scroll.scrollTop=positions.fill;
+    } else {if(part==="letter")refreshLetterTypeControls();if(scroll)scroll.scrollTop=positions.fill;}
   }
   choose("fill");
 }
@@ -951,7 +951,7 @@ function drawTypography(panel,part,module,redraw) {
   }
   const widths=part==="cover"?[]
     :part==="cv"?[["titleScale","Name",.75,1.35,.05,1],["headingScale","Rubriken",.75,1.35,.05,1],["bodyScale","Fliesstext",.75,1.35,.05,1]]
-    :[["bodyFontSizePt","Fliesstext (pt)",5,30,.5,10.5]];
+    :[];
   for (const [key,text,min,max,step,fallback] of widths) {
     const input=document.createElement("input");input.type="number";input.id=part+"-design-"+key;
     input.min=min;input.max=max;input.step=step;input.value=obj[key]??fallback;
@@ -1348,6 +1348,92 @@ function drawLetterMotif(panel) {
   input.addEventListener("input",change);reset.addEventListener("click",()=>{input.value=25;change();});div.append(label,input,reset,hint);container.append(div);
 }
 
+// Portable letter settings use Main's exact contextual role keys. Controls
+// reread fresh state when the editor tab is returned or a design is reset.
+function patchLetterDesign(patch,role) {
+  const letter=project.letter,design={...letter.design};
+  if(role){
+    const current={...design[role],...patch};
+    for(const key of Object.keys(current))if(current[key]===undefined)delete current[key];
+    if(Object.keys(current).length)design[role]=current;else delete design[role];
+  }else for(const [key,value] of Object.entries(patch)){if(value===undefined)delete design[key];else design[key]=value;}
+  saveLocal({...project,letter:{...letter,design}},"Änderung im Browser gespeichert.");
+  refreshPreview();
+}
+function updateLetterChrome(module,patch){
+  saveLocal(module.patchStandaloneLetterChrome(project,patch),"Änderung im Browser gespeichert.");
+  refreshPreview();
+}
+function letterRoleContext(module,kind) {
+  const model=module.modernAuthoredLetter(project);
+  const design=project.letter.design;
+  const options=project.chrome?.sync?project.chrome.shared:project.chrome?.letter;
+  const contact=model?.geometry.requestedHeaderMode==="contact"||model?.geometry.effectiveHeaderMode==="contact";
+  const details=model?.geometry.requestedFooterMode==="attachments";
+  const role={sender:"senderTypography",recipient:"recipientTypography",subject:"subjectTypography"}[kind];
+  const keys=role?{font:"font",size:"fontSizePt"}:{font:kind+"Font",size:kind+"FontSizePt"};
+  const chromeKey=kind==="sender"&&contact?"headerFontSizePt":kind==="attachments"&&details?"footerFontSizePt":null;
+  const fallback={sender:contact?14:9.5,recipient:10,subject:12,date:9.5,body:10.5,attachments:details?8.5:10}[kind];
+  const source=role?design[role]??{}:design;
+  return {role,keys,chromeKey,fallback,font:source[keys.font],size:chromeKey?(options?.[chromeKey]??undefined):source[keys.size],
+    hint:chromeKey?(project.chrome?.sync?"Mit CV synchronisiert":"Kontakt-/Fusszeile"):""};
+}
+function letterContextTypography(kind,caption,module) {
+  const div=document.createElement("div");div.className="letter-context-type";div.dataset.letterContextFontSize=caption;
+  const heading=document.createElement("strong"),hint=document.createElement("small"),value=document.createElement("span"),select=document.createElement("select"),size=document.createElement("input"),reset=document.createElement("button");
+  heading.textContent=caption;hint.className="muted";value.className="letter-context-size-value";
+  select.id="letter-font-"+kind;select.setAttribute("aria-label",caption+" Schriftart");
+  for(const [v,label] of [["","Wie Vorlage"],...module.standaloneFontChoices]){const opt=document.createElement("option");opt.value=v;opt.textContent=label;select.append(opt);}
+  size.id="letter-size-"+kind;size.type="range";size.min=5;size.max=30;size.step=.5;size.setAttribute("aria-label",caption+" Schriftgrösse");
+  reset.type="button";reset.textContent="Wie Vorlage";reset.className="design-reset";
+  function sync(){const c=letterRoleContext(module,kind);select.value=c.font??"";size.value=c.size??c.fallback;value.textContent=size.value+" pt";hint.textContent=c.hint||(!c.font&&c.size==null?"Wie Vorlage":"Eigene Typografie");reset.disabled=!c.font&&c.size==null;}
+  select.addEventListener("change",()=>{const c=letterRoleContext(module,kind);patchLetterDesign({[c.keys.font]:select.value||undefined},c.role);sync();});
+  size.addEventListener("input",()=>{const c=letterRoleContext(module,kind);if(c.chromeKey)updateLetterChrome(module,{[c.chromeKey]:Number(size.value)});else patchLetterDesign({[c.keys.size]:Number(size.value)},c.role);sync();});
+  reset.addEventListener("click",()=>{const c=letterRoleContext(module,kind);patchLetterDesign({[c.keys.font]:undefined,...(!c.chromeKey?{[c.keys.size]:undefined}:{})},c.role);if(c.chromeKey)updateLetterChrome(module,{[c.chromeKey]:null});sync();});
+  div.addEventListener("letter-type-refresh",sync);div.append(heading,value,hint,select,size,reset);sync();return div;
+}
+function mountLetterContextTypography(groups,section) {
+  originalRenderer().then(module=>{
+    if(!section.isConnected||!project?.letter)return;
+    const brief=document.createElement("details"),summary=document.createElement("summary");brief.className="letter-context-details";summary.textContent="Typografie";brief.append(summary);
+    for(const [kind,label] of [["date","Ort & Datum"],["subject","Titel / Betreff"],["body","Fliesstext"]])brief.append(letterContextTypography(kind,label,module));
+    groups.brief.append(brief);
+    for(const [group,kind,label] of [["person","sender","Kontaktdaten"],["employer","recipient","Empfängeranschrift"],["attachments","attachments","Beilagen"]])groups[group].prepend(letterContextTypography(kind,label,module));
+  }).catch(()=>{});
+}
+function refreshLetterTypeControls(){for(const el of document.querySelectorAll(".letter-context-type"))el.dispatchEvent(new Event("letter-type-refresh"));}
+function drawLetterLayout(panel,module) {
+  const card=designCard(panel,"Layout","letter-layout");card.parentElement.open=false;
+  const hint=document.createElement("p");hint.className="muted";hint.textContent="Schriftart und Schriftgrösse stellst du beim jeweiligen Inhalt ein. Hier kannst du Position, Ausrichtung und zusätzliche Formatierung ändern.";card.append(hint);
+  const offset=document.createElement("input"),value=document.createElement("label"),reset=document.createElement("button");
+  offset.id="letter-recipient-offset";offset.type="range";offset.min=-12;offset.max=12;offset.step=1;value.htmlFor=offset.id;reset.type="button";reset.textContent="Zentrierte Standardposition";reset.className="design-reset";
+  const syncOffset=()=>{const mm=module.modernAuthoredLetter(project)?.chrome.letterRecipientOffsetYMm??0;offset.value=mm;value.textContent="Firma / Lehrbetrieb – vertikale Position: "+(mm>0?"+":"")+mm+" mm";reset.disabled=mm===0;};
+  offset.setAttribute("aria-label","Firma / Lehrbetrieb – vertikale Position");
+  offset.addEventListener("input",()=>{updateLetterChrome(module,{letterRecipientOffsetYMm:Number(offset.value)});syncOffset();});
+  reset.addEventListener("click",()=>{updateLetterChrome(module,{letterRecipientOffsetYMm:0});syncOffset();});card.append(value,offset,reset);syncOffset();
+  for(const [key,label] of [["senderAlign","Meine Kontaktdaten"],["recipientAlign","Firma / Lehrbetrieb"],["dateAlign","Ort & Datum"]]){
+    const row=document.createElement("div"),caption=document.createElement("strong");row.className="letter-layout-row";caption.textContent=label;row.append(caption);
+    const buttons=[];const sync=()=>buttons.forEach(([v,b])=>b.setAttribute("aria-pressed",String((project.letter.design[key]??"left")===v)));
+    for(const [v,name] of [["left","Links"],["right","Rechts"]]){const b=document.createElement("button");b.type="button";b.textContent=name;b.setAttribute("aria-label",label+" "+name);b.dataset.letterAlignment=key+":"+v;b.addEventListener("click",()=>{patchLetterDesign({[key]:v});sync();});buttons.push([v,b]);row.append(b);}card.append(row);sync();
+  }
+  for(const [role,label,defaultBold] of [["senderTypography","Eigene Anschrift",false],["recipientTypography","Empfängeranschrift",false],["subjectTypography","Betreff",true]]){
+    const box=document.createElement("div"),title=document.createElement("strong"),note=document.createElement("small"),color=document.createElement("input"),auto=document.createElement("button"),reset=document.createElement("button");
+    box.className="letter-context-type";box.dataset.letterRoleTypography=role;title.textContent=label;note.className="muted";note.textContent="Ohne eigene Auswahl bleibt die Vorlage erhalten.";color.type="color";color.setAttribute("aria-label",label+" Schriftfarbe");auto.type=reset.type="button";auto.textContent="Standardfarbe";reset.textContent="Vorlage";reset.className="design-reset";
+    const row=document.createElement("div");row.className="cv-typography-color";row.append(color,auto);
+    const buttons=[];const sync=()=>{const d=project.letter.design[role]??{};color.value=d.color??"#111111";auto.disabled=!d.color;reset.disabled=!Object.keys(d).length;for(const [key,b,fallback] of buttons)b.setAttribute("aria-pressed",String(d[key]??fallback));};
+    color.addEventListener("input",()=>{patchLetterDesign({color:color.value},role);sync();});auto.addEventListener("click",()=>{patchLetterDesign({color:undefined},role);sync();});
+    reset.addEventListener("click",()=>{patchLetterDesign({[role]:undefined});refreshLetterTypeControls();sync();});
+    const formats=document.createElement("div");formats.className="letter-layout-format";
+    for(const [key,txt,fallback] of [["bold","Fett",defaultBold],["italic","Kursiv",false],["underline","Unterstrichen",false]]){const b=document.createElement("button");b.type="button";b.textContent=txt;b.setAttribute("aria-label",label+" "+txt);b.addEventListener("click",()=>{patchLetterDesign({[key]:!(project.letter.design[role]?.[key]??fallback)},role);sync();});buttons.push([key,b,fallback]);formats.append(b);}
+    box.append(title,note,row,formats,reset);card.append(box);sync();
+    if(role==="senderTypography"&&module.modernAuthoredLetter(project)?.geometry.effectiveHeaderMode==="contact"){const help=document.createElement("small");help.className="muted";help.textContent="Die eigene Anschrift ist im Kontakt-Header integriert. Dort gelten die Einstellungen aus Header & Footer.";card.append(help);}
+  }
+  const title=document.createElement("strong");title.textContent="Trennlinien im Kopf";card.append(title);
+  for(const [key,caption] of [["ruleAfterSender","Nach meinen Kontaktdaten"],["ruleAfterRecipient","Nach Firma / Lehrbetrieb"],["ruleAfterSubject","Nach Titel / Betreff"]]){
+    const label=document.createElement("label"),box=document.createElement("input");box.type="checkbox";box.id="letter-layout-"+key;box.checked=project.letter.design[key]===true;label.className="cover-visibility";label.append(box,caption);box.addEventListener("change",()=>patchLetterDesign({[key]:box.checked}));card.append(label);
+  }
+}
+
 function drawLetterDesign(panel) {
   const restoreScroll=captureDesignScroll(panel);
   const letter=project.letter;
@@ -1366,6 +1452,8 @@ function drawLetterDesign(panel) {
     drawPalette(panel,"letter",module);
     drawLetterDocumentColors(panel,module);
     drawTypography(panel,"letter",module,drawLetterDesign);
+    drawLetterLayout(panel,module);
+    refreshLetterTypeControls();
     restoreScroll();
   }).catch(()=>{pending.textContent="Gestaltung konnte nicht geladen werden.";});
 }
@@ -1549,7 +1637,7 @@ function render() {
     if (part === "cv") section.append(renderCvTransfer(),renderCvRubrics());
     if (grouped) wrapDesignEditor(section,heading,part,drawCoverDesign);
     if (cvGrouped) wrapDesignEditor(section,heading,part,drawCvDesign);
-    if (part==="letter") wrapDesignEditor(section,heading,part,drawLetterDesign);
+    if (part==="letter") {wrapDesignEditor(section,heading,part,drawLetterDesign);mountLetterContextTypography(groups,section);}
     documents.append(section);
   }
   refreshCoverTransfer();syncCoverFormHints();syncLetterFormHints();
@@ -2052,7 +2140,7 @@ async function runExport(format,fromDialog,scope="dossier") {
         source={...selected};
         for(const sibling of ["cover","cv","letter"])if(sibling!==part&&!exportAvailability[sibling].docx)source[sibling]=blank[sibling];
       }
-      blob=await module.renderModernSidebarProbe(source,measureStudioCvRail(preview.querySelector('[data-document="cv"][data-template="studio"]')),part,measureExplicitCvContinuation(preview),part==="cover"||part==="cv"?undefined:await measureLetterColumns(preview));
+      blob=await module.renderModernSidebarProbe(source,measureStudioCvRail(preview.querySelector('[data-document="cv"][data-template="studio"]')),part,measureExplicitCvContinuation(preview),part==="cover"||part==="cv"?undefined:await measureLetterColumns(preview),part==="cover"||part==="cv"||!module.needsStandaloneLetterRoleFlow(source)?undefined:await measureLetterRoleFlow(preview));
     }
     if (selected!==project||revision!==loadRevision) return;
     const modern=selected.cover?.template==="modern"&&selected.letter?.design?.template==="modern"&&selected.cv?.design?.template==="modern";

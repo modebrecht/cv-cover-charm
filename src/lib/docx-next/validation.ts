@@ -237,10 +237,12 @@ export function validateDossierDocModel(model: DossierDocModel): void {
       }
       if (block.kind === "paragraph" && block.bottomRule) {
         const rule = block.bottomRule;
+        const supportedRoleRule = part.id === "letter" &&
+          /^(letter\.(sender|recipient)\.[a-z]+|letter\.subject)$/.test(block.id);
         if (
-          part.id !== "cv" ||
+          (!supportedRoleRule && (part.id !== "cv" ||
           part.layout.mode !== "sidebar" ||
-          block.role !== "heading" ||
+          block.role !== "heading")) ||
           block.flowSurface ||
           block.ruleColor ||
           !/^[0-9A-F]{6}$/.test(rule.color) ||
