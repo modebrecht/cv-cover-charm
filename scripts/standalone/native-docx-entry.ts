@@ -4148,13 +4148,10 @@ export function supportedAuthoredCv(project: Parameters<typeof modernSidebarProb
       stroke:{color:frameColor.replace(/^#/,"").toUpperCase(),widthMm:m.stroke?.widthMm ?? 0},
     }));
     if (effectiveDossierHeaderModeForOptions(chrome,index)==="compact" && edgeStock) {
-      // Main's compact Edge uses only the two short sheet-background rails.
-      // Do not paint a duplicate full-length frame or a blue chrome stripe.
-      return [[0,0,6.73,9.73,railColor,1],[1,6.73,1.2,28.72,stripeColor,.9]].map(([i,x,w,h,color,opacity])=>({
-        kind:"decorative-shape" as const,id:"cv.edge.compact."+i,semanticText:false as const,shape:"rect" as const,
-        xMm:Number(x),yMm:0,widthMm:Number(w),heightMm:Number(h),paintLayer:5+Number(i),radiusMm:0,
-        opacity:Number(opacity),fill:{color:nativeHex(String(color),"111111")},stroke:{color:"000000",widthMm:0}
-      }));
+      // Matthias explicitly prefers a quiet compact CV head without
+      // the two short corner rails. Leave contact/custom surfaces and
+      // the other dossier parts untouched; Web/PDF/Word share this paint.
+      return [];
     }
     return shapes;
   };

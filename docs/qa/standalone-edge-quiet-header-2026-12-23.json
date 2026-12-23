@@ -1,0 +1,101 @@
+{
+  "scope": "Edge compact CV only; short corner rails removed on user request",
+  "cases": {
+    "compact-before": {
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "scores": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51
+        }
+      }
+    },
+    "compact-after": {
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "scores": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51
+        }
+      }
+    },
+    "contact-before": {
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "scores": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51
+        }
+      }
+    },
+    "contact-after": {
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "scores": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51
+        }
+      }
+    }
+  },
+  "webPixelDiff": {
+    "compactCV": [
+      0,
+      1,
+      30,
+      109
+    ],
+    "compactCover": null,
+    "compactLetter": null,
+    "contactAll": null
+  },
+  "allWebAnchorsIdentical": true
+}
