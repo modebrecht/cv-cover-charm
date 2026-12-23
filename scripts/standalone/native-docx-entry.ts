@@ -123,12 +123,12 @@ async function measureSupportedNativeCover(cover:DossierAppSnapshot["cover"]) {
     (cover.data.showBetriebOnCover!==false || !["empfaenger","anTitel"].includes(block.id)) &&
     (cover.data.showBeilagenOnCover!==false || !["beilagen","beilagenTitel"].includes(block.id)));
   try {
-    const fonts=await prepareBriefFontProfile(visible,["welle","blockig","freundlich","klassisch","edel","serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3"].includes(cover.template)
-      ? (cover.template==="neon" ? [300,400,500,600,650,700,800] : [400,500,600,650,700,800]) : [400,600,650,700,800],{allowItalic:cover.template==="human" || ["klassisch","edel"].includes(cover.template),fontKey:["klassisch","edel","welle"].includes(cover.template) && visible.every(b=>b.style.font==="times") ? "times" : cover.template==="freundlich" && visible.every(b=>b.style.font==="freundlich") ? "freundlich" : "sans",allowInlineTitle:["freundlich","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","verlauf2","verlauf3"].includes(cover.template)});
+    const fonts=await prepareBriefFontProfile(visible,["pastell","welle","blockig","freundlich","klassisch","edel","serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3"].includes(cover.template)
+      ? (cover.template==="neon" ? [300,400,500,600,650,700,800] : [400,500,600,650,700,800]) : [400,600,650,700,800],{allowItalic:cover.template==="human" || ["klassisch","edel"].includes(cover.template),fontKey:["klassisch","edel","welle","pastell"].includes(cover.template) && visible.every(b=>b.style.font==="times") ? "times" : cover.template==="freundlich" && visible.every(b=>b.style.font==="freundlich") ? "freundlich" : "sans",allowInlineTitle:["freundlich","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","verlauf2","verlauf3"].includes(cover.template)});
     try {
       fonts.verify();
       const packet=captureCoverTextMetrics(measured,cover.fontScale,fonts.profile);
-      if (cover.template === "welle" || cover.template === "blockig" || cover.template === "freundlich" || cover.template === "citrus" || cover.template==="warm2" || cover.template==="horizon" || cover.template==="orbit" || cover.template==="diagonal" || cover.template==="violetPulse" || cover.template==="ribbon" || cover.template==="cove" || cover.template==="sunrise" || cover.template==="ledger" || cover.template==="prism" || cover.template==="gallery" || cover.template==="edge" || cover.template==="colorful" || ["studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3"].includes(cover.template)) {
+      if (cover.template === "pastell" || cover.template === "welle" || cover.template === "blockig" || cover.template === "freundlich" || cover.template === "citrus" || cover.template==="warm2" || cover.template==="horizon" || cover.template==="orbit" || cover.template==="diagonal" || cover.template==="violetPulse" || cover.template==="ribbon" || cover.template==="cove" || cover.template==="sunrise" || cover.template==="ledger" || cover.template==="prism" || cover.template==="gallery" || cover.template==="edge" || cover.template==="colorful" || ["studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3"].includes(cover.template)) {
         // Use the same measured anchor flow and effective ink envelopes as Main.
         packet.anchorFlow=captureCoverAnchorFlow(blocks,cover.fontScale);
         const inkBlocks=blocks.map(block=>{
@@ -2694,7 +2694,7 @@ export function modernAuthoredCover(raw: unknown) {
       path:motif.path,color:resolveColor(motif.fillSlot ?? "primary",colors),
       end:motif.endSlot ? resolveColor(motif.endSlot,colors) : undefined,
     })) : undefined,
-    paperMotifs:["gallery","forestFlow","aurora","monoLuxe","glow"].includes(cover.template) ? (["forestFlow","monoLuxe"].includes(cover.template) ? nextTemplate(cover.template).cover.motifs : registeredAppCoverProfile(cover.template)?.structuralMotifs)
+    paperMotifs:["pastell","gallery","forestFlow","aurora","monoLuxe","glow"].includes(cover.template) ? (["forestFlow","monoLuxe"].includes(cover.template) ? nextTemplate(cover.template).cover.motifs : registeredAppCoverProfile(cover.template)?.structuralMotifs)
       ?.filter(motif=>motif.shape==="rect" && motif.fillSlot)
       .map(motif=>({xMm:motif.xFraction*210,yMm:motif.topMm,wMm:motif.widthFraction*210,
         hMm:motif.heightMm,radii:motif.cornerRadiiMm,opacity:motif.opacity ?? 1,
@@ -2704,7 +2704,7 @@ export function modernAuthoredCover(raw: unknown) {
       ?.filter(motif=>motif.shape==="path" && motif.path && motif.fillSlot)
       .map(motif=>({xMm:motif.xFraction*210,yMm:motif.topMm,wMm:motif.widthFraction*210,
         hMm:motif.heightMm,path:motif.path!,color:resolveColor(motif.fillSlot!,colors)})) : undefined,
-    photoFrame:["welle","blockig","freundlich","klassisch","edel","horizon","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3"].includes(cover.template) ? {
+    photoFrame:["pastell","welle","blockig","freundlich","klassisch","edel","horizon","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3"].includes(cover.template) ? {
       gapMm:FRAME.GAP_PX*25.4/96*(cover.template==="sunrise" || String(cover.template)==="studio3" ? .8 : cover.template==="ledger" ? .78 : ["prism","studio2"].includes(cover.template) ? .82 : ["monoLuxe","glow","verlauf2","verlauf3"].includes(cover.template) ? (registeredAppCoverProfile(cover.template)?.photoTransform?.scale ?? 1) : 1),
       widthMm:FRAME.PHOTO_WIDTH*(cover.template==="sunrise" || String(cover.template)==="studio3" ? .8 : cover.template==="ledger" ? .78 : ["prism","studio2"].includes(cover.template) ? .82 : cover.template==="verlauf2" ? .8 : cover.template==="verlauf3" ? .81 : 1),
     } : null,
@@ -2719,8 +2719,8 @@ export function modernAuthoredCover(raw: unknown) {
       const photo=block.kind==="photo" ? visualProfile?.photoTransform : undefined;
       const y=baseY+(horizon ? (block.id==="name" ? -10 : ["beruf","lehrbeginn"].includes(block.id) ? -8 : 0) : t?.yMm ?? photo?.yMm ?? 0);
       const role = cover.template === "citrus" ? coverTextRole(block) : undefined;
-      const cssText=["welle","blockig","freundlich","edel","colorful","forestFlow","terracotta","neon","verlauf","verlauf2","verlauf3"].includes(cover.template) && block.kind==="text"
-        ? (["colorful","blockig","welle"].includes(cover.template) ? coverTextPresentation : coverTextPresentationForDocx)(block,cover.template,colors) : undefined;
+      const cssText=["pastell","welle","blockig","freundlich","edel","colorful","forestFlow","terracotta","neon","verlauf","verlauf2","verlauf3"].includes(cover.template) && block.kind==="text"
+        ? (["colorful","blockig","welle","pastell"].includes(cover.template) ? coverTextPresentation : coverTextPresentationForDocx)(block,cover.template,colors) : undefined;
       const st = cssText
         ? {...cssText.style,opacity:cssText.style.opacity*cssText.paintOpacity}
         : (horizon || cover.template==="orbit" || cover.template==="diagonal" || visualProfile) && block.kind==="text"
@@ -2741,7 +2741,7 @@ export function modernAuthoredCover(raw: unknown) {
       let textWrap: "balance" | "pretty" | undefined;
       let whiteSpace: "pre-line" | undefined;
       let overflowWrap: "anywhere" | undefined;
-      if (cover.template==="ribbon" || cover.template==="cove" || cover.template==="sunrise" || cover.template==="ledger" || cover.template==="prism" || cover.template==="gallery" || cover.template==="edge" || cover.template==="colorful" || ["blockig","welle"].includes(cover.template) || ["studio2","studio3"].includes(cover.template)) {
+      if (cover.template==="ribbon" || cover.template==="cove" || cover.template==="sunrise" || cover.template==="ledger" || cover.template==="prism" || cover.template==="gallery" || cover.template==="edge" || cover.template==="colorful" || ["pastell","blockig","welle"].includes(cover.template) || ["studio2","studio3"].includes(cover.template)) {
         const cssRole=coverTextRole(block,cover.template);
         if (cssRole==="name" || cssRole==="subtitle" || cssRole==="heading") textWrap="balance";
         else if (cssRole==="body") { textWrap="pretty"; whiteSpace="pre-line"; }

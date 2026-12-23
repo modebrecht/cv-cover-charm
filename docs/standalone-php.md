@@ -1368,3 +1368,11 @@ Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textposit
 - Prüfer: `test-welle-cv-reference.mjs`, `test-brief-cv.mjs` (Vorlage `welle`, Standard/Lang, Kontakt/Kompakt, `CV_WELLE_TIMES=1`), `check-welle-cv-exports.py`.
 
 **102/117 nutzbare Teile (87,2 %), 34/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Pastell Titelblatt.
+
+### Rahmen (pastell): Titelblatt
+
+- Originaler geschlossener 0,65-mm-Rahmen (14 mm Abstand), warmweisse Fläche, rechteckiges Foto/Initialen, originale CSS-Textrollen und aufgelöste Farben. Die vier Rahmenrechtecke stammen aus demselben Main-Profil wie der native Export, keine neue Gestaltung.
+- Main-Web ↔ Standalone-Web: 64/64 Text-/Fotorahmen innerhalb 2 mm (max. 0,09 mm), Sans/Times, Foto/Initialen, 390/1280 px. Vier Papierfarbpositionen je Ansicht identisch; Rahmengeometrie und CSS-Farbe separat geprüft, dünne Linien im Screenshot wegen Subpixel-Antialiasing mit Querprofil geprüft. Standalone-Web ↔ editierbares DOCX: 50/50 Textanker innerhalb 2 mm (max. 0,94 mm), Papierfarben Webdruck/Direkt-PDF/DOCX/Wiederöffnung max. 1 RGB-Kanalwert; alle vier Rahmenlinien vorhanden. Drei Seiten in allen vier Fällen, identische Textpositionen nach LibreOffice-Speichern/Wiederöffnen. Visueller Vergleich, Horizont-/Edel-Titelblätter und 14 Modultests bestanden. Word Desktop und vollständige Editorregression offen. Kein Deployment.
+- Prüfer: `test-pastell-cover-reference.mjs`, `test-brief-cover.mjs` (Vorlage `pastell`, Foto/Initialen, `CV_PASTELL_TIMES=1`), `check-pastell-cover-exports.py`.
+
+**103/117 nutzbare Teile (88,0 %), 34/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Rahmen Motivationsschreiben.
