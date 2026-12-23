@@ -81,7 +81,11 @@ try {
     await preview.locator('[data-document="letter"][data-template="modern"]').waitFor();
     await fill.click();
     assert.equal(await subject.inputValue(),draft.letter.data.betreff);
-    assert.equal(await panel.locator("#letter-text").inputValue(),draft.letter.data.text);
+    const combined=(await panel.locator("#letter-text[contenteditable]").textContent()).replace(/\s+/g,"");
+    assert.ok(combined.includes(draft.letter.data.text.replace(/\s+/g,"")));
+    assert.ok(combined.includes(draft.letter.data.anrede.replace(/\s+/g,"")));
+    assert.ok(combined.includes(draft.letter.data.gruss.replace(/\s+/g,"")));
+    for(const role of ["anrede","gruss","unterschrift"])assert.equal(await panel.locator("#letter-"+role).count(),0);
     assert.deepEqual(errors,[]);
     assert.deepEqual(outbound,[]);
     await page.close();

@@ -1,0 +1,204 @@
+{
+  "method": "Three cold-cache real Chromium mobile viewport (390px) runs each, rotated order, public sites through same cloud HTTPS proxy; complete when Dossier öffnen and Titelblatt appear and fonts ready. Timing includes variable host/proxy latency, not guaranteed browser speed. Main and Dev use live SSR start stack; no data loaded or exports.",
+  "sourceCommit": "2e097f230840a887a04989f56a9c0b0bdbd93735",
+  "results": {
+    "standalone": {
+      "url": "https://modebrecht.github.io/cv-cover-charm/standalone/",
+      "runs": [
+        {
+          "name": "standalone",
+          "run": 1,
+          "status": 200,
+          "title": "CV Cover Charm Standalone",
+          "body": "Bewerbungsdossier\nDossier öffnen\nTitelblatt\nLebenslauf\nAnschreiben",
+          "ttfb": 3343,
+          "load": 4335,
+          "fcp": 3696,
+          "ready": 4374,
+          "transfer": 131103,
+          "decoded": 346002,
+          "scripts": 192495,
+          "scriptTransfer": 60534,
+          "requests": 25,
+          "errors": []
+        },
+        {
+          "name": "standalone",
+          "run": 2,
+          "status": 200,
+          "title": "CV Cover Charm Standalone",
+          "body": "Bewerbungsdossier\nDossier öffnen\nTitelblatt\nLebenslauf\nAnschreiben",
+          "ttfb": 12235,
+          "load": 13138,
+          "fcp": 12496,
+          "ready": 13177,
+          "transfer": 131103,
+          "decoded": 346002,
+          "scripts": 192495,
+          "scriptTransfer": 60534,
+          "requests": 25,
+          "errors": []
+        },
+        {
+          "name": "standalone",
+          "run": 3,
+          "status": 200,
+          "title": "CV Cover Charm Standalone",
+          "body": "Bewerbungsdossier\nDossier öffnen\nTitelblatt\nLebenslauf\nAnschreiben",
+          "ttfb": 6838,
+          "load": 7269,
+          "fcp": 6976,
+          "ready": 7298,
+          "transfer": 131103,
+          "decoded": 346002,
+          "scripts": 192495,
+          "scriptTransfer": 60534,
+          "requests": 25,
+          "errors": []
+        }
+      ],
+      "median": {
+        "ready": 7298,
+        "ttfb": 6838,
+        "fcp": 6976,
+        "load": 7269,
+        "transfer": 131103,
+        "decoded": 346002,
+        "scripts": 192495,
+        "requests": 25
+      }
+    },
+    "main": {
+      "url": "https://bo2026.vercel.app/",
+      "runs": [
+        {
+          "name": "main",
+          "run": 1,
+          "status": 200,
+          "title": "Bewerbungsdossier – Titelblatt, Motivationsschreiben und Lebenslauf",
+          "body": "Bewerbungsdossier\nDossier öffnen\nZum Herunterladen alle drei Dokumente",
+          "ttfb": 4757,
+          "load": 5045,
+          "fcp": 5032,
+          "ready": 5361,
+          "transfer": 611986,
+          "decoded": 2025949,
+          "scripts": 1463461,
+          "scriptTransfer": 443658,
+          "requests": 22,
+          "errors": []
+        },
+        {
+          "name": "main",
+          "run": 2,
+          "status": 200,
+          "title": "Bewerbungsdossier – Titelblatt, Motivationsschreiben und Lebenslauf",
+          "body": "Bewerbungsdossier\nDossier öffnen\nZum Herunterladen alle drei Dokumente",
+          "ttfb": 15738,
+          "load": 16011,
+          "fcp": 16000,
+          "ready": 16306,
+          "transfer": 611993,
+          "decoded": 2025949,
+          "scripts": 1463461,
+          "scriptTransfer": 443658,
+          "requests": 22,
+          "errors": []
+        },
+        {
+          "name": "main",
+          "run": 3,
+          "status": 200,
+          "title": "Bewerbungsdossier – Titelblatt, Motivationsschreiben und Lebenslauf",
+          "body": "Bewerbungsdossier\nDossier öffnen\nZum Herunterladen alle drei Dokumente",
+          "ttfb": 3528,
+          "load": 3715,
+          "fcp": 3620,
+          "ready": 3995,
+          "transfer": 611993,
+          "decoded": 2025949,
+          "scripts": 1463461,
+          "scriptTransfer": 443658,
+          "requests": 22,
+          "errors": []
+        }
+      ],
+      "median": {
+        "ready": 5361,
+        "ttfb": 4757,
+        "fcp": 5032,
+        "load": 5045,
+        "transfer": 611993,
+        "decoded": 2025949,
+        "scripts": 1463461,
+        "requests": 22
+      }
+    },
+    "dev": {
+      "url": "https://dev-bo2026.onrender.com/",
+      "runs": [
+        {
+          "name": "dev",
+          "run": 1,
+          "status": 200,
+          "title": "Bewerbungsdossier – Titelblatt, Motivationsschreiben und Lebenslauf",
+          "body": "Bewerbungsdossier\nDossier öffnen\nZum Herunterladen alle drei Dokumente",
+          "ttfb": 6643,
+          "load": 6882,
+          "fcp": 6824,
+          "ready": 7391,
+          "transfer": 602813,
+          "decoded": 2025949,
+          "scripts": 1463461,
+          "scriptTransfer": 440186,
+          "requests": 22,
+          "errors": []
+        },
+        {
+          "name": "dev",
+          "run": 2,
+          "status": 200,
+          "title": "Bewerbungsdossier – Titelblatt, Motivationsschreiben und Lebenslauf",
+          "body": "Bewerbungsdossier\nDossier öffnen\nZum Herunterladen alle drei Dokumente",
+          "ttfb": 7187,
+          "load": 7399,
+          "fcp": 7324,
+          "ready": 7827,
+          "transfer": 602749,
+          "decoded": 2025949,
+          "scripts": 1463461,
+          "scriptTransfer": 440186,
+          "requests": 22,
+          "errors": []
+        },
+        {
+          "name": "dev",
+          "run": 3,
+          "status": 200,
+          "title": "Bewerbungsdossier – Titelblatt, Motivationsschreiben und Lebenslauf",
+          "body": "Bewerbungsdossier\nDossier öffnen\nZum Herunterladen alle drei Dokumente",
+          "ttfb": 8545,
+          "load": 8794,
+          "fcp": 8680,
+          "ready": 9210,
+          "transfer": 602787,
+          "decoded": 2025949,
+          "scripts": 1463461,
+          "scriptTransfer": 440186,
+          "requests": 22,
+          "errors": []
+        }
+      ],
+      "median": {
+        "ready": 7827,
+        "ttfb": 7187,
+        "fcp": 7324,
+        "load": 7399,
+        "transfer": 602787,
+        "decoded": 2025949,
+        "scripts": 1463461,
+        "requests": 22
+      }
+    }
+  }
+}

@@ -394,10 +394,10 @@ export function paintAuthoredLetter(page,letter) {
   // normalized inline colors through CSSOM so the strict CSP stays in place.
   const parsed=document.createElement("template");
   parsed.innerHTML=letter.richBody;
-  for (const span of parsed.content.querySelectorAll("[style]")) {
+  for (const span of parsed.content.querySelectorAll("[style],[data-letter-text-color]")) {
     const color=span.dataset.letterTextColor;
     span.removeAttribute("style");
-    if (color && CSS.supports("color",color)) span.style.color=color;
+    if (color && CSS.supports("color",color) && !CSS.supports("color","attr(data-letter-text-color type(<color>), currentColor)")) span.style.color=color;
   }
   if (["freundlich","edel","edelDark","blockig","welle","pastell","sonne","studio"].includes(design.template) && !data.richTextHtml?.trim())
     for (const paragraph of parsed.content.querySelectorAll("[data-align]")) paragraph.dataset.align="left";

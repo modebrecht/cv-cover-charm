@@ -15,7 +15,7 @@ try {
   const binary = process.env.ESBUILD_BIN ?? "esbuild";
   const cmd = spawnSync(binary, [
     "scripts/standalone/native-docx-entry.ts", "--bundle", "--platform=browser", "--format=esm",
-    "--target=es2022", "--minify", "--define:import.meta.env={}", "--loader:.css=empty",
+    "--target=es2022", "--minify", '--define:import.meta.env={"VITE_STANDALONE_SAFE_MARKUP":"1"}', "--loader:.css=empty",
     "--log-override:ignored-bare-import=silent", "--metafile=" + meta, "--outfile=" + js,
   ], { cwd, stdio: "inherit" });
   if (cmd.error) throw cmd.error;

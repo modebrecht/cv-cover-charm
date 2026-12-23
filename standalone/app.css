@@ -571,3 +571,5 @@ footer { color: #455569 }
   border-radius:0 0 calc(34 * 100cqw / 210) calc(34 * 100cqw / 210); opacity:.94;
   background:linear-gradient(138deg,rgb(255 255 255 / .16),transparent 66%),var(--cover-secondary);
 }
+
+.letter-authored-body [data-letter-text-color], .letter-rich-input [data-letter-text-color] { color:attr(data-letter-text-color type(<color>), currentColor) }

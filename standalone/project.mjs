@@ -21,7 +21,7 @@ export function createBlankModernProject(stamp = new Date()) {
     letter:{version:1,design:{template:"modern",font:"sans",fontOverride:"sans"},
       data:{absenderName:"",absenderAdresse:"",absenderPlzOrt:"",absenderTelefon:"",absenderEmail:"",
         empfaengerFirma:"",empfaengerName:"",empfaengerAdresse:"",empfaengerPlzOrt:"",
-        ort:"",datum:"",betreff:"",anrede:"Guten Tag",text:"",gruss:"Freundliche Grüsse",unterschrift:"",images:[]}},
+        ort:"",datum:"",betreff:"",anrede:"",text:"",gruss:"",unterschrift:"",bodyMode:"unified-v1",images:[]}},
   };
 }
 

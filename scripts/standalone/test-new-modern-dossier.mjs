@@ -28,7 +28,7 @@ try {
   assert.equal(await page.locator("#new-dossier-dialog").isVisible(),false);
   assert.equal(await page.locator("#documents section").count(),3);
   assert.equal(await page.locator("#cover-vorname").inputValue(),"");
-  assert.equal(await page.locator("#letter-text").inputValue(),"");
+  assert.equal(await page.locator("#letter-text").textContent(),"");
   assert.doesNotMatch(await page.locator("#preview").innerText(),noDemo);
   const fields={
     "#cover-vorname":"Mira","#cover-nachname":"Testperson","#cover-beruf":"Informatikerin EFZ",
@@ -38,8 +38,7 @@ try {
     "#letter-absenderName":"Mira Testperson","#letter-empfaengerFirma":"Testwerk GmbH",
     "#letter-empfaengerAdresse":"Industrieweg 3","#letter-ort":"Solothurn","#letter-datum":"19.12.2026",
     "#letter-betreff":"Bewerbung Informatik Test",
-    "#letter-text":"Ich möchte in der Lehre Webseiten entwickeln und im Team arbeiten.",
-    "#letter-unterschrift":"Mira Testperson",
+    "#letter-text":"Guten Tag\n\nIch möchte in der Lehre Webseiten entwickeln und im Team arbeiten.\n\nFreundliche Grüsse\nMira Testperson",
   };
   async function selectPart(part) {
     const area=page.locator("#work-area");
@@ -51,7 +50,7 @@ try {
   }
   for (const [field,text] of Object.entries(fields)) {
     await selectPart(field.slice(1).split("-")[0]);
-    const input=page.locator(field);
+    const input=page.locator(field==="#letter-text"?"#letter-text[contenteditable]":field);
     const group=input.locator("xpath=ancestor::details[1]");
     if (await group.count()&&!(await group.evaluate(el=>el.open))) await group.locator(":scope > summary").click();
     await input.fill(text);
@@ -98,7 +97,12 @@ try {
   await page.getByText("Dieses Foto konnte nicht gelesen werden. Das bisherige Foto bleibt erhalten.").waitFor();
   await page.locator("#editor-home").click();
   await page.reload();
-  for (const [field,text] of Object.entries(fields)) assert.equal(await page.locator(field).inputValue(),text);
+  for (const [field,text] of Object.entries(fields)) {
+    if(field==="#letter-text") {
+      const body=await page.evaluate(()=>JSON.parse(localStorage.getItem("cvcc-standalone:v1:"+new URL("./",location.href).pathname)).letter.data.text);
+      assert.equal(body,text);
+    } else assert.equal(await page.locator(field).inputValue(),text);
+  }
   await page.locator('#preview [data-cv-pagination="ready"]').waitFor();
   await selectPart("cv");
   await page.locator("#editor-menu").click();
@@ -158,7 +162,7 @@ try {
   await page.locator("#editor-home").click();
   await page.reload();
   assert.equal(await page.locator("#cover-vorname").inputValue(),"");
-  assert.equal(await page.locator("#letter-text").inputValue(),"");
+  assert.equal(await page.locator("#letter-text").textContent(),"");
   assert.deepEqual(errors,[]);
   assert.deepEqual(outbound,[]);
   console.log("PASS: blank Modern draft, local persistence, JSON/PDF/Word, cancellation and explicit replacement.");

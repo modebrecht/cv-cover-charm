@@ -1,5 +1,9 @@
 import { isBodyTextAlignment, type BodyTextAlignment } from "@/lib/text-alignment";
 
+// The static standalone package has a strict CSP. Its canonical colour
+// attribute is sufficient; the Web painter applies the value via CSSOM.
+// Main's existing rich markup remains identical in all other builds.
+const STANDALONE_SAFE_MARKUP = import.meta.env.VITE_STANDALONE_SAFE_MARKUP === "1";
 const ALLOWED_INLINE = new Set(["strong", "b", "em", "i", "u"]);
 const ALLOWED_BLOCK = new Set(["div", "p"]);
 const ALLOWED_LISTS = new Set(["bullet", "dash", "plus", "dot"]);
@@ -91,7 +95,7 @@ function inlineColorForElement(element: HTMLElement): string | undefined {
 
 function wrapInlineColor(children: string, color: string | undefined): string {
   return color
-    ? `<span data-letter-text-color="${color}" style="color: ${color}">${children}</span>`
+    ? `<span data-letter-text-color="${color}"${STANDALONE_SAFE_MARKUP?"":` style="color: ${color}"`}>${children}</span>`
     : children;
 }
 
@@ -191,7 +195,7 @@ export function sanitizeLetterRichHtml(html: string): string {
     return plainTextToRichHtml(plain);
   }
 
-  const template = document.createElement("template");
+  const template = (STANDALONE_SAFE_MARKUP ? document.implementation.createHTMLDocument("") : document).createElement("template");
   template.innerHTML = html;
   return serializeTopLevelNodes(Array.from(template.content.childNodes));
 }
@@ -224,7 +228,7 @@ export function richHtmlToPlainText(html: string, preserveBlankLines = false): s
       .trim();
   }
 
-  const template = document.createElement("template");
+  const template = (STANDALONE_SAFE_MARKUP ? document.implementation.createHTMLDocument("") : document).createElement("template");
   template.innerHTML = sanitizeLetterRichHtml(html);
   if (preserveBlankLines)
     return Array.from(template.content.children)

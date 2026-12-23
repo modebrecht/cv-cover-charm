@@ -1,3 +1,4 @@
+import {createLetterEditor} from "./letter-editor.mjs";
 import {coverTransferSource,transferToCover} from "./cover-transfer.mjs";
 import {connectEditorView} from "./editor-view.mjs";
 import {connectHomeStack} from "./home-stack.mjs";
@@ -721,7 +722,9 @@ function render() {
     // Keep the same inputs/IDs regardless of editor mode.
     const fieldHost=(key)=> cvGrouped ? groups.person : !grouped ? section
       : groups[["lehrbetrieb","ansprechperson","betriebAdresse"].includes(key)?"employer":["kicker","beruf","eyebrow","lehrbeginn"].includes(key)?"application":"person"];
+    const combinedLetter=part==="letter" && hasNativePackage;
     for (const [label,...path] of fields) {
+      if(combinedLetter && ["anrede","gruss","unterschrift"].includes(path[0]))continue;
       const parent = path.slice(0,-1).reduce((obj,key) => obj?.[key], project[part].data);
       if (!parent || typeof parent !== "object" || Array.isArray(parent)) continue;
       const value = parent[path.at(-1)];
@@ -742,12 +745,33 @@ function render() {
         if (path.at(-1)==="untertitel") field.placeholder="z. B. Schülerin, 3. Sekundarklasse";
         fieldHost(path[0]).append(cell);
       } else fieldHost(path[0]).append(caption,field);
-      if (isBody && (parent.richTextHtml || parent.importedBody || parent.bodyMode === "imported-unified-v1")) {
-        field.readOnly = true;
-        const warning = document.createElement("small");
-        warning.textContent = "Der formatierte oder importierte Brief bleibt in der JSON-Datei unverändert.";
-        section.append(warning);
-        continue;
+      if (isBody && hasNativePackage) {
+        const bodyLabel=combinedLetter?"Brieftext (inkl. Anrede und Gruss)":label;
+        caption.textContent=bodyLabel;
+        const format=document.createElement("button");format.type="button";
+        format.className="letter-format-start";format.textContent="Text formatieren";
+        field.after(format);
+        const mount=()=>{
+          format.disabled=true;
+          // Until the module is loaded, the formatted text remains untouched.
+          originalRenderer().then(module=>{
+            if(!field.isConnected || !project?.letter)return;
+            const editor=createLetterEditor({module,project,label:bodyLabel,
+              onEdit:html=>{
+                if(!section.isConnected)return;
+                const next=module.editStandaloneLetterBody(project,html);
+                if(next!==project){saveLocal(next,"Änderung im Browser gespeichert.");refreshPreview();}
+              },onError:announce});
+            caption.removeAttribute("for");
+            field.replaceWith(editor);format.remove();
+          }).catch(()=>{format.disabled=false;announce("Textformatierung konnte nicht geladen werden.");});
+        };
+        format.addEventListener("click",mount);
+        if(parent.richTextHtml || combinedLetter) {
+          field.readOnly=true;
+          mount();
+          continue;
+        }
       }
       field.addEventListener("input", () => {
         try { saveLocal(setText(project,part,path,field.value),"Änderung im Browser gespeichert."); refreshPreview(); }

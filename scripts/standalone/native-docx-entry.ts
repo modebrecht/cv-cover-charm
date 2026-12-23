@@ -3686,8 +3686,32 @@ export function modernAuthoredCv(project: Parameters<typeof modernSidebarProbeSn
 
 import {NEON_INTERIOR} from "../../src/lib/neon-interior";
 import {letterPageGeometry,visibleLetterAttachments} from "../../src/components/letter/layout-system";
-import {letterRichHtml,resetLetterRichTypography} from "../../src/components/letter/rich-text";
-import {usesCompleteLetterFlow} from "../../src/components/letter/complete-body";
+import {letterRichHtml,resetLetterRichTypography,sanitizeLetterRichHtml,richHtmlToPlainText,plainTextToRichHtml} from "../../src/components/letter/rich-text";
+import {usesCompleteLetterFlow,usesCompleteLetterEditor,completeLetterEditorValue} from "../../src/components/letter/complete-body";
+// The standalone editor uses the same persisted representation and whitelist
+// as Main. Imported split roles stay intact until the user actually edits.
+export {sanitizeLetterRichHtml,plainTextToRichHtml};
+export function standaloneLetterEditorValue(project:any) {
+  const data=project.letter.data;
+  // All Standalone forms use one complete body. Retain the original split
+  // layout as the export source until the first deliberate text edit.
+  const normalized=data.bodyMode==="unified-v1" || data.bodyMode==="imported-unified-v1" ? data
+    : {...data,bodyMode:"imported-unified-v1",unterschrift:data.unterschrift || (data.gruss?data.absenderName:"")};
+  const complete=usesCompleteLetterEditor(normalized);
+  const value=completeLetterEditorValue(normalized);
+  return {complete,html:letterRichHtml(value.richTextHtml,value.text??"")};
+}
+export function editStandaloneLetterBody(project:any,html:string) {
+  const current=standaloneLetterEditorValue(project);
+  const richTextHtml=sanitizeLetterRichHtml(html);
+  if (richTextHtml===current.html) return project;
+  const text=richHtmlToPlainText(richTextHtml,true);
+  // Keep Main's plain-text path when the complete editor has no formatting.
+  const persistedHtml=richTextHtml.replace(/\u00a0/g," ")===plainTextToRichHtml(text) ? "" : richTextHtml;
+  const data={...project.letter.data,text,richTextHtml:persistedHtml,
+    ...(current.complete?{bodyMode:"unified-v1",anrede:"",gruss:"",unterschrift:"",importedBody:undefined}:{})};
+  return {...project,letter:{...project.letter,data}};
+}
 import {normalizeLetterPaperColor,resolveLetterPalette,resolveLetterPaperColor} from "../../src/components/letter/letter-paper";
 import {dossierThemeFor,effectiveDossierFont} from "../../src/lib/dossier-theme";
 import {dossierChromePaletteDefaults,dossierChromePaintSlots} from "../../src/lib/dossier-chrome-colors";

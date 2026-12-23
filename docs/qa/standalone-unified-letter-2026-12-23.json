@@ -1,0 +1,61 @@
+{
+  "toleranceMm": 2,
+  "standardLegacyFixtures": {
+    "compact": {
+      "totals": {
+        "web_pdf": {
+          "passed": 1938,
+          "total": 1938,
+          "maxMm": 0.447
+        },
+        "web_docx": {
+          "passed": 1938,
+          "total": 1938,
+          "maxMm": 1.989
+        },
+        "pdf_docx": {
+          "passed": 1938,
+          "total": 1938,
+          "maxMm": 1.989
+        }
+      },
+      "equalPageCounts": 38
+    },
+    "contact": {
+      "totals": {
+        "web_pdf": {
+          "passed": 1938,
+          "total": 1938,
+          "maxMm": 0.4
+        },
+        "web_docx": {
+          "passed": 1938,
+          "total": 1938,
+          "maxMm": 1.859
+        },
+        "pdf_docx": {
+          "passed": 1938,
+          "total": 1938,
+          "maxMm": 1.986
+        }
+      },
+      "equalPageCounts": 38
+    }
+  },
+  "richCombinedAndLegacy": {
+    "mobile": 390,
+    "desktop": 1280,
+    "pageCount": [
+      3,
+      3
+    ],
+    "jsonRoundTrip": true,
+    "editableDocx": true,
+    "externalRequests": 0,
+    "maliciousHandlerBlocked": true
+  },
+  "newBlankUnified": true,
+  "typographyReset": true,
+  "templateSwitch": true,
+  "note": "Full standard legacy fixture measurements from rich-final2; final subsequent change only editor save helper plain-text canonicalisation, separately tested in actual new and existing UI."
+}
