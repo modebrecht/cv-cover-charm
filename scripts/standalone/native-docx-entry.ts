@@ -1041,7 +1041,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
         }
       }
       let nativeLetter=buildDossierDocModel(source,{exportPart:"letter"});
-      const plainStationery=["brief","serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3","klassisch","freundlich","edel","blockig","welle","pastell"].includes(letter?.design.template ?? "");
+      const plainStationery=["brief","serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3","klassisch","freundlich","edel","blockig","welle","pastell","sonne"].includes(letter?.design.template ?? "");
       if (ordinaryContactLetter && plainStationery && letter) {
         const part=nativeLetter.letter;
         const top=letter.geometry.content.top;
@@ -1096,13 +1096,13 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
           ...letter, chrome:{...letter.chrome,headerGradientColor:letter.horizonMasthead ?? letter.chrome.headerGradientColor},
           geometry:hideCompactFooter ? {...letter.geometry,effectiveFooterMode:"none"} : letter.geometry,
         } : letter;
-        const compactStationery=["serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3","klassisch","freundlich","edel","blockig","welle","pastell"].includes(letter.design.template) &&
+        const compactStationery=["serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3","klassisch","freundlich","edel","blockig","welle","pastell","sonne"].includes(letter.design.template) &&
           letter.geometry.effectiveHeaderMode==="compact" &&
           ["compact","none"].includes(letter.geometry.effectiveFooterMode) &&
           !letter.chrome.headerDifferentFirstPage && !letter.chrome.borderEnabled &&
           !letter.chrome.headerContentOffsetYMm && !letter.chrome.letterRecipientOffsetYMm &&
           !letter.chromeContent.headerTitle && !letter.chromeContent.headerText &&
-          !sourceLetterFlowInputIssue(source,letter.design.template,["monoLuxe","klassisch","freundlich","edel","blockig","welle","pastell"].includes(letter.design.template));
+          !sourceLetterFlowInputIssue(source,letter.design.template,["monoLuxe","klassisch","freundlich","edel","blockig","welle","pastell","sonne"].includes(letter.design.template));
         if (compactStationery) {
           const top=letter.geometry.content.top;
           const openingSource={...source,settings:{...source.settings,
@@ -1117,9 +1117,9 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
               block.id==="letter.sender.mastheadLead" ? [] : [block]);
           }
           matchNativePlainStationeryPaint(nativeLetter.letter,stationeryPaint,true);
-          composeSourceLetterFlow(nativeLetter.letter,openingSource,letter.design.template,true,false,true,["monoLuxe","klassisch","freundlich","edel","blockig","welle","pastell"].includes(letter.design.template));
+          composeSourceLetterFlow(nativeLetter.letter,openingSource,letter.design.template,true,false,true,["monoLuxe","klassisch","freundlich","edel","blockig","welle","pastell","sonne"].includes(letter.design.template));
         } else if (plainStationery) matchNativePlainStationeryPaint(nativeLetter.letter,stationeryPaint);
-        if (["verlauf2","verlauf3","klassisch","freundlich","edel","blockig","welle","pastell"].includes(letter.design.template) && !sourceLetterFlowInputIssue(source,letter.design.template,true)) {
+        if (["verlauf2","verlauf3","klassisch","freundlich","edel","blockig","welle","pastell","sonne"].includes(letter.design.template) && !sourceLetterFlowInputIssue(source,letter.design.template,true)) {
           // Main renders plain-text body lines left-aligned. Preserve native
           // rich-text alignment when authored, but do not justify the plain
           // fallback into visibly stretched word spaces for this stationery.

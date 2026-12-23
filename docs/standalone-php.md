@@ -1400,3 +1400,11 @@ Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textposit
 - Prüfer: `test-sonne-cover-reference.mjs`, `test-brief-cover.mjs` (Vorlage `sonne`, Foto/Initialen), `check-sonne-cover-exports.py`.
 
 **106/117 nutzbare Teile (90,6 %), 35/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Sonne Motivationsschreiben.
+
+### Sonne (sonne): Motivationsschreiben
+
+- Originale weisse Schreibfläche, gelber Kontakt-/Kompaktkopf mit dunkler Schrift und dunkler goldbrauner Fuss aus der aufgelösten Dossierpalette. Keine weiteren Kreise oder Farbfelder wie in der geprüften Main-Ansicht. Native Briefabsätze und ursprüngliche Quelltextgeometrie bleiben editierbar.
+- Main-Web ↔ Standalone-Web: 32/32 Textanker innerhalb 2 mm (max. 0,05 mm), Sans, Kontakt/Kompakt, 390/1280 px; zehn Farbpositionen je Ansicht identisch. Standalone-Web ↔ editierbares DOCX: 22/22 Textanker innerhalb 2 mm (max. 1,36 mm), Exportfarbproben max. 1 RGB-Kanalwert. Beide Dossiers behalten drei Seiten und identische Textpositionen nach LibreOffice-Speichern/Wiederöffnen. Visueller Vergleich, Rahmen-/Horizont-Briefexporte und 14 Modultests bestanden. Word Desktop, weitere Briefvarianten und vollständige Editorregression offen. Kein Deployment.
+- Prüfer: `test-sonne-letter-reference.mjs`, `test-brief-letter.mjs` (Vorlage `sonne`, Kontakt/Kompakt), `check-sonne-letter-exports.py`.
+
+**107/117 nutzbare Teile (91,5 %), 35/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Sonne Classic-Lebenslauf.
