@@ -81,7 +81,7 @@ try {
     assert.equal(await page.locator('#preview [data-document="cv"][data-template="citrus"]').count(),1);
     assert.equal(await page.locator('#preview [data-document="letter"][data-template="citrus"]').count(),1);
     if(prefix) await page.screenshot({path:`${prefix}-template-${width}.png`,animations:"disabled"});
-    await page.reload();
+    await page.waitForFunction(()=>document.body.dataset.dossierSaveState==="saved");await page.reload();
     await preview.locator('[data-document="cover"][data-template="modern"]').waitFor();
     await page.getByRole("tab",{name:"Gestalten"}).click();
     assert.equal(await modern.getAttribute("aria-pressed"),"true");
@@ -89,7 +89,7 @@ try {
     await citrus.click();
     await preview.locator('[data-document="cover"][data-template="citrus"]').waitFor();
     assert.equal(await primary.inputValue(),"#25638a");
-    await page.reload();
+    await page.waitForFunction(()=>document.body.dataset.dossierSaveState==="saved");await page.reload();
     await page.getByRole("tab",{name:"Gestalten"}).click();
     assert.equal(await primary.inputValue(),"#25638a");
     await exportPair("edited");
@@ -123,14 +123,14 @@ try {
     await attachments.check();
     await preview.getByText("QA Portfolio",{exact:true}).waitFor();
     if(prefix) await page.screenshot({path:`${prefix}-details-${width}.png`,animations:"disabled"});
-    await page.reload();
+    await page.waitForFunction(()=>document.body.dataset.dossierSaveState==="saved");await page.reload();
     await preview.getByText("QA Portfolio",{exact:true}).waitFor();
     await preview.getByText("QA Betrieb",{exact:true}).waitFor();
     await page.locator("#editor-menu").click();
     await page.locator('[data-editor-open="cv"]').click();
     assert.equal(await preview.locator('[data-document="cover"]').count(),0);
     await preview.locator('[data-document="cv"]').first().waitFor();
-    await page.reload();
+    await page.waitForFunction(()=>document.body.dataset.dossierSaveState==="saved");await page.reload();
     await preview.locator('[data-document="cv"]').first().waitFor();
     await page.locator("#editor-download").click();
     await page.getByRole("dialog",{name:"Dossier herunterladen"}).waitFor();

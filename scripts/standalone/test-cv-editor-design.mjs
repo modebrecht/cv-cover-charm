@@ -1,3 +1,4 @@
+import {savedDossier} from "./persisted-dossier.mjs";
 import assert from "node:assert/strict";
 import {pathToFileURL} from "node:url";
 import {resolve} from "node:path";
@@ -45,12 +46,11 @@ try {
     await cv.locator(".citrus-cv-label").waitFor({state:"detached"});
     await lines.uncheck();
     await cv.locator("[data-cv-accent=section]").first().waitFor({state:"detached"});
-    await p.reload();
+    await p.waitForFunction(()=>document.body.dataset.dossierSaveState==="saved");await p.reload();
     await design.click();
     assert.equal(await lines.isChecked(),false);
     assert.equal(await title.isChecked(),false);
-    const persisted=await p.evaluate(()=>JSON.parse(localStorage.getItem(
-      "cvcc-standalone:v1:" + new URL("./",location.href).pathname)));
+    const persisted=await savedDossier(p);
     assert.deepEqual(persisted.cv.data,draft.cv.data);
     assert.deepEqual(persisted.cover,draft.cover);
     assert.deepEqual(persisted.letter,draft.letter);
@@ -58,8 +58,7 @@ try {
     await title.check();
     await cv.locator(".citrus-cv-label").waitFor();
     await cv.locator("[data-cv-accent=section]").first().waitFor();
-    const stored=()=>p.evaluate(()=>JSON.parse(localStorage.getItem(
-      "cvcc-standalone:v1:" + new URL("./",location.href).pathname)));
+    const stored=()=>savedDossier(p);
     for (const [name,id,layout] of [["Modern","modern","modern"],["Brief","brief","classic"],
       ["Seriös","serioes","classic"],["Citrus","citrus","classic"]]) {
       const choice=panel.getByRole("button",{name,exact:true});
@@ -90,7 +89,7 @@ try {
         }
       }
     }
-    await p.reload();
+    await p.waitForFunction(()=>document.body.dataset.dossierSaveState==="saved");await p.reload();
     await design.click();
     assert.equal(await panel.getByRole("button",{name:"Citrus",exact:true}).getAttribute("aria-pressed"),"true");
     assert.deepEqual(errors,[]);

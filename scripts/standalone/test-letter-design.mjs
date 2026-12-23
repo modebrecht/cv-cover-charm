@@ -1,3 +1,4 @@
+import {savedDossier,waitForPersisted} from "./persisted-dossier.mjs";
 import assert from "node:assert/strict";
 import {resolve} from "node:path";
 import {pathToFileURL} from "node:url";
@@ -22,15 +23,12 @@ try {
     page.on("request",r=>{if(!r.url().startsWith(url)&&!/^(blob|data):/.test(r.url()))outbound.push(r.url())});
     await page.goto(url);
     await page.locator("#load").setInputFiles(inputData);
-    await page.waitForFunction(subject=>JSON.parse(localStorage.getItem(
-      "cvcc-standalone:v1:" + new URL("./",location.href).pathname))?.letter.data.betreff===subject,
-      draft.letter.data.betreff);
+    await waitForPersisted(page,j=>j?.letter.data.betreff===draft.letter.data.betreff);
     await page.locator('[data-open-part="letter"]').click();
     const panel=page.locator('#editor-panel [data-editor-part="letter"]');
     const preview=page.locator(".editor-preview");
     await preview.locator('[data-document="letter"][data-template="modern"]').waitFor();
-    const imported=await page.evaluate(()=>JSON.parse(localStorage.getItem(
-      "cvcc-standalone:v1:" + new URL("./",location.href).pathname)));
+    const imported=await savedDossier(page);
 
     const fill=panel.getByRole("tab",{name:"Ausfüllen"});
     const design=panel.getByRole("tab",{name:"Gestalten"});
@@ -51,8 +49,7 @@ try {
     assert.equal(await citrus.evaluate(el=>el===document.activeElement),true);
     for (const doc of ["cv","cover"])
       assert.ok(await page.locator(`#preview [data-document="${doc}"][data-template="modern"]`).count()>0);
-    const persisted=await page.evaluate(()=>JSON.parse(localStorage.getItem(
-      "cvcc-standalone:v1:" + new URL("./",location.href).pathname)));
+    const persisted=await savedDossier(page);
     assert.deepEqual(persisted.letter.data,draft.letter.data);
     assert.deepEqual(persisted.cv,draft.cv);
     assert.deepEqual(persisted.cover,imported.cover);
@@ -62,7 +59,7 @@ try {
     assert.equal(persisted.chrome.letter.headerTextLayout,"stacked");
     assert.equal(persisted.chrome.cv.headerTextLayout,draft.chrome.cv.headerTextLayout);
     if (prefix) await page.screenshot({path:`${prefix}-${width}.png`,animations:"disabled"});
-    await page.reload();
+    await page.waitForFunction(()=>document.body.dataset.dossierSaveState==="saved");await page.reload();
     await sheet.waitFor();
     await design.click();
     assert.equal(await citrus.getAttribute("aria-pressed"),"true");

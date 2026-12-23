@@ -1,3 +1,4 @@
+import {savedDossier} from "./persisted-dossier.mjs";
 import assert from "node:assert/strict";
 import {pathToFileURL} from "node:url";
 import {resolve} from "node:path";
@@ -159,8 +160,7 @@ try {
         }));
       },isMain);
       if (variant==="legacy" && !isMain) {
-        const draft=await page.evaluate(()=>JSON.parse(localStorage.getItem("cvcc-standalone:v1:"+
-          new URL("./",location.href).pathname)));
+        const draft=await savedDossier(page);
         assert.equal(draft.cover.layout.citrus.foto.x,fixture.cover.layout.foto.x);
         assert.deepEqual(draft.cover.data,fixture.cover.data);
         assert.deepEqual(draft.cv,fixture.cv);

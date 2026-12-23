@@ -1,3 +1,4 @@
+import {savedDossier} from "./persisted-dossier.mjs";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import {resolve} from "node:path";
@@ -26,7 +27,7 @@ try {
   assert.equal(await page.locator("#download").isEnabled(),false);
   await page.locator('[data-open-part="cover"]').click();
   assert.equal(await page.locator("#new-dossier-dialog").isVisible(),false);
-  assert.equal(await page.locator("#documents section").count(),3);
+  await page.locator("#cover-vorname").waitFor({state:"attached"});assert.equal(await page.locator("#documents section").count(),3);
   assert.equal(await page.locator("#cover-vorname").inputValue(),"");
   assert.equal(await page.locator("#letter-text").textContent(),"");
   assert.doesNotMatch(await page.locator("#preview").innerText(),noDemo);
@@ -96,10 +97,10 @@ try {
   await page.locator("#cv-photo").setInputFiles({name:"invalid.png",mimeType:"image/png",buffer:Buffer.from("not an image")});
   await page.getByText("Dieses Foto konnte nicht gelesen werden. Das bisherige Foto bleibt erhalten.").waitFor();
   await page.locator("#editor-home").click();
-  await page.reload();
+  await page.waitForFunction(()=>document.body.dataset.dossierSaveState==="saved");await page.reload();
   for (const [field,text] of Object.entries(fields)) {
     if(field==="#letter-text") {
-      const body=await page.evaluate(()=>JSON.parse(localStorage.getItem("cvcc-standalone:v1:"+new URL("./",location.href).pathname)).letter.data.text);
+      const body=(await savedDossier(page)).letter.data.text;
       assert.equal(body,text);
     } else assert.equal(await page.locator(field).inputValue(),text);
   }
@@ -145,7 +146,7 @@ try {
 
   await page.locator('[data-cv-form-group="photo"]').locator("..").locator("summary").click();
   await page.locator('#cv-photo').locator("..").getByRole("button",{name:"Foto entfernen"}).click();
-  await page.reload();
+  await page.waitForFunction(()=>document.body.dataset.dossierSaveState==="saved");await page.reload();
   await page.locator('#preview [data-document="cover"] img').waitFor();
   assert.equal(await page.locator('#preview [data-document="cv"] img').count(),0);
   await selectPart("cv");
@@ -160,12 +161,12 @@ try {
   assert.equal(parseProject(await readFile(output+".previous.json","utf8")).cover.data.vorname,"Mira");
   await page.locator("#new-dossier-confirm").click();
   await page.locator("#editor-home").click();
-  await page.reload();
+  await page.waitForFunction(()=>document.body.dataset.dossierSaveState==="saved");await page.reload();
   assert.equal(await page.locator("#cover-vorname").inputValue(),"");
   assert.equal(await page.locator("#letter-text").textContent(),"");
   assert.deepEqual(errors,[]);
   assert.deepEqual(outbound,[]);
-  console.log("PASS: blank Modern draft, local persistence, JSON/PDF/Word, cancellation and explicit replacement.");
+  console.log("PASS: blank Modern draft, local persistence, JSON/PDF/Word, cancellation and independent new-dossier creation.");
 } finally {
   await browser.close();
 }

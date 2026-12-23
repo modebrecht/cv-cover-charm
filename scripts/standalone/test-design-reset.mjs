@@ -1,3 +1,4 @@
+import {savedDossier} from "./persisted-dossier.mjs";
 import assert from "node:assert/strict";
 import {pathToFileURL} from "node:url";
 import {resolve} from "node:path";
@@ -19,7 +20,7 @@ try {
     await page.goto(url);
     await page.locator("#load").setInputFiles({name:"custom.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(f))});
     await page.waitForFunction(()=>!document.querySelector("#native-docx").disabled);
-    const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem("cvcc-standalone:v1:"+new URL("./",location.href).pathname)));
+    const saved=()=>savedDossier(page);
     for (const part of ["cover","cv","letter"]) {
       const old=await saved();
       await page.locator('[data-open-part="'+part+'"]').click();
@@ -53,7 +54,7 @@ try {
       }
       for(const sibling of ["cover","cv","letter"].filter(x=>x!==part))assert.deepEqual(next[sibling],old[sibling]);
       await page.locator("#editor-home").click();
-      await page.reload();
+      await page.waitForFunction(()=>document.body.dataset.dossierSaveState==="saved");await page.reload();
       await page.waitForFunction(()=>!document.querySelector("#native-docx").disabled);
     }
     // Reset remains exportable; images and text remain editable/native.

@@ -1,3 +1,4 @@
+import {savedDossier,waitForPersisted} from "./persisted-dossier.mjs";
 /** Exercise both split legacy rich text and a combined imported body through
  * the real form, JSON persistence and direct PDF/native editable downloads. */
 import assert from "node:assert/strict";
@@ -8,7 +9,6 @@ import {modernQaFixture} from "./modern-qa-fixture.mjs";
 const [url,out]=process.argv.slice(2);
 const {chromium}=await import(pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href);
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_BIN});
-const storage=()=>JSON.parse(localStorage.getItem("cvcc-standalone:v1:"+new URL("./",location.href).pathname));
 const synthetic="<div data-align=\"left\">Ich lerne <strong>Informatik</strong> und <em>gestalte Webseiten</em>.</div><div data-align=\"right\"><span data-letter-text-color=\"#224466\">Farbiger Absatz</span></div>";
 try {
   for(const [width,combined] of [[390,true],[1280,false]]) {
@@ -26,12 +26,12 @@ try {
     p.on("pageerror",e=>errors.push(e.message));p.on("console",m=>{if(m.type()==="error")errors.push(m.text())});
     p.on("request",r=>{if(!r.url().startsWith(url)&&!/^(blob|data):/.test(r.url()))outside.push(r.url())});
     await p.goto(url);await p.locator("#load").setInputFiles({name:"rich.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(fixture))});
-    await p.waitForFunction(()=>JSON.parse(localStorage.getItem("cvcc-standalone:v1:"+new URL("./",location.href).pathname))?.letter.data.richTextHtml?.includes("Informatik"));
+    await waitForPersisted(p,j=>j?.letter.data.richTextHtml?.includes("Informatik"));
     await p.locator('[data-open-part="letter"]').click();
     const editor=p.locator('#letter-text[contenteditable="true"]');
     await editor.waitFor();
     assert.ok(await editor.evaluate(e=>e.getBoundingClientRect().height>=350));
-    const before=await p.evaluate(storage);
+    const before=await savedDossier(p);
     assert.deepEqual(before.letter.data,fixture.letter.data,"Opening the editor must not migrate or modify imported data");
     assert.equal(await editor.locator("strong").innerText(),"Informatik");
     assert.equal(await editor.locator("em").innerText(),"gestalte Webseiten");
@@ -40,18 +40,18 @@ try {
     await editor.evaluate(e=>{e.focus();const n=e.querySelector("strong").firstChild;const r=document.createRange();
       r.setStart(n,n.length);r.collapse(true);const s=getSelection();s.removeAllRanges();s.addRange(r);});
     await p.keyboard.insertText(" und IT");
-    await p.waitForFunction(()=>JSON.parse(localStorage.getItem("cvcc-standalone:v1:"+new URL("./",location.href).pathname)).letter.data.text.includes("Informatik und IT"));
+    await waitForPersisted(p,j=>j?.letter.data.text.includes("Informatik und IT"));
     // Actual toolbar formatting, no text selection lost by clicking the button.
     await editor.evaluate(e=>{e.focus();const n=e.querySelector("em").firstChild;const r=document.createRange();r.selectNodeContents(n);const s=getSelection();s.removeAllRanges();s.addRange(r);e.dispatchEvent(new KeyboardEvent("keyup",{bubbles:true}));});
     await p.getByRole("button",{name:"Unterstrichen",exact:true}).click();
-    await p.waitForFunction(()=>JSON.parse(localStorage.getItem("cvcc-standalone:v1:"+new URL("./",location.href).pathname)).letter.data.richTextHtml.includes("<u>"));
+    await waitForPersisted(p,j=>j?.letter.data.richTextHtml.includes("<u>"));
     // Clipboard includes an active image/event handler; only safe formatting
     // may enter the edit surface, with no external fetch.
     await editor.evaluate(e=>{e.focus();const r=document.createRange();r.selectNodeContents(e);r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r);
       const d=new DataTransfer();d.setData("text/html",'<div><strong>Zusatznotiz</strong><img src="https://example.invalid/tracker.png" onerror="alert(1)"></div>');d.setData("text/plain","Zusatznotiz");
       e.dispatchEvent(new ClipboardEvent("paste",{clipboardData:d,bubbles:true,cancelable:true}));});
-    await p.waitForFunction(()=>JSON.parse(localStorage.getItem("cvcc-standalone:v1:"+new URL("./",location.href).pathname)).letter.data.text.includes("Zusatznotiz"));
-    const saved=await p.evaluate(storage);
+    await waitForPersisted(p,j=>j?.letter.data.text.includes("Zusatznotiz"));
+    const saved=await savedDossier(p);
     assert.match(saved.letter.data.richTextHtml,/<strong>Informatik und IT<\/strong>/);
     assert.match(saved.letter.data.richTextHtml,/<(?:em|u)>/);
     assert.match(saved.letter.data.richTextHtml,/data-letter-text-color="#224466"/);
@@ -70,12 +70,12 @@ try {
     }
     assert.deepEqual(JSON.parse(await readFile(join(dir,"dossier.json"),"utf8")).letter.data,saved.letter.data);
     // Reload and reimport verifies the stored rich markup and role content.
-    await p.reload();
+    await p.waitForFunction(()=>document.body.dataset.dossierSaveState==="saved");await p.reload();
     await p.waitForFunction(()=>document.querySelector("#letter-text[contenteditable]") || document.querySelector('[data-open-part="letter"]')?.getClientRects().length);
     if(!await p.locator('#letter-text[contenteditable="true"]').isVisible())await p.locator('[data-open-part="letter"]').click();
     await p.locator('#letter-text[contenteditable="true"]').waitFor();
     assert.ok((await p.locator("#letter-text").innerText()).includes("Informatik und IT"));
-    assert.deepEqual((await p.evaluate(storage)).letter.data,saved.letter.data);
+    assert.deepEqual((await savedDossier(p)).letter.data,saved.letter.data);
     // The intentionally hostile clipboard handler can produce a CSP block
     // during inert parsing; it must never execute or make a network request.
     const blocked=errors.filter(e=>e.includes("Executing inline event handler violates"));

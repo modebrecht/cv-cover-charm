@@ -1,0 +1,54 @@
+{
+  "date": "2026-12-23",
+  "browser": "Chromium simulated phone and desktop; no real Safari/iPad",
+  "multiDossier": [
+    {
+      "width": 390,
+      "legacyMigrated": true,
+      "newRetainsPhoto": true,
+      "independentPhotoChanges": true,
+      "dedup": true,
+      "importThird": true,
+      "deleteGarbageCollection": true,
+      "reload": true,
+      "jsonCompatible": true,
+      "zipRoundtrip": true,
+      "multiJson": true,
+      "invalidBatchAtomic": true,
+      "corruptJsonAndUnrelatedZip": true,
+      "noExternalRequests": true
+    },
+    {
+      "width": 1280,
+      "legacyMigrated": true,
+      "newRetainsPhoto": true,
+      "independentPhotoChanges": true,
+      "dedup": true,
+      "importThird": true,
+      "deleteGarbageCollection": true,
+      "reload": true,
+      "jsonCompatible": true,
+      "zipRoundtrip": true,
+      "multiJson": true,
+      "invalidBatchAtomic": true,
+      "corruptJsonAndUnrelatedZip": true,
+      "noExternalRequests": true
+    }
+  ],
+  "safety": [
+    "PASS: concurrent tab conflict, unsaved JSON recovery, IndexedDB unavailable fallback, quota error recovery.",
+    "PASS: detected missing previous IndexedDB and explicitly identified restored older backup."
+  ],
+  "scroll": {
+    "controls": 72,
+    "templates": 18,
+    "passed": 90
+  },
+  "unitTests": 18,
+  "regressions": [
+    "new blank dossier: JSON, PDF, DOCX, both photos, independent new creation",
+    "editor shell and theme, menu, design reset, PDF/Word export dialog, CV and letter template switching",
+    "rich letter editor, malicious clipboard blocked by CSP and no outbound requests"
+  ],
+  "notes": "Renderer model unchanged. Legacy Local Storage retained once as rollback safety copy. ZIP supports native deflate and stored entries. No server uploads."
+}

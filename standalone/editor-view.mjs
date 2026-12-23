@@ -91,6 +91,7 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
     if (e.key==="Escape"&&menuOpen) {setMenu(false);menu.focus({preventScroll:true})}
   });
   editorDownload.addEventListener("click",()=>{setMenu(false);onDownload(editorDownload)});
+  actions.querySelector("#editor-library").addEventListener("click",()=>setMenu(false));
   actions.querySelector("#editor-import").addEventListener("click",()=>{setMenu(false);onImport()});
   actions.querySelector("#editor-menu-reset").addEventListener("click",()=>setMenu(false));
   actions.querySelector("#print").addEventListener("click",()=>setMenu(false));
