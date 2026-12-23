@@ -1384,3 +1384,11 @@ Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textposit
 - Prüfer: `test-pastell-letter-reference.mjs`, `test-brief-letter.mjs` (Vorlage `pastell`, Kontakt/Kompakt, `CV_PASTELL_TIMES=1`), `check-pastell-letter-exports.py`.
 
 **104/117 nutzbare Teile (88,9 %), 34/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Rahmen Classic-Lebenslauf.
+
+### Rahmen (pastell): Lebenslauf (Classic)
+
+- Originale weisse Schreibfläche, grauvioletter Kontakt-/Kompaktkopf und heller graubeiger Fuss aus der aufgelösten Dossierpalette. Das 90%-Classic-Layout mit Portrait, Kontakt-/Geburtsdatumraster und linksbündigen Rubriken bleibt erhalten. Feine horizontale Rubriklinien wie in Main (statt des kräftigeren nativen Profilwerts); keine zusätzliche Rahmenlinie in den geprüften Originalansichten.
+- Main-Web ↔ Standalone-Web: 56/56 Textanker innerhalb 2 mm (max. 1,34 mm), Sans/Times, Kontakt/Kompakt und 390/1280 px; 13 Farbpositionen je Ansicht identisch. Standalone-Web ↔ editierbares DOCX: 44/44 Textanker innerhalb 2 mm (max. 1,41 mm), Farbproben Webdruck/Direkt-PDF/DOCX/Wiederöffnung max. 2 RGB-Kanalwerte. Alle acht Standard-/Langvarianten behalten drei bzw. vier Seiten, alle 14 Praxisstationen pro Langversion und gleichen Wortbestand nach LibreOffice-Speichern/Wiederöffnen. Standard- und Langansichten optisch verglichen; konkreter Seitenwechsel kann abweichen. Horizont-/Edel-CV, Rahmen-Brief und 14 Modultests bestanden. Word Desktop, weitere CV-Layouts, individuelle Motivdeckkraft, vollständige Editorregression und Shared Hosting offen. Kein Deployment.
+- Prüfer: `test-pastell-cv-reference.mjs`, `test-brief-cv.mjs` (Vorlage `pastell`, Standard/Lang, Kontakt/Kompakt, `CV_PASTELL_TIMES=1`), `check-pastell-cv-exports.py`.
+
+**105/117 nutzbare Teile (89,7 %), 35/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Sonne Titelblatt.
