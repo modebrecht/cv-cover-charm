@@ -1682,3 +1682,7 @@ Die Standalone-Editoren Lebenslauf und Motivationsschreiben haben einen eigenen 
 ### Integrierte Header-/Footer-Abnahme und 2-mm-Standardziel wieder erreicht (23.12.2026)
 
 Die drei verbliebenen Kontakt-Standardprofile Modern Classic, Edel Dark und Mono Luxe sind im editierbaren Word-Fluss korrigiert. **38/38 kompakt: 100/100/100 %; 38/38 Kontakt: 100/99,95/99,95 %**, unveränderter 2-mm-Standardtest. Alle 76 gleiche Seitenzahlen. Die zusätzliche integrierte Abnahme (18/18 Fünfseiten-Dossiers) prüft gemeinsame und unabhängige Kopf-/Fuss-Einstellungen zusammen mit den Seitenrändern: 366/366 Textanker und 288/288 Linienproben, alle Absätze und Praxisstationen auf derselben Seite. Individuelle Stresskonfigurationen und echte Microsoft-Word-Desktop-Abnahme bleiben separat offen; keine Behauptung, alle Benutzervarianten seien bereits bei 99,9 %. [Nachweis](qa/standalone-chrome-final-2026-12-23.md).
+
+### Fotoform, Rahmen und Zuschnitt (23.12.2026)
+
+Gemeinsame originale Foto-Werkzeuge für Titelblatt und CV: vier Formen, Rahmen/Farbe, Ausschnitt/Zoom und Reset, lokales Bild bei fehlerhafter Datei erhalten. Explizite Rahmen erscheinen auch im direkt heruntergeladenen PDF (echte Ringe in der Exportkopie), native Word-Bilder bleiben bearbeitbar. 4/4 reale Drei-Seiten-Dossiers, 8/8 Fotoobjekte samt Rahmen, maximale Kantenabweichung 1,68 mm; Ausschnitt-Farbproben exakt gleich. JSON/Reload und zurücksetzen geprüft. 76 Standarddossiers unverändert ≥99,9 %. [QA](qa/standalone-photo-style-2026-12-23.md).

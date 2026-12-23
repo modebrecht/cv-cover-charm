@@ -551,11 +551,16 @@ function renderPhotoPicker(part) {
   remove.type = "button";
   remove.textContent = "Foto entfernen";
   const target = () => part === "cv" ? project?.cv?.data?.person : project?.cover?.data;
-  const update = () => remove.disabled = !target()?.foto;
+  const update = () => {remove.disabled = !target()?.foto;group.syncPhotoStyle?.();};
   function changePhoto(foto) {
     const data = project[part].data;
     const next = part === "cv" ? {...data,person:{...data.person,foto}} : {...data,foto};
-    saveLocal({...project,[part]:{...project[part],data:next}},
+    let changed={...project[part],data:next};
+    if(part==="cover"&&foto){
+      const active=project.cover.template,layout=project.cover.layout??{},current=layout[active]??{};
+      changed={...changed,layout:{...layout,[active]:{...current,foto:{...current.foto,hidden:false}}}};
+    }
+    saveLocal({...project,[part]:changed},
       foto ? "Foto im Browser gespeichert." : "Foto entfernt.");
     update();
     refreshPreview();
@@ -587,7 +592,46 @@ function renderPhotoPicker(part) {
   });
   update();
   group.append(label,picker,note,document.createElement("br"),remove);
+  if(hasNativePackage)originalRenderer().then(module=>{if(group.isConnected)drawPhotoStyle(group,part,module);}).catch(()=>{});
   return group;
+}
+function drawPhotoStyle(group,part,module){
+  const root=document.createElement("div");root.className="photo-style-controls";root.id=part+"-photo-style";group.append(root);
+  const current=()=>module.standalonePhotoSettings(project,part);
+  const save=(next,reason)=>{if(next===project)return;saveLocal(next,"Fotogestaltung im Browser gespeichert.",reason?{historyReason:reason}:{});sync();refreshPreview();};
+  const patch=(value,reason)=>save(module.patchStandalonePhotoStyle(project,part,value),reason);
+  const row=label=>{const box=document.createElement("div"),title=document.createElement("span");box.className="photo-style-row";title.className="photo-style-label";title.textContent=label;box.append(title);root.append(box);return {box,title}};
+  const preview=document.createElement("div"),frame=document.createElement("div"),img=document.createElement("img"),previewLabel=document.createElement("small");preview.className="photo-style-preview";frame.className="photo-style-frame";img.alt="Fotoausschnitt";frame.append(img);previewLabel.textContent="Vorschau des Fotoausschnitts";preview.append(frame,previewLabel);root.append(preview);
+  const shape=row("Form"),buttons=document.createElement("div"),shapeButtons={};buttons.className="photo-style-options";shape.box.append(buttons);
+  for(const {id,label} of current()?.shapes??[]){const b=document.createElement("button");b.type="button";b.textContent=label;b.id=part+"-photo-shape-"+id;b.addEventListener("click",()=>patch({shape:id},"Vor Fotoformänderung"));buttons.append(b);shapeButtons[id]=b;}
+  const border=row("Rahmen"),borderRow=document.createElement("div");borderRow.className="photo-style-options";border.box.append(borderRow);
+  const toggle=(id,text,fn)=>{const b=document.createElement("button");b.type="button";b.id=part+"-photo-frame-"+id;b.textContent=text;b.addEventListener("click",fn);borderRow.append(b);return b};
+  const none=toggle("off","Ohne",()=>patch({borderWidth:0},"Vor Rahmenänderung")),on=toggle("on","Mit",()=>{if(!current().style.borderWidth)patch({borderWidth:.3},"Vor Rahmenänderung")});
+  const width=document.createElement("input");width.type="range";width.id=part+"-photo-frame-width";width.min=.1;width.max=2;width.step=.1;width.setAttribute("aria-label","Rahmenstärke");width.addEventListener("input",()=>patch({borderWidth:Number(width.value)}));border.box.append(width);
+  const colorRow=document.createElement("div"),colorLabel=document.createElement("label"),color=document.createElement("input"),colorReset=document.createElement("button");colorRow.className="photo-style-color";colorLabel.textContent="Rahmenfarbe";colorLabel.htmlFor=part+"-photo-frame-color";color.id=colorLabel.htmlFor;color.type="color";colorReset.type="button";colorReset.textContent="Wie Vorlage";colorReset.id=part+"-photo-frame-color-reset";color.addEventListener("input",()=>save(module.patchStandalonePhotoFrameColor(project,part,color.value)));colorReset.addEventListener("click",()=>save(module.patchStandalonePhotoFrameColor(project,part,null),"Vor Rahmenfarben-Reset"));colorRow.append(colorLabel,color,colorReset);border.box.append(colorRow);
+  const crop=row("Foto zuschneiden"),zoom=document.createElement("input"),cropReset=document.createElement("button");zoom.type="range";zoom.min=1;zoom.max=3;zoom.step=.05;zoom.id=part+"-photo-zoom";zoom.setAttribute("aria-label","Foto vergrössern");zoom.addEventListener("input",()=>patch({zoom:Number(zoom.value)}));
+  cropReset.type="button";cropReset.id=part+"-photo-crop-reset";cropReset.textContent="Ausschnitt zurücksetzen";cropReset.addEventListener("click",()=>patch({zoom:1,x:50,y:50},"Vor Ausschnitt-Reset"));crop.box.append(zoom);
+  const axes={};
+  for(const [key,label,lo,hi] of [["x","Links / rechts","← Links","Rechts →"],["y","Oben / unten","↑ Oben","Unten ↓"]]){
+    const box=document.createElement("div"),caption=document.createElement("span"),line=document.createElement("div"),r=document.createElement("input");
+    caption.className="photo-style-label";line.className="photo-style-axis";r.id=part+"-photo-crop-"+key;r.type="range";r.min=0;r.max=100;r.step=1;r.setAttribute("aria-label","Ausschnitt "+label);r.addEventListener("input",()=>patch({[key]:Number(r.value)}));
+    for(const [dir,title] of [[-5,lo],[5,hi]]){const button=document.createElement("button");button.type="button";button.id=part+"-photo-crop-"+key+(dir<0?"-minus":"-plus");button.textContent=title;button.addEventListener("click",()=>patch({[key]:current().style[key]+dir}));if(dir>0)line.append(r);line.append(button)}
+    box.append(caption,line);crop.box.append(box);axes[key]={box,caption,r,label};
+  }
+  crop.box.append(cropReset);
+  const reset=document.createElement("button");reset.type="button";reset.id=part+"-photo-style-reset";reset.className="design-reset";reset.textContent="Fotogestaltung zurücksetzen";reset.addEventListener("click",()=>save(module.resetStandalonePhotoStyle(project,part),"Vor Fotogestaltung-Reset"));root.append(reset);
+  const sync=()=>{
+    const v=current();if(!v){root.hidden=true;return}root.hidden=false;const s=v.style;
+    for(const [id,b] of Object.entries(shapeButtons))b.setAttribute("aria-pressed",String(id===s.shape));
+    none.setAttribute("aria-pressed",String(!s.borderWidth));on.setAttribute("aria-pressed",String(!!s.borderWidth));width.hidden=colorRow.hidden=!s.borderWidth;
+    width.value=s.borderWidth;border.title.textContent=s.borderWidth?"Rahmen · "+Math.round(s.borderWidth*10)/10+" mm":"Rahmen";color.value=/^#[0-9a-f]{6}$/i.test(v.color)?v.color:"#000000";colorReset.disabled=!v.explicitColor;
+    preview.hidden=crop.box.hidden=!v.src;if(v.src&&img.getAttribute("src")!==v.src)img.src=v.src;
+    frame.style.width=s.shape==="rect"?"80px":"64px";frame.style.height=(s.shape==="rect"?80:64)*v.ratio+"px";frame.style.borderRadius=s.shape==="circle"?"50%":"4px";frame.style.boxShadow=s.borderWidth?"0 0 0 "+Math.max(1,s.borderWidth*2)+"px "+v.color:"none";
+    Object.assign(img.style,v.crop);zoom.value=s.zoom;crop.title.textContent="Foto zuschneiden · "+Math.round(s.zoom*100)+" %";cropReset.disabled=s.zoom===1&&s.x===50&&s.y===50;
+    for(const [key,a] of Object.entries(axes)){a.box.hidden=s.zoom<=1;a.caption.textContent="Ausschnitt "+a.label+" · "+Math.round(s[key])+" %";a.r.value=s[key];}
+    reset.disabled=!v.custom;
+  };
+  group.syncPhotoStyle=sync;sync();
 }
 function changeCoverDetails(action) {
   try {

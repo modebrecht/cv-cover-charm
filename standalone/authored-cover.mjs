@@ -421,6 +421,7 @@ export function paintAuthoredCover(page, model) {
       el.style.borderRadius = radius(st.radius);
       if (validPhoto(src)) {
         picture(el,src,st,photo ? "Bewerbungsfoto" : "");
+        if(photo&&model.photoFrameExplicit)el.dataset.explicitPhotoFrame="true";
         if (photo && model.photoFrame) {
           const width=st.borderWidth ?? model.photoFrame.widthMm;
           const gap=model.photoFrame.gapMm;

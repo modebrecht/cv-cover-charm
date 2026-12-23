@@ -1,0 +1,1163 @@
+{
+  "baselineCommit": "ad2a283a1220cf6ef58e7596cd6263de351eed6c",
+  "physicalPhotoProof": [
+    {
+      "width": 390,
+      "shape": "circle",
+      "part": "cover",
+      "web": {
+        "x": 128.99893692416725,
+        "y": 46.99740137018662,
+        "w": 51.99976376092605,
+        "h": 51.99976376092605,
+        "shadow": "rgb(112, 43, 133) 0px 0px 0px 4.53536px",
+        "radius": "9999px",
+        "crop": "position: absolute; width: 150%; height: 150%; left: -35%; top: -17.5%; object-fit: cover;"
+      },
+      "direct": {
+        "photoBoxMm": [
+          129.0284722222222,
+          47.09583333333333,
+          180.88680555555553,
+          98.77777777777777
+        ],
+        "frameBoxMm": [
+          127.88194444444443,
+          45.949305555555554,
+          182.0333333333333,
+          100.01249999999999
+        ],
+        "coverage": 0.749857553153643,
+        "cropSamples": [
+          [
+            222,
+            83,
+            78
+          ],
+          [
+            31,
+            117,
+            176
+          ],
+          [
+            103,
+            189,
+            82
+          ],
+          [
+            241,
+            197,
+            62
+          ]
+        ]
+      },
+      "native": {
+        "photoBoxMm": [
+          129.0284722222222,
+          47.007638888888884,
+          180.88680555555553,
+          98.86597222222221
+        ],
+        "frameBoxMm": [
+          127.6173611111111,
+          45.59652777777777,
+          182.29791666666665,
+          100.36527777777776
+        ],
+        "coverage": 0.7478129026493063,
+        "cropSamples": [
+          [
+            222,
+            83,
+            78
+          ],
+          [
+            31,
+            117,
+            176
+          ],
+          [
+            103,
+            189,
+            82
+          ],
+          [
+            241,
+            197,
+            62
+          ]
+        ]
+      },
+      "maxPhotoEdgeDeltaMm": 0.08819444444444713,
+      "maxCropRgbDelta": 0
+    },
+    {
+      "width": 390,
+      "shape": "circle",
+      "part": "cv",
+      "web": {
+        "x": 7.999645641389085,
+        "y": 51.99976376092605,
+        "w": 27.9966926529648,
+        "h": 27.9966926529648,
+        "shadow": "rgb(112, 43, 133) 0px 0px 0px 4.53536px",
+        "radius": "9999px",
+        "crop": "position: absolute; width: 150%; height: 150%; max-width: none; max-height: none; left: -35%; top: -17.5%; object-fit: cover; display: block;"
+      },
+      "direct": {
+        "photoBoxMm": [
+          8.113888888888889,
+          52.034722222222214,
+          35.80694444444444,
+          79.81597222222221
+        ],
+        "frameBoxMm": [
+          6.8791666666666655,
+          50.8,
+          37.041666666666664,
+          80.96249999999999
+        ],
+        "coverage": 0.7518083182640145,
+        "cropSamples": [
+          [
+            222,
+            83,
+            78
+          ],
+          [
+            31,
+            117,
+            176
+          ],
+          [
+            103,
+            189,
+            82
+          ],
+          [
+            241,
+            197,
+            62
+          ]
+        ]
+      },
+      "native": {
+        "photoBoxMm": [
+          9.789583333333333,
+          53.18124999999999,
+          36.512499999999996,
+          79.90416666666665
+        ],
+        "frameBoxMm": [
+          8.643055555555554,
+          52.034722222222214,
+          37.65902777777777,
+          81.05069444444443
+        ],
+        "coverage": 0.7426852493074793,
+        "cropSamples": [
+          [
+            222,
+            83,
+            78
+          ],
+          [
+            31,
+            117,
+            176
+          ],
+          [
+            103,
+            189,
+            82
+          ],
+          [
+            241,
+            197,
+            62
+          ]
+        ]
+      },
+      "maxPhotoEdgeDeltaMm": 1.675694444444444,
+      "maxCropRgbDelta": 0
+    },
+    {
+      "width": 768,
+      "shape": "square",
+      "part": "cover",
+      "web": {
+        "x": 76.9991731632412,
+        "y": 74.99822820694543,
+        "w": 55.997519489723594,
+        "h": 55.997519489723594,
+        "shadow": "rgb(112, 43, 133) 0px 0px 0px 4.53536px",
+        "radius": "5.6692px",
+        "crop": "position: absolute; width: 150%; height: 150%; left: -35%; top: -17.5%; object-fit: cover;"
+      },
+      "direct": {
+        "photoBoxMm": [
+          77.08194444444443,
+          75.05347222222221,
+          132.82083333333333,
+          130.7923611111111
+        ],
+        "frameBoxMm": [
+          75.84722222222221,
+          73.81875,
+          134.05555555555554,
+          132.0270833333333
+        ],
+        "coverage": 0.9636226599682047,
+        "cropSamples": [
+          [
+            222,
+            83,
+            78
+          ],
+          [
+            31,
+            117,
+            176
+          ],
+          [
+            103,
+            189,
+            82
+          ],
+          [
+            241,
+            197,
+            62
+          ]
+        ]
+      },
+      "native": {
+        "photoBoxMm": [
+          76.99374999999999,
+          75.05347222222221,
+          132.90902777777777,
+          130.88055555555553
+        ],
+        "frameBoxMm": [
+          75.67083333333332,
+          73.6423611111111,
+          134.32013888888886,
+          132.20347222222222
+        ],
+        "coverage": 0.9599145532675923,
+        "cropSamples": [
+          [
+            222,
+            83,
+            78
+          ],
+          [
+            31,
+            117,
+            176
+          ],
+          [
+            103,
+            189,
+            82
+          ],
+          [
+            241,
+            197,
+            62
+          ]
+        ]
+      },
+      "maxPhotoEdgeDeltaMm": 0.08819444444444002,
+      "maxCropRgbDelta": 0
+    },
+    {
+      "width": 768,
+      "shape": "square",
+      "part": "cv",
+      "web": {
+        "x": 19.997047011575713,
+        "y": 51.99976376092605,
+        "w": 26.996220174816912,
+        "h": 26.996220174816912,
+        "shadow": "rgb(112, 43, 133) 0px 0px 0px 4.53536px",
+        "radius": "3.77946px",
+        "crop": "position: absolute; width: 150%; height: 150%; max-width: none; max-height: none; left: -35%; top: -17.5%; object-fit: cover; display: block;"
+      },
+      "direct": {
+        "photoBoxMm": [
+          20.020138888888887,
+          52.034722222222214,
+          46.83125,
+          78.84583333333333
+        ],
+        "frameBoxMm": [
+          18.87361111111111,
+          50.8,
+          47.977777777777774,
+          79.99236111111111
+        ],
+        "coverage": 0.9574845471647406,
+        "cropSamples": [
+          [
+            222,
+            83,
+            78
+          ],
+          [
+            31,
+            117,
+            176
+          ],
+          [
+            103,
+            189,
+            82
+          ],
+          [
+            241,
+            197,
+            62
+          ]
+        ]
+      },
+      "native": {
+        "photoBoxMm": [
+          20.6375,
+          52.56388888888888,
+          46.30208333333333,
+          78.31666666666666
+        ],
+        "frameBoxMm": [
+          19.402777777777775,
+          51.417361111111106,
+          47.448611111111106,
+          79.46319444444444
+        ],
+        "coverage": 0.9579222965075506,
+        "cropSamples": [
+          [
+            222,
+            83,
+            78
+          ],
+          [
+            31,
+            117,
+            176
+          ],
+          [
+            103,
+            189,
+            82
+          ],
+          [
+            241,
+            197,
+            62
+          ]
+        ]
+      },
+      "maxPhotoEdgeDeltaMm": 0.6173611111111121,
+      "maxCropRgbDelta": 0
+    },
+    {
+      "width": 1280,
+      "shape": "rect",
+      "part": "cover",
+      "web": {
+        "x": 21.997991967871485,
+        "y": 45.99692889203874,
+        "w": 45.99692889203874,
+        "h": 34.49976376092606,
+        "shadow": "rgb(112, 43, 133) 0px 0px 0px 4.53536px",
+        "radius": "5.6692px",
+        "crop": "position: absolute; width: 150%; height: 150%; left: -35%; top: -17.5%; object-fit: cover;"
+      },
+      "direct": {
+        "photoBoxMm": [
+          22.048611111111107,
+          46.037499999999994,
+          67.90972222222221,
+          80.25694444444444
+        ],
+        "frameBoxMm": [
+          20.90208333333333,
+          44.89097222222222,
+          69.05624999999999,
+          81.49166666666666
+        ],
+        "coverage": 0.9544133537936241,
+        "cropSamples": [
+          [
+            222,
+            83,
+            78
+          ],
+          [
+            31,
+            117,
+            176
+          ],
+          [
+            103,
+            189,
+            82
+          ],
+          [
+            241,
+            197,
+            62
+          ]
+        ]
+      },
+      "native": {
+        "photoBoxMm": [
+          22.048611111111107,
+          46.037499999999994,
+          67.90972222222221,
+          80.43333333333332
+        ],
+        "frameBoxMm": [
+          20.549305555555552,
+          44.53819444444444,
+          69.32083333333333,
+          81.84444444444443
+        ],
+        "coverage": 0.9532769462621066,
+        "cropSamples": [
+          [
+            222,
+            83,
+            78
+          ],
+          [
+            31,
+            117,
+            176
+          ],
+          [
+            103,
+            189,
+            82
+          ],
+          [
+            241,
+            197,
+            62
+          ]
+        ]
+      },
+      "maxPhotoEdgeDeltaMm": 0.17638888888888005,
+      "maxCropRgbDelta": 0
+    },
+    {
+      "width": 1280,
+      "shape": "rect",
+      "part": "cv",
+      "web": {
+        "x": 19.997047011575713,
+        "y": 51.99976376092605,
+        "w": 26.996220174816912,
+        "h": 20.249232223009685,
+        "shadow": "rgb(112, 43, 133) 0px 0px 0px 4.53536px",
+        "radius": "3.77946px",
+        "crop": "position: absolute; width: 150%; height: 150%; max-width: none; max-height: none; left: -35%; top: -17.5%; object-fit: cover; display: block;"
+      },
+      "direct": {
+        "photoBoxMm": [
+          20.10833333333333,
+          52.034722222222214,
+          46.83125,
+          72.05486111111111
+        ],
+        "frameBoxMm": [
+          18.87361111111111,
+          50.8,
+          47.977777777777774,
+          73.28958333333333
+        ],
+        "coverage": 0.9535866805170822,
+        "cropSamples": [
+          [
+            222,
+            83,
+            78
+          ],
+          [
+            31,
+            117,
+            176
+          ],
+          [
+            103,
+            189,
+            82
+          ],
+          [
+            241,
+            197,
+            62
+          ]
+        ]
+      },
+      "native": {
+        "photoBoxMm": [
+          20.6375,
+          52.65208333333333,
+          46.30208333333333,
+          71.52569444444444
+        ],
+        "frameBoxMm": [
+          19.402777777777775,
+          51.417361111111106,
+          47.448611111111106,
+          72.76041666666666
+        ],
+        "coverage": 0.9513539343740045,
+        "cropSamples": [
+          [
+            222,
+            83,
+            78
+          ],
+          [
+            31,
+            117,
+            176
+          ],
+          [
+            103,
+            189,
+            82
+          ],
+          [
+            241,
+            197,
+            62
+          ]
+        ]
+      },
+      "maxPhotoEdgeDeltaMm": 0.6173611111111157,
+      "maxCropRgbDelta": 0
+    },
+    {
+      "width": 1280,
+      "shape": "portrait",
+      "part": "cover",
+      "web": {
+        "x": 21.997991967871485,
+        "y": 45.99692889203874,
+        "w": 45.99692889203874,
+        "h": 57.49822820694543,
+        "shadow": "rgb(112, 43, 133) 0px 0px 0px 4.53536px",
+        "radius": "5.6692px",
+        "crop": "position: absolute; width: 150%; height: 150%; left: -35%; top: -17.5%; object-fit: cover;"
+      },
+      "direct": {
+        "photoBoxMm": [
+          22.048611111111107,
+          46.037499999999994,
+          67.90972222222221,
+          103.27569444444444
+        ],
+        "frameBoxMm": [
+          20.90208333333333,
+          44.89097222222222,
+          69.05624999999999,
+          104.51041666666666
+        ],
+        "coverage": 0.9653801860327772,
+        "cropSamples": [
+          [
+            222,
+            83,
+            78
+          ],
+          [
+            31,
+            117,
+            176
+          ],
+          [
+            103,
+            189,
+            82
+          ],
+          [
+            241,
+            197,
+            62
+          ]
+        ]
+      },
+      "native": {
+        "photoBoxMm": [
+          22.048611111111107,
+          46.037499999999994,
+          67.90972222222221,
+          103.36388888888888
+        ],
+        "frameBoxMm": [
+          20.549305555555552,
+          44.53819444444444,
+          69.32083333333333,
+          104.86319444444443
+        ],
+        "coverage": 0.9640830141727919,
+        "cropSamples": [
+          [
+            222,
+            83,
+            78
+          ],
+          [
+            31,
+            117,
+            176
+          ],
+          [
+            103,
+            189,
+            82
+          ],
+          [
+            241,
+            197,
+            62
+          ]
+        ]
+      },
+      "maxPhotoEdgeDeltaMm": 0.08819444444444002,
+      "maxCropRgbDelta": 0
+    },
+    {
+      "width": 1280,
+      "shape": "portrait",
+      "part": "cv",
+      "web": {
+        "x": 19.997047011575713,
+        "y": 51.99976376092605,
+        "w": 26.996220174816912,
+        "h": 33.74734231041814,
+        "shadow": "rgb(112, 43, 133) 0px 0px 0px 4.53536px",
+        "radius": "7.55893px",
+        "crop": "position: absolute; width: 150%; height: 150%; max-width: none; max-height: none; left: -35%; top: -17.5%; object-fit: cover; display: block;"
+      },
+      "direct": {
+        "photoBoxMm": [
+          20.020138888888887,
+          52.034722222222214,
+          46.83125,
+          85.5486111111111
+        ],
+        "frameBoxMm": [
+          18.87361111111111,
+          50.8,
+          47.977777777777774,
+          86.78333333333333
+        ],
+        "coverage": 0.9589862742567015,
+        "cropSamples": [
+          [
+            222,
+            83,
+            78
+          ],
+          [
+            31,
+            117,
+            176
+          ],
+          [
+            103,
+            189,
+            82
+          ],
+          [
+            241,
+            197,
+            62
+          ]
+        ]
+      },
+      "native": {
+        "photoBoxMm": [
+          20.6375,
+          52.56388888888888,
+          46.30208333333333,
+          85.01944444444443
+        ],
+        "frameBoxMm": [
+          19.402777777777775,
+          51.417361111111106,
+          47.448611111111106,
+          86.25416666666666
+        ],
+        "coverage": 0.9639900508594127,
+        "cropSamples": [
+          [
+            222,
+            83,
+            78
+          ],
+          [
+            31,
+            117,
+            176
+          ],
+          [
+            103,
+            189,
+            82
+          ],
+          [
+            241,
+            197,
+            62
+          ]
+        ]
+      },
+      "maxPhotoEdgeDeltaMm": 0.6173611111111121,
+      "maxCropRgbDelta": 0
+    }
+  ],
+  "stockCompact": {
+    "dossiers": 38,
+    "samePages": 38,
+    "counts": {
+      "web_pdf": 1938,
+      "web_docx": 1938,
+      "pdf_docx": 1938
+    },
+    "perTemplate": {
+      "aurora": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "blockig": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "brief": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "citrus": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "colorful": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "cove": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "diagonal": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "edel": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "edelDark": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "edge": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "forestFlow": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "freundlich": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "gallery": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "glow": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "horizon": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "human": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "klassisch": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "ledger": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "modern": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "monoLuxe": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "neon": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "orbit": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "pastell": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "prism": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "ribbon": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "serioes": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "sonne": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "studio": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "studio2": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "studio3": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "sunrise": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "terracotta": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "verlauf": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "verlauf2": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "verlauf3": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "violetPulse": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "warm2": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "welle": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      }
+    }
+  },
+  "stockContact": {
+    "dossiers": 38,
+    "samePages": 38,
+    "counts": {
+      "web_pdf": 1938,
+      "web_docx": 1937,
+      "pdf_docx": 1937
+    },
+    "perTemplate": {
+      "aurora": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "blockig": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "brief": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "citrus": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "colorful": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "cove": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "diagonal": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "edel": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "edelDark": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "edge": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "forestFlow": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "freundlich": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "gallery": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "glow": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "horizon": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "human": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "klassisch": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "ledger": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "modern": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "monoLuxe": {
+        "web_pdf": 51,
+        "web_docx": 50,
+        "pdf_docx": 50
+      },
+      "neon": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "orbit": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "pastell": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "prism": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "ribbon": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "serioes": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "sonne": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "studio": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "studio2": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "studio3": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "sunrise": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "terracotta": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "verlauf": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "verlauf2": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "verlauf3": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "violetPulse": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "warm2": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      },
+      "welle": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      }
+    }
+  },
+  "finalCitrusCompact": {
+    "dossiers": 1,
+    "samePages": 1,
+    "counts": {
+      "web_pdf": 51,
+      "web_docx": 51,
+      "pdf_docx": 51
+    },
+    "perTemplate": {
+      "citrus": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      }
+    }
+  },
+  "finalCitrusContact": {
+    "dossiers": 1,
+    "samePages": 1,
+    "counts": {
+      "web_pdf": 51,
+      "web_docx": 51,
+      "pdf_docx": 51
+    },
+    "perTemplate": {
+      "citrus": {
+        "web_pdf": 51,
+        "web_docx": 51,
+        "pdf_docx": 51
+      }
+    }
+  },
+  "unitTests": 41,
+  "uiCases": 4,
+  "jsonRoundtrips": 4,
+  "noOutsideRequests": true
+}

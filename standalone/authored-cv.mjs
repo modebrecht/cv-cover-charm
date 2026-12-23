@@ -244,6 +244,7 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false,sideBySide=false) {
 function photoElement(photo) {
   if (!/^data:image\/(?:png|jpe?g|webp);base64,[a-z0-9+/]+=*$/i.test(photo.src ?? "")) return null;
   const frame = node("div","cv-authored-photo");
+  if(photo.frameExplicit)frame.dataset.explicitPhotoFrame="true";
   Object.assign(frame.style,{width:mm(photo.width),height:mm(photo.width*photo.ratio),overflow:"hidden",
     borderRadius:photo.shape === "circle" ? "9999px" : mm(photo.shape === "portrait" ? 2 : 1)});
   if (photo.borderWidth > 0) frame.style.boxShadow = `0 0 0 ${mm(photo.borderWidth)} ${photo.borderColor ?? "#666"}`;

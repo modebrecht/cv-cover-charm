@@ -386,3 +386,19 @@
 .margin-diagram-paper{width:4.4rem;aspect-ratio:210/297;position:relative;flex:none;border:1px solid var(--color-border);background:#fff;box-shadow:0 1px 4px #0002;border-radius:.12rem}
 .margin-diagram-body{position:absolute;border:1px dashed #64748b;background:#e2e8f080}
 .margin-diagram small{font-size:.73rem;line-height:1.4;min-width:0;overflow-wrap:anywhere}
+
+/* Common editable photo controls, styled like the existing form cards. */
+.photo-style-controls{display:grid;gap:14px;margin-top:14px}
+.photo-style-row{display:grid;gap:7px;min-width:0}
+.photo-style-label{font-size:.75rem;color:var(--editor-muted,#64748b);font-weight:500}
+.photo-style-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.photo-style-options button,.photo-style-axis button,.photo-style-color button,.photo-style-row>button{border:1px solid var(--editor-border,#dbe2ea);border-radius:8px;background:var(--editor-surface,#fff);color:inherit;min-height:35px;padding:5px 8px;font:inherit;font-size:.875rem;cursor:pointer}
+.photo-style-options button[aria-pressed=true]{border-color:#2563eb;background:#2563eb;color:#fff}
+.photo-style-controls input[type=range]{width:100%;min-width:0;accent-color:#2563eb}
+.photo-style-preview{display:flex;align-items:center;gap:12px;min-height:90px}
+.photo-style-frame{position:relative;overflow:hidden;flex-shrink:0;background:#e5e7eb}
+.photo-style-frame img{object-fit:cover;display:block}
+.photo-style-color{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.photo-style-axis{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:5px;align-items:center}
+.photo-style-controls :is([hidden]){display:none!important}
+.photo-style-color input[type=color]{width:48px!important;min-width:48px;height:34px;padding:3px;flex:0 0 auto}

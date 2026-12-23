@@ -57,6 +57,30 @@ function verticalSlices(page, height, pageHeight, margin) {
   return pages;
 }
 
+/** html2canvas deliberately omits outer shadows. As in Main's PDF painter,
+ * turn a user-chosen zero-blur photo frame into actual coloured rings in the
+ * isolated A4 export copy. Neither text layout nor stored image is touched. */
+function materializePhotoFrames(page){
+  const base=page.getBoundingClientRect();
+  for(const frame of page.querySelectorAll("[data-explicit-photo-frame]")){
+    const css=getComputedStyle(frame),rect=frame.getBoundingClientRect();
+    if(css.boxShadow==="none")continue;
+    const rings=css.boxShadow.split(/,(?![^(]*\))/).map(shadow=>{
+      const [color,x,y,blur,spread]=shadow.trim().match(/rgba?\([^)]*\)|-?[\d.]+px/g)??[];
+      return {color,x:parseFloat(x),y:parseFloat(y),blur:parseFloat(blur),spread:parseFloat(spread)};
+    });
+    if(rings.some(r=>!r.color||r.x!==0||r.y!==0||r.blur!==0||!Number.isFinite(r.spread)||r.spread<=0))continue;
+    for(const {color,spread} of rings.reverse()){
+      const el=document.createElement("div");el.dataset.pdfPhotoFrame="true";el.setAttribute("aria-hidden","true");
+      Object.assign(el.style,{position:"absolute",pointerEvents:"none",boxSizing:"border-box",backgroundColor:"transparent",
+        left:(rect.left-base.left-spread)+"px",top:(rect.top-base.top-spread)+"px",
+        width:(rect.width+2*spread)+"px",height:(rect.height+2*spread)+"px",border:`${spread}px solid ${color}`,
+        borderRadius:(parseFloat(css.borderTopLeftRadius)+spread)+"px",opacity:css.opacity,zIndex:String(Math.max(2,Number(css.zIndex)||0)+1)});
+      page.append(el);
+    }
+    frame.style.boxShadow="none";
+  }
+}
 export async function renderBrowserPdf(preview,part,metadata) {
   const frame=createA4MeasureFrame();
   // Preserve document order, including Web CV continuation sheets. A single
@@ -102,6 +126,7 @@ export async function renderBrowserPdf(preview,part,metadata) {
       ? paginateModernCv(page,a4Height,PAGE_LIMIT)
       : page.matches(".paper-letter-authored") && page.dataset.letterPagination!=="ready"
         ? paginateModernLetter(page,a4Height) : [page]);
+    for(const page of exportPages)materializePhotoFrames(page);
     const jobs = exportPages.map(page=>{
       const height = Math.ceil(page.getBoundingClientRect().height);
       if (page.dataset.cvPage && height>a4Height)

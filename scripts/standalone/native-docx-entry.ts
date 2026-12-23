@@ -56,7 +56,7 @@ import { normalizeDossierPageMarginsState,clampDossierPageMarginsToMinimums } fr
 import { DEFAULT_DOSSIER_CHROME_STATE,dossierChromeStateFromLegacyLetter, normalizeDossierChromeState, patchDossierChromeState, setDossierChromeSyncState } from "../../src/lib/dossier-chrome";
 import {resolveCvRubricOptions} from "../../src/components/cv/citrus-rubric";
 import { normalizeCvPhotoPlacement } from "../../src/components/cv/photo-place";
-import { normalizeDossierPhotoStyle } from "../../src/lib/dossier-photo";
+import { normalizeDossierPhotoStyle, dossierPhotoStyleFromBlockStyle, dossierPhotoPatchToBlockStyle, DOSSIER_PHOTO_SHAPES, type DossierPhotoStyle } from "../../src/lib/dossier-photo";
 import { cvWordLayout } from "../../src/lib/docx-next/layouts";
 import {wordFont} from "../../src/lib/docx-next/fonts";
 import type { PortableCvState } from "../../src/components/cv/portable-state";
@@ -2933,14 +2933,19 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
         !data.person.untertitel && !surface.nameStyle?.fontSizePt &&
         surface.photo.position==="left" && surface.photo.borderWidth===0 &&
         normalizeCvPhotoPlacement(source.settings.cvPhotoPlacement).mode==="auto";
-      if (calibratePortrait) groupNativeContactRows(cv,opening,24);
+      // A user-shaped portrait still shares the three physical header rows.
+      // Reserve their actual height before placing the editable photo instead
+      // of reserving the old five-line precursor (which pushed the photo 5 mm).
+      const groupedBefore=canGroup&&(calibratePortrait||!!data.person.foto&&
+        (surface.photo.shape!=="portrait"||surface.photo.borderWidth>0||surface.photo.crop.width!=="100%"));
+      if (groupedBefore) groupNativeContactRows(cv,opening,24);
       const continuation=Math.max(surface.continuationGeometry.mainText.topMm,reserve(cv.header));
       const first=Math.max(surface.mainText.topMm,reserve(cv.firstHeader ?? cv.header));
       if (first>=continuation && first<cv.page.margins.top) {
         applyFlowPageTops(cv,{firstMm:first,continuationMm:continuation});
         if (calibratePortrait) citrusOpeningLift=Math.max(0,ungroupedFirst-first);
       }
-      if (canGroup && !calibratePortrait) groupNativeContactRows(cv,opening,24);
+      if (canGroup && !groupedBefore) groupNativeContactRows(cv,opening,24);
     }
     if (useAuthoredWidth) matchNativeCitrusCvPaint(cv,surface);
     const stockBody=surface && (useAuthoredWidth||projectCvFlow) && (cvDesign.bodyScale ?? 1)===1 &&
@@ -4549,6 +4554,49 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
 
 /** Match the original footer realignment, retaining explicit visibility.
  * Other template overrides, typography and all dossier fields stay untouched. */
+/** The cover keeps Main's per-template photo block; CV keeps its portable
+ * photo style and independent placement/frame colour. Neither mutates a
+ * photo's original image bytes or the sibling document. */
+export function standalonePhotoSettings(project:any,part:"cover"|"cv"){
+  if(part==="cover"){
+    const cover=coverPdfDocumentFromSaved(project.cover);
+    const block=cover?.blocks.find(b=>b.id==="foto");
+    if(!cover||!block)return null;
+    const style=dossierPhotoStyleFromBlockStyle(block.style),override=project.cover.layout?.[cover.template]?.foto??{};
+    return {style,ratio:dossierPhotoRatio(style.shape),crop:dossierPhotoCropStyle(style),src:cover.data.foto,
+      color:resolveColor(block.style.borderColor??"accent",cover.colors),explicitColor:override.borderColor??null,shapes:DOSSIER_PHOTO_SHAPES,
+      custom:["ratio","radius","imgZoom","imgX","imgY","borderWidth","borderColor"].some(k=>Object.hasOwn(override,k))};
+  }
+  const cv=cvPdfDocumentFromSaved(project.cv);if(!cv)return null;
+  const raw=project.cv.portableState??{},style=normalizeDossierPhotoStyle(raw.photoStyle),place=normalizeCvPhotoPlacement(raw.photoPlacement);
+  return {style,ratio:dossierPhotoRatio(style.shape),crop:dossierPhotoCropStyle(style),src:cv.data.person.foto,
+    color:place.frameColor??resolveCvPalette(cv.design).accent,explicitColor:place.frameColor,shapes:DOSSIER_PHOTO_SHAPES,
+    custom:!!raw.photoStyle||!!place.frameColor};
+}
+function patchCoverPhotoBlock(project:any,patch:Record<string,unknown>,remove:string[]=[]){
+  const cover=coverPdfDocumentFromSaved(project.cover);if(!cover)return project;
+  const layout=project.cover.layout??{},template=layout[cover.template]??{},photo={...template.foto,...patch};
+  for(const key of remove)delete photo[key];
+  return {...project,cover:{...project.cover,layout:{...layout,[cover.template]:{...template,foto:photo}}}};
+}
+export function patchStandalonePhotoStyle(project:any,part:"cover"|"cv",patch:Partial<DossierPhotoStyle>){
+  const current=standalonePhotoSettings(project,part);if(!current)return project;
+  if(part==="cover")return patchCoverPhotoBlock(project,dossierPhotoPatchToBlockStyle(patch,current.style));
+  return {...project,cv:{...project.cv,portableState:{...project.cv.portableState,photoStyle:normalizeDossierPhotoStyle({...current.style,...patch})}}};
+}
+export function patchStandalonePhotoFrameColor(project:any,part:"cover"|"cv",color:string|null){
+  if(color!==null&&!/^#[0-9a-f]{6}$/i.test(color))return project;
+  if(part==="cover")return color?patchCoverPhotoBlock(project,{borderColor:color}):patchCoverPhotoBlock(project,{},["borderColor"]);
+  const place=normalizeCvPhotoPlacement(project.cv.portableState?.photoPlacement);
+  return {...project,cv:{...project.cv,portableState:{...project.cv.portableState,photoPlacement:{...place,frameColor:color}}}};
+}
+export function resetStandalonePhotoStyle(project:any,part:"cover"|"cv"){
+  if(part==="cover")return patchCoverPhotoBlock(project,{},["ratio","radius","imgZoom","imgX","imgY","borderWidth","borderColor"]);
+  const raw={...project.cv.portableState};delete raw.photoStyle;
+  if(raw.photoPlacement)raw.photoPlacement={...raw.photoPlacement,frameColor:null};
+  return {...project,cv:{...project.cv,portableState:raw}};
+}
+
 export function realignStandaloneCoverFooter(project:any) {
   const cover=project.cover;if(!cover)throw Error("Das Titelblatt fehlt.");
   const migrated:any=migrateStandaloneCoverLayout(project);
@@ -4670,6 +4718,7 @@ export function modernAuthoredCover(raw: unknown) {
   const metrics = resolveLayout(blocks,cover.fontScale);
   return {
     template:cover.template, colors, photo:cover.data.foto, fontScale:cover.fontScale,
+    photoFrameExplicit:["borderWidth","borderColor"].some(k=>Object.hasOwn((raw as any)?.layout?.[cover.template]?.foto??{},k)),
     designControls:{slots:coverTemplateSlots(cover.template),templates:standaloneTemplateChoices.filter(({id})=>templateSupported("cover",id))},
     citrusCard:cover.template==="citrus" ? CITRUS_COVER_CARD : null,
     ledgerMotifs:cover.template==="ledger" ? registeredAppCoverProfile("ledger")?.structuralMotifs
@@ -4913,7 +4962,7 @@ export function modernAuthoredCv(project: Parameters<typeof modernSidebarProbeSn
       src:p.foto,shape:shape.shape,ratio:dossierPhotoRatio(shape.shape),crop:dossierPhotoCropStyle(shape),
       width:sidebarPhoto ? cvSidebarPhotoWidthMm(frame,design.sidebarPct,sidebar.veryCompact) : place.widthMm,
       sideGap:sidebar.compact ? 3.8 : 5.3,
-      x:place.xMm,y:place.yMm,borderWidth:shape.borderWidth,borderColor:place.frameColor},
+      x:place.xMm,y:place.yMm,borderWidth:shape.borderWidth,borderColor:place.frameColor,frameExplicit:state?.photoStyle?.borderWidth!=null||!!place.frameColor},
   };
 }
 
@@ -5917,7 +5966,7 @@ export function supportedAuthoredCv(project: Parameters<typeof modernSidebarProb
     docTitleStyle:{color:design.docTitleColor,bold:design.docTitleBold,italic:design.docTitleItalic,underline:design.docTitleUnderline},
     sectionGap:normalizeCvSectionGapMm(state?.sectionGapMm),
     photo:{src:p.foto,shape:shape.shape,width:30*(["studio3","studio2","edelDark"].includes(template) ? 1 : citrus || template==="modern" || template==="serioes" || template==="human" || template==="warm2" || template==="aurora" || template==="orbit" || template==="ribbon" || template==="cove" || template==="ledger" || template==="prism" || template==="terracotta" || template==="neon" || template==="verlauf" || template==="klassisch" || template==="freundlich" || ["edel","welle","pastell","sonne","studio"].includes(template) ? .9 : .995),gapMm:7*(["studio3","studio2","edelDark"].includes(template) ? 1 : citrus || template==="modern" || template==="serioes" || template==="human" || template==="warm2" || template==="aurora" || template==="orbit" || template==="ledger" || template==="prism" || template==="klassisch" || template==="freundlich" || ["edel","welle","pastell","sonne","studio"].includes(template) ? .9 : .995),ratio:dossierPhotoRatio(shape.shape),crop:dossierPhotoCropStyle(shape),
-      borderWidth:shape.borderWidth,borderColor:photoPlace.frameColor,position},
+      borderWidth:shape.borderWidth,borderColor:photoPlace.frameColor,frameExplicit:state?.photoStyle?.borderWidth!=null||!!photoPlace.frameColor,position},
   };
   return template==="modern" ? {...model,template:"modern" as const} : citrus ? {...model,template:"citrus" as const} :
     template==="serioes" ? {...model,template:"serioes" as const} :
