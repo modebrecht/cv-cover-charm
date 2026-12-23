@@ -1473,3 +1473,18 @@ Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textposit
 - Prüfer: `test-warm3-cover-reference.mjs`, `test-brief-cover.mjs` (Vorlage `warm3`, Foto/Initialen, explizite Prüfung der ausgeblendeten Auswahl), `check-warm3-cover-exports.py`.
 
 **115/117 nutzbare Teile (98,3 % der historischen Prüfbasis), 38/39 Grunddossiers, 0/39 vollständig abgenommen; 38/38 sichtbare Grunddossiers umgesetzt.** Als Nächstes: Warm 3 Motivationsschreiben und Classic-CV nur für Altimporte; danach Gesamtabnahme.
+
+## Gesamtabnahmemessung 23.12.2026: Standalone-Web gegen Main-Web
+
+Alle **38 auswählbaren Vorlagen**, je ein vollständiges synthetisches Dossier, Desktop 1280×920. 51 semantische Textanker je Vorlage (13 Titelblatt, 24 CV, 14 Brief), jeweils erste Zeichenposition in A4-mm, euklidische Distanz <= 2 mm und identische Seite. Keine OCR/Buchstabenkantenwertung. Der historische Warm-3-Altimport ist nicht Teil der sichtbaren Auswahl. Main: `edd62e18933c26670f22901b2b19057d7240ae53`.
+
+| Dokument | innerhalb 2 mm | Quote |
+| --- | ---: | ---: |
+| Titelblatt | 490/494 | 99,19 % |
+| Lebenslauf | 807/912 | 88,49 % |
+| Motivationsschreiben | 530/532 | 99,62 % |
+| Gesamt | 1827/1938 | 94,27 % |
+
+Alle 114 Dokumente haben dieselbe Seitenzahl; 17/38 Vorlagen bestehen alle 51 Anker. Das ist keine vollständige Abnahme: PDF/DOCX, mobile Varianten und individuelle Layouts sind separat zu messen. Priorität sind CV Seriös (6/24), Brief (9/24), Citrus (16/24), Forest Flow (17/24), Aurora (18/24) und Modern/Studio 2/3 (19/24); oft Kontaktkopf oder vertikale Rubrikabstände. Messwerte inkl. Einzelabweichungen: [JSON](qa/standalone-main-web-2mm-2026-12-23.json), reproduzierbarer Test `scripts/standalone/measure-all-main-parity.mjs <main-reference-url> <static-url> 1280`.
+
+Vorher 1808/1938 (93,29 %). Der Gesamttest hat eine reale Regression aufgedeckt: `modernAuthoredCv` referenzierte durch versehentlich hineinkopierte, unbenutzte Petrol-/Forest-Flow-Dekorationslogik eine nicht definierte Variable. Der Editor fiel auf generischen Text zurück. Nur diese überflüssige Duplikation entfernt; die eigentliche Forest-Flow-/Petrol-Implementierung blieb erhalten. Modern erneut mit Original-Sidebar, 19/24 Anker (Kontaktkopf bleibt offen), Standard/Lang/Standard nach JSON-Import (1/2/1 Seiten), alle zwölf Praxisstationen erhalten. 14 Unit-Tests bestanden. Vollmessung nach Fix erneut komplett ausgeführt, Ergebnis exakt bestätigt.

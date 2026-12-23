@@ -1,0 +1,2955 @@
+{
+  "reference": "edd62e18933c26670f22901b2b19057d7240ae53",
+  "standaloneBase": "91aef672adc39da2692d6f0ba8bd7ea8a7fcadab",
+  "includesModernReferenceErrorFix": true,
+  "viewport": "1280x920",
+  "toleranceMm": 2,
+  "method": "Euclidean distance of the first character of 51 fixed semantic anchors per template, on the same A4 page; no OCR; stock synthetic fixture. PDF/DOCX not included.",
+  "results": [
+    {
+      "id": "aurora",
+      "part": "cover",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cover paper-cover-authored",
+      "pass": 13,
+      "total": 13,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "aurora",
+      "part": "cv",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cv paper-cv-authored paper-brief-cv paper-aurora-stock",
+      "pass": 18,
+      "total": 24,
+      "failures": [
+        {
+          "label": "Sekundarschule",
+          "a": [
+            0,
+            48.7724338790932,
+            106.66412511130899
+          ],
+          "b": [
+            0,
+            48.79309512004415,
+            108.9595075871813
+          ],
+          "mm": 2.295475462168863
+        },
+        {
+          "label": "Schnupperlehre Informatik",
+          "a": [
+            0,
+            48.7724338790932,
+            137.4377087043633
+          ],
+          "b": [
+            0,
+            48.79309512004415,
+            139.7967972277559
+          ],
+          "mm": 2.359178998736689
+        },
+        {
+          "label": "Deutsch",
+          "a": [
+            0,
+            19.9891766372796,
+            173.78169523597506
+          ],
+          "b": [
+            0,
+            19.997438343387262,
+            175.94443877245976
+          ],
+          "mm": 2.1627593163350713
+        },
+        {
+          "label": "Volleyball",
+          "a": [
+            0,
+            23.65062185138539,
+            193.79464882012468
+          ],
+          "b": [
+            0,
+            23.658887063041995,
+            195.95024008654192
+          ],
+          "mm": 2.1556071120633367
+        },
+        {
+          "label": "Zuverlässig",
+          "a": [
+            0,
+            23.65062185138539,
+            214.39026324577026
+          ],
+          "b": [
+            0,
+            23.658887063041995,
+            216.48914898733528
+          ],
+          "mm": 2.0989020153091245
+        },
+        {
+          "label": "Herr Thomas Weber",
+          "a": [
+            0,
+            19.9891766372796,
+            234.98587767141586
+          ],
+          "b": [
+            0,
+            19.997438343387262,
+            237.02805788812864
+          ],
+          "mm": 2.042196928144018
+        }
+      ],
+      "extra": []
+    },
+    {
+      "id": "aurora",
+      "part": "letter",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-letter paper-letter-authored",
+      "pass": 14,
+      "total": 14,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "blockig",
+      "part": "cover",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cover paper-cover-authored",
+      "pass": 13,
+      "total": 13,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "blockig",
+      "part": "cv",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cv paper-cv-authored paper-brief-cv paper-blockig-cv",
+      "pass": 24,
+      "total": 24,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "blockig",
+      "part": "letter",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-letter paper-letter-authored",
+      "pass": 14,
+      "total": 14,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "brief",
+      "part": "cover",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cover paper-cover-authored",
+      "pass": 13,
+      "total": 13,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "brief",
+      "part": "cv",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cv paper-cv-authored paper-brief-cv",
+      "pass": 9,
+      "total": 24,
+      "failures": [
+        {
+          "label": "Familie",
+          "a": [
+            0,
+            19.9891766372796,
+            91.18848786731968
+          ],
+          "b": [
+            0,
+            19.997438343387262,
+            93.44168769667199
+          ],
+          "mm": 2.2532149757138344
+        },
+        {
+          "label": "Sekundarschule",
+          "a": [
+            0,
+            51.813995591939545,
+            112.8585123552983
+          ],
+          "b": [
+            0,
+            48.79309512004415,
+            114.80710096326949
+          ],
+          "mm": 3.5948347979028066
+        },
+        {
+          "label": "Primarschule",
+          "a": [
+            0,
+            51.813995591939545,
+            129.99948519590382
+          ],
+          "b": [
+            0,
+            48.79309512004415,
+            130.47783097854565
+          ],
+          "mm": 3.0585379430160833
+        },
+        {
+          "label": "Schnupperlehre Informatik",
+          "a": [
+            0,
+            51.813995591939545,
+            147.0826051869991
+          ],
+          "b": [
+            0,
+            48.79309512004415,
+            146.97921015222252
+          ],
+          "mm": 3.022669382237209
+        },
+        {
+          "label": "Schnupperlehre Mediamatik",
+          "a": [
+            0,
+            51.813995591939545,
+            164.22357802760462
+          ],
+          "b": [
+            0,
+            48.79309512004415,
+            162.64995107484762
+          ],
+          "mm": 3.4061916340013942
+        },
+        {
+          "label": "Sprachen",
+          "a": [
+            0,
+            19.9891766372796,
+            182.55466662956366
+          ],
+          "b": [
+            0,
+            19.997438343387262,
+            179.576978633495
+          ],
+          "mm": 2.9776994572520508
+        },
+        {
+          "label": "Deutsch",
+          "a": [
+            0,
+            19.9891766372796,
+            187.44323241317898
+          ],
+          "b": [
+            0,
+            19.997438343387262,
+            184.46168215265382
+          ],
+          "mm": 2.9815617068619296
+        },
+        {
+          "label": "Englisch",
+          "a": [
+            0,
+            19.9891766372796,
+            192.947517809439
+          ],
+          "b": [
+            0,
+            19.997438343387262,
+            189.35465344230792
+          ],
+          "mm": 3.5928738659168187
+        },
+        {
+          "label": "Französisch",
+          "a": [
+            0,
+            19.9891766372796,
+            198.451803205699
+          ],
+          "b": [
+            0,
+            19.997438343387262,
+            194.247624731962
+          ],
+          "mm": 4.2041865913421965
+        },
+        {
+          "label": "Hobbys",
+          "a": [
+            0,
+            19.9891766372796,
+            204.88173419412288
+          ],
+          "b": [
+            0,
+            19.997438343387262,
+            200.39690447233625
+          ],
+          "mm": 4.4848373314099845
+        },
+        {
+          "label": "Volleyball",
+          "a": [
+            0,
+            24.030817065491185,
+            210.03477014692788
+          ],
+          "b": [
+            0,
+            23.658887063041995,
+            205.28160799149506
+          ],
+          "mm": 4.7676915171349545
+        },
+        {
+          "label": "Stärken",
+          "a": [
+            0,
+            19.9891766372796,
+            227.8658448352627
+          ],
+          "b": [
+            0,
+            19.997438343387262,
+            221.130029628326
+          ],
+          "mm": 6.735820273566332
+        },
+        {
+          "label": "Zuverlässig",
+          "a": [
+            0,
+            24.030817065491185,
+            233.01888078806766
+          ],
+          "b": [
+            0,
+            23.658887063041995,
+            226.01473314748483
+          ],
+          "mm": 7.014015689874373
+        },
+        {
+          "label": "Referenzen",
+          "a": [
+            0,
+            19.9891766372796,
+            250.8499554764025
+          ],
+          "b": [
+            0,
+            19.997438343387262,
+            241.86317659901368
+          ],
+          "mm": 8.986782674954902
+        },
+        {
+          "label": "Herr Thomas Weber",
+          "a": [
+            0,
+            19.9891766372796,
+            255.47405109082814
+          ],
+          "b": [
+            0,
+            19.997438343387262,
+            246.7478801181725
+          ],
+          "mm": 8.726174883636338
+        }
+      ],
+      "extra": []
+    },
+    {
+      "id": "brief",
+      "part": "letter",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-letter paper-letter-authored",
+      "pass": 14,
+      "total": 14,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "citrus",
+      "part": "cover",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cover paper-cover-authored",
+      "pass": 13,
+      "total": 13,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "citrus",
+      "part": "cv",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cv paper-cv-authored paper-citrus-cv",
+      "pass": 16,
+      "total": 24,
+      "failures": [
+        {
+          "label": "Familie",
+          "a": [
+            0,
+            19.9891766372796,
+            93.3579697239537
+          ],
+          "b": [
+            0,
+            19.997438343387262,
+            90.89188764270081
+          ],
+          "mm": 2.466095920126467
+        },
+        {
+          "label": "Sohn von Monika",
+          "a": [
+            0,
+            19.9891766372796,
+            97.71759516918966
+          ],
+          "b": [
+            0,
+            19.997438343387262,
+            95.5121097648023
+          ],
+          "mm": 2.2055008784295436
+        },
+        {
+          "label": "Schulbildung",
+          "a": [
+            0,
+            19.9891766372796,
+            107.83357914069457
+          ],
+          "b": [
+            0,
+            19.997438343387262,
+            105.38069732701642
+          ],
+          "mm": 2.452895727025673
+        },
+        {
+          "label": "Praktika",
+          "a": [
+            0,
+            19.9891766372796,
+            137.4748998219056
+          ],
+          "b": [
+            0,
+            19.997438343387262,
+            135.09805310064715
+          ],
+          "mm": 2.376861079689955
+        },
+        {
+          "label": "Sprachen",
+          "a": [
+            0,
+            19.9891766372796,
+            172.27338880231522
+          ],
+          "b": [
+            0,
+            19.997438343387262,
+            170.12576077840717
+          ],
+          "mm": 2.1476439148199193
+        },
+        {
+          "label": "Hobbys",
+          "a": [
+            0,
+            19.9891766372796,
+            191.07969723953696
+          ],
+          "b": [
+            0,
+            19.997438343387262,
+            188.9372510131348
+          ],
+          "mm": 2.1424621557480523
+        },
+        {
+          "label": "Stärken",
+          "a": [
+            0,
+            19.9891766372796,
+            210.02237310774711
+          ],
+          "b": [
+            0,
+            19.997438343387262,
+            207.87273599059367
+          ],
+          "mm": 2.14965299321346
+        },
+        {
+          "label": "Referenzen",
+          "a": [
+            0,
+            19.9891766372796,
+            228.96504897595725
+          ],
+          "b": [
+            0,
+            19.997438343387262,
+            226.80819915335468
+          ],
+          "mm": 2.1568656455719566
+        }
+      ],
+      "extra": []
+    },
+    {
+      "id": "citrus",
+      "part": "letter",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-letter paper-letter-authored",
+      "pass": 14,
+      "total": 14,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "colorful",
+      "part": "cover",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cover paper-cover-authored",
+      "pass": 13,
+      "total": 13,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "colorful",
+      "part": "cv",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cv paper-cv-authored paper-brief-cv paper-petrol-cv paper-gallery-cv",
+      "pass": 20,
+      "total": 24,
+      "failures": [
+        {
+          "label": "Sekundarschule",
+          "a": [
+            0,
+            51.813995591939545,
+            117.45781389136242
+          ],
+          "b": [
+            0,
+            48.79309512004415,
+            117.98505524260074
+          ],
+          "mm": 3.0665653594132682
+        },
+        {
+          "label": "Primarschule",
+          "a": [
+            0,
+            51.813995591939545,
+            134.59878673196795
+          ],
+          "b": [
+            0,
+            48.79309512004415,
+            134.98647092100774
+          ],
+          "mm": 3.0456754081039654
+        },
+        {
+          "label": "Schnupperlehre Informatik",
+          "a": [
+            0,
+            51.813995591939545,
+            151.49595113535173
+          ],
+          "b": [
+            0,
+            48.79309512004415,
+            151.81432886310756
+          ],
+          "mm": 3.037631320392385
+        },
+        {
+          "label": "Schnupperlehre Mediamatik",
+          "a": [
+            0,
+            51.813995591939545,
+            168.63692397595725
+          ],
+          "b": [
+            0,
+            48.79309512004415,
+            168.81574454151453
+          ],
+          "mm": 3.0261884369226
+        }
+      ],
+      "extra": []
+    },
+    {
+      "id": "colorful",
+      "part": "letter",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-letter paper-letter-authored",
+      "pass": 14,
+      "total": 14,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "cove",
+      "part": "cover",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cover paper-cover-authored",
+      "pass": 13,
+      "total": 13,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "cove",
+      "part": "cv",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cv paper-cv-authored paper-brief-cv paper-classic-stationery-rhythm",
+      "pass": 24,
+      "total": 24,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "cove",
+      "part": "letter",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-letter paper-letter-authored",
+      "pass": 14,
+      "total": 14,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "diagonal",
+      "part": "cover",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cover paper-cover-authored",
+      "pass": 13,
+      "total": 13,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "diagonal",
+      "part": "cv",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cv paper-cv-authored paper-brief-cv paper-diagonal-cv",
+      "pass": 23,
+      "total": 24,
+      "failures": [
+        {
+          "label": "14.03.2010",
+          "a": [
+            0,
+            82.22134760705289,
+            75.83268866874444
+          ],
+          "b": [
+            0,
+            84.24630421822572,
+            75.1426356224174
+          ],
+          "mm": 2.139304205548561
+        }
+      ],
+      "extra": []
+    },
+    {
+      "id": "diagonal",
+      "part": "letter",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-letter paper-letter-authored",
+      "pass": 14,
+      "total": 14,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "edel",
+      "part": "cover",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cover paper-cover-authored",
+      "pass": 13,
+      "total": 13,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "edel",
+      "part": "cv",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cv paper-cv-authored paper-brief-cv paper-edel-cv paper-serioes-cv",
+      "pass": 24,
+      "total": 24,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "edel",
+      "part": "letter",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-letter paper-letter-authored",
+      "pass": 14,
+      "total": 14,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "edelDark",
+      "part": "cover",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cover paper-cover-authored",
+      "pass": 13,
+      "total": 13,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "edelDark",
+      "part": "cv",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cv paper-cv-authored paper-brief-cv paper-edel-dark-cv",
+      "pass": 24,
+      "total": 24,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "edelDark",
+      "part": "letter",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-letter paper-letter-authored",
+      "pass": 14,
+      "total": 14,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "edge",
+      "part": "cover",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cover paper-cover-authored",
+      "pass": 13,
+      "total": 13,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "edge",
+      "part": "cv",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cv paper-cv-authored paper-brief-cv paper-gallery-cv",
+      "pass": 20,
+      "total": 24,
+      "failures": [
+        {
+          "label": "Sekundarschule",
+          "a": [
+            0,
+            48.81789200251889,
+            112.48660117987534
+          ],
+          "b": [
+            0,
+            45.79286855990334,
+            113.0342313741776
+          ],
+          "mm": 3.0741934971769673
+        },
+        {
+          "label": "Primarschule",
+          "a": [
+            0,
+            48.81789200251889,
+            129.62757402048086
+          ],
+          "b": [
+            0,
+            45.79286855990334,
+            130.03564705258458
+          ],
+          "mm": 3.052423697310703
+        },
+        {
+          "label": "Schnupperlehre Informatik",
+          "a": [
+            0,
+            48.81789200251889,
+            146.52473842386465
+          ],
+          "b": [
+            0,
+            45.79286855990334,
+            146.8635049946844
+          ],
+          "mm": 3.043933247934094
+        },
+        {
+          "label": "Schnupperlehre Mediamatik",
+          "a": [
+            0,
+            48.81789200251889,
+            163.66571126447016
+          ],
+          "b": [
+            0,
+            45.79286855990334,
+            163.8649206730914
+          ],
+          "mm": 3.0315756986849016
+        }
+      ],
+      "extra": []
+    },
+    {
+      "id": "edge",
+      "part": "letter",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-letter paper-letter-authored",
+      "pass": 14,
+      "total": 14,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "forestFlow",
+      "part": "cover",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cover paper-cover-authored",
+      "pass": 13,
+      "total": 13,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "forestFlow",
+      "part": "cv",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cv paper-cv-authored paper-brief-cv paper-forest-cv paper-forest-stock",
+      "pass": 17,
+      "total": 24,
+      "failures": [
+        {
+          "label": "Lea",
+          "a": [
+            0,
+            33.986146095717885,
+            7.632443788958148
+          ],
+          "b": [
+            0,
+            37.9988631480142,
+            7.637001233007856
+          ],
+          "mm": 4.012719640354395
+        },
+        {
+          "label": "Dorfstrasse 12",
+          "a": [
+            0,
+            33.986146095717885,
+            13.161523263579697
+          ],
+          "b": [
+            0,
+            37.9988631480142,
+            13.16638906484283
+          ],
+          "mm": 4.012720002418755
+        },
+        {
+          "label": "4535 Hubersdorf",
+          "a": [
+            0,
+            69.80714735516372,
+            13.161523263579697
+          ],
+          "b": [
+            0,
+            73.82813403260533,
+            13.16638906484283
+          ],
+          "mm": 4.020989621496787
+        },
+        {
+          "label": "079 123 45 67",
+          "a": [
+            0,
+            33.986146095717885,
+            18.492250111308994
+          ],
+          "b": [
+            0,
+            37.9988631480142,
+            18.49741312204758
+          ],
+          "mm": 4.012720373819927
+        },
+        {
+          "label": "lea.mueller@example.ch",
+          "a": [
+            0,
+            69.27818010075566,
+            18.492250111308994
+          ],
+          "b": [
+            0,
+            73.2991519420754,
+            18.49741312204758
+          ],
+          "mm": 4.020975156024482
+        },
+        {
+          "label": "Englisch",
+          "a": [
+            0,
+            16.993073047858942,
+            193.07975289403385
+          ],
+          "b": [
+            0,
+            16.997211783246453,
+            190.9911484476235
+          ],
+          "mm": 2.088608547022569
+        },
+        {
+          "label": "Französisch",
+          "a": [
+            0,
+            16.993073047858942,
+            198.58403829029385
+          ],
+          "b": [
+            0,
+            16.997211783246453,
+            196.32630366323866
+          ],
+          "mm": 2.2577384204851163
+        }
+      ],
+      "extra": []
+    },
+    {
+      "id": "forestFlow",
+      "part": "letter",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-letter paper-letter-authored",
+      "pass": 14,
+      "total": 14,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "freundlich",
+      "part": "cover",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cover paper-cover-authored",
+      "pass": 13,
+      "total": 13,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "freundlich",
+      "part": "cv",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cv paper-cv-authored paper-brief-cv paper-freundlich-cv paper-serioes-cv",
+      "pass": 24,
+      "total": 24,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "freundlich",
+      "part": "letter",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-letter paper-letter-authored",
+      "pass": 14,
+      "total": 14,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "gallery",
+      "part": "cover",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cover paper-cover-authored",
+      "pass": 13,
+      "total": 13,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "gallery",
+      "part": "cv",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cv paper-cv-authored paper-brief-cv paper-gallery-cv",
+      "pass": 20,
+      "total": 24,
+      "failures": [
+        {
+          "label": "Sekundarschule",
+          "a": [
+            0,
+            51.813995591939545,
+            112.48660117987534
+          ],
+          "b": [
+            0,
+            48.79309512004415,
+            113.0342313741776
+          ],
+          "mm": 3.070136558983875
+        },
+        {
+          "label": "Primarschule",
+          "a": [
+            0,
+            51.813995591939545,
+            129.62757402048086
+          ],
+          "b": [
+            0,
+            48.79309512004415,
+            130.03564705258458
+          ],
+          "mm": 3.048337786504005
+        },
+        {
+          "label": "Schnupperlehre Informatik",
+          "a": [
+            0,
+            51.813995591939545,
+            146.52473842386465
+          ],
+          "b": [
+            0,
+            48.79309512004415,
+            146.8635049946844
+          ],
+          "mm": 3.039835924947726
+        },
+        {
+          "label": "Schnupperlehre Mediamatik",
+          "a": [
+            0,
+            51.813995591939545,
+            163.66571126447016
+          ],
+          "b": [
+            0,
+            48.79309512004415,
+            163.8649206730914
+          ],
+          "mm": 3.0274616512155927
+        }
+      ],
+      "extra": []
+    },
+    {
+      "id": "gallery",
+      "part": "letter",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-letter paper-letter-authored",
+      "pass": 14,
+      "total": 14,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "glow",
+      "part": "cover",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cover paper-cover-authored",
+      "pass": 13,
+      "total": 13,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "glow",
+      "part": "cv",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cv paper-cv-authored paper-brief-cv paper-glow-cv paper-glow-stock",
+      "pass": 24,
+      "total": 24,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "glow",
+      "part": "letter",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-letter paper-letter-authored",
+      "pass": 14,
+      "total": 14,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "horizon",
+      "part": "cover",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cover paper-cover-authored",
+      "pass": 13,
+      "total": 13,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "horizon",
+      "part": "cv",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cv paper-cv-authored paper-brief-cv paper-horizon-cv paper-horizon-stock-rhythm",
+      "pass": 20,
+      "total": 24,
+      "failures": [
+        {
+          "label": "Sekundarschule",
+          "a": [
+            0,
+            48.81789200251889,
+            112.48660117987534
+          ],
+          "b": [
+            0,
+            45.79286855990334,
+            112.64163225649031
+          ],
+          "mm": 3.028993473596472
+        },
+        {
+          "label": "Primarschule",
+          "a": [
+            0,
+            48.81789200251889,
+            129.62757402048086
+          ],
+          "b": [
+            0,
+            45.79286855990334,
+            129.46122242809486
+          ],
+          "mm": 3.0295939795066578
+        },
+        {
+          "label": "Schnupperlehre Informatik",
+          "a": [
+            0,
+            48.81789200251889,
+            146.52473842386465
+          ],
+          "b": [
+            0,
+            45.79286855990334,
+            146.91722368820584
+          ],
+          "mm": 3.0503789127088132
+        },
+        {
+          "label": "Schnupperlehre Mediamatik",
+          "a": [
+            0,
+            48.81789200251889,
+            163.66571126447016
+          ],
+          "b": [
+            0,
+            45.79286855990334,
+            163.73680295246143
+          ],
+          "mm": 3.025858697374197
+        }
+      ],
+      "extra": []
+    },
+    {
+      "id": "horizon",
+      "part": "letter",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-letter paper-letter-authored",
+      "pass": 14,
+      "total": 14,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "human",
+      "part": "cover",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cover paper-cover-authored",
+      "pass": 13,
+      "total": 13,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "human",
+      "part": "cv",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cv paper-cv-authored paper-brief-cv paper-human-cv paper-human-stock-rhythm paper-serioes-cv",
+      "pass": 24,
+      "total": 24,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "human",
+      "part": "letter",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-letter paper-letter-authored",
+      "pass": 14,
+      "total": 14,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "klassisch",
+      "part": "cover",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cover paper-cover-authored",
+      "pass": 12,
+      "total": 13,
+      "failures": [
+        {
+          "label": "Bewerbung um eine Lehrstelle als",
+          "a": [
+            0,
+            72.49744175062972,
+            137.67325244879785
+          ],
+          "b": [
+            0,
+            69.6170448018783,
+            138.26360572423548
+          ],
+          "mm": 2.940272703712438
+        }
+      ],
+      "extra": []
+    },
+    {
+      "id": "klassisch",
+      "part": "cv",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cv paper-cv-authored paper-brief-cv paper-klassisch-cv paper-serioes-cv",
+      "pass": 24,
+      "total": 24,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "klassisch",
+      "part": "letter",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-letter paper-letter-authored",
+      "pass": 14,
+      "total": 14,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "ledger",
+      "part": "cover",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cover paper-cover-authored",
+      "pass": 13,
+      "total": 13,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "ledger",
+      "part": "cv",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cv paper-cv-authored paper-brief-cv paper-ledger-stock paper-serioes-cv",
+      "pass": 24,
+      "total": 24,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "ledger",
+      "part": "letter",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-letter paper-letter-authored",
+      "pass": 14,
+      "total": 14,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "modern",
+      "part": "cover",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cover paper-cover-authored",
+      "pass": 13,
+      "total": 13,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "modern",
+      "part": "cv",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cv paper-cv-authored",
+      "pass": 19,
+      "total": 24,
+      "failures": [
+        {
+          "label": "Lea",
+          "a": [
+            0,
+            23.989491498740556,
+            7.632443788958148
+          ],
+          "b": [
+            0,
+            13.99697431580863,
+            2.4051604265368383
+          ],
+          "mm": 11.277184533483366
+        },
+        {
+          "label": "Dorfstrasse 12",
+          "a": [
+            0,
+            23.989491498740556,
+            13.161523263579697
+          ],
+          "b": [
+            0,
+            13.99697431580863,
+            7.736184483741586
+          ],
+          "mm": 11.370343025925166
+        },
+        {
+          "label": "4535 Hubersdorf",
+          "a": [
+            0,
+            59.8104927581864,
+            13.161523263579697
+          ],
+          "b": [
+            0,
+            13.99697431580863,
+            13.0672058141091
+          ],
+          "mm": 45.813615529134594
+        },
+        {
+          "label": "079 123 45 67",
+          "a": [
+            0,
+            23.989491498740556,
+            18.492250111308994
+          ],
+          "b": [
+            0,
+            13.99697431580863,
+            18.398232598151083
+          ],
+          "mm": 9.99295946874449
+        },
+        {
+          "label": "lea.mueller@example.ch",
+          "a": [
+            0,
+            59.28152550377834,
+            18.492250111308994
+          ],
+          "b": [
+            0,
+            13.99697431580863,
+            23.729253928518595
+          ],
+          "mm": 45.58636622146272
+        }
+      ],
+      "extra": []
+    },
+    {
+      "id": "modern",
+      "part": "letter",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-letter paper-letter-authored",
+      "pass": 12,
+      "total": 14,
+      "failures": [
+        {
+          "label": "Lea",
+          "a": [
+            0,
+            23.989491498740556,
+            7.632443788958148
+          ],
+          "b": [
+            0,
+            23.997754966637697,
+            2.4051604265368383
+          ],
+          "mm": 5.227289894003232
+        },
+        {
+          "label": "Dorfstrasse 12",
+          "a": [
+            0,
+            23.989491498740556,
+            13.161523263579697
+          ],
+          "b": [
+            0,
+            23.997754966637697,
+            7.736184483741586
+          ],
+          "mm": 5.425345072980794
+        }
+      ],
+      "extra": []
+    },
+    {
+      "id": "monoLuxe",
+      "part": "cover",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cover paper-cover-authored",
+      "pass": 13,
+      "total": 13,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "monoLuxe",
+      "part": "cv",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cv paper-cv-authored paper-brief-cv paper-mono-luxe-cv paper-mono-luxe-stock",
+      "pass": 20,
+      "total": 24,
+      "failures": [
+        {
+          "label": "Sekundarschule",
+          "a": [
+            0,
+            48.81789200251889,
+            112.56098341495994
+          ],
+          "b": [
+            0,
+            45.79286855990334,
+            112.49286692432004
+          ],
+          "mm": 3.025790257878216
+        },
+        {
+          "label": "Primarschule",
+          "a": [
+            0,
+            48.81789200251889,
+            129.70195625556545
+          ],
+          "b": [
+            0,
+            45.79286855990334,
+            129.36204190419838
+          ],
+          "mm": 3.0440612008694767
+        },
+        {
+          "label": "Schnupperlehre Informatik",
+          "a": [
+            0,
+            48.81789200251889,
+            146.63631177649154
+          ],
+          "b": [
+            0,
+            45.79286855990334,
+            146.69407023627593
+          ],
+          "mm": 3.025574799612512
+        },
+        {
+          "label": "Schnupperlehre Mediamatik",
+          "a": [
+            0,
+            48.81789200251889,
+            163.77728461709705
+          ],
+          "b": [
+            0,
+            45.79286855990334,
+            163.5632452161543
+          ],
+          "mm": 3.032586304382707
+        }
+      ],
+      "extra": []
+    },
+    {
+      "id": "monoLuxe",
+      "part": "letter",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-letter paper-letter-authored",
+      "pass": 14,
+      "total": 14,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "neon",
+      "part": "cover",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cover paper-cover-authored",
+      "pass": 13,
+      "total": 13,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "neon",
+      "part": "cv",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cv paper-cv-authored paper-brief-cv paper-neon-cv paper-neon-stock",
+      "pass": 24,
+      "total": 24,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "neon",
+      "part": "letter",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-letter paper-letter-authored",
+      "pass": 14,
+      "total": 14,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "orbit",
+      "part": "cover",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cover paper-cover-authored",
+      "pass": 13,
+      "total": 13,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "orbit",
+      "part": "cv",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cv paper-cv-authored paper-brief-cv paper-orbit-cv paper-orbit-stock-rhythm",
+      "pass": 23,
+      "total": 24,
+      "failures": [
+        {
+          "label": "14.03.2010",
+          "a": [
+            0,
+            78.67561397984886,
+            73.47311887800534
+          ],
+          "b": [
+            0,
+            79.98150745700733,
+            75.1426356224174
+          ],
+          "mm": 2.119585792922117
+        }
+      ],
+      "extra": []
+    },
+    {
+      "id": "orbit",
+      "part": "letter",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-letter paper-letter-authored",
+      "pass": 14,
+      "total": 14,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "pastell",
+      "part": "cover",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cover paper-cover-authored",
+      "pass": 13,
+      "total": 13,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "pastell",
+      "part": "cv",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cv paper-cv-authored paper-brief-cv paper-pastell-cv paper-serioes-cv",
+      "pass": 24,
+      "total": 24,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "pastell",
+      "part": "letter",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-letter paper-letter-authored",
+      "pass": 14,
+      "total": 14,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "prism",
+      "part": "cover",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cover paper-cover-authored",
+      "pass": 13,
+      "total": 13,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "prism",
+      "part": "cv",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cv paper-cv-authored paper-brief-cv paper-prism-cv paper-ledger-stock paper-serioes-cv",
+      "pass": 24,
+      "total": 24,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "prism",
+      "part": "letter",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-letter paper-letter-authored",
+      "pass": 14,
+      "total": 14,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "ribbon",
+      "part": "cover",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cover paper-cover-authored",
+      "pass": 13,
+      "total": 13,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "ribbon",
+      "part": "cv",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cv paper-cv-authored paper-brief-cv paper-classic-stationery-rhythm",
+      "pass": 24,
+      "total": 24,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "ribbon",
+      "part": "letter",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-letter paper-letter-authored",
+      "pass": 14,
+      "total": 14,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "serioes",
+      "part": "cover",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cover paper-cover-authored",
+      "pass": 12,
+      "total": 13,
+      "failures": [
+        {
+          "label": "Bewerbung um eine Lehrstelle als",
+          "a": [
+            0,
+            60.55435295969773,
+            129.9416323463936
+          ],
+          "b": [
+            0,
+            53.45462299551149,
+            130.26294529711103
+          ],
+          "mm": 7.106997085736189
+        }
+      ],
+      "extra": []
+    },
+    {
+      "id": "serioes",
+      "part": "cv",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cv paper-cv-authored paper-brief-cv paper-serioes-cv",
+      "pass": 6,
+      "total": 24,
+      "failures": [
+        {
+          "label": "Familie",
+          "a": [
+            0,
+            19.9891766372796,
+            87.68425812555654
+          ],
+          "b": [
+            0,
+            19.997438343387262,
+            89.87940207014873
+          ],
+          "mm": 2.1951594915330332
+        },
+        {
+          "label": "Sohn von Monika",
+          "a": [
+            0,
+            19.9891766372796,
+            92.1223981522707
+          ],
+          "b": [
+            0,
+            19.997438343387262,
+            95.0285978937138
+          ],
+          "mm": 2.906211484553677
+        },
+        {
+          "label": "Schulbildung",
+          "a": [
+            0,
+            19.9891766372796,
+            103.08551313446127
+          ],
+          "b": [
+            0,
+            19.997438343387262,
+            106.36012272493635
+          ],
+          "mm": 3.2746200124318516
+        },
+        {
+          "label": "Sekundarschule",
+          "a": [
+            0,
+            48.7724338790932,
+            106.99471282279609
+          ],
+          "b": [
+            0,
+            48.79309512004415,
+            111.24482624409515
+          ],
+          "mm": 4.250163641647702
+        },
+        {
+          "label": "Primarschule",
+          "a": [
+            0,
+            48.7724338790932,
+            122.49101179875333
+          ],
+          "b": [
+            0,
+            48.79309512004415,
+            126.4816291965566
+          ],
+          "mm": 3.9906708837647487
+        },
+        {
+          "label": "Praktika",
+          "a": [
+            0,
+            19.9891766372796,
+            134.02439058325913
+          ],
+          "b": [
+            0,
+            19.997438343387262,
+            137.66438869560886
+          ],
+          "mm": 3.6400074881375457
+        },
+        {
+          "label": "Schnupperlehre Informatik",
+          "a": [
+            0,
+            48.7724338790932,
+            137.93359027159394
+          ],
+          "b": [
+            0,
+            48.79309512004415,
+            142.54909221476768
+          ],
+          "mm": 4.615548187844885
+        },
+        {
+          "label": "Schnupperlehre Mediamatik",
+          "a": [
+            0,
+            48.7724338790932,
+            153.42988924755122
+          ],
+          "b": [
+            0,
+            48.79309512004415,
+            157.7858842598802
+          ],
+          "mm": 4.356044011980657
+        },
+        {
+          "label": "Sprachen",
+          "a": [
+            0,
+            19.9891766372796,
+            170.26920080142474
+          ],
+          "b": [
+            0,
+            19.997438343387262,
+            174.27901747775965
+          ],
+          "mm": 4.009825187411707
+        },
+        {
+          "label": "Deutsch",
+          "a": [
+            0,
+            19.9891766372796,
+            174.44287065894923
+          ],
+          "b": [
+            0,
+            19.997438343387262,
+            179.16372099691847
+          ],
+          "mm": 4.720857567147318
+        },
+        {
+          "label": "Englisch",
+          "a": [
+            0,
+            19.9891766372796,
+            179.4182157168299
+          ],
+          "b": [
+            0,
+            19.997438343387262,
+            184.05669228657257
+          ],
+          "mm": 4.638483927302054
+        },
+        {
+          "label": "Französisch",
+          "a": [
+            0,
+            19.9891766372796,
+            184.3935607747106
+          ],
+          "b": [
+            0,
+            19.997438343387262,
+            188.94966357622664
+          ],
+          "mm": 4.556110292098958
+        },
+        {
+          "label": "Hobbys",
+          "a": [
+            0,
+            19.9891766372796,
+            190.4474482413179
+          ],
+          "b": [
+            0,
+            19.997438343387262,
+            195.0989433166009
+          ],
+          "mm": 4.65150241225025
+        },
+        {
+          "label": "Volleyball",
+          "a": [
+            0,
+            23.65062185138539,
+            194.62111809884237
+          ],
+          "b": [
+            0,
+            23.658887063041995,
+            199.9836468357597
+          ],
+          "mm": 5.362535106457395
+        },
+        {
+          "label": "Stärken",
+          "a": [
+            0,
+            19.9891766372796,
+            211.20835652270702
+          ],
+          "b": [
+            0,
+            19.997438343387262,
+            215.83206847259066
+          ],
+          "mm": 4.623719330937443
+        },
+        {
+          "label": "Zuverlässig",
+          "a": [
+            0,
+            23.65062185138539,
+            215.38202638023154
+          ],
+          "b": [
+            0,
+            23.658887063041995,
+            220.71677199174948
+          ],
+          "mm": 5.33475201423025
+        },
+        {
+          "label": "Referenzen",
+          "a": [
+            0,
+            19.9891766372796,
+            231.96926480409618
+          ],
+          "b": [
+            0,
+            19.997438343387262,
+            236.56519362858046
+          ],
+          "mm": 4.595936250157656
+        },
+        {
+          "label": "Herr Thomas Weber",
+          "a": [
+            0,
+            19.9891766372796,
+            236.14293466162067
+          ],
+          "b": [
+            0,
+            19.997438343387262,
+            241.44991896243715
+          ],
+          "mm": 5.306990731563454
+        }
+      ],
+      "extra": []
+    },
+    {
+      "id": "serioes",
+      "part": "letter",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-letter paper-letter-authored",
+      "pass": 14,
+      "total": 14,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "sonne",
+      "part": "cover",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cover paper-cover-authored",
+      "pass": 13,
+      "total": 13,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "sonne",
+      "part": "cv",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cv paper-cv-authored paper-brief-cv paper-sonne-cv paper-serioes-cv",
+      "pass": 24,
+      "total": 24,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "sonne",
+      "part": "letter",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-letter paper-letter-authored",
+      "pass": 14,
+      "total": 14,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "studio",
+      "part": "cover",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cover paper-cover-authored",
+      "pass": 13,
+      "total": 13,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "studio",
+      "part": "cv",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cv paper-cv-authored paper-brief-cv paper-studio-cv paper-serioes-cv",
+      "pass": 24,
+      "total": 24,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "studio",
+      "part": "letter",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-letter paper-letter-authored",
+      "pass": 14,
+      "total": 14,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "studio2",
+      "part": "cover",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cover paper-cover-authored",
+      "pass": 13,
+      "total": 13,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "studio2",
+      "part": "cv",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cv paper-cv-authored paper-brief-cv paper-studio3-cv paper-studio2-stock",
+      "pass": 19,
+      "total": 24,
+      "failures": [
+        {
+          "label": "Lea",
+          "a": [
+            0,
+            23.989491498740556,
+            12.483818455031166
+          ],
+          "b": [
+            0,
+            23.997754966637697,
+            7.637001233007856
+          ],
+          "mm": 4.84682426632155
+        },
+        {
+          "label": "Dorfstrasse 12",
+          "a": [
+            0,
+            23.989491498740556,
+            18.36001502671416
+          ],
+          "b": [
+            0,
+            23.997754966637697,
+            13.16638906484283
+          ],
+          "mm": 5.193632535781249
+        },
+        {
+          "label": "4535 Hubersdorf",
+          "a": [
+            0,
+            47.268183249370274,
+            18.36001502671416
+          ],
+          "b": [
+            0,
+            59.82702585122883,
+            13.16638906484283
+          ],
+          "mm": 13.5903744661463
+        },
+        {
+          "label": "079 123 45 67",
+          "a": [
+            0,
+            23.989491498740556,
+            21.926229964381122
+          ],
+          "b": [
+            0,
+            23.997754966637697,
+            18.49741312204758
+          ],
+          "mm": 3.428826799821165
+        },
+        {
+          "label": "lea.mueller@example.ch",
+          "a": [
+            0,
+            46.93757871536524,
+            21.926229964381122
+          ],
+          "b": [
+            0,
+            59.29804376069889,
+            18.49741312204758
+          ],
+          "mm": 12.82723201143509
+        }
+      ],
+      "extra": []
+    },
+    {
+      "id": "studio2",
+      "part": "letter",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-letter paper-letter-authored",
+      "pass": 14,
+      "total": 14,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "studio3",
+      "part": "cover",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cover paper-cover-authored",
+      "pass": 13,
+      "total": 13,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "studio3",
+      "part": "cv",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cv paper-cv-authored paper-brief-cv paper-studio3-cv",
+      "pass": 19,
+      "total": 24,
+      "failures": [
+        {
+          "label": "Lea",
+          "a": [
+            0,
+            23.989491498740556,
+            12.483818455031166
+          ],
+          "b": [
+            0,
+            23.997754966637697,
+            7.637001233007856
+          ],
+          "mm": 4.84682426632155
+        },
+        {
+          "label": "Dorfstrasse 12",
+          "a": [
+            0,
+            23.989491498740556,
+            18.36001502671416
+          ],
+          "b": [
+            0,
+            23.997754966637697,
+            13.16638906484283
+          ],
+          "mm": 5.193632535781249
+        },
+        {
+          "label": "4535 Hubersdorf",
+          "a": [
+            0,
+            47.268183249370274,
+            18.36001502671416
+          ],
+          "b": [
+            0,
+            59.82702585122883,
+            13.16638906484283
+          ],
+          "mm": 13.5903744661463
+        },
+        {
+          "label": "079 123 45 67",
+          "a": [
+            0,
+            23.989491498740556,
+            21.926229964381122
+          ],
+          "b": [
+            0,
+            23.997754966637697,
+            18.49741312204758
+          ],
+          "mm": 3.428826799821165
+        },
+        {
+          "label": "lea.mueller@example.ch",
+          "a": [
+            0,
+            46.93757871536524,
+            21.926229964381122
+          ],
+          "b": [
+            0,
+            59.29804376069889,
+            18.49741312204758
+          ],
+          "mm": 12.82723201143509
+        }
+      ],
+      "extra": []
+    },
+    {
+      "id": "studio3",
+      "part": "letter",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-letter paper-letter-authored",
+      "pass": 14,
+      "total": 14,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "sunrise",
+      "part": "cover",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cover paper-cover-authored",
+      "pass": 13,
+      "total": 13,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "sunrise",
+      "part": "cv",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cv paper-cv-authored paper-brief-cv paper-sunrise-cv paper-sunrise-stock",
+      "pass": 20,
+      "total": 24,
+      "failures": [
+        {
+          "label": "Sekundarschule",
+          "a": [
+            0,
+            48.81789200251889,
+            112.48660117987534
+          ],
+          "b": [
+            0,
+            45.79286855990334,
+            113.03836525942523
+          ],
+          "mm": 3.0749325891562522
+        },
+        {
+          "label": "Primarschule",
+          "a": [
+            0,
+            48.81789200251889,
+            129.62757402048086
+          ],
+          "b": [
+            0,
+            45.79286855990334,
+            129.4074928272245
+          ],
+          "mm": 3.033018720680565
+        },
+        {
+          "label": "Schnupperlehre Informatik",
+          "a": [
+            0,
+            48.81789200251889,
+            146.52473842386465
+          ],
+          "b": [
+            0,
+            45.79286855990334,
+            147.76027450234946
+          ],
+          "mm": 3.2676162916736806
+        },
+        {
+          "label": "Schnupperlehre Mediamatik",
+          "a": [
+            0,
+            48.81789200251889,
+            163.66571126447016
+          ],
+          "b": [
+            0,
+            45.79286855990334,
+            164.12940207014873
+          ],
+          "mm": 3.060355533536008
+        }
+      ],
+      "extra": []
+    },
+    {
+      "id": "sunrise",
+      "part": "letter",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-letter paper-letter-authored",
+      "pass": 14,
+      "total": 14,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "terracotta",
+      "part": "cover",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cover paper-cover-authored",
+      "pass": 13,
+      "total": 13,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "terracotta",
+      "part": "cv",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cv paper-cv-authored paper-brief-cv paper-kolumne-cv paper-kolumne-stock",
+      "pass": 20,
+      "total": 24,
+      "failures": [
+        {
+          "label": "Lea",
+          "a": [
+            0,
+            111.25255824937028,
+            59.98927259572574
+          ],
+          "b": [
+            0,
+            23.997754966637697,
+            14.319377652744384
+          ],
+          "mm": 98.48421193273221
+        },
+        {
+          "label": "4535 Hubersdorf",
+          "a": [
+            0,
+            137.4984256926952,
+            73.47311887800534
+          ],
+          "b": [
+            0,
+            141.04827850131247,
+            74.14255170560823
+          ],
+          "mm": 3.612422355362153
+        },
+        {
+          "label": "lea.mueller@example.ch",
+          "a": [
+            0,
+            137.4984256926952,
+            78.5683019813001
+          ],
+          "b": [
+            0,
+            141.04827850131247,
+            79.23801792830295
+          ],
+          "mm": 3.612474832094721
+        },
+        {
+          "label": "14.03.2010",
+          "a": [
+            0,
+            137.4984256926952,
+            84.8742625779163
+          ],
+          "b": [
+            0,
+            141.04827850131247,
+            84.33348415099766
+          ],
+          "mm": 3.5908071891802322
+        }
+      ],
+      "extra": []
+    },
+    {
+      "id": "terracotta",
+      "part": "letter",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-letter paper-letter-authored",
+      "pass": 14,
+      "total": 14,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "verlauf",
+      "part": "cover",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cover paper-cover-authored",
+      "pass": 13,
+      "total": 13,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "verlauf",
+      "part": "cv",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cv paper-cv-authored paper-brief-cv paper-verlauf-cv",
+      "pass": 22,
+      "total": 24,
+      "failures": [
+        {
+          "label": "Volleyball",
+          "a": [
+            0,
+            26.70871379093199,
+            221.67145759127337
+          ],
+          "b": [
+            0,
+            23.658887063041995,
+            221.98547119086362
+          ],
+          "mm": 3.065949707819721
+        },
+        {
+          "label": "Zuverlässig",
+          "a": [
+            0,
+            26.70871379093199,
+            244.4241568343722
+          ],
+          "b": [
+            0,
+            23.658887063041995,
+            244.09475474770824
+          ],
+          "mm": 3.0675639854534067
+        }
+      ],
+      "extra": []
+    },
+    {
+      "id": "verlauf",
+      "part": "letter",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-letter paper-letter-authored",
+      "pass": 14,
+      "total": 14,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "verlauf2",
+      "part": "cover",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cover paper-cover-authored",
+      "pass": 13,
+      "total": 13,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "verlauf2",
+      "part": "cv",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cv paper-cv-authored paper-brief-cv paper-verlauf2-cv",
+      "pass": 24,
+      "total": 24,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "verlauf2",
+      "part": "letter",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-letter paper-letter-authored",
+      "pass": 14,
+      "total": 14,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "verlauf3",
+      "part": "cover",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cover paper-cover-authored",
+      "pass": 13,
+      "total": 13,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "verlauf3",
+      "part": "cv",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cv paper-cv-authored paper-brief-cv paper-verlauf3-cv",
+      "pass": 24,
+      "total": 24,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "verlauf3",
+      "part": "letter",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-letter paper-letter-authored",
+      "pass": 14,
+      "total": 14,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "violetPulse",
+      "part": "cover",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cover paper-cover-authored",
+      "pass": 13,
+      "total": 13,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "violetPulse",
+      "part": "cv",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cv paper-cv-authored paper-brief-cv paper-violet-cv paper-violet-stock-rhythm",
+      "pass": 20,
+      "total": 24,
+      "failures": [
+        {
+          "label": "Sekundarschule",
+          "a": [
+            0,
+            48.81789200251889,
+            112.48660117987534
+          ],
+          "b": [
+            0,
+            45.79286855990334,
+            113.19126447684314
+          ],
+          "mm": 3.1060130699124833
+        },
+        {
+          "label": "Primarschule",
+          "a": [
+            0,
+            48.81789200251889,
+            129.62757402048086
+          ],
+          "b": [
+            0,
+            45.79286855990334,
+            129.9116741245512
+          ],
+          "mm": 3.038335020616787
+        },
+        {
+          "label": "Schnupperlehre Informatik",
+          "a": [
+            0,
+            48.81789200251889,
+            146.52473842386465
+          ],
+          "b": [
+            0,
+            45.79286855990334,
+            147.26849486076568
+          ],
+          "mm": 3.1151148399064446
+        },
+        {
+          "label": "Schnupperlehre Mediamatik",
+          "a": [
+            0,
+            48.81789200251889,
+            163.66571126447016
+          ],
+          "b": [
+            0,
+            45.79286855990334,
+            163.98889360112477
+          ],
+          "mm": 3.042238263367805
+        }
+      ],
+      "extra": []
+    },
+    {
+      "id": "violetPulse",
+      "part": "letter",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-letter paper-letter-authored",
+      "pass": 14,
+      "total": 14,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "warm2",
+      "part": "cover",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cover paper-cover-authored",
+      "pass": 11,
+      "total": 13,
+      "failures": [
+        {
+          "label": "Lea",
+          "a": [
+            0,
+            85.50673016372797,
+            149.14051369100622
+          ],
+          "b": [
+            0,
+            84.06445776242722,
+            150.7935755200602
+          ],
+          "mm": 2.193801059856854
+        },
+        {
+          "label": "Bewerbung um eine Lehrstelle als",
+          "a": [
+            0,
+            62.393340680100756,
+            163.6243878005343
+          ],
+          "b": [
+            0,
+            66.48870113102437,
+            163.69134112208636
+          ],
+          "mm": 4.095907710173183
+        }
+      ],
+      "extra": []
+    },
+    {
+      "id": "warm2",
+      "part": "cv",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cv paper-cv-authored paper-brief-cv paper-warm2-cv paper-warm2-stock-rhythm paper-serioes-cv",
+      "pass": 24,
+      "total": 24,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "warm2",
+      "part": "letter",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-letter paper-letter-authored",
+      "pass": 14,
+      "total": 14,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "welle",
+      "part": "cover",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cover paper-cover-authored",
+      "pass": 13,
+      "total": 13,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "welle",
+      "part": "cv",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-cv paper-cv-authored paper-brief-cv paper-welle-cv paper-serioes-cv",
+      "pass": 24,
+      "total": 24,
+      "failures": [],
+      "extra": []
+    },
+    {
+      "id": "welle",
+      "part": "letter",
+      "width": 1280,
+      "mainPages": 1,
+      "localPages": 1,
+      "localClass": "paper paper-letter paper-letter-authored",
+      "pass": 14,
+      "total": 14,
+      "failures": [],
+      "extra": []
+    }
+  ]
+}

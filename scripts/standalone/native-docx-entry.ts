@@ -2942,39 +2942,6 @@ export function modernAuthoredCv(project: Parameters<typeof modernSidebarProbeSn
   const defaults=dossierChromePaletteDefaults("modern",design.colors);
   const header=chrome.headerBackgroundColor ?? defaults.header;
   const footer=chrome.footerBackgroundColor ?? defaults.footer;
-  const petrolSlots=template==="colorful"
-    ? dossierChromePaintSlots(chrome.resolvedPalette?.template ?? template,chrome.resolvedPalette?.colors ?? colors)
-    : undefined;
-  const forestCvProfile=template==="forestFlow" ? registeredAppCvProfile(template) : undefined;
-  const forestSlots=forestCvProfile ? dossierChromePaintSlots(template,chrome.resolvedPalette?.colors ?? colors) : undefined;
-  const forestArt=(index:number):DecorativeShape[]|undefined=>{
-    if (!forestCvProfile || !forestSlots || !hasStockHeaderSurface(template,colors,chrome)) return;
-    const mode=effectiveDossierHeaderModeForOptions(chrome,index);
-    const h=dossierHeaderVisualHeightMmForOptions(chrome,index);
-    const hex=(c:string)=>nativeHex(c,"111111");
-    const primary=hex(forestSlots.primary),secondary=hex(forestSlots.secondary),accent=hex(forestSlots.accent);
-    const paper=hex(forestSlots.paper);
-    const rect=(id:string,xMm:number,yMm:number,widthMm:number,heightMm:number,color:string,opacity=1):DecorativeShape=>({
-      kind:"decorative-shape",id:"cv.forestFlow."+id,semanticText:false,shape:"rect",xMm,yMm,
-      widthMm,heightMm,opacity,radiusMm:0,stroke:{color:"000000",widthMm:0},fill:{color},
-    });
-    return [
-      rect("rail",0,0,9.875,297,compositeTextColor(hex(colors.primary),"FFFFFF",.86)),
-      {...rect("orb",5,14,24,24,hex(colors.secondary),.2*humanMotifOpacity),shape:"circle"},
-      {...rect("frame",9.87,9.87,190.26,277.26,"FFFFFF",.046),
-        fill:undefined,stroke:{color:hex(colors.accent),widthMm:.265}},
-      ...(mode==="contact" && h>=23 ? [
-        {...rect("header",0,0,210,h,paper),fill:{color:paper,angleDeg:90,stops:[
-          {offsetPct:0,color:compositeTextColor(primary,paper,.11)},
-          {offsetPct:34,color:compositeTextColor(secondary,paper,.07)},
-          {offsetPct:72,color:paper},{offsetPct:100,color:paper},
-        ]}},
-        {...rect("canopy",-7,-9,42,32,secondary,.24),shape:"circle",clipToPage:true},
-        {...rect("flow-line",18,h-3.2,34,1.2,accent,.9),cornerRadiiMm:[0,.6,.6,0] as const},
-        rect("header-edge",0,h-.35,210,.35,accent,.6),
-      ] : []),
-    ].map((shape,i)=>({...shape,paintLayer:i+1}));
-  };
   const chromePage=(index:number)=>({
     chrome,contact:cvContact,chromeContent,header,footer,fonts:FONT_STACKS,palette,
     font:FONT_STACKS[design.font ?? "sans"],
