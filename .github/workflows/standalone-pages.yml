@@ -1,0 +1,55 @@
+name: Standalone GitHub Pages
+on:
+  push:
+    branches: [standalone-php]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: cvcc-standalone-pages
+  cancel-in-progress: true
+jobs:
+  build:
+    if: github.ref == 'refs/heads/standalone-php'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install tested static build dependencies
+        run: |
+          npm install --prefix "$RUNNER_TEMP/cvcc-build" --no-save --no-package-lock esbuild@0.28.2 jspdf@4.2.1 html2canvas-pro@2.6.9
+          echo "NODE_PATH=$RUNNER_TEMP/cvcc-build/node_modules" >> "$GITHUB_ENV"
+          echo "ESBUILD_BIN=$RUNNER_TEMP/cvcc-build/node_modules/.bin/esbuild" >> "$GITHUB_ENV"
+      - name: Test and build standalone
+        run: |
+          node --test tests/standalone/*.test.mjs
+          node scripts/standalone/package-static.mjs "$RUNNER_TEMP/cvcc-pages/standalone"
+          touch "$RUNNER_TEMP/cvcc-pages/.nojekyll"
+          cat > "$RUNNER_TEMP/cvcc-pages/index.html" <<'HTML'
+          <!doctype html>
+          <html lang="de-CH"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+          <title>CV Cover Charm</title>
+          <h1>CV Cover Charm</h1>
+          <p><a href="./standalone/">Standalone öffnen</a></p>
+          <p><a href="https://github.com/modebrecht/cv-cover-charm">Originalprojekt und Dokumentation auf GitHub</a></p>
+          </html>
+          HTML
+          printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/cvcc-pages/standalone/build-commit.txt"
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/cvcc-pages
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}standalone/
+    steps:
+      - name: Deploy isolated standalone site
+        id: deployment
+        uses: actions/deploy-pages@v4
