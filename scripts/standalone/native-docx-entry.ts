@@ -60,6 +60,7 @@ import type { PortableCvState } from "../../src/components/cv/portable-state";
 import type { DossierAppSnapshot } from "../../src/lib/docx-next/source";
 
 import {normalizeDossierCoverLayout} from "../../src/lib/dossier-project";
+import {coverDraftFromSaved,coverDraftFingerprint} from "../../src/lib/dossier";
 
 export function migrateStandaloneCoverLayout(project:Parameters<typeof modernSidebarProbeSnapshot>[0]) {
   const raw=project.cover;
@@ -3588,6 +3589,46 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       if (r.masonryTrackWidthMm!==undefined) r.masonryTrackWidthMm+=reserved;
     }
   }
+  // The family editor uses the actual Main-compatible rowLayout fields.
+  // Leave calibrated legacy entries without a relation or explicit settings
+  // untouched; make authored relation/value rows natively editable.
+  for(const family of data.customSections??[]) {
+    if(family.preset!=="familie" && family.id!=="familie")continue;
+    const layout=normalizeCvStructuredRowLayout(family.rowLayout);
+    const key="custom:"+family.id;
+    for(const item of family.entries??[]) {
+      if(item.zeit?.trim())continue;
+      const id="cv.entry."+key+":"+item.id;
+      const entry=walkBlocks(cv.blocks).find(b=>b.kind==="entry"&&b.id===id);
+      if(entry?.kind!=="entry")continue;
+      const fields=walkBlocks(entry.blocks).filter((b):b is Paragraph=>b.kind==="paragraph");
+      const relation=fields.find(p=>p.id===id+".title"),value=fields.find(p=>p.id===id+".place"),extra=fields.find(p=>p.id===id+".description");
+      if(!relation||!value){
+        if(family.rowLayout?.rowGapMm!==undefined&&fields.length)fields.at(-1)!.afterMm=layout.rowGapMm;
+        continue;
+      }
+      if(layout.showColons&&relation.runs.length&&!relation.runs.at(-1)!.text.endsWith(":"))
+        relation.runs.at(-1)!.text+=":";
+      const template=source.cv.design.template,density=template==="edelDark"?1:["gallery","edge","colorful","blockig","verlauf2","verlauf3"].includes(template)?.995:.9;
+      const scale=source.cv.design.bodyScale??1,point=9.9*1.2*scale*density;
+      const track=layout.aligned?20*density:Math.max(10,Math.min(45,(()=>{
+        const c=document.createElement("canvas").getContext("2d");if(!c)return 18;
+        const run=relation.runs[0];c.font=`bold ${point}pt "${run.style.font}"`;
+        return c.measureText(relation.runs.map(r=>r.text).join("")).width*25.4/96+1;
+      })()));
+      for(const p of [relation,value]) {
+        p.beforeMm=0;p.afterMm=0;p.lineHeight=1.35;p.minimumLineHeightPt=point*1.35;p.keepNext=false;
+        for(const run of p.runs)run.style={...run.style,sizePt:point,bold:p===relation};
+      }
+      const gap=layout.columnGapMm*density;
+      entry.blocks=[{
+        kind:"table",id:id+".familyRow",
+        widths:gap>0?[1,1,1]:[1,1],columnWidthsMm:gap>0?[track,gap,null]:[track,null],
+        rows:[{cells:gap>0?[[relation],[],[value]]:[[relation],[value]],keepTogether:true}],
+        decoration:{borderColor:"FFFFFF",borderWidthMm:0,paddingXMm:0,paddingYMm:0},afterMm:extra?0:layout.rowGapMm*density,
+      },...(extra?[{...extra,afterMm:layout.rowGapMm*density}]:[])];
+    }
+  }
   const blob = await renderDossierDocx(model, {
     ...(part ? {part} : {}),
     allowUnacceptedModelIssues:sharedSidebar || sharedLetter || !!coverMetrics || citrusRubricRules || briefRubricRules,
@@ -3915,7 +3956,7 @@ export function modernAuthoredCv(project: Parameters<typeof modernSidebarProbeSn
       underline:design.docTitleUnderline,color:design.docTitleColor},
     namePt:p.nameStyle?.fontSizePt ?? smartNameSize([p.vorname,p.nachname].filter(Boolean).join(" "), "modern")*1.2*(design.titleScale ?? 1),
     nameStyle:p.nameStyle,
-    familyLayouts:Object.fromEntries((cv.data.customSections ?? []).filter(section=>section.preset==="familie")
+    familyLayouts:Object.fromEntries((cv.data.customSections ?? []).filter(section=>section.preset==="familie"||section.id==="familie")
       .map(section=>["custom:"+section.id,normalizeCvStructuredRowLayout(section.rowLayout)])),
     languages:cv.data.sprachen.map(row=>({name:row.name.trim(),level:row.niveau.trim()}))
       .filter(row=>row.name || row.level),
@@ -3992,6 +4033,36 @@ export function switchStandaloneCvTemplate(
     portableState:{...state,layout}}};
 }
 
+type CvTransferChoice = "template"|"colors"|"typography"|"photo"|"person";
+type CvTransferProject = Parameters<typeof switchStandaloneCvTemplate>[0] & {cv?:{data?:{person?:Record<string,unknown>;[key:string]:unknown};design?:Record<string,unknown>;portableState?:PortableCvState;[key:string]:unknown}};
+export function standaloneCvTransferSource(project:CvTransferProject) {
+  if(!project.cover || !project.cv?.data?.person)return null;
+  const draft=coverDraftFromSaved(project.cover as Parameters<typeof coverDraftFromSaved>[0]);
+  if(!draft)return null;
+  const source=Object.fromEntries(["vorname","nachname","adresse","plzOrt","telefon","email","geburtsdatum"].flatMap(key=>{
+    const value=draft.person[key as keyof typeof draft.person];return typeof value==="string"&&value.trim()?[[key,value]]:[];
+  }));
+  return {draft,source,templateLabel:TEMPLATES.find(t=>t.id===draft.template)?.name??draft.template,
+    available:{template:templateSupported("cv",draft.template),colors:true,typography:true,photo:!!draft.person.foto,person:Object.keys(source).length>0}};
+}
+export function transferStandaloneCv(project:CvTransferProject,requested:CvTransferChoice[]) {
+  const transfer=standaloneCvTransferSource(project);if(!transfer||!project.cv?.data?.person)throw Error("Es gibt kein Titelblatt zum Übernehmen.");
+  const {draft,source,available}=transfer;
+  const keys=new Set(requested.filter(k=>available[k]===true));
+  if(!keys.size)throw Error("Nichts zum Übernehmen ausgewählt.");
+  let target=project;
+  if(keys.has("template"))target={...project,cv:switchStandaloneCvTemplate(project,draft.template).cv};
+  const cv=target.cv!;
+  const design={...cv.design};
+  if(keys.has("colors"))design.colors={...draft.colors};
+  else if(keys.has("template"))design.colors=project.cv.design?.colors;
+  if(keys.has("typography"))Object.assign(design,{font:draft.font??undefined,titleScale:draft.fontScale,headingScale:draft.fontScale,bodyScale:draft.fontScale});
+  const person={...project.cv.data.person,...(keys.has("person")?source:{}),...(keys.has("photo")?{foto:draft.person.foto}:{})};
+  const portableState={...cv.portableState,...(keys.has("photo")?{photoStyle:draft.photoStyle}:{})};
+  const next={...project,cv:{...cv,design,portableState,data:{...cv.data,person},coverFingerprint:coverDraftFingerprint(draft)}};
+  if(!supportedAuthoredCv(next))throw Error("Die gewählte Vorlage ist mit dem aktuellen Lebenslauf-Layout noch nicht kompatibel. Deine Daten bleiben erhalten.");
+  return next;
+}
 /** Same deliberate switch as the letter editor, without writing Main's store. */
 export function switchStandaloneLetterTemplate(
   project: Parameters<typeof modernSidebarProbeSnapshot>[0] & {letter?:{design?:Record<string,unknown>;[key:string]:unknown}},
@@ -4797,7 +4868,7 @@ export function supportedAuthoredCv(project: Parameters<typeof modernSidebarProb
     nameStyle:p.nameStyle,alignment:state?.textAlign==="justify"?"justify":"left",
     rubric:resolveCvRubricOptions(design),bodyScale:design.bodyScale ?? 1,headingScale:design.headingScale ?? 1,
     languages:cv.data.sprachen.filter(row=>row.name.trim() || row.niveau.trim()).map(row=>({name:row.name,level:row.niveau})),
-    familyLayouts:Object.fromEntries((cv.data.customSections ?? []).filter(section=>section.preset==="familie")
+    familyLayouts:Object.fromEntries((cv.data.customSections ?? []).filter(section=>section.preset==="familie"||section.id==="familie")
       .map(section=>["custom:"+section.id,normalizeCvStructuredRowLayout(section.rowLayout)])),
     briefContactRows:[[body.adresse,body.plzOrt],[body.telefon,body.email]].filter(row=>row.some(v=>v.trim())),
     briefPersonalRows:cvPersonalInfoRows(p).map(({label,value})=>[label+(design.personalInfoColons===false ? "" : ":"),value]),

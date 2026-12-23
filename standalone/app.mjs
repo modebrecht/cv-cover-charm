@@ -3,6 +3,7 @@ import {importDossierFiles,exportDossierZip} from "./dossier-archive.mjs";
 import {openDossierStore,newDossierId,photoForNewDossier} from "./local-dossiers.mjs";
 import {createLetterEditor} from "./letter-editor.mjs";
 import {coverTransferSource,transferToCover} from "./cover-transfer.mjs";
+import {cvRubrics,editCvRubric} from "./cv-rubrics.mjs";
 import {connectEditorView} from "./editor-view.mjs";
 import {connectHomeStack} from "./home-stack.mjs";
 import {templateSupported,standaloneClassicCv} from "./template-support.mjs";
@@ -282,14 +283,92 @@ function restoreListAction(list, action, input, row, top) {
     (exact??row?.querySelector("button:not(:disabled)")??list.querySelector("[data-add]"))?.focus({preventScroll:true});
   }
 }
-function renderCvList(key, label, fields) {
+// Touch users get the same explicit grab handles as desktop users. Only
+// the handle intercepts touch; typing and scrolling elsewhere stay natural.
+function touchReorder(handle,targetSelector,commit) {
+  let pointer=null,marked=null,start=null;
+  function clear(){marked?.classList.remove("cv-drag-target");marked=null;pointer=null;start=null;handle.removeAttribute("aria-grabbed");}
+  handle.classList.add("cv-drag-handle");
+  handle.addEventListener("pointerdown",ev=>{
+    if(ev.pointerType==="mouse"||!ev.isPrimary)return;
+    ev.preventDefault();pointer=ev.pointerId;start={x:ev.clientX,y:ev.clientY};handle.setPointerCapture(pointer);handle.setAttribute("aria-grabbed","true");
+  });
+  const find=ev=>document.elementFromPoint(ev.clientX,ev.clientY)?.closest(targetSelector);
+  handle.addEventListener("pointermove",ev=>{
+    if(pointer!==ev.pointerId)return;
+    marked?.classList.remove("cv-drag-target");marked=find(ev);marked?.classList.add("cv-drag-target");
+  });
+  handle.addEventListener("pointerup",ev=>{
+    if(pointer!==ev.pointerId)return;
+    const target=find(ev),moved=Math.hypot(ev.clientX-start.x,ev.clientY-start.y)>12;clear();if(moved&&target)commit(target);
+  });
+  handle.addEventListener("pointercancel",clear);
+}
+function renderCvList(key, label, fields, refreshRubrics) {
   const details = document.createElement("details");
   details.className = "cv-edit-list editor-form-card";
   details.dataset.editorSection="";
+  details.dataset.cvRubric=key;
   const summary = document.createElement("summary");
   const list = document.createElement("div");
-  list.id = "cv-list-" + key;
-  details.append(summary,list);
+  list.id = "cv-list-" + encodeURIComponent(key);
+  const options=document.createElement("div");
+  options.className="cv-rubric-options";
+  details.append(summary,options,list);
+  const rubric=()=>cvRubrics(project).find(r=>r.key===key);
+  const apply=(action)=>{try{saveLocal(editCvRubric(project,key,action),"Änderung im Browser gespeichert.");refreshPreview();return true;}catch(error){announce(error.message);return false;}};
+  const btn=(caption,action,rerender=false)=>{
+    const b=document.createElement("button");b.type="button";b.textContent=caption;
+    b.dataset.rubricAction=action.type+":"+(action.direction??0);
+    b.addEventListener("click",()=>{if(apply(action)){if(rerender){refreshRubrics(key);const card=[...documents.querySelectorAll("[data-cv-rubric]")].find(n=>n.dataset.cvRubric===key);
+      (card?.querySelector(`[data-rubric-action="${b.dataset.rubricAction}"]:not(:disabled)`)??card?.querySelector("summary"))?.focus({preventScroll:true});}
+      else{drawOptions();draw();}}});return b;
+  };
+  function check(label,checked,change){
+    const l=document.createElement("label");l.className="cv-rubric-check";const c=document.createElement("input");c.type="checkbox";c.checked=checked;c.addEventListener("change",()=>change(c.checked));l.append(c,label);return l;
+  }
+  function drawOptions(){
+    const r=rubric();if(!r)return;
+    options.replaceChildren();
+    const title=document.createElement("input"),label=document.createElement("label");title.value=r.title;title.setAttribute("aria-label","Rubriktitel "+r.title);label.textContent="Rubriktitel";label.append(title);options.append(label);
+    title.addEventListener("input",()=>{if(apply({type:"title",value:title.value}))summary.textContent=(title.value||label.textContent)+` (${rubric().rows.length})`;});
+    options.append(btn("Standardtitel",{type:"resetTitle"}),check("Im Lebenslauf anzeigen",!r.hidden,v=>{if(apply({type:"visibility",value:v}))details.dataset.cvHidden=String(!v);}));
+    details.dataset.cvHidden=String(r.hidden);
+    const order=cvRubrics(project),i=order.findIndex(x=>x.key===key);
+    const actions=document.createElement("div");actions.className="cv-row-actions";
+    const up=btn("Rubrik nach oben",{type:"reorder",direction:-1},true),down=btn("Rubrik nach unten",{type:"reorder",direction:1},true);
+    up.disabled=i===0;down.disabled=i===order.length-1;actions.append(up,down);
+    const drag=document.createElement("button");drag.type="button";drag.textContent="↕ Rubrik ziehen";drag.draggable=true;drag.setAttribute("aria-label",r.title+" ziehen");
+    drag.addEventListener("dragstart",ev=>{ev.dataTransfer.setData("application/x-cv-rubric",key);ev.dataTransfer.effectAllowed="move";});
+    touchReorder(drag,"[data-cv-rubric]",target=>{const to=target.dataset.cvRubric;if(to!==key&&apply({type:"reorder",target:to}))refreshRubrics(key);});actions.append(drag);
+    if(r.custom&&!r.fixed){
+      const remove=document.createElement("button");remove.type="button";remove.textContent="Rubrik löschen";const confirm=document.createElement("div");confirm.hidden=true;confirm.className="cv-rubric-delete";
+      const message=document.createElement("p");message.textContent="Rubrik mit allen Einträgen löschen? Der bisherige Stand wird im Verlauf gesichert.";
+      const yes=document.createElement("button");yes.type="button";yes.textContent="Löschen";const cancel=document.createElement("button");cancel.type="button";cancel.textContent="Abbrechen";
+      remove.addEventListener("click",()=>{confirm.hidden=false;cancel.focus({preventScroll:true});});cancel.addEventListener("click",()=>{confirm.hidden=true;remove.focus({preventScroll:true});});
+      yes.addEventListener("click",async()=>{yes.disabled=true;await commitRubricDeletion(key);yes.disabled=false;});
+      confirm.append(message,yes,cancel);actions.append(remove,confirm);
+    }
+    options.append(actions);
+    if(r.family){
+      const layout=document.createElement("details");const title=document.createElement("summary");title.textContent="Darstellung der Einträge";layout.append(title);
+      const update=patch=>apply({type:"layout",value:patch});
+      layout.append(check("Doppelpunkte anzeigen",r.rowLayout.showColons,v=>update({showColons:v})),check("Gemeinsamer Abstand",r.rowLayout.aligned,v=>update({aligned:v})));
+      for(const [k,text] of [["columnGapMm","Abstand zwischen Bezug und Name"],["rowGapMm","Abstand zwischen Personen"]]){
+        const l=document.createElement("label"),range=document.createElement("input"),out=document.createElement("span");range.type="range";range.min="0";range.max="8";range.step=".5";range.value=r.rowLayout[k];range.setAttribute("aria-label",text);
+        out.textContent=range.value+" mm";l.append(text,out,range);range.addEventListener("input",()=>{out.textContent=range.value+" mm";update({[k]:Number(range.value)});});layout.append(l);
+      }
+      layout.append(btn("Standard wiederherstellen",{type:"resetLayout"}));options.append(layout);
+    }
+    if(key==="referenzen")options.append(check("Referenzen nebeneinander",project.cv.data.referencesSideBySide!==false,v=>apply({type:"references",value:v})));
+  }
+  details.addEventListener("dragover",ev=>{if(ev.dataTransfer?.types.includes("application/x-cv-rubric"))ev.preventDefault();});
+  // Drop state is verified against the current list, never trusted from an external drag.
+  details.addEventListener("drop",ev=>{
+    const source=ev.dataTransfer?.getData("application/x-cv-rubric");if(!source||source===key||!cvRubrics(project).some(r=>r.key===source))return;
+    ev.preventDefault();try{saveLocal(editCvRubric(project,source,{type:"reorder",target:key}),"Änderung im Browser gespeichert.");refreshPreview();refreshRubrics(source);}catch(error){announce(error.message);}
+  });
+
   function button(text, action, disabled = false) {
     const control = document.createElement("button");
     control.type = "button";
@@ -299,11 +378,11 @@ function renderCvList(key, label, fields) {
     control.addEventListener("click",() => {
       const top=list.closest("[data-editor-form-scroll]")?.scrollTop??0;
       try {
-        saveLocal(editCvList(project,key,action),"Änderung im Browser gespeichert.");
+        saveLocal(editCvRubric(project,key,action),"Änderung im Browser gespeichert.");
         refreshPreview();
         draw();
         const index = action.type === "move" ? action.index + action.direction :
-          action.type === "add" ? project.cv.data[key].length - 1 : action.index;
+          action.type === "add" ? rubric().rows.length - 1 : action.index;
         const row=list.querySelector(`[data-row="${index}"]`)??list.querySelector("[data-row]:last-of-type");
         restoreListAction(list,action,row?.querySelector("input,textarea"),row,top);
       } catch (error) { announce(error.message); }
@@ -311,10 +390,9 @@ function renderCvList(key, label, fields) {
     return control;
   }
   function draw() {
-    const data = project.cv.data;
-    const rows = Object.hasOwn(data,key) ? data[key] : [];
+    const r=rubric();const rows=r.rows;
     list.replaceChildren();
-    summary.textContent = Array.isArray(rows) ? `${label} (${rows.length})` : label;
+    summary.textContent = Array.isArray(rows) ? `${r.title} (${rows.length})` : r.title;
     if (!Array.isArray(rows)) {
       list.textContent = "Importierte Daten bleiben unverändert.";
       return;
@@ -337,7 +415,7 @@ function renderCvList(key, label, fields) {
         control.value = value ?? "";
         control.addEventListener("input",() => {
           try {
-            saveLocal(editCvList(project,key,{type:"edit",index,field,value:control.value}),"Änderung im Browser gespeichert.");
+            saveLocal(editCvRubric(project,key,{type:"edit",index,field,value:control.value}),"Änderung im Browser gespeichert.");
             refreshPreview();
           } catch (error) { announce(error.message); }
         });
@@ -348,15 +426,41 @@ function renderCvList(key, label, fields) {
       actions.append(button("Nach oben",{type:"move",index,direction:-1},index === 0),
         button("Nach unten",{type:"move",index,direction:1},index === rows.length - 1),
         button("Entfernen",{type:"remove",index}));
-      group.append(actions);
+      const handle=document.createElement("button");handle.type="button";handle.textContent="↕ Ziehen";handle.draggable=true;handle.setAttribute("aria-label",`Eintrag ${index+1} ziehen`);
+      handle.addEventListener("dragstart",ev=>{ev.stopPropagation();ev.dataTransfer.setData("application/x-cv-entry",JSON.stringify({key,index}));ev.dataTransfer.effectAllowed="move";});
+      touchReorder(handle,"[data-row]",target=>{
+        if(target.closest("[data-cv-rubric]")!==details||Number(target.dataset.row)===index)return;
+        const to=Number(target.dataset.row),top=list.closest("[data-editor-form-scroll]")?.scrollTop??0;
+        if(apply({type:"moveTo",index,target:to})){draw();restoreListAction(list,{type:"moveTo"},null,list.querySelector(`[data-row="${to}"]`),top);}
+      });
+      group.addEventListener("dragover",ev=>{if(ev.dataTransfer?.types.includes("application/x-cv-entry"))ev.preventDefault();});
+      group.addEventListener("drop",ev=>{let payload;try{payload=JSON.parse(ev.dataTransfer?.getData("application/x-cv-entry")||"null");}catch{return;}if(payload?.key!==key||payload.index===index||!Number.isInteger(payload.index))return;ev.preventDefault();ev.stopPropagation();const top=list.closest("[data-editor-form-scroll]")?.scrollTop??0;
+        if(apply({type:"moveTo",index:payload.index,target:index})){draw();restoreListAction(list,{type:"moveTo"},null,list.querySelector(`[data-row="${index}"]`),top);}
+      });
+      actions.append(handle);group.append(actions);
       list.append(group);
     });
-    const add = button("Eintrag hinzufügen",{type:"add"});
+    const add = button(r.family?"Familienmitglied hinzufügen":"Eintrag hinzufügen",{type:"add"});
     add.dataset.add = "";
     list.append(add);
   }
-  draw();
+  drawOptions();draw();
   return details;
+}
+async function commitRubricDeletion(key){
+  await transition(async()=>{
+    if(!activeSession||!dossierStore||!project.cv)throw Error("Der Verlauf ist nicht verfügbar. Die Rubrik bleibt erhalten.");
+    const next=editCvRubric(project,key,{type:"delete"}),previous=currentFormState("cv"),session=activeSession;
+    session.revision=await dossierStore.save(session.id,next,session.revision,{historyReason:"Vor Löschen einer Rubrik",requireHistoryPart:"cv"});
+    ++loadRevision;++saveSequence;project=next;setSaveState("saved");await restoreFormAfterReplacement("cv",previous);announce("Rubrik gelöscht. Im Verlauf kannst du sie wiederherstellen.");
+  });
+}
+function renderCvRubrics(){
+ const host=document.createElement("div");host.className="cv-rubric-list";
+ const refresh=(selected)=>{const scroll=host.closest("[data-editor-form-scroll]"),top=scroll?.scrollTop??0;const opened=new Map([...host.querySelectorAll("[data-cv-rubric]")].map(el=>[el.dataset.cvRubric,el.open]));host.replaceChildren();
+ for(const r of cvRubrics(project)){const card=renderCvList(r.key,r.title,r.fields,refresh);card.open=opened.get(r.key)??r.key===selected;host.append(card);}
+ const add=document.createElement("div");add.className="cv-row-actions";for(const [value,label] of [["digitale-kenntnisse","Digitale Kenntnisse hinzufügen"],["eigene-rubrik","Eigene Rubrik hinzufügen"]]){const b=document.createElement("button");b.type="button";b.textContent=label;b.addEventListener("click",()=>{try{const next=editCvRubric(project,"",{type:"create",value});const key="custom:"+next.cv.data.customSections.at(-1).id;saveLocal(next,"Änderung im Browser gespeichert.");refreshPreview();refresh(key);const card=[...host.querySelectorAll("[data-cv-rubric]")].find(n=>n.dataset.cvRubric===key);card?.querySelector("input")?.focus({preventScroll:true});card?.scrollIntoView({block:"nearest"});}catch(error){announce(error.message);}});add.append(b);}host.append(add);if(scroll)scroll.scrollTop=top;
+ };refresh();return host;
 }
 const PHOTO_TYPES = "image/jpeg,image/png,image/webp";
 async function readLocalPhoto(file) {
@@ -559,6 +663,44 @@ function renderCoverTransfer() {
     document.querySelector("#cover-transfer").focus({preventScroll:true});
   });
   return card;
+}
+function renderCvTransfer() {
+  const box=document.createElement("details");box.className="editor-form-card";box.dataset.editorSection="";
+  const summary=document.createElement("summary");summary.textContent="Vom Dossier übernehmen";box.append(summary);
+  const host=document.createElement("div");host.dataset.editorSectionBody="";host.textContent="Titelblatt wird geprüft …";box.append(host);
+  const draw=()=>originalRenderer().then(module=>{
+    if(!box.isConnected)return;
+    const source=module.standaloneCvTransferSource(project);if(!source){host.textContent="Kein Titelblatt zum Übernehmen verfügbar.";return;}
+    host.replaceChildren();
+    const description=document.createElement("p");description.textContent="Übernimm Angaben und Gestaltung vom Titelblatt. Schulbildung, Praktika, eigene Rubriken und weitere Lebenslaufinhalte bleiben erhalten.";host.append(description);
+    const list=document.createElement("div");list.className="cv-transfer-options";
+    const labels={template:"Vorlage und Hintergrund",colors:"Farben",typography:"Schrift und Grösse",photo:"Foto und Ausschnitt",person:"Persönliche Angaben"};
+    const detail={template:source.templateLabel,colors:Object.keys(source.draft.colors).length+" Vorlagenfarben",typography:(source.draft.font??"Vorgabe der Vorlage")+" · "+Math.round(source.draft.fontScale*100)+" %",photo:source.available.photo?"Foto vorhanden":"Kein Foto vorhanden",person:[source.source.vorname,source.source.nachname,source.source.adresse,source.source.plzOrt].filter(Boolean).join(" · ")||"Keine Angaben"};
+    for(const k of Object.keys(labels)){
+      const row=document.createElement("label"),check=document.createElement("input"),text=document.createElement("span"),strong=document.createElement("strong"),hint=document.createElement("small");
+      check.type="checkbox";check.value=k;check.checked=source.available[k];check.disabled=!source.available[k];strong.textContent=labels[k];hint.textContent=detail[k];text.append(strong,hint);row.append(check,text);list.append(row);
+    }
+    const actions=document.createElement("div");actions.className="cv-row-actions";
+    const all=document.createElement("button");all.type="button";all.textContent="Alles übernehmen";
+    const selected=document.createElement("button");selected.type="button";selected.textContent="Auswahl übernehmen";actions.append(all,selected);host.append(list,actions);
+    const confirm=document.createElement("div");confirm.className="cv-rubric-delete";confirm.hidden=true;
+    const question=document.createElement("p"),yes=document.createElement("button"),cancel=document.createElement("button");
+    yes.type=cancel.type="button";yes.textContent="Übernehmen";cancel.textContent="Abbrechen";confirm.append(question,yes,cancel);host.append(confirm);
+    let keys=[];const choose=selection=>{keys=selection;if(!keys.length){announce("Nichts ausgewählt.");return;}question.textContent="Diese Bereiche aus dem Titelblatt übernehmen? "+keys.map(k=>labels[k]).join(", ")+". Bestehende Angaben in diesen Bereichen können ersetzt werden. Den bisherigen Stand findest du im Verlauf.";confirm.hidden=false;cancel.focus({preventScroll:true});};
+    all.addEventListener("click",()=>choose(Object.keys(labels).filter(k=>source.available[k])));
+    selected.addEventListener("click",()=>choose([...list.querySelectorAll("input:checked:not(:disabled)")].map(c=>c.value)));
+    cancel.addEventListener("click",()=>{confirm.hidden=true;keys=[];selected.focus({preventScroll:true});});
+    yes.addEventListener("click",async()=>{
+      yes.disabled=true;await transition(async()=>{
+        if(!dossierStore||!activeSession||!project.cv)throw Error("Der Verlauf ist nicht verfügbar. Der Lebenslauf bleibt erhalten.");
+        const next=module.transferStandaloneCv(project,keys);const previous=currentFormState("cv"),session=activeSession;
+        session.revision=await dossierStore.save(session.id,next,session.revision,{historyReason:"Vor Titelblatt-Übernahme",requireHistoryPart:"cv"});
+        ++loadRevision;++saveSequence;project=next;setSaveState("saved");await restoreFormAfterReplacement("cv",previous);announce("Angaben vom Titelblatt übernommen.");
+      });yes.disabled=false;confirm.hidden=true;
+    });
+  }).catch(()=>{host.textContent="Übernahme konnte nicht vorbereitet werden.";});
+  box.addEventListener("toggle",()=>{if(box.open)draw();});
+  draw();return box;
 }
 function wrapDesignEditor(section,heading,part,draw) {
   const template=part==="cover"?project.cover.template:project[part].design?.template;
@@ -992,9 +1134,7 @@ function render() {
     if (part === "cover" || (part === "cv" && project.cv.data.person && typeof project.cv.data.person === "object" && !Array.isArray(project.cv.data.person))) {
       (grouped||cvGrouped?groups.photo:section).append(renderPhotoPicker(part));
     }
-    if (part === "cv") for (const [key,[label,fields]] of Object.entries(CV_LISTS)) {
-      section.append(renderCvList(key,label,fields));
-    }
+    if (part === "cv") section.append(renderCvTransfer(),renderCvRubrics());
     if (grouped) wrapDesignEditor(section,heading,part,drawCoverDesign);
     if (cvGrouped) wrapDesignEditor(section,heading,part,drawCvDesign);
     if (part==="letter") wrapDesignEditor(section,heading,part,drawLetterDesign);

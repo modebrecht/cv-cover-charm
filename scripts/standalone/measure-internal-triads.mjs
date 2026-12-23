@@ -1,6 +1,6 @@
 import {pathToFileURL} from "node:url";
 import {resolve,join} from "node:path";
-import {mkdir,writeFile} from "node:fs/promises";
+import {mkdir,writeFile,readFile} from "node:fs/promises";
 import {briefCvQaFixture} from "./brief-cv-qa-fixture.mjs";
 import {modernQaFixture} from "./modern-qa-fixture.mjs";
 import {citrusQaFixture} from "./citrus-qa-fixture.mjs";
@@ -53,7 +53,9 @@ async function save(page,action,destination){
 }
 async function run(id,version){
  let f=fixtureFor(id); const page=await browser.newPage({viewport:{width,height:1200},deviceScaleFactor:1,bypassCSP:true});
- if(process.env.CV_CANONICAL==="1"){
+ if(process.env.CV_FIXTURE_DIR){
+  f=JSON.parse(await readFile(join(process.env.CV_FIXTURE_DIR,id,"fixture.json"),"utf8"));
+ }else if(process.env.CV_CANONICAL==="1"){
   await page.goto(refUrl);await page.waitForFunction(()=>window.referenceFonts);
   const font=await page.evaluate(id=>window.referenceFonts(id),id);
   const photo=await page.evaluate(()=>{const canvas=document.createElement("canvas");canvas.width=120;canvas.height=180;const c=canvas.getContext("2d");c.fillStyle="#dd6758";c.fillRect(0,0,120,180);c.fillStyle="#4a87b4";c.fillRect(60,0,60,180);c.fillStyle="#e6c062";c.fillRect(0,125,120,55);return canvas.toDataURL();});

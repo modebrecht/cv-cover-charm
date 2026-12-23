@@ -1,0 +1,87 @@
+{
+  "issue": 279,
+  "date": "2026-12-23",
+  "scope": "standalone-php only",
+  "ui": {
+    "viewports": [
+      390,
+      768,
+      1280
+    ],
+    "rubrics": "passed",
+    "selectiveAndAllCoverTransfer": "passed",
+    "desktopRowDrag": "passed (physical Playwright mouse drag)",
+    "desktopSectionDrop": "passed (browser DragEvent + DataTransfer)",
+    "touchRowDrag": "passed (Chromium CDP touch events)",
+    "referenceLayoutToggle": "passed",
+    "deletionCancelAndHistory": "passed",
+    "jsonDownloadReimport": "passed (new browser profile)",
+    "scrollChecks": 78,
+    "scrollFailures": 0
+  },
+  "native": {
+    "familyCustomAndReferenceFixture": {
+      "pdfPages": 3,
+      "libreOfficeDocxPages": 3,
+      "confirmed": "family relations and values, custom section, distinct reference email"
+    },
+    "hiddenAndStackedFixture": {
+      "pdfPages": 3,
+      "libreOfficeDocxPages": 3,
+      "confirmed": "hidden custom omitted in both; visible family colon and reference fields preserved"
+    },
+    "transferredCitrusCustom": {
+      "pdfPages": 3,
+      "libreOfficeDocxPages": 4,
+      "priorBuildPdfPages": 3,
+      "priorBuildLibreOfficeDocxPages": 4,
+      "notes": "Reproduced with identical JSON against pre-#279 build. 1.1 typography scale, Cabin, circle photo, contact header and subtitle/nationality; native layout still differs. No user values removed or reduced. Keep #279 open pending this acceptance edge case. Microsoft Word desktop not executed."
+    }
+  },
+  "canonical": {
+    "toleranceMm": 2,
+    "baseline": "same saved fixtures from prior #287 tests",
+    "groups": [
+      {
+        "header": "compact",
+        "dossiers": 38,
+        "samePages": 38,
+        "newFailures": 0,
+        "rows": {
+          "web_pdf": {
+            "pass": 1938,
+            "total": 1938
+          },
+          "web_docx": {
+            "pass": 1938,
+            "total": 1938
+          },
+          "pdf_docx": {
+            "pass": 1938,
+            "total": 1938
+          }
+        }
+      },
+      {
+        "header": "contact",
+        "dossiers": 38,
+        "samePages": 38,
+        "newFailures": 0,
+        "rows": {
+          "web_pdf": {
+            "pass": 1938,
+            "total": 1938
+          },
+          "web_docx": {
+            "pass": 1921,
+            "total": 1938
+          },
+          "pdf_docx": {
+            "pass": 1920,
+            "total": 1938
+          }
+        }
+      }
+    ]
+  }
+}

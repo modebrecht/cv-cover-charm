@@ -1,0 +1,102 @@
+// Saved shape, defaults and ordering follow src/components/cv/types.ts.
+// Merely opening the editor does not rewrite an imported dossier.
+import {CV_LISTS,editCvList} from "./project.mjs";
+const own=(o,k)=>Object.hasOwn(o,k);
+const fixed=Object.keys(CV_LISTS);
+const familyKey="custom:familie";
+const dated={zeit:"Zeitraum",titel:"Titel",ort:"Schule, Betrieb oder Ort",beschreibung:"Ergänzung (optional)"};
+const familyFields={titel:"Bezug",ort:"Name / Beruf",beschreibung:"Ergänzung (optional)"};
+export const DEFAULT_ROW_LAYOUT=Object.freeze({direction:"inline",showColons:true,aligned:true,columnGapMm:2,rowGapMm:2});
+export function familyRowLayout(v){
+  const gap=x=>typeof x==="number"&&Number.isFinite(x)?Math.max(0,Math.min(8,x)):2;
+  return {direction:"inline",showColons:v?.showColons!==false,aligned:v?.aligned!==false,columnGapMm:gap(v?.columnGapMm),rowGapMm:gap(v?.rowGapMm)};
+}
+const makeFamily=()=>({id:"familie",title:"Familie",preset:"familie",entries:[{id:"familie-eintrag",zeit:"",titel:"",ort:"",beschreibung:""}]});
+const customKey=s=>"custom:"+s.id;
+const validId=s=>typeof s?.id==="string"&&s.id.trim()!=="";
+const family=s=>s.id==="familie"||s.preset==="familie";
+const normalizedSections=data=>{
+ const sections=Array.isArray(data.customSections)?data.customSections:[];
+ return sections.some(s=>s.id==="familie")?sections.map(s=>s.id==="familie"&&s.preset!=="familie"?{...s,preset:"familie"}:s):[...sections,makeFamily()];
+};
+function fallback(sections){const keys=sections.filter(validId).map(customKey);return ["person",...(keys.includes(familyKey)?[familyKey]:[]),...fixed,...keys.filter(k=>k!==familyKey)];}
+export function rubricOrder(data,{virtualFamily=false}={}){
+ const sections=virtualFamily?normalizedSections(data):(data.customSections??[]);
+ const defaults=fallback(sections),available=new Set(defaults);
+ if(!virtualFamily)return [...new Set([...(data.sectionOrder??[]).filter(k=>available.has(k)),...defaults])];
+ const oldDefault=["person",...fixed,...(data.customSections??[]).filter(validId).map(customKey)];
+ const saved=data.sectionOrder??oldDefault;
+ const legacy=saved.length===oldDefault.length&&saved.every((k,i)=>k===oldDefault[i]);
+ const order=legacy?defaults:[...new Set([...saved.filter(k=>available.has(k)),...defaults])];
+ if(virtualFamily&&!saved.includes(familyKey)&&order.includes(familyKey)){
+  const without=order.filter(k=>k!==familyKey);const i=without.indexOf("person")+1;
+  without.splice(i,0,familyKey);return without;
+ }
+ return order;
+}
+export function cvRubrics(project){
+ const data=project?.cv?.data??{},sections=normalizedSections(data),order=rubricOrder(data,{virtualFamily:true});
+ return order.filter(k=>k!=="person").map(key=>{
+   const s=sections.find(s=>customKey(s)===key);
+   if(s)return {key,title:s.title||"Weitere Angaben",fields:family(s)?familyFields:dated,rows:s.entries??[],family:family(s),fixed:s.id==="familie",custom:true,hidden:data.hidden?.[key]===true,rowLayout:familyRowLayout(s.rowLayout)};
+   const [label,fields]=CV_LISTS[key];
+   return {key,title:data.labels?.[key]||label,fields,rows:data[key]??[],custom:false,hidden:data.hidden?.[key]===true};
+ });
+}
+let sequence=0;
+const id=prefix=>prefix+"-"+Date.now().toString(36)+"-"+(++sequence).toString(36);
+const emptyEntry=()=>({id:id("e"),zeit:"",titel:"",ort:"",beschreibung:""});
+export function editCvRubric(project,key,action){
+ const data=project?.cv?.data;if(!data)throw Error("Der Lebenslauf fehlt.");
+ const {type,value,direction,index,field}=action;
+ const current=cvRubrics(project),r=current.find(r=>r.key===key);
+ let next={...data};
+ const updateSections=fn=>{next.customSections=fn(normalizedSections(data));next.sectionOrder=rubricOrder(data,{virtualFamily:true});};
+ if(type==="create"){
+  if(!["digitale-kenntnisse","eigene-rubrik"].includes(value))throw Error("Unbekannte Rubrik.");
+  const s={id:id("rubrik"),title:value==="digitale-kenntnisse"?"Digitale Kenntnisse":"Eigene Rubrik",preset:value,entries:[emptyEntry()]};
+  updateSections(rows=>[...rows,s]);next.sectionOrder=[...next.sectionOrder,customKey(s)];
+ }else if(!r)throw Error("Diese Rubrik ist nicht verfügbar.");
+ else if(type==="title"&&typeof value==="string"){
+  if(r.custom)updateSections(rows=>rows.map(s=>customKey(s)===key?{...s,title:value}:s));
+  else next.labels={...data.labels,[key]:value};
+ }else if(type==="resetTitle"){
+  if(r.custom)updateSections(rows=>rows.map(s=>customKey(s)===key?{...s,title:s.preset==="familie"?"Familie":s.preset==="digitale-kenntnisse"?"Digitale Kenntnisse":"Eigene Rubrik"}:s));
+  else {next.labels={...data.labels};delete next.labels[key];}
+ }else if(type==="visibility"&&typeof value==="boolean"){
+  if(r.custom)updateSections(rows=>rows);
+  next.hidden={...data.hidden,[key]:!value};
+ }else if(type==="reorder"){
+  const order=rubricOrder(data,{virtualFamily:true}),i=order.indexOf(key);
+  const to=direction===-1||direction===1?i+direction:order.indexOf(action.target);
+  if(i<1||to<1||to>=order.length||i===to)throw Error("Die Rubrik ist bereits an dieser Position.");
+  if(r.custom)updateSections(rows=>rows);
+  order.splice(i,1);order.splice(to,0,key);next.sectionOrder=order;
+ }else if(type==="delete"&&r.custom&&!r.fixed){
+  updateSections(rows=>rows.filter(s=>customKey(s)!==key));next.sectionOrder=next.sectionOrder.filter(k=>k!==key);
+  // Other design sidecars are preserved, in case the prior state is restored.
+  next.hidden={...data.hidden};delete next.hidden[key];
+ }else if(type==="layout"&&r.family){
+  updateSections(rows=>rows.map(s=>customKey(s)===key?{...s,rowLayout:familyRowLayout({...s.rowLayout,...value})}:s));
+ }else if(type==="resetLayout"&&r.family){
+  updateSections(rows=>rows.map(s=>{if(customKey(s)!==key)return s;const {rowLayout,...rest}=s;return rest;}));
+ }else if(type==="references"&&key==="referenzen"&&typeof value==="boolean")next.referencesSideBySide=value;
+ else if(["add","edit","remove","move","moveTo"].includes(type)){
+  if(!r.custom)return editCvList(project,key,action);
+  updateSections(rows=>rows.map(s=>{
+    if(customKey(s)!==key)return s;
+    const entries=[...(s.entries??[])];
+    if(type==="add")entries.push(emptyEntry());
+    else {
+      if(!Number.isInteger(index)||index<0||index>=entries.length)throw Error("Dieser Eintrag fehlt.");
+      if(type==="edit"){
+        if(!own(r.fields,field)||typeof value!=="string")throw Error("Dieses Feld kann nicht geändert werden.");
+        entries[index]={...entries[index],[field]:value};
+      }else if(type==="remove")entries.splice(index,1);
+      else {const to=type==="moveTo"?action.target:index+direction;if(!Number.isInteger(to)||to<0||to>=entries.length)throw Error("Der Eintrag ist bereits am Rand.");const [item]=entries.splice(index,1);entries.splice(to,0,item);}
+    }
+    return {...s,entries};
+  }));
+ }else throw Error("Diese Änderung ist nicht verfügbar.");
+ return {...project,cv:{...project.cv,data:next}};
+}

@@ -1,3 +1,4 @@
+import {rubricOrder} from "./cv-rubrics.mjs";
 const list = value => Array.isArray(value) ? value : [];
 const record = value => value && typeof value === "object" && !Array.isArray(value) ? value : {};
 const text = value => typeof value === "string" ? value.trim() : "";
@@ -43,19 +44,27 @@ export function modernCv(part) {
   add("sprachen","Sprachen",list(d.sprachen).map(row=>lines([row?.name,row?.niveau])));
   add("hobbys","Hobbys & Interessen",list(d.hobbys).map(value=>lines([value])));
   add("staerken","Stärken",list(d.staerken).map(value=>lines([value])));
-  add("referenzen","Referenzen",list(d.referenzen).map(row=>lines([row?.name,row?.funktion,row?.kontakt,row?.email,row?.zusatz])));
+  const references=list(d.referenzen).map(row=>{
+    const email=text(row?.email),extra=text(row?.zusatz),values=(row?.kontakt??"").split("\n");
+    if(extra&&values.at(-1)?.trim()===extra)values.pop();
+    if(email&&values.at(-1)?.trim()===email)values.pop();
+    return lines([row?.name,row?.funktion,values.join("\n"),email,extra]);
+  });
+  add("referenzen","Referenzen",references);
+  if(sections.has("referenzen"))sections.get("referenzen").sideBySide=d.referencesSideBySide!==false;
   for(const section of list(d.customSections)) {
     const id = text(section?.id);
     if(id) {
       const key="custom:"+id;
       const entries=list(section?.entries).filter(row=>entry(row).length);
       add(key,text(section?.title)||"Weitere Angaben",entries.map(entry));
+      if (sections.has(key)) sections.get(key).label=text(section.title)||"Weitere Angaben";
       if (sections.has(key)) sections.get(key).datedRows=entries.map(row=>({
         date:text(row.zeit),title:text(row.titel),place:text(row.ort),description:text(row.beschreibung),
       }));
     }
   }
-  const order = new Set([...list(d.sectionOrder),...sections.keys()]);
+  const order = new Set([...rubricOrder(d),...sections.keys()]);
   return {kind:"cv",theme:theme(part),title:d.titel === undefined ? "Lebenslauf" : text(d.titel),
     name:name(p),subtitle:text(p.untertitel),photo:photo(p.foto),
     contactAddress:lines([p.adresse,p.plzOrt,p.telefon,p.email]),contactLabel:text(d.labels?.kontakt)||"Kontakt",

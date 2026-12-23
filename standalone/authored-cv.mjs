@@ -19,7 +19,7 @@ function applyCitrusRail(group,rail) {
   group.style.gridTemplateColumns=`${mm(rail.label)} minmax(0,1fr)`;
   group.style.columnGap=mm(rail.gap);
 }
-function cvGroup(title,lines,key,dated,cv,sidebar=false) {
+function cvGroup(title,lines,key,dated,cv,sidebar=false,sideBySide=false) {
   const gallery=["gallery","edge","colorful"].includes(cv.template);
   const density=cv.template==="edelDark" ? 1 : gallery || cv.template==="blockig" || ["verlauf2","verlauf3"].includes(cv.template) ? .995 : mainDensity;
   const block = node("div","paper-rubric");
@@ -114,6 +114,7 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false) {
         lineHeight:1.35,marginBottom:mm(cv.template==="citrus" ? .315 :
           cv.template==="aurora" && cv.sectionGap==null ? .05 : .8*density),
       });
+      if(fields.title||family.rowGapMm!==2)group.style.marginBottom=mm(family.rowGapMm*density);
       if (fields.title) {
         const label=node("p","paper-line",fields.title+(family.showColons && fields.place ? ":" : ""));
         label.style.fontWeight="700";
@@ -199,7 +200,15 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false) {
       if(sidebar && key==="kontakt") group.style.marginBottom=mm(.8);
       for (const text of row) group.append(node("p","paper-line",text));
     }
-    block.append(group);
+    if(key==="referenzen" && !sidebar && sideBySide && lines.length>1) {
+      let pair=block.querySelector(".cv-reference-pair:last-child");
+      if(i%2===0||!pair){
+        pair=node("div","paper-row cv-reference-pair");pair.dataset.cvReferenceGrid="";
+        Object.assign(pair.style,{display:"grid",gridTemplateColumns:i===lines.length-1?"minmax(0,1fr)":"repeat(2,minmax(0,1fr))",columnGap:mm(6),rowGap:mm(2.1),alignItems:"start"});
+        block.append(pair);
+      }
+      group.style.minWidth="0";group.classList.remove("paper-row");group.classList.add("cv-reference-card");pair.append(group);
+    } else block.append(group);
   }
   return block;
 }
@@ -283,7 +292,7 @@ export function paintAuthoredCv(page,data,cv) {
   for (const section of data.sections) {
     const story=owner(section.key);
     story.append(cvGroup(section.label,section.rows,section.key,
-      story===main ? section.datedRows : undefined,cv,story===side));
+      story===main ? section.datedRows : undefined,cv,story===side,section.sideBySide));
   }
   page.append(railPaint,side,main);
 }
@@ -563,7 +572,7 @@ export function paintClassicCv(page,data,cv) {
   header.append(identity);
   story.append(header);
   for (const section of data.sections) {
-    const group=cvGroup(section.label,section.rows,section.key,section.datedRows,cv);
+    const group=cvGroup(section.label,section.rows,section.key,section.datedRows,cv,false,section.sideBySide);
     const label=group.querySelector(".paper-label");
     if (label) {
       if (cv.rubric.pill) label.classList.add("citrus-cv-pill");

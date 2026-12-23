@@ -228,8 +228,11 @@ export function readCoverPhoto(): CoverPhotoDraft | null {
 export function readCoverDraft(): CoverDraft | null {
   if (typeof window === "undefined") return null;
   const p = readStoredCover();
-  if (!p) return null;
+  return p ? coverDraftFromSaved(p) : null;
+}
 
+/** Pure transfer snapshot for local dossier files as well as Main storage. */
+export function coverDraftFromSaved(p:StoredCover):CoverDraft|null {
   try {
     const template = normalizeActiveTemplateId(p.template);
     const templateDef = templateDefinition(template);

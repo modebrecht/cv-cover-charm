@@ -1762,7 +1762,7 @@ export function buildDossierDocModel(
         }
       } else if (isCustomSectionKey(key)) {
         const section = customSectionForKey(data, key);
-        if (!section) continue;
+        if (!section || (data.hidden as Record<string,boolean>)?.[key]) continue;
         title = section.title || "Weitere Angaben";
         blocks = entries(section.entries, key);
       } else {

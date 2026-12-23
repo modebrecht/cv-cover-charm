@@ -153,11 +153,11 @@ export function editCvList(project, key, action) {
   } else if (type === "remove") {
     next.splice(index,1);
     ids?.splice(index,1);
-  } else if (type === "move" && (direction === 1 || direction === -1)) {
-    const to = index + direction;
-    if (to < 0 || to >= rows.length) throw new Error("Der Eintrag ist bereits am Rand der Liste.");
-    [next[index],next[to]] = [next[to],next[index]];
-    if (ids) [ids[index],ids[to]] = [ids[to],ids[index]];
+  } else if ((type === "move" && (direction === 1 || direction === -1)) || type === "moveTo") {
+    const to = type === "moveTo" ? action.target : index + direction;
+    if (!Number.isInteger(to) || to < 0 || to >= rows.length) throw new Error("Der Eintrag ist bereits am Rand der Liste.");
+    const [item]=next.splice(index,1);next.splice(to,0,item);
+    if (ids) {const [line]=ids.splice(index,1);ids.splice(to,0,line);}
   } else throw new Error("Diese Änderung ist nicht verfügbar.");
   return {...project,cv:{...project.cv,data:{...data,[key]:next,
     ...(ids ? {lineIds:{...data.lineIds,[key]:ids}} : {})}}};
