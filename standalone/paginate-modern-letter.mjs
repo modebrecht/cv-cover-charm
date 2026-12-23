@@ -235,6 +235,17 @@ export async function measureContactHeaders(preview) {
     // A Classic CV may naturally continue inside a dated rubric. Carry its
     // exact first row identity, not OCR, screenshots, or a guessed page count.
     const cvPages=[...frame.children].filter(page=>page.dataset.document==="cv");
+    result.cvFlow=cvPages.map(page=>{
+      const b=page.getBoundingClientRect(),k=210/b.width;
+      const read=el=>{
+        if(!el)return null;
+        const r=el.getBoundingClientRect(),c=getComputedStyle(el),left=(r.x-b.x)*k;
+        return {left,right:210-left-r.width*k,top:(r.y-b.y+parseFloat(c.paddingTop))*k,bottom:parseFloat(c.paddingBottom)*k,
+          rubrics:[...el.querySelectorAll(":scope > [data-cv-section]")].map(group=>({key:group.dataset.cvSection,
+            rows:[...group.querySelectorAll(":scope > .paper-row")].map(row=>({index:Number(row.dataset.cvRowIndex),title:row.querySelector('[data-cv-entry="title"]')?.textContent??row.textContent??""}))}))};
+      };
+      return {main:read(page.querySelector('[data-cv-story="main"]')),side:read(page.querySelector('[data-cv-story="side"]'))};
+    });
     if(cvPages.length===2&&cvPages.every(page=>page.dataset.cvLayout==="classic")){
       const story=cvPages[1].querySelector(':scope > [data-cv-story="main"]'),group=story?.firstElementChild;
       const key=group?.dataset.cvSection,row=group?.querySelector(':scope > .paper-row');

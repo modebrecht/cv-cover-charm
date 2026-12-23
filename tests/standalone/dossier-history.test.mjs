@@ -56,3 +56,22 @@ test("history captures effective shared chrome and retains isolated dormant docu
  const syncOff=restoreDocumentHistory(b,"cv",h.history.cv[0].state);
  assert.deepEqual(syncOff.chrome.cv,a.chrome.shared);assert.deepEqual(syncOff.chrome.letter,b.chrome.letter);assert.deepEqual(syncOff.chrome.shared,b.chrome.shared);
 });
+
+test("CV and letter page-margin history restores only the owning document and continuation",()=>{
+ const a=createBlankModernProject();
+ a.pageMargins={cv:{left:24,right:20,top:30,bottom:1},letter:{left:25,right:22,top:32,bottom:12}};
+ a.cv.portableState={...a.cv.portableState,continuationTopMarginMm:57};
+ a.letter.design.continuationTopMarginMm=61;
+ const b=structuredClone(a);b.pageMargins.cv.left=29;b.cv.portableState.continuationTopMarginMm=70;
+ let h=updateDocumentHistory(a,b,{}, {},2,1000,"Vor Seitenrandänderung");
+ assert.equal(h.history.cv.length,1);assert.equal(h.history.letter,undefined);
+ b.pageMargins.letter.top=40;b.letter.design.continuationTopMarginMm=67;
+ const restored=restoreDocumentHistory(b,"cv",h.history.cv[0].state);
+ assert.deepEqual(restored.pageMargins.cv,a.pageMargins.cv);assert.equal(restored.cv.portableState.continuationTopMarginMm,57);
+ assert.deepEqual(restored.pageMargins.letter,b.pageMargins.letter);assert.deepEqual(restored.letter,b.letter);
+ const c=structuredClone(restored);delete c.pageMargins.letter;c.letter.design.continuationTopMarginMm=null;
+ h=updateDocumentHistory(restored,c,h.history,h.burst,3,2000,"Vor Seitenrand-Reset");
+ const letter=restoreDocumentHistory(c,"letter",h.history.letter[0].state);
+ assert.deepEqual(letter.pageMargins.letter,restored.pageMargins.letter);assert.equal(letter.letter.design.continuationTopMarginMm,67);
+ assert.deepEqual(letter.cv,restored.cv);
+});

@@ -374,3 +374,15 @@
 #documents .chrome-sync-label span{flex:1;min-width:0;overflow-wrap:anywhere}
 #documents .chrome-option-field select{box-sizing:border-box;min-height:2.25rem;border:1px solid var(--color-border);border-radius:.5rem;background:var(--color-background);color:var(--home-fg);padding:.4rem .55rem;font:inherit}
 #documents .chrome-option-subblock input[type="color"]{box-sizing:border-box;width:2.75rem;height:2rem;min-height:0;padding:.15rem;cursor:pointer;border:1px solid var(--color-border);border-radius:.4rem}
+
+/* The page-margin map uses physical A4 proportions, not a miniature editor. */
+.margin-state-badge{margin-left:.5rem;border:1px solid var(--color-border);border-radius:999px;padding:.1rem .45rem;font-size:.65rem;font-weight:400;color:var(--color-muted-foreground)}
+.margin-control-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.margin-control-field{display:grid;gap:.25rem;min-width:0;font-size:.78rem}
+.margin-number-input{display:flex;align-items:center;position:relative;min-width:0}
+#documents .margin-number-input input{width:100%;min-width:0;padding-right:2rem;box-sizing:border-box}
+.margin-number-input small{position:absolute;right:.5rem;pointer-events:none;color:var(--color-muted-foreground)}
+.margin-diagram{display:flex;align-items:center;gap:.8rem;margin:.6rem 0}
+.margin-diagram-paper{width:4.4rem;aspect-ratio:210/297;position:relative;flex:none;border:1px solid var(--color-border);background:#fff;box-shadow:0 1px 4px #0002;border-radius:.12rem}
+.margin-diagram-body{position:absolute;border:1px dashed #64748b;background:#e2e8f080}
+.margin-diagram small{font-size:.73rem;line-height:1.4;min-width:0;overflow-wrap:anywhere}

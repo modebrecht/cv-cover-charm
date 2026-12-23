@@ -487,7 +487,8 @@ export function buildDossierDocModel(
         capturedInteriorMetrics?.cvPageFlow)) ||
     (cvClassicBody &&
       (Object.values(cvClassicBody).some((value) => !Number.isFinite(value) || value < 0 || value > 120) ||
-        cvClassicBody.leftMm + cvClassicBody.rightMm > 100))
+        cvClassicBody.leftMm + cvClassicBody.rightMm >
+          (options.standaloneAuthoredClassic && settings.margins?.cv ? 160 : 100)))
   )
     throw Error("DOCX Next: Ungültige Classic-CV-Messgeometrie.");
   const nativePaginationCv = options.cvReadingRhythm === "native-pagination-qa";

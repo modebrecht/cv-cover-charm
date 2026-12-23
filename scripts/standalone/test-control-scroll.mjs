@@ -70,6 +70,16 @@ try{
   await check("return fill tab",fill,()=>fill.click(),{setup:false,expected:beforeTab.top});
   await check("return design tab",design,()=>design.click(),{setup:false,expected:beforeDesign.top});
   await check("menu design reset",p.locator("#editor-menu"),async()=>{await p.locator("#editor-menu").click();await p.locator("#editor-menu-reset").click();},{setup:false});
+  const marginCard=cv.locator("#cv-page-margins");
+  const marginDetails=marginCard.locator("xpath=ancestor::details[1]");
+  if(!await marginDetails.evaluate(e=>e.open))await marginDetails.locator("summary").click();
+  const left=marginCard.locator("#cv-page-margin-left");
+  await check("CV page margin",left,async()=>{await left.fill(String(Number(await left.inputValue())+3));await left.press("Enter");});
+  await check("CV continuation margin",marginCard.locator("#cv-continuation-top"),async()=>{
+    const r=marginCard.locator("#cv-continuation-top");await r.fill(String(Number(await r.inputValue())+5));
+  });
+  await check("CV margin reset",marginCard.locator("#cv-page-margin-reset"));
+  await check("CV continuation reset",marginCard.locator("#cv-continuation-top-reset"));
   await fill.click();
   await list.locator("[data-add]").click();
   assert.match(await p.evaluate(()=>document.activeElement?.id),/^cv-erfahrung-/);

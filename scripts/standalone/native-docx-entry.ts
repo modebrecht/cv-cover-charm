@@ -18,7 +18,7 @@ import {letterReadiness} from "../../src/components/letter/preflight";
 import {letterDossierSourceFromParts,mergeNonEmptyLetterData} from "../../src/components/letter/dossier-transfer";
 /** Isolated native export, with no dependency on React or editor browser state. */
 import {captureCoverAnchorFlow,captureCoverTextMetrics,resolveLayout} from "../../src/components/cover/resolve";
-import {cvContentBox,cvFrameFor,cvSurface} from "../../src/components/cv/archetype";
+import {cvContentBox,cvFrameFor,cvSurface,cvDefaultPageMargins,cvSafePageMarginMinimums} from "../../src/components/cv/archetype";
 import {cvSidebarGeometry,cvSidebarPhotoWidthMm} from "../../src/components/cv/sidebar-geometry";
 import {resolveDossierChromeSnapshot} from "../../src/lib/dossier-resolved-chrome";
 import {resolveCvPalette} from "../../src/components/cv/cv-paper";
@@ -52,7 +52,7 @@ import {
   letterPdfDocumentFromSaved,
 } from "../../src/lib/dossier-pdf-document";
 import { toDossierSource } from "../../src/lib/docx-next/source-adapter";
-import { normalizeDossierPageMarginsState } from "../../src/lib/dossier-page-margins";
+import { normalizeDossierPageMarginsState,clampDossierPageMarginsToMinimums } from "../../src/lib/dossier-page-margins";
 import { DEFAULT_DOSSIER_CHROME_STATE,dossierChromeStateFromLegacyLetter, normalizeDossierChromeState, patchDossierChromeState, setDossierChromeSyncState } from "../../src/lib/dossier-chrome";
 import {resolveCvRubricOptions} from "../../src/components/cv/citrus-rubric";
 import { normalizeCvPhotoPlacement } from "../../src/components/cv/photo-place";
@@ -857,7 +857,9 @@ function addClassicRubricRules(
 type LetterRoleBox={x:number;y:number;w:number;h:number;lineHeightPt:number;fontSizePt:number;text:string;rule?:{y:number;h:number};children:{x:number;y:number;w:number;h:number;text:string;trailingWordStart?:number}[]};
 type LetterRoleWitness={region:{x:number;y:number;w:number;h:number;bottomMm?:number};boxes:Record<string,LetterRoleBox>}[];
 type ContactHeaderBox={x:number;y:number;w:number;h:number;fontSizePt:number;lineHeightPt:number;text:string;rows:string[]};
-type ContactHeaderWitness=Partial<Record<"cv"|"letter",(ContactHeaderBox|null)[]>> & {cvSeam?:{key:string;index:number;titles:string[];whole?:boolean;heading?:string};sidebarSeam?:{key:string;lastRow:number;lastEnd:number;nextEnd:number}};
+type CvMeasuredStory={left:number;right:number;top:number;bottom:number;rubrics:{key:string;rows:{index:number;title:string}[]}[]};
+type CvMeasuredFlow={main:CvMeasuredStory|null;side:CvMeasuredStory|null}[];
+type ContactHeaderWitness=Partial<Record<"cv"|"letter",(ContactHeaderBox|null)[]>> & {cvSeam?:{key:string;index:number;titles:string[];whole?:boolean;heading?:string};sidebarSeam?:{key:string;lastRow:number;lastEnd:number;nextEnd:number};cvFlow?:CvMeasuredFlow};
 function customHeaderGeometry(o:ReturnType<typeof normalizeDossierChromeState>["shared"]){
   return !!o.headerDifferentFirstPage||!!o.headerContentOffsetYMm||(o.headerMode==="compact"?![4,12].includes(o.headerGapMm??12):(o.headerGapMm??12)!==12)||(o.headerHeightMm!=null&&o.headerHeightMm!==(o.headerMode==="compact"?4:o.headerTextLayout==="inline"?26:32));
 }
@@ -868,11 +870,11 @@ function customContactHeader(o:ReturnType<typeof normalizeDossierChromeState>["s
 }
 export function needsStandaloneContactHeaders(project:any):boolean {
   const c=standaloneChromeState(project);
-  return c.sync?customContactHeader(c.shared)||customFooterGeometry(c.shared):customContactHeader(c.cv)||customContactHeader(c.letter)||customFooterGeometry(c.cv)||customFooterGeometry(c.letter);
+  return !!normalizeDossierPageMarginsState(project.pageMargins).cv || project.cv?.portableState?.continuationTopMarginMm!=null || project.cv?.portableState?.continuationGapMm!=null || (c.sync?customContactHeader(c.shared)||customFooterGeometry(c.shared):customContactHeader(c.cv)||customContactHeader(c.letter)||customFooterGeometry(c.cv)||customFooterGeometry(c.letter));
 }
-function projectCustomContactHeader(part:DocumentPart,opening:any,witnesses:(ContactHeaderBox|null)[]|undefined) {
+function projectCustomContactHeader(part:DocumentPart,opening:any,witnesses:(ContactHeaderBox|null)[]|undefined,force=false) {
   const o=opening.chrome;
-  if(!witnesses?.length||!customContactHeader(o)||opening.chromeContent.headerTitle||opening.chromeContent.headerText)return;
+  if(!witnesses?.length||(!customContactHeader(o)&&!force)||opening.chromeContent.headerTitle||opening.chromeContent.headerText)return;
   const strip=(value:string)=>value.replace(/\s+/g,"");
   const txt=(row:Paragraph)=>row.runs.map(r=>r.text).join("");
   const separator={dot:" · ",icons:" · ",slash:" / ",pipe:" | ",space:"   "}[o.headerInlineSeparator as "dot"|"icons"|"slash"|"pipe"|"space"]??" · ";
@@ -1093,6 +1095,109 @@ function projectMeasuredChromeDetails(native:DocumentPart,opening:any,headers:(F
   }
   return changed;
 }
+/** Create editable Word sections only at the observed whole-rubric/row
+ * boundaries. The saved data is not rewritten, and no screenshot owns text. */
+function projectMeasuredCvMargins(part:DocumentPart,flow:CvMeasuredFlow){
+  if(!flow.length||!flow.every(p=>p.main))return false;
+  const fail=()=>{throw Error("Die gewählten Folgeseitenränder lassen sich bei dieser Rubrik nicht sicher in Word abbilden. Nutze PDF oder wähle einen kleineren Abstand.");};
+  const n=flow.length,normalized=(s:string)=>s.replace(/\s+/g," ").trim();
+  const semanticSignature=(blocks:DocBlock[])=>walkBlocks(blocks).flatMap(b=>
+    b.kind==="paragraph"&&b.runs.some(r=>r.text.trim())?[b.id+"\t"+b.runs.map(r=>r.text).join("")]:
+    b.kind==="image"?[b.id+"\timage"]:[]).sort().join("\n");
+  const originalContent=semanticSignature(part.blocks);
+  const verify=()=>{if(originalContent!==semanticSignature(part.blocks))return fail();return true;};
+  const margin=(i:number)=>{const m=flow[i].main!;return {leftMm:m.left,rightMm:m.right,topMm:m.top,bottomMm:m.bottom};};
+  const split=(blocks:DocBlock[],story:"main"|"side"):DocBlock[][]=>{
+    const out=Array.from({length:n},()=>[] as DocBlock[]);
+    for(const block of blocks){
+      if(block.kind==="page-break"||block.id==="cv.firstPageLead")continue;
+      if(block.kind==="table"&&/^cv\.sidebar\.(main|side)-story(?:\.continuation)?$/.test(block.id)){
+        const row=block.rows[0];if(!row||row.cells.length!==1)return fail();
+        split(row.cells[0],story).forEach((items,i)=>{if(items.length)out[i].push({...block,id:i?block.id+".margin."+i:block.id,rows:[{...row,cells:[items]}]});});
+        continue;
+      }
+      if(block.kind!=="section"){out[0].push(block);continue;}
+      const key=block.id.replace(/^cv\.section\./,"");
+      const appearances=flow.map((p,i)=>({i,r:p[story]?.rubrics.find(r=>r.key===key)})).filter(x=>x.r);
+      if(!appearances.length){
+        if(key==="person"||key==="kontakt"){out[0].push(block);continue;}
+        // Empty/hidden sections can carry no semantic text.
+        if(walkBlocks([block]).some(p=>p.kind==="paragraph"&&p.runs.some(r=>r.text.trim())))return fail();
+        out[0].push(block);continue;
+      }
+      if(appearances.length===1){out[appearances[0].i].push({...block,startPage:1});continue;}
+      const observed=appearances.flatMap(({i,r})=>r!.rows.map(row=>({...row,page:i})));
+      if(!["schule","erfahrung"].includes(key)||block.blocks.length!==observed.length||
+        observed.some((row,i)=>row.index!==i||!walkBlocks([block.blocks[i]]).some(p=>p.kind==="paragraph"&&p.id.endsWith(".title")&&normalized(p.runs.map(r=>r.text).join(""))===normalized(row.title))))return fail();
+      for(const {i} of appearances){
+        const children=block.blocks.filter((_,j)=>observed[j].page===i);
+        if(children.length)out[i].push({...block,id:i===appearances[0].i?block.id:block.id+".margin."+i,heading:i===appearances[0].i?block.heading:undefined,startPage:1,blocks:children});
+      }
+    }
+    return out;
+  };
+  if(part.layout.mode==="classic"){
+    const first=margin(0);
+    // Existing native title/grid uses the same physical A4 body inset.
+    part.page.margins={top:first.topMm!,left:first.leftMm,right:first.rightMm,bottom:first.bottomMm!};
+    // The portrait's editable contact grid may have been constructed using
+    // the old template insets. Reflow the grid into the measured new width;
+    // retain the rail and all fields rather than overflow the physical page.
+    const width=210-first.leftMm-first.rightMm;
+    for(const block of walkBlocks(part.blocks)){
+      if(block.kind!=="table"||block.position||!["cv.person.contact","cv.person.details"].includes(block.id)||!block.widthMm)continue;
+      const available=width-(block.indentMm??0);
+      if(available<30)return fail();
+      if(block.widthMm>available)block.widthMm=available;
+    }
+    if(n>1){
+      const pages=split(part.blocks,"main");
+      if(pages.some(p=>!p.length))return fail();
+      part.blocks=pages.flatMap((items,i)=>i?[{kind:"page-break" as const,id:"cv.margin.page."+(i+1),pageBreakBefore:true,continuationMargin:margin(i)},...items]:items);
+      delete part.layout.pagination;
+    }
+    return verify();
+  }
+  if(part.layout.mode!=="sidebar")return fail();
+  if(n===1)return true;
+  const table=part.blocks.find(b=>b.kind==="table"&&b.id==="cv.sidebar");
+  if(table?.kind!=="table"||table.rows.length!==1)return fail();
+  const row=table.rows[0],sideIndex=part.layout.side==="right"?2:0,mainIndex=2-sideIndex;
+  const following=part.blocks.filter(b=>b.kind==="table"&&b.id==="cv.sidebar.continuation");
+  // The existing explicit page-two model already owns actual semantic
+  // sections in another table. Include both stories before re-partitioning.
+  // Otherwise a page-margin edit could silently discard assigned rubrics.
+  const combined=(index:number)=>{
+    const children=[...row.cells[index]];
+    for(const next of following){
+      if(next.kind!=="table"||next.rows.length!==1||next.rows[0].cells.length!==row.cells.length)return fail();
+      for(const child of next.rows[0].cells[index]){
+        if(child.kind==="table"&&/\.continuation$/.test(child.id)){
+          const prior=children.find(b=>b.kind==="table"&&b.id===child.id.replace(/\.continuation$/,""));
+          if(prior?.kind==="table"&&prior.rows.length===1&&child.rows.length===1&&prior.rows[0].cells.length===1&&child.rows[0].cells.length===1){
+            prior.rows[0].cells[0]=[...prior.rows[0].cells[0],...child.rows[0].cells[0]];continue;
+          }
+        }
+        children.push(child);
+      }
+    }
+    return children;
+  };
+  const sides=split(combined(sideIndex),"side"),mains=split(combined(mainIndex),"main");
+  const firstTop=flow[0].main!.top;
+  const pages=Array.from({length:n},(_,i)=>{
+    const cells=[...row.cells];cells[sideIndex]=sides[i];cells[mainIndex]=mains[i];
+    if(!cells.some(c=>c.length))return fail();
+    return {...table,id:i?"cv.sidebar.margin."+i:table.id,...(i?{bodyBoundary:undefined,bodyBoundaryLeadByCellMm:undefined,columnRounding:undefined}:{}),rows:[{...row,cells}]};
+  });
+  const base=part.page.margins;
+  const seams=pages.flatMap((p,i)=>i?[{kind:"page-break" as const,id:"cv.sidebar.margin.page."+(i+1),pageBreakBefore:true,
+    continuationMargin:{leftMm:base.left,rightMm:base.right,topMm:Math.max(0,base.top+flow[i].main!.top-firstTop),bottomMm:Math.max(0,flow[i].main!.bottom)}},p]:[p]);
+  const index=part.blocks.indexOf(table);part.blocks=[...part.blocks.slice(0,index).filter(b=>b.kind!=="page-break"),...seams,
+    ...part.blocks.slice(index+1).filter(b=>b.kind!=="page-break"&&!(b.kind==="table"&&b.id.startsWith("cv.sidebar.continuation")))];
+  delete part.layout.pagination;
+  return verify();
+}
 export function needsStandaloneLetterRoleFlow(project:any):boolean {
   const d=project?.letter?.design;if(!d)return false;
   const c=normalizeDossierChromeState(project.chrome ?? dossierChromeStateFromLegacyLetter(project.letter));
@@ -1100,7 +1205,8 @@ export function needsStandaloneLetterRoleFlow(project:any):boolean {
   return !project.letter.data?.images?.length && !d.freeElements?.items?.length && (
     [d.senderTypography,d.recipientTypography,d.subjectTypography,d.bodyFont,d.bodyFontSizePt,d.dateFont,d.dateFontSizePt,d.attachmentsFont,d.attachmentsFontSizePt].some(v=>v!=null)||
     [d.senderAlign,d.recipientAlign,d.dateAlign].includes("right")||
-    [d.ruleAfterSender,d.ruleAfterRecipient,d.ruleAfterSubject].some(Boolean)||!!scope.letterRecipientOffsetYMm||customHeaderGeometry(scope)||customContactHeader(scope)||customFooterGeometry(scope)||!!d.chromeContent?.headerTitleEnabled||!!d.chromeContent?.headerTextEnabled
+    [d.ruleAfterSender,d.ruleAfterRecipient,d.ruleAfterSubject].some(Boolean)||!!scope.letterRecipientOffsetYMm||customHeaderGeometry(scope)||customContactHeader(scope)||customFooterGeometry(scope)||!!d.chromeContent?.headerTitleEnabled||!!d.chromeContent?.headerTextEnabled||
+    !!normalizeDossierPageMarginsState(project.pageMargins).letter||d.continuationTopMarginMm!=null
   );
 }
 export async function renderModernSidebarProbe(project: Parameters<typeof modernSidebarProbeSnapshot>[0],studioRail?:{topMm:number;heightMm:number},part?:DocumentPart["id"],explicitContinuation?:{key?:string;inkTopMm?:number;natural?:true},letterColumns?:{count:number;strings:string[];gapMm:number}[],letterRoleWitness?:LetterRoleWitness,contactHeaderWitness?:ContactHeaderWitness,footerWitness?:FooterWitness) {
@@ -1108,6 +1214,15 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   // When the genuine Web page witness shows one sheet, "no header from
   // page 2" must not disturb the already calibrated first-page native flow.
   // Retain a separate empty continuation story for future editing in Word.
+  const explicitCvTop=millimetres(project.cv?.portableState?.continuationTopMarginMm??project.cv?.portableState?.continuationGapMm);
+  const originalCvMargins=normalizeDossierPageMarginsState(project.pageMargins).cv;
+  const explicitLetterTop=millimetres(project.letter?.design?.continuationTopMarginMm);
+  const originalLetterMargins=normalizeDossierPageMarginsState(project.pageMargins).letter;
+  const projectCvFlow=part!=="letter"&&part!=="cover"&&!!(originalCvMargins||explicitCvTop!==undefined)&&!!contactHeaderWitness?.cvFlow?.length;
+  if(projectCvFlow&&explicitCvTop!==undefined){
+    const portableState={...project.cv.portableState,continuationTopMarginMm:null};delete portableState.continuationGapMm;
+    project={...project,cv:{...project.cv,portableState}};
+  }
   const savedChrome=standaloneChromeState(project),scopes=(part==="cover"?[]:part?[part]:["cv","letter"]) as ("cv"|"letter")[];
   const oneSheetNone=scopes.filter(scope=>{
     const o=savedChrome.sync?savedChrome.shared:savedChrome[scope];
@@ -2816,7 +2931,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       if (canGroup && !calibratePortrait) groupNativeContactRows(cv,opening,24);
     }
     if (useAuthoredWidth) matchNativeCitrusCvPaint(cv,surface);
-    const stockBody=useAuthoredWidth && (cvDesign.bodyScale ?? 1)===1 &&
+    const stockBody=surface && (useAuthoredWidth||projectCvFlow) && (cvDesign.bodyScale ?? 1)===1 &&
         (cvDesign.headingScale ?? 1)===1 &&
         cvDesign.sectionTitleFontSizePx===undefined && cvDesign.sectionTitleMarginBottomPx===undefined &&
         source.settings.cvSectionGapMm===undefined && !Object.keys(source.cv.elementStyles ?? {}).length &&
@@ -2874,7 +2989,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     const personal=cv.blocks.find(block=>block.kind==="section" && block.id==="cv.section.person");
     if (photo?.kind==="image" && personal?.kind==="section" &&
         (photo.placement==="left" || photo.placement==="right")) {
-      if (useAuthoredWidth && normalizeCvPhotoPlacement(source.settings.cvPhotoPlacement).mode==="auto") {
+      if ((useAuthoredWidth||projectCvFlow&&surface) && normalizeCvPhotoPlacement(source.settings.cvPhotoPlacement).mode==="auto") {
         photo.widthMm=surface.photo.width;
         // Preserve the shorter native vertical clearance; widen only the
         // horizontal gutter so the portrait cannot indent more body rows.
@@ -4078,7 +4193,8 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       // Separate the measured first/continuation body only at an actual paragraph
       // seam; otherwise a shared margin plus spacer double-counts the header.
       const footerScoped=letter.chrome.footerMode==="details"&&exactBody&&letterRoleWitness.length>1;
-      const separated=(!!letter.chrome.headerDifferentFirstPage||footerScoped)&&exactBody&&letterRoleWitness.length>1;
+      const marginScoped=(!!originalLetterMargins||explicitLetterTop!==undefined)&&exactBody&&letterRoleWitness.length>1;
+      const separated=(!!letter.chrome.headerDifferentFirstPage||footerScoped||marginScoped)&&exactBody&&letterRoleWitness.length>1;
       if(footerScoped)native.footerPageScoped=true;
       const initialTop=separated?origin:Math.min(origin,...letterRoleWitness.map(w=>w.region.y));
       native.page.margins={...native.page.margins,top:Math.max(0,initialTop-2.5),left,right,bottom:first.region.bottomMm??letter.geometry.content.bottom};
@@ -4163,8 +4279,8 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
         for(const [i,b] of body.entries()){
           if(i>0&&bodyWitness[i].pageIndex!==bodyWitness[i-1].pageIndex){
             const pageIndex=bodyWitness[i].pageIndex;
-            const seam=footerScoped||separated&&pageIndex===1;
-            next.push({kind:"page-break",id:footerScoped?"letter.role.footer.page."+pageIndex:seam?"letter.role.page.2":"letter.role-page:"+pageIndex,pageBreakBefore:true,
+            const seam=footerScoped||marginScoped||separated&&pageIndex===1;
+            next.push({kind:"page-break",id:footerScoped?"letter.role.footer.page."+pageIndex:marginScoped?"letter.margin.page."+(pageIndex+1):seam?"letter.role.page.2":"letter.role-page:"+pageIndex,pageBreakBefore:true,
               ...(seam?{continuationMargin:{leftMm:left,rightMm:right,topMm:Math.max(0,letterRoleWitness[pageIndex].region.y-2.5),bottomMm:letterRoleWitness[pageIndex].region.bottomMm??letter.geometry.content.bottom}}:{})});
             if(!separated)addSpace("letter.role-continuation-gap:"+i,Math.max(0,letterRoleWitness[pageIndex].region.y-initialTop));
           }
@@ -4185,7 +4301,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   if(contactHeaderWitness){
     const opening=chromeOpening;
     if((!part||part==="cv")&&opening){
-      projectCustomContactHeader(model.cv,opening,contactHeaderWitness.cv);
+      projectCustomContactHeader(model.cv,opening,contactHeaderWitness.cv,projectCvFlow);
       // Word expands a small recurring top margin to fit the opening header.
       // The first-only lead must not reserve that same physical height twice.
       const first=contactHeaderWitness.cv?.[0],native=model.cv;
@@ -4208,7 +4324,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
         // been measured and is now page-anchored. Use the authored body origin.
         native.page.margins.top=classic.mainText.topMm;
       }
-      if((customHeaderGeometry(opening.chrome)||customFooterGeometry(opening.chrome))&&native.layout.mode==="classic"&&classic&&"mainText" in classic&&!native.blocks.some(b=>b.kind==="page-break"&&b.continuationMargin)){
+      if(!projectCvFlow&&(customHeaderGeometry(opening.chrome)||customFooterGeometry(opening.chrome))&&native.layout.mode==="classic"&&classic&&"mainText" in classic&&!native.blocks.some(b=>b.kind==="page-break"&&b.continuationMargin)){
         const seam=contactHeaderWitness.cvSeam;
         const blockIndex=seam?native.blocks.findIndex(b=>b.kind==="section"&&b.id==="cv.section."+seam.key):-1;
         const section=native.blocks[blockIndex];
@@ -4271,7 +4387,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
         matchNativePlainStationeryPaint(model.letter,letter,true,true);
         if(letterRoleWitness?.some(w=>w.boxes.footer)){model.letter.footer=foot;if(firstFoot)model.letter.firstFooter=firstFoot;}
       }
-      projectCustomContactHeader(model.letter,letter,contactHeaderWitness.letter);
+      projectCustomContactHeader(model.letter,letter,contactHeaderWitness.letter,!!originalLetterMargins||explicitLetterTop!==undefined);
     }
   }
   if((!part||part==="letter")&&letter?.design.template==="citrus"&&(letter.chrome.headerDifferentFirstPage||customFooterGeometry(letter.chrome))&&!letter.chrome.headerBackgroundColor){
@@ -4409,6 +4525,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       model.cv.page.margins.bottom=Math.max(model.cv.page.margins.bottom,Math.min(model.cv.page.margins.bottom+12,desired));
     }
   }
+  if(projectCvFlow&&contactHeaderWitness?.cvFlow)footerMeasured=projectMeasuredCvMargins(model.cv,contactHeaderWitness.cvFlow)||footerMeasured;
   const blob = await renderDossierDocx(model, {
     ...(part ? {part} : {}),
     allowUnacceptedModelIssues:sharedSidebar || sharedLetter || !!coverMetrics || citrusRubricRules || briefRubricRules || footerMeasured,
@@ -4746,6 +4863,8 @@ export function modernAuthoredCv(project: Parameters<typeof modernSidebarProbeSn
       Object.assign(result.mainText,{bottom:result.mainText.bottomMm});
       result.rail.padding.bottom=Math.max(result.rail.padding.bottom,reserve);
     }
+    if(savedMargins.cv||state?.continuationTopMarginMm!=null||state?.continuationGapMm!=null)
+      Object.assign(result.mainText,{bottom:result.mainText.bottomMm});
     return result;
   };
   return {
@@ -4787,7 +4906,7 @@ export function modernAuthoredCv(project: Parameters<typeof modernSidebarProbeSn
 }
 
 import {NEON_INTERIOR} from "../../src/lib/neon-interior";
-import {letterPageGeometry,visibleLetterAttachments} from "../../src/components/letter/layout-system";
+import {letterPageGeometry,visibleLetterAttachments,letterDefaultPageMargins,letterSafePageMarginMinimums} from "../../src/components/letter/layout-system";
 import {letterRichHtml,resetLetterRichTypography,sanitizeLetterRichHtml,richHtmlToPlainText,plainTextToRichHtml} from "../../src/components/letter/rich-text";
 import {usesCompleteLetterFlow,usesCompleteLetterEditor,completeLetterEditorValue} from "../../src/components/letter/complete-body";
 // The standalone editor uses the same persisted representation and whitelist
@@ -4897,6 +5016,60 @@ export function transferStandaloneLetter(project:any,requested:string[]) {
   return next;
 }
 /** Apply Main's sync-aware stationery patch without touching Main's store. */
+/** Main's physical page-margin defaults and minima, without the React or
+ * global localStorage state. The portable project is the only authority. */
+export function standalonePageMarginSettings(project:any,scope:"cv"|"letter"){
+  const cv=cvPdfDocumentFromSaved(project.cv),letter=letterPdfDocumentFromSaved(project.letter);
+  const chrome=resolveDossierChromeSnapshot({cv,letter,cover:coverPdfDocumentFromSaved(project.cover)},standaloneChromeState(project))[scope].options;
+  const margins=normalizeDossierPageMarginsState(project.pageMargins)[scope]??null;
+  const clamp=(defaults:any,minimums:any)=>clampDossierPageMarginsToMinimums(defaults,minimums)??defaults;
+  if(scope==="cv"&&cv){
+    const raw=project.cv.portableState??{},choice=raw.layout??defaultCvLayoutForTemplate(cv.design.template);
+    const layout=choice==="modern"||choice==="executive"?"modern":"classic",frame=cvFrameFor(cv.design.template),pct=cv.design.sidebarPct;
+    const minimums={...cvSafePageMarginMinimums(frame,0,layout,pct,chrome),bottom:1};
+    const defaults=clamp({...cvDefaultPageMargins(frame,0,layout,pct,chrome),bottom:1},minimums);
+    const values=margins?clamp(margins,minimums):defaults;
+    const continuation=millimetres(raw.continuationTopMarginMm??raw.continuationGapMm)??null;
+    const context={pageMargins:margins,continuationTopMarginMm:continuation};
+    const geometry=cvContentBox(frame,0,layout,pct,chrome,context);
+    const continuationDefault=cvContentBox(frame,1,layout,pct,chrome,{pageMargins:margins,continuationTopMarginMm:null}).top;
+    const effectiveTop=cvContentBox(frame,1,layout,pct,chrome,context).top;
+    return {scope,defaults,minimums,values,custom:!!margins,continuation,continuationDefault,effectiveTop,geometry};
+  }
+  if(scope==="letter"&&letter){
+    const design={...letter.design,colors:dossierInteriorColors(letter.design.template,letter.design.colors)},context={chromeOptions:chrome,pageMargins:margins};
+    const minimums={...letterSafePageMarginMinimums(letter.data,design,context),bottom:1};
+    const defaults=clamp(letterDefaultPageMargins(letter.data,design,context),minimums);
+    const values=margins?clamp(margins,minimums):defaults;
+    const continuation=millimetres(design.continuationTopMarginMm)??null;
+    const continuationDefault=letterPageGeometry(letter.data,{...design,continuationTopMarginMm:null},{...context,pageIndex:1}).content.top;
+    const effectiveTop=letterPageGeometry(letter.data,design,{...context,pageIndex:1}).content.top;
+    const geometry=letterPageGeometry(letter.data,design,context).content;
+    return {scope,defaults,minimums,values,custom:!!margins,continuation,continuationDefault,effectiveTop,geometry};
+  }
+  return null;
+}
+export function patchStandalonePageMargin(project:any,scope:"cv"|"letter",side:"top"|"right"|"bottom"|"left",raw:number){
+  const state=standalonePageMarginSettings(project,scope);
+  if(!state||!Number.isFinite(raw)||(scope==="cv"&&side==="bottom"))return project;
+  const max=state.minimums[side]>80?120:80;
+  const values=clampDossierPageMarginsToMinimums({...state.values,[side]:Math.min(max,raw)},state.minimums);
+  return values?{...project,pageMargins:{...project.pageMargins,[scope]:values}}:project;
+}
+export function resetStandalonePageMargins(project:any,scope:"cv"|"letter"){
+  const pageMargins={...project.pageMargins};delete pageMargins[scope];return {...project,pageMargins};
+}
+export function patchStandaloneContinuationMargin(project:any,scope:"cv"|"letter",value:number|null){
+  const next=value===null?null:Math.max(0,Math.min(120,Math.round(value*2)/2));
+  if(next!==null&&!Number.isFinite(next))return project;
+  if(scope==="cv"){
+    const portableState={...project.cv.portableState,continuationTopMarginMm:next};
+    // Remove the legacy alias on reset; otherwise it would reappear through ??.
+    delete portableState.continuationGapMm;
+    return {...project,cv:{...project.cv,portableState}};
+  }
+  return {...project,letter:{...project.letter,design:{...project.letter.design,continuationTopMarginMm:next}}};
+}
 export function standaloneChromeState(project:any) {
   return normalizeDossierChromeState(project.chrome ?? dossierChromeStateFromLegacyLetter(project.letter));
 }
@@ -5229,8 +5402,8 @@ export function modernAuthoredLetter(project: Parameters<typeof modernSidebarPro
       opacity:(motif.opacity??1)*normalizeLetterMotifOpacity(design.bgOpacity),
       color:motif.fillSlot ? design.colors[motif.fillSlot] : motif.fillColor,
     })) : [],
-    citrusContactLeft:template==="diagonal" ? 34 : template==="edge" ? 32 : forestArt ? 34 : kolumneArt ? 28 : monoLuxeArt ? 27 : normalizeDossierPageMarginsState(project.pageMargins).letter?.left ?? 24,
-    citrusContactRight:template==="diagonal" ? 24 : prismChrome ? 46 : edgeChrome ? 23 : galleryChrome ? 20 : petrolChrome ? 22 : forestArt || kolumneArt ? 23 : monoLuxeArt ? 27 : 53,
+    citrusContactLeft:normalizeDossierPageMarginsState(project.pageMargins).letter?.left??(template==="diagonal" ? 34 : template==="edge" ? 32 : forestArt ? 34 : kolumneArt ? 28 : monoLuxeArt ? 27 : 24),
+    citrusContactRight:normalizeDossierPageMarginsState(project.pageMargins).letter?.right??(template==="diagonal" ? 24 : prismChrome ? 46 : edgeChrome ? 23 : galleryChrome ? 20 : petrolChrome ? 22 : forestArt || kolumneArt ? 23 : monoLuxeArt ? 27 : 53),
     citrusChrome:template==="citrus" && chrome.resolvedPalette?.template==="citrus"
       ? {scope:"letter",...dossierChromePaintSlots("citrus",chrome.resolvedPalette.colors),
           softHead:{...CITRUS_LETTER_HEAD,
@@ -5305,8 +5478,8 @@ export function supportedAuthoredCv(project: Parameters<typeof modernSidebarProb
       if (template==="edge") return {leftMm:17,widthMm:176,topMm:mode==="none" ? 24 : compactTop,bottom:5};
       return {leftMm:20,widthMm:154,topMm:mode==="none" ? 17 : compactTop,bottom:mode==="compact" ? 18 : 5};
     }
-    const leftMm=template==="sunrise" && !saved.cv ? 17 : warmOpening ? 22 : (insetClassic || citrusOpening) ? 20 : box.left;
-    return {leftMm,widthMm:210-leftMm-(template==="sunrise" && !saved.cv ? 17 : warmOpening ? 22 : (insetClassic || citrusOpening) ? 20 : box.right),topMm:template==="terracotta" && !saved.cv && effectiveDossierHeaderModeForOptions(chrome,index)==="compact" ? box.top-0.45 : box.top,bottom:citrusOpening ? 15 : box.bottom};
+    const leftMm=template==="sunrise" && !saved.cv ? 17 : warmOpening ? 22 : (insetClassic || citrusOpening&&!saved.cv) ? 20 : box.left;
+    return {leftMm,widthMm:210-leftMm-(template==="sunrise" && !saved.cv ? 17 : warmOpening ? 22 : (insetClassic || citrusOpening&&!saved.cv) ? 20 : box.right),topMm:template==="terracotta" && !saved.cv && effectiveDossierHeaderModeForOptions(chrome,index)==="compact" ? box.top-0.45 : box.top,bottom:citrusOpening ? 15 : box.bottom};
   };
   const cvBox=(index:number)=>{
     const box=originalCvBox(index);
@@ -5679,7 +5852,7 @@ export function supportedAuthoredCv(project: Parameters<typeof modernSidebarProb
     footerInk:chrome.footerTextColor ?? (chrome.footerBackgroundColor?onColorRoles(footer,chrome.footerGradientColor??footer).ink:undefined) ?? edelSlots?.ink ?? gallerySlots?.ink ?? onColorRoles(footer).ink,
     headerHeight:dossierHeaderVisualHeightMmForOptions(chrome,index),
     reducedContact:hasReducedContinuationHeader(chrome,index),
-    citrusContactLeft:template==="monoLuxe" ? 27 : forestArt(index) ? 38 : diagonalMotifs ? 34 : edgeSlots ? 32 : saved.cv?.left ?? 24,citrusContactRight:template==="monoLuxe" ? 27 : diagonalMotifs ? 24 : saved.cv?.right ?? (edgeSlots ? 23 : gallerySlots ? 40 : prismChrome ? 46 : 23),
+    citrusContactLeft:saved.cv?.left??(template==="monoLuxe" ? 27 : forestArt(index) ? 38 : diagonalMotifs ? 34 : edgeSlots ? 32 : 24),citrusContactRight:saved.cv?.right??(template==="monoLuxe" ? 27 : diagonalMotifs ? 24 : edgeSlots ? 23 : gallerySlots ? 40 : prismChrome ? 46 : 23),
     geometry:{
       effectiveHeaderMode:effectiveDossierHeaderModeForOptions(chrome,index),
       effectiveFooterMode:chrome.footerMode,

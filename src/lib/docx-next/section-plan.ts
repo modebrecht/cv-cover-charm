@@ -29,6 +29,16 @@ export function planPartSections(part: DocumentPart): PlannedSection[] {
       ...(i<seams.length?{compactSectionEnd:true}:{finalFooter:true}),
     }));
   }
+  if(seams.length&&seams.every(({b})=>/^(?:cv\.margin\.page\.|cv\.sidebar\.margin\.page\.|letter\.margin\.page\.)/.test(b.id))){
+    const kind=part.id==="letter"?"letter.margin.page.":part.layout.mode==="sidebar"?"cv.sidebar.margin.page.":"cv.margin.page.";
+    if(part.id==="cover"||seams.some(({b,index},i)=>!b.id.startsWith(kind)||!b.pageBreakBefore||index<1||index>=part.blocks.length-1||
+      (i>0&&index<=seams[i-1].index+1)||![b.continuationMargin!.leftMm,b.continuationMargin!.rightMm,b.continuationMargin!.topMm,b.continuationMargin!.bottomMm].every(n=>typeof n==="number"&&Number.isFinite(n)&&n>=0&&n<=160)||
+      b.continuationMargin!.leftMm+b.continuationMargin!.rightMm>part.page.widthMm-30)||
+      walkBlocks(part.blocks).some(b=>b.kind==="column-flow")||walkBlocks(part.blocks).filter(b=>b.kind==="page-break").length!==seams.length)
+      throw Error("DOCX Next invalid measured page-margin sections.");
+    return Array.from({length:seams.length+1},(_,i):PlannedSection=>({id:part.id+".margin-flow:"+i,blocks:part.blocks.slice(i?seams[i-1].index+1:0,i<seams.length?seams[i].index:part.blocks.length),columns:{count:1,gapMm:0},logicalStart:i===0,breakBefore:"nextPage",
+      ...(i?{continuationMargin:seams[i-1].b.continuationMargin,continuationLead:true}:{}),...(i<seams.length?{compactSectionEnd:true}:{})}));
+  }
   if(seams.length) {
     const [{b,index}]=seams;
     const margin=b.continuationMargin!;

@@ -124,7 +124,7 @@ function refreshPreview() {
   try {
     letterModel=letterLayout?.(selected);
     const details=letterModel?.chrome.footerMode==="details";
-    continuation=(letterModel?.chrome.headerDifferentFirstPage||details)?letterLayout?.(selected,1):null;
+    continuation=(letterModel?.chrome.headerDifferentFirstPage||details||selected?.letter?.design?.continuationTopMarginMm!=null)?letterLayout?.(selected,1):null;
     if(details){earlyOpening=letterLayout?.(selected,0,false);earlyContinuation=letterLayout?.(selected,1,false);}
   }
   catch { announce("Das gespeicherte Brieflayout konnte nicht übernommen werden."); }
@@ -133,6 +133,7 @@ function refreshPreview() {
     (!standaloneClassicCv(selected?.cv?.design?.template,selected?.cv?.portableState?.layout) || !!cvModel) &&
     templateSupported("letter",selected?.letter?.design?.template);
   const count = renderDocuments(preview,selected,coverModel,cvModel,letterModel,continuation,earlyOpening,earlyContinuation) || 0;
+  for(const card of document.querySelectorAll("[data-standalone-page-margins]"))card.syncMarginValues?.();
   cvPagesNote.hidden=true;
   const cvSheet=preview.querySelector('[data-document="cv"][data-cv-continuation]');
   if (cvSheet) paginateVisibleModernCv(cvSheet).catch(() => {
@@ -1234,6 +1235,7 @@ function drawCvDesign(panel,restoreTemplateFocus=false) {
     drawTypography(panel,"cv",module,drawCvDesign);
     drawCvDetailedTypography(panel,module,drawCvDesign);
     drawDossierChrome(panel,"cv",module);
+    drawPageMargins(panel,"cv",module);
     restoreScroll();
   }).catch(()=>{templates.textContent="Vorlagen konnten nicht geladen werden.";});
   const layout=designCard(panel,"Layout","cv-layout-options");
@@ -1632,6 +1634,65 @@ function drawDossierChrome(panel,scope,module) {
   redraw();
 }
 
+function drawPageMargins(panel,scope,module){
+  const card=designCard(panel,"Seitenränder & Abstände",scope+"-page-margins");
+  card.parentElement.open=false;card.dataset.standalonePageMargins=scope;
+  const summary=card.parentElement.querySelector("summary"),badge=document.createElement("small");badge.className="margin-state-badge";summary.append(badge);
+  const grid=document.createElement("div");grid.className="margin-control-grid";card.append(grid);
+  const inputs={};
+  const save=(next,reason)=>{if(next===project)return;saveLocal(next,"Änderung im Browser gespeichert.",reason?{historyReason:reason}:{});refreshPreview();};
+  const state=()=>module.standalonePageMarginSettings(project,scope);
+  for(const [side,label] of [["top","Oben"],["right","Rechts"],["bottom","Unten"],["left","Links"]]){
+    const field=document.createElement("label"),cap=document.createElement("span"),row=document.createElement("span"),value=document.createElement("input"),unit=document.createElement("small");
+    field.className="margin-control-field";cap.textContent=label+(scope==="cv"&&side==="bottom"?" (fix)":"");
+    row.className="margin-number-input";value.type="number";value.step=.5;value.id=scope+"-page-margin-"+side;value.setAttribute("aria-label","Seitenrand "+label+" in Millimetern");
+    unit.textContent="mm";row.append(value,unit);field.append(cap,row);grid.append(field);inputs[side]=value;
+    value.disabled=scope==="cv"&&side==="bottom";
+    const commit=()=>{const current=state();if(!current)return;const num=Number(value.value),raw=value.value.trim();
+      if(!raw||!Number.isFinite(num)||num===current.values[side]){value.value=current.values[side];return;}
+      save(module.patchStandalonePageMargin(project,scope,side,num),"Vor Seitenrandänderung");card.syncMarginValues?.(true);
+    };
+    value.addEventListener("blur",commit);value.addEventListener("keydown",e=>{
+      if(e.key==="Enter"){e.preventDefault();value.blur();}
+      if(e.key==="Escape"){e.preventDefault();value.value=state()?.values[side]??"";value.blur();}
+    });
+  }
+  const sketch=document.createElement("div"),paper=document.createElement("div"),body=document.createElement("div"),legend=document.createElement("small");
+  sketch.className="margin-diagram";paper.className="margin-diagram-paper";body.className="margin-diagram-body";body.setAttribute("aria-hidden","true");paper.append(body);sketch.append(paper,legend);legend.textContent="Tatsächlicher Inhaltsbereich inklusive geschützter Kopf- und Fusszeile.";card.append(sketch);
+  const note=document.createElement("small");note.className="muted";note.textContent=scope==="cv"?"Der untere CV-Seitenrand ist fest auf 1 mm gesetzt. Header- und Footer-Abstände bleiben separat geschützt.":"Der Standard unten ist 1 mm. Footer-Abstand und Vorlagenschutz werden separat berücksichtigt.";card.append(note);
+  const reset=document.createElement("button");reset.type="button";reset.className="design-reset";reset.id=scope+"-page-margin-reset";reset.textContent="Vorlage wiederherstellen";
+  reset.addEventListener("click",()=>{save(module.resetStandalonePageMargins(project,scope),"Vor Seitenrand-Reset");card.syncMarginValues?.(true);});card.append(reset);
+  const cont=document.createElement("div");cont.className="chrome-option-subblock";card.append(cont);
+  const rangeLabel=document.createElement("label"),range=document.createElement("input"),contHint=document.createElement("small"),contReset=document.createElement("button"),effective=document.createElement("small");
+  range.id=scope+"-continuation-top";range.type="range";range.min=0;range.max=120;range.step=.5;range.setAttribute("aria-label","Oberer Rand ab Seite 2");rangeLabel.htmlFor=range.id;
+  contHint.className=effective.className="muted";contHint.textContent="Abstand vom oberen Papierrand zum Inhalt ab Seite 2. Sichtbare Kopfzeilen und Vorlagenrahmen bleiben geschützt.";
+  contReset.type="button";contReset.className="design-reset";contReset.id=scope+"-continuation-top-reset";
+  range.addEventListener("input",()=>{save(module.patchStandaloneContinuationMargin(project,scope,Number(range.value)));card.syncMarginValues?.(true);});
+  contReset.addEventListener("click",()=>{save(module.patchStandaloneContinuationMargin(project,scope,null),"Vor Folgeseitenrand-Reset");card.syncMarginValues?.(true);});
+  cont.append(rangeLabel,range,contHint,effective,contReset);
+  // Existing controls remain only once in their established cards.
+  const jump=document.createElement("button");jump.type="button";jump.className="design-reset";
+  jump.textContent=scope==="cv"?"Zusätzlicher Abstand nach Header":"Firma / Lehrbetrieb – vertikale Position";
+  jump.addEventListener("click",()=>{const target=document.getElementById(scope==="cv"?"cv-chrome-header-gap":"letter-recipient-offset");if(!target)return;for(let p=target.parentElement;p&&p!==panel;p=p.parentElement)if(p.tagName==="DETAILS")p.open=true;target.focus({preventScroll:true});target.scrollIntoView({block:"nearest",behavior:"instant"});});cont.append(jump);
+  card.syncMarginValues=(force=false)=>{
+    const current=state();if(!current)return;
+    badge.textContent=current.custom?"Eigene Werte":"Vorlage";
+    for(const [side,input] of Object.entries(inputs)){
+      input.min=current.minimums[side];input.max=current.minimums[side]>80?120:80;
+      if(force||document.activeElement!==input)input.value=current.values[side];
+    }
+    reset.disabled=!current.custom;
+    const g=current.geometry;
+    Object.assign(body.style,{left:`${Math.max(0,g.left)/210*100}%`,right:`${Math.max(0,g.right)/210*100}%`,top:`${Math.max(0,g.top)/297*100}%`,bottom:`${Math.max(0,g.bottom)/297*100}%`});
+    legend.textContent=`Inhaltsbereich: ${Math.round(g.left*10)/10} / ${Math.round(g.top*10)/10} mm (links / oben).`;
+    const v=current.continuation??current.continuationDefault;range.value=v;rangeLabel.textContent="Oberer Rand ab Seite 2: "+Number(range.value).toFixed(Number(range.value)%1?1:0)+" mm";
+    effective.textContent=Math.abs(current.effectiveTop-v)>.05?"Geschützter Inhaltsbeginn: "+Math.round(current.effectiveTop*10)/10+" mm":"";
+    contReset.textContent=(current.continuation===null?"Standard aktiv: ":"Standard: ")+"gleicher Headerabstand ("+Math.round(current.continuationDefault*10)/10+" mm)";
+    contReset.disabled=current.continuation===null;
+  };
+  card.syncMarginValues(true);
+}
+
 function drawLetterDesign(panel) {
   const restoreScroll=captureDesignScroll(panel);
   const letter=project.letter;
@@ -1652,6 +1713,7 @@ function drawLetterDesign(panel) {
     drawTypography(panel,"letter",module,drawLetterDesign);
     drawLetterLayout(panel,module);
     drawDossierChrome(panel,"letter",module);
+    drawPageMargins(panel,"letter",module);
     refreshLetterTypeControls();
     restoreScroll();
   }).catch(()=>{pending.textContent="Gestaltung konnte nicht geladen werden.";});
