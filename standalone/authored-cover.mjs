@@ -33,12 +33,12 @@ export function paintAuthoredCover(page, model) {
     Object.assign(frame.style,{position:"absolute",inset:mm(10),border:mm(25.4/96)+" solid "+model.colors.ink,opacity:".15",pointerEvents:"none"});
     page.append(frame);
   }
-  if (model.template==="edel") {
+  if (["edel","edelDark"].includes(model.template)) {
     const frame=document.createElement("div");
-    frame.dataset.coverSurface="edel";
+    frame.dataset.coverSurface=model.template;
     frame.setAttribute("aria-hidden","true");
     Object.assign(frame.style,{position:"absolute",inset:"0",pointerEvents:"none"});
-    for (const [inset,width,opacity] of [[12,.6,.5],[15,.4,.25]]) {
+    for (const [inset,width,opacity] of (model.template==="edelDark" ? [[12,.6,.52],[15,.4,.28]] : [[12,.6,.5],[15,.4,.25]])) {
       const rail=document.createElement("div");
       Object.assign(rail.style,{position:"absolute",inset:mm(inset),border:mm(width*25.4/96)+" solid "+model.colors.accent,opacity:String(opacity)});
       frame.append(rail);
@@ -424,7 +424,7 @@ export function paintAuthoredCover(page, model) {
         if (photo && model.photoFrame) {
           const width=st.borderWidth ?? model.photoFrame.widthMm;
           const gap=model.photoFrame.gapMm;
-          if (width>0 && ["studio","neon","verlauf","verlauf2","verlauf3","klassisch","freundlich","edel","blockig","welle","pastell"].includes(model.template)) {
+          if (width>0 && ["studio","neon","verlauf","verlauf2","verlauf3","klassisch","freundlich","edel","edelDark","blockig","welle","pastell"].includes(model.template)) {
             // The direct PDF renderer drops outer box shadows. Draw the
             // accent ring as an actual border behind the clipped photo.
             const ring=document.createElement("div");
@@ -442,7 +442,7 @@ export function paintAuthoredCover(page, model) {
         } else if (st.borderWidth > 0) el.style.boxShadow = `0 0 0 ${mm(st.borderWidth)} ${st.borderColor}`;
       } else if (photo && model.initials && !src) {
         el.textContent = model.initials;
-        if (["studio","brief","serioes","human","warm2","horizon","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3","klassisch","freundlich","edel","blockig","welle","pastell"].includes(model.template) && st.borderWidth!==0)
+        if (["studio","brief","serioes","human","warm2","horizon","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3","klassisch","freundlich","edel","edelDark","blockig","welle","pastell"].includes(model.template) && st.borderWidth!==0)
           el.style.border=`${mm(25.4/96)} solid ${st.color}`;
         Object.assign(el.style,{
           display:"grid",placeItems:"center",color:st.color,backgroundColor:st.fill ?? "transparent",

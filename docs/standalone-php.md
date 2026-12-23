@@ -1440,3 +1440,11 @@ Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textposit
 - Prüfer: `test-studio-cv-reference.mjs`, `test-brief-cv.mjs` (Standard/Lang, Kontakt/Kompakt, optional `CV_STUDIO_COLORS=1`), `check-studio-cv-exports.py`.
 
 **111/117 nutzbare Teile (94,9 %), 37/39 Grunddossiers, 0/39 vollständig abgenommen.** Noch Edel Dark und Warm 3, danach Gesamtabnahme.
+
+### Edel Dark (edelDark): Titelblatt
+
+- Main-Geometrie mit vollflächigem Anthrazit, warmweissem Text, zwei goldenen Haarlinien bei 12/15 mm und rundem Foto bzw. Initialen. Originale Farbfelder und CSS-Rollen übernommen; native Word-Textstile aus derselben Rollenauflösung, nur auf der Exportkopie. Keine Änderung am gespeicherten Dossier.
+- Main-Web ↔ Standalone-Web: 64/64 Rahmenanker innerhalb 2 mm (max. 0,10 mm), Sans und Times, Foto/Initialen, 390/1280 px; acht Farbpositionen je Ansicht identisch. Web ↔ natives DOCX: 50/50 Textanker innerhalb 2 mm (max. 1,12 mm), Hintergrundfarben über Web/PDF/DOCX max. 1 RGB-Kanalwert; beide Goldlinien auch nach LibreOffice-Speichern und Wiederöffnen vorhanden. Alle vier Dossiers behalten drei Seiten und identische Textpositionen nach Wiederöffnen. Vergleichsmontage, Edel-/Studio-Titelblattregression und 14 Modultests bestanden. Word Desktop, weitere Gestaltungsvarianten und Gesamtabnahme offen.
+- Prüfer: `test-edel-dark-cover-reference.mjs`, `test-brief-cover.mjs` (Vorlage `edelDark`, Foto/Initialen, `CV_EDEL_TIMES=1`), `check-edel-dark-cover-exports.py`.
+
+**112/117 nutzbare Teile (95,7 %), 37/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Edel Dark Motivationsschreiben.
