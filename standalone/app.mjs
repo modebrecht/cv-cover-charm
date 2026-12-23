@@ -4,12 +4,13 @@ import {restoreDocumentHistory} from "./dossier-history.mjs";
 import {importDossierFiles,exportDossierZip} from "./dossier-archive.mjs";
 import {openDossierStore,newDossierId,photoForNewDossier} from "./local-dossiers.mjs";
 import {createLetterEditor} from "./letter-editor.mjs";
+import {letterAttachments,editLetterAttachments,attachmentDisplay,attachmentListStyle,letterAttachmentIds} from "./letter-attachments.mjs";
 import {coverTransferSource,transferToCover} from "./cover-transfer.mjs";
 import {cvRubrics,editCvRubric} from "./cv-rubrics.mjs";
 import {connectEditorView} from "./editor-view.mjs";
 import {connectHomeStack} from "./home-stack.mjs";
 import {templateSupported,standaloneClassicCv} from "./template-support.mjs";
-import {paginateVisibleModernLetter} from "./paginate-modern-letter.mjs";
+import {paginateVisibleModernLetter,measureLetterColumns} from "./paginate-modern-letter.mjs";
 import {createModernTextDocx,DOCX_MIME} from "./docx.mjs";
 import {paginateVisibleModernCv,measureStudioCvRail,measureExplicitCvContinuation} from "./paginate-modern-cv.mjs";
 import {renderDocuments} from "./document-view.mjs";
@@ -59,11 +60,11 @@ const schemas = [
     ...basicContact.slice(2).map(([label,key])=>[label,"person",key]),
     ["Geburtsort","person","geburtsort"],["Heimatort (Schweizer Staatsbürger)","person","heimatort"],
     ["Nationalität","person","nationalitaet"],["Dokumenttitel","titel"]]],
-  ["letter", "Motivationsschreiben", [["Absender","absenderName"],["Absenderadresse","absenderAdresse"],
-    ["Absender: PLZ und Ort","absenderPlzOrt"],["Absendertelefon","absenderTelefon"],["Absender-E-Mail","absenderEmail"],
-    ["Betrieb","empfaengerFirma"],["Ansprechperson","empfaengerName"],["Empfängeradresse","empfaengerAdresse"],
-    ["Empfänger: PLZ und Ort","empfaengerPlzOrt"],["Ort","ort"],["Datum","datum"],["Betreff","betreff"],
-    ["Anrede","anrede"],["Brieftext","text"],["Grussformel","gruss"],["Unterschrift","unterschrift"]]],
+  ["letter", "Motivationsschreiben", [["Titel / Betreff","betreff"],["Anrede","anrede"],["Brieftext","text"],
+    ["Ort","ort"],["Datum","datum"],["Grussformel","gruss"],["Unterschrift","unterschrift"],
+    ["Vorname und Nachname","absenderName"],["Adresse","absenderAdresse"],["PLZ und Ort","absenderPlzOrt"],
+    ["Telefon","absenderTelefon"],["E-Mail","absenderEmail"],["Lehrbetrieb","empfaengerFirma"],
+    ["Ansprechperson","empfaengerName"],["Adresse","empfaengerAdresse"],["PLZ und Ort","empfaengerPlzOrt"]]],
 ];
 const preview = document.querySelector("#preview");
 // Keep browser print's document order identical to the direct PDF and
@@ -136,11 +137,15 @@ function refreshPreview() {
   });
   const letterPagesNote = document.querySelector("#letter-pages-note");
   letterPagesNote.hidden = true;
+  const formLetterError=document.querySelector("#letter-form-page-error");
+  if(formLetterError){formLetterError.hidden=true;formLetterError.textContent="";}
   const letterSheet = preview.querySelector('.paper-letter-authored[data-document="letter"]');
   if (letterSheet) paginateVisibleModernLetter(letterSheet).catch(error => {
     if (letterSheet.parentElement !== preview) return;
     letterPagesNote.textContent = error.message + " Der Text bleibt unten vollständig sichtbar.";
     letterPagesNote.hidden = false;
+    const warning=document.querySelector("#letter-form-page-error");
+    if(warning){warning.textContent=letterPagesNote.textContent;warning.hidden=false;}
   });
   print.disabled = count === 0;
   docx.disabled = count === 0;
@@ -250,6 +255,22 @@ const announce = message => {
   status.textContent=message;
   status.classList.toggle("editor-status-quiet",/^(Änderung im Browser gespeichert|Foto im Browser gespeichert|Gespeichertes Dossier geladen|Dossier geöffnet|Leeres Modern-Dossier angelegt)/.test(message));
 };
+function syncLetterFormHints() {
+  const d=project?.letter?.data;if(!d)return;
+  const notice=document.querySelector("#letter-form-readiness"),selected=project;
+  if(notice)originalRenderer().then(module=>{
+    if(!notice.isConnected||selected!==project)return;
+    const readiness=module.standaloneLetterReadiness(project);
+    notice.hidden=readiness.readyToSend;
+    notice.textContent=readiness.readyToSend?"":"Noch nicht versandbereit: "+readiness.missing.join(", ")+". Du kannst den Entwurf weiterhin bearbeiten und speichern.";
+  }).catch(()=>{});
+  const filled=keys=>keys.filter(key=>typeof d[key]==="string"&&d[key].trim()).length;
+  const hints={person:`${filled(["absenderName","absenderAdresse","absenderPlzOrt","absenderTelefon","absenderEmail"])} / 5`,employer:`${filled(["empfaengerFirma","empfaengerName","empfaengerAdresse","empfaengerPlzOrt"])} / 4`,attachments:d.showBeilagen!==false?"angezeigt":"ausgeblendet"};
+  for(const [key,value] of Object.entries(hints)){
+    const hint=documents.querySelector('[data-letter-form-hint="'+key+'"]');
+    if(hint)hint.textContent=value;
+  }
+}
 function syncCoverFormHints() {
   const d=project?.cover?.data;if(!d)return;
   const filled=keys=>keys.filter(key=>typeof d[key]==="string"&&d[key].trim()).length;
@@ -261,7 +282,7 @@ function syncCoverFormHints() {
 }
 function saveLocal(next, message, historyOptions={}) {
   project = next;
-  syncCoverFormHints();
+  syncCoverFormHints();syncLetterFormHints();
   const sequence=++saveSequence,notice=announcementVersion;
   if(!dossierStore) {
     try {
@@ -582,9 +603,16 @@ function coverVisibility(key, checked) {
   label.append(control,"Auf Titelblatt anzeigen");
   return label;
 }
-function renderCoverAttachments() {
+function renderCoverAttachments(part="cover") {
+  const letter=part==="letter";
+  const rows=()=>letter?letterAttachments(project):coverAttachments(project);
+  const change=action=>{
+    if(!letter)return changeCoverDetails(action);
+    try{saveLocal(editLetterAttachments(project,action),"Änderung im Browser gespeichert.");refreshPreview();return true;}
+    catch(error){announce(error.message);return false;}
+  };
   const list = document.createElement("div");
-  list.id = "cover-attachments";
+  list.id = part+"-attachments";
   function button(caption, action, disabled = false) {
     const control = document.createElement("button");
     control.type = "button";
@@ -606,42 +634,55 @@ function renderCoverAttachments() {
     control.dataset.listAction=action.type+":"+(action.direction??0);
     control.addEventListener("click",()=>{
       const top=list.closest("[data-editor-form-scroll]")?.scrollTop??0;
-      if (!changeCoverDetails(action)) return;
+      if (!change(action)) return;
       draw();
-      const index = action.type === "add" ? coverAttachments(project).length-1
+      const index = action.type === "add" ? rows().length-1
         : action.index + (action.direction ?? 0);
-      const field=list.querySelector("#cover-beilage-" + index);
+      const field=list.querySelector("#"+part+"-beilage-" + index);
       const row=field?.closest(".cover-attachment-row")??list.querySelector(".cover-attachment-row:last-of-type");
       restoreListAction(list,action,field,row,top);
     });
     return control;
   }
   function draw() {
-    const rows = coverAttachments(project);
+    const values = rows();
     list.replaceChildren();
-    if (rows.some(row=>typeof row !== "string")) {
+    if (values.some(row=>typeof row !== "string")) {
       list.textContent = "Importierte Beilagen bleiben unverändert.";
       return;
     }
-    if (!rows.length) {
+    if(letter){
+      const styles=document.createElement("fieldset");styles.className="letter-attachment-styles";
+      const legend=document.createElement("legend");legend.textContent="Aufzählung";styles.append(legend);
+      const style=attachmentListStyle(values);
+      for(const [value,caption] of [["none","Ohne"],["bullet","•"],["dash","–"],["number","1."]]){
+        const b=document.createElement("button");b.type="button";b.textContent=caption;b.dataset.attachmentStyle=value;b.setAttribute("aria-pressed",String(value===style));
+        b.addEventListener("click",()=>{if(change({type:"style",value})){draw();list.querySelector('[data-attachment-style="'+value+'"]')?.focus({preventScroll:true});}});
+        styles.append(b);
+      }
+      list.append(styles);
+    }
+    if (!values.length) {
       const empty=document.createElement("small");
       empty.textContent = "Keine Beilagen eingetragen.";
       list.append(empty);
     }
-    rows.forEach((value,index)=>{
+    const ids=letter?letterAttachmentIds(values.length,project.letter.data.attachmentIds):[];
+    values.forEach((value,index)=>{
       const group = document.createElement("div");
       group.className="cover-attachment-row";
       const label = document.createElement("label");
       const field = document.createElement("input");
-      field.id = "cover-beilage-" + index;
-      field.value = value;
+      field.id = part+"-beilage-" + index;
+      field.value = letter?attachmentDisplay(value):value;
+      if(letter)field.dataset.dossierFieldId="letter.attachment:"+ids[index];
       label.htmlFor = field.id;
       label.textContent = "Beilage " + (index+1);
-      field.addEventListener("input",()=>changeCoverDetails({type:"edit",index,value:field.value}));
+      field.addEventListener("input",()=>change({type:"edit",index,value:field.value}));
       const actions = document.createElement("div");
       actions.className = "cover-attachment-actions";
       actions.append(button("Nach oben",{type:"move",index,direction:-1},index===0),
-        button("Nach unten",{type:"move",index,direction:1},index===rows.length-1),
+        button("Nach unten",{type:"move",index,direction:1},index===values.length-1),
         button("Entfernen",{type:"remove",index}));
       label.append(field);
       group.append(label,actions);
@@ -722,6 +763,54 @@ function renderCvTransfer() {
   }).catch(()=>{host.textContent="Übernahme konnte nicht vorbereitet werden.";});
   box.addEventListener("toggle",()=>{if(box.open)draw();});
   draw();return box;
+}
+let refreshLetterTransfer=()=>{};
+function renderLetterTransfer() {
+  const box=document.createElement("details");box.className="editor-form-card";box.dataset.editorSection="";box.id="letter-transfer-card";
+  box.hidden=true;box.open=true;
+  const summary=document.createElement("summary");summary.textContent="Vom Dossier übernehmen";box.append(summary);
+  const host=document.createElement("div");host.dataset.editorSectionBody="";box.append(host);
+  let fingerprint="";
+  const draw=()=>originalRenderer().then(module=>{
+    if(!box.isConnected||!project?.letter)return;
+    const source=module.standaloneLetterTransferSource(project);
+    const nextFingerprint=JSON.stringify(source);
+    if(fingerprint===nextFingerprint)return;
+    fingerprint=nextFingerprint;
+    const labels={personal:"Persönliche Angaben",application:"Betrieb und Bewerbung",design:"Design"};
+    const available={personal:source.hasPersonal,application:source.hasApplication,design:source.hasDesign};
+    box.hidden=!Object.values(available).some(Boolean);if(box.hidden)return;
+    host.replaceChildren();
+    const description=document.createElement("p");description.textContent="Persönliche Angaben vom Titelblatt, sonst vom Lebenslauf. Betrieb und Bewerbung vom Titelblatt. Dein Brieftext bleibt erhalten.";host.append(description);
+    const list=document.createElement("div");list.className="cv-transfer-options";
+    const details={personal:source.personalSource,application:source.applicationSource,design:source.designSource};
+    for(const key of Object.keys(labels)){
+      const row=document.createElement("label"),check=document.createElement("input"),text=document.createElement("span"),strong=document.createElement("strong"),hint=document.createElement("small");
+      check.type="checkbox";check.value=key;check.checked=available[key];check.disabled=!available[key];strong.textContent=labels[key];hint.textContent=details[key]??"Noch nicht verfügbar";text.append(strong,hint);row.append(check,text);list.append(row);
+    }
+    const actions=document.createElement("div");actions.className="cv-row-actions";
+    const all=document.createElement("button"),selected=document.createElement("button");all.type=selected.type="button";all.textContent="Alles übernehmen";selected.textContent="Auswahl übernehmen";actions.append(all,selected);host.append(list,actions);
+    const confirmation=document.createElement("div");confirmation.className="cv-rubric-delete";confirmation.hidden=true;
+    const question=document.createElement("p"),yes=document.createElement("button"),cancel=document.createElement("button");
+    yes.type=cancel.type="button";yes.textContent="Übernehmen";cancel.textContent="Abbrechen";confirmation.append(question,yes,cancel);host.append(confirmation);
+    let keys=[];
+    const choose=selection=>{keys=selection;if(!keys.length){announce("Nichts ausgewählt.");return;}question.textContent="Übernehmen: "+keys.map(k=>labels[k]).join(", ")+". Bestehende Angaben in diesen Bereichen können ersetzt werden. Dein Brieftext bleibt erhalten; der bisherige Stand steht im Verlauf.";confirmation.hidden=false;cancel.focus({preventScroll:true});};
+    all.addEventListener("click",()=>choose(Object.keys(labels).filter(k=>available[k])));
+    selected.addEventListener("click",()=>choose([...list.querySelectorAll("input:checked:not(:disabled)")].map(c=>c.value)));
+    cancel.addEventListener("click",()=>{confirmation.hidden=true;selected.focus({preventScroll:true});});
+    yes.addEventListener("click",async()=>{
+      yes.disabled=true;await transition(async()=>{
+        if(!dossierStore||!activeSession||!project.letter)throw Error("Der Verlauf ist nicht verfügbar. Das Motivationsschreiben bleibt erhalten.");
+        const previous=currentFormState("letter"),session=activeSession;
+        const next=module.transferStandaloneLetter(project,keys);
+        session.revision=await dossierStore.save(session.id,next,session.revision,{historyReason:"Vor Dossier-Übernahme",requireHistoryPart:"letter"});
+        ++loadRevision;++saveSequence;project=next;setSaveState("saved");await restoreFormAfterReplacement("letter",previous);
+        announce("Angaben aus dem Dossier übernommen. Dein Brieftext bleibt erhalten.");
+      });
+      yes.disabled=false;confirmation.hidden=true;
+    });
+  }).catch(()=>{if(box.isConnected){box.hidden=false;host.textContent="Übernahme konnte nicht vorbereitet werden.";}});
+  refreshLetterTransfer=draw;box.addEventListener("toggle",()=>{if(box.open)draw();});draw();return box;
 }
 function wrapDesignEditor(section,heading,part,draw) {
   const template=part==="cover"?project.cover.template:project[part].design?.template;
@@ -1292,7 +1381,7 @@ function drawCoverDesign(panel) {
 }
 
 function render() {
-  documents.replaceChildren();
+  documents.replaceChildren();refreshLetterTransfer=()=>{};
   refreshPreview();
   download.disabled = project === null;
   if (!project) return;
@@ -1305,26 +1394,30 @@ function render() {
     section.dataset.editorPart=part;
     section.append(heading);
     const grouped=part==="cover";
-    const cvGrouped=part==="cv";
-    section.classList.toggle("editor-grouped-form",grouped||cvGrouped);
+    const cvGrouped=part==="cv",letterGrouped=part==="letter";
+    section.classList.toggle("editor-grouped-form",grouped||cvGrouped||letterGrouped);
     const groups={};
+    if(letterGrouped){const warning=document.createElement("p");warning.id="letter-form-page-error";warning.className="letter-form-warning";warning.setAttribute("role","alert");warning.hidden=true;section.append(warning);}
     const cards=grouped ? [["application","Bewerbung"],["employer","Firma / Lehrbetrieb"],
       ["person","Persönliche Angaben"],["photo","Foto"],["attachments","Beilagen"]]
-      : cvGrouped ? [["person","Persönliche Angaben"],["photo","Foto"]] : [];
+      : cvGrouped ? [["person","Persönliche Angaben"],["photo","Foto"]] : letterGrouped ? [["brief","Briefinhalt"],["person","Meine Kontaktdaten"],["employer","Firma / Lehrbetrieb"],["attachments","Beilagen"]] : [];
     for (const [key,title] of cards) {
       const card=document.createElement("details");
       card.className="editor-form-card";
       card.dataset.editorSection="";
-      card.open=key==="application" || (cvGrouped && key==="person");
+      card.open=key==="application" || (cvGrouped && key==="person") || (letterGrouped&&key==="brief");
       const summary=document.createElement("summary");
       if(grouped){const caption=document.createElement("span"),hint=document.createElement("small");caption.textContent=title;caption.className="cover-form-caption";hint.dataset.coverFormHint=key;hint.className="cover-form-hint";summary.append(caption,hint);}
+      else if(letterGrouped&&key!=="brief"){const caption=document.createElement("span"),hint=document.createElement("small");caption.textContent=title;caption.className="cover-form-caption";hint.dataset.letterFormHint=key;hint.className="cover-form-hint";summary.append(caption,hint);}
       else summary.textContent=title;
       const body=document.createElement("div");
       body.dataset.editorSectionBody="";
       if (cvGrouped) body.dataset.cvFormGroup=key;
+      if (letterGrouped) body.dataset.letterFormGroup=key;
       card.append(summary,body);
       groups[key]=body;
       section.append(card);
+      if(letterGrouped&&key==="brief")section.append(renderLetterTransfer());
     }
     if (grouped) {
       groups.application.append(renderCoverTransfer());
@@ -1336,8 +1429,15 @@ function render() {
       realign.addEventListener("click",async()=>{const active=project;try{const module=await originalRenderer();if(project!==active)return;saveLocal(module.realignStandaloneCoverFooter(project),"Kontakt und Beilagen passend zur Vorlage neu ausgerichtet.",{historyReason:"Vor dem Ausrichten von Kontakt und Beilagen"});lastCoverModel=null;refreshPreview();}catch(error){announce(error.message);}});
       groups.attachments.append(realign,note);
     }
+    if(letterGrouped){
+      const notice=document.createElement("p");notice.id="letter-form-readiness";notice.className="letter-form-warning";notice.setAttribute("role","status");notice.hidden=true;groups.brief.append(notice);
+      const label=document.createElement("label");label.className="cover-visibility";
+      const check=document.createElement("input");check.type="checkbox";check.id="letter-showBeilagen";check.checked=project.letter.data.showBeilagen!==false;
+      check.addEventListener("change",()=>{saveLocal(editLetterAttachments(project,{type:"visibility",value:check.checked}),"Änderung im Browser gespeichert.");refreshPreview();});
+      label.append(check,"Im Motivationsschreiben anzeigen");groups.attachments.append(label,renderCoverAttachments("letter"));
+    }
     // Keep the same inputs/IDs regardless of editor mode.
-    const fieldHost=(key)=> cvGrouped ? groups.person : !grouped ? section
+    const fieldHost=(key)=> cvGrouped ? groups.person : letterGrouped ? groups[key.startsWith("absender")?"person":key.startsWith("empfaenger")?"employer":"brief"] : !grouped ? section
       : groups[["lehrbetrieb","ansprechperson","betriebAdresse"].includes(key)?"employer":["kicker","beruf","eyebrow","lehrbeginn"].includes(key)?"application":"person"];
     const combinedLetter=part==="letter" && hasNativePackage;
     for (const [label,...path] of fields) {
@@ -1409,7 +1509,7 @@ function render() {
     if (part==="letter") wrapDesignEditor(section,heading,part,drawLetterDesign);
     documents.append(section);
   }
-  refreshCoverTransfer();syncCoverFormHints();
+  refreshCoverTransfer();syncCoverFormHints();syncLetterFormHints();
 }
 function importFailure(error,bulk,fileName){
   const friendly=error.message
@@ -1522,10 +1622,11 @@ historyPanel.addEventListener("toggle",()=>{
   if(historyPanel.open)void drawHistory();
   else{++historyRequest;historyEntries.replaceChildren();}
 });
+function formDetailsKey(el){const summary=el.querySelector(":scope > summary");return (summary?.querySelector(".cover-form-caption")?.textContent??summary?.textContent)?.trim().replace(/\s*\(\d+\)$/,"");}
 function currentFormState(part){
   const section=documents.querySelector(`[data-editor-part="${part}"]`);
   const scroll=document.querySelector("[data-editor-form-scroll]");
-  const details=new Map([...section?.querySelectorAll("details")??[]].map(el=>[el.querySelector("summary")?.textContent.trim().replace(/\s*\(\d+\)$/,""),el.open]));
+  const details=new Map([...section?.querySelectorAll("details")??[]].map(el=>[formDetailsKey(el),el.open]));
   const tab=section?.querySelector('[data-editor-area-tab][aria-selected="true"]')?.dataset.editorAreaTab;
   return {top:scroll.scrollTop,details,tab};
 }
@@ -1537,7 +1638,7 @@ async function restoreFormAfterReplacement(part,previous){
     await originalRenderer();await Promise.resolve();
   }
   for(const el of section?.querySelectorAll("details")??[]){
-    const key=el.querySelector("summary")?.textContent.trim().replace(/\s*\(\d+\)$/,"");
+    const key=formDetailsKey(el);
     if(previous.details.has(key))el.open=previous.details.get(key);
   }
   document.querySelector("[data-editor-form-scroll]").scrollTop=previous.top;
@@ -1908,7 +2009,7 @@ async function runExport(format,fromDialog,scope="dossier") {
         source={...selected};
         for(const sibling of ["cover","cv","letter"])if(sibling!==part&&!exportAvailability[sibling].docx)source[sibling]=blank[sibling];
       }
-      blob=await module.renderModernSidebarProbe(source,measureStudioCvRail(preview.querySelector('[data-document="cv"][data-template="studio"]')),part,measureExplicitCvContinuation(preview));
+      blob=await module.renderModernSidebarProbe(source,measureStudioCvRail(preview.querySelector('[data-document="cv"][data-template="studio"]')),part,measureExplicitCvContinuation(preview),part==="cover"||part==="cv"?undefined:await measureLetterColumns(preview));
     }
     if (selected!==project||revision!==loadRevision) return;
     const modern=selected.cover?.template==="modern"&&selected.letter?.design?.template==="modern"&&selected.cv?.design?.template==="modern";
@@ -1939,6 +2040,7 @@ function focusPart(part) {
     return;
   }
   if (part==="cover") refreshCoverTransfer();
+  if (part==="letter") refreshLetterTransfer();
   editorView.show(part);updateEditorDownload();
 }
 async function openPart(part) {

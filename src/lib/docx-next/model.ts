@@ -221,6 +221,8 @@ export type TableBlock = {
     /** Unaccepted diagnostic cell-ending attachment; null preserves the native default. */
     cellEndKeepNext?: (boolean | null)[];
   }[];
+  /** Editable rich-letter grids may opt into interior cell borders. */
+  innerBorders?: true;
   /** Flowing boxes keep width/padding, with no fixed height or text clipping. */
   widthMm?: number;
   indentMm?: number;

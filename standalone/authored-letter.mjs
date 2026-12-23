@@ -402,6 +402,13 @@ export function paintAuthoredLetter(page,letter) {
   }
   if (["freundlich","edel","edelDark","blockig","welle","pastell","sonne","studio"].includes(design.template) && !data.richTextHtml?.trim())
     for (const paragraph of parsed.content.querySelectorAll("[data-align]")) paragraph.dataset.align="left";
+  // Paint list markers as real text so that PDF's searchable text layer
+  // includes them, rather than only embedding a raster pseudo-element.
+  const markers={bullet:"•",dash:"–",plus:"+",dot:"·"};
+  for(const row of parsed.content.querySelectorAll("[data-list]")){
+    const marker=markers[row.dataset.list];
+    if(marker){const span=element("span","letter-list-marker",marker);span.dataset.letterListMarker="";row.prepend(span);}
+  }
   body.append(parsed.content);
   text.append(body);
   if (!letter.complete) {

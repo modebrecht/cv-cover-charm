@@ -14,6 +14,8 @@ import {coverTemplateSlots,resolveCoverPalette, ADDITIONAL_TEMPLATE_DEFINITIONS}
 import {citrusDateRailMm,citrusLanguageRailMm} from "../../standalone/citrus-cv-rails.mjs";
 import {CITRUS_COVER_CARD,CITRUS_LETTER_HEAD,citrusCvHeadStops} from "../../src/lib/citrus-cv-head";
 import {templateSupported,standaloneClassicCv} from "../../standalone/template-support.mjs";
+import {letterReadiness} from "../../src/components/letter/preflight";
+import {letterDossierSourceFromParts,mergeNonEmptyLetterData} from "../../src/components/letter/dossier-transfer";
 /** Isolated native export, with no dependency on React or editor browser state. */
 import {captureCoverAnchorFlow,captureCoverTextMetrics,resolveLayout} from "../../src/components/cover/resolve";
 import {cvContentBox,cvFrameFor,cvSurface} from "../../src/components/cv/archetype";
@@ -40,7 +42,7 @@ import { captureCoverBadgeAdvances, captureCoverHeaderRailAdvances, captureUnwra
 import { prepareBriefFontProfile } from "../../src/lib/docx-next/brief-fonts.browser";
 import { buildDossierDocModel } from "../../src/lib/docx-next/build-model";
 import { alignModernNativeCv } from "./modern-native-cv-spacing";
-import { walkBlocks, type DecorativeShape, type DocumentPart, type Paragraph } from "../../src/lib/docx-next/model";
+import { walkBlocks, type DecorativeShape, type DocumentPart, type Paragraph, type DocBlock, type TextRun } from "../../src/lib/docx-next/model";
 import { renderDossierDocx } from "../../src/lib/docx-next/renderer";
 import { applyFlowPageTops } from "../../src/lib/docx-next/continuation-margin";
 import { chromeTextHeight } from "../../src/lib/docx-next/template-composition";
@@ -843,7 +845,7 @@ function addClassicRubricRules(
   return added;
 }
 
-export async function renderModernSidebarProbe(project: Parameters<typeof modernSidebarProbeSnapshot>[0],studioRail?:{topMm:number;heightMm:number},part?:DocumentPart["id"],explicitContinuation?:{key?:string;inkTopMm?:number;natural?:true}) {
+export async function renderModernSidebarProbe(project: Parameters<typeof modernSidebarProbeSnapshot>[0],studioRail?:{topMm:number;heightMm:number},part?:DocumentPart["id"],explicitContinuation?:{key?:string;inkTopMm?:number;natural?:true},letterColumns?:{count:number;strings:string[];gapMm:number}[]) {
   const issues: string[] = [];
   const source = modernSidebarProbeSnapshot(project);
   // Imported files may list rubric order independently of physical pages.
@@ -1080,9 +1082,14 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
           }
         }
         if (!cover) {
-          explainCoverGeometryFailure(error);
           coverMetrics=undefined;
-          cover=authoredCover(source,undefined);
+          if(!part||part==="cover"){
+            explainCoverGeometryFailure(error);
+            cover=authoredCover(source,undefined);
+          }
+          // An invalid unrelated cover must not block a requested Word letter
+          // or CV. The selected model below still receives original contact,
+          // palette and chrome source data; only cover composition is omitted.
         }
       }
       let nativeLetter=buildDossierDocModel(source,{exportPart:"letter"});
@@ -1237,13 +1244,14 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
         ...(sharedSidebar ? {cvSidebarComposition:"shared-body-stories" as const,...(explicitSidebarPages?{cvExplicitPageStarts:true as const}:{})} : {}),
         ...(alignNativeCv && authored?.photo.position==="sidebar" ? {cvPhotoComposition:"ordinary-picture" as const} : {}),
       });
-      const {exportPart: _coverOnly,...base}=cover;
+      const {exportPart: _selectedOnly,...base}=cover??nativeLetter;
+      const built=[...(cover?[cover]:[]),nativeLetter,cv];
       return {
         ...base,metadata:{...base.metadata,title:"Bewerbungsdossier"},
         letter:nativeLetter.letter,cv:cv.cv,
-        fonts:{...base.fonts,selections:[...new Map([cover,nativeLetter,cv].flatMap(model=>
+        fonts:{...base.fonts,selections:[...new Map(built.flatMap(model=>
           model.fonts.selections.map(selection=>[selection.requested,selection] as const))).values()]},
-        issues:[...cover.issues,...nativeLetter.issues,...cv.issues],
+        issues:built.flatMap(model=>model.issues),
       };
     }
 
@@ -3716,6 +3724,76 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       for(const block of cv.blocks)if(block.kind==="section"&&block.startPage===2)block.startPage=1;
     }
   }
+  // A formatted Modern letter must not accidentally select the historical
+  // 80-mm opening used by the generic native fallback. Calibrate the same
+  // contact/recipient/subject/attachment geometry as a plain Modern letter,
+  // then restore every original editable rich body block and its inline runs.
+  if((!part||part==="letter")&&ordinaryContactLetter&&letter?.design.template==="modern"&&letter.complete&&source.letter.data.richTextHtml?.trim()){
+    const plainSource={...source,letter:{...source.letter,data:{...source.letter.data,richTextHtml:""}},settings:{...source.settings,flowPageTops:{...source.settings.flowPageTops,letter:{firstMm:letter.geometry.content.top,continuationMm:letter.geometry.content.top}}}};
+    if(!sourceLetterFlowInputIssue(plainSource,"modern")){
+      const reference=buildDossierDocModel(plainSource,{exportPart:"letter"}).letter;
+      composeSourceLetterFlow(reference,plainSource,"modern",true,false,false,true);
+      const rich=model.letter.blocks.filter(b=>b.id.startsWith("letter.body.paragraph:"));
+      const first=reference.blocks.findIndex(b=>b.id.startsWith("letter.body.paragraph:"));
+      const old=reference.blocks.filter(b=>b.id.startsWith("letter.body.paragraph:"));
+      if(first>=0&&rich.length&&old.length){
+        for(const b of walkBlocks(rich)){
+          if(b.kind!=="paragraph")continue;
+          b.afterMm=0;b.beforeMm=0;b.lineHeight=1.55;
+          b.minimumLineHeightPt=Math.max(source.letter.design.bodyFontSizePt??10.5,...b.runs.map(r=>r.style.sizePt))*1.55;
+          if(b.runs.length===1&&b.runs[0].text==="\n")b.runs[0].text="";
+        }
+        const calibrated=reference.blocks.flatMap((b,i)=>i===first?rich:b.id.startsWith("letter.body.paragraph:")?[]:[b]);
+        const heading=calibrated.find(b=>b.id==="letter.attachments-heading");
+        if(heading?.kind==="paragraph")heading.beforeMm=9;
+        model.letter.blocks=calibrated;
+        model.letter.page.margins={...reference.page.margins,bottom:Math.max(letter.geometry.content.bottom,letter.geometry.footer.height+1)};
+        model.letter.page.footerDistanceMm=1;
+      }
+    }
+  }
+  // The Web witness gives editable column tracks, avoiding inconsistent
+  // balancing of a single rich paragraph in Word-compatible editors.
+  if(!part||part==="letter"){
+    let witnessIndex=0;
+    const projectLetterColumns=(blocks:DocBlock[]):DocBlock[]=>blocks.map(block=>{
+      if(block.kind==="column-flow"){
+        const witness=letterColumns?.[witnessIndex++],paragraph=block.blocks[0];
+        if(!witness||witness.count!==block.count||paragraph?.kind!=="paragraph"||block.blocks.length!==1)
+          throw Error("Die Briefspalten konnten nicht sicher in Word übernommen werden. PDF bleibt verfügbar.");
+        const original=paragraph.runs.map(r=>r.text).join("");
+        if(witness.strings.join("")!==original)
+          throw Error("Die Briefspalten stimmen nicht mit dem gespeicherten Text überein. PDF bleibt verfügbar.");
+        const width=model.letter.page.widthMm-model.letter.page.margins.left-model.letter.page.margins.right;
+        const gap=witness.gapMm;
+        const track=(width-gap*(block.count-1))/block.count;
+        if(!Number.isFinite(track)||track<20||gap<0)
+          throw Error("Die Briefspalten sind zu schmal für Word.");
+        const cells:DocBlock[][]=[],widths:number[]=[];
+        let offset=0;
+        for(const [index,text] of witness.strings.entries()){
+          const end=offset+text.length;
+          let position=0;const runs:TextRun[]=[];
+          for(const run of paragraph.runs){
+            const start=position;position+=run.text.length;
+            if(position>offset&&start<end)runs.push({...run,id:run.id+".col"+index,text:run.text.slice(Math.max(0,offset-start),Math.min(run.text.length,end-start))});
+          }
+          const flow:Paragraph={...paragraph,id:paragraph.id+".col"+index,runs,afterMm:0,align:"left",...(index>0?{list:undefined,listGroupId:undefined}:{})};
+          if(index>0){cells.push([]);widths.push(gap);}
+          cells.push(runs.length?[flow]:[]);widths.push(track);offset=end;
+        }
+        return {kind:"table",id:block.id,widths:widths.map(v=>v/width),columnWidthsMm:widths,rows:[{cells,keepTogether:true}],decoration:{borderColor:"FFFFFF",borderWidthMm:0,paddingXMm:0,paddingYMm:0},afterMm:paragraph.afterMm};
+      }
+      if(block.kind==="group")return {...block,blocks:projectLetterColumns(block.blocks)};
+      if(block.kind==="table"&&block.id.startsWith("letter.body.paragraph:")){
+        const size=source.letter.design.bodyFontSizePt??10.5,ink=(letter?.design.textColor??"#111111").replace(/^#/,"");
+        return {...block,decoration:{borderColor:compositeTextColor(ink,"FFFFFF",.38),borderWidthMm:.265,paddingXMm:size*25.4/72*.42,paddingYMm:size*25.4/72*.28},innerBorders:true,afterMm:size*25.4/72*.75,rows:block.rows.map(row=>({...row,minimumHeightMm:size*25.4/72*2}))};
+      }
+      return block;
+    });
+    model.letter.blocks=projectLetterColumns(model.letter.blocks);
+    if(witnessIndex!==(letterColumns?.length??0))throw Error("Die Briefspalten konnten nicht vollständig in Word übernommen werden.");
+  }
   const blob = await renderDossierDocx(model, {
     ...(part ? {part} : {}),
     allowUnacceptedModelIssues:sharedSidebar || sharedLetter || !!coverMetrics || citrusRubricRules || briefRubricRules,
@@ -4169,6 +4247,29 @@ export function transferStandaloneCv(project:CvTransferProject,requested:CvTrans
   if(!supportedAuthoredCv(next))throw Error("Die gewählte Vorlage ist mit dem aktuellen Lebenslauf-Layout noch nicht kompatibel. Deine Daten bleiben erhalten.");
   return next;
 }
+/** Main's exact pure transfer rules, applied to the selected local dossier.
+ * The standalone catalogue includes all supported migrated template families. */
+export function standaloneLetterReadiness(project:any) {
+  const data={...EMPTY_LETTER,...project?.letter?.data};
+  if(data.bodyMode==="imported-unified-v1"&&typeof data.importedBody?.text==="string")data.text=data.importedBody.text;
+  return letterReadiness(data);
+}
+export function standaloneLetterTransferSource(project:any) {
+  return letterDossierSourceFromParts(project.cover,project.cv,
+    (value:unknown)=>typeof value==="string"&&templateSupported("letter",value)?value as TemplateId:null,{template:"modern",font:"sans"});
+}
+export function transferStandaloneLetter(project:any,requested:string[]) {
+  if(!project?.letter?.data)throw Error("Das Motivationsschreiben fehlt.");
+  const source=standaloneLetterTransferSource(project),keys=new Set(requested);
+  let data={...project.letter.data},design={...project.letter.design};
+  if(keys.has("personal")&&source.hasPersonal)data=mergeNonEmptyLetterData(data,source.personalData);
+  if(keys.has("application")&&source.hasApplication)data=mergeNonEmptyLetterData(data,source.applicationData);
+  if(keys.has("design")&&source.design)design={...design,...source.design};
+  // No mutation of unified imported body, attachments, cross-document data or chrome.
+  const next={...project,letter:{...project.letter,data,design}};
+  if(!modernAuthoredLetter(next))throw Error("Diese Gestaltung ist mit dem vorhandenen Motivationsschreiben noch nicht kompatibel.");
+  return next;
+}
 /** Same deliberate switch as the letter editor, without writing Main's store. */
 export function switchStandaloneLetterTemplate(
   project: Parameters<typeof modernSidebarProbeSnapshot>[0] & {letter?:{design?:Record<string,unknown>;[key:string]:unknown}},
@@ -4477,7 +4578,9 @@ export function modernAuthoredLetter(project: Parameters<typeof modernSidebarPro
     xMm:10,yMm:10,widthMm:190,heightMm:277,paintLayer:1,radiusMm:0,
     opacity:.3*normalizeLetterMotifOpacity(design.bgOpacity),stroke:{color:nativeHex(design.colors.accent,"8A6A3B"),widthMm:.55*25.4/96},
   }] : undefined;
-  const attachments=data.showBeilagen !== false ? visibleLetterAttachments(data) : [];
+  // The attachment editor stores a zero-width literal-marker escape. Do not
+  // pass it to the browser PDF font, where it can map to a visible glyph.
+  const attachments=data.showBeilagen !== false ? visibleLetterAttachments(data).map(value=>value.replace(/\u2060/g,"")) : [];
   return {
     data,design,chrome:verlauf2Gradient ? {...chrome,headerGradientColor:verlauf2Gradient} : chrome,contact,chromeContent,geometry,
     diagonalMotifs:template==="diagonal" ? diagonalCornerPaint(

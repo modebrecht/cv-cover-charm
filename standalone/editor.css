@@ -126,17 +126,17 @@
 }
 #documents .cover-visibility { display:flex; align-items:center; gap:.5rem; margin:.35rem 0 .65rem }
 #documents .cover-visibility input[type="checkbox"] { flex:none; width:1rem; min-height:0; height:1rem; margin:0; padding:0 }
-#cover-attachments > div + div { margin-top:.55rem }
-#cover-attachments .cover-attachment-row { display:flex; align-items:end; gap:.5rem }
-#cover-attachments .cover-attachment-row label { min-width:0; flex:1 }
-#cover-attachments .cover-attachment-actions { flex:none; display:flex; gap:.25rem; margin-bottom:.25rem }
-#cover-attachments button { margin:0; display:inline-flex; align-items:center; justify-content:center;
+:is(#cover-attachments,#letter-attachments) > div + div { margin-top:.55rem }
+:is(#cover-attachments,#letter-attachments) .cover-attachment-row { display:flex; align-items:end; gap:.5rem }
+:is(#cover-attachments,#letter-attachments) .cover-attachment-row label { min-width:0; flex:1 }
+:is(#cover-attachments,#letter-attachments) .cover-attachment-actions { flex:none; display:flex; gap:.25rem; margin-bottom:.25rem }
+:is(#cover-attachments,#letter-attachments) button { margin:0; display:inline-flex; align-items:center; justify-content:center;
   min-width:2.25rem; min-height:2.25rem; padding:.35rem; border:1px solid var(--color-border);
   border-radius:.375rem; color:var(--home-muted-fg); background:var(--color-background) }
-#cover-attachments button[data-add] { margin-top:.65rem; padding:.35rem .65rem; gap:.4rem; font-size:.875rem }
-#cover-attachments button:disabled { opacity:.3 }
-#cover-attachments button:not(:disabled):hover { background:var(--color-accent) }
-#cover-attachments svg { width:1rem; height:1rem; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round }
+:is(#cover-attachments,#letter-attachments) button[data-add] { margin-top:.65rem; padding:.35rem .65rem; gap:.4rem; font-size:.875rem }
+:is(#cover-attachments,#letter-attachments) button:disabled { opacity:.3 }
+:is(#cover-attachments,#letter-attachments) button:not(:disabled):hover { background:var(--color-accent) }
+:is(#cover-attachments,#letter-attachments) svg { width:1rem; height:1rem; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round }
 #cover-transfer-card { border:1px dashed var(--color-border); border-radius:.375rem; padding:.625rem;
   margin-bottom:.65rem; color:var(--home-muted-fg); font-size:.6875rem; line-height:1.55 }
 .cover-transfer-title { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.5rem;
@@ -325,3 +325,23 @@
 #editor-zoom-slot .editor-zoom { display:flex; align-items:center; justify-content:space-between; gap:.5rem; padding:.25rem .2rem }
 #editor-zoom-slot .editor-zoom .home-sr-only { position:static; width:auto; height:auto; overflow:visible; clip:auto; white-space:normal; margin:0; font-size:.82rem; color:var(--home-fg); line-height:1.3 }
 #editor-zoom-slot .editor-zoom select { width:auto; min-width:7rem; max-width:52%; min-height:2.25rem }
+
+.letter-attachment-styles { display:flex; flex-wrap:wrap; gap:.35rem; border:0; padding:0; margin:0 0 .6rem }
+.letter-attachment-styles legend { font-size:.75rem; margin-bottom:.3rem; color:var(--home-muted-fg) }
+#letter-attachments .letter-attachment-styles button[aria-pressed="true"] { background:var(--home-primary); color:var(--home-primary-ink); }
+
+.letter-form-warning:not([hidden]) { display:block; border:1px solid var(--color-border); border-radius:.5rem; padding:.55rem .65rem; font-size:.75rem; line-height:1.4; background:var(--color-accent); color:var(--home-fg); }
+.letter-rich-toolbar { gap:.35rem; align-items:flex-start }
+.letter-tool-group { display:flex; min-width:0; align-items:center; flex-wrap:wrap; gap:.2rem; border:1px solid var(--color-border); border-radius:.4rem; padding:.22rem .3rem .3rem; margin:0 }
+.letter-tool-group legend { padding:0 .18rem; font-size:.64rem; color:var(--home-muted-fg); font-weight:500 }
+.letter-tool-group button { min-height:1.9rem; padding:.25rem .42rem; font-size:.75rem }
+.letter-tool-group input[type="color"] { width:1.9rem; min-width:1.9rem; height:1.9rem; min-height:1.9rem!important; border:1px solid var(--color-border); padding:1px!important; margin:0!important; border-radius:.35rem }
+.letter-rich-toolbar button[aria-pressed="true"],.letter-rich-menu button[aria-pressed="true"] { background:var(--home-primary);color:var(--home-primary-ink) }
+.letter-tool-group button:disabled { opacity:.35 }
+.letter-rich-menu:not([hidden]) { display:flex; flex-wrap:wrap; align-items:center; gap:.35rem; padding:.45rem; border-bottom:1px solid var(--color-border) }
+.letter-rich-menu button { min-height:2rem; padding:.3rem .45rem; border:1px solid var(--color-border); border-radius:.3rem; background:var(--color-background); color:var(--home-fg); font-size:.75rem; margin:0 }
+.letter-rich-menu p { width:100%; text-align:center; font-size:.75rem; margin:.1rem 0 }
+.letter-table-grid { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:.25rem; width:100%; max-width:17rem; margin:auto }
+.letter-table-grid button { min-width:0; width:100%; aspect-ratio:1; min-height:0; padding:0 }
+.letter-table-grid button[data-highlight="true"] { background:var(--home-primary); opacity:.7 }
+.letter-rich-input [data-letter-text-color] { color:attr(data-letter-text-color type(<color>), currentColor) }

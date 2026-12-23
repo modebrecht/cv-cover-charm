@@ -100,9 +100,9 @@ function validFont(value: unknown): FontKey | null {
   return typeof value === "string" && value in FONT_LABELS ? (value as FontKey) : null;
 }
 
-function coverDesign(raw: RecordLike | undefined): LetterDesign | null {
+function coverDesign(raw: RecordLike | undefined, templateValidator = validTemplate): LetterDesign | null {
   if (!raw) return null;
-  const template = validTemplate(raw.template);
+  const template = templateValidator(raw.template);
   if (!template) return null;
 
   const colorsByTemplate = isRecord(raw.colors) ? raw.colors : {};
@@ -121,10 +121,10 @@ function coverDesign(raw: RecordLike | undefined): LetterDesign | null {
   };
 }
 
-function cvDesign(raw: RecordLike | undefined): LetterDesign | null {
+function cvDesign(raw: RecordLike | undefined, templateValidator = validTemplate): LetterDesign | null {
   if (!raw || !isRecord(raw.design)) return null;
   const incoming = raw.design;
-  const template = validTemplate(incoming.template);
+  const template = templateValidator(incoming.template);
   if (!template) return null;
   const colors = isRecord(incoming.colors)
     ? (incoming.colors as Record<string, string>)
@@ -244,8 +244,12 @@ export function readCoverDossierSource(): CoverDossierSource {
 }
 
 export function readLetterDossierSource(): LetterDossierSource {
-  const cover = readStoredDossierPart(COVER_STORAGE_KEY);
-  const cv = readStoredDossierPart(CV_STORAGE_KEY);
+  return letterDossierSourceFromParts(readStoredDossierPart(COVER_STORAGE_KEY), readStoredDossierPart(CV_STORAGE_KEY));
+}
+
+/** Use the identical source priorities for a portable in-memory dossier. */
+export function letterDossierSourceFromParts(cover: RecordLike | null | undefined, cv: RecordLike | null | undefined,
+  templateValidator = validTemplate, initialPresentation: {template: string; font: FontKey} = {template: DEFAULTS.TEMPLATE, font: DEFAULTS.DOCUMENT_FONT}): LetterDossierSource {
   const coverData = cover && isRecord(cover.data) ? cover.data : undefined;
   const cvData = cv && isRecord(cv.data) ? cv.data : undefined;
   const cvPerson = cvData && isRecord(cvData.person) ? cvData.person : undefined;
@@ -285,15 +289,15 @@ export function readLetterDossierSource(): LetterDossierSource {
 
   const hasPersonal = Object.values(personalData).some((value) => !!value);
   const hasApplication = Object.values(applicationData).some((value) => !!value);
-  const coverStyle = coverDesign(cover);
-  const cvStyle = cvDesign(cv);
+  const coverStyle = coverDesign(cover ?? undefined, templateValidator);
+  const cvStyle = cvDesign(cv ?? undefined, templateValidator);
   // Default settings written by autosave are not a source by themselves.
   const fromCover =
     coverStyle &&
     (personalFromCover ||
       hasApplication ||
-      coverStyle.template !== DEFAULTS.TEMPLATE ||
-      (coverStyle.fontOverride != null && coverStyle.fontOverride !== DEFAULTS.DOCUMENT_FONT) ||
+      coverStyle.template !== initialPresentation.template ||
+      (coverStyle.fontOverride != null && coverStyle.fontOverride !== initialPresentation.font) ||
       hasChangedPalette(coverStyle))
       ? coverStyle
       : null;
@@ -302,8 +306,8 @@ export function readLetterDossierSource(): LetterDossierSource {
   const fromCv =
     cvStyle &&
     (cvHasContact ||
-      cvStyle.template !== DEFAULTS.TEMPLATE ||
-      (cvStyle.fontOverride != null && cvStyle.fontOverride !== DEFAULTS.DOCUMENT_FONT) ||
+      cvStyle.template !== initialPresentation.template ||
+      (cvStyle.fontOverride != null && cvStyle.fontOverride !== initialPresentation.font) ||
       (cvStyle.bgOpacity != null && cvStyle.bgOpacity !== CV_DEFAULT_BG_OPACITY) ||
       hasChangedPalette(cvStyle))
       ? cvStyle

@@ -78,12 +78,12 @@ footer { color: #455569 }
 .letter-authored-body [data-align="center"] { text-align:center }
 .letter-authored-body [data-align="right"] { text-align:right }
 .letter-authored-body [data-align="left"] { text-align:left }
-.letter-authored-body [data-columns="2"] { column-count:2 }
-.letter-authored-body [data-columns="3"] { column-count:3 }
-.letter-authored-body [data-list="bullet"]::before { content:"• " }
-.letter-authored-body [data-list="dash"]::before { content:"– " }
-.letter-authored-body [data-list="plus"]::before { content:"+ " }
-.letter-authored-body [data-list="dot"]::before { content:"· " }
+.letter-authored-body [data-columns="2"] { column-count:2;column-gap:calc(6 * 100cqw / 210) }
+.letter-authored-body [data-columns="3"] { column-count:3;column-gap:calc(6 * 100cqw / 210) }
+.letter-authored-body [data-list] {position:relative;padding-left:1.35em}
+.letter-authored-body .letter-list-marker {position:absolute;left:0;top:0;width:1em;text-align:center}
+.letter-authored-body table[data-letter-table] {width:100%;table-layout:fixed;border-collapse:collapse;margin:.75em 0}
+.letter-authored-body table[data-letter-table] td {min-width:2em;height:2em;padding:.28em .42em;vertical-align:top;border:1px solid color-mix(in srgb,currentColor 38%,transparent)}
 
 /* Main's 90%-density Modern date track: 23 × .9, gutter 4 × .9. */
 .cv-authored-family { display:grid }

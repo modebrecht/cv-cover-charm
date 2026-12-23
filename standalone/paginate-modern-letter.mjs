@@ -101,3 +101,46 @@ export async function paginateVisibleModernLetter(letter) {
     }
   } finally { frame.remove(); }
 }
+
+/** Witness the real Web column boundaries at physical A4 width. Word's
+ * continuous sections do not balance a single paragraph in all editors.
+ * Preserve those boundaries in editable native table tracks instead. */
+export async function measureLetterColumns(preview) {
+  const pages=[...preview.querySelectorAll('.paper-letter-authored[data-document="letter"]')];
+  if(!pages.some(page=>page.querySelector('[data-letter-block="body"] [data-columns]')))return [];
+  const frame=createA4MeasureFrame();
+  frame.append(...pages.map(page=>page.cloneNode(true)));document.body.append(frame);
+  try{
+    const {width}=await settleA4Frame(frame),result=[];
+    for(const block of frame.querySelectorAll('[data-letter-block="body"] > [data-columns]')){
+      const count=Number(block.dataset.columns),box=block.getBoundingClientRect(),style=getComputedStyle(block);
+      const gap=parseFloat(style.columnGap),pad=parseFloat(style.paddingLeft)||0;
+      const colWidth=(box.width-pad-(count-1)*gap)/count;
+      if(![2,3].includes(count)||!(colWidth>0)||!Number.isFinite(gap))throw Error("Die Briefspalten konnten nicht vermessen werden.");
+      let column=0;const strings=Array(count).fill("");
+      const r=document.createRange();
+      function walk(node){
+        if(node.nodeType===Node.TEXT_NODE){
+          const content=node.textContent??"";
+          for(let i=0;i<content.length;){
+            const length=content.codePointAt(i)>0xffff?2:1;r.setStart(node,i);r.setEnd(node,i+length);
+            const rect=r.getClientRects()[0];
+            if(rect?.width>0&&content.slice(i,i+length).trim()){
+              const candidate=Math.max(0,Math.min(count-1,Math.floor((rect.left-box.left-pad+gap/2)/(colWidth+gap))));
+              if(candidate<column)throw Error("Die Briefspalten konnten nicht eindeutig vermessen werden.");
+              column=candidate;
+            }
+            strings[column]+=content.slice(i,i+length);i+=length;
+          }
+        }else if(node.nodeType===Node.ELEMENT_NODE){
+          if(node.hasAttribute("data-letter-list-marker"))return;
+          if(node.tagName==="BR"){strings[column]+="\n";return;}
+          for(const child of node.childNodes)walk(child);
+        }
+      }
+      walk(block);
+      result.push({count,strings,gapMm:gap*210/width});
+    }
+    return result;
+  }finally{frame.remove();}
+}
