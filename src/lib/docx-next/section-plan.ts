@@ -17,15 +17,16 @@ export function planPartSections(part: DocumentPart): PlannedSection[] {
   if(seams.length) {
     const [{b,index}]=seams;
     const margin=b.continuationMargin!;
-    if(part.id!=="cv" || part.layout.mode!=="classic" || !b.pageBreakBefore ||
-        seams.length!==1 || !["cv.classic.page.2","cv.explicit.page.2"].includes(b.id) || index<1 ||
+    const letterSeam=part.id==="letter"&&b.id==="letter.role.page.2";
+    if((!letterSeam&&(part.id!=="cv" || part.layout.mode!=="classic" || !["cv.classic.page.2","cv.explicit.page.2","cv.measured.chrome.page.2"].includes(b.id))) || !b.pageBreakBefore ||
+        seams.length!==1 || index<1 ||
         index>=part.blocks.length-1 || ![margin.leftMm,margin.rightMm].every(Number.isFinite) ||
         Math.min(margin.leftMm,margin.rightMm)<15 ||
         (b.id==="cv.classic.page.2" && Math.abs(margin.leftMm+margin.rightMm-part.page.margins.left-part.page.margins.right)>.03) ||
         margin.leftMm+margin.rightMm>part.page.widthMm-40 ||
         [margin.topMm,margin.bottomMm].some(v=>v!==undefined&&(!Number.isFinite(v)||v<0||v>120)) ||
         walkBlocks(part.blocks).some(c=>c.kind==="column-flow") ||
-        walkBlocks(part.blocks).filter(c=>c.kind==="page-break").length!==1)
+        (!letterSeam&&walkBlocks(part.blocks).filter(c=>c.kind==="page-break").length!==1))
       throw new Error("DOCX Next invalid measured continuation margin.");
     return [{
       id:part.id+".flow:0",blocks:part.blocks.slice(0,index),

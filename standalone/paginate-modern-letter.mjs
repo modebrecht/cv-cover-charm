@@ -37,11 +37,15 @@ export function paginateModernLetter(page, limit) {
   const paragraphs = [...body.children];
   if (!paragraphs.length) throw new Error("Der Briefkopf ist zu hoch für eine A4-Seite.");
   const tail = [...original.children].slice([...original.children].indexOf(body)+1);
-  const continuation = page.cloneNode(false);
-  continuation.append(...[...page.children].filter(node=>node!==original && !node.hasAttribute("data-letter-opening-motif")).map(node=>node.cloneNode(true)));
-  const flow = original.cloneNode(false);
-  flow.append(body.cloneNode(false));
-  continuation.append(flow);
+  const alternate=page.querySelector('template[data-letter-continuation]');
+  const continuation = alternate?.content.firstElementChild?.cloneNode(true) ?? page.cloneNode(false);
+  if(!alternate){
+    continuation.append(...[...page.children].filter(node=>node!==original && !node.hasAttribute("data-letter-opening-motif")).map(node=>node.cloneNode(true)));
+    const flow = original.cloneNode(false);
+    flow.append(body.cloneNode(false));
+    continuation.append(flow);
+  }
+  alternate?.remove();
   const pages = [page];
   body.replaceChildren();
   tail.forEach(node=>node.remove());
@@ -209,6 +213,20 @@ export async function measureContactHeaders(preview) {
   const frame=createA4MeasureFrame();frame.append(...selected.map(page=>page.cloneNode(true)));document.body.append(frame);
   try{
     await settleA4Frame(frame);const result={};
+    // A Classic CV may naturally continue inside a dated rubric. Carry its
+    // exact first row identity, not OCR, screenshots, or a guessed page count.
+    const cvPages=[...frame.children].filter(page=>page.dataset.document==="cv");
+    if(cvPages.length===2&&cvPages.every(page=>page.dataset.cvLayout==="classic")){
+      const story=cvPages[1].querySelector(':scope > [data-cv-story="main"]'),group=story?.firstElementChild;
+      const key=group?.dataset.cvSection,row=group?.querySelector(':scope > .paper-row');
+      if(key&&row&&["schule","erfahrung"].includes(key)&&row.dataset.cvRowIndex!=null){
+        const rows=cvPages.flatMap(p=>[...p.querySelectorAll('[data-cv-section="'+key+'"] > .paper-row')]);
+        const titles=rows.map(r=>r.querySelector('[data-cv-entry="title"]')?.textContent??"");
+        const index=Number(row.dataset.cvRowIndex);
+        if(Number.isInteger(index)&&index>0&&index<rows.length&&rows.every((r,i)=>Number(r.dataset.cvRowIndex)===i)&&titles.every(Boolean))
+          result.cvSeam={key,index,titles};
+      }
+    }
     for(const page of frame.children){
       const part=page.dataset.document;if(!["cv","letter"].includes(part))continue;
       const bounds=page.getBoundingClientRect(),scale=210/bounds.width;

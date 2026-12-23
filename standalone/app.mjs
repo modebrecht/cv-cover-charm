@@ -120,14 +120,14 @@ function refreshPreview() {
   let cvModel;
   try { cvModel = cvLayout?.(selected); }
   catch { announce("Das gespeicherte Lebenslauflayout konnte nicht übernommen werden."); }
-  let letterModel;
-  try { letterModel = letterLayout?.(selected); }
+  let letterModel,continuation;
+  try { letterModel = letterLayout?.(selected); continuation=letterModel?.chrome.headerDifferentFirstPage?letterLayout?.(selected,1):null; }
   catch { announce("Das gespeicherte Brieflayout konnte nicht übernommen werden."); }
   const allSupported = templateSupported("cover",selected?.cover?.template) &&
     templateSupported("cv",selected?.cv?.design?.template) &&
     (!standaloneClassicCv(selected?.cv?.design?.template,selected?.cv?.portableState?.layout) || !!cvModel) &&
     templateSupported("letter",selected?.letter?.design?.template);
-  const count = renderDocuments(preview,selected,coverModel,cvModel,letterModel) || 0;
+  const count = renderDocuments(preview,selected,coverModel,cvModel,letterModel,continuation) || 0;
   cvPagesNote.hidden=true;
   const cvSheet=preview.querySelector('[data-document="cv"][data-cv-continuation]');
   if (cvSheet) paginateVisibleModernCv(cvSheet).catch(() => {
@@ -1474,6 +1474,35 @@ function drawDossierChrome(panel,scope,module) {
       change(v.startsWith("contact-")?{headerMode:"contact",headerTextLayout:v==="contact-inline"?"inline":"stacked",headerHeightMm:null,...(!o.headerInlineSeparator||o.headerInlineSeparator==="icons"?{headerInlineSeparator:"dot"}:{})}:{headerMode:v,headerHeightMm:null},"Vor Header-Wechsel");redraw(id);
     });
     const hint=document.createElement("small");hint.className="muted";hint.textContent="Kompakt zeigt nur das Designband. Im Kontaktheader können Angaben gezielt ein- und ausgeblendet werden.";block.append(hint);
+    if(o.headerMode!=="none" || o.headerDifferentFirstPage){
+      const continuation=document.createElement("div");continuation.className="chrome-option-subblock";block.append(continuation);
+      check("different-first-page","Erste Seite anders",o.headerDifferentFirstPage,(v,id)=>{change({headerDifferentFirstPage:v},"Vor Folgeseiten-Header");redraw(id);},continuation);
+      if(o.headerDifferentFirstPage){
+        select("continuation-mode","Header ab Seite 2",[["legacy","Automatisch wie bisher"],["compact","Header kompakt"],["contact","Kontaktdaten"],["none","Kein Header"]],o.headerContinuationMode??"legacy",(v,id)=>{
+          change({headerContinuationMode:v==="legacy"?undefined:v},"Vor Folgeseiten-Header");redraw(id);
+        },continuation);
+      }
+      const note=document.createElement("small");note.className="muted";note.textContent=o.headerDifferentFirstPage?"Die Auswahl gilt nur für Seite 2 und folgende. Automatisch übernimmt die bisherige reduzierte Kontaktzeile.":"Derselbe Header wird auf allen Seiten verwendet. Die Folgeseitenwahl bleibt gespeichert.";continuation.append(note);
+      if(o.headerDifferentFirstPage&&o.headerMode!=="contact"&&o.headerContinuationMode==="contact"){
+        const warning=document.createElement("small");warning.className="muted";warning.textContent="Der grössere Kontakt-Header ab Seite 2 ist im PDF verfügbar. Für Word muss auch Seite 1 den Kontakt-Header verwenden.";continuation.append(warning);
+      }
+    }
+    const slider=(key,label,min,max,defaultValue,value,patch,unit="mm",host=block)=>{
+      const row=document.createElement("label"),cap=document.createElement("span"),range=document.createElement("input"),reset=document.createElement("button");
+      row.className="chrome-option-field";range.type="range";range.min=min;range.max=max;range.step=1;range.id=scope+"-chrome-"+key;range.setAttribute("aria-label",label);
+      reset.type="button";reset.className="design-reset";reset.textContent="Standard";
+      const update=()=>{const v=value();range.value=v??defaultValue;cap.textContent=label+": "+range.value+" "+unit;reset.disabled=v==null||(key!=="header-height"&&v===defaultValue);};
+      range.addEventListener("input",()=>{change(patch(Number(range.value)));update();});
+      reset.addEventListener("click",()=>{change(patch(null));update();});row.append(cap,range,reset);host.append(row);update();
+    };
+    if(o.headerMode!=="none"||(o.headerDifferentFirstPage&&o.headerContinuationMode==="contact")){
+      const isContact=o.headerMode==="contact"||o.headerContinuationMode==="contact";
+      if(isContact)slider("header-content-offset","Header-Inhalt – vertikale Position",-12,12,0,()=>current().headerContentOffsetYMm,v=>({headerContentOffsetYMm:v??0}));
+      const defaultHeight=o.headerMode==="contact"?(o.headerTextLayout==="inline"?26:32):4;
+      const minimum=o.headerMode==="contact"?(o.headerTextLayout==="inline"?10:18):1;
+      slider("header-height","Headerhöhe",minimum,80,defaultHeight,()=>current().headerHeightMm,v=>({headerHeightMm:v}));
+      slider("header-gap",scope==="cv"?"Abstand zum Seiteninhalt":"Freiraum unter dem Header",0,40,12,()=>current().headerGapMm,v=>({headerGapMm:v??12}));
+    }
     if(o.headerMode==="contact"||(o.headerDifferentFirstPage!==false&&o.headerContinuationMode==="contact")){
       const options=document.createElement("div");options.className="chrome-field-grid";block.append(options);
       for(const [key,label] of [["headerShowName","Name integrieren"],["headerShowAddress","Adresse integrieren"],["headerShowPhone","Telefon integrieren"],["headerShowEmail","E-Mail integrieren"]])

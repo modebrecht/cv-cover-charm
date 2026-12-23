@@ -243,9 +243,9 @@ function groupNativeContactRows(part:DocumentPart,opening:{
 
 // Replace legacy full-page letter stationery with the browser's Citrus
 // surfaces only. Header fields and body paragraphs stay in their Word stories.
-function matchNativeCitrusLetterPaint(part:DocumentPart,letter:NonNullable<ReturnType<typeof modernAuthoredLetter>>) {
+function matchNativeCitrusLetterPaint(part:DocumentPart,letter:NonNullable<ReturnType<typeof modernAuthoredLetter>>,next?:NonNullable<ReturnType<typeof modernAuthoredLetter>>) {
   const {citrusChrome,geometry,chrome}=letter;
-  if (!citrusChrome || !["contact","compact"].includes(geometry.effectiveHeaderMode) || chrome.headerDifferentFirstPage ||
+  if (!citrusChrome || !["contact","compact"].includes(geometry.effectiveHeaderMode) || chrome.headerDifferentFirstPage&&!next ||
       chrome.borderEnabled || !["compact","none"].includes(geometry.effectiveFooterMode)) return;
   const hex=(value:string)=>value.replace(/^#/,"").toUpperCase();
   const {widthMm,heightMm}=part.page;
@@ -266,9 +266,12 @@ function matchNativeCitrusLetterPaint(part:DocumentPart,letter:NonNullable<Retur
   part.headerShapes=[
     rect("paper",0,0,heightMm,{color:hex(letter.paper)}),
     rect("opening",1,0,softHead.heightMm,{color:softHead.start,endColor:softHead.end,angleDeg:softHead.angleDeg},"first"),
-    rect("contact",2,0,letter.headerHeight,!customHeader && geometry.effectiveHeaderMode==="compact"
-      ? {color:header,angleDeg:112,stops:[{color:header,offsetPct:0},{color:header,offsetPct:48},{color:hex(citrusChrome.secondary),offsetPct:100}]}
-      : {color:header,...(chrome.headerGradientColor ? {endColor:hex(chrome.headerGradientColor),angleDeg:90} : {})}),
+    ...((next ? [{model:letter,repeat:"first" as const},{model:next,repeat:"continuation" as const}] : [{model:letter,repeat:undefined}]).flatMap(({model,repeat})=>{
+      if(model.geometry.effectiveHeaderMode==="none"||!model.headerHeight)return [];
+      return [rect("contact"+(repeat?"."+repeat:""),2,0,model.headerHeight,!customHeader && model.geometry.effectiveHeaderMode==="compact"
+        ? {color:header,angleDeg:112,stops:[{color:header,offsetPct:0},{color:header,offsetPct:48},{color:hex(citrusChrome.secondary),offsetPct:100}]}
+        : {color:header,...(chrome.headerGradientColor ? {endColor:hex(chrome.headerGradientColor),angleDeg:90} : {})},repeat)];
+    })),
   ];
   for (const row of new Set([...part.header,...(part.firstHeader??[])]))
     for (const run of row.runs) run.style={...run.style,color:ink};
@@ -324,9 +327,9 @@ type PlainStationeryPaint=Pick<NonNullable<ReturnType<typeof modernAuthoredLette
   humanMasthead?:{secondary:string;paper:string;opacity:number};
   humanMotifs?:NonNullable<ReturnType<typeof modernAuthoredLetter>>["humanMotifs"];
 };
-function matchNativePlainStationeryPaint(part:DocumentPart,letter:PlainStationeryPaint,allowCompact=false,bandEdges=false) {
+function matchNativePlainStationeryPaint(part:DocumentPart,letter:PlainStationeryPaint,allowCompact=false,bandEdges=false,allowNone=false) {
   const {geometry,chrome}=letter;
-  if ((geometry.effectiveHeaderMode!=="contact" && !(allowCompact && geometry.effectiveHeaderMode==="compact") && !((letter.edgeChrome || letter.studioArt || letter.forestArt || letter.monoLuxeArt || letter.kolumneCvArt) && geometry.effectiveHeaderMode==="none")) ||
+  if ((geometry.effectiveHeaderMode!=="contact" && !(allowCompact && geometry.effectiveHeaderMode==="compact") && !(allowNone&&geometry.effectiveHeaderMode==="none") && !((letter.edgeChrome || letter.studioArt || letter.forestArt || letter.monoLuxeArt || letter.kolumneCvArt) && geometry.effectiveHeaderMode==="none")) ||
       chrome.headerDifferentFirstPage || (chrome.borderEnabled && !bandEdges) ||
       !["compact","none"].includes(geometry.effectiveFooterMode)) return;
   const hex=(color:string)=>color.replace(/^#/,"").toUpperCase();
@@ -465,8 +468,8 @@ function matchNativeCitrusCvPaint(
   const [opening,next]=surface.chromePages;
   const {chrome,citrusChrome,geometry}=opening;
   const compact=geometry.effectiveHeaderMode==="compact";
-  if (!citrusChrome || !next || [opening,next].some(page=>page.geometry.effectiveHeaderMode!==(compact ? "compact" : "contact") ||
-      (!compact && page.headerHeight!==32 && !customContactHeader(chrome))) || chrome.headerDifferentFirstPage || chrome.borderEnabled ||
+  if (!citrusChrome || !next || (!chrome.headerDifferentFirstPage && [opening,next].some(page=>page.geometry.effectiveHeaderMode!==(compact ? "compact" : "contact") ||
+      (!compact && page.headerHeight!==32 && !customContactHeader(chrome)))) || chrome.borderEnabled ||
       chrome.headerBackgroundColor || chrome.headerGradientColor ||
       chrome.footerBackgroundColor || chrome.footerGradientColor ||
       geometry.effectiveFooterMode!=="compact" || (!compact && !part.firstHeader)) return;
@@ -494,12 +497,17 @@ function matchNativeCitrusCvPaint(
     shape("gold",2,0,46,widthMm,heightMm-46,{color:"FBBF24",radialFade:{
       innerPct:0,outerPct:100,placement:{xMm:widthMm*.09,yMm:(heightMm-46)*.98,radiusMm:38},
     }},{repeat:"first",opacity:.52*surface.motifOpacity}),
-    shape("masthead",3,0,0,widthMm,head,{color:hex(primary),angleDeg:112,stops:[
-      {color:hex(primary),offsetPct:0},{color:hex(primary),offsetPct:48},{color:hex(secondary),offsetPct:100},
-    ]}),
-    shape("ring",4,widthMm-34,(head-43)/2,43,43,undefined,{shape:"circle",opacity:.164,clipToPage:true,
-      stroke:{color:hex(paper),widthMm:3.2},
-      clipFrame:{xMm:0,yMm:0,widthMm,heightMm:head,cornerRadiiMm:[0,0,0,0]}}),
+    ...((chrome.headerDifferentFirstPage?[{model:opening,repeat:"first" as const},{model:next,repeat:"continuation" as const}]:[{model:opening,repeat:undefined}]).flatMap(({model,repeat})=>{
+      const h=model.headerHeight;if(model.geometry.effectiveHeaderMode==="none"||h<=0)return [];
+      const extra=repeat?{repeat}:{};
+      return [
+        shape("masthead"+(repeat?"."+repeat:""),3,0,0,widthMm,h,{color:hex(primary),angleDeg:112,stops:[
+          {color:hex(primary),offsetPct:0},{color:hex(primary),offsetPct:48},{color:hex(secondary),offsetPct:100},
+        ]},extra),
+        shape("ring"+(repeat?"."+repeat:""),4,widthMm-34,(h-43)/2,43,43,undefined,{...extra,shape:"circle",opacity:.164,clipToPage:true,
+          stroke:{color:hex(paper),widthMm:3.2},clipFrame:{xMm:0,yMm:0,widthMm,heightMm:h,cornerRadiiMm:[0,0,0,0]}}),
+      ];
+    })),
     shape("footer",5,0,heightMm-footerHeight,widthMm,footerHeight,
       {color:hex(secondary),endColor:hex(primary),angleDeg:90}),
     shape("footer-edge",6,0,heightMm-footerHeight,widthMm,.35,
@@ -848,9 +856,12 @@ function addClassicRubricRules(
 type LetterRoleBox={x:number;y:number;w:number;h:number;lineHeightPt:number;fontSizePt:number;text:string;rule?:{y:number;h:number};children:{x:number;y:number;w:number;h:number;text:string;trailingWordStart?:number}[]};
 type LetterRoleWitness={region:{x:number;y:number;w:number;h:number};boxes:Record<string,LetterRoleBox>}[];
 type ContactHeaderBox={x:number;y:number;w:number;h:number;fontSizePt:number;lineHeightPt:number;text:string;rows:string[]};
-type ContactHeaderWitness=Partial<Record<"cv"|"letter",(ContactHeaderBox|null)[]>>;
+type ContactHeaderWitness=Partial<Record<"cv"|"letter",(ContactHeaderBox|null)[]>> & {cvSeam?:{key:string;index:number;titles:string[]}};
+function customHeaderGeometry(o:ReturnType<typeof normalizeDossierChromeState>["shared"]){
+  return !!o.headerDifferentFirstPage||!!o.headerContentOffsetYMm||(o.headerMode==="compact"?![4,12].includes(o.headerGapMm??12):(o.headerGapMm??12)!==12)||(o.headerHeightMm!=null&&o.headerHeightMm!==(o.headerMode==="compact"?4:o.headerTextLayout==="inline"?26:32));
+}
 function customContactHeader(o:ReturnType<typeof normalizeDossierChromeState>["shared"]){
-  return o.headerMode==="contact" && (o.headerHeightMm==null||o.headerTextLayout==="inline"||
+  return (o.headerMode==="contact"||o.headerDifferentFirstPage&&o.headerContinuationMode==="contact") && (customHeaderGeometry(o)||o.headerHeightMm==null||o.headerTextLayout==="inline"||
     !o.headerShowName||!o.headerShowAddress||!o.headerShowPhone||!o.headerShowEmail||
     !["dot","icons",undefined].includes(o.headerInlineSeparator)||!!o.headerBackgroundColor||!!o.headerTextColor||(o.headerFontSizePt!=null&&o.headerFontSizePt!==14));
 }
@@ -858,17 +869,24 @@ export function needsStandaloneContactHeaders(project:any):boolean {
   const c=standaloneChromeState(project);
   return c.sync?customContactHeader(c.shared):customContactHeader(c.cv)||customContactHeader(c.letter);
 }
-function projectCustomContactHeader(part:DocumentPart,opening:any,witness:ContactHeaderBox|null|undefined) {
+function projectCustomContactHeader(part:DocumentPart,opening:any,witnesses:(ContactHeaderBox|null)[]|undefined) {
   const o=opening.chrome;
-  if(!witness||!customContactHeader(o)||o.headerDifferentFirstPage||opening.chromeContent.headerTitle||opening.chromeContent.headerText)return;
+  if(!witnesses?.length||!customContactHeader(o)||opening.chromeContent.headerTitle||opening.chromeContent.headerText)return;
   const strip=(value:string)=>value.replace(/\s+/g,"");
   const txt=(row:Paragraph)=>row.runs.map(r=>r.text).join("");
   const separator={dot:" · ",icons:" · ",slash:" / ",pipe:" | ",space:"   "}[o.headerInlineSeparator as "dot"|"icons"|"slash"|"pipe"|"space"]??" · ";
-  const stories=[...new Set([part.header,part.firstHeader??part.header])];
+  const candidates=part.firstHeader
+    ? [{story:part.firstHeader,witness:witnesses[0],reduced:false},{story:part.header,witness:o.headerDifferentFirstPage?witnesses[1]:witnesses[0],reduced:hasReducedContinuationHeader(o,1)}]
+    : [{story:part.header,witness:witnesses[0],reduced:false}];
+  const stories=candidates.filter(c=>c.witness&&c.story.length) as {story:Paragraph[];witness:ContactHeaderBox;reduced:boolean}[];
   const proposed:Paragraph[][]=[];
-  for(const story of stories){
+  for(const {story,witness,reduced} of stories){
     let rows=story;
-    if(o.headerTextLayout==="stacked"&&story.length!==witness.rows.length){
+    if(reduced){
+      const fields=story.flatMap(p=>p.runs).filter(r=>r.fieldId&&["name","phone","email"].includes(r.fieldId.split(".").at(-1)!));
+      if(fields.length)rows=[{...story[0],id:part.id+".header.continuation.contact",fieldControls:true,controlPlacement:"field-runs",
+        runs:fields.flatMap((r,i)=>i?[{id:part.id+".header.continuation.separator:"+i,text:separator,style:r.style},r]:[r])}];
+    }else if(o.headerTextLayout==="stacked"&&story.length!==witness.rows.length){
       const byKey=new Map(story.map(p=>[p.id.replace(/\.first(?=\.|$)/g,"").split(".").at(-1),p]));
       if(story.every(p=>p.runs.length===1&&["name","address","place","phone","email"].includes(p.id.replace(/\.first(?=\.|$)/g,"").split(".").at(-1)!))){
         rows=[["name"],["address","place"],["phone","email"]].flatMap(keys=>{
@@ -884,8 +902,12 @@ function projectCustomContactHeader(part:DocumentPart,opening:any,witness:Contac
     if(rows.length!==witness.rows.length||!rows.every((p,i)=>strip(txt(p))===strip(witness.rows[i])))return;
     proposed.push(rows);
   }
-  const ink=nativeHex(opening.headerInk,"FFFFFF");
-  for(const [i,story] of stories.entries()){
+  const ink=nativeHex(o.headerTextColor??(opening.citrusChrome&&!o.headerBackgroundColor&&!o.headerGradientColor?opening.citrusChrome.ink:opening.headerInk),"FFFFFF");
+  if(!stories.length)return;
+  const baseline=(reduced:boolean)=>o.headerTextLayout==="stacked"&&!reduced?1.4:1;
+  const distance=Math.max(0,Math.min(...stories.map(({witness,reduced})=>witness.y-baseline(reduced))));
+  for(const [i,{story,witness,reduced}] of stories.entries()){
+    const inline=reduced||o.headerTextLayout==="inline",lead=baseline(reduced);
     const rows=proposed[i];story.splice(0,story.length,...rows);
     for(const p of story){
       p.beforeMm=0;p.afterMm=0;p.lineHeight=1.08;p.minimumLineHeightPt=witness.lineHeightPt;
@@ -894,23 +916,24 @@ function projectCustomContactHeader(part:DocumentPart,opening:any,witness:Contac
       const actualRight=Math.max(part.page.margins.right,rightInset);
       // If Word's body right margin is wider than the header inset, move
       // the left edge equally inward to preserve the Web center.
-      p.indentMm=witness.x-part.page.margins.left+(o.headerTextLayout==="inline"?actualRight-rightInset:0);
-      p.rightIndentMm=o.headerTextLayout==="inline"?actualRight-part.page.margins.right:0;
-      p.align=o.headerTextLayout==="inline"?"center":"left";
+      p.indentMm=witness.x-part.page.margins.left+(inline?actualRight-rightInset:0);
+      p.rightIndentMm=inline?actualRight-part.page.margins.right:0;
+      p.align=inline?"center":"left";
       p.keepNext=false;
       for(const r of p.runs){
         // Main's empty separator is 3.5 digit-widths in stacked rows and
         // 5 in inline rows. A normal space is roughly half a digit width.
         if(o.headerInlineSeparator==="space"&&r.id.includes(".separator")&&!r.text.trim())
-          r.text=" ".repeat(o.headerTextLayout==="inline"?10:7);
+          r.text=" ".repeat(inline?10:7);
         r.style={...r.style,sizePt:witness.fontSizePt,color:ink,
           ...(r.fieldId?.endsWith(".name")||p.id.replace(/\.first(?=\.|$)/g,"").endsWith(".name")?{bold:true}:{})};
       }
-      if(o.headerTextLayout==="stacked"&&p.id.replace(/\.first(?=\.|$)/g,"").endsWith(".name"))p.afterMm=.2;
+      if(!inline&&p.id.replace(/\.first(?=\.|$)/g,"").endsWith(".name"))p.afterMm=.2;
     }
+    if(story.length)story[0].beforeMm=Math.max(0,witness.y-lead-distance);
   }
   // Writer's searchable glyph box starts slightly below the native paragraph.
-  part.page.headerDistanceMm=Math.max(0,witness.y-(o.headerTextLayout==="stacked"?1.4:1));
+  part.page.headerDistanceMm=distance;
 }
 
 export function needsStandaloneLetterRoleFlow(project:any):boolean {
@@ -920,12 +943,34 @@ export function needsStandaloneLetterRoleFlow(project:any):boolean {
   return !project.letter.data?.images?.length && !d.freeElements?.items?.length && (
     [d.senderTypography,d.recipientTypography,d.subjectTypography,d.bodyFont,d.bodyFontSizePt,d.dateFont,d.dateFontSizePt,d.attachmentsFont,d.attachmentsFontSizePt].some(v=>v!=null)||
     [d.senderAlign,d.recipientAlign,d.dateAlign].includes("right")||
-    [d.ruleAfterSender,d.ruleAfterRecipient,d.ruleAfterSubject].some(Boolean)||!!scope.letterRecipientOffsetYMm||customContactHeader(scope)
+    [d.ruleAfterSender,d.ruleAfterRecipient,d.ruleAfterSubject].some(Boolean)||!!scope.letterRecipientOffsetYMm||customHeaderGeometry(scope)||customContactHeader(scope)
   );
 }
 export async function renderModernSidebarProbe(project: Parameters<typeof modernSidebarProbeSnapshot>[0],studioRail?:{topMm:number;heightMm:number},part?:DocumentPart["id"],explicitContinuation?:{key?:string;inkTopMm?:number;natural?:true},letterColumns?:{count:number;strings:string[];gapMm:number}[],letterRoleWitness?:LetterRoleWitness,contactHeaderWitness?:ContactHeaderWitness) {
   const issues: string[] = [];
+  // When the genuine Web page witness shows one sheet, "no header from
+  // page 2" must not disturb the already calibrated first-page native flow.
+  // Retain a separate empty continuation story for future editing in Word.
+  const savedChrome=standaloneChromeState(project),scopes=(part==="cover"?[]:part?[part]:["cv","letter"]) as ("cv"|"letter")[];
+  const oneSheetNone=scopes.filter(scope=>{
+    const o=savedChrome.sync?savedChrome.shared:savedChrome[scope];
+    return contactHeaderWitness?.[scope]?.length===1&&o.headerDifferentFirstPage&&o.headerMode==="contact"&&o.headerContinuationMode==="none";
+  });
+  const projectedScopes=savedChrome.sync&&oneSheetNone.length!==scopes.length?[]:oneSheetNone;
+  if(projectedScopes.length){
+    let chrome=savedChrome;
+    for(const scope of projectedScopes)chrome=patchDossierChromeState(chrome,scope,{headerDifferentFirstPage:false});
+    project={...project,chrome};
+  }
   const source = modernSidebarProbeSnapshot(project);
+  if(part!=="cover"){
+    const state=standaloneChromeState(project);
+    for(const scope of (part?[part]:["cv","letter"]) as ("cv"|"letter")[]){
+      const o=state.sync?state.shared:state[scope];
+      if(o.headerDifferentFirstPage&&o.headerMode!=="contact"&&o.headerContinuationMode==="contact")
+        throw Error("Eine grössere Kontakt-Kopfzeile ab Seite 2 ist im Word-Export noch nicht verfügbar. Nutze PDF oder wähle den Kontakt-Header auch auf Seite 1.");
+    }
+  }
   // Imported files may list rubric order independently of physical pages.
   // Keep the native export snapshot in the same stable page order as Web.
   if(cvSectionOrder(source.cv.data).some(key=>cvSectionLayout(source.cv.data,key).page===2)){
@@ -3861,7 +3906,12 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       const addSpace=(id:string,mm:number)=>{if(mm>.05)next.push({kind:"spacer",id,heightMm:mm});};
       const roleGroups=[["sender",sender],["recipient",recipient],["date",date],["subject",subject],["salutation",salutation]] as const;
       let origin=boxes.sender?.y??boxes.recipient.y;
-      native.page.margins={...native.page.margins,top:Math.max(0,Math.min(origin,...letterRoleWitness.map(w=>w.region.y))-2.5),left,right,bottom:letter.geometry.content.bottom};
+      // A larger first-page header physically reserves its full height in Word.
+      // Separate the measured first/continuation body only at an actual paragraph
+      // seam; otherwise a shared margin plus spacer double-counts the header.
+      const separated=!!letter.chrome.headerDifferentFirstPage&&exactBody&&letterRoleWitness.length>1;
+      const initialTop=separated?origin:Math.min(origin,...letterRoleWitness.map(w=>w.region.y));
+      native.page.margins={...native.page.margins,top:Math.max(0,initialTop-2.5),left,right,bottom:letter.geometry.content.bottom};
       delete native.layout.pagination;
       if([...native.header,...native.firstHeader??[]].every(p=>p.runs.every(r=>!r.text.trim())))native.page.headerDistanceMm=0;
       if(boxes.footer)native.page.footerDistanceMm=Math.max(0,297-boxes.footer.y-boxes.footer.h);
@@ -3872,7 +3922,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
         if(source.letter.design.senderTypography?.font)r.style.font=wordFont(source.letter.design.senderTypography.font,r.style.font);
       for(const story of new Set([native.footer,native.firstFooter??[]]))for(const p of story)for(const r of p.runs)
         if(source.letter.design.attachmentsFont&&letter.geometry.requestedFooterMode==="attachments")r.style.font=wordFont(source.letter.design.attachmentsFont,r.style.font);
-      if(boxes.header&&letter.geometry.effectiveHeaderMode==="contact"){
+      if(boxes.header&&letter.geometry.effectiveHeaderMode==="contact"&&!letter.chrome.headerDifferentFirstPage){
         const h=boxes.header,stories=new Set([native.header,native.firstHeader??[]]);
         for(const story of stories){
           if(story.length===5&&h.children.length===3&&story.every(p=>p.runs.length===1)){
@@ -3891,7 +3941,6 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       }
       // Text-layer baseline of Word differs from the browser's line box.
       // Start the editable flow slightly above the measured line-box origin.
-      const initialTop=Math.min(origin,...letterRoleWitness.map(w=>w.region.y));
       addSpace("letter.role-gap.opening",origin-initialTop);
       for(const [key,rows] of roleGroups){
         const box=boxes[key];if(!box||!rows.length)continue;
@@ -3937,8 +3986,11 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       if(exactBody&&letterRoleWitness.length>1){
         for(const [i,b] of body.entries()){
           if(i>0&&bodyWitness[i].pageIndex!==bodyWitness[i-1].pageIndex){
-            next.push({kind:"page-break",id:"letter.role-page:"+bodyWitness[i].pageIndex,pageBreakBefore:true});
-            addSpace("letter.role-continuation-gap:"+i,Math.max(0,letterRoleWitness[bodyWitness[i].pageIndex].region.y-initialTop));
+            const pageIndex=bodyWitness[i].pageIndex;
+            const seam=separated&&pageIndex===1;
+            next.push({kind:"page-break",id:seam?"letter.role.page.2":"letter.role-page:"+pageIndex,pageBreakBefore:true,
+              ...(seam?{continuationMargin:{leftMm:left,rightMm:right,topMm:Math.max(0,letterRoleWitness[pageIndex].region.y-2.5),bottomMm:letter.geometry.content.bottom}}:{})});
+            if(!separated)addSpace("letter.role-continuation-gap:"+i,Math.max(0,letterRoleWitness[pageIndex].region.y-initialTop));
           }
           next.push(b);
         }
@@ -3956,35 +4008,135 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   const chromeOpening=profiledClassicSurface?.chromePages[0]??supportedAuthoredCv(project)?.chromePages[0]??authored?.chromePages[0];
   if(contactHeaderWitness){
     const opening=chromeOpening;
-    if((!part||part==="cv")&&opening)projectCustomContactHeader(model.cv,opening,contactHeaderWitness.cv?.[0]);
+    if((!part||part==="cv")&&opening){
+      projectCustomContactHeader(model.cv,opening,contactHeaderWitness.cv);
+      // Word expands a small recurring top margin to fit the opening header.
+      // The first-only lead must not reserve that same physical height twice.
+      const first=contactHeaderWitness.cv?.[0],native=model.cv;
+      if(opening.chrome.headerDifferentFirstPage&&opening.design?.template==="modern"&&opening.chrome.headerMode==="contact"&&
+        (opening.chrome.headerHeightMm??32)===32&&opening.chrome.headerFontSizePt===14&&opening.chrome.footerMode==="compact"&&
+        !opening.chromeContent.footerTitle&&!opening.chromeContent.footerText){
+        // The compact stock band has no label. It must not steal a native
+        // line of footer clearance simply because the next header differs.
+        native.footer=[];if(native.firstFooter)native.firstFooter=[];native.page.footerDistanceMm=0;
+        if(native.layout.mode==="sidebar"&&hasReducedContinuationHeader(opening.chrome,1))
+          // The editable nested date table owns a closing boundary; its 2mm
+          // guard must not displace a complete final row above the empty band.
+          native.page.margins.bottom=Math.max(3,native.page.margins.bottom-2);
+      }
+      const classic=profiledClassicSurface??supportedAuthoredCv(project);
+      if(customHeaderGeometry(opening.chrome)&&native.layout.mode==="classic"&&classic&&"mainText" in classic&&!native.blocks.some(b=>b.kind==="page-break"&&b.continuationMargin)){
+        const seam=contactHeaderWitness.cvSeam;
+        const blockIndex=seam?native.blocks.findIndex(b=>b.kind==="section"&&b.id==="cv.section."+seam.key):-1;
+        const section=native.blocks[blockIndex];
+        const norm=(v:string)=>v.replace(/\s+/g," ").trim();
+        if(seam&&section?.kind==="section"&&seam.index>0&&seam.index<section.blocks.length&&section.blocks.length===seam.titles.length&&
+          section.blocks.every((entry,i)=>entry.kind==="entry"&&walkBlocks([entry]).some(p=>p.kind==="paragraph"&&p.id.endsWith(".title")&&norm(p.runs.map(r=>r.text).join(""))===norm(seam.titles[i])))){
+          const firstBox=classic.mainText,nextBox=classic.continuationGeometry.mainText;
+          const rightMm=210-nextBox.leftMm-nextBox.widthMm;
+          if(Math.min(nextBox.leftMm,rightMm)>=15){
+            // Exact source-entry boundary witnessed in the actual Web CV.
+            // A new native section owns its continuation margin, preserving
+            // the editable row and avoiding a duplicate heading.
+            const firstSection={...section,blocks:section.blocks.slice(0,seam.index)};
+            const continuation={...section,id:section.id+".continuation",heading:undefined,startPage:1 as const,blocks:section.blocks.slice(seam.index)};
+            native.blocks.splice(blockIndex,1,firstSection,{kind:"page-break",id:"cv.measured.chrome.page.2",pageBreakBefore:true,continuationMargin:{
+              leftMm:nextBox.leftMm,rightMm,topMm:nextBox.topMm,bottomMm:nextBox.bottom}},continuation);
+            native.blocks=native.blocks.filter(b=>b.id!=="cv.firstPageLead");
+            delete native.layout.pagination;
+            native.page.margins.top=firstBox.topMm;
+            native.page.margins.bottom=firstBox.bottom;
+          }
+        }else if(opening.chrome.headerDifferentFirstPage&&first&&classic.template==="citrus"&&hasReducedContinuationHeader(opening.chrome,1)){
+          const firstMm=classic.mainText.topMm,continuationMm=classic.continuationGeometry.mainText.topMm;
+          if(firstMm>=continuationMm){
+            applyFlowPageTops(native,{firstMm,continuationMm});
+            native.page.margins.bottom=Math.max(classic.mainText.bottom,classic.continuationGeometry.mainText.bottom);
+          }
+        }
+      }
+      if(opening.chrome.headerDifferentFirstPage&&first){
+        const duplicate=Math.max(0,first.y+first.h+.4-native.page.margins.top);
+        const table=native.blocks.find(b=>b.kind==="table"&&b.id==="cv.sidebar");
+        if(duplicate>0&&table?.kind==="table"&&table.bodyBoundaryLeadByCellMm)
+          table.bodyBoundaryLeadByCellMm=table.bodyBoundaryLeadByCellMm.map((lead,index)=>index===1?lead:Math.max(0,lead-duplicate));
+        else if(duplicate>0){
+          const lead=native.blocks.find(b=>b.kind==="spacer"&&b.id==="cv.firstPageLead");
+          if(lead?.kind==="spacer")lead.heightMm=Math.max(0,lead.heightMm-duplicate);
+        }
+      }
+    }
     if((!part||part==="letter")&&letter){
-      if(letter.design.template==="modern"&&customContactHeader(letter.chrome)&&contactHeaderWitness.letter?.[0]){
+      if(letter.design.template==="modern"&&customContactHeader(letter.chrome)&&!letter.chrome.headerDifferentFirstPage&&contactHeaderWitness.letter?.[0]){
         const foot=model.letter.footer,firstFoot=model.letter.firstFooter;
         matchNativePlainStationeryPaint(model.letter,letter,true,true);
         if(letterRoleWitness?.some(w=>w.boxes.footer)){model.letter.footer=foot;if(firstFoot)model.letter.firstFooter=firstFoot;}
       }
-      projectCustomContactHeader(model.letter,letter,contactHeaderWitness.letter?.[0]);
+      projectCustomContactHeader(model.letter,letter,contactHeaderWitness.letter);
     }
+  }
+  if((!part||part==="letter")&&letter?.design.template==="citrus"&&letter.chrome.headerDifferentFirstPage&&!letter.chrome.headerBackgroundColor){
+    const continuation=modernAuthoredLetter(project,1);
+    if(continuation)matchNativeCitrusLetterPaint(model.letter,letter,continuation);
+  }
+  // Two stock surfaces share the authored page paint, not a guessed
+  // reserve-sized native band. Reuse the accepted per-template vector
+  // renderer for both stories; text remains in the original Word stories.
+  const pageSpecificStockPaint=(target:DocumentPart,first:any,follow:any)=>{
+    if(!first||!follow||!first.chrome.headerDifferentFirstPage||first.chrome.headerBackgroundColor||
+      !["compact","none"].includes(first.geometry.effectiveFooterMode)||
+      ["modern","human","citrus"].includes(first.design?.template))return;
+    const paints:DecorativeShape[]=[];
+    for(const [model,repeat] of [[first,"first"],[follow,"continuation"]] as const){
+      const copy=structuredClone(target),previous=copy.headerShapes;
+      matchNativePlainStationeryPaint(copy,{...model,paper:model.paper??model.palette?.paper??"#ffffff",
+        chrome:{...model.chrome,headerDifferentFirstPage:false}},true,true,true);
+      if(copy.headerShapes===previous||!copy.headerShapes?.length)return;
+      paints.push(...copy.headerShapes.filter(a=>!a.repeat||a.repeat===repeat).map(a=>({...a,id:a.id+"."+repeat,repeat})));
+    }
+    target.artwork=[];target.headerShapes=paints;target.paintOrder="layer";target.pagePaintComposition="single-asset";
+    if(target.firstHeader)for(const p of target.firstHeader)for(const r of p.runs)r.style.color=nativeHex(first.headerInk,"FFFFFF");
+    for(const p of target.header)for(const r of p.runs)r.style.color=nativeHex(follow.headerInk,"FFFFFF");
+  };
+  if(!part||part==="letter")pageSpecificStockPaint(model.letter,letter,letter?.chrome.headerDifferentFirstPage?modernAuthoredLetter(project,1):null);
+  if(!part||part==="cv"){
+    const surface=profiledClassicSurface??supportedAuthoredCv(project)??authored;
+    if(surface?.layout==="classic"||surface&&"mainText" in surface)
+      pageSpecificStockPaint(model.cv,chromeOpening,surface.chromePages[1]);
   }
   // The explicit surface is the user's choice, not an additional visual
   // motif. Place it above stock artwork but keep all native header text.
-  const customAppearance=(native:DocumentPart,opening:any)=>{
-    if(!opening||opening.geometry.effectiveHeaderMode==="none"||opening.chrome.headerDifferentFirstPage)return;
+  const customAppearance=(native:DocumentPart,opening:any,continuation:any)=>{
+    if(!opening)return;
     const o=opening.chrome;
-    if(o.headerBackgroundColor&&opening.headerHeight>0){
-      const band:DecorativeShape={kind:"decorative-shape",id:native.id+".standalone.explicit-header-color",semanticText:false,shape:"rect",
-        xMm:0,yMm:0,widthMm:210,heightMm:opening.headerHeight,radiusMm:0,opacity:1,
-        fill:{color:nativeHex(o.headerBackgroundColor,"334155"),...(o.headerGradientColor?{endColor:nativeHex(o.headerGradientColor,"FFFFFF"),angleDeg:90}:{})},stroke:{color:"000000",widthMm:0}};
-      native.headerShapes=[...(native.headerShapes??[]),band];
-      native.paintOrder="layer";native.pagePaintComposition="single-asset";
+    const stockFlat=o.headerDifferentFirstPage&&!o.headerBackgroundColor&&["modern","human"].includes(opening.design?.template);
+    if(o.headerBackgroundColor||stockFlat){
+      if(customHeaderGeometry(o)){
+        // Legacy native reserve-sized header is not the painted surface. In
+        // a different-first-page section it also leaks onto later pages.
+        native.artwork=native.artwork.filter(a=>a.id!==native.id+".artwork.header"&&!a.id.startsWith(native.id+".artwork.band."));
+        native.headerShapes=native.headerShapes?.filter(a=>!a.id.startsWith(native.id+".standalone.brief.header"));
+      }
+      const surfaces=o.headerDifferentFirstPage
+        ? [{model:opening,repeat:"first" as const},{model:continuation,repeat:"continuation" as const}]
+        : [{model:opening,repeat:undefined}];
+      for(const {model,repeat} of surfaces){
+        if(!model||model.geometry.effectiveHeaderMode==="none"||model.headerHeight<=0)continue;
+        const band:DecorativeShape={kind:"decorative-shape",id:native.id+".standalone.explicit-header-color"+(repeat?"."+repeat:""),semanticText:false,shape:"rect",
+          xMm:0,yMm:0,widthMm:210,heightMm:model.headerHeight,radiusMm:0,opacity:1,...(repeat?{repeat}:{}),
+          fill:{color:nativeHex(o.headerBackgroundColor??model.header,"334155"),...(o.headerGradientColor?{endColor:nativeHex(o.headerGradientColor,"FFFFFF"),angleDeg:90}:{})},stroke:{color:"000000",widthMm:0}};
+        native.headerShapes=[...(native.headerShapes??[]),band];
+        native.paintOrder="layer";native.pagePaintComposition="single-asset";
+      }
     }
-    if(o.headerBackgroundColor||o.headerTextColor){
-      const ink=nativeHex(opening.headerInk,"FFFFFF");
-      for(const row of [...native.header,...native.firstHeader??[]])for(const run of row.runs)run.style.color=ink;
+    if(o.headerBackgroundColor||o.headerTextColor||stockFlat){
+      const story=native.firstHeader;
+      if(story)for(const row of story)for(const run of row.runs)run.style.color=nativeHex(opening.headerInk,"FFFFFF");
+      for(const row of native.header)for(const run of row.runs)run.style.color=nativeHex(continuation?.headerInk??opening.headerInk,"FFFFFF");
     }
   };
-  if(!part||part==="letter")customAppearance(model.letter,letter);
-  if(!part||part==="cv")customAppearance(model.cv,chromeOpening);
+  if(!part||part==="letter")customAppearance(model.letter,letter,letter?.chrome.headerDifferentFirstPage?modernAuthoredLetter(project,1):letter);
+  if(!part||part==="cv")customAppearance(model.cv,chromeOpening,(profiledClassicSurface??supportedAuthoredCv(project)??authored)?.chromePages[1]);
   // The Web witness gives editable column tracks, avoiding inconsistent
   // balancing of a single rich paragraph in Word-compatible editors.
   if(!part||part==="letter"){
@@ -4026,6 +4178,19 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     });
     model.letter.blocks=projectLetterColumns(model.letter.blocks);
     if(witnessIndex!==(letterColumns?.length??0))throw Error("Die Briefspalten konnten nicht vollständig in Word übernommen werden.");
+  }
+  for(const scope of projectedScopes){
+    const native=model[scope];
+    native.firstHeader??=structuredClone(native.header);
+    native.header=[];
+    const keepFirstOnly=(paint:{id:string;yMm:number;heightMm:number;repeat?:"first"|"continuation"})=>
+      /(?:artwork\.(?:header|band\.)|(?:compact|brief)\.header|standalone\.explicit-header|\.masthead(?:$|\.)|citrus\.(?:contact|ring)(?:$|\.))/.test(paint.id);
+    // Keep the reviewed first sheet's paint unchanged. Only the header
+    // surface is first-only; full-sheet rails, paper and footer still repeat.
+    const separate=<T extends {id:string;yMm:number;heightMm:number;repeat?:"first"|"continuation"}>(items:T[])=>items.flatMap(item=>
+      keepFirstOnly(item)?item.repeat==="continuation"?[]:[{...item,repeat:"first" as const}]:[item]);
+    native.artwork=separate(native.artwork);
+    if(native.headerShapes)native.headerShapes=separate(native.headerShapes);
   }
   const blob = await renderDossierDocx(model, {
     ...(part ? {part} : {}),
@@ -4595,7 +4760,7 @@ function edelStationeryArt(slots:ReturnType<typeof dossierChromePaintSlots>,
   return marks;
 }
 
-export function modernAuthoredLetter(project: Parameters<typeof modernSidebarProbeSnapshot>[0] | null) {
+export function modernAuthoredLetter(project: Parameters<typeof modernSidebarProbeSnapshot>[0] | null, pageIndex=0) {
   if (!project) return null;
   const letter=letterPdfDocumentFromSaved(project.letter);
   if (!letter || !templateSupported("letter",letter.design.template)) return null;
@@ -4607,7 +4772,7 @@ export function modernAuthoredLetter(project: Parameters<typeof modernSidebarPro
   },normalizeDossierChromeState(project.chrome ?? dossierChromeStateFromLegacyLetter(project.letter))).letter;
   const geometry=letterPageGeometry(data,design,{
     pageMargins:normalizeDossierPageMarginsState(project.pageMargins).letter ?? null,
-    chromeOptions:chrome,pageIndex:0,finalPage:true,
+    chromeOptions:chrome,pageIndex,finalPage:true,
   });
   const defaults=dossierChromePaletteDefaults(template,design.colors);
   const letterPalette=resolveLetterPalette(design);
@@ -4674,8 +4839,8 @@ export function modernAuthoredLetter(project: Parameters<typeof modernSidebarPro
     fill:{color:(design.colors[motif.fillSlot ?? "primary"] ?? "#182433").replace(/^#/,"").toUpperCase()},
     radiusMm:0,stroke:{widthMm:0,color:"000000"},
   })) : undefined;
-  const warmCompact=template==="freundlich" && geometry.effectiveHeaderMode==="compact";
-  const headerHeight=warmCompact ? 52 : dossierHeaderVisualHeightMmForOptions(chrome,0);
+  const warmCompact=pageIndex===0 && template==="freundlich" && geometry.effectiveHeaderMode==="compact";
+  const headerHeight=warmCompact ? 52 : dossierHeaderVisualHeightMmForOptions(chrome,pageIndex);
   const warmCompactArt:DecorativeShape[]|undefined=warmCompact ? [
     {kind:"decorative-shape",semanticText:false,id:"letter.warm.ring",shape:"circle",xMm:142,yMm:-41,widthMm:92,heightMm:92,paintLayer:6,radiusMm:0,clipToPage:true,opacity:Math.min(.78,normalizeLetterMotifOpacity(design.bgOpacity)*2.4),stroke:{color:resolveColor("secondary",design.colors).slice(1).toUpperCase(),widthMm:.8}},
     {kind:"decorative-shape",semanticText:false,id:"letter.warm.sun",shape:"circle",xMm:151,yMm:-31,widthMm:72,heightMm:72,paintLayer:7,radiusMm:0,clipToPage:true,opacity:Math.min(1,normalizeLetterMotifOpacity(design.bgOpacity)*3.6),fill:{color:resolveColor("secondary",design.colors).slice(1).toUpperCase()},stroke:{color:"000000",widthMm:0}},
@@ -4845,7 +5010,7 @@ export function modernAuthoredLetter(project: Parameters<typeof modernSidebarPro
         } : null,
     palette:letterPalette,paper,
     font:effectiveDossierFont(template,design.fontOverride),fonts:FONT_STACKS,
-    headerHeight,warmCompactArt,edelChromeArt,prismChrome,prismMasthead:prismMastheadFor(headerHeight,prismChrome),
+    headerHeight,reducedContact:hasReducedContinuationHeader(chrome,pageIndex),warmCompactArt,edelChromeArt,prismChrome,prismMasthead:prismMastheadFor(headerHeight,prismChrome),
     header:edelChromeArt && geometry.effectiveHeaderMode==="compact" && !chrome.headerBackgroundColor && !chrome.headerGradientColor ? chromeSlots.paper : neonStock && geometry.effectiveHeaderMode==="compact" ? NEON_INTERIOR.band : header,
     footer:edelChromeArt && !chrome.footerBackgroundColor && !chrome.footerGradientColor ? chromeSlots.paper : neonFooter ? NEON_INTERIOR.band : footer,neonStockContact,
     neonSubject:template==="neon" ? {fontSize:NEON_INTERIOR.subjectPt,color:NEON_INTERIOR.violet} : undefined,

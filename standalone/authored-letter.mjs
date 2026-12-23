@@ -238,13 +238,13 @@ export function paintChrome(page,letter) {
     header.style.padding=inset;
     if (chrome.borderEnabled && !["verlauf2","verlauf3"].includes(letter.design?.template)) header.style.borderBottom=`${mm(chrome.borderWidthMm)} solid ${chrome.borderColor ?? letter.palette.accent}`;
     if (geometry.effectiveHeaderMode === "contact") {
-      const stacked=chrome.headerTextLayout === "stacked";
+      const stacked=chrome.headerTextLayout === "stacked" && !letter.reducedContact;
       const modernStock=letter.design?.template==="modern" && headerHeight===32 &&
         chrome.headerFontSizePt===14 && !chrome.headerDifferentFirstPage && !chrome.headerFontOverride &&
         !chrome.headerContentOffsetYMm && chrome.headerShowName && chrome.headerShowAddress &&
         chrome.headerShowPhone && chrome.headerShowEmail &&
         [contact.name,contact.address,contact.place,contact.phone,contact.email].every(value=>value && value.length<52 && !/[\r\n\t]/.test(value));
-      const customContact=chrome.headerHeightMm===null||chrome.headerTextLayout==="inline"||
+      const customContact=chrome.headerHeightMm===null||chrome.headerTextLayout==="inline"||chrome.headerDifferentFirstPage||!!chrome.headerContentOffsetYMm||(chrome.headerGapMm??12)!==12||(chrome.headerHeightMm!=null&&chrome.headerHeightMm!==32)||
         !chrome.headerShowName||!chrome.headerShowAddress||!chrome.headerShowPhone||!chrome.headerShowEmail||
         !["dot","icons",undefined].includes(chrome.headerInlineSeparator);
       const grouped=(citrusChrome || plainStationery || modernStock || customContact) && stacked && !letter.reducedContact &&
@@ -260,10 +260,10 @@ export function paintChrome(page,letter) {
         ...(letter.edgeChrome?.contactPanel || letter.kolumneArt || letter.neonCvContact ? {position:"relative"} : {}),
         ...(letter.monoLuxeArt ? {marginTop:mm(letter.scope==="cv" ? 5 : 4)} : {}),
         ...(letter.prismMasthead ? {position:"relative",textShadow:`0 ${mm(.25)} ${mm(.55)} rgba(3,10,28,.3)`} : {}),
-        fontSize:pt(chrome.headerFontSizePt ?? (stacked ? 8 : 8.5)),
+        fontSize:pt(chrome.headerFontSizePt ?? (letter.reducedContact ? 7.6 : stacked ? 8 : 8.5)),
         fontFamily:fonts[chrome.headerFontOverride] ?? (letter.design?.template==="aurora" ? '"Helvetica Neue", Helvetica, Arial, ui-sans-serif, system-ui, sans-serif' : fonts[chrome.textFont] ?? letter.font),
-        color:chrome.headerTextColor ?? (citrusHeader ? citrusChrome.ink : letter.headerInk),lineHeight:stacked ? 1.08 : 1.18,
-        transform:`translateY(${mm(chrome.headerContentOffsetYMm ?? 0)})`,
+        color:chrome.headerTextColor ?? (citrusHeader ? citrusChrome.ink : letter.headerInk),lineHeight:stacked ? 1.08 : letter.reducedContact ? 1.1 : 1.18,
+        transform:`translateY(${mm((chrome.headerContentOffsetYMm ?? 0)+(letter.reducedContact&&letter.scope!=="cv"?3:0))})`,
       });
       if(!stacked) {
         // Match Main's centered, wrapping contact rail. Separators belong to
@@ -353,7 +353,7 @@ export function paintChrome(page,letter) {
     footer.style.fontSize=pt(chrome.footerFontSizePt ?? 8);
     if (chrome.borderEnabled && !["verlauf2","verlauf3"].includes(letter.design?.template)) footer.style.borderTop=`${mm(chrome.borderWidthMm)} solid ${chrome.borderColor ?? letter.palette.accent}`;
     if (geometry.footer.showAttachments) { const attachments=block(footer,"attachments",["Beilagen",...letter.attachments]);if(fonts[chrome.footerFontOverride])attachments.style.fontFamily=fonts[chrome.footerFontOverride]; }
-    else if ((citrusChrome || plainStationery || (letter.design?.template==="modern" && geometry.effectiveHeaderMode==="contact" && headerHeight===32 && chrome.headerFontSizePt===14)) && geometry.effectiveFooterMode==="compact") {
+    else if ((citrusChrome || plainStationery || (letter.design?.template==="modern" && chrome.headerMode==="contact" && (chrome.headerHeightMm ?? 32)===32 && chrome.headerFontSizePt===14)) && geometry.effectiveFooterMode==="compact") {
       const caption=[chromeContent.footerTitle,chromeContent.footerText].filter(Boolean).join(" · ");
       if (caption) block(footer,"footer",[caption]);
     } else block(footer,"footer",[chromeContent.footerText || contact.name]);

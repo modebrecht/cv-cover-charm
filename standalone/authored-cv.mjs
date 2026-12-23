@@ -118,6 +118,7 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false,sideBySide=false) {
   }
   for (const [i,row] of lines.entries()) {
     const group = node("div","paper-row");
+    group.dataset.cvRowIndex=String(i);
     const fields=dated?.[i];
     const family=cv.familyLayouts[key];
     if (fields && family && !fields.date) {
