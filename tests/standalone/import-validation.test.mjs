@@ -86,3 +86,14 @@ test("Main's font-sync-only placeholder is an absent document, never a corrupt s
    const f={...d,letter:bad};assert.throws(()=>parseProject(JSON.stringify(f)));
  }
 });
+
+test("explicit Modern frame intent and independent chrome text survive a round trip",()=>{
+ const f=createBlankModernProject(new Date(0));
+ f.chrome={version:1,sync:true,shared:{borderEnabled:false,borderOverride:true,borderWidthMm:.6,borderColor:null,textFont:"times"},cv:{borderEnabled:true,borderWidthMm:1.6},letter:{borderEnabled:false}};
+ f.cv.design.chromeContent={headerTitleEnabled:true,headerTitle:"",footerTextEnabled:false,footerText:"Behalten"};
+ f.letter.design.chromeContent={headerTitleEnabled:true,headerTitle:"Nur Brief",footerTextEnabled:true,footerText:"Eigener Text"};
+ const parsed=parseProject(serializeProject(f,new Date(0)));
+ assert.deepEqual(parsed.chrome,f.chrome);assert.deepEqual(parsed.cv.design.chromeContent,f.cv.design.chromeContent);assert.deepEqual(parsed.letter.design.chromeContent,f.letter.design.chromeContent);
+ const corrupt=structuredClone(f);corrupt.chrome.shared.borderOverride="false";
+ assert.throws(()=>parseProject(JSON.stringify(corrupt)),/ungültige|ungültig|beschädigt/);
+});

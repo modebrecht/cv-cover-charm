@@ -1583,6 +1583,45 @@ function drawDossierChrome(panel,scope,module) {
       const update=()=>{const v=current().footerFontSizePt;input.value=v??(current().footerMode==="details"?8.5:6.5);title.textContent="Footer-Schriftgrösse: "+input.value+" pt";reset.disabled=v==null;};
       input.addEventListener("input",()=>{change({footerFontSizePt:Number(input.value)});update();});reset.addEventListener("click",()=>{change({footerFontSizePt:null});update();});row.append(title,input,reset);footer.append(row);update();
     }
+    if(o.headerMode!=="none"||o.footerMode!=="none"||o.headerDifferentFirstPage){
+      const shared=document.createElement("div");shared.className="chrome-option-subblock";block.append(shared);
+      select("shared-font","Schrift in Header & Footer",[["template","Wie Vorlage"],...module.standaloneFontChoices],o.textFont??"template",v=>change({textFont:v==="template"?null:v}),shared);
+      check("border-enabled","Rahmen aktiv",o.borderEnabled,(v,id)=>{change({borderEnabled:v,borderOverride:true});redraw(id);},shared);
+      const lineHint=document.createElement("small");lineHint.className="muted";lineHint.textContent="Eine gemeinsame Linie für beide: Header unten, Footer oben.";shared.append(lineHint);
+      if(o.borderEnabled){
+        const label=document.createElement("label"),color=document.createElement("input"),reset=document.createElement("button");
+        label.className="cv-typography-color";label.append(document.createTextNode("Rahmenfarbe"));color.id=scope+"-chrome-border-color";color.type="color";color.value=o.borderColor??"#64748b";color.setAttribute("aria-label","Rahmenfarbe");
+        color.addEventListener("input",()=>{change({borderColor:color.value,borderOverride:true});reset.disabled=false;});label.append(color);shared.append(label);
+        reset.type="button";reset.className="design-reset";reset.textContent="Automatisch passend";reset.id=scope+"-chrome-border-color-reset";reset.disabled=!o.borderColor;reset.addEventListener("click",()=>{change({borderColor:null,borderOverride:true});redraw(reset.id);});shared.append(reset);
+        const row=document.createElement("label"),caption=document.createElement("span"),range=document.createElement("input"),widthReset=document.createElement("button");
+        row.className="chrome-option-field";range.type="range";range.min=.2;range.max=3;range.step=.1;range.id=scope+"-chrome-border-width";range.setAttribute("aria-label","Rahmendicke");
+        widthReset.type="button";widthReset.className="design-reset";widthReset.textContent="Standard";
+        const update=()=>{range.value=current().borderWidthMm;caption.textContent="Rahmendicke: "+Number(range.value).toFixed(1)+" mm";widthReset.disabled=Number(range.value)===.6;};
+        range.addEventListener("input",()=>{change({borderWidthMm:Number(range.value),borderOverride:true});update();});widthReset.addEventListener("click",()=>{change({borderWidthMm:.6,borderOverride:true});update();});row.append(caption,range,widthReset);shared.append(row);update();
+      }
+    }
+    // Only geometry and appearance synchronize: Main stores document-specific
+    // content in the individual design even when the shared chrome is active.
+    const docContent=()=>project[scope]?.design?.chromeContent??{};
+    const patchContent=(patch,reason)=>{
+      const d=project[scope];saveLocal({...project,[scope]:{...d,design:{...d.design,chromeContent:{...docContent(),...patch}}}},"Änderung im Browser gespeichert.",reason?{historyReason:reason}:{});
+      refreshPreview();refreshLetterTypeControls();
+    };
+    for(const [area,caption] of [["header","Inhalt im Header"],["footer","Inhalt im Footer"]]){
+      const section=document.createElement("div"),title=document.createElement("strong");section.className="chrome-option-subblock";title.textContent=caption;section.append(title);block.append(section);
+      for(const [kind,label] of [["Title","Titel anzeigen"],["Text","Eigener Text"]]){
+        const key=area+kind,enabled=key+"Enabled",id=area+"-"+kind.toLowerCase();
+        const content=docContent();
+        check(id+"-enabled",label,content[enabled]===true,(v,focusId)=>{patchContent({[enabled]:v},"Vor Kopf-/Fusstext-Wechsel");redraw(focusId);},section);
+        if(content[enabled]!==true)continue;
+        const input=document.createElement(kind==="Title"?"input":"textarea");
+        if(kind==="Title")input.type="text";else input.rows=2;
+        input.id=scope+"-chrome-"+id;input.setAttribute("aria-label",caption+": "+(kind==="Title"?"Titel":"Eigener Text"));input.maxLength=kind==="Title"?120:240;
+        input.placeholder=kind==="Text"?(area==="header"?"z. B. Bewerbung als Informatiker/in EFZ":"z. B. Referenzen gerne auf Anfrage"):(scope==="cv"?project.cv.data.titel?.trim()||"Lebenslauf":"Motivationsschreiben");
+        input.value=content[key]??"";input.addEventListener("input",()=>patchContent({[key]:input.value}));section.append(input);
+      }
+    }
+    const textHint=document.createElement("small");textHint.className="muted";textHint.textContent="Text gilt nur für dieses Dokument. Die Sync-Option synchronisiert weiterhin nur Darstellung und Geometrie.";block.append(textHint);
     if(scroll)scroll.scrollTop=top;
     if(focus)document.getElementById(focus)?.focus({preventScroll:true});
   }

@@ -81,7 +81,14 @@ export function paintChrome(page,letter) {
   const {content}=geometry;
   const plainStationery=["brief","serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3","klassisch","freundlich","edel","edelDark","blockig","welle","pastell","sonne","studio"].includes(letter.design?.template) && !letter.citrusChrome;
   const inset=`0 ${mm(content.right)} 0 ${mm(content.left)}`;
-  if (geometry.effectiveHeaderMode !== "none" && (!letter.kolumneCvArt || geometry.effectiveHeaderMode!=="compact" || chrome.headerBackgroundColor)) {
+  const headerCustom=!letter.reducedContact&&(chromeContent.headerTitle||chromeContent.headerText);
+  const footerCustom=chromeContent.footerTitle||chromeContent.footerText;
+  const occupied=new Set([letter.header,letter.footer,chrome.headerGradientColor,chrome.footerGradientColor].filter(Boolean).map(c=>c.toLowerCase()));
+  const colors=chrome.resolvedPalette?.colors??letter.design?.colors??{};
+  const customEdge=chrome.borderOverride||chrome.borderWidthMm!==.6||
+    !(chrome.resolvedPalette?.template==="modern"&&chrome.headerMode==="compact"&&chrome.footerMode==="compact");
+  const edgeColor=chrome.borderColor??[colors.cvHeading,colors.accent,colors.secondary,colors.primary,letter.palette.accent,letter.palette.ink,letter.palette.muted,"#94a3b8","#cbd5e1"].find(c=>/^#[a-f0-9]{6}$/i.test(c??"")&&!occupied.has(c.toLowerCase()))??"#94a3b8";
+  if (geometry.effectiveHeaderMode !== "none" && (!letter.kolumneCvArt || geometry.effectiveHeaderMode!=="compact" || chrome.headerBackgroundColor||headerCustom||chrome.borderEnabled&&customEdge)) {
     const header=element("div","letter-authored-chrome letter-authored-header");
     if (!letter.studioArt && !letter.forestArt && !letter.monoLuxeArt && !letter.kolumneArt && !letter.galleryChrome?.quietHeader && !letter.edgeChrome?.quietHeader && !letter.edgeChrome?.contactPanel && (!letter.diagonalMotifs || chrome.headerBackgroundColor || chrome.headerGradientColor))
       surface(header,letter.header,chrome.headerGradientColor);
@@ -236,19 +243,22 @@ export function paintChrome(page,letter) {
     }
     header.style.height=mm(headerHeight);
     header.style.padding=inset;
-    if (chrome.borderEnabled && !["verlauf2","verlauf3"].includes(letter.design?.template)) header.style.borderBottom=`${mm(chrome.borderWidthMm)} solid ${chrome.borderColor ?? letter.palette.accent}`;
+    if(chrome.borderEnabled&&customEdge){
+      const edge=element("span");edge.dataset.chromeEdge="header";edge.setAttribute("aria-hidden","true");
+      Object.assign(edge.style,{position:"absolute",left:0,right:0,bottom:0,height:mm(chrome.borderWidthMm),backgroundColor:edgeColor,pointerEvents:"none",zIndex:3});header.append(edge);
+    } else if(chrome.borderEnabled&&!["verlauf2","verlauf3"].includes(letter.design?.template))header.style.borderBottom=`${mm(chrome.borderWidthMm)} solid ${chrome.borderColor??letter.palette.accent}`;
+    if(headerCustom||chrome.textFont)header.dataset.measuredHeader="true";
     if (geometry.effectiveHeaderMode === "contact") {
       const stacked=chrome.headerTextLayout === "stacked" && !letter.reducedContact;
       const modernStock=letter.design?.template==="modern" && headerHeight===32 &&
         chrome.headerFontSizePt===14 && !chrome.headerDifferentFirstPage && !chrome.headerFontOverride &&
-        !chrome.headerContentOffsetYMm && chrome.headerShowName && chrome.headerShowAddress &&
+        !chrome.headerContentOffsetYMm && !chrome.textFont && !headerCustom && chrome.headerShowName && chrome.headerShowAddress &&
         chrome.headerShowPhone && chrome.headerShowEmail &&
         [contact.name,contact.address,contact.place,contact.phone,contact.email].every(value=>value && value.length<52 && !/[\r\n\t]/.test(value));
       const customContact=chrome.headerHeightMm===null||chrome.headerTextLayout==="inline"||chrome.headerDifferentFirstPage||!!chrome.headerContentOffsetYMm||(chrome.headerGapMm??12)!==12||(chrome.headerHeightMm!=null&&chrome.headerHeightMm!==32)||
         !chrome.headerShowName||!chrome.headerShowAddress||!chrome.headerShowPhone||!chrome.headerShowEmail||
-        !["dot","icons",undefined].includes(chrome.headerInlineSeparator);
-      const grouped=(citrusChrome || plainStationery || modernStock || customContact) && stacked && !letter.reducedContact &&
-        !chromeContent.headerTitle && !chromeContent.headerText;
+        !["dot","icons",undefined].includes(chrome.headerInlineSeparator)||!!chrome.textFont||!!headerCustom;
+      const grouped=(citrusChrome || plainStationery || modernStock || customContact) && stacked && !letter.reducedContact;
       const fields=[
         chrome.headerShowName && contact.name,
         !letter.reducedContact && chrome.headerShowAddress && contact.address,
@@ -261,7 +271,7 @@ export function paintChrome(page,letter) {
         ...(letter.monoLuxeArt ? {marginTop:mm(letter.scope==="cv" ? 5 : 4)} : {}),
         ...(letter.prismMasthead ? {position:"relative",textShadow:`0 ${mm(.25)} ${mm(.55)} rgba(3,10,28,.3)`} : {}),
         fontSize:pt(chrome.headerFontSizePt ?? (letter.reducedContact ? 7.6 : stacked ? 8 : 8.5)),
-        fontFamily:fonts[chrome.headerFontOverride] ?? (letter.design?.template==="aurora" ? '"Helvetica Neue", Helvetica, Arial, ui-sans-serif, system-ui, sans-serif' : fonts[chrome.textFont] ?? letter.font),
+        fontFamily:fonts[chrome.headerFontOverride] ?? fonts[chrome.textFont] ?? (letter.design?.template==="aurora" ? '"Helvetica Neue", Helvetica, Arial, ui-sans-serif, system-ui, sans-serif' : letter.font),
         color:chrome.headerTextColor ?? (citrusHeader ? citrusChrome.ink : letter.headerInk),lineHeight:stacked ? 1.08 : letter.reducedContact ? 1.1 : 1.18,
         transform:`translateY(${mm((chrome.headerContentOffsetYMm ?? 0)+(letter.reducedContact&&letter.scope!=="cv"?3:0))})`,
       });
@@ -319,14 +329,24 @@ export function paintChrome(page,letter) {
         }
       }
     }
-    if (!letter.reducedContact && (chromeContent.headerTitle || chromeContent.headerText)) {
-      block(header,"header-custom",[chromeContent.headerTitle,chromeContent.headerText],{color:letter.headerInk,fontSize:pt(9)});
+    if(headerCustom){
+      const extra=(chromeContent.headerTitle?5:0)+(chromeContent.headerText?4:0);
+      if(geometry.effectiveHeaderMode==="contact"){
+        header.style.paddingTop=mm(extra);
+      }
+      const own=element("div");own.dataset.letterBlock="header-custom";
+      Object.assign(own.style,{position:"absolute",left:mm(letter.footerInsetLeft??24),right:mm(letter.footerInsetRight??23),
+        top:mm(1.1+(chrome.headerContentOffsetYMm??0)),minWidth:"0",color:chrome.headerTextColor??letter.headerInk,fontFamily:fonts[chrome.headerFontOverride]??fonts[chrome.textFont]??letter.font,lineHeight:1.05,overflow:"hidden"});
+      for(const [value,title] of [[chromeContent.headerTitle,true],[chromeContent.headerText,false]])if(value){
+        const line=element("div",null,value);line.dataset.headerField="";Object.assign(line.style,{fontSize:pt(chrome.headerFontSizePt??(title?7.6:6.6)),fontWeight:title?"600":"400",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"});own.append(line);
+      }
+      header.append(own);
     }
     page.append(header);
   }
   const details=geometry.effectiveFooterMode==="attachments"||geometry.effectiveFooterMode==="details";
   const explicitFooter=!!(chrome.footerBackgroundColor||chrome.footerGradientColor);
-  const adjustedFooter=details||explicitFooter||chrome.footerTextColor||chrome.footerFontSizePt!=null||!!chrome.footerContentOffsetYMm||(chrome.footerHeightMm!=null&&chrome.footerHeightMm!==4);
+  const adjustedFooter=details||explicitFooter||footerCustom||chrome.borderEnabled&&customEdge||chrome.footerTextColor||chrome.footerFontSizePt!=null||!!chrome.footerContentOffsetYMm||(chrome.footerHeightMm!=null&&chrome.footerHeightMm!==4);
   if (geometry.effectiveFooterMode !== "none" &&
       (adjustedFooter||!((letter.kolumneCvArt || letter.design?.template==="horizon" || letter.forestArt || letter.kolumneArt || letter.glowQuietFooter) && geometry.effectiveFooterMode==="compact"))) {
     const footer=element("div","letter-authored-chrome letter-authored-footer");
@@ -359,8 +379,11 @@ export function paintChrome(page,letter) {
     footer.style.padding=inset;
     footer.style.color=letter.footerInk;
     footer.style.fontSize=pt(chrome.footerFontSizePt ?? 8);
-    if (chrome.borderEnabled && !["verlauf2","verlauf3"].includes(letter.design?.template)) footer.style.borderTop=`${mm(chrome.borderWidthMm)} solid ${chrome.borderColor ?? letter.palette.accent}`;
-    if(details||adjustedFooter||chrome.footerMode==="details"){
+    if(chrome.borderEnabled&&customEdge){
+      const edge=element("span");edge.dataset.chromeEdge="footer";edge.setAttribute("aria-hidden","true");
+      Object.assign(edge.style,{position:"absolute",left:0,right:0,top:0,height:mm(chrome.borderWidthMm),backgroundColor:edgeColor,pointerEvents:"none",zIndex:3});footer.append(edge);
+    } else if(chrome.borderEnabled&&!["verlauf2","verlauf3"].includes(letter.design?.template))footer.style.borderTop=`${mm(chrome.borderWidthMm)} solid ${chrome.borderColor??letter.palette.accent}`;
+    if(details||explicitFooter||footerCustom||chrome.footerTextColor||chrome.footerFontSizePt!=null||!!chrome.footerContentOffsetYMm||(chrome.footerHeightMm!=null&&chrome.footerHeightMm!==4)||chrome.footerMode==="details"){
       const left=letter.footerInsetLeft??24,right=letter.footerInsetRight??23;
       const content=element("div");
       const title=chromeContent.footerTitle?.trim(),text=chromeContent.footerText?.trim();
@@ -370,7 +393,7 @@ export function paintChrome(page,letter) {
         fontFamily:fonts[chrome.footerFontOverride]??fonts[chrome.textFont]??letter.font,lineHeight:1.3});
       Object.assign(content.style,{display:"flex",minWidth:"0",width:"100%",height:"100%",alignItems:"center",
         overflowWrap:"anywhere",transform:`translateY(${mm(chrome.footerContentOffsetYMm??0)})`});
-      const line=(value,strong=false)=>{const e=element("span",null,value);e.dataset.footerField="";if(strong)e.style.fontWeight="600";return e;};
+      const line=(value,strong=false)=>{const e=element("span",null,value);e.dataset.footerField="";if(strong)e.style.fontWeight="600";if(!details){e.style.whiteSpace="nowrap";e.style.overflow="hidden";e.style.textOverflow="ellipsis";}return e;};
       if(title||text){
         content.dataset.letterBlock="footer";
         if(stacked&&details){
@@ -396,7 +419,10 @@ export function paintChrome(page,letter) {
     }else if ((citrusChrome || plainStationery || (letter.design?.template==="modern" && chrome.headerMode==="contact" && (chrome.headerHeightMm ?? 32)===32 && chrome.headerFontSizePt===14)) && geometry.effectiveFooterMode==="compact") {
       const caption=[chromeContent.footerTitle,chromeContent.footerText].filter(Boolean).join(" · ");
       if (caption) block(footer,"footer",[caption]);
-    } else block(footer,"footer",[chromeContent.footerText || contact.name]);
+    } else {
+      const content=block(footer,"footer",[chromeContent.footerText || contact.name]);
+      if(chrome.textFont){content.style.fontFamily=fonts[chrome.footerFontOverride]??fonts[chrome.textFont]??letter.font;for(const row of content.children)row.dataset.footerField="";}
+    }
     page.append(footer);
   }
   paintEdelArt(page,letter.edelChromeArt?.filter(mark=>mark.paintLayer!==3));

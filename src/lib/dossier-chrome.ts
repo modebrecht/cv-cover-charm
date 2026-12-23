@@ -53,6 +53,8 @@ export type DossierChromeOptions = {
   /** Explicit footer text size in points. Missing/null keeps the template default. */
   footerFontSizePt?: number | null;
   borderEnabled: boolean;
+  /** Explicit user choice, distinguished from Modern's legacy automatic edge. */
+  borderOverride?: boolean;
   borderColor: string | null;
   borderWidthMm: number;
   textFont: FontKey | null;
@@ -261,6 +263,7 @@ function normalizeOptions(
     footerFontSizePt: normalizedChromeFontSize(value.footerFontSizePt),
     borderEnabled:
       typeof value.borderEnabled === "boolean" ? value.borderEnabled : fallback.borderEnabled,
+    ...(typeof value.borderOverride==="boolean"?{borderOverride:value.borderOverride}:fallback.borderOverride!==undefined?{borderOverride:fallback.borderOverride}:{}),
     borderColor: normalizedColor(value.borderColor),
     borderWidthMm: normalizedBorderWidth(value.borderWidthMm, fallback.borderWidthMm),
     textFont: normalizedFont(value.textFont),

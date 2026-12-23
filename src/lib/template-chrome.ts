@@ -144,8 +144,10 @@ export function resolveTemplateChromeOptions(
     headerGradientColor: resolvedOptions.headerGradientColor,
     footerBackgroundColor: resolvedOptions.footerBackgroundColor ?? primary,
     footerGradientColor: resolvedOptions.footerGradientColor,
-    borderEnabled: true,
+    // Old stock dossiers keep Modern's signature edge. A deliberate change
+    // of the frame controls must not be overwritten by the template preset.
+    borderEnabled: resolvedOptions.borderOverride ? resolvedOptions.borderEnabled : true,
     borderColor: resolvedOptions.borderColor ?? accent,
-    borderWidthMm: 0.6,
+    borderWidthMm: resolvedOptions.borderEnabled || resolvedOptions.borderOverride ? resolvedOptions.borderWidthMm : 0.6,
   };
 }

@@ -857,7 +857,7 @@ function addClassicRubricRules(
 type LetterRoleBox={x:number;y:number;w:number;h:number;lineHeightPt:number;fontSizePt:number;text:string;rule?:{y:number;h:number};children:{x:number;y:number;w:number;h:number;text:string;trailingWordStart?:number}[]};
 type LetterRoleWitness={region:{x:number;y:number;w:number;h:number;bottomMm?:number};boxes:Record<string,LetterRoleBox>}[];
 type ContactHeaderBox={x:number;y:number;w:number;h:number;fontSizePt:number;lineHeightPt:number;text:string;rows:string[]};
-type ContactHeaderWitness=Partial<Record<"cv"|"letter",(ContactHeaderBox|null)[]>> & {cvSeam?:{key:string;index:number;titles:string[];whole?:boolean;heading?:string}};
+type ContactHeaderWitness=Partial<Record<"cv"|"letter",(ContactHeaderBox|null)[]>> & {cvSeam?:{key:string;index:number;titles:string[];whole?:boolean;heading?:string};sidebarSeam?:{key:string;lastRow:number;lastEnd:number;nextEnd:number}};
 function customHeaderGeometry(o:ReturnType<typeof normalizeDossierChromeState>["shared"]){
   return !!o.headerDifferentFirstPage||!!o.headerContentOffsetYMm||(o.headerMode==="compact"?![4,12].includes(o.headerGapMm??12):(o.headerGapMm??12)!==12)||(o.headerHeightMm!=null&&o.headerHeightMm!==(o.headerMode==="compact"?4:o.headerTextLayout==="inline"?26:32));
 }
@@ -937,16 +937,20 @@ function projectCustomContactHeader(part:DocumentPart,opening:any,witnesses:(Con
   part.page.headerDistanceMm=distance;
 }
 
-type FooterFieldBox={x:number;y:number;w:number;h:number;width:number;text:string;style:{sizePt:number;lineHeightPt:number;font:string;color:string;bold:boolean}};
-type FooterPageWitness={box:{x:number;y:number;w:number;h:number};mode:string;background:string;gradient:string;fields:FooterFieldBox[];bodyBottomMm?:number};
-type FooterWitness=Partial<Record<"cv"|"letter",(FooterPageWitness|null)[]>>;
+type FooterFieldBox={x:number;y:number;w:number;h:number;width:number;text:string;clipped?:boolean;style:{sizePt:number;lineHeightPt:number;font:string;color:string;bold:boolean}};
+type ChromeEdge={x:number;y:number;w:number;h:number;color:string};
+type FooterPageWitness={box:{x:number;y:number;w:number;h:number};mode:string;background:string;gradient:string;fields:FooterFieldBox[];bodyBottomMm?:number;edge?:ChromeEdge;measured?:boolean};
+type FooterWitness=Partial<Record<"cv"|"letter",(FooterPageWitness|null)[]>> & {headers?:Partial<Record<"cv"|"letter",(FooterPageWitness|null)[]>>};
 function customFooterGeometry(o:ReturnType<typeof normalizeDossierChromeState>["shared"]){
   return o.footerMode!=="compact"||(o.footerHeightMm!=null&&o.footerHeightMm!==4)||!!o.footerBackgroundColor||!!o.footerGradientColor||
     !!o.footerTextColor||o.footerFontSizePt!=null||!!o.footerContentOffsetYMm;
 }
 export function needsStandaloneFooters(project:any){
   const c=standaloneChromeState(project);
-  return c.sync?customFooterGeometry(c.shared):customFooterGeometry(c.cv)||customFooterGeometry(c.letter);
+  const content=(part:"cv"|"letter")=>project[part]?.design?.chromeContent;
+  const custom=(part:"cv"|"letter")=>{const o=c.sync?c.shared:c[part],v=content(part);return customFooterGeometry(o)||!!o.textFont||!!o.borderEnabled||!!o.borderOverride||
+    !!(v?.headerTitleEnabled||v?.headerTextEnabled||v?.footerTitleEnabled||v?.footerTextEnabled);};
+  return custom("cv")||custom("letter");
 }
 function cssFooterRgb(value:string){
   const m=/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*([\d.]+))?\s*\)/i.exec(value);
@@ -972,7 +976,9 @@ function footerPaintFill(witness:FooterPageWitness):DecorativeShape["fill"]|unde
   return {color};
 }
 function projectMeasuredFooter(native:DocumentPart,opening:any,pages:(FooterPageWitness|null)[]|undefined,attachments:string[]){
-  const o=opening?.chrome;if(!o||!customFooterGeometry(o)||!pages?.length)return false;
+  const o=opening?.chrome;if(!o||!pages?.length)return false;
+  const customText=!!(opening.chromeContent.footerTitle||opening.chromeContent.footerText);
+  if(!customFooterGeometry(o)&&!customText&&!(o.textFont&&pages.some(p=>p?.fields.length)))return false;
   const scoped=native.id==="letter"&&o.footerMode==="details"&&pages.length>1;
   if(scoped&&!native.footerPageScoped)
     throw Error("Die Beilagen-Fusszeile kann bei diesem mehrseitigen Brief noch nicht sicher in Word platziert werden. Nutze PDF oder einen Brief mit normalen Absätzen.");
@@ -985,8 +991,11 @@ function projectMeasuredFooter(native:DocumentPart,opening:any,pages:(FooterPage
   // A measured native footer owns its surface instead of a reserve-sized
   // legacy band in the header story. Template-independent art remains.
   const legacy=(a:{id:string})=>/\.(?:footer(?:[-.]|$)|compact\.footer(?:[-.]|$))/.test(a.id);
-  native.artwork=native.artwork.filter(a=>!legacy(a));
-  native.headerShapes=native.headerShapes?.filter(a=>!legacy(a));
+  const ownsSurface=customFooterGeometry(o);
+  if(ownsSurface){
+    native.artwork=native.artwork.filter(a=>!legacy(a));
+    native.headerShapes=native.headerShapes?.filter(a=>!legacy(a));
+  }
   native.footer=[];if(native.firstFooter)native.firstFooter=[];
   native.footerFrames=[];native.footerShapes=[];native.page.footerDistanceMm=0;
   native.pagePaintComposition="single-asset";native.paintOrder="layer";
@@ -995,13 +1004,13 @@ function projectMeasuredFooter(native:DocumentPart,opening:any,pages:(FooterPage
   for(const {witness,pageRole} of variants){
     if(!witness)continue;
     const suffix=pageRole?"."+pageRole:"",fill=footerPaintFill(witness);
-    if(fill&&witness.box.h>0.2){
+    if(ownsSurface&&fill&&witness.box.h>0.2){
       const h=Math.min(40,witness.box.h);
       native.footerShapes.push({kind:"decorative-shape",id:native.id+".standalone.measured-footer.surface"+suffix,semanticText:false,shape:"rect",
         xMm:0,yMm:297-h,widthMm:210,heightMm:h,fill,radiusMm:0,opacity:1,stroke:{color:"000000",widthMm:0},...(pageRole?{pageRole}:{})});
     }
     for(const [i,f] of witness.fields.entries()){
-      if(![f.x,f.y,f.w,f.h,f.width,f.style.sizePt,f.style.lineHeightPt].every(Number.isFinite)||
+      if(f.clipped||![f.x,f.y,f.w,f.h,f.width,f.style.sizePt,f.style.lineHeightPt].every(Number.isFinite)||
         f.y<witness.box.y-1.7||f.y+f.h>297+1.7||f.x<0||f.x+f.w>210+.5)
         throw Error("Der Fusszeilentext passt nicht in die gewählte Höhe. Vergrössere die Fusszeile oder verkleinere die Schrift.");
       const id=native.id+".standalone.footer"+suffix+"."+i,color=cssFooterRgb(f.style.color)??"FFFFFF";
@@ -1020,6 +1029,70 @@ function projectMeasuredFooter(native:DocumentPart,opening:any,pages:(FooterPage
     native.blocks=native.blocks.filter(b=>b.id!=="letter.attachments-heading"&&!b.id.startsWith("letter.attachment:"));
   return true;
 }
+function projectMeasuredChromeDetails(native:DocumentPart,opening:any,headers:(FooterPageWitness|null)[]|undefined,footers:(FooterPageWitness|null)[]|undefined){
+  const o=opening?.chrome;if(!o)return false;
+  let changed=false;
+  const measured=headers?.some(h=>h?.measured);
+  if(measured&&headers?.length){
+    const makeFrame=(f:FooterFieldBox,i:number,repeat:"first"|"continuation")=>{
+      if(f.clipped||![f.x,f.y,f.w,f.h,f.width,f.style.sizePt,f.style.lineHeightPt].every(Number.isFinite)||f.x<0||f.x+f.w>210+.5)
+        throw Error("Der Kopfzeilentext ist zu lang für die gewählte Breite. Kürze den Text oder verkleinere die Schrift für Word.");
+      const id=native.id+".standalone.header-detail."+repeat+"."+i;
+      const color=cssFooterRgb(f.style.color)??"FFFFFF";
+      const row:Paragraph={kind:"paragraph",id:id+".text",role:"contact",runs:[{id:id+".run",text:f.text,style:{
+        font:footerFont(f.style.font),sizePt:f.style.sizePt,color,bold:f.style.bold,italic:false,underline:false}}],
+        align:"left",beforeMm:0,afterMm:0,lineHeight:1.08,minimumLineHeightPt:f.style.lineHeightPt,keepNext:false,keepLines:true};
+      return {kind:"paragraph-frame" as const,id,xMm:Math.max(0,f.x),yMm:Math.max(0,f.y-.65),
+        widthMm:Math.min(210-f.x,Math.max(f.width,f.w)+1.3),paragraphs:[row],wrapMode:"none" as const,repeat};
+    };
+    const first=headers[0],follow=o.headerDifferentFirstPage?headers[1]:first;
+    native.headerFrames=[];
+    if(first?.measured){
+      native.headerFrames.push(...first.fields.map((f,i)=>makeFrame(f,i,"first")));
+      // Measured editable header frames have explicit first/continuation
+      // ownership even when both pages share one visual design.
+      native.firstHeader=[];
+      native.headerImages=[];
+    }
+    if(follow?.measured){
+      native.headerFrames.push(...follow.fields.map((f,i)=>makeFrame(f,i,"continuation")));
+      native.header=[];
+    }else if(!o.headerDifferentFirstPage)native.header=[];
+    if(o.headerDifferentFirstPage&&native.firstHeader&&headers.length===1){
+      // The explicit follow-up mode remains native for future edits; no
+      // invented second-page geometry is emitted on a single-sheet dossier.
+      if(o.headerContinuationMode==="none")native.header=[];
+    }
+    native.page.headerDistanceMm=0;
+    delete native.firstPageChromePaintOwner;
+    changed=true;
+  }
+  if(o.borderEnabled&&(headers?.some(h=>h?.edge)||footers?.some(f=>f?.edge))){
+    // Main has two horizontal lines, never a Word page-border rectangle.
+    delete native.chrome.borderColor;
+    const oldEdge=(a:{id:string})=>/(?:\.header-edge|\.footer-edge|\.standalone\.measured-edge)/.test(a.id);
+    native.headerShapes=native.headerShapes?.filter(a=>!oldEdge(a));
+    native.footerShapes=native.footerShapes?.filter(a=>!oldEdge(a));
+    native.artwork=native.artwork.filter(a=>!oldEdge(a));
+    const line=(edge:ChromeEdge,id:string,extra:Partial<DecorativeShape>={}):DecorativeShape=>({
+      kind:"decorative-shape",id:native.id+".standalone.measured-edge."+id,semanticText:false,shape:"rect",
+      xMm:Math.max(0,edge.x),yMm:Math.max(0,edge.y),widthMm:Math.min(210-edge.x,edge.w),heightMm:edge.h,
+      fill:{color:cssFooterRgb(edge.color)??"64748B"},radiusMm:0,opacity:1,stroke:{color:"000000",widthMm:0},...extra});
+    const first=headers?.[0]?.edge,follow=o.headerDifferentFirstPage?headers?.[1]?.edge:first;
+    if(o.headerDifferentFirstPage){
+      if(first)native.headerShapes=[...(native.headerShapes??[]),line(first,"header-first",{repeat:"first"})];
+      if(follow)native.headerShapes=[...(native.headerShapes??[]),line(follow,"header-continuation",{repeat:"continuation"})];
+    }else if(first)native.headerShapes=[...(native.headerShapes??[]),line(first,"header")];
+    const scoped=native.footerPageScoped&&footers&&footers.length>1;
+    if(scoped){
+      const earlier=footers?.[0]?.edge,last=footers?.at(-1)?.edge;
+      if(earlier)native.footerShapes=[...(native.footerShapes??[]),line(earlier,"footer-earlier",{pageRole:"earlier"})];
+      if(last)native.footerShapes=[...(native.footerShapes??[]),line(last,"footer-last",{pageRole:"last"})];
+    }else if(footers?.[0]?.edge)native.footerShapes=[...(native.footerShapes??[]),line(footers[0].edge,"footer")];
+    native.paintOrder="layer";native.pagePaintComposition="single-asset";delete native.firstPageChromePaintOwner;changed=true;
+  }
+  return changed;
+}
 export function needsStandaloneLetterRoleFlow(project:any):boolean {
   const d=project?.letter?.design;if(!d)return false;
   const c=normalizeDossierChromeState(project.chrome ?? dossierChromeStateFromLegacyLetter(project.letter));
@@ -1027,7 +1100,7 @@ export function needsStandaloneLetterRoleFlow(project:any):boolean {
   return !project.letter.data?.images?.length && !d.freeElements?.items?.length && (
     [d.senderTypography,d.recipientTypography,d.subjectTypography,d.bodyFont,d.bodyFontSizePt,d.dateFont,d.dateFontSizePt,d.attachmentsFont,d.attachmentsFontSizePt].some(v=>v!=null)||
     [d.senderAlign,d.recipientAlign,d.dateAlign].includes("right")||
-    [d.ruleAfterSender,d.ruleAfterRecipient,d.ruleAfterSubject].some(Boolean)||!!scope.letterRecipientOffsetYMm||customHeaderGeometry(scope)||customContactHeader(scope)||customFooterGeometry(scope)
+    [d.ruleAfterSender,d.ruleAfterRecipient,d.ruleAfterSubject].some(Boolean)||!!scope.letterRecipientOffsetYMm||customHeaderGeometry(scope)||customContactHeader(scope)||customFooterGeometry(scope)||!!d.chromeContent?.headerTitleEnabled||!!d.chromeContent?.headerTextEnabled
   );
 }
 export async function renderModernSidebarProbe(project: Parameters<typeof modernSidebarProbeSnapshot>[0],studioRail?:{topMm:number;heightMm:number},part?:DocumentPart["id"],explicitContinuation?:{key?:string;inkTopMm?:number;natural?:true},letterColumns?:{count:number;strings:string[];gapMm:number}[],letterRoleWitness?:LetterRoleWitness,contactHeaderWitness?:ContactHeaderWitness,footerWitness?:FooterWitness) {
@@ -2429,7 +2502,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     if (["freundlich","edel","welle","pastell","sonne","studio"].includes(plainCv.template) && plainCv.sectionGap==null &&
         plainCv.bodyScale===1 && plainCv.headingScale===1 && !source.settings.margins?.cv &&
         source.settings.cvContinuationTopMarginMm===undefined && !opening.chrome.headerDifferentFirstPage &&
-        !opening.chrome.borderEnabled) {
+        (!opening.chrome.borderEnabled||footerWitness?.headers?.cv?.some(h=>h?.measured))) {
       const compact=opening.geometry.effectiveHeaderMode==="compact";
       const cabin=source.cv.design.font==="freundlich";
       const edel=["edel","welle","pastell","sonne","studio"].includes(plainCv.template);
@@ -2523,7 +2596,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       }
     }
     if (plainCv.template==="blockig" && plainCv.sectionGap==null && plainCv.bodyScale===1 && plainCv.headingScale===1 &&
-        !source.settings.margins?.cv && !opening.chrome.headerDifferentFirstPage && !opening.chrome.borderEnabled &&
+        !source.settings.margins?.cv && !opening.chrome.headerDifferentFirstPage && (!opening.chrome.borderEnabled||footerWitness?.headers?.cv?.some(h=>h?.measured)) &&
         source.settings.cvContinuationTopMarginMm===undefined) {
       const compact=opening.geometry.effectiveHeaderMode==="compact";
       if (compact && cv.layout.pagination && plainCv.mainText.topMm===plainCv.continuationGeometry.mainText.topMm) {
@@ -3480,8 +3553,9 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   if (plainCv && ordinaryFlow && !source.settings.margins?.cv &&
       source.settings.cvContinuationTopMarginMm===undefined &&
       normalizeCvPhotoPlacement(source.settings.cvPhotoPlacement).mode==="auto" &&
-      !plainCv.chromePages[0].chrome.headerDifferentFirstPage && !plainCv.chromePages[0].chrome.borderEnabled &&
-      !plainCv.chromePages[0].chromeContent.headerTitle && !plainCv.chromePages[0].chromeContent.headerText &&
+      !plainCv.chromePages[0].chrome.headerDifferentFirstPage &&
+      ((!plainCv.chromePages[0].chrome.borderEnabled&&!plainCv.chromePages[0].chromeContent.headerTitle&&!plainCv.chromePages[0].chromeContent.headerText)||
+        (plainCv.template==="serioes"&&footerWitness?.headers?.cv?.some(h=>h?.measured))) &&
       !Object.keys(source.settings.fieldStyles??{}).some(id=>id.startsWith("cv.")) &&
       !Object.keys(source.cv.elementStyles??{}).length && !source.cv.design.useElements &&
       plainCv.bodyScale===1 && plainCv.headingScale===1 && plainCv.sectionGap==null &&
@@ -4127,6 +4201,13 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
           native.page.margins.bottom=Math.max(3,native.page.margins.bottom-2);
       }
       const classic=profiledClassicSurface??supportedAuthoredCv(project);
+      if(footerWitness?.headers?.cv?.some(h=>h?.measured)&&native.layout.mode==="classic"&&classic&&"mainText" in classic&&
+        !source.settings.margins?.cv&&!opening.chrome.headerDifferentFirstPage&&contactHeaderWitness.cv?.length===1&&
+        native.page.margins.top>classic.mainText.topMm+3){
+        // The existing flow includes a header reserve which has already
+        // been measured and is now page-anchored. Use the authored body origin.
+        native.page.margins.top=classic.mainText.topMm;
+      }
       if((customHeaderGeometry(opening.chrome)||customFooterGeometry(opening.chrome))&&native.layout.mode==="classic"&&classic&&"mainText" in classic&&!native.blocks.some(b=>b.kind==="page-break"&&b.continuationMargin)){
         const seam=contactHeaderWitness.cvSeam;
         const blockIndex=seam?native.blocks.findIndex(b=>b.kind==="section"&&b.id==="cv.section."+seam.key):-1;
@@ -4314,6 +4395,19 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   if(footerWitness){
     if((!part||part==="cv")&&chromeOpening)footerMeasured=projectMeasuredFooter(model.cv,chromeOpening,footerWitness.cv,[])||footerMeasured;
     if((!part||part==="letter")&&letter)footerMeasured=projectMeasuredFooter(model.letter,letter,footerWitness.letter,letter.attachments)||footerMeasured;
+    if((!part||part==="cv")&&chromeOpening)footerMeasured=projectMeasuredChromeDetails(model.cv,chromeOpening,footerWitness.headers?.cv,footerWitness.cv)||footerMeasured;
+    if((!part||part==="letter")&&letter)footerMeasured=projectMeasuredChromeDetails(model.letter,letter,footerWitness.headers?.letter,footerWitness.letter)||footerMeasured;
+    const seam=contactHeaderWitness?.sidebarSeam;
+    if((!part||part==="cv")&&model.cv.layout.mode==="sidebar"&&footerWitness.headers?.cv?.some(h=>h?.measured)&&
+        chromeOpening?.chrome.footerMode==="details"&&seam&&!source.settings.margins?.cv&&seam.nextEnd<235&&
+        Number.isFinite(seam.lastEnd)&&seam.lastEnd>235){
+      // The full measured first-page row must remain together. A narrow
+      // rounding difference in the continuous native table can otherwise
+      // leave one additional dated row on page 1. Reserve from its measured
+      // actual boundary, only when page 2 has ample remaining space.
+      const desired=297-(seam.lastEnd+2);
+      model.cv.page.margins.bottom=Math.max(model.cv.page.margins.bottom,Math.min(model.cv.page.margins.bottom+12,desired));
+    }
   }
   const blob = await renderDossierDocx(model, {
     ...(part ? {part} : {}),

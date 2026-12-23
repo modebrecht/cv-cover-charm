@@ -121,6 +121,7 @@ function chromeOptions(value: unknown): boolean {
         "headerShowEmail",
         "headerDifferentFirstPage",
         "borderEnabled",
+        "borderOverride",
       ],
       bool,
     ) &&
