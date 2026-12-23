@@ -1464,3 +1464,12 @@ Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textposit
 - Prüfer: `test-edel-dark-cv-reference.mjs`, `test-brief-cv.mjs` (Vorlage `edelDark`, Standard/Lang, Kontakt/Kompakt, `CV_EDEL_TIMES=1`, optional `CV_EDEL_DARK_EMPTY=1`), `check-edel-dark-cv-exports.py`.
 
 **114/117 nutzbare Teile (97,4 %), 38/39 Grunddossiers, 0/39 vollständig abgenommen.** Edel Dark als Grunddossier fertig. Noch Warm 3 (gespeicherte Altvariante), danach Gesamtabnahme.
+
+### Warm 3 (warm3, ausschliesslich gespeicherte Altvariante): Titelblatt
+
+- Die öffentliche Auswahl ist bereits vollständig portiert: **38/38 auswählbare Grunddossiers (114/114 Teile)**. Der historische 39er-Test prüft zusätzlich Warm 3. Warm 3/4/5 bleiben ausgeblendet; der Altimport von Warm 3 soll weiterhin originalgetreu funktionieren. Keine Wiederaufnahme in die Auswahl.
+- Main-getreue 72-mm-Teal-Kopffläche und abgerundetes Amber-Gegenfeld, ursprüngliche Verläufe, Foto-/Initialengeometrie und Textrollen. Bei der nativen Word-Ausgabe wird nur bei der bekannten Überlagerung des transparenten Datums über der Farbkante auf deckende Schrift gewechselt (wie Warm 2); kein generisches Ersatzlayout und keine Änderung am gespeicherten Dossier.
+- Main-Web ↔ Standalone-Web: 32/32 Text-/Fotorahmen innerhalb 2 mm (max. 0,10 mm), Foto/Initialen, 390/1280 px, sieben Farbproben je Ansicht max. 1 RGB-Kanalwert. Webdruck ↔ editierbares DOCX: 21/21 Textanker innerhalb 2 mm (max. 1,17 mm); Webdruck/Direkt-PDF/DOCX/Wiederöffnung max. 8 RGB-Kanalwerte an den sieben Farbproben. Drei Seiten, unveränderte Textpositionen nach LibreOffice-Speichern/Wiederöffnen. Sichtprüfung durchgeführt. Warm 2 und 14 Unit-Tests bestanden. Die finale Paketversion erzeugt byte-identische DOCX-Dateien.
+- Prüfer: `test-warm3-cover-reference.mjs`, `test-brief-cover.mjs` (Vorlage `warm3`, Foto/Initialen, explizite Prüfung der ausgeblendeten Auswahl), `check-warm3-cover-exports.py`.
+
+**115/117 nutzbare Teile (98,3 % der historischen Prüfbasis), 38/39 Grunddossiers, 0/39 vollständig abgenommen; 38/38 sichtbare Grunddossiers umgesetzt.** Als Nächstes: Warm 3 Motivationsschreiben und Classic-CV nur für Altimporte; danach Gesamtabnahme.

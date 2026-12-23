@@ -9,7 +9,7 @@ const {chromium}=await import(process.env.PLAYWRIGHT_MODULE
   ? pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href : "playwright");
 const browser=await chromium.launch(process.env.CHROMIUM_BIN ? {executablePath:process.env.CHROMIUM_BIN} : {});
 const fixture=citrusQaFixture();
-const templateName=({serioes:"Seriös",human:"Human",brief:"Brief",warm2:"Warm 2",horizon:"Horizon",orbit:"Orbit",diagonal:"Diagonal",violetPulse:"Violet Pulse",ribbon:"Ribbon",cove:"Cove",sunrise:"Sunrise",ledger:"Ledger",prism:"Prism",gallery:"Gallery",edge:"Edge",colorful:"Petrol",studio3:"Studio 3",studio2:"Studio 2",forestFlow:"Forest Flow",aurora:"Aurora",monoLuxe:"Mono Luxe",glow:"Glow",terracotta:"Kolumne",neon:"Neon",verlauf:"Verlauf",verlauf2:"Verlauf 2",verlauf3:"Verlauf 3",klassisch:"Editorial",freundlich:"Warm",edel:"Edel",edelDark:"Edel Dark",blockig:"Blockig",welle:"Horizont",pastell:"Rahmen",sonne:"Sonne",studio:"Studio"})[variant];
+const templateName=({serioes:"Seriös",human:"Human",brief:"Brief",warm2:"Warm 2",warm3:"Warm 3",horizon:"Horizon",orbit:"Orbit",diagonal:"Diagonal",violetPulse:"Violet Pulse",ribbon:"Ribbon",cove:"Cove",sunrise:"Sunrise",ledger:"Ledger",prism:"Prism",gallery:"Gallery",edge:"Edge",colorful:"Petrol",studio3:"Studio 3",studio2:"Studio 2",forestFlow:"Forest Flow",aurora:"Aurora",monoLuxe:"Mono Luxe",glow:"Glow",terracotta:"Kolumne",neon:"Neon",verlauf:"Verlauf",verlauf2:"Verlauf 2",verlauf3:"Verlauf 3",klassisch:"Editorial",freundlich:"Warm",edel:"Edel",edelDark:"Edel Dark",blockig:"Blockig",welle:"Horizont",pastell:"Rahmen",sonne:"Sonne",studio:"Studio"})[variant];
 const profession=templateName+" Titelblatt Test";
 fixture.cover.template=variant;
 if (variant==="freundlich" && process.env.CV_WARM_CABIN==="1") fixture.cover.font="freundlich";
@@ -39,13 +39,19 @@ try {
     await template.click();
     const choices=p.locator("#cover-template-options");
     const brief=choices.getByRole("button",{name:templateName,exact:true});
+    if (variant==="warm3") {
+      assert.equal(await brief.count(),0,"Legacy Warm 3 must remain hidden");
+      assert.equal(await choices.getByRole("button",{name:"Warm 2",exact:true}).count(),1);
+      for(const name of ["Warm 4","Warm 5"]) assert.equal(await choices.getByRole("button",{name,exact:true}).count(),0);
+    } else {
     assert.equal(await brief.getAttribute("aria-pressed"),"true");
     await choices.getByRole("button",{name:"Citrus",exact:true}).click();
     await p.locator('#preview [data-document="cover"][data-template="citrus"]').waitFor();
     await brief.click();
+    }
     await sheet.getByText(profession,{exact:true}).waitFor();
     const render=p.locator('.editor-preview [data-document="cover"]');
-    assert.equal(await render.evaluate(el=>getComputedStyle(el).backgroundColor),({human:"rgb(253, 246, 240)",warm2:"rgb(255, 250, 242)",horizon:"rgb(246, 249, 255)",orbit:"rgb(247, 248, 252)",diagonal:"rgb(248, 250, 252)",violetPulse:"rgb(250, 247, 255)",ribbon:"rgb(250, 251, 247)",cove:"rgb(255, 248, 245)",sunrise:"rgb(255, 248, 242)",ledger:"rgb(247, 244, 238)",prism:"rgb(245, 247, 252)",gallery:"rgb(251, 247, 242)",edge:"rgb(247, 247, 244)",colorful:"rgb(245, 248, 246)",studio3:"rgb(247, 251, 250)",studio2:"rgb(251, 251, 248)",forestFlow:"rgb(245, 248, 244)",monoLuxe:"rgb(248, 246, 241)",glow:"rgb(247, 249, 255)",terracotta:"rgb(253, 250, 246)",neon:"rgb(13, 11, 43)",verlauf2:"rgb(245, 249, 255)",verlauf3:"rgb(255, 248, 245)",klassisch:"rgb(245, 239, 228)",freundlich:"rgb(255, 249, 239)",edel:"rgb(252, 251, 248)",edelDark:"rgb(23, 23, 22)",blockig:"rgb(244, 244, 242)",welle:"rgb(251, 248, 244)",pastell:"rgb(251, 250, 248)",sonne:"rgb(51, 51, 51)"})[variant] ?? "rgb(255, 255, 255)");
+    assert.equal(await render.evaluate(el=>getComputedStyle(el).backgroundColor),({human:"rgb(253, 246, 240)",warm2:"rgb(255, 250, 242)",warm3:"rgb(251, 247, 239)",horizon:"rgb(246, 249, 255)",orbit:"rgb(247, 248, 252)",diagonal:"rgb(248, 250, 252)",violetPulse:"rgb(250, 247, 255)",ribbon:"rgb(250, 251, 247)",cove:"rgb(255, 248, 245)",sunrise:"rgb(255, 248, 242)",ledger:"rgb(247, 244, 238)",prism:"rgb(245, 247, 252)",gallery:"rgb(251, 247, 242)",edge:"rgb(247, 247, 244)",colorful:"rgb(245, 248, 246)",studio3:"rgb(247, 251, 250)",studio2:"rgb(251, 251, 248)",forestFlow:"rgb(245, 248, 244)",monoLuxe:"rgb(248, 246, 241)",glow:"rgb(247, 249, 255)",terracotta:"rgb(253, 250, 246)",neon:"rgb(13, 11, 43)",verlauf2:"rgb(245, 249, 255)",verlauf3:"rgb(255, 248, 245)",klassisch:"rgb(245, 239, 228)",freundlich:"rgb(255, 249, 239)",edel:"rgb(252, 251, 248)",edelDark:"rgb(23, 23, 22)",blockig:"rgb(244, 244, 242)",welle:"rgb(251, 248, 244)",pastell:"rgb(251, 250, 248)",sonne:"rgb(51, 51, 51)"})[variant] ?? "rgb(255, 255, 255)");
     assert.equal(await render.locator('[data-cover-surface="citrus-card"]').count(),0);
     const photo=render.locator('[data-cover-block="foto"]');
     if (photoMode==="photo") {
@@ -158,8 +164,8 @@ try {
       assert.equal(await render.locator(`[data-cover-surface="${variant}"] > div`).count(),2);
     } else if (variant==="klassisch") {
       assert.equal(await render.locator('[data-cover-surface="klassisch"]').evaluate(el=>getComputedStyle(el).borderTopStyle),"solid");
-    } else if (variant==="warm2") {
-      const surface=render.locator('[data-cover-surface="warm2"]');
+    } else if (["warm2","warm3"].includes(variant)) {
+      const surface=render.locator(`[data-cover-surface="${variant}"]`);
       assert.equal(await surface.locator("[data-fresh-cover-field]").count(),2);
     } else {
       assert.equal(await render.locator('[data-cover-block="decor-top-band"]').evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(30, 58, 95)");
@@ -184,5 +190,5 @@ try {
     assert.deepEqual(outbound,[]);
     await p.close();
   }
-  console.log(`PASS: ${templateName} title page import, switching, live preview, PDF and editable DOCX.`);
+  console.log(`PASS: ${templateName} title page import, ${variant==="warm3" ? "hidden legacy choice" : "switching"}, live preview, PDF and editable DOCX.`);
 } finally {await browser.close();}

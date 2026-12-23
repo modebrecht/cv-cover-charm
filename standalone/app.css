@@ -558,3 +558,16 @@ footer { color: #455569 }
 .paper-edel-dark-cv[data-classic-header="compact"] .brief-cv-contact {margin-top:calc(4.6 * 100cqw / 210)}
 .paper-edel-dark-cv[data-classic-header="compact"] .brief-cv-contact-grid {column-gap:calc(3.4 * 100cqw / 210)}
 .paper-edel-dark-cv[data-classic-header="compact"] .brief-cv-header {margin-bottom:calc(1.95 * 100cqw / 210)}
+
+/* Warm 3 is a legacy import only; Main keeps its original 72 mm cap. */
+[data-cover-surface="warm3"] { position:absolute; inset:0; overflow:hidden; pointer-events:none }
+[data-cover-surface="warm3"] [data-fresh-cover-field] { position:absolute }
+[data-cover-surface="warm3"] [data-fresh-cover-field="primary"] {
+  overflow:hidden; inset:0 0 auto; height:calc(72 * 100cqw / 210); border-radius:0 0 calc(34 * 100cqw / 210) 0;
+  background:linear-gradient(118deg,rgb(255 255 255 / .03),rgb(255 255 255 / .12),transparent), var(--cover-primary);
+}
+[data-cover-surface="warm3"] [data-fresh-cover-field="secondary"] {
+  top:0; right:0; width:calc(84 * 100cqw / 210); height:calc(72 * 100cqw / 210);
+  border-radius:0 0 calc(34 * 100cqw / 210) calc(34 * 100cqw / 210); opacity:.94;
+  background:linear-gradient(138deg,rgb(255 255 255 / .16),transparent 66%),var(--cover-secondary);
+}

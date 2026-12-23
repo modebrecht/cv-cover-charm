@@ -82,10 +82,10 @@ export function paintAuthoredCover(page, model) {
       background:model.petrolFade.background,pointerEvents:"none"});
     page.append(field);
   }
-  if (model.template==="warm2") {
+  if (["warm2","warm3"].includes(model.template)) {
     // The two visible Main fields share a clipped canopy.
     const layer=document.createElement("div");
-    layer.dataset.coverSurface="warm2";
+    layer.dataset.coverSurface=model.template;
     layer.setAttribute("aria-hidden","true");
     const canopy=document.createElement("div");
     canopy.dataset.freshCoverField="primary";
@@ -424,7 +424,7 @@ export function paintAuthoredCover(page, model) {
         if (photo && model.photoFrame) {
           const width=st.borderWidth ?? model.photoFrame.widthMm;
           const gap=model.photoFrame.gapMm;
-          if (width>0 && ["studio","neon","verlauf","verlauf2","verlauf3","klassisch","freundlich","edel","edelDark","blockig","welle","pastell"].includes(model.template)) {
+          if (width>0 && ["warm3","studio","neon","verlauf","verlauf2","verlauf3","klassisch","freundlich","edel","edelDark","blockig","welle","pastell"].includes(model.template)) {
             // The direct PDF renderer drops outer box shadows. Draw the
             // accent ring as an actual border behind the clipped photo.
             const ring=document.createElement("div");
@@ -442,7 +442,7 @@ export function paintAuthoredCover(page, model) {
         } else if (st.borderWidth > 0) el.style.boxShadow = `0 0 0 ${mm(st.borderWidth)} ${st.borderColor}`;
       } else if (photo && model.initials && !src) {
         el.textContent = model.initials;
-        if (["studio","brief","serioes","human","warm2","horizon","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3","klassisch","freundlich","edel","edelDark","blockig","welle","pastell"].includes(model.template) && st.borderWidth!==0)
+        if (["studio","brief","serioes","human","warm2","warm3","horizon","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3","klassisch","freundlich","edel","edelDark","blockig","welle","pastell"].includes(model.template) && st.borderWidth!==0)
           el.style.border=`${mm(25.4/96)} solid ${st.color}`;
         Object.assign(el.style,{
           display:"grid",placeItems:"center",color:st.color,backgroundColor:st.fill ?? "transparent",
