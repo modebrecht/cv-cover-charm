@@ -843,6 +843,11 @@ function addClassicRubricRules(
 export async function renderModernSidebarProbe(project: Parameters<typeof modernSidebarProbeSnapshot>[0],studioRail?:{topMm:number;heightMm:number},part?:DocumentPart["id"]) {
   const issues: string[] = [];
   const source = modernSidebarProbeSnapshot(project);
+  if (source.cover.colors.coverInk) {
+    const ink=source.cover.colors.coverInk;
+    source.cover={...source.cover,blocks:source.cover.blocks.map(block=>coverTextRole(block,source.cover.template)
+      ? {...block,style:{...block.style,color:ink},userStyleKeys:[...new Set([...((block as UserStyledBlock).userStyleKeys??[]),"color"])]} as UserStyledBlock : block)};
+  }
   if (["klassisch","edel","edelDark"].includes(source.cover.template)) {
     // Original CSS uppercases the two footer labels, even for an imported font.
     source.cover={...source.cover,blocks:source.cover.blocks.map(block=>
@@ -860,7 +865,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
           "weight","tracking","lineHeight","uppercase","opacity"])]} as UserStyledBlock;
     })};
   }
-  if (["verlauf2","verlauf3"].includes(source.cover.template)) {
+  if (["verlauf2","verlauf3"].includes(source.cover.template) && !source.cover.colors.coverInk) {
     // Main's template CSS makes every descendant of the hero text white,
     // including the authored rich-text profession run. Paint only the export
     // snapshot; preserve the saved JSON and independent native text.
@@ -904,13 +909,14 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     source.settings.flowPageTops={letter:{firstMm:top,continuationMm:top}};
   }
   let coverMetrics=await measureSupportedNativeCover(source.cover);
+  const compactModernSidebar=sharedSidebar && letter?.design.template==="modern" && letter.geometry.effectiveHeaderMode==="compact" && !source.letter.design.freeElements?.items.length;
   const nativeOptions={
     ...(sharedSidebar ? {cvSidebarComposition:"shared-body-stories" as const} : {}),
     ...(alignNativeCv && authored?.photo.position==="sidebar" ? {cvPhotoComposition:"ordinary-picture" as const} : {}),
     ...(sharedLetter ? {letterFlowComposition:"source-lines-with-recipient-guard" as const} : {}),
   };
   const model = await (async () => {
-    if (mixed || standaloneClassicCv(source.cv.design.template,source.settings.cvLayout)) {
+    if (mixed || compactModernSidebar || standaloneClassicCv(source.cv.design.template,source.settings.cvLayout)) {
       // Main composes each mixed dossier part natively. Reuse the Modern
       // cover/CV options and apply the same CV spacing below.
       const authoredCover=(input:typeof source, metrics:Awaited<ReturnType<typeof measureSupportedNativeCover>>)=>buildDossierDocModel(input,{
@@ -1120,10 +1126,10 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
           ...letter, chrome:{...letter.chrome,headerGradientColor:letter.horizonMasthead ?? letter.chrome.headerGradientColor},
           geometry:hideCompactFooter ? {...letter.geometry,effectiveFooterMode:"none"} : letter.geometry,
         } : letter;
-        const compactStationery=(letter.design.template==="modern" && profiledClassicSurface?.template==="modern" || ["brief","citrus","serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3","klassisch","freundlich","edel","edelDark","blockig","welle","pastell","sonne","studio"].includes(letter.design.template)) &&
+        const compactStationery=(letter.design.template==="modern" && (profiledClassicSurface?.template==="modern" || compactModernSidebar) || ["brief","citrus","serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3","klassisch","freundlich","edel","edelDark","blockig","welle","pastell","sonne","studio"].includes(letter.design.template)) &&
           letter.geometry.effectiveHeaderMode==="compact" &&
           ["compact","none"].includes(letter.geometry.effectiveFooterMode) &&
-          !letter.chrome.headerDifferentFirstPage && (!letter.chrome.borderEnabled || letter.design.template==="modern" && profiledClassicSurface?.template==="modern") &&
+          (!letter.chrome.headerDifferentFirstPage || compactModernSidebar && effectiveDossierHeaderModeForOptions(letter.chrome,1)==="compact") && (!letter.chrome.borderEnabled || letter.design.template==="modern" && (profiledClassicSurface?.template==="modern" || compactModernSidebar)) &&
           !letter.chrome.headerContentOffsetYMm && !letter.chrome.letterRecipientOffsetYMm &&
           !letter.chromeContent.headerTitle && !letter.chromeContent.headerText &&
           !sourceLetterFlowInputIssue(source,letter.design.template,["monoLuxe","klassisch","freundlich","edel","edelDark","blockig","welle","pastell","sonne","studio"].includes(letter.design.template));
@@ -1142,7 +1148,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
           }
           const modernFooter=letter.design.template==="modern" ? nativeLetter.letter.footer.map(row=>({...row,afterMm:0,lineHeight:1})) : undefined;
           if (letter.design.template==="citrus") matchNativeCitrusLetterPaint(nativeLetter.letter,letter);
-          else matchNativePlainStationeryPaint(nativeLetter.letter,stationeryPaint,true,letter.design.template==="modern");
+          else matchNativePlainStationeryPaint(nativeLetter.letter,compactModernSidebar ? {...stationeryPaint,chrome:{...stationeryPaint.chrome,headerDifferentFirstPage:false}} : stationeryPaint,true,letter.design.template==="modern");
           if (letter.design.template==="modern") {
             if(!nativeLetter.letter.layout.pagination)nativeLetter.letter.page.margins.top=top;
             nativeLetter.letter.page.margins.bottom=letter.geometry.content.bottom;
@@ -1238,6 +1244,25 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     }
     return buildDossierDocModel(source,nativeOptions);
   })();
+  // Unified plain-text letters already contain the greeting, blank lines and
+  // closing. Use the same line-height and attachment gap as the Web composer,
+  // including a custom body font size and native image. Never shrink text.
+  const modernPlainUnified=letter?.design.template==="modern" && letter.complete &&
+    !source.letter.data.richTextHtml?.trim() && !source.letter.design.freeElements?.items.length &&
+    !Object.keys(source.settings.fieldStyles??{}).some(id=>id.startsWith("letter."));
+  if (modernPlainUnified && letter) {
+    const part=model.letter;
+    for (const p of walkBlocks(part.blocks)) {
+      if(p.kind!=="paragraph")continue;
+      if(p.id.startsWith("letter.body.paragraph:")) {
+        p.afterMm=0;p.beforeMm=0;p.lineHeight=1.55;
+        const size=Math.max(source.letter.design.bodyFontSizePt??10.5,...p.runs.map(r=>r.style.sizePt));
+        p.minimumLineHeightPt=size*1.55;
+      } else if(p.id==="letter.attachments-heading") {
+        p.beforeMm=9;p.afterMm=0;p.lineHeight=1.45;
+      } else if(p.id.startsWith("letter.attachment:")) {p.afterMm=0;p.beforeMm=0;p.lineHeight=1.45;}
+    }
+  }
   const unexpected=model.issues.filter(issue=>!sharedLetter || issue.code!=="letter-source-flow-unaccepted");
   if ((sharedLetter || sharedSidebar || coverMetrics) && unexpected.length)
     throw new Error("DOCX Next: " + unexpected.map(issue=>issue.message).join(" "));
@@ -2718,6 +2743,45 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     }
   }
   if (alignNativeCv && authored) alignModernNativeCv(cv,authored);
+  if (alignNativeCv && authored && authored.chromePages.every(p=>p.geometry.effectiveHeaderMode==="compact") &&
+      authored.chromePages[0].headerHeight===authored.chromePages[1].headerHeight &&
+      !authored.chromePages[0].chromeContent.headerTitle && !authored.chromePages[0].chromeContent.headerText &&
+      ["compact","none"].includes(authored.chromePages[0].geometry.effectiveFooterMode)) {
+    const opening=authored.chromePages[0];
+    const footer=cv.footer.map(row=>({...row,afterMm:0,lineHeight:1}));
+    const firstFooter=cv.firstFooter?.map(row=>({...row,afterMm:0,lineHeight:1}));
+    matchNativePlainStationeryPaint(cv,{...opening,paper:authored.palette.paper,
+      chrome:{...opening.chrome,headerDifferentFirstPage:false}},true,true);
+    const r=authored.geometry.rail;
+    cv.headerShapes!.push({
+      kind:"decorative-shape",id:"cv.standalone.modern.sidebar",semanticText:false,shape:"rect",
+      xMm:r.leftMm,yMm:r.topMm,widthMm:r.widthMm,heightMm:297-r.topMm-r.bottomMm,
+      paintLayer:2,radiusMm:0,opacity:authored.fullRail?1:authored.tint,
+      fill:{color:nativeHex(authored.fullRail?authored.railColors.bg:authored.palette.accent,"FFFFFF")},
+      stroke:{color:"000000",widthMm:0}
+    });
+    cv.footer=footer;if(firstFooter)cv.firstFooter=firstFooter;
+    cv.page.footerDistanceMm=0;
+    if (alignNativeCv && authored.headingStyle.uppercase) {
+      for (const row of walkBlocks(cv.blocks)) {
+        if(row.kind!=="paragraph")continue;
+        if(/^cv\.section\..+\.heading$/.test(row.id)) {
+          delete row.bottomRule; delete row.ruleColor; delete row.leadingRule;
+          for(const run of row.runs)run.style={...run.style,allCaps:true,bold:true,
+            trackingPt:run.style.sizePt*authored.headingStyle.trackingEm,
+            color:nativeHex(authored.palette.accent,"111111")};
+        } else if(/^cv\.person\.(address|place|phone|email)$/.test(row.id)) {
+          row.beforeMm=0;row.afterMm=0;row.lineHeight=authored.sideLine;
+          row.minimumLineHeightPt=authored.sideBody*authored.sideLine;
+          for(const run of row.runs)run.style={...run.style,sizePt:authored.sideBody,color:nativeHex(authored.railColors.ink,"111111")};
+        } else if(row.id==="cv.documentTitle") {
+          for(const run of row.runs)run.style={...run.style,allCaps:true,
+            trackingPt:run.style.sizePt*.16,color:nativeHex(authored.docTitle.color??authored.palette.muted,"111111")};
+        }
+      }
+    }
+  }
+
   // Align the Modern sidebar's body to the authored page, not the older
   // template's base margins plus a second reserve for the same chrome.
   // Leave alternate layouts, explicit continuation leads and free photos on
@@ -3295,6 +3359,30 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   if(source.letter.design.template==="modern" && letter && !source.settings.margins?.letter &&
      !Object.keys(source.settings.fieldStyles??{}).some(id=>id.startsWith("letter.header.")))
     modernHeader(model.letter,letter.chrome,letter.chromeContent,letter.geometry.content.left,letter.headerInk,letter.header,letter.footer,letter.geometry.footer.height);
+  if(modernPlainUnified && letter) {
+    const part=model.letter;
+    const customBody=!!source.letter.design.bodyFontSizePt || !!source.letter.data.images?.length;
+    const contact=letter.geometry.effectiveHeaderMode==="contact";
+    if(customBody && contact && !letter.chrome.headerDifferentFirstPage &&
+       !letter.chrome.headerContentOffsetYMm && !letter.chrome.letterRecipientOffsetYMm &&
+       !letter.chromeContent.headerTitle && !letter.chromeContent.headerText) {
+      const top=letter.geometry.content.top;
+      const width=letter.geometry.content.width;
+      const headerReserve=part.page.headerDistanceMm+Math.max(...[part.header,part.firstHeader??[]].map(rows=>chromeTextHeight(rows,width,1.3)));
+      if(headerReserve+2<=top) {
+        applyFlowPageTops(part,{firstMm:top,continuationMm:top});
+        part.page.margins.left=letter.geometry.content.left;part.page.margins.right=letter.geometry.content.right;
+        part.page.margins.bottom=letter.geometry.content.bottom;
+        part.blocks=part.blocks.filter(b=>b.id!=="letter.recipient.gap");
+        for(const p of walkBlocks(part.blocks)) {
+          if(p.kind!=="paragraph")continue;
+          if(p.id.startsWith("letter.recipient.")) {p.beforeMm=0;p.afterMm=0;p.lineHeight=1.45;}
+          else if(p.id==="letter.date") {p.beforeMm=4;p.afterMm=7;p.lineHeight=1.45;}
+          else if(p.id==="letter.subject") {p.beforeMm=0;p.afterMm=8;p.lineHeight=1.25;}
+        }
+      }
+    }
+  }
   if(source.cv.design.template==="modern" && alignNativeCv && authored &&
       authored.chromePages[0].geometry.effectiveHeaderMode==="contact" &&
       !source.settings.margins?.cv && authored.bodyScale===1 && authored.headingScale===1 && authored.sectionGap==null &&
@@ -3610,6 +3698,8 @@ export function modernAuthoredCover(raw: unknown) {
         }
         if (block.id==="lehrbeginn") st.bgRadius=9999;
       }
+      const documentInk=colors.coverInk && coverTextRole(block,cover.template);
+      if (documentInk) st.color=colors.coverInk;
       return {
         ...block,y,size:cover.template==="forestFlow" && block.id==="ortDatum" && !hasUserStyle(block,"size") ? st.size : size,
         inlinePrefix:block.id==="beruf" && block.lines.length===2 && block.lines.some(line=>typeof line!=="string")
@@ -3623,7 +3713,7 @@ export function modernAuthoredCover(raw: unknown) {
           gradFrom:st.gradFrom ? resolveColor(st.gradFrom,colors) : null,
           gradTo:st.gradFrom ? resolveColor(st.gradTo ?? st.gradFrom,colors) : null},
         lines:block.lines.map(line=>typeof line === "string" ? [{t:line}]
-          : line.map(seg=>({...seg,color:["verlauf2","verlauf3"].includes(cover.template) && ["eyebrow","ortDatum","kicker","beruf","name","anTitel","empfaenger"].includes(block.id) ? "#ffffff" : seg.color ? resolveColor(seg.color,colors) : undefined}))),
+          : line.map(seg=>({...seg,color:documentInk ? colors.coverInk : ["verlauf2","verlauf3"].includes(cover.template) && ["eyebrow","ortDatum","kicker","beruf","name","anTitel","empfaenger"].includes(block.id) ? "#ffffff" : seg.color ? resolveColor(seg.color,colors) : undefined}))),
       };
     }),
   };

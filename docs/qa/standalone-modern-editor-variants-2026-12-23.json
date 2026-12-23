@@ -1,0 +1,64 @@
+{
+  "issue": 287,
+  "date": "2026-12-23",
+  "status": "partial checkpoint; issue remains open",
+  "baselineRemote": "3946eb0e5f682a1f315b188adad41b58b51ef44a",
+  "actualUI": {
+    "default": {
+      "pdfPages": 3,
+      "libreOfficeDocxPages": 3,
+      "editableText": true,
+      "nativePictures": 1
+    },
+    "custom": {
+      "pdfPages": 3,
+      "libreOfficeDocxPages": 3,
+      "editableText": true,
+      "nativePictures": 4
+    },
+    "palette": {
+      "pdfPages": 1,
+      "libreOfficeDocxPages": 1,
+      "editableText": true,
+      "nativePictures": 1
+    }
+  },
+  "unitTests": {
+    "passed": 28,
+    "total": 28
+  },
+  "contentActionsWidths": [
+    320,
+    390,
+    768,
+    1280
+  ],
+  "paletteWidths": [
+    320,
+    390,
+    768,
+    1280
+  ],
+  "paletteDefinitions": 114,
+  "standardModernControls": {
+    "cases": [
+      "contact sidebar",
+      "contact classic",
+      "compact classic"
+    ],
+    "formatwiseRasterPagesIdentical": 18,
+    "pageCountUnchanged": true
+  },
+  "fixed": [
+    "Modern compact letter and sidebar show authored narrow bands instead of legacy rectangular page frame",
+    "Modern compact sidebar rubric uppercase and tracking, no native underlines; address rows normalised",
+    "Plain unified customised letter uses Web content origin and source line spacing instead of reserving contact header twice; 13.5pt + image fits 3 pages rather than 4",
+    "Explicit coverPaper and coverInk now render on actual Web/PDF/native DOCX; palette single export has exact RGB 237,242,247 paper"
+  ],
+  "remaining": [
+    "Modern default cover divider, title stroke/heading tracking and native text position differences",
+    "Modern contact sidebar paint and headings in noncanonical custom dossiers",
+    "Placed image wraps differently in Word from browser; page count and image retained, but visual anchor acceptance still open",
+    "Full 38x2 standard 2mm regression plus fresh/varied-size/placed-image matrix, real Word desktop acceptance not yet performed"
+  ]
+}

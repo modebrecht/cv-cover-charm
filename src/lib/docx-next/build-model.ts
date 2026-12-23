@@ -592,6 +592,7 @@ export function buildDossierDocModel(
     paper: color(cover.colors.bg, template.colors.paper),
   };
   // These shared app functions consume authored colors only, never browser/PDF geometry.
+  const coverPaper = color(cover.colors.coverPaper, theme.paper);
   const letterPalette =
     template.interiorPaletteSource === "dossier" || appLetterProfile
       ? resolveLetterPalette({ ...letter.design, colors: letterColors })
@@ -828,7 +829,7 @@ export function buildDossierDocModel(
         ? composeAuthoredCover(
             cover,
             coverPart.page,
-            elementContext(cover.colors, theme.font, cover.fontScale),
+            elementContext(cover.colors, theme.font, cover.fontScale, coverPaper),
             options.coverTextMetrics,
             template.cover.hiddenDecorationIds?.filter(
               (id) =>
@@ -842,7 +843,7 @@ export function buildDossierDocModel(
             cover,
             template,
             coverPart.page,
-            elementContext(cover.colors, theme.font, cover.fontScale),
+            elementContext(cover.colors, theme.font, cover.fontScale, coverPaper),
             theme.accent,
             color,
             p("cover.fullName", name(cover.data.vorname, cover.data.nachname), {
@@ -3135,7 +3136,7 @@ export function buildDossierDocModel(
   for (const target of activeParts) {
     const paper =
       target.id === "cover"
-        ? theme.paper
+        ? coverPaper
         : color(
             target.id === "letter" && letterPalette
               ? authoredLetterPaper
