@@ -1376,3 +1376,11 @@ Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textposit
 - Prüfer: `test-pastell-cover-reference.mjs`, `test-brief-cover.mjs` (Vorlage `pastell`, Foto/Initialen, `CV_PASTELL_TIMES=1`), `check-pastell-cover-exports.py`.
 
 **103/117 nutzbare Teile (88,0 %), 34/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Rahmen Motivationsschreiben.
+
+### Rahmen (pastell): Motivationsschreiben
+
+- Originale warmweisse Schreibfläche mit grauviolettem Kopf und hellem graubeigem Fuss, ohne sichtbare zusätzliche Rahmenlinie in den geprüften Main-Ansichten. Kontakt-/Kompaktkopf und Schriftwahl Sans/Times übernehmen ursprüngliche Quelltextgeometrie und Farben aus der aufgelösten Dossierpalette. Native Briefabsätze bleiben editierbar.
+- Main-Web ↔ Standalone-Web: 64/64 Textanker innerhalb 2 mm (max. 0,05 mm), Kontakt/Kompakt, Sans/Times, 390/1280 px; zehn Farbpositionen je Ansicht identisch. Standalone-Web ↔ editierbares DOCX: 44/44 Textanker innerhalb 2 mm (max. 1,36 mm), Exportfarbproben max. 2 RGB-Kanalwerte. Alle vier Varianten behalten drei Seiten und identische Textpositionen nach LibreOffice-Speichern/Wiederöffnen. Direkte Sichtprüfung, Horizont-/Edel-Briefexporte und 14 Modultests bestanden. Word Desktop, individuelle Motivdeckkraft, weitere Briefvarianten und vollständige Editorregression offen. Kein Deployment.
+- Prüfer: `test-pastell-letter-reference.mjs`, `test-brief-letter.mjs` (Vorlage `pastell`, Kontakt/Kompakt, `CV_PASTELL_TIMES=1`), `check-pastell-letter-exports.py`.
+
+**104/117 nutzbare Teile (88,9 %), 34/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Rahmen Classic-Lebenslauf.
