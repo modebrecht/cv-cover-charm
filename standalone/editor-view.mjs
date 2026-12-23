@@ -8,7 +8,7 @@ const editors={
 const WIDTH=794,HEIGHT=1123;
 
 /** Framework-free editor shell. The scaled copies never participate in export or measurement. */
-export function connectEditorView({preview,workArea,theme,onPart,onDownload,onImport,onCvPhotoPosition,onLetterImagePosition}) {
+export function connectEditorView({preview,workArea,theme,onPart,onDownload,onImport,onCvPhotoPosition,onLetterImagePosition,onFreeElementSelect,onFreeElementGeometry,onFreeElementDraw}) {
   const bar=workArea.querySelector(".editor-bar");
   const home=bar.querySelector("#editor-home");
   const toggle=bar.querySelector("#editor-form-toggle");
@@ -35,6 +35,7 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
   const statusHome=document.createComment("status home");
   status.after(statusHome);
   let part=null, frame=0;
+  let freeDrawing=null,freeGesture=null;const freeSelected={cover:null,cv:null,letter:null};
   let menuOpen=false;
   const historyPanel=bar.querySelector("#editor-history");
   const closeHistory=()=>{historyPanel.open=false;};
@@ -59,7 +60,7 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
   };
   const sync=()=>{
     frame=0;
-    if (!part) return;
+    if (!part||freeGesture||freeDrawing?.pointer!=null) return;
     const previousTop=viewport.scrollTop,previousLeft=viewport.scrollLeft;
     const copies=[...preview.children].filter(node=>node.dataset.document===part).map(source=>{
       const wrapper=document.createElement("div");
@@ -81,6 +82,17 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
         box.tabIndex=0;box.setAttribute("role","button");box.setAttribute("aria-label","Bild verschieben");
         img.replaceWith(box);img.removeAttribute("style");img.draggable=false;
         const handle=document.createElement("button");handle.type="button";handle.className="letter-image-resize";handle.setAttribute("aria-label","Bildbreite ändern");box.append(img,handle);
+      }
+      if(onFreeElementSelect)for(const box of copy.querySelectorAll("[data-free-element]")){
+        box.classList.add("free-preview-element");box.tabIndex=0;box.setAttribute("role","button");box.setAttribute("aria-label","Eigenes Element verschieben");
+        if(box.dataset.freeKind==="image"){
+          const clip=document.createElement("div");clip.className="free-preview-clip";clip.append(...box.childNodes);box.append(clip);box.style.overflow="visible";
+        }
+        if(box.dataset.freeElement===freeSelected[part]){box.dataset.freeSelected="true";
+          const handle=document.createElement("button");handle.type="button";handle.className="free-element-resize";handle.setAttribute("aria-label","Element skalieren");box.append(handle);}
+      }
+      if(freeDrawing?.scope===part){
+        const ns="http://www.w3.org/2000/svg",overlay=document.createElementNS(ns,"svg");overlay.setAttribute("viewBox","0 0 210 297");overlay.classList.add("free-drawing-overlay");overlay.setAttribute("aria-label","Freihand zeichnen");copy.append(overlay);
       }
       area.append(copy);
       wrapper.append(area);
@@ -169,6 +181,74 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
     const patch=e.target.closest(".letter-image-resize")?{widthMm:b.width+(d[0]||d[1])}:{placement:"free",xMm:b.x+d[0],topMm:b.y+d[1]};
     onLetterImagePosition(box.dataset.letterImageEditor,patch);
   });
+  function pagePoint(page,x,y){
+    const rect=page.getBoundingClientRect(),k=210/rect.width;
+    return {x:Math.max(0,Math.min(210,(x-rect.x)*k)),y:Math.max(0,Math.min(297,(y-rect.y)*k)),k};
+  }
+  function freePhysical(box){
+    const page=box.closest("[data-document]"),b=page.getBoundingClientRect(),r=box.getBoundingClientRect(),k=210/b.width;
+    return {x:(r.x-b.x)*k,y:(r.y-b.y)*k,w:r.width*k,h:r.height*k,k};
+  }
+  function selectFreeElement(scope,id){
+    freeSelected[scope]=id;
+    // A selection never re-renders the active pointer target mid-gesture.
+    for(const box of sheets.querySelectorAll("[data-free-element]")){
+      const on=box.dataset.freeElement===id&&scope===part;box.toggleAttribute("data-free-selected",on);
+      const old=box.querySelector(":scope > .free-element-resize");
+      if(on&&!old){const handle=document.createElement("button");handle.type="button";handle.className="free-element-resize";handle.setAttribute("aria-label","Element skalieren");box.append(handle);}else if(!on)old?.remove();
+    }
+  }
+  function beginFreeDrawing(scope){
+    if(part!==scope)return;freeDrawing={scope,points:[],pointer:null};selectFreeElement(scope,null);if(toggle.getAttribute("aria-expanded")==="true"&&matchMedia("(max-width:767px)").matches)setPanel(false);sync();
+  }
+  function cancelFreeDrawing(){if(freeDrawing){freeDrawing=null;sync();}}
+  workArea.addEventListener("keydown",e=>{if(e.key==="Escape"&&freeDrawing){e.preventDefault();cancelFreeDrawing();}});
+  sheets.addEventListener("pointerdown",e=>{
+    const overlay=e.target.closest(".free-drawing-overlay");
+    if(overlay&&freeDrawing&&e.button===0){
+      e.preventDefault();e.stopPropagation();const page=overlay.closest("[data-document]");
+      const p=pagePoint(page,e.clientX,e.clientY);freeDrawing.points=[{x:p.x,y:p.y}];freeDrawing.pointer=e.pointerId;freeDrawing.page=page;freeDrawing.overlay=overlay;
+      const ns="http://www.w3.org/2000/svg",path=document.createElementNS(ns,"path");path.setAttribute("fill","none");path.setAttribute("stroke","#2563eb");path.setAttribute("stroke-width",".8");path.setAttribute("stroke-linecap","round");overlay.append(path);freeDrawing.path=path;overlay.setPointerCapture?.(e.pointerId);return;
+    }
+    const box=e.target.closest("[data-free-element]");if(!box||e.button!==0||!onFreeElementSelect){
+      if(onFreeElementSelect&&freeSelected[part]&&e.target.closest(".paper")&&!e.target.closest("[data-cv-photo-free],[data-letter-image-editor]"))onFreeElementSelect(part,null);
+      return;
+    }
+    e.preventDefault();e.stopPropagation();onFreeElementSelect(part,box.dataset.freeElement);box.focus({preventScroll:true});
+    const start=freePhysical(box);freeGesture={scope:part,id:box.dataset.freeElement,box,start,pointer:e.pointerId,resize:!!e.target.closest(".free-element-resize"),cx:e.clientX,cy:e.clientY,patch:null};
+    box.setPointerCapture?.(e.pointerId);
+  });
+  sheets.addEventListener("pointermove",e=>{
+    const draw=freeDrawing;if(draw?.pointer===e.pointerId){
+      const p=pagePoint(draw.page,e.clientX,e.clientY),last=draw.points.at(-1);
+      if(Math.hypot(p.x-last.x,p.y-last.y)>.35&&draw.points.length<500){draw.points.push({x:p.x,y:p.y});draw.path.setAttribute("d",draw.points.map((q,i)=>(i?"L":"M")+q.x+" "+q.y).join(" "));}
+      return;
+    }
+    const g=freeGesture;if(!g||g.pointer!==e.pointerId)return;
+    const s=g.start,dx=(e.clientX-g.cx)*s.k,dy=(e.clientY-g.cy)*s.k;
+    const mm=n=>n*100/210+"cqw";
+    if(g.resize){
+      const kind=g.box.dataset.freeKind,shape=g.box.dataset.freeShape,locked=g.box.dataset.freeRatioLocked==="true",w=Math.max(kind==="text"?10:1,Math.min(210-s.x,s.w+dx));
+      let h=shape==="line"?s.h:locked?w*s.h/s.w:Math.max(1,s.h+dy);
+      if(s.y+h>297){h=297-s.y;}
+      g.patch={w,...(kind==="text"?{h}:shape==="line"?{}:{ratio:h/w})};
+      g.box.style.width=mm(w);if(kind==="text")g.box.style.minHeight=mm(h);else g.box.style.height=mm(h);
+    }else{
+      const x=Math.max(0,Math.min(210-s.w,s.x+dx)),y=Math.max(0,Math.min(297-s.h,s.y+dy));
+      g.patch={x,y,follows:null,above:null,anchorBottom:false};
+      Object.assign(g.box.style,{left:mm(x),top:mm(y)});
+    }
+  });
+  sheets.addEventListener("pointerup",e=>{
+    const draw=freeDrawing;if(draw?.pointer===e.pointerId){const points=draw.points,page=Number(draw.page.dataset[part+"Page"]??1);freeDrawing=null;sync();if(points.length>=2)onFreeElementDraw?.(part,points,page);return;}
+    const g=freeGesture;if(!g||g.pointer!==e.pointerId)return;freeGesture=null;if(g.patch)onFreeElementGeometry?.(g.scope,g.id,g.patch);else sync();
+  });
+  sheets.addEventListener("pointercancel",e=>{if(freeDrawing?.pointer===e.pointerId)cancelFreeDrawing();if(freeGesture?.pointer===e.pointerId){freeGesture=null;sync();}});
+  sheets.addEventListener("keydown",e=>{
+    const box=e.target.closest("[data-free-element]");if(e.key==="Escape"){if(freeDrawing)cancelFreeDrawing();else if(box)onFreeElementSelect?.(part,null);return;}
+    if(!box)return;const n=e.shiftKey?.5:2,d={ArrowLeft:[-n,0],ArrowRight:[n,0],ArrowUp:[0,-n],ArrowDown:[0,n]}[e.key];if(!d)return;
+    e.preventDefault();const r=freePhysical(box);onFreeElementGeometry?.(part,box.dataset.freeElement,{x:r.x+d[0],y:r.y+d[1],follows:null,above:null,anchorBottom:false});
+  });
   function setPanel(open) {
     toggle.setAttribute("aria-expanded",String(open));
     workArea.classList.toggle("editor-panel-closed",!open);
@@ -230,6 +310,7 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
     sync();
   }
   function show(next) {
+    if(freeDrawing?.scope!==next)freeDrawing=null;freeGesture=null;
     const hash=next?"#"+editors[next][0]:"";
     if (location.hash!==hash) {
       const method=next&&part?"replaceState":"pushState";
@@ -247,5 +328,5 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
     document.querySelector(`[data-open-part="${previous}"]`)?.focus({preventScroll:true});
   });
   window.addEventListener("popstate",()=>{const target=matchHash(); if (target) onPart(target); else apply(null);});
-  return {show,matchHash,resetPosition(){setPanel(true);viewport.scrollTop=formScroll.scrollTop=0;},openPanel:()=>setPanel(true),setDownloadEnabled(enabled){editorDownload.disabled=!enabled}};
+  return {show,matchHash,selectFreeElement,beginFreeDrawing,resetPosition(){freeDrawing=null;freeGesture=null;setPanel(true);viewport.scrollTop=formScroll.scrollTop=0;},openPanel:()=>setPanel(true),setDownloadEnabled(enabled){editorDownload.disabled=!enabled}};
 }

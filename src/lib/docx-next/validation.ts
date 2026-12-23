@@ -494,6 +494,8 @@ export function validateDossierDocModel(model: DossierDocModel): void {
       )
         throw new Error(`DOCX Next invalid element source geometry ${block.id}`);
       if (block.kind === "decorative-shape") {
+        if(block.standaloneForeground!==undefined&&(block.standaloneForeground!==true||!block.id.startsWith(part.id+".element:custom-")))
+          throw Error("DOCX Next invalid standalone foreground decoration "+block.id);
         validateDecoration(block);
         decorationPageGeometry(block, part.page);
       }
@@ -796,6 +798,8 @@ export function validateDossierDocModel(model: DossierDocModel): void {
         throw new Error(`DOCX Next invalid image opacity ${block.id}`);
       if (block.kind === "image" && block.opacity !== undefined && block.opacity !== 1)
         throw new Error(`DOCX Next unsupported image opacity ${block.id}`);
+      if(block.kind==="image"&&block.standaloneBehindText!==undefined&&(block.standaloneBehindText!==true||!block.id.startsWith(part.id+".element:custom-")||block.placement!=="free"||block.coordinateOrigin!=="page"||block.wrapMode!=="none"))
+        throw Error("DOCX Next invalid standalone background picture "+block.id);
       if (block.kind === "image" && !block.source.trim())
         throw new Error(`DOCX Next missing image source ${block.id}`);
       if (
@@ -1030,7 +1034,9 @@ export function validateDossierDocModel(model: DossierDocModel): void {
             part.blocks.find(
               (candidate) =>
                 candidate.kind !== "decorative-shape" &&
-                !(candidate.kind === "image" && candidate.nativeOwner !== undefined),
+                !(candidate.kind === "image" && (candidate.nativeOwner !== undefined||
+                  candidate.id.startsWith("cv.element:custom-")&&candidate.placement==="free"&&candidate.coordinateOrigin==="page"&&candidate.wrapMode==="none")) &&
+                !(candidate.kind==="paragraph-frame"&&candidate.id.startsWith("cv.element:custom-")&&candidate.wrapMode==="none"),
             ) !== block)
         )
           throw new Error(`DOCX Next section-start table must open the CV ${block.id}`);

@@ -1,0 +1,99 @@
+import {textElement,shapeElement} from "../../src/lib/docx-next/elements";
+import {wordFont} from "../../src/lib/docx-next/fonts";
+import {color as hex} from "../../src/lib/docx-next/colors";
+import type {Block} from "../../src/components/cover/types";
+import type {DocBlock,DocumentPart,TextStyle} from "../../src/lib/docx-next/model";
+
+type Rect={x:number;y:number;w:number;h:number};
+export type FreeWitness=Rect & {id:string;part:"cover"|"cv"|"letter";page:number;badges:Rect[]};
+export function captureStandaloneFreeElements(preview:HTMLElement):FreeWitness[]{
+ const counts:Record<string,number>={};
+ return [...preview.querySelectorAll<HTMLElement>(':scope > [data-document]')].flatMap(page=>{
+  const part=page.dataset.document as FreeWitness["part"],index=(counts[part]??0)+1;counts[part]=index;
+  const b=page.getBoundingClientRect(),scale=210/b.width;
+  if(!Number.isFinite(scale))return [];
+  const rect=(node:Element)=>{const r=node.getBoundingClientRect();return {x:(r.x-b.x)*scale,y:(r.y-b.y)*scale,w:r.width*scale,h:r.height*scale};};
+  return [...page.querySelectorAll<HTMLElement>("[data-free-element]")].map(el=>({id:el.dataset.freeElement!,part,page:index,...rect(el),badges:[...el.querySelectorAll("[data-free-badge]")].map(rect)}));
+ });
+}
+type ResolvedBlock=Omit<Block,"lines"> & {size:number;y:number;lines:{t:string;color?:string;weight?:number}[][];style:Block["style"]&{layer?:"front"|"back"}};
+const valid=(r:Rect,min=0)=>[r.x,r.y,r.w,r.h].every(Number.isFinite)&&r.x>=-.02&&r.y>=-.02&&r.w>min&&r.h>0&&r.x+r.w<=210.02&&r.y+r.h<=297.02;
+const round=(v:number)=>Math.round(Math.max(0,v)*1000)/1000;
+const bounded=(r:Rect)=>({x:round(r.x),y:round(r.y),w:Math.min(round(r.w),210-round(r.x)),h:Math.min(round(r.h),297-round(r.y))});
+/** Use page-relative geometry actually painted by the browser. Text and
+ * pictures remain independent Word objects, never a screenshot of a page.
+ * Decorative shapes are rendered individually by the existing paint engine. */
+export function standaloneFreeNativeBlocks(part:DocumentPart,blocks:ResolvedBlock[],witnesses:FreeWitness[],paper:string,targetPage=1):DocBlock[]{
+ const result:DocBlock[]=[];
+ for(const b of blocks){
+  const s=b.style;
+  if(s.hidden||b.kind==="image"&&!b.src||b.kind==="text"&&!b.lines.some(line=>line.some(seg=>seg.t.trim())))continue;
+  const id=part.id+".element:"+b.id;
+  const raw=witnesses.find(w=>w.id===b.id&&w.part===part.id);
+  if(!raw||!valid(raw))throw Error("Das Element «"+b.label+"» liegt ausserhalb des A4-Blatts. Verschiebe oder verkleinere es.");
+  if(raw.page!==targetPage)throw Error("Das Element «"+b.label+"» liegt auf einer noch nicht geprüften Word-Folgeseite. PDF bleibt verfügbar.");
+  const r=bounded(raw);
+  if(b.kind==="shape"){
+   const native=shapeElement({...b,style:{...s,x:r.x,y:r.y,w:r.w,ratio:r.h/r.w}},id,{colors:{},color:hex,ink:"111111"});
+   // For lines use the measured width and actual painted thickness.
+   result.push({...native,xMm:r.x,yMm:r.y,widthMm:r.w,heightMm:r.h ,...(s.layer!=="back"?{standaloneForeground:true as const}:{})});
+   continue;
+  }
+  if(b.kind==="image"&&b.src){
+   if(s.opacity!==1)throw Error("Word unterstützt die Bilddeckkraft dieses Elements noch nicht. Wähle 100 % oder PDF.");
+   result.push({kind:"image",id,source:b.src,alt:b.label,widthMm:r.w,maxHeightMm:r.h,placement:"free",coordinateOrigin:"page",wrapMode:"none",
+    xMm:r.x,yMm:r.y,gapMm:0,...(s.layer==="back"?{standaloneBehindText:true as const}:{}),
+    frame:{heightRatio:r.h/r.w,radiusMm:s.radius??0,zoom:s.imgZoom??1,xPct:s.imgX??50,yPct:s.imgY??50,borderWidthMm:s.borderWidth??0,borderColor:hex(s.borderColor??s.color,"111111")}});
+   continue;
+  }
+  if(b.kind!=="text")continue;
+  if(s.layer==="back")throw Error("Word unterstützt die Hintergrundebene für freien Text noch nicht. Wähle «Vor Text» oder PDF.");
+  const context={fontScale:1,font:"Arial",colors:{},ink:"111111",paper:hex(paper,"FFFFFF"),color:hex,
+   style:(_id:string,patch:Partial<TextStyle>={})=>({font:wordFont(s.font,"Arial"),sizePt:b.size,color:hex(s.color,"111111"),bold:false,italic:false,underline:false,...patch})};
+  const native=textElement({...b,style:{...s,size:b.size}},id,context,{beforeMm:0,afterMm:0,keepNext:false,keepLines:true});
+  if(!native.length)continue;
+  if(s.bg){
+   // Main paints a separate shrink-to-text badge on each row. Use each
+   // measured DOM badge, rather than painting the complete source field.
+   if(raw.badges.length!==1||b.lines.length!==1||s.list!=="none"||native.length!==1)
+    throw Error("Word unterstützt mehrzeilige freie Textpillen noch nicht. Wähle einen normalen Text oder PDF.");
+   const badge=raw.badges[0];if(!valid(badge))throw Error("Die Textpille liegt ausserhalb des Blatts.");
+   const q=bounded(badge);
+   // Word's editable text frame is transparent, the background is
+   // separately authored decoration at the actual badge size.
+   result.push({kind:"decorative-shape",id:id+".badge",semanticText:false,shape:s.bgRadius>=999?"circle":"rect",xMm:q.x,yMm:q.y,widthMm:q.w,heightMm:q.h,radiusMm:s.bgRadius>=999?0:s.bgRadius,opacity:s.opacity,
+    fill:{color:hex(s.bg,"FFFFFF")},stroke:{color:"000000",widthMm:0}});
+   const available=Math.min(210-q.x-s.padX,Math.max(10,q.w-2*s.padX+2));
+   result.push({kind:"paragraph-frame",id:id+".frame",xMm:q.x+s.padX,yMm:q.y+s.padY,widthMm:available,wrapMode:"none",paragraphs:native.map(p=>({...p,align:"left"}))});
+  }else{
+   const border=s.borderWidth??0,px=border>0?s.padX+border:0,py=border>0?s.padY+border:0;
+   if(border>0)result.push({kind:"decorative-shape",id:id+".border",semanticText:false,shape:"rect",xMm:r.x,yMm:r.y,widthMm:r.w,heightMm:r.h,radiusMm:s.boxRadius??0,opacity:s.opacity,
+    stroke:{color:hex(s.borderColor??s.color,"111111"),widthMm:border}});
+   const width=r.w-2*px;
+   if(width<10)throw Error("Das Textfeld «"+b.label+"» ist für Word zu schmal.");
+   result.push({kind:"paragraph-frame",id:id+".frame",xMm:r.x+px,yMm:r.y+py,widthMm:width,wrapMode:"none",paragraphs:native});
+  }
+ }
+ return result;
+}
+
+
+/** A measured, explicit Word break is the only safe owner for a later page.
+ * Never manufacture an extra page to accommodate an otherwise free element. */
+export function attachStandaloneInteriorFreeElements(part:DocumentPart,blocks:ResolvedBlock[],witnesses:FreeWitness[],paper:string){
+ const pages=new Map<number,ResolvedBlock[]>();
+ for(const b of blocks){
+   if(b.style.hidden||b.kind==="image"&&!b.src||b.kind==="text"&&!b.lines.some(l=>l.some(seg=>seg.t.trim())))continue;
+   const w=witnesses.find(w=>w.id===b.id&&w.part===part.id);
+   const page=w?.page??1;
+   pages.set(page,[...(pages.get(page)??[]),b]);
+ }
+ for(const [page,items] of [...pages.entries()].sort((a,b)=>b[0]-a[0])){
+   const native=standaloneFreeNativeBlocks(part,items,witnesses,paper,page);
+   if(page===1){part.blocks.unshift(...native);continue;}
+   const seams=part.blocks.flatMap((b,i)=>b.kind==="page-break"&&b.pageBreakBefore?[i]:[]);
+   const seam=seams[page-2];
+   if(seam===undefined||!native.length)throw Error("Das Element «"+items[0].label+"» liegt auf einer noch nicht geprüften Word-Folgeseite. PDF bleibt verfügbar.");
+   part.blocks.splice(seam+1,0,...native);
+ }
+}

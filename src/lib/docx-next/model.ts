@@ -150,6 +150,8 @@ export type ImageBlock = {
   measuredPageAnchor?: true;
   /** An automatically placed portrait that needs a body, not cell, anchor. */
   standalonePageAnchor?: true;
+  /** Free custom page picture explicitly placed behind other content. */
+  standaloneBehindText?: true;
   /** Explicit user-controlled free overlay anchored outside a continuous CV Sidebar table. */
   standaloneFreeOverlay?: true;
   /** The body flow reserves space for the picture independently of text wrap. */
@@ -303,6 +305,8 @@ export type DecorationClipFrame = {
   | { path: string; cornerRadiiMm?: never }
 );
 export type DecorativeShape = {
+  /** Standalone custom form explicitly positioned in front of page text. */
+  standaloneForeground?: true;
   /** Explicit background stacking independent of global DrawingML identity. */
   paintLayer?: number;
   /** Explicit page intersection; only visible nonsemantic paint is rasterized. */

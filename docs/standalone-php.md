@@ -1694,3 +1694,7 @@ CV-Foto folgt der Vorlage oder lässt sich frei in mm, per Maus/Touch und Pfeilt
 ### Bildwerkzeuge im Motivationsschreiben (23.12.2026)
 
 Eigene Bildrubrik für mehrere lokale Bilder, Ersetzen/Entfernen, links/rechts mit Umfluss oder frei, mm-Felder, Maus/Touch und proportionale Skalierung. Native Word-Anker und echte PDF-Ausgaben, keine externen Uploads. 6/6 Standard-Dossiers (3 Seiten) und 2/2 lange 15pt-Dossiers (5 Seiten), 12/12 Bildobjekte innerhalb 2 mm. Legacy-Brief A/B alle fünf Web-/PDF-Raster und 33 DOCX-Einträge identisch; 76 Standardfälle unverändert ≥99,9 %. [QA](qa/standalone-letter-images-2026-12-23.md).
+
+### Freie Elemente (Zwischenabnahme #285, #284)
+
+Alle drei Gestalten-Ansichten unterstützen die acht Main-Elementtypen inklusive Touch/Maus und zweitem Zusatzbild. Getrennt editierbare Word-Texte/Bilder, direktes PDF, JSON-Roundtrip; bei nicht unterstützten Word-Optionen klare Warnungen. [Testprotokoll](qa/standalone-free-elements-2026-12-23.md). Noch kein vollständiger Main-Inspector.

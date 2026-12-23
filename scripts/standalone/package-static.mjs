@@ -11,7 +11,7 @@ if (existsSync(output)) throw new Error("Output must not exist: " + output);
 mkdirSync(dirname(output),{recursive:true});
 const stage = mkdtempSync(join(dirname(output),".cvcc-static-"));
 try {
-  for(const file of ["app.css","app.mjs","home.css","home-stack.mjs","editor.css","editor-view.mjs","project.mjs","local-dossiers.mjs","dossier-history.mjs","dossier-archive.mjs","cover-transfer.mjs","cover-pdf-meta.mjs","dossier-font.mjs","letter-attachments.mjs","cv-rubrics.mjs","template-support.mjs","document-model.mjs","document-view.mjs","authored-cover.mjs","authored-cv.mjs","citrus-cv-rails.mjs","authored-letter.mjs","letter-editor.mjs","paginate-modern-cv.mjs","paginate-modern-letter.mjs","docx.mjs","zip.mjs"])
+  for(const file of ["app.css","app.mjs","home.css","home-stack.mjs","editor.css","editor-view.mjs","free-element-inspector.mjs","project.mjs","local-dossiers.mjs","dossier-history.mjs","dossier-archive.mjs","cover-transfer.mjs","cover-pdf-meta.mjs","dossier-font.mjs","letter-attachments.mjs","cv-rubrics.mjs","template-support.mjs","document-model.mjs","document-view.mjs","authored-cover.mjs","authored-cv.mjs","citrus-cv-rails.mjs","authored-letter.mjs","letter-editor.mjs","paginate-modern-cv.mjs","paginate-modern-letter.mjs","docx.mjs","zip.mjs"])
     copyFileSync(join(root,"standalone",file),join(stage,file));
   const validator=spawnSync(process.execPath,[join(root,"scripts/standalone/build-dossier-validation.mjs"),join(stage,"dossier-validation.mjs")],{cwd:root,stdio:"inherit"});
   if(validator.error||validator.status!==0)throw validator.error??new Error("Failed to build shared import validator.");

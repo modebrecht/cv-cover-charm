@@ -351,11 +351,16 @@ export function paintAuthoredCover(page, model) {
     });
     page.append(card);
   }
-  for (const block of model.blocks) {
+  for (const block of model.blocks) paintAuthoredBlock(page,model,block);
+}
+
+/** Same element painter used for all three authored paper surfaces. */
+export function paintAuthoredBlock(page,model,block){
     const st = block.style;
-    if (st.hidden) continue;
+    if (st.hidden) return;
     const el = document.createElement("div");
-    el.dataset.coverBlock = block.id;
+    if(!model.scope||model.scope==="cover")el.dataset.coverBlock = block.id;
+    if(block.custom){el.dataset.freeElement=block.id;el.dataset.freeKind=block.kind;el.dataset.freeShape=block.shape??"";el.dataset.freeRatioLocked=String(st.lockRatio??(block.kind==="image"||block.shape==="circle"));}
     const layer = block.custom ? (st.layer === "back" ? 1 : 7) : 5;
     Object.assign(el.style,{
       position:"absolute",top:mm(block.y),left:mm(st.x),width:mm(st.w),
@@ -421,7 +426,7 @@ export function paintAuthoredCover(page, model) {
       el.style.borderRadius = radius(st.radius);
       if (validPhoto(src)) {
         picture(el,src,st,photo ? "Bewerbungsfoto" : "");
-        if(photo&&model.photoFrameExplicit)el.dataset.explicitPhotoFrame="true";
+        if(photo&&model.photoFrameExplicit||block.custom&&st.borderWidth>0)el.dataset.explicitPhotoFrame="true";
         if (photo && model.photoFrame) {
           const width=st.borderWidth ?? model.photoFrame.widthMm;
           const gap=model.photoFrame.gapMm;
@@ -450,9 +455,9 @@ export function paintAuthoredCover(page, model) {
           fontFamily:st.fontFamily,fontSize:pt(Math.max(14,st.w*0.42)*model.fontScale),
           fontWeight:Math.max(400,st.weight),
         });
-      } else continue;
+      } else return;
     } else if (block.kind === "text") {
-      if (!block.lines.length && !validPhoto(block.src)) continue;
+      if (!block.lines.length && !validPhoto(block.src)) return;
       Object.assign(el.style,{
         fontSize:pt(block.size),lineHeight:st.lineHeight,color:st.color,textAlign:st.align,
         fontWeight:st.weight,fontStyle:st.italic ? "italic" : "normal",
@@ -478,6 +483,7 @@ export function paintAuthoredCover(page, model) {
         if (validPhoto(block.src)) row.style.position = "relative";
         const text = st.bg ? document.createElement("span") : row;
         if (text !== row) {
+          if(block.custom)text.dataset.freeBadge="true";
           Object.assign(text.style,{display:"inline-block",backgroundColor:st.bg,padding:`${mm(st.padY)} ${mm(st.padX)}`,borderRadius:radius(st.bgRadius)});
           row.append(text);
         }
@@ -491,7 +497,6 @@ export function paintAuthoredCover(page, model) {
         }
         el.append(row);
       });
-    } else continue;
+    } else return;
     page.append(el);
-  }
 }

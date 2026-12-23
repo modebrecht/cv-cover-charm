@@ -1,3 +1,5 @@
+import {paintAuthoredBlock} from "./authored-cover.mjs";
+import {mountFreeElementInspector} from "./free-element-inspector.mjs";
 import {applyDossierFont,coverScalePercent,coverScaleFromPercent} from "./dossier-font.mjs";
 import {PDF_META_FIELDS,automaticCoverPdfMeta,dossierPdfMeta} from "./cover-pdf-meta.mjs";
 import {restoreDocumentHistory} from "./dossier-history.mjs";
@@ -94,7 +96,8 @@ nativeDocx.hidden = !hasNativePackage;
 let nativeBusy = false;
 let engine;
 const originalRenderer = () => engine ??= import("./native-docx.mjs");
-let coverLayout, cvLayout, letterLayout, lastCoverModel;
+let coverLayout, cvLayout, letterLayout, interiorElements, lastCoverModel;
+let freePreviewReady=Promise.resolve();const missingFreeElements={cv:[],letter:[]};
 let coverLoadPending = false;
 const browserPdf = document.querySelector("#browser-pdf");
 const hasBrowserPdf = document.documentElement.dataset.browserPdf === "enabled";
@@ -110,7 +113,7 @@ function refreshPreview() {
   const selected = project;
   if (hasNativePackage && (templateSupported("cover",selected?.cover?.template) || templateSupported("cv",selected?.cv?.design?.template) || templateSupported("letter",selected?.letter?.design?.template)) && !coverLayout && !coverLoadPending) {
     coverLoadPending = true;
-    originalRenderer().then(module=>{ coverLayout = module.modernAuthoredCover; cvLayout = module.supportedAuthoredCv; letterLayout = module.modernAuthoredLetter; refreshPreview(); })
+    originalRenderer().then(module=>{ coverLayout = module.modernAuthoredCover; cvLayout = module.supportedAuthoredCv; letterLayout = module.modernAuthoredLetter; interiorElements=module.standaloneInteriorFreeElements; refreshPreview(); })
       .catch(()=>{ announce("Das ursprüngliche Titelblattlayout konnte nicht geladen werden."); });
   }
   let coverModel;
@@ -133,27 +136,46 @@ function refreshPreview() {
     (!standaloneClassicCv(selected?.cv?.design?.template,selected?.cv?.portableState?.layout) || !!cvModel) &&
     templateSupported("letter",selected?.letter?.design?.template);
   const count = renderDocuments(preview,selected,coverModel,cvModel,letterModel,continuation,earlyOpening,earlyContinuation) || 0;
+  const paintElements=scope=>{
+    if(selected!==project)return;
+    missingFreeElements[scope]=[];
+    if(scope==="cv"&&!selected?.cv?.design?.useElements||scope==="letter"&&!selected?.letter?.design?.freeElements?.items?.length)return;
+    const model=interiorElements?.(selected,scope);
+    if(!model?.blocks.length)return;
+    const pages=[...preview.querySelectorAll(':scope > [data-document="'+scope+'"]')];
+    for(const block of model.blocks){
+      if(block.style.hidden||block.kind==="image"&&!block.src||block.kind==="text"&&!block.lines.some(line=>line.some(s=>s.t.trim())))continue;
+      const page=pages[block.page-1];
+      if(!page){missingFreeElements[scope].push(block.label);continue;}
+      if(block.style.layer==="back")for(const story of page.querySelectorAll(":scope > .cv-authored-story, :scope > .letter-authored-text"))if((Number(getComputedStyle(story).zIndex)||0)<2)story.style.zIndex="2";
+      if(!page.querySelector('[data-free-element="'+CSS.escape(block.id)+'"]'))paintAuthoredBlock(page,model,block);
+    }
+    if(missingFreeElements[scope].length)announce("Ein eigenes Element liegt auf einer nicht vorhandenen Seite. Weise es einer bestehenden Seite zu.");
+  };
+  const pendingFree=[];
+
   for(const card of document.querySelectorAll("[data-standalone-page-margins]"))card.syncMarginValues?.();
   for(const card of document.querySelectorAll("[data-photo-picker]"))card.syncPhotoStyle?.();
   cvPagesNote.hidden=true;
   const cvSheet=preview.querySelector('[data-document="cv"][data-cv-continuation]');
-  if (cvSheet) paginateVisibleModernCv(cvSheet).catch(() => {
+  if (cvSheet) pendingFree.push(paginateVisibleModernCv(cvSheet).catch(() => {
     if (cvSheet.parentElement!==preview) return;
     cvPagesNote.textContent="Der Lebenslauf passt nicht in die automatische A4-Einteilung. Alle Einträge bleiben unten sichtbar.";
     cvPagesNote.hidden=false;
-  });
+  }).then(()=>paintElements("cv")));else paintElements("cv");
   const letterPagesNote = document.querySelector("#letter-pages-note");
   letterPagesNote.hidden = true;
   const formLetterError=document.querySelector("#letter-form-page-error");
   if(formLetterError){formLetterError.hidden=true;formLetterError.textContent="";}
   const letterSheet = preview.querySelector('.paper-letter-authored[data-document="letter"]');
-  if (letterSheet) paginateVisibleModernLetter(letterSheet).catch(error => {
+  if (letterSheet) pendingFree.push(paginateVisibleModernLetter(letterSheet).catch(error => {
     if (letterSheet.parentElement !== preview) return;
     letterPagesNote.textContent = error.message + " Der Text bleibt unten vollständig sichtbar.";
     letterPagesNote.hidden = false;
     const warning=document.querySelector("#letter-form-page-error");
     if(warning){warning.textContent=letterPagesNote.textContent;warning.hidden=false;}
-  });
+  }).then(()=>paintElements("letter")));else paintElements("letter");
+  freePreviewReady=Promise.all(pendingFree);
   print.disabled = count === 0;
   docx.disabled = count === 0;
   const availableParts={
@@ -1369,6 +1391,7 @@ function drawCvDesign(panel,restoreTemplateFocus=false) {
     drawPalette(panel,"cv",module);
     drawCvDocumentColors(panel,module,drawCvDesign);
     drawTypography(panel,"cv",module,drawCvDesign);
+    drawFreeElementTools(panel,"cv",module);
     drawCvDetailedTypography(panel,module,drawCvDesign);
     drawDossierChrome(panel,"cv",module);
     drawPageMargins(panel,"cv",module);
@@ -1848,6 +1871,7 @@ function drawLetterDesign(panel) {
     drawLetterDocumentColors(panel,module);
     drawTypography(panel,"letter",module,drawLetterDesign);
     drawLetterLayout(panel,module);
+    drawFreeElementTools(panel,"letter",module);
     drawDossierChrome(panel,"letter",module);
     drawPageMargins(panel,"letter",module);
     refreshLetterTypeControls();
@@ -1855,6 +1879,42 @@ function drawLetterDesign(panel) {
   }).catch(()=>{pending.textContent="Gestaltung konnte nicht geladen werden.";});
 }
 
+// Selection and Undo are transient editor state, never part of the portable dossier.
+const freeSelections={cover:null,cv:null,letter:null},freeUndo={};
+function chooseFreeElement(scope,id){
+  freeSelections[scope]=id;editorView.selectFreeElement?.(scope,id);
+  document.querySelector("#"+scope+"-element-tools")?.refresh?.();
+}
+async function editFreeElement(scope,action){
+  const original=project,revision=loadRevision,module=await originalRenderer();
+  if(original!==project||revision!==loadRevision||!project?.[scope])return;
+  try{
+    const state=module.standaloneElementSettings(project,scope);
+    if(action.type==="undo"){
+      const saved=freeUndo[scope];if(!saved||saved.revision!==loadRevision)return;
+      action=saved.action;delete freeUndo[scope];
+    }else if(action.type==="remove"){
+      const i=state.fields.findIndex(f=>f.id===action.id),field=state.fields[i];
+      if(field){
+        const allStyles=scope==="cover"?Object.fromEntries(Object.entries(project.cover.layout??{}).flatMap(([template,styles])=>styles[action.id]?[[template,styles[action.id]]]:[])):undefined;
+        const style=scope==="cover"?project.cover.layout?.[project.cover.template]?.[action.id]:scope==="cv"?project.cv.elementStyles?.[action.id]:project.letter.design.freeElements?.styles?.[action.id];
+        freeUndo[scope]={revision:loadRevision,action:{type:"restore",field:{...field},index:i,style,allStyles}};
+      }
+    }
+    const result=module.editStandaloneElement(project,scope,action);
+    saveLocal(result.project,"Element im Browser gespeichert.",{historyReason:"Vor Elementänderung"});
+    refreshPreview();chooseFreeElement(scope,result.id??null);
+  }catch(error){announce(error.message);}
+}
+function drawFreeElementTools(panel,scope,module){
+  const root=designCard(panel,"Eigene Elemente",scope+"-element-tools");
+  root.parentElement.open=false;
+  mountFreeElementInspector(root,{scope,getState:()=>{const state=module.standaloneElementSettings(project,scope);return state?{...state,pageCount:preview.querySelectorAll('[data-document="'+scope+'"]').length}:null;},
+    getSelected:()=>freeSelections[scope],choose:id=>chooseFreeElement(scope,id),action:a=>void editFreeElement(scope,a),
+    draw:()=>{chooseFreeElement(scope,null);editorView.beginFreeDrawing?.(scope);},
+    readImage:async(file,id)=>{const revision=loadRevision,task=readLocalPhoto(file);pendingPhotoReads.add(task);try{const value=await task;return revision===loadRevision&&project?.[scope]?value:null;}finally{pendingPhotoReads.delete(task);}},
+    fontChoices:module.standaloneFontChoices,getUndo:()=>freeUndo[scope]?.revision===loadRevision,announce});
+}
 function drawCoverDesign(panel) {
   const restoreScroll=captureDesignScroll(panel);
   const pending=document.createElement("p");
@@ -1892,6 +1952,7 @@ function drawCoverDesign(panel) {
     drawPalette(panel,"cover",module);
     drawCoverDocumentColors(panel,module);
     drawTypography(panel,"cover",module,drawCoverDesign);
+    drawFreeElementTools(panel,"cover",module);
     const metadata=designCard(panel,"PDF-Angaben","cover-pdf-meta");metadata.parentElement.open=false;
     const help=document.createElement("p");help.textContent="Leere Felder werden automatisch gefüllt. Die Angaben stehen in den Dokumentinformationen des PDF.";metadata.append(help);
     const auto=automaticCoverPdfMeta(project.cover.data);
@@ -2519,6 +2580,12 @@ async function runExport(format,fromDialog,scope="dossier") {
   syncExportDialog();
   let success=false;
   try {
+    if(selected.cv?.design?.useElements||selected.letter?.design?.freeElements?.items?.length){
+      await freePreviewReady;
+      if(selected!==project||revision!==loadRevision)return;
+      const scopes=part?[part]:["cv","letter"];
+      if(scopes.some(scope=>missingFreeElements[scope]?.length))throw Error("Ein eigenes Element ist einer nicht vorhandenen Seite zugeordnet. Korrigiere die Seitenzuordnung.");
+    }
     let blob;
     if (pdf) {
       const {renderBrowserPdf}=await import("./browser-pdf.mjs");
@@ -2538,7 +2605,7 @@ async function runExport(format,fromDialog,scope="dossier") {
         source={...selected};
         for(const sibling of ["cover","cv","letter"])if(sibling!==part&&!exportAvailability[sibling].docx)source[sibling]=blank[sibling];
       }
-      blob=await module.renderModernSidebarProbe(source,measureStudioCvRail(preview.querySelector('[data-document="cv"][data-template="studio"]')),part,measureExplicitCvContinuation(preview),part==="cover"||part==="cv"?undefined:await measureLetterColumns(preview),part==="cover"||part==="cv"||!module.needsStandaloneLetterRoleFlow(source)?undefined:await measureLetterRoleFlow(preview),part==="cover"||!module.needsStandaloneContactHeaders(source)?undefined:await measureContactHeaders(preview),part==="cover"||!module.needsStandaloneFooters(source)?undefined:await measureDossierFooters(preview));
+      blob=await module.renderModernSidebarProbe(source,measureStudioCvRail(preview.querySelector('[data-document="cv"][data-template="studio"]')),part,measureExplicitCvContinuation(preview),part==="cover"||part==="cv"?undefined:await measureLetterColumns(preview),part==="cover"||part==="cv"||!module.needsStandaloneLetterRoleFlow(source)?undefined:await measureLetterRoleFlow(preview),part==="cover"||!module.needsStandaloneContactHeaders(source)?undefined:await measureContactHeaders(preview),part==="cover"||!module.needsStandaloneFooters(source)?undefined:await measureDossierFooters(preview),module.captureStandaloneFreeElements(preview));
     }
     if (selected!==project||revision!==loadRevision) return;
     const modern=selected.cover?.template==="modern"&&selected.letter?.design?.template==="modern"&&selected.cv?.design?.template==="modern";
@@ -2591,7 +2658,7 @@ const editorView=connectEditorView({preview,workArea,theme,onPart:openPart,
     if(original!==project||revision!==loadRevision||workArea.dataset.editorPart!=="letter")return;
     try{const next=module.editStandaloneLetterImage(project,{type:"geometry",id,patch});saveLocal(next,"Bildposition im Browser gespeichert.",{historyReason:"Vor Bildposition"});refreshPreview();document.querySelector("#letter-image-tools")?.syncLetterImageTools?.();}
     catch(error){announce(error.message);}
-  }});
+  },onFreeElementSelect:chooseFreeElement,onFreeElementGeometry:(scope,id,style)=>{void editFreeElement(scope,{type:"patch",id,style});},onFreeElementDraw:(scope,points,page)=>{void editFreeElement(scope,{type:"add",kind:"path",points,page});}});
 connectHomeStack(document.querySelector("[data-dossier-sheet-stack]"),preview,openPart);
 ready=(async()=>{
   let legacy=null,legacyError=null,legacyRaw=null,hasMigrated=false;

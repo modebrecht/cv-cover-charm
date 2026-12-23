@@ -1,0 +1,118 @@
+// Framework-free editor for Main's portable custom fields and element overrides.
+// All writes go through the shared model; controls never manufacture a second
+// element schema or a screenshot-only document.
+const labels={text:"Textfeld",pill:"Pille (Text)",image:"Bild",rule:"Trennlinie",circle:"Kreis",rect:"Rechteck",line:"Linie",path:"Freihand"};
+const icons={text:"T",pill:"⬭",image:"▣",rule:"═",circle:"○",rect:"▭",line:"—",path:"✎"};
+const node=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text!=null)el.textContent=text;return el;};
+export function mountFreeElementInspector(root,{scope,getState,getSelected,choose,action,draw,readImage,fontChoices,getUndo,announce}){
+ const menuButton=node("button","free-add-button","+ Element ▾");menuButton.type="button";menuButton.id=scope+"-element-add";menuButton.setAttribute("aria-expanded","false");
+ const menu=node("div","free-add-menu");menu.hidden=true;menu.setAttribute("aria-label","Elementtyp");
+ for(const key of Object.keys(labels)){
+  const b=node("button","",icons[key]+"  "+labels[key]);b.type="button";b.dataset.freeAdd=key;
+  b.addEventListener("click",()=>{closeMenu();key==="path"?draw():action({type:"add",kind:key});});menu.append(b);
+ }
+ const closeMenu=()=>{menu.hidden=true;menuButton.setAttribute("aria-expanded","false");};
+ menuButton.addEventListener("click",()=>{if(menu.hidden){menu.hidden=false;menuButton.setAttribute("aria-expanded","true");}else closeMenu();});
+ const outside=e=>{if(!root.isConnected){document.removeEventListener("pointerdown",outside);return;}if(!root.contains(e.target))closeMenu();};document.addEventListener("pointerdown",outside);
+ root.addEventListener("keydown",e=>{if(e.key==="Escape"&&!menu.hidden){e.stopPropagation();closeMenu();menuButton.focus({preventScroll:true});}});
+ const list=node("div","free-element-list"),inspector=node("div","free-element-inspector"),undo=node("button","design-reset","Entfernen rückgängig machen");undo.type="button";undo.id=scope+"-element-undo";undo.addEventListener("click",()=>action({type:"undo"}));
+ root.replaceChildren(menuButton,menu,list,undo,inspector);
+ let focusId=null;
+ function refresh(){
+  const state=getState();if(!state)return;
+  const scroll=root.closest("[data-editor-form-scroll]"),top=scroll?.scrollTop??0;
+  focusId=root.contains(document.activeElement)?document.activeElement.id:null;
+  const selected=getSelected(),block=state.blocks.find(b=>b.id===selected);
+  const fields=state.fields??[];
+  list.replaceChildren();undo.hidden=!getUndo();
+  if(!fields.length)list.append(node("small","muted","Noch keine eigenen Elemente. Füge Text, Bilder oder Formen hinzu."));
+  for(const field of fields){
+   const b=node("button","free-element-choice",icons[field.kind]??icons[field.shape]??"•");b.type="button";b.dataset.freeChoice=field.id;
+   const caption=node("span","",field.label||"Eigenes Element");b.append(caption);b.setAttribute("aria-pressed",String(selected===field.id));b.addEventListener("click",()=>choose(field.id));list.append(b);
+  }
+  inspector.replaceChildren();
+  if(!block){if(fields.length)inspector.append(node("small","muted","Wähle ein Element in der Liste oder direkt auf dem Blatt."));return;}
+  const field=fields.find(f=>f.id===block.id),s=block.style,part=scope+"-element-";
+  const patch=(style,field)=>action({type:"patch",id:block.id,style,field});
+  const header=node("div","free-inspector-heading"),title=node("strong","",block.label),close=node("button","free-close","×");
+  close.type="button";close.setAttribute("aria-label","Element abwählen");close.addEventListener("click",()=>choose(null));header.append(title,close);inspector.append(header);
+  function group(text){
+   const details=node("details","free-inspector-group"),summary=node("summary","",text),box=node("div","free-inspector-controls");
+   details.open=true;details.append(summary,box);inspector.append(details);return box;
+  }
+  function label(parent,key,text,el){const l=node("label","free-control"),caption=node("span","",text);el.id=part+key;l.htmlFor=el.id;l.append(caption,el);parent.append(l);return el;}
+  function number(parent,key,text,value,min,max,step=1,commit=(v)=>patch({[key]:v})){
+   const i=node("input");i.type="number";i.min=min;i.max=max;i.step=step;i.value=Number.isFinite(value)?Math.round(value*100)/100:min;
+   label(parent,key,text,i);i.addEventListener("change",()=>{if(i.value.trim()&&Number.isFinite(Number(i.value)))commit(Number(i.value));else i.value=value;});
+   i.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();i.blur();}if(e.key==="Escape"){e.preventDefault();i.value=value;i.blur();}});return i;
+  }
+  function select(parent,key,text,value,options,commit=(v)=>patch({[key]:v})){
+   const i=node("select");for(const [v,t] of options){const o=node("option","",t);o.value=v;i.append(o);}i.value=value??"";label(parent,key,text,i);i.addEventListener("change",()=>commit(i.value));return i;
+  }
+  function toggle(parent,key,text,value,commit=(v)=>patch({[key]:v})){
+   const b=node("button","free-toggle",text);b.type="button";b.id=part+key;b.setAttribute("aria-pressed",String(!!value));b.addEventListener("click",()=>commit(!value));parent.append(b);
+  }
+  function color(parent,key,text,value,nullable=false){
+   const allowed=state.slots.map(slot=>[slot.key,slot.label??slot.name??slot.key]);
+   const choices=[...(nullable?[["","Ohne"]]:[]),...allowed,["custom","Eigene Farbe"]];
+   const raw=value??(nullable?"":"#111111"),custom=typeof raw==="string"&&raw.startsWith("#");
+   const row=node("div","free-color-control");parent.append(row);
+   const selectEl=select(row,key+"-slot",text,custom?"custom":raw,choices,v=>patch({[key]:v==="custom"?(state.colors[raw]||raw||"#111111"):v||null}));
+   const i=node("input");i.type="color";i.value=/^#[0-9a-f]{6}$/i.test(raw)?raw:/^#[0-9a-f]{6}$/i.test(state.colors[raw])?state.colors[raw]:"#111111";i.id=part+key;i.setAttribute("aria-label",text+" frei wählen");i.addEventListener("change",()=>patch({[key]:i.value}));row.append(i);
+   if(!raw)i.disabled=true;
+  }
+  if(field){
+   const content=group("Inhalt");
+   const name=node("input");name.value=field.label;label(content,"label","Bezeichnung",name);name.addEventListener("change",()=>patch({}, {label:name.value}));
+   if(block.kind==="text"){
+    const text=node("textarea");text.rows=3;text.value=field.text;label(content,"text","Text",text);text.addEventListener("change",()=>patch({}, {text:text.value}));
+   }
+   if(block.kind==="image"){
+    if(field.src){const img=node("img","free-image-thumb");img.src=field.src;img.alt="Bildvorschau";content.append(img);}
+    const b=node("button","",field.src?"Bild ersetzen":"Bild auswählen");b.type="button";const picker=node("input");picker.type="file";picker.id=part+"image-file";picker.accept="image/jpeg,image/png,image/webp";picker.hidden=true;
+    b.addEventListener("click",()=>picker.click());picker.addEventListener("change",async()=>{const f=picker.files?.[0];picker.value="";if(!f)return;try{const src=await readImage(f,block.id);if(src&&getState()?.fields.some(x=>x.id===block.id))action({type:"patch",id:block.id,field:{src}});}catch(e){announce(e.message+" Das bisherige Bild bleibt erhalten.");}});
+    content.append(b,picker);
+   }
+  }
+  const geometry=group("Position und Grösse");
+  const shape=block.shape,ratio=s.ratio??1,locked=s.lockRatio??(block.kind==="image"||shape==="circle");
+  number(geometry,"x","Von links (mm)",s.x,0,210,.5);number(geometry,"y","Von oben (mm)",s.y,0,297,.5);
+  number(geometry,"w","Breite (mm)",s.w,block.kind==="text"?10:1,210,.5,v=>patch({w:v,...(block.kind!=="text"&&!locked&&shape!=="line"?{ratio:s.w*ratio/v}:{})}));
+  if(shape!=="line"&&block.kind!=="text")number(geometry,"height","Höhe (mm)",s.w*ratio,1,297,.5,v=>patch(locked?{w:v/ratio}:{ratio:v/s.w}));
+  if(block.kind==="text")number(geometry,"h","Mindesthöhe (mm)",s.h??0,0,297,.5);
+  if(block.kind!=="text"&&shape!=="line")toggle(geometry,"lockRatio","Proportionen sperren",locked);
+  if(scope!=="cover")number(geometry,"page","Seite",block.page,1,Math.max(block.page,state.pageCount??1),1,v=>patch({}, {page:Math.round(v)}));
+  if(block.kind==="text"){
+   const text=group("Schrift und Text");
+   select(text,"font","Schriftart",s.font,fontChoices);
+   number(text,"size","Schriftgrösse (pt)",s.size,5,60,.5);
+   toggle(text,"bold","Fett",s.weight>=600,v=>patch({weight:v?700:400}));toggle(text,"italic","Kursiv",s.italic);toggle(text,"underline","Unterstrichen",s.underline);toggle(text,"uppercase","Grossbuchstaben",s.uppercase);
+   select(text,"align","Ausrichtung",s.align,[["left","Linksbündig"],["center","Zentriert"],["right","Rechtsbündig"],["justify","Blocksatz"]]);
+   select(text,"list","Aufzählung",s.list,[["none","Ohne"],["bullet","•"],["dash","–"],["number","1."]]);
+   number(text,"lineHeight","Zeilenhöhe",s.lineHeight,.8,2.5,.05);number(text,"tracking","Laufweite",s.tracking,-.08,.25,.01);
+   color(text,"color","Textfarbe",s.color);color(text,"bg","Hervorhebung",s.bg,true);
+   if(s.bg){number(text,"padX","Innenabstand horizontal",s.padX,0,15,.5);number(text,"padY","Innenabstand vertikal",s.padY,0,12,.5);number(text,"bgRadius","Eckenradius (999 = Pille)",s.bgRadius,0,999,1);}
+  }
+  if(block.kind==="shape"){
+   const style=group("Form und Farbe");if(shape!=="line")color(style,"fill","Füllung",s.fill,true);
+   color(style,"color","Linienfarbe",s.color);number(style,"strokeWidth","Linienstärke (mm)",s.strokeWidth??.8,0,5,.1);
+   if(shape==="rect")number(style,"bgRadius","Eckenradius",s.bgRadius??0,0,40,.5);
+   if(shape!=="line"){color(style,"gradFrom","Verlauf Startfarbe",s.gradFrom,true);if(s.gradFrom){color(style,"gradTo","Endfarbe",s.gradTo??s.gradFrom);number(style,"gradStart","Startpunkt (%)",s.gradStart??0,0,100);number(style,"gradEnd","Endpunkt (%)",s.gradEnd??100,0,100);number(style,"gradAngle","Richtung (°)",s.gradAngle??135,0,360,5);}}
+  }
+  if(block.kind==="image"||block.kind==="text"){
+   const frame=group("Rahmen");number(frame,"borderWidth","Rahmenstärke (mm)",s.borderWidth??0,0,5,.1);color(frame,"borderColor","Rahmenfarbe",s.borderColor??s.color);
+   number(frame,block.kind==="image"?"radius":"boxRadius","Eckenradius",block.kind==="image"?s.radius??0:s.boxRadius??0,0,block.kind==="image"?999:40,.5);
+   if(block.kind==="image"){number(frame,"imgZoom","Zoom",s.imgZoom??1,1,3,.05);number(frame,"imgX","Ausschnitt horizontal (%)",s.imgX??50,0,100,1);number(frame,"imgY","Ausschnitt vertikal (%)",s.imgY??50,0,100,1);}
+  }
+  const layer=group("Ebene");select(layer,"layer","Position zur Schrift",s.layer??"front",[["front","Vor Text"],["back","Hinter Text"]]);
+  number(layer,"opacity","Deckkraft (%)",100*(s.opacity??1),0,100,1,v=>patch({opacity:v/100}));
+  if(s.follows||s.above||s.anchorBottom){const b=node("button","design-reset","Bindung lösen");b.type="button";b.addEventListener("click",()=>patch({follows:null,above:null,anchorBottom:false}));layer.append(b);}
+  const end=node("div","free-element-actions");
+  const reset=node("button","design-reset","Element zurücksetzen");reset.type="button";reset.id=part+"reset";reset.addEventListener("click",()=>action({type:"reset",id:block.id}));
+  const remove=node("button","design-reset","Entfernen");remove.type="button";remove.id=part+"remove";remove.addEventListener("click",()=>action({type:"remove",id:block.id}));
+  end.append(reset,remove);inspector.append(end);
+  if(scroll)scroll.scrollTop=top;
+  if(focusId)document.getElementById(focusId)?.focus({preventScroll:true});
+ }
+ root.refresh=refresh;refresh();
+}

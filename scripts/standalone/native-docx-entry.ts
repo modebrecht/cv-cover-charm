@@ -44,6 +44,8 @@ import { buildDossierDocModel } from "../../src/lib/docx-next/build-model";
 import { alignModernNativeCv } from "./modern-native-cv-spacing";
 import { walkBlocks, type DecorativeShape, type DocumentPart, type Paragraph, type DocBlock, type TextRun, type ImageBlock } from "../../src/lib/docx-next/model";
 import { renderDossierDocx } from "../../src/lib/docx-next/renderer";
+import {captureStandaloneFreeElements,standaloneFreeNativeBlocks,attachStandaloneInteriorFreeElements,type FreeWitness} from "./free-element-export";
+export {captureStandaloneFreeElements};
 import { applyFlowPageTops } from "../../src/lib/docx-next/continuation-margin";
 import { chromeTextHeight } from "../../src/lib/docx-next/template-composition";
 import {
@@ -1205,14 +1207,14 @@ export function needsStandaloneLetterRoleFlow(project:any):boolean {
   const c=normalizeDossierChromeState(project.chrome ?? dossierChromeStateFromLegacyLetter(project.letter));
   const scope=c.sync?c.shared:c.letter;
   const modernClassicContact=d.template==="modern"&&project.cv?.design?.template==="modern"&&project.cv?.portableState?.layout==="classic"&&scope.headerMode==="contact";
-  return !project.letter.data?.images?.length && !d.freeElements?.items?.length && (modernClassicContact||
+  return !project.letter.data?.images?.length && (modernClassicContact||
     [d.senderTypography,d.recipientTypography,d.subjectTypography,d.bodyFont,d.bodyFontSizePt,d.dateFont,d.dateFontSizePt,d.attachmentsFont,d.attachmentsFontSizePt].some(v=>v!=null)||
     [d.senderAlign,d.recipientAlign,d.dateAlign].includes("right")||
     [d.ruleAfterSender,d.ruleAfterRecipient,d.ruleAfterSubject].some(Boolean)||!!scope.letterRecipientOffsetYMm||customHeaderGeometry(scope)||customContactHeader(scope)||customFooterGeometry(scope)||!!d.chromeContent?.headerTitleEnabled||!!d.chromeContent?.headerTextEnabled||
     !!normalizeDossierPageMarginsState(project.pageMargins).letter||d.continuationTopMarginMm!=null
   );
 }
-export async function renderModernSidebarProbe(project: Parameters<typeof modernSidebarProbeSnapshot>[0],studioRail?:{topMm:number;heightMm:number},part?:DocumentPart["id"],explicitContinuation?:{key?:string;inkTopMm?:number;natural?:true},letterColumns?:{count:number;strings:string[];gapMm:number}[],letterRoleWitness?:LetterRoleWitness,contactHeaderWitness?:ContactHeaderWitness,footerWitness?:FooterWitness) {
+export async function renderModernSidebarProbe(project: Parameters<typeof modernSidebarProbeSnapshot>[0],studioRail?:{topMm:number;heightMm:number},part?:DocumentPart["id"],explicitContinuation?:{key?:string;inkTopMm?:number;natural?:true},letterColumns?:{count:number;strings:string[];gapMm:number}[],letterRoleWitness?:LetterRoleWitness,contactHeaderWitness?:ContactHeaderWitness,footerWitness?:FooterWitness,freeWitness?:FreeWitness[]) {
   const issues: string[] = [];
   // When the genuine Web page witness shows one sheet, "no header from
   // page 2" must not disturb the already calibrated first-page native flow.
@@ -1238,6 +1240,19 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     project={...project,chrome};
   }
   const source = modernSidebarProbeSnapshot(project);
+  const freeCover=(!part||part==="cover")&&source.cover.customFieldIds?.length?modernAuthoredCover(project.cover):null;
+  const freeCv=(!part||part==="cv")&&source.cv.design.useElements&&source.cv.elements.length?standaloneInteriorFreeElements(project,"cv"):null;
+  const freeLetter=(!part||part==="letter")&&source.letter.design.freeElements?.items.length?standaloneInteriorFreeElements(project,"letter"):null;
+  if(source.cv.design.useElements)source.cv={...source.cv,design:{...source.cv.design,useElements:false},elements:[],elementStyles:{}};
+  if(source.letter.design.freeElements?.items.length)source.letter={...source.letter,design:{...source.letter.design,freeElements:undefined}};
+
+  if(source.cover.customFieldIds?.length){
+    const custom=new Set(source.cover.customFieldIds);
+    if(source.cover.blocks.some(b=>!custom.has(b.id)&&(custom.has(b.style.follows??"")||custom.has(b.style.above??""))))
+      throw Error("Ein Vorlagenelement ist an ein eigenes Element gebunden. Löse die Verknüpfung für Word oder nutze PDF.");
+    source.cover={...source.cover,blocks:source.cover.blocks.filter(b=>!custom.has(b.id)),customFieldIds:[]};
+  }
+
   // A free portrait overlays the page, not the text track. Build the same
   // editable text flow as an opening without an inline photo, then attach
   // the original native picture exactly once at its authored physical point.
@@ -4614,6 +4629,12 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       model.cv.blocks.splice(firstTable,0,image);
     }else model.cv.blocks.unshift(image);
   }
+  if(freeCover){
+    const custom=freeCover.blocks.filter(b=>b.custom);
+    model.cover.blocks.push(...standaloneFreeNativeBlocks(model.cover,custom as any,freeWitness??[],freeCover.colors.bg));
+  }
+  if(freeCv)attachStandaloneInteriorFreeElements(model.cv,freeCv.blocks as any,freeWitness??[],freeCv.colors.bg);
+  if(freeLetter)attachStandaloneInteriorFreeElements(model.letter,freeLetter.blocks as any,freeWitness??[],freeLetter.colors.bg);
   const blob = await renderDossierDocx(model, {
     ...(part ? {part} : {}),
     allowUnacceptedModelIssues:sharedSidebar || sharedLetter || !!coverMetrics || citrusRubricRules || briefRubricRules || footerMeasured,
@@ -5626,7 +5647,7 @@ export function modernAuthoredLetter(project: Parameters<typeof modernSidebarPro
 type SavedCv = NonNullable<ReturnType<typeof cvPdfDocumentFromSaved>>;
 
 function classicFlowSupported(cv:SavedCv,state?:PortableCvState) {
-  return (state?.layout ?? "classic")==="classic" && !cv.design.useElements &&
+  return (state?.layout ?? "classic")==="classic" &&
     cvSectionOrder(cv.data).every(key=>{
       const sec=cvSectionLayout(cv.data,key);
       return (key!=="person"||sec.page===1) && sec.positioning==="flow" && sec.width==="full" && sec.packing==="rows";
@@ -6112,3 +6133,6 @@ export function supportedAuthoredCv(project: Parameters<typeof modernSidebarProb
     template==="ribbon" ? {...model,template:"ribbon" as const} :
     template==="cove" ? {...model,template:"cove" as const} : template==="sunrise" ? {...model,template:"sunrise" as const} : template==="ledger" ? {...model,template:"ledger" as const} : template==="prism" ? {...model,template:"prism" as const} : template==="gallery" ? {...model,template:"gallery" as const} : template==="edge" ? {...model,template:"edge" as const} : template==="colorful" ? {...model,template:"colorful" as const} : template==="studio3" ? {...model,template:"studio3" as const} : template==="studio2" ? {...model,template:"studio2" as const} : template==="forestFlow" ? {...model,template:"forestFlow" as const} : template==="aurora" ? {...model,template:"aurora" as const} : template==="monoLuxe" ? {...model,template:"monoLuxe" as const} : template==="glow" ? {...model,template:"glow" as const} : template==="terracotta" ? {...model,template:"terracotta" as const} : template==="neon" ? {...model,template:"neon" as const} : template==="freundlich" ? {...model,template:"freundlich" as const} : template==="blockig" ? {...model,template:"blockig" as const} : template==="studio" ? {...model,template:"studio" as const} : template==="sonne" ? {...model,template:"sonne" as const} : template==="pastell" ? {...model,template:"pastell" as const} : template==="welle" ? {...model,template:"welle" as const} : String(template)==="edelDark" ? {...model,template:"edelDark" as const} : template==="edel" ? {...model,template:"edel" as const} : template==="klassisch" ? {...model,template:"klassisch" as const} : template==="verlauf3" ? {...model,template:"verlauf3" as const} : template==="verlauf2" ? {...model,template:"verlauf2" as const} : template==="verlauf" ? {...model,template:"verlauf" as const} : {...model,template:"brief" as const};
 }
+
+export {standaloneElementSettings,editStandaloneElement,standaloneInteriorFreeElements} from "./free-element-model";
+import {standaloneInteriorFreeElements} from "./free-element-model";

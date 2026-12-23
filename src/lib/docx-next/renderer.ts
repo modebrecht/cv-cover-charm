@@ -521,7 +521,7 @@ export async function renderDossierDocx(
       pictureGeometry(value, media.asset, widthMm),
       widthMm,
       page,
-      false,
+      value.standaloneBehindText === true,
       undefined,
       false,
       value.wrapMode === "none",
@@ -645,11 +645,11 @@ export async function renderDossierDocx(
       },
       page.widthMm,
       page,
-      true,
+      !value.standaloneForeground,
       value.paintLayer,
       false,
-      false,
-      bodyPaintIds.has(value.id),
+      value.standaloneForeground === true,
+      bodyPaintIds.has(value.id) || value.standaloneForeground === true,
     );
   }
   const paints = new Map<string, string>();
@@ -972,10 +972,15 @@ export async function renderDossierDocx(
         let bodyPaintAnchor = false;
         let standalonePicture = "";
         let cursor = index;
+        // Standalone free decorations have physical page coordinates. Never
+        // merge their drawings into a Sidebar table's structural paragraph:
+        // Writer interprets page-Y coordinates there relative to the cell.
+        const standaloneFree = /^(cover|letter|cv)\.element:custom-/.test(block.id);
         while (
-          values[cursor]?.kind === "decorative-shape" ||
+          (values[cursor]?.kind === "decorative-shape" ||
           (values[cursor]?.kind === "image" &&
-            (values[cursor] as ImageBlock).placement !== "inline")
+            (values[cursor] as ImageBlock).placement !== "inline")) &&
+          /^(cover|letter|cv)\.element:custom-/.test(values[cursor].id) === standaloneFree
         ) {
           const value = values[cursor];
           if (bodyPaintIds.has(value.id)) bodyPaintAnchor = true;
@@ -1002,6 +1007,11 @@ export async function renderDossierDocx(
           cursor++;
         }
         const anchor = values[cursor];
+        if (standaloneFree) {
+          if (drawings.some(Boolean)) result += emptyParagraphWithRuns(drawings.join(""),true,1);
+          index=cursor-1;
+          continue;
+        }
         if (
           (ordinaryPicture || bodyPaintAnchor) &&
           anchor?.kind === "table" &&
@@ -1182,7 +1192,7 @@ export async function renderDossierDocx(
       // Reuse the existing first body paragraph (or CV structural paragraph).
       // No new flow paragraph, text frame or manual page break is introduced.
       const anchorIndex = bodyPaint
-        ? planned.blocks.findIndex((block) => block.kind !== "spacer")
+        ? planned.blocks.findIndex((block) => block.kind !== "spacer"&&!block.id.startsWith(part.id+".element:custom-"))
         : -1;
       if (
         bodyPaint &&
