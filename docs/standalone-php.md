@@ -1698,3 +1698,7 @@ Eigene Bildrubrik für mehrere lokale Bilder, Ersetzen/Entfernen, links/rechts m
 ### Freie Elemente (Zwischenabnahme #285, #284)
 
 Alle drei Gestalten-Ansichten unterstützen die acht Main-Elementtypen inklusive Touch/Maus und zweitem Zusatzbild. Getrennt editierbare Word-Texte/Bilder, direktes PDF, JSON-Roundtrip; bei nicht unterstützten Word-Optionen klare Warnungen. [Testprotokoll](qa/standalone-free-elements-2026-12-23.md). Noch kein vollständiger Main-Inspector.
+
+### Main-kompatibler freier Elementinspektor (#285)
+
+Originale Titelblattelemente und unabhängige freie Elemente lassen sich auswählen und bearbeiten; Import vom Titelblatt verwendet Main's Kopiermodell. CV-/Brief-Feldtoolbar speichert stabile semantische Feldidentitäten in der bisherigen Dossier-Sidecar und im lokalen Verlauf. Unterstützte Stile werden in native Word-Runs übernommen; bekannte nicht unterstützte Word-Grenzen werden explizit angezeigt. [Abnahmeprotokoll](qa/standalone-element-inspector-2026-12-23.md).

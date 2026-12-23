@@ -1,3 +1,4 @@
+import {styleField,styleFieldRuns} from "./field-typography.mjs";
 import {standaloneClassicCv} from "./template-support.mjs";
 import {paintChrome,paintDiagonalArt,paintGalleryArt} from "./authored-letter.mjs";
 
@@ -33,7 +34,7 @@ function applyCitrusRail(group,rail) {
   group.style.gridTemplateColumns=`${mm(rail.label)} minmax(0,1fr)`;
   group.style.columnGap=mm(rail.gap);
 }
-function cvGroup(title,lines,key,dated,cv,sidebar=false,sideBySide=false) {
+function cvGroup(title,lines,key,dated,cv,sidebar=false,sideBySide=false,fieldIds=[]) {
   const gallery=["gallery","edge","colorful"].includes(cv.template);
   const density=cv.template==="edelDark" ? 1 : gallery || cv.template==="blockig" || ["verlauf2","verlauf3"].includes(cv.template) ? .995 : mainDensity;
   const block = node("div","paper-rubric");
@@ -217,6 +218,15 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false,sideBySide=false) {
       if(sidebar && key==="kontakt") group.style.marginBottom=mm(.8);
       for (const text of row) group.append(node("p","paper-line",text));
     }
+    const ids=fieldIds[i]??[];
+    // Only actual text-bearing fields, not separators, bullets or decorative nodes.
+    const textNodes=[...group.querySelectorAll(".paper-line")].filter(el=>el.textContent.trim());
+    if(ids.length===textNodes.length)textNodes.forEach((el,j)=>{
+      const id=ids[j],info=key==="kontakt"?cv.personalInfoParts?.find(row=>row.id===id):null;
+      if(info&&cv.fieldStyles?.[id]){
+        styleFieldRuns(el,[{text:info.prefix},{id,text:info.value}],cv.fieldStyles,"");
+      }else styleField(el,id,cv.fieldStyles);
+    });
     if(key==="referenzen" && !sidebar && sideBySide && lines.length>1) {
       let pair=block.querySelector(".cv-reference-pair:last-child");
       if(i%2===0||!pair){
@@ -227,6 +237,7 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false,sideBySide=false) {
       group.style.minWidth="0";group.classList.remove("paper-row");group.classList.add("cv-reference-card");pair.append(group);
     } else block.append(group);
   }
+  styleField(block.querySelector(".paper-label"),"cv.section."+key+".heading",cv.fieldStyles);
   if(cv.documentColors?.ink||cv.documentColors?.muted||cv.explicitPaper){
     for(const field of block.querySelectorAll(".paper-line")){
       const role=field.dataset.cvEntry;
@@ -307,7 +318,7 @@ export function paintAuthoredCv(page,data,cv) {
       color:cv.docTitle.color ?? cv.palette.muted,marginBottom:px(cv.docTitle.gapPx*mainDensity)});
     if(!cv.explicitDocTitle?.color&&(cv.documentColors?.muted||cv.explicitPaper))title.style.setProperty("color",cv.palette.muted,"important");
     applyExplicitTypography(title,cv.explicitDocTitle,cv.fonts);
-    main.append(title);
+    styleField(title,"cv.documentTitle",cv.fieldStyles);main.append(title);
   }
   if (data.name) {
     const name = node("p","paper-name",data.name);
@@ -317,16 +328,16 @@ export function paintAuthoredCv(page,data,cv) {
       textDecoration:cv.nameStyle?.underline?"underline":"none",marginBottom:mm(data.subtitle?0:3.3*mainDensity)});
     if(!cv.nameStyle?.color&&(cv.documentColors?.ink||cv.explicitPaper))name.style.setProperty("color",cv.palette.ink,"important");
     applyExplicitTypography(name,{...cv.nameStyle,sizePt:cv.nameStyle?.fontSizePt},cv.fonts);
-    main.append(name);
+    styleField(name,"cv.person.name",cv.fieldStyles);styleFieldRuns(name,data.nameFields??[],cv.fieldStyles);main.append(name);
   }
-  if (data.subtitle) main.append(node("p","paper-line",data.subtitle));
+  if (data.subtitle) main.append(styleField(node("p","paper-line",data.subtitle),"cv.person.subtitle",cv.fieldStyles));
   const contact = [...cv.bodyContact,...cv.personalInfo];
   const owner = key => cv.placements[key] === "side" ? side : main;
-  if (contact.length) owner("kontakt").append(cvGroup(data.contactLabel,[contact],"kontakt",undefined,cv,owner("kontakt")===side));
+  if (contact.length) owner("kontakt").append(cvGroup(data.contactLabel,[contact],"kontakt",undefined,cv,owner("kontakt")===side,false,[[...(cv.bodyContactIds??[]),...(cv.personalInfoIds??[])]]));
   for (const section of data.sections) {
     const story=owner(section.key);
     const group=cvGroup(section.label,section.rows,section.key,
-      story===main ? section.datedRows : undefined,cv,story===side,section.sideBySide);
+      story===main ? section.datedRows : undefined,cv,story===side,section.sideBySide,section.fieldIds);
     if(section.startPage===2)group.dataset.cvStartPage="2";story.append(group);
   }
   page.append(railPaint,side,main);
@@ -575,7 +586,7 @@ export function paintClassicCv(page,data,cv) {
     });
     if(!cv.explicitDocTitle?.color&&(cv.documentColors?.muted||cv.explicitPaper))title.style.setProperty("color",cv.palette.muted,"important");
     applyExplicitTypography(title,cv.explicitDocTitle,cv.fonts);
-    identity.append(title);
+    styleField(title,"cv.documentTitle",cv.fieldStyles);identity.append(title);
   }
   if (data.name) {
     const name=node("p","citrus-cv-name",data.name);
@@ -588,17 +599,20 @@ export function paintClassicCv(page,data,cv) {
     if (["studio3","studio2"].includes(cv.template)) Object.assign(name.style,{fontSize:pt(cv.nameStyle?.fontSizePt ?? 25),lineHeight:.98,letterSpacing:"-.025em"});
     if(!cv.nameStyle?.color&&(cv.documentColors?.ink||cv.explicitPaper))name.style.setProperty("color",cv.palette.ink,"important");
     applyExplicitTypography(name,{...cv.nameStyle,sizePt:cv.nameStyle?.fontSizePt},cv.fonts);
-    identity.append(name);
+    styleField(name,"cv.person.name",cv.fieldStyles);styleFieldRuns(name,data.nameFields??[],cv.fieldStyles);identity.append(name);
   }
   if (data.subtitle) {
     const subtitle=node("p","citrus-cv-subtitle",data.subtitle);
     if (!citrus) Object.assign(subtitle.style,{color:cv.verlaufInk?.subtitle ?? cv.palette.accent,fontSize:pt(11.2*1.2*mainDensity),lineHeight:1.25});
-    identity.append(subtitle);
+    styleField(subtitle,"cv.person.subtitle",cv.fieldStyles);identity.append(subtitle);
   }
   if (cv.contactVisible && (cv.bodyContact.length || cv.personalInfo.length)) {
     const contact=node("div","citrus-cv-contact");
     if (citrus) {
-      for (const value of [...cv.bodyContact,...cv.personalInfo]) contact.append(node("p","paper-line",value));
+      for (const [i,value] of [...cv.bodyContact,...cv.personalInfo].entries()){
+        const id=[...(cv.bodyContactIds??[]),...(cv.personalInfoIds??[])][i],line=node("p","paper-line",value),info=cv.personalInfoParts?.find(row=>row.id===id);
+        if(info&&cv.fieldStyles?.[id])styleFieldRuns(line,[{text:info.prefix},{id,text:info.value}],cv.fieldStyles,"");else styleField(line,id,cv.fieldStyles);contact.append(line);
+      }
     } else {
       contact.className="brief-cv-contact";
       const fields=[...cv.briefContactRows,...cv.briefPersonalRows];
@@ -606,10 +620,10 @@ export function paintClassicCv(page,data,cv) {
       for (const [i,[left,right]] of fields.entries()) {
         const fieldClass="paper-line"+(cv.template==="freundlich" && i>=cv.briefContactRows.length ? " warm-cv-personal" : "");
         if (cv.personalInfoAligned && left && right) {
-          contact.append(node("span",fieldClass,left),node("span",fieldClass,right));
+          const ids=cv.contactPairIds?.[i]??[];contact.append(styleField(node("span",fieldClass,left),ids[0],cv.fieldStyles),styleField(node("span",fieldClass,right),ids[1],cv.fieldStyles));
         } else {
           const line=node("div",fieldClass+" brief-cv-contact-line",[left,right].filter(Boolean).join("   "));
-          contact.append(line);
+          const ids=cv.contactPairIds?.[i]??[];styleFieldRuns(line,[{id:ids[0],text:left},{id:ids[1],text:right}],cv.fieldStyles,"   ");contact.append(line);
         }
       }
     }
@@ -619,7 +633,7 @@ export function paintClassicCv(page,data,cv) {
   header.append(identity);
   story.append(header);
   for (const section of data.sections) {
-    const group=cvGroup(section.label,section.rows,section.key,section.datedRows,cv,false,section.sideBySide);
+    const group=cvGroup(section.label,section.rows,section.key,section.datedRows,cv,false,section.sideBySide,section.fieldIds);
     if(section.startPage===2)group.dataset.cvStartPage="2";
     const label=group.querySelector(".paper-label");
     if (label) {

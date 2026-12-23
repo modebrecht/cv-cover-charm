@@ -17,7 +17,7 @@ try{
  await p.goto(url);await p.locator("#load").setInputFiles({name:"base.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(f))});await p.waitForFunction(()=>!document.querySelector("#native-docx").disabled);await p.locator('[data-open-part="'+scope+'"]').click();
  await p.locator("#"+scope+"-tab-design").click();
  const tools=p.locator(el("tools"));await tools.waitFor({state:"attached"});
- const open=async()=>{if(await p.locator("#editor-form-toggle").getAttribute("aria-expanded")==="false")await p.locator("#editor-form-toggle").click();const d=tools.locator("xpath=ancestor::details[1]");if(!await d.evaluate(el=>el.open))await d.locator("summary").click();await p.locator(el("add")).waitFor({state:"visible"});};
+ const open=async()=>{if(await p.locator("#editor-form-toggle").getAttribute("aria-expanded")==="false")await p.locator("#editor-form-toggle").click();const d=tools.locator("xpath=ancestor::details[1]");if(!await d.evaluate(el=>el.open))await d.locator(":scope > summary").click();await p.locator(el("add")).waitFor({state:"visible"});};
  await open();
  const before=await savedDossier(p);
  const add=async(kind,n)=>{await p.locator(el("add")).click();await p.locator('[data-free-add="'+kind+'"]').click();return await waitForPersisted(p,v=>fields(v)?.length===n);};
@@ -25,20 +25,30 @@ try{
  const change=async(key,value)=>{const input=p.locator(el(key));await input.fill(String(value));await input.dispatchEvent("change");};
  const style=async(id,patch)=>{for(const [key,value] of Object.entries(patch)){await field(key,value);await waitForPersisted(p,v=>styles(v)[id][key]===value);}};
  let state=await add("text",1),textId=fields(state)[0].id;
- await change("text","EIGENER TESTTEXT");await waitForPersisted(p,v=>fields(v)[0].text==="EIGENER TESTTEXT");
+ await change("text","Eigener Testtext");await waitForPersisted(p,v=>fields(v)[0].text==="Eigener Testtext");
  await style(textId,{x:18,y:113,w:55,size:13});
+ await change("label","Eigener Prüftitel");await waitForPersisted(p,v=>fields(v)[0].label==="Eigener Prüftitel");
+ await p.locator(el("font")).selectOption("times");await waitForPersisted(p,v=>styles(v)[textId].font==="times");
+ await p.locator(el("uppercase")).click();await waitForPersisted(p,v=>styles(v)[textId].uppercase===true);
+ await p.locator(el("list")).selectOption("bullet");await waitForPersisted(p,v=>styles(v)[textId].list==="bullet");
+ await field("opacity",85);await waitForPersisted(p,v=>styles(v)[textId].opacity===.85);
+
  await p.locator(el("bold")).click();await waitForPersisted(p,v=>styles(v)[textId].weight===700);
  for(const key of ["italic","underline"]){await p.locator(el(key)).click();await waitForPersisted(p,v=>styles(v)[textId][key]===true);}
  await p.locator(el("align")).selectOption("right");await waitForPersisted(p,v=>styles(v)[textId].align==="right");
  await style(textId,{lineHeight:1.4,tracking:.02});
  await p.locator(el("color-slot")).selectOption("custom");
  await p.locator(el("color")).fill("#1e294e");await p.locator(el("color")).dispatchEvent("change");await waitForPersisted(p,v=>styles(v)[textId].color==="#1e294e");
- state=await add("pill",2);const pill=fields(state)[1].id;await style(pill,{x:80,y:113,w:48,size:11});
+ state=await add("pill",2);const pill=fields(state)[1].id;await style(pill,{x:80,y:113,w:48,size:11,padX:3,padY:1.5,bgRadius:8});
+ await p.locator(el("bg-slot")).selectOption("custom");await p.locator(el("bg")).fill("#234567");await p.locator(el("bg")).dispatchEvent("change");await waitForPersisted(p,v=>styles(v)[pill].bg==="#234567");
  state=await add("image",3);const image=fields(state)[2].id;
  const read=await p.evaluate(()=>{const c=document.createElement("canvas");c.width=80;c.height=80;const ctx=c.getContext("2d");ctx.fillStyle="#a229b4";ctx.fillRect(0,0,80,80);return c.toDataURL().split(",")[1]});
  await p.locator(el("image-file")).setInputFiles({name:"image.png",mimeType:"image/png",buffer:Buffer.from(read,"base64")});await waitForPersisted(p,v=>fields(v)[2].src?.startsWith("data:image/jpeg"));
  await style(image,{x:146,y:111,w:21,borderWidth:.6});
  state=await add("circle",4);const circle=fields(state)[3].id;await style(circle,{x:18,y:145,w:14});
+ await field("w",300);const bounded=await waitForPersisted(p,v=>styles(v)[circle].w===210);
+ const bStyle=styles(bounded)[circle];assert.ok(bStyle.x+bStyle.w<=210.02&&bStyle.y+bStyle.w<=297.02);
+ await style(circle,{w:14,x:18,y:145});
  state=await add("rect",5);const rect=fields(state)[4].id;await style(rect,{x:40,y:145,w:20});
  state=await add("rule",6);const line=fields(state)[5].id;await style(line,{w:29,x:75,y:150,strokeWidth:1});
  state=await add("line",7);const simple=fields(state)[6].id;await style(simple,{x:75,y:158,w:29});
@@ -71,13 +81,24 @@ try{
  await p.locator(el("image-file")).setInputFiles({name:"second.png",mimeType:"image/png",buffer:Buffer.from(secondRead,"base64")});
  await waitForPersisted(p,v=>fields(v)[8].src?.startsWith("data:image/jpeg"));
  await style(second,{x:128,y:193,w:25,borderWidth:.7,imgZoom:1.4,imgX:70,imgY:40});
+ await p.locator(el("lockRatio")).click();await waitForPersisted(p,v=>styles(v)[second].lockRatio===false);
+ await field("height",20);await waitForPersisted(p,v=>Math.abs(styles(v)[second].ratio-.8)<.01);
+ await p.locator(el("borderColor-slot")).selectOption("custom");
+ await p.locator(el("borderColor")).fill("#812345");await p.locator(el("borderColor")).dispatchEvent("change");await waitForPersisted(p,v=>styles(v)[second].borderColor==="#812345");
+ await p.locator(el("layer")).selectOption("back");await waitForPersisted(p,v=>styles(v)[second].layer==="back");
+
  await p.locator('[data-free-choice="'+rect+'"]').click();
  await p.locator(el("gradFrom-slot")).selectOption("custom");
  await waitForPersisted(p,v=>styles(v)[rect].gradFrom?.startsWith("#"));
  await p.locator(el("gradTo-slot")).selectOption("custom");
  await p.locator(el("gradTo")).fill("#45b6e1");await p.locator(el("gradTo")).dispatchEvent("change");
  await waitForPersisted(p,v=>styles(v)[rect].gradTo==="#45b6e1");
- await style(rect,{gradAngle:65,gradStart:10,gradEnd:88});await field("opacity",80);await waitForPersisted(p,v=>styles(v)[rect].opacity===.8);
+ const angle=p.locator(el("gradAngle"));await angle.scrollIntoViewIfNeeded();const scroll=p.locator("[data-editor-form-scroll]");const scrollBefore=await scroll.evaluate(e=>e.scrollTop);await style(rect,{gradAngle:65});assert.ok(Math.abs(await scroll.evaluate(e=>e.scrollTop)-scrollBefore)<=1.5,"inspector scroll preserved");
+ await style(rect,{gradStart:10,gradEnd:88,strokeWidth:.5,bgRadius:2});
+ await p.getByRole("button",{name:"135°",exact:true}).click();await waitForPersisted(p,v=>styles(v)[rect].gradAngle===135);
+ await p.locator(el("fill-slot")).selectOption("custom");await p.locator(el("fill")).fill("#349976");await p.locator(el("fill")).dispatchEvent("change");await waitForPersisted(p,v=>styles(v)[rect].fill==="#349976");
+ await p.locator(el("layer")).selectOption("back");await waitForPersisted(p,v=>styles(v)[rect].layer==="back");
+await field("opacity",80);await waitForPersisted(p,v=>styles(v)[rect].opacity===.8);
  state=await savedDossier(p);assert.deepEqual(fields(state)[2],fields(firstImage)[2]);assert.deepEqual(styles(state)[image],styles(firstImage)[image]);for(const other of ["cover","cv","letter"])if(other!==scope)assert.deepEqual(state[other],before[other]);
  const geom=await p.evaluate(scope=>{const page=document.querySelector('#preview [data-document="'+scope+'"]'),b=page.getBoundingClientRect(),k=210/b.width;return [...page.querySelectorAll("[data-free-element]")].map(el=>{const r=el.getBoundingClientRect();return {id:el.dataset.freeElement,x:(r.x-b.x)*k,y:(r.y-b.y)*k,w:r.width*k,h:r.height*k}})},scope);
  await writeFile(join(out,"fixture.json"),JSON.stringify(state));await writeFile(join(out,"web.json"),JSON.stringify(geom,null,2));
@@ -86,6 +107,12 @@ try{
   const dl=p.waitForEvent("download",{timeout:45000});await p.locator("#export-submit").click();
   const file=await Promise.race([dl,p.locator("#export-dialog [role=alert]").waitFor({state:"visible",timeout:45000}).then(async()=>{throw Error(await p.locator("#export-dialog [role=alert]").innerText())})]);await file.saveAs(join(out,"dossier."+fmt));await p.locator("#export-dialog").waitFor({state:"hidden"});
  }
+ // Unsupported native image opacity must stop only the Word export, not silently drop the image.
+ await p.locator('[data-free-choice="'+second+'"]').click();await field("opacity",55);await waitForPersisted(p,v=>styles(v)[second].opacity===.55);
+ await p.locator("#editor-download").click();await p.locator("#export-all").click();await p.locator('[data-export-format="docx"]').click();await p.locator("#export-submit").click();
+ const warning=p.locator("#export-dialog [role=alert]");await warning.waitFor({state:"visible"});assert.match(await warning.innerText(),/Bilddeckkraft/);
+ await p.locator('[data-export-format="pdf"]').click();const partial=p.waitForEvent("download",{timeout:45000});await p.locator("#export-submit").click();await (await partial).saveAs(join(out,"partial-opacity.pdf"));await p.locator("#export-dialog").waitFor({state:"hidden"});
+ await field("opacity",100);await waitForPersisted(p,v=>styles(v)[second].opacity===1);state=await savedDossier(p);
  await p.locator("#editor-menu").click();const dl=p.waitForEvent("download");await p.locator("#download").click();const file=await dl,bytes=[];for await(const c of await file.createReadStream())bytes.push(c);
  const fresh=await browser.newPage();await fresh.goto(url);await fresh.locator("#load").setInputFiles({name:"elements-roundtrip.json",mimeType:"application/json",buffer:Buffer.concat(bytes)});
  const imported=await waitForPersisted(fresh,v=>fields(v)?.length===9);assert.deepEqual(imported[scope],state[scope]);await fresh.close();

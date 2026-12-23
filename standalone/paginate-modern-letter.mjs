@@ -313,7 +313,9 @@ export async function measureDossierFooters(preview) {
       const physical=rect=>({x:(rect.x-bounds.x)*scale,y:(rect.y-bounds.y)*scale,w:rect.width*scale,h:rect.height*scale});
       const measure=e=>{
         const range=document.createRange();range.selectNodeContents(e);const text=physical(range.getBoundingClientRect()),box=physical(e.getBoundingClientRect()),style=getComputedStyle(e);
-        return {...text,width:Math.max(text.w,box.w),text:e.textContent,clipped:style.textOverflow==="ellipsis"&&e.scrollWidth>e.clientWidth+1,style:{sizePt:parseFloat(style.fontSize)*scale*72/25.4,lineHeightPt:(parseFloat(style.lineHeight)||parseFloat(style.fontSize)*1.15)*scale*72/25.4,font:style.fontFamily,color:style.color,bold:Number(style.fontWeight)>=600}};
+        const styleOf=s=>({sizePt:parseFloat(s.fontSize)*scale*72/25.4,lineHeightPt:(parseFloat(s.lineHeight)||parseFloat(s.fontSize)*1.15)*scale*72/25.4,font:s.fontFamily,color:s.color,bold:Number(s.fontWeight)>=600,italic:s.fontStyle==="italic"||s.fontStyle==="oblique",underline:s.textDecorationLine.includes("underline")});
+        const segments=e.querySelector("[data-dossier-field-id]")?[...e.childNodes].map(n=>({text:n.textContent,fieldId:n.nodeType===Node.ELEMENT_NODE?n.dataset.dossierFieldId:undefined,style:styleOf(n.nodeType===Node.ELEMENT_NODE?getComputedStyle(n):style)})):undefined;
+        return {...text,width:Math.max(text.w,box.w),text:e.textContent,fieldId:e.dataset.dossierFieldId,segments,clipped:style.textOverflow==="ellipsis"&&e.scrollWidth>e.clientWidth+1,style:styleOf(style)};
       };
       const edge=el=>{const mark=el?.querySelector("[data-chrome-edge]");return mark?{...physical(mark.getBoundingClientRect()),color:getComputedStyle(mark).backgroundColor}:undefined;};
       const header=page.querySelector(".letter-authored-header");

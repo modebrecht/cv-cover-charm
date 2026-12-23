@@ -1,3 +1,7 @@
+import {normalizeDossierFieldTypographyState} from "../../src/lib/dossier-field-typography";
+import {bindSavedTypography} from "../../src/lib/docx-next/typography-bindings";
+import {letterAttachmentValues} from "../../src/components/letter/attachments";
+import {CV_PERSON_FIELD_IDS,semanticListItemIds} from "../../src/lib/dossier-semantic-fields";
 import {templateLinearVeilStops} from "../../src/lib/docx-next/template-motifs";
 import { PETROL_COVER_FADE_HEIGHT_MM, petrolCoverGradient } from "../../src/lib/petrol-fade";
 import {color as nativeHex,compositeTextColor} from "../../src/lib/docx-next/colors";
@@ -77,9 +81,22 @@ export function migrateStandaloneCoverLayout(project:Parameters<typeof modernSid
 const millimetres = (v: unknown) => typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 120
     ? v : undefined;
 
+function standaloneFieldStyles(project:any,scope?:"cv"|"letter"){
+ const state=normalizeDossierFieldTypographyState(project?.fieldTypography);
+ const {fieldStyles}=bindSavedTypography(scope?{...state,cv:scope==="cv"?state.cv:{},letter:scope==="letter"?state.letter:{}}:state);
+ return fieldStyles;
+}
+function cvContactIdentity(body:any,p:any,design:any){
+ const keys=["adresse","plzOrt","telefon","email"] as const;
+ const personal=cvPersonalInfoRows(p).map(({key})=>CV_PERSON_FIELD_IDS[key]);
+ const pairs=[["adresse","plzOrt"],["telefon","email"]] as const;
+ return {bodyContactIds:keys.filter(k=>body[k]?.trim()).map(k=>CV_PERSON_FIELD_IDS[k]),personalInfoIds:personal,
+  personalInfoParts:cvPersonalInfoRows(p).map(({key,label,value})=>({id:CV_PERSON_FIELD_IDS[key],prefix:label+(design.personalInfoColons===false?" ":": "),value})),
+  contactPairIds:[...pairs.filter(row=>row.some(k=>body[k]?.trim())).map(row=>row.map(k=>CV_PERSON_FIELD_IDS[k])),...personal.map(id=>[undefined,id])]};
+}
 export function modernSidebarProbeSnapshot(project: {
   kind?: unknown; version?: unknown; cover?: unknown; cv?: unknown; letter?: unknown;
-  chrome?: unknown; pageMargins?: unknown;
+  chrome?: unknown; pageMargins?: unknown; fieldTypography?:unknown;
 }): DossierAppSnapshot {
   if (project.kind !== "cv-cover-charm-dossier" || project.version !== 1)
     throw new Error("Expected a CVCC dossier v1.");
@@ -943,7 +960,13 @@ function projectCustomContactHeader(part:DocumentPart,opening:any,witnesses:(Con
   part.page.headerDistanceMm=distance;
 }
 
-type FooterFieldBox={x:number;y:number;w:number;h:number;width:number;text:string;clipped?:boolean;style:{sizePt:number;lineHeightPt:number;font:string;color:string;bold:boolean}};
+type FooterFieldStyle={sizePt:number;lineHeightPt:number;font:string;color:string;bold:boolean;italic?:boolean;underline?:boolean};
+type FooterFieldBox={x:number;y:number;w:number;h:number;width:number;text:string;fieldId?:string;segments?:{text:string;fieldId?:string;style:FooterFieldStyle}[];clipped?:boolean;style:FooterFieldStyle};
+function measuredChromeRuns(id:string,f:FooterFieldBox):TextRun[]{
+ const segments=f.segments?.length?f.segments:[{text:f.text,fieldId:f.fieldId,style:f.style}];
+ return segments.map((seg,i)=>({id:id+(segments.length===1?".run":".run:"+i),text:seg.text,...(seg.fieldId?{fieldId:seg.fieldId}:{}),style:{
+  font:footerFont(seg.style.font),sizePt:seg.style.sizePt,color:cssFooterRgb(seg.style.color)??"FFFFFF",bold:seg.style.bold,italic:seg.style.italic===true,underline:seg.style.underline===true}}));
+}
 type ChromeEdge={x:number;y:number;w:number;h:number;color:string};
 type FooterPageWitness={box:{x:number;y:number;w:number;h:number};mode:string;background:string;gradient:string;fields:FooterFieldBox[];bodyBottomMm?:number;edge?:ChromeEdge;measured?:boolean};
 type FooterWitness=Partial<Record<"cv"|"letter",(FooterPageWitness|null)[]>> & {headers?:Partial<Record<"cv"|"letter",(FooterPageWitness|null)[]>>};
@@ -1019,9 +1042,8 @@ function projectMeasuredFooter(native:DocumentPart,opening:any,pages:(FooterPage
       if(f.clipped||![f.x,f.y,f.w,f.h,f.width,f.style.sizePt,f.style.lineHeightPt].every(Number.isFinite)||
         f.y<witness.box.y-1.7||f.y+f.h>297+1.7||f.x<0||f.x+f.w>210+.5)
         throw Error("Der Fusszeilentext passt nicht in die gewählte Höhe. Vergrössere die Fusszeile oder verkleinere die Schrift.");
-      const id=native.id+".standalone.footer"+suffix+"."+i,color=cssFooterRgb(f.style.color)??"FFFFFF";
-      const row:Paragraph={kind:"paragraph",id:id+".text",role:"contact",runs:[{id:id+".run",text:f.text,style:{
-        font:footerFont(f.style.font),sizePt:f.style.sizePt,color,bold:f.style.bold,italic:false,underline:false}}],
+      const id=native.id+".standalone.footer"+suffix+"."+i;
+      const row:Paragraph={kind:"paragraph",id:id+".text",role:"contact",runs:measuredChromeRuns(id,f),
         align:"left",beforeMm:0,afterMm:0,lineHeight:1.3,minimumLineHeightPt:f.style.lineHeightPt,keepNext:false,keepLines:true};
       native.footerFrames.push({kind:"paragraph-frame",id,xMm:f.x,yMm:Math.max(0,f.y-.8),widthMm:Math.min(210-f.x,Math.max(f.width,f.w)+1.2),paragraphs:[row],wrapMode:"none",...(pageRole?{pageRole}:{})});
     }
@@ -1044,9 +1066,7 @@ function projectMeasuredChromeDetails(native:DocumentPart,opening:any,headers:(F
       if(f.clipped||![f.x,f.y,f.w,f.h,f.width,f.style.sizePt,f.style.lineHeightPt].every(Number.isFinite)||f.x<0||f.x+f.w>210+.5)
         throw Error("Der Kopfzeilentext ist zu lang für die gewählte Breite. Kürze den Text oder verkleinere die Schrift für Word.");
       const id=native.id+".standalone.header-detail."+repeat+"."+i;
-      const color=cssFooterRgb(f.style.color)??"FFFFFF";
-      const row:Paragraph={kind:"paragraph",id:id+".text",role:"contact",runs:[{id:id+".run",text:f.text,style:{
-        font:footerFont(f.style.font),sizePt:f.style.sizePt,color,bold:f.style.bold,italic:false,underline:false}}],
+      const row:Paragraph={kind:"paragraph",id:id+".text",role:"contact",runs:measuredChromeRuns(id,f),
         align:"left",beforeMm:0,afterMm:0,lineHeight:1.08,minimumLineHeightPt:f.style.lineHeightPt,keepNext:false,keepLines:true};
       return {kind:"paragraph-frame" as const,id,xMm:Math.max(0,f.x),yMm:Math.max(0,f.y-.65),
         widthMm:Math.min(210-f.x,Math.max(f.width,f.w)+1.3),paragraphs:[row],wrapMode:"none" as const,repeat};
@@ -1240,6 +1260,9 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     project={...project,chrome};
   }
   const source = modernSidebarProbeSnapshot(project);
+  // Field-level B/I/U must not disable the measured stock geometry paths.
+  // Apply them after calibration, keeping every native semantic run intact.
+  const explicitFieldStyles=part==="cover"?{}:standaloneFieldStyles(project,part);
   const freeCover=(!part||part==="cover")&&source.cover.customFieldIds?.length?modernAuthoredCover(project.cover):null;
   const freeCv=(!part||part==="cv")&&source.cv.design.useElements&&source.cv.elements.length?standaloneInteriorFreeElements(project,"cv"):null;
   const freeLetter=(!part||part==="letter")&&source.letter.design.freeElements?.items.length?standaloneInteriorFreeElements(project,"letter"):null;
@@ -4635,6 +4658,16 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   }
   if(freeCv)attachStandaloneInteriorFreeElements(model.cv,freeCv.blocks as any,freeWitness??[],freeCv.colors.bg);
   if(freeLetter)attachStandaloneInteriorFreeElements(model.letter,freeLetter.blocks as any,freeWitness??[],freeLetter.colors.bg);
+  // Template-specific calibration must never overwrite an explicit field toggle.
+  const fieldStyles=explicitFieldStyles;
+  if(Object.keys(fieldStyles).length)for(const target of [model.cv,model.letter]){
+    const paragraphs=[...walkBlocks(target.blocks),...target.header,...(target.firstHeader??[]),...target.footer,
+      ...(target.firstFooter??[]),...(target.headerFrames??[]).flatMap(f=>f.paragraphs),...(target.footerFrames??[]).flatMap(f=>f.paragraphs)];
+    for(const p of paragraphs)if(p.kind==="paragraph")for(const run of p.runs){
+      const base=fieldStyles[p.id]??(p.id.startsWith("letter.body")?fieldStyles["letter.body"]:undefined),direct=fieldStyles[run.fieldId??""];
+      if(base||direct)run.style={...run.style,...base,...direct};
+    }
+  }
   const blob = await renderDossierDocx(model, {
     ...(part ? {part} : {}),
     allowUnacceptedModelIssues:sharedSidebar || sharedLetter || !!coverMetrics || citrusRubricRules || briefRubricRules || footerMeasured,
@@ -5021,7 +5054,7 @@ export function modernAuthoredCv(project: Parameters<typeof modernSidebarProbeSn
   const header=chrome.headerBackgroundColor ?? (chrome.headerMode==="contact" ? (chrome.resolvedPalette?.colors ?? design.colors).primary ?? defaults.header : defaults.header);
   const footer=chrome.footerBackgroundColor ?? defaults.footer;
   const chromePage=(index:number)=>({
-    chrome,contact:cvContact,chromeContent,header,footer,fonts:FONT_STACKS,palette,design:{template:"modern"},scope:"cv",footerInsetLeft:savedMargins.cv?.left??24,footerInsetRight:savedMargins.cv?.right??23,
+    chrome,contact:cvContact,chromeContent,header,footer,fonts:FONT_STACKS,palette,design:{template:"modern"},fieldStyles:standaloneFieldStyles(project,"cv"),scope:"cv",footerInsetLeft:savedMargins.cv?.left??24,footerInsetRight:savedMargins.cv?.right??23,
     font:FONT_STACKS[design.font ?? "sans"],
     headerInk:chrome.headerTextColor ?? onColorRoles(header,chrome.headerGradientColor??header).ink,
     footerInk:chrome.footerTextColor ?? onColorRoles(footer,chrome.footerGradientColor??footer).ink,
@@ -5052,7 +5085,7 @@ export function modernAuthoredCv(project: Parameters<typeof modernSidebarProbeSn
     return result;
   };
   return {
-    geometry:pageGeometry(0),continuationGeometry:pageGeometry(1),
+    geometry:pageGeometry(0),continuationGeometry:pageGeometry(1),fieldStyles:standaloneFieldStyles(project,"cv"),...cvContactIdentity(bodyPerson,p,design),
     chromePages:[chromePage(0),chromePage(1)],
     bodyContact:[bodyPerson.adresse,bodyPerson.plzOrt,bodyPerson.telefon,bodyPerson.email].map(value=>value.trim()).filter(Boolean),
     placements, palette, explicitPaper:design.paperColor, documentColors:{ink:design.colors.cvInk,muted:design.colors.cvMuted,heading:design.colors.cvHeading},railColors, tint, fullRail:frame.id === "column",
@@ -5070,7 +5103,7 @@ export function modernAuthoredCv(project: Parameters<typeof modernSidebarProbeSn
     explicitDocTitle:{sizePx:design.docTitleFontSizePx,color:design.docTitleColor,bold:design.docTitleBold,italic:design.docTitleItalic,underline:design.docTitleUnderline,gapPx:design.docTitleMarginBottomPx,topPx:millimetres(state?.documentTitleMarginTopPx)},
     familyLayouts:Object.fromEntries((cv.data.customSections ?? []).filter(section=>section.preset==="familie"||section.id==="familie")
       .map(section=>["custom:"+section.id,normalizeCvStructuredRowLayout(section.rowLayout)])),
-    languages:cv.data.sprachen.map(row=>({name:row.name.trim(),level:row.niveau.trim()}))
+    languages:cv.data.sprachen.filter(row=>row.name.trim()||row.niveau.trim()).map(row=>({name:row.name.trim(),level:row.niveau.trim()}))
       .filter(row=>row.name || row.level),
     fonts:FONT_STACKS,font: FONT_STACKS[design.font ?? "sans"], headingScale:design.headingScale ?? 1,
     rubric:resolveCvRubricOptions(design),
@@ -5609,8 +5642,10 @@ export function modernAuthoredLetter(project: Parameters<typeof modernSidebarPro
   // The attachment editor stores a zero-width literal-marker escape. Do not
   // pass it to the browser PDF font, where it can map to a visible glyph.
   const attachments=data.showBeilagen !== false ? visibleLetterAttachments(data).map(value=>value.replace(/\u2060/g,"")) : [];
+  const attachmentValues=letterAttachmentValues(data);
+  const attachmentIds=semanticListItemIds(attachmentValues.length,data.attachmentIds).filter((_id,i)=>!!attachmentValues[i]?.trim()).map(id=>"letter.attachment:"+id);
   return {
-    data,design,chrome:{...chrome,...(verlauf2Gradient?{headerGradientColor:verlauf2Gradient}:{}),...(design.senderTypography?.font?{headerFontOverride:design.senderTypography.font}:{}),...(design.attachmentsFont?{footerFontOverride:design.attachmentsFont}:{})},contact,chromeContent,geometry,
+    data,design,fieldStyles:standaloneFieldStyles(project,"letter"),attachmentIds,chrome:{...chrome,...(verlauf2Gradient?{headerGradientColor:verlauf2Gradient}:{}),...(design.senderTypography?.font?{headerFontOverride:design.senderTypography.font}:{}),...(design.attachmentsFont?{footerFontOverride:design.attachmentsFont}:{})},contact,chromeContent,geometry,
     diagonalMotifs:template==="diagonal" ? diagonalCornerPaint(
       registeredAppLetterProfile(template)?.baseMotifs,design.colors.primary ?? "#156082",paper) : undefined,
     humanMotifs:template==="human" ? (registeredAppLetterProfile(template)?.motifs ?? []).map(motif=>({
@@ -6058,7 +6093,7 @@ export function supportedAuthoredCv(project: Parameters<typeof modernSidebarProb
     galleryArt,galleryChrome:gallerySlots ? {ink:gallerySlots.ink,stockHeader:galleryStock,
       quietHeader:galleryStock,
       quietFooter:!chrome.footerBackgroundColor && !chrome.footerGradientColor} : undefined,
-    prismMasthead:prismMastheadFor(dossierHeaderVisualHeightMmForOptions(chrome,index),prismChrome),diagonalMotifs,sunriseArt:sunriseArt(index),scope:"cv",footerInsetLeft:saved.cv?.left??24,footerInsetRight:saved.cv?.right??23,
+    prismMasthead:prismMastheadFor(dossierHeaderVisualHeightMmForOptions(chrome,index),prismChrome),diagonalMotifs,sunriseArt:sunriseArt(index),scope:"cv",fieldStyles:standaloneFieldStyles(project,"cv"),footerInsetLeft:saved.cv?.left??24,footerInsetRight:saved.cv?.right??23,
     horizonMasthead:effectiveDossierHeaderModeForOptions(chrome,index)==="contact" ? horizonMasthead : undefined,
     design:{template},
     citrusChrome:!["verlauf2","verlauf3"].includes(template) && template!=="verlauf" && template!=="neon" && template!=="terracotta" && template!=="horizon" && template!=="orbit" && template!=="diagonal" && template!=="violetPulse" && template!=="ribbon" && template!=="cove" && chrome.resolvedPalette?.template==="citrus"
@@ -6083,7 +6118,7 @@ export function supportedAuthoredCv(project: Parameters<typeof modernSidebarProb
     opacity:Math.max(.8,1-Math.max(0,Math.min(1,design.bgOpacity ?? .25))*.5),
   } : undefined;
   const model={
-    layout:"classic" as const,
+    layout:"classic" as const,fieldStyles:standaloneFieldStyles(project,"cv"),...cvContactIdentity(body,p,design),
     edelOuterPaper:template==="edel" ? "#fffdfb" : undefined,
     palette,colors,font,fonts:FONT_STACKS,motifOpacity:humanMotifOpacity,explicitPaper:design.paperColor,documentColors:{ink:design.colors.cvInk,muted:design.colors.cvMuted,heading:design.colors.cvHeading},forestRubricInk:colors.primary ?? "#111111",humanMotifs,diagonalMotifs,sunriseOpacity:humanMotifOpacity,horizonPaper:horizonPaper(0),horizonContinuationPaper:horizonPaper(1),softHead:citrus ? citrusCvHeadStops(colors,design.paperColor,design.bgOpacity) : null,
     tighterHeader:Array.from([p.vorname,p.nachname].filter(Boolean).join(" ")).length<=32 &&
@@ -6134,5 +6169,5 @@ export function supportedAuthoredCv(project: Parameters<typeof modernSidebarProb
     template==="cove" ? {...model,template:"cove" as const} : template==="sunrise" ? {...model,template:"sunrise" as const} : template==="ledger" ? {...model,template:"ledger" as const} : template==="prism" ? {...model,template:"prism" as const} : template==="gallery" ? {...model,template:"gallery" as const} : template==="edge" ? {...model,template:"edge" as const} : template==="colorful" ? {...model,template:"colorful" as const} : template==="studio3" ? {...model,template:"studio3" as const} : template==="studio2" ? {...model,template:"studio2" as const} : template==="forestFlow" ? {...model,template:"forestFlow" as const} : template==="aurora" ? {...model,template:"aurora" as const} : template==="monoLuxe" ? {...model,template:"monoLuxe" as const} : template==="glow" ? {...model,template:"glow" as const} : template==="terracotta" ? {...model,template:"terracotta" as const} : template==="neon" ? {...model,template:"neon" as const} : template==="freundlich" ? {...model,template:"freundlich" as const} : template==="blockig" ? {...model,template:"blockig" as const} : template==="studio" ? {...model,template:"studio" as const} : template==="sonne" ? {...model,template:"sonne" as const} : template==="pastell" ? {...model,template:"pastell" as const} : template==="welle" ? {...model,template:"welle" as const} : String(template)==="edelDark" ? {...model,template:"edelDark" as const} : template==="edel" ? {...model,template:"edel" as const} : template==="klassisch" ? {...model,template:"klassisch" as const} : template==="verlauf3" ? {...model,template:"verlauf3" as const} : template==="verlauf2" ? {...model,template:"verlauf2" as const} : template==="verlauf" ? {...model,template:"verlauf" as const} : {...model,template:"brief" as const};
 }
 
-export {standaloneElementSettings,editStandaloneElement,standaloneInteriorFreeElements} from "./free-element-model";
+export {standaloneElementSettings,editStandaloneElement,standaloneInteriorFreeElements,standaloneCoverCopyChoices} from "./free-element-model";
 import {standaloneInteriorFreeElements} from "./free-element-model";

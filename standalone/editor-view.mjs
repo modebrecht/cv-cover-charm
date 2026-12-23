@@ -8,7 +8,7 @@ const editors={
 const WIDTH=794,HEIGHT=1123;
 
 /** Framework-free editor shell. The scaled copies never participate in export or measurement. */
-export function connectEditorView({preview,workArea,theme,onPart,onDownload,onImport,onCvPhotoPosition,onLetterImagePosition,onFreeElementSelect,onFreeElementGeometry,onFreeElementDraw}) {
+export function connectEditorView({preview,workArea,theme,onPart,onDownload,onImport,onCvPhotoPosition,onLetterImagePosition,onFreeElementSelect,onFreeElementGeometry,onFreeElementDraw,onFreeElementInspect}) {
   const bar=workArea.querySelector(".editor-bar");
   const home=bar.querySelector("#editor-home");
   const toggle=bar.querySelector("#editor-form-toggle");
@@ -36,6 +36,12 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
   status.after(statusHome);
   let part=null, frame=0;
   let freeDrawing=null,freeGesture=null;const freeSelected={cover:null,cv:null,letter:null};
+  const selectionBar=document.createElement("div");selectionBar.className="free-selection-bar";selectionBar.hidden=true;
+  const editSelection=document.createElement("button"),clearSelection=document.createElement("button");editSelection.type=clearSelection.type="button";editSelection.textContent="Element bearbeiten";editSelection.id="edit-selected-element";clearSelection.textContent="×";clearSelection.setAttribute("aria-label","Element abwählen");selectionBar.append(editSelection,clearSelection);workArea.append(selectionBar);
+  const updateSelectionBar=()=>{selectionBar.hidden=!part||!freeSelected[part]||!!freeDrawing||(matchMedia("(max-width:767px)").matches&&toggle.getAttribute("aria-expanded")==="true");};
+  editSelection.addEventListener("click",()=>{const id=freeSelected[part];if(id){setPanel(true);onFreeElementInspect?.(part,id);}});
+  clearSelection.addEventListener("click",()=>{if(part)onFreeElementSelect?.(part,null);});
+
   let menuOpen=false;
   const historyPanel=bar.querySelector("#editor-history");
   const closeHistory=()=>{historyPanel.open=false;};
@@ -62,6 +68,8 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
     frame=0;
     if (!part||freeGesture||freeDrawing?.pointer!=null) return;
     const previousTop=viewport.scrollTop,previousLeft=viewport.scrollLeft;
+    const focused=document.activeElement?.closest("[data-free-element]"),focusId=sheets.contains(focused)?focused?.dataset.freeElement:null,resizeFocus=!!document.activeElement?.closest(".free-element-resize");
+
     const copies=[...preview.children].filter(node=>node.dataset.document===part).map(source=>{
       const wrapper=document.createElement("div");
       wrapper.className="editor-scaled-page";
@@ -83,8 +91,11 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
         img.replaceWith(box);img.removeAttribute("style");img.draggable=false;
         const handle=document.createElement("button");handle.type="button";handle.className="letter-image-resize";handle.setAttribute("aria-label","Bildbreite ändern");box.append(img,handle);
       }
+      if(part==="cover"&&onFreeElementSelect)for(const box of copy.querySelectorAll("[data-cover-block]:not([data-free-element])")){
+        box.dataset.freeElement=box.dataset.coverBlock;box.dataset.freeKind=box.dataset.coverKind==="photo"?"image":box.dataset.coverKind;box.dataset.freeShape=box.dataset.coverShape;box.dataset.freeRatioLocked=box.dataset.coverRatioLocked;box.dataset.stockElement="true";
+      }
       if(onFreeElementSelect)for(const box of copy.querySelectorAll("[data-free-element]")){
-        box.classList.add("free-preview-element");box.tabIndex=0;box.setAttribute("role","button");box.setAttribute("aria-label","Eigenes Element verschieben");
+        box.classList.add("free-preview-element");box.tabIndex=0;box.setAttribute("role","button");box.setAttribute("aria-label",box.dataset.stockElement?"Vorlagenelement verschieben":"Eigenes Element verschieben");
         if(box.dataset.freeKind==="image"){
           const clip=document.createElement("div");clip.className="free-preview-clip";clip.append(...box.childNodes);box.append(clip);box.style.overflow="visible";
         }
@@ -104,6 +115,8 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
     sheets.replaceChildren(...copies);
     scale();
     viewport.scrollTop=previousTop;viewport.scrollLeft=previousLeft;
+    if(focusId){const next=sheets.querySelector('[data-free-element="'+CSS.escape(focusId)+'"]');(resizeFocus?next?.querySelector(".free-element-resize")??next:next)?.focus({preventScroll:true});}
+    updateSelectionBar();
   };
   const changes=new MutationObserver(()=>{
     if (part&&!frame) frame=requestAnimationFrame(sync);
@@ -190,7 +203,7 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
     return {x:(r.x-b.x)*k,y:(r.y-b.y)*k,w:r.width*k,h:r.height*k,k};
   }
   function selectFreeElement(scope,id){
-    freeSelected[scope]=id;
+    freeSelected[scope]=id;updateSelectionBar();
     // A selection never re-renders the active pointer target mid-gesture.
     for(const box of sheets.querySelectorAll("[data-free-element]")){
       const on=box.dataset.freeElement===id&&scope===part;box.toggleAttribute("data-free-selected",on);
@@ -228,7 +241,9 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
     const s=g.start,dx=(e.clientX-g.cx)*s.k,dy=(e.clientY-g.cy)*s.k;
     const mm=n=>n*100/210+"cqw";
     if(g.resize){
-      const kind=g.box.dataset.freeKind,shape=g.box.dataset.freeShape,locked=g.box.dataset.freeRatioLocked==="true",w=Math.max(kind==="text"?10:1,Math.min(210-s.x,s.w+dx));
+      const kind=g.box.dataset.freeKind,shape=g.box.dataset.freeShape,locked=g.box.dataset.freeRatioLocked==="true";
+      const maxW=locked&&shape!=="line"?Math.min(210-s.x,(297-s.y)*s.w/s.h):210-s.x;
+      const w=Math.max(kind==="text"?10:1,Math.min(maxW,s.w+dx));
       let h=shape==="line"?s.h:locked?w*s.h/s.w:Math.max(1,s.h+dy);
       if(s.y+h>297){h=297-s.y;}
       g.patch={w,...(kind==="text"?{h}:shape==="line"?{}:{ratio:h/w})};
@@ -246,15 +261,20 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
   sheets.addEventListener("pointercancel",e=>{if(freeDrawing?.pointer===e.pointerId)cancelFreeDrawing();if(freeGesture?.pointer===e.pointerId){freeGesture=null;sync();}});
   sheets.addEventListener("keydown",e=>{
     const box=e.target.closest("[data-free-element]");if(e.key==="Escape"){if(freeDrawing)cancelFreeDrawing();else if(box)onFreeElementSelect?.(part,null);return;}
-    if(!box)return;const n=e.shiftKey?.5:2,d={ArrowLeft:[-n,0],ArrowRight:[n,0],ArrowUp:[0,-n],ArrowDown:[0,n]}[e.key];if(!d)return;
-    e.preventDefault();const r=freePhysical(box);onFreeElementGeometry?.(part,box.dataset.freeElement,{x:r.x+d[0],y:r.y+d[1],follows:null,above:null,anchorBottom:false});
+    if(!box)return;
+    if(e.key==="Enter"||e.key===" "){e.preventDefault();onFreeElementSelect?.(part,box.dataset.freeElement);if(e.key==="Enter"){setPanel(true);onFreeElementInspect?.(part,box.dataset.freeElement);}return;}
+    const n=e.shiftKey?.5:2,d={ArrowLeft:[-n,0],ArrowRight:[n,0],ArrowUp:[0,-n],ArrowDown:[0,n]}[e.key];if(!d)return;
+    e.preventDefault();const r=freePhysical(box);
+    if(e.target.closest(".free-element-resize")){
+      const w=Math.max(1,Math.min(210-r.x,r.w+(d[0]||d[1])));onFreeElementGeometry?.(part,box.dataset.freeElement,{w,...(box.dataset.freeRatioLocked==="true"?{}:{ratio:r.h/w})});
+    }else onFreeElementGeometry?.(part,box.dataset.freeElement,{x:r.x+d[0],y:r.y+d[1],follows:null,above:null,anchorBottom:false});
   });
   function setPanel(open) {
     toggle.setAttribute("aria-expanded",String(open));
     workArea.classList.toggle("editor-panel-closed",!open);
     formScroll.inert=!open;
     viewport.inert=open&&matchMedia("(max-width:767px)").matches;
-    requestAnimationFrame(scale);
+    updateSelectionBar();requestAnimationFrame(scale);
   }
   const mobile=matchMedia("(max-width:767px)");
   mobile.addEventListener("change",()=>setPanel(toggle.getAttribute("aria-expanded")==="true"));
@@ -290,7 +310,7 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
       formScroll.inert=viewport.inert=false;
       themeHome.before(theme);
       statusHome.before(status);
-      sheets.replaceChildren();
+      sheets.replaceChildren();updateSelectionBar();
       return;
     }
     document.body.dataset.editorActive="";
@@ -328,5 +348,5 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
     document.querySelector(`[data-open-part="${previous}"]`)?.focus({preventScroll:true});
   });
   window.addEventListener("popstate",()=>{const target=matchHash(); if (target) onPart(target); else apply(null);});
-  return {show,matchHash,selectFreeElement,beginFreeDrawing,resetPosition(){freeDrawing=null;freeGesture=null;setPanel(true);viewport.scrollTop=formScroll.scrollTop=0;},openPanel:()=>setPanel(true),setDownloadEnabled(enabled){editorDownload.disabled=!enabled}};
+  return {show,matchHash,selectFreeElement,beginFreeDrawing,resetPosition(){freeDrawing=null;freeGesture=null;for(const key of ["cover","cv","letter"])freeSelected[key]=null;setPanel(true);viewport.scrollTop=formScroll.scrollTop=0;},openPanel:()=>setPanel(true),setDownloadEnabled(enabled){editorDownload.disabled=!enabled}};
 }

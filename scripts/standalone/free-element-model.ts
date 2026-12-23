@@ -1,3 +1,5 @@
+import {coverCopyChoices,copyCoverElements} from "../../src/components/dossier/cover-element-copy";
+import {lineText} from "../../src/components/cover/types";
 import {newDrawnElement,newImageElement,newRuleElement,newShapeElement,newTextElement} from "../../src/components/cover/new-element";
 import {buildCustomBlocks} from "../../src/components/cover/layouts-base";
 import {coverTemplateSlots} from "../../src/components/cover/template-slots";
@@ -37,7 +39,8 @@ export function standaloneElementSettings(project:any,scope:Scope){
 
  const blocks=scope==="cover"?(parsed as any).blocks:buildCustomBlocks(v.template,v.fields.map(({page:_page,...field})=>field),v.styles,v.slots);
  const font=scope==="cv"?(parsed as any).design?.font:null;
- return {scope,template:v.template,fields:v.fields,slots:v.slots,colors,blocks:blocks.map((b:any)=>({...b,page:v.fields.find(f=>f.id===b.id)?.page??1,custom:v.fields.some(f=>f.id===b.id),style:font&&!v.styles[b.id]?.font?{...b.style,font}:b.style}))};
+ const metrics=resolveLayout(blocks,scope==="cover"?(parsed as any).fontScale??1:1);
+ return {scope,template:v.template,fields:v.fields,enabled:scope!=="cv"||v.document.design?.useElements===true,slots:v.slots,colors,blocks:blocks.map((b:any)=>({...b,resolvedY:metrics[b.id]?.y??b.style.y,page:v.fields.find(f=>f.id===b.id)?.page??1,custom:v.fields.some(f=>f.id===b.id),style:font&&!v.styles[b.id]?.font?{...b.style,font}:b.style}))};
 }
 function stylePatch(raw:any,base:BlockStyle,kind:string,shape?:string,slots:string[]=[]){
  const target:any={};
@@ -62,6 +65,10 @@ function stylePatch(raw:any,base:BlockStyle,kind:string,shape?:string,slots:stri
  number("gap",0,60);number("imgZoom",1,3);number("imgX",0,100);number("imgY",0,100);
  number("w",kind==="text"?10:1,210);
  if(kind==="text")number("h",0,297);else if(shape!=="line")number("ratio",.05,10);
+ if(kind!=="text"&&shape!=="line"){
+   const ratio=target.ratio??base.ratio??1;
+   if((target.w!==undefined||target.ratio!==undefined)&&(target.w??base.w)*ratio>297)target.w=Math.max(1,Math.floor(297/ratio*100)/100);
+ }
  const w=target.w??base.w, height=kind==="text"?(target.h??base.h??Math.max(5,base.size*base.lineHeight*.45)):shape==="line"?Math.max(.2,target.strokeWidth??base.strokeWidth??.8):w*(target.ratio??base.ratio??1);
  if(typeof raw.x==="number"&&Number.isFinite(raw.x))target.x=Math.round(Math.max(0,Math.min(210-w,raw.x))*10)/10;
  if(typeof raw.y==="number"&&Number.isFinite(raw.y))target.y=Math.round(Math.max(0,Math.min(297-height,raw.y))*10)/10;
@@ -70,6 +77,10 @@ function stylePatch(raw:any,base:BlockStyle,kind:string,shape?:string,slots:stri
  return target;
 }
 
+export function standaloneCoverCopyChoices(project:any){
+ const cover=coverPdfDocumentFromSaved(project?.cover);
+ return coverCopyChoices(cover).map(b=>({id:b.id,label:b.label,description:b.kind==="image"?"Bild":b.kind==="shape"?(b.shape==="line"?"Linie":"Form"):b.lines.map(lineText).join(" ").trim()||"Textfeld"}));
+}
 export function editStandaloneElement(project:any,scope:Scope,action:any){
  const v=state(project,scope);if(!v)throw Error("Dieser Dossierteil fehlt.");
  const safeImage=(src:any)=>src===null||typeof src==="string"&&/^data:image\/(?:png|jpe?g|webp);base64,[a-z0-9+/]+=*$/i.test(src);
@@ -77,7 +88,19 @@ export function editStandaloneElement(project:any,scope:Scope,action:any){
  const field=fields.find(f=>f.id===action.id);
  const block=standaloneElementSettings(project,scope)?.blocks.find(b=>b.id===action.id);
  let id=action.id;
- if(action.type==="add"){
+ if(action.type==="import-cover"){
+   if(scope==="cover"||!Array.isArray(action.ids))throw Error("Wähle einen anderen Dossierteil.");
+   const cover=coverPdfDocumentFromSaved(project.cover);
+   if(!cover)throw Error("Das Titelblatt fehlt.");
+   const copies=copyCoverElements(cover,new Set(action.ids),fields);
+   if(!copies.length)throw Error("Wähle mindestens ein Element.");
+   fields=[...fields,...copies.map(({field})=>({...field,page:1}))];
+   for(const copy of copies)styles[copy.field.id]=copy.style;
+   id=copies[0].field.id;
+ }else if(action.type==="restore-stock"&&scope==="cover"&&block&&!field){
+   if(action.template!==v.template)throw Error("Die Vorlage wurde gewechselt.");
+   if(action.style)styles[id]={...action.style};else delete styles[id];
+ }else if(action.type==="add"){
   const existing=fields.map(({page:_page,...f})=>f);
   let next;
   if(action.kind==="image")next=newImageElement(existing);

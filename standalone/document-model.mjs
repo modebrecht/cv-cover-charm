@@ -1,3 +1,4 @@
+import {cvRowFieldId,cvPersonFieldIds} from "./field-typography.mjs";
 import {rubricOrder} from "./cv-rubrics.mjs";
 const list = value => Array.isArray(value) ? value : [];
 const record = value => value && typeof value === "object" && !Array.isArray(value) ? value : {};
@@ -30,34 +31,35 @@ export function modernCover(part) {
 export function modernCv(part) {
   const d = record(part.data), p = record(d.person);
   const sections = new Map();
-  const add = (key, label, rows) => {
-    const visible = rows.filter(row=>row.length);
-    if (visible.length && !d.hidden?.[key]) sections.set(key,{key,label:text(d.labels?.[key]) || label,rows:visible});
+  const add = (key, label, rows, ids=[]) => {
+    const keep=rows.map((row,i)=>row.length?i:-1).filter(i=>i>=0),visible=keep.map(i=>rows[i]);
+    if (visible.length && !d.hidden?.[key]) sections.set(key,{key,label:text(d.labels?.[key]) || label,rows:visible,fieldIds:keep.map(i=>ids[i]??[])});
   };
+  const idsFor=(key,rows,fields)=>rows.map((row,i)=>fields.filter(k=>typeof row?.[k]==="string"&&row[k].trim()).map(k=>cvRowFieldId(key,row,i,k,d)));
   for (const [key,label] of [["schule","Schulbildung"],["erfahrung","Praktika & Schnuppertage"]]) {
     const entries=list(d[key]).filter(row=>entry(row).length);
-    add(key,label,entries.map(entry));
+    add(key,label,entries.map(entry),idsFor(key,entries,["zeit","titel","ort","beschreibung"]));
     if (sections.has(key)) sections.get(key).datedRows=entries.map(row=>({
       date:text(row.zeit),title:text(row.titel),place:text(row.ort),description:text(row.beschreibung),
     }));
   }
-  add("sprachen","Sprachen",list(d.sprachen).map(row=>lines([row?.name,row?.niveau])));
-  add("hobbys","Hobbys & Interessen",list(d.hobbys).map(value=>lines([value])));
-  add("staerken","Stärken",list(d.staerken).map(value=>lines([value])));
-  const references=list(d.referenzen).map(row=>{
+  add("sprachen","Sprachen",list(d.sprachen).map(row=>lines([row?.name,row?.niveau])),idsFor("sprachen",list(d.sprachen),["name","niveau"]));
+  add("hobbys","Hobbys & Interessen",list(d.hobbys).map(value=>lines([value])),list(d.hobbys).map((row,i)=>[cvRowFieldId("hobbys",row,i,"line",d)]));
+  add("staerken","Stärken",list(d.staerken).map(value=>lines([value])),list(d.staerken).map((row,i)=>[cvRowFieldId("staerken",row,i,"line",d)]));
+  const referenceIds=[];const references=list(d.referenzen).map((row,i)=>{
     const email=text(row?.email),extra=text(row?.zusatz),values=(row?.kontakt??"").split("\n");
     if(extra&&values.at(-1)?.trim()===extra)values.pop();
     if(email&&values.at(-1)?.trim()===email)values.pop();
-    return lines([row?.name,row?.funktion,values.join("\n"),email,extra]);
+    const parts=[["name",row?.name],["funktion",row?.funktion],["kontakt",values.join("\n")],["email",email],["zusatz",extra]];referenceIds.push(parts.filter(([k,v])=>text(v)).map(([k])=>cvRowFieldId("referenzen",row,i,k,d)));return lines(parts.map(([k,v])=>v));
   });
-  add("referenzen","Referenzen",references);
+  add("referenzen","Referenzen",references,referenceIds);
   if(sections.has("referenzen"))sections.get("referenzen").sideBySide=d.referencesSideBySide!==false;
   for(const section of list(d.customSections)) {
     const id = text(section?.id);
     if(id) {
       const key="custom:"+id;
       const entries=list(section?.entries).filter(row=>entry(row).length);
-      add(key,text(section?.title)||"Weitere Angaben",entries.map(entry));
+      add(key,text(section?.title)||"Weitere Angaben",entries.map(entry),idsFor(key,entries,["zeit","titel","ort","beschreibung"]));
       if (sections.has(key)) sections.get(key).label=text(section.title)||"Weitere Angaben";
       if (sections.has(key)) sections.get(key).datedRows=entries.map(row=>({
         date:text(row.zeit),title:text(row.titel),place:text(row.ort),description:text(row.beschreibung),
@@ -66,7 +68,7 @@ export function modernCv(part) {
   }
   const order = new Set([...rubricOrder(d),...sections.keys()]);
   return {kind:"cv",theme:theme(part),title:d.titel === undefined ? "Lebenslauf" : text(d.titel),
-    name:name(p),subtitle:text(p.untertitel),photo:photo(p.foto),
+    name:name(p),nameFields:[{id:cvPersonFieldIds.vorname,text:text(p.vorname)},{id:cvPersonFieldIds.nachname,text:text(p.nachname)}],subtitle:text(p.untertitel),photo:photo(p.foto),
     contactAddress:lines([p.adresse,p.plzOrt,p.telefon,p.email]),contactLabel:text(d.labels?.kontakt)||"Kontakt",
     contact:[...contact(p),...lines([p.geburtsort,p.heimatort,p.nationalitaet])],
     sections:[...order].flatMap(key=>sections.has(key) ? [{...sections.get(key),startPage:d.sectionLayouts?.[key]?.page===2?2:1}] : []).sort((a,b)=>a.startPage-b.startPage)};

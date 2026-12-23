@@ -1,0 +1,618 @@
+{
+  "unitTests": 44,
+  "scrollChecks": {
+    "controls": 90,
+    "templates": 18
+  },
+  "standard": {
+    "compact": {
+      "templates": 38,
+      "unchangedEachTemplate": true,
+      "pairs": {
+        "web_pdf": {
+          "within2mm": 1938,
+          "total": 1938
+        },
+        "web_docx": {
+          "within2mm": 1938,
+          "total": 1938
+        },
+        "pdf_docx": {
+          "within2mm": 1938,
+          "total": 1938
+        }
+      },
+      "finalPackageVerified": true
+    },
+    "contact": {
+      "templates": 38,
+      "unchangedEachTemplate": true,
+      "pairs": {
+        "web_pdf": {
+          "within2mm": 1938,
+          "total": 1938
+        },
+        "web_docx": {
+          "within2mm": 1937,
+          "total": 1938
+        },
+        "pdf_docx": {
+          "within2mm": 1937,
+          "total": 1938
+        }
+      },
+      "finalPackageVerified": true
+    }
+  },
+  "controls": {
+    "cover": {
+      "width": 390,
+      "pdfAndWriterPages": [
+        3,
+        3
+      ],
+      "nativeTextFlags": {
+        "b": "1",
+        "i": "1",
+        "caps": "1",
+        "color": "3F4868",
+        "sz": "26",
+        "u": "single"
+      },
+      "behindTextAnchors": 2,
+      "partialOpacityPdfPages": 3,
+      "gradientPreset": 135,
+      "secondPhotoRatio": 0.8,
+      "realUi": true
+    },
+    "cv": {
+      "width": 768,
+      "pdfAndWriterPages": [
+        3,
+        3
+      ],
+      "nativeTextFlags": {
+        "b": "1",
+        "i": "1",
+        "caps": "1",
+        "color": "3F4868",
+        "sz": "26",
+        "u": "single"
+      },
+      "behindTextAnchors": 2,
+      "partialOpacityPdfPages": 3,
+      "gradientPreset": 135,
+      "secondPhotoRatio": 0.8,
+      "realUi": true
+    },
+    "letter": {
+      "width": 1280,
+      "pdfAndWriterPages": [
+        3,
+        3
+      ],
+      "nativeTextFlags": {
+        "b": "1",
+        "i": "1",
+        "caps": "1",
+        "color": "3F4868",
+        "sz": "26",
+        "u": "single"
+      },
+      "behindTextAnchors": 2,
+      "partialOpacityPdfPages": 3,
+      "gradientPreset": 135,
+      "secondPhotoRatio": 0.8,
+      "realUi": true
+    }
+  },
+  "copyAndSemanticFields": {
+    "390": {
+      "pages": [
+        3,
+        3
+      ],
+      "web": {
+        "cv": {
+          "text": "SEKUNDARSCHULE TEST",
+          "weight": "400",
+          "italic": "italic",
+          "underline": "underline"
+        },
+        "other": {
+          "text": "Sekundarschule, Niveau A",
+          "weight": "700",
+          "italic": "normal",
+          "underline": "none"
+        },
+        "name": {
+          "text": "Lea",
+          "weight": "760",
+          "italic": "italic",
+          "underline": "none"
+        },
+        "subject": {
+          "text": "Bewerbung um eine Lehrstelle als Informatiker/in EFZ",
+          "weight": "400",
+          "italic": "italic",
+          "underline": "underline"
+        },
+        "recipient": {
+          "text": "Beispiel AG",
+          "weight": "700",
+          "italic": "normal",
+          "underline": "none"
+        }
+      },
+      "native": [
+        {
+          "story": "word/document.xml",
+          "text": "Beispiel AG",
+          "flags": {
+            "b": "1",
+            "i": "0",
+            "color": "111111",
+            "sz": "20",
+            "u": "none"
+          }
+        },
+        {
+          "story": "word/document.xml",
+          "text": "Bewerbung um eine Lehrstelle als Informatiker/in EFZ",
+          "flags": {
+            "b": "0",
+            "i": "1",
+            "color": "111111",
+            "sz": "24",
+            "u": "single"
+          }
+        },
+        {
+          "story": "word/document.xml",
+          "text": "Lea",
+          "flags": {
+            "b": "1",
+            "i": "1",
+            "color": "111111",
+            "sz": "65",
+            "u": "none"
+          }
+        },
+        {
+          "story": "word/document.xml",
+          "text": "SEKUNDARSCHULE TEST",
+          "flags": {
+            "b": "0",
+            "i": "1",
+            "color": "111111",
+            "sz": "25",
+            "u": "single"
+          }
+        }
+      ],
+      "copiesInEachPart": 2,
+      "stockVisibilityUndoKeyboardAnchorReset": true,
+      "jsonRoundtrip": true
+    },
+    "768": {
+      "pages": [
+        3,
+        3
+      ],
+      "web": {
+        "cv": {
+          "text": "SEKUNDARSCHULE TEST",
+          "weight": "400",
+          "italic": "italic",
+          "underline": "underline"
+        },
+        "other": {
+          "text": "Sekundarschule, Niveau A",
+          "weight": "700",
+          "italic": "normal",
+          "underline": "none"
+        },
+        "name": {
+          "text": "Lea",
+          "weight": "760",
+          "italic": "italic",
+          "underline": "none"
+        },
+        "subject": {
+          "text": "Bewerbung um eine Lehrstelle als Informatiker/in EFZ",
+          "weight": "400",
+          "italic": "italic",
+          "underline": "underline"
+        },
+        "recipient": {
+          "text": "Beispiel AG",
+          "weight": "700",
+          "italic": "normal",
+          "underline": "none"
+        }
+      },
+      "native": [
+        {
+          "story": "word/document.xml",
+          "text": "Beispiel AG",
+          "flags": {
+            "b": "1",
+            "i": "0",
+            "color": "111111",
+            "sz": "20",
+            "u": "none"
+          }
+        },
+        {
+          "story": "word/document.xml",
+          "text": "Bewerbung um eine Lehrstelle als Informatiker/in EFZ",
+          "flags": {
+            "b": "0",
+            "i": "1",
+            "color": "111111",
+            "sz": "24",
+            "u": "single"
+          }
+        },
+        {
+          "story": "word/document.xml",
+          "text": "Lea",
+          "flags": {
+            "b": "1",
+            "i": "1",
+            "color": "111111",
+            "sz": "65",
+            "u": "none"
+          }
+        },
+        {
+          "story": "word/document.xml",
+          "text": "SEKUNDARSCHULE TEST",
+          "flags": {
+            "b": "0",
+            "i": "1",
+            "color": "111111",
+            "sz": "25",
+            "u": "single"
+          }
+        }
+      ],
+      "copiesInEachPart": 2,
+      "stockVisibilityUndoKeyboardAnchorReset": true,
+      "jsonRoundtrip": true
+    },
+    "1280": {
+      "pages": [
+        3,
+        3
+      ],
+      "web": {
+        "cv": {
+          "text": "SEKUNDARSCHULE TEST",
+          "weight": "400",
+          "italic": "italic",
+          "underline": "underline"
+        },
+        "other": {
+          "text": "Sekundarschule, Niveau A",
+          "weight": "700",
+          "italic": "normal",
+          "underline": "none"
+        },
+        "name": {
+          "text": "Lea",
+          "weight": "760",
+          "italic": "italic",
+          "underline": "none"
+        },
+        "subject": {
+          "text": "Bewerbung um eine Lehrstelle als Informatiker/in EFZ",
+          "weight": "400",
+          "italic": "italic",
+          "underline": "underline"
+        },
+        "recipient": {
+          "text": "Beispiel AG",
+          "weight": "700",
+          "italic": "normal",
+          "underline": "none"
+        }
+      },
+      "native": [
+        {
+          "story": "word/document.xml",
+          "text": "Beispiel AG",
+          "flags": {
+            "b": "1",
+            "i": "0",
+            "color": "111111",
+            "sz": "20",
+            "u": "none"
+          }
+        },
+        {
+          "story": "word/document.xml",
+          "text": "Bewerbung um eine Lehrstelle als Informatiker/in EFZ",
+          "flags": {
+            "b": "0",
+            "i": "1",
+            "color": "111111",
+            "sz": "24",
+            "u": "single"
+          }
+        },
+        {
+          "story": "word/document.xml",
+          "text": "Lea",
+          "flags": {
+            "b": "1",
+            "i": "1",
+            "color": "111111",
+            "sz": "65",
+            "u": "none"
+          }
+        },
+        {
+          "story": "word/document.xml",
+          "text": "SEKUNDARSCHULE TEST",
+          "flags": {
+            "b": "0",
+            "i": "1",
+            "color": "111111",
+            "sz": "25",
+            "u": "single"
+          }
+        }
+      ],
+      "copiesInEachPart": 2,
+      "stockVisibilityUndoKeyboardAnchorReset": true,
+      "jsonRoundtrip": true
+    }
+  },
+  "continuation": {
+    "cv": {
+      "pages": 5,
+      "correctPage": 5,
+      "deltaMm": 1.308,
+      "invalidPageRejectedBoth": true
+    },
+    "letter": {
+      "pages": 5,
+      "correctPage": 3,
+      "deltaMm": 1.308,
+      "invalidPageRejectedBoth": true
+    }
+  },
+  "more": {
+    "classic": true,
+    "pages": [
+      3,
+      3
+    ],
+    "web": {
+      "cv.person.geburtsdatum": {
+        "text": "14.03.2010",
+        "key": "italic",
+        "value": "italic"
+      },
+      "cv.entry.sprachen:demo-l1.name": {
+        "text": "Deutsch",
+        "key": "underline",
+        "value": "underline"
+      },
+      "cv.entry.hobbys:same-a": {
+        "text": "GLEICHER HOBBYTEXT",
+        "key": "italic",
+        "value": "italic"
+      },
+      "cv.section.schule.heading": {
+        "text": "Schulbildung",
+        "key": "underline",
+        "value": "underline"
+      },
+      "cv.entry.hobbys:same-b": {
+        "text": "GLEICHER HOBBYTEXT",
+        "key": "italic",
+        "value": "normal"
+      },
+      "letter.sender.address": {
+        "text": "Dorfstrasse 12",
+        "key": "italic",
+        "value": "italic"
+      },
+      "letter.date.value": {
+        "text": "15.11.2026",
+        "key": "underline",
+        "value": "underline"
+      },
+      "letter.attachment:qa-two": {
+        "text": "BEILAGE ZWEI",
+        "key": "bold",
+        "value": "700"
+      },
+      "letter.header.title": {
+        "text": "KOPFTEXT TEST",
+        "key": "italic",
+        "value": "italic"
+      },
+      "letter.footer.text": {
+        "text": "FUSSTEXT TEST",
+        "key": "underline",
+        "value": "underline"
+      }
+    },
+    "native": [
+      {
+        "story": "word/letter-header.xml",
+        "text": "KOPFTEXT TEST",
+        "flags": {
+          "b": "1",
+          "i": "1",
+          "color": "FFFFFF",
+          "sz": "28",
+          "u": "none"
+        }
+      },
+      {
+        "story": "word/letter-footer.xml",
+        "text": "FUSSTEXT TEST",
+        "flags": {
+          "b": "0",
+          "i": "0",
+          "color": "FFFFFF",
+          "sz": "13",
+          "u": "single"
+        }
+      },
+      {
+        "story": "word/letter-header-first.xml",
+        "text": "KOPFTEXT TEST",
+        "flags": {
+          "b": "1",
+          "i": "1",
+          "color": "FFFFFF",
+          "sz": "28",
+          "u": "none"
+        }
+      },
+      {
+        "story": "word/document.xml",
+        "text": "Dorfstrasse 12",
+        "flags": {
+          "b": "0",
+          "i": "0",
+          "caps": "0",
+          "color": "343A47",
+          "sz": "23",
+          "u": "none"
+        }
+      },
+      {
+        "story": "word/document.xml",
+        "text": "14.03.2010",
+        "flags": {
+          "b": "0",
+          "i": "0",
+          "caps": "0",
+          "color": "343A47",
+          "sz": "23",
+          "u": "none"
+        }
+      },
+      {
+        "story": "word/document.xml",
+        "text": "Dorfstrasse 12",
+        "flags": {
+          "b": "0",
+          "i": "1",
+          "color": "111111",
+          "sz": "19",
+          "u": "none"
+        }
+      },
+      {
+        "story": "word/document.xml",
+        "text": "15.11.2026",
+        "flags": {
+          "b": "0",
+          "i": "0",
+          "color": "4B5563",
+          "sz": "19",
+          "u": "single"
+        }
+      },
+      {
+        "story": "word/document.xml",
+        "text": "BEILAGE ZWEI",
+        "flags": {
+          "b": "1",
+          "i": "0",
+          "color": "111111",
+          "sz": "20",
+          "u": "none"
+        }
+      },
+      {
+        "story": "word/document.xml",
+        "text": "Dorfstrasse 12",
+        "flags": {
+          "b": "0",
+          "i": "0",
+          "color": "111111",
+          "sz": "21",
+          "u": "none"
+        }
+      },
+      {
+        "story": "word/document.xml",
+        "text": "14.03.2010",
+        "flags": {
+          "b": "0",
+          "i": "1",
+          "color": "111111",
+          "sz": "21",
+          "u": "none"
+        }
+      },
+      {
+        "story": "word/document.xml",
+        "text": "Schulbildung",
+        "flags": {
+          "b": "1",
+          "i": "0",
+          "caps": "1",
+          "color": "244A61",
+          "sz": "20",
+          "u": "single"
+        }
+      },
+      {
+        "story": "word/document.xml",
+        "text": "Deutsch",
+        "flags": {
+          "b": "1",
+          "i": "0",
+          "color": "111111",
+          "sz": "21",
+          "u": "single"
+        }
+      },
+      {
+        "story": "word/document.xml",
+        "text": "GLEICHER HOBBYTEXT",
+        "flags": {
+          "b": "0",
+          "i": "1",
+          "color": "111111",
+          "sz": "21",
+          "u": "none"
+        }
+      },
+      {
+        "story": "word/document.xml",
+        "text": "GLEICHER HOBBYTEXT",
+        "flags": {
+          "b": "0",
+          "i": "0",
+          "color": "111111",
+          "sz": "21",
+          "u": "none"
+        }
+      }
+    ],
+    "copiedImage": true,
+    "legacyRetained": true
+  },
+  "history": true,
+  "explicitWordWarnings": {
+    "imageOpacityAllThreeParts": true,
+    "backgroundText": true,
+    "multiLinePill": true,
+    "pdfStillAvailable": true
+  },
+  "finalPackageSmoke": {
+    "copyAndRoundtrip390": true,
+    "classicSemanticStylePictureCopy": true,
+    "fieldOnlyHistory": true
+  }
+}

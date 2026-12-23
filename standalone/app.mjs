@@ -1,5 +1,6 @@
+import {cvPersonFieldIds,letterFieldIds,cvRowFieldId,editFieldTypography,mountFieldTypography} from "./field-typography.mjs";
 import {paintAuthoredBlock} from "./authored-cover.mjs";
-import {mountFreeElementInspector} from "./free-element-inspector.mjs";
+import {mountFreeElementInspector,openCoverCopyDialog} from "./free-element-inspector.mjs";
 import {applyDossierFont,coverScalePercent,coverScaleFromPercent} from "./dossier-font.mjs";
 import {PDF_META_FIELDS,automaticCoverPdfMeta,dossierPdfMeta} from "./cover-pdf-meta.mjs";
 import {restoreDocumentHistory} from "./dossier-history.mjs";
@@ -258,7 +259,7 @@ function activateStored(record) {
   dismissRecovery();
   ++loadRevision;++saveSequence;activeId=record?.id??null;activeSession=record?{id:record.id,revision:record.revision}:null;
   project=record?.project??null;unsaved=false;setSaveState("saved");
-  lastCoverModel=null;render();editorView.resetPosition();
+  lastCoverModel=null;clearFreeSelections();render();editorView.resetPosition();
   const part=editorView.matchHash();
   if(part&&!Object.hasOwn(project??{},part))editorView.show(null);
   else if(part&&!workArea.dataset.editorPart)focusPart(part);
@@ -268,7 +269,7 @@ async function createStored(next,message,part) {
   parseProject(JSON.stringify(next));
   if(!dossierStore){
     ++loadRevision;
-    saveLocal(next,message);render();editorView.resetPosition();
+    saveLocal(next,message);clearFreeSelections();render();editorView.resetPosition();
     if(part)focusPart(part);
     return;
   }
@@ -311,6 +312,7 @@ function syncCoverFormHints() {
 }
 function saveLocal(next, message, historyOptions={}) {
   project = next;
+  for(const button of documents.querySelectorAll("[data-cover-copy-fill]"))button.hidden=!project.cover?.customs?.length;
   syncCoverFormHints();syncLetterFormHints();
   const sequence=++saveSequence,notice=announcementVersion;
   if(!dossierStore) {
@@ -378,7 +380,7 @@ function renderCvList(key, label, fields, refreshRubrics) {
   options.className="cv-rubric-options";
   details.append(summary,options,list);
   const rubric=()=>cvRubrics(project).find(r=>r.key===key);
-  const apply=(action)=>{try{saveLocal(editCvRubric(project,key,action),"Änderung im Browser gespeichert.");refreshPreview();return true;}catch(error){announce(error.message);return false;}};
+  const apply=(action,el)=>{try{const next=editCvRubric(project,key,action);saveLocal(el?updateTypographyValue(next,"cv",el):next,"Änderung im Browser gespeichert.");refreshPreview();return true;}catch(error){announce(error.message);return false;}};
   const btn=(caption,action,rerender=false)=>{
     const b=document.createElement("button");b.type="button";b.textContent=caption;
     b.dataset.rubricAction=action.type+":"+(action.direction??0);
@@ -392,8 +394,8 @@ function renderCvList(key, label, fields, refreshRubrics) {
   function drawOptions(){
     const r=rubric();if(!r)return;
     options.replaceChildren();
-    const title=document.createElement("input"),label=document.createElement("label");title.value=r.title;title.setAttribute("aria-label","Rubriktitel "+r.title);label.textContent="Rubriktitel";label.append(title);options.append(label);
-    title.addEventListener("input",()=>{if(apply({type:"title",value:title.value}))summary.textContent=(title.value||label.textContent)+` (${rubric().rows.length})`;});
+    const title=document.createElement("input"),label=document.createElement("label");title.value=r.title;title.dataset.dossierFieldId="cv.section."+key+".heading";title.setAttribute("aria-label","Rubriktitel "+r.title);label.textContent="Rubriktitel";label.append(title);options.append(label);
+    title.addEventListener("input",()=>{if(apply({type:"title",value:title.value},title))summary.textContent=(title.value||label.textContent)+` (${rubric().rows.length})`;});
     options.append(btn("Standardtitel",{type:"resetTitle"}),check("Im Lebenslauf anzeigen",!r.hidden,v=>{if(apply({type:"visibility",value:v}))details.dataset.cvHidden=String(!v);}));
     details.dataset.cvHidden=String(r.hidden);
     const pageLayout=project.cv.data.sectionLayouts?.[key]??{};
@@ -480,12 +482,13 @@ function renderCvList(key, label, fields, refreshRubrics) {
         const title = document.createElement("label");
         const control = document.createElement(["beschreibung","kontakt","zusatz"].includes(field) ? "textarea" : "input");
         control.id = `cv-${key}-${index}-${field}`;
+        const semantic=cvRowFieldId(key,row,index,field,project.cv.data);if(semantic)control.dataset.dossierFieldId=semantic;
         title.htmlFor = control.id;
         title.textContent = caption;
         control.value = value ?? "";
         control.addEventListener("input",() => {
           try {
-            saveLocal(editCvRubric(project,key,{type:"edit",index,field,value:control.value}),"Änderung im Browser gespeichert.");
+            saveLocal(updateTypographyValue(editCvRubric(project,key,{type:"edit",index,field,value:control.value}),"cv",control),"Änderung im Browser gespeichert.");
             refreshPreview();
           } catch (error) { announce(error.message); }
         });
@@ -770,9 +773,9 @@ function coverVisibility(key, checked) {
 function renderCoverAttachments(part="cover") {
   const letter=part==="letter";
   const rows=()=>letter?letterAttachments(project):coverAttachments(project);
-  const change=action=>{
+  const change=(action,el)=>{
     if(!letter)return changeCoverDetails(action);
-    try{saveLocal(editLetterAttachments(project,action),"Änderung im Browser gespeichert.");refreshPreview();return true;}
+    try{const next=editLetterAttachments(project,action);saveLocal(el?updateTypographyValue(next,"letter",el):next,"Änderung im Browser gespeichert.");refreshPreview();return true;}
     catch(error){announce(error.message);return false;}
   };
   const list = document.createElement("div");
@@ -842,7 +845,7 @@ function renderCoverAttachments(part="cover") {
       if(letter)field.dataset.dossierFieldId="letter.attachment:"+ids[index];
       label.htmlFor = field.id;
       label.textContent = "Beilage " + (index+1);
-      field.addEventListener("input",()=>change({type:"edit",index,value:field.value}));
+      field.addEventListener("input",()=>change({type:"edit",index,value:field.value},field));
       const actions = document.createElement("div");
       actions.className = "cover-attachment-actions";
       actions.append(button("Nach oben",{type:"move",index,direction:-1},index===0),
@@ -1764,8 +1767,8 @@ function drawDossierChrome(panel,scope,module) {
     // Only geometry and appearance synchronize: Main stores document-specific
     // content in the individual design even when the shared chrome is active.
     const docContent=()=>project[scope]?.design?.chromeContent??{};
-    const patchContent=(patch,reason)=>{
-      const d=project[scope];saveLocal({...project,[scope]:{...d,design:{...d.design,chromeContent:{...docContent(),...patch}}}},"Änderung im Browser gespeichert.",reason?{historyReason:reason}:{});
+    const patchContent=(patch,reason,input)=>{
+      const d=project[scope];const next={...project,[scope]:{...d,design:{...d.design,chromeContent:{...docContent(),...patch}}}};saveLocal(input?updateTypographyValue(next,scope,input):next,"Änderung im Browser gespeichert.",reason?{historyReason:reason}:{});
       refreshPreview();refreshLetterTypeControls();
     };
     for(const [area,caption] of [["header","Inhalt im Header"],["footer","Inhalt im Footer"]]){
@@ -1777,9 +1780,9 @@ function drawDossierChrome(panel,scope,module) {
         if(content[enabled]!==true)continue;
         const input=document.createElement(kind==="Title"?"input":"textarea");
         if(kind==="Title")input.type="text";else input.rows=2;
-        input.id=scope+"-chrome-"+id;input.setAttribute("aria-label",caption+": "+(kind==="Title"?"Titel":"Eigener Text"));input.maxLength=kind==="Title"?120:240;
+        input.id=scope+"-chrome-"+id;input.dataset.dossierFieldId=scope+"."+area+"."+kind.toLowerCase();input.setAttribute("aria-label",caption+": "+(kind==="Title"?"Titel":"Eigener Text"));input.maxLength=kind==="Title"?120:240;
         input.placeholder=kind==="Text"?(area==="header"?"z. B. Bewerbung als Informatiker/in EFZ":"z. B. Referenzen gerne auf Anfrage"):(scope==="cv"?project.cv.data.titel?.trim()||"Lebenslauf":"Motivationsschreiben");
-        input.value=content[key]??"";input.addEventListener("input",()=>patchContent({[key]:input.value}));section.append(input);
+        input.value=content[key]??"";input.addEventListener("input",()=>patchContent({[key]:input.value},undefined,input));section.append(input);
       }
     }
     const textHint=document.createElement("small");textHint.className="muted";textHint.textContent="Text gilt nur für dieses Dokument. Die Sync-Option synchronisiert weiterhin nur Darstellung und Geometrie.";block.append(textHint);
@@ -1881,9 +1884,12 @@ function drawLetterDesign(panel) {
 
 // Selection and Undo are transient editor state, never part of the portable dossier.
 const freeSelections={cover:null,cv:null,letter:null},freeUndo={};
+function clearFreeSelections(){for(const scope of ["cover","cv","letter"]){freeSelections[scope]=null;delete freeUndo[scope];}}
 function chooseFreeElement(scope,id){
   freeSelections[scope]=id;editorView.selectFreeElement?.(scope,id);
-  document.querySelector("#"+scope+"-element-tools")?.refresh?.();
+  const tools=document.querySelector("#"+scope+"-element-tools");
+  if(id&&tools)tools.parentElement.open=true;
+  tools?.refresh?.();
 }
 async function editFreeElement(scope,action){
   const original=project,revision=loadRevision,module=await originalRenderer();
@@ -1891,7 +1897,7 @@ async function editFreeElement(scope,action){
   try{
     const state=module.standaloneElementSettings(project,scope);
     if(action.type==="undo"){
-      const saved=freeUndo[scope];if(!saved||saved.revision!==loadRevision)return;
+      const saved=freeUndo[scope];if(!saved||saved.revision!==loadRevision||saved.action.template&&saved.action.template!==project.cover?.template)return;
       action=saved.action;delete freeUndo[scope];
     }else if(action.type==="remove"){
       const i=state.fields.findIndex(f=>f.id===action.id),field=state.fields[i];
@@ -1899,6 +1905,8 @@ async function editFreeElement(scope,action){
         const allStyles=scope==="cover"?Object.fromEntries(Object.entries(project.cover.layout??{}).flatMap(([template,styles])=>styles[action.id]?[[template,styles[action.id]]]:[])):undefined;
         const style=scope==="cover"?project.cover.layout?.[project.cover.template]?.[action.id]:scope==="cv"?project.cv.elementStyles?.[action.id]:project.letter.design.freeElements?.styles?.[action.id];
         freeUndo[scope]={revision:loadRevision,action:{type:"restore",field:{...field},index:i,style,allStyles}};
+      }else if(scope==="cover"&&state.blocks.some(b=>b.id===action.id)){
+        freeUndo[scope]={revision:loadRevision,action:{type:"restore-stock",template:project.cover.template,id:action.id,style:project.cover.layout?.[project.cover.template]?.[action.id]}};
       }
     }
     const result=module.editStandaloneElement(project,scope,action);
@@ -1906,14 +1914,22 @@ async function editFreeElement(scope,action){
     refreshPreview();chooseFreeElement(scope,result.id??null);
   }catch(error){announce(error.message);}
 }
+function renderFillCopyButton(scope){
+ const button=document.createElement("button");button.type="button";button.className="design-reset";button.id=scope+"-copy-cover-fill";button.dataset.coverCopyFill="";button.textContent="Freie Elemente vom Titelblatt";button.hidden=!project.cover?.customs?.length;
+ button.addEventListener("click",async()=>{
+  const revision=loadRevision,module=await originalRenderer();if(revision!==loadRevision||!button.isConnected)return;
+  openCoverCopyDialog(scope,button,module.standaloneCoverCopyChoices(project),a=>void editFreeElement(scope,a),scope==="cv"&&!!project.cv.elements?.length&&!project.cv.design.useElements);
+ });
+ return button;
+}
 function drawFreeElementTools(panel,scope,module){
   const root=designCard(panel,"Eigene Elemente",scope+"-element-tools");
-  root.parentElement.open=false;
+  root.parentElement.open=!!freeSelections[scope];
   mountFreeElementInspector(root,{scope,getState:()=>{const state=module.standaloneElementSettings(project,scope);return state?{...state,pageCount:preview.querySelectorAll('[data-document="'+scope+'"]').length}:null;},
     getSelected:()=>freeSelections[scope],choose:id=>chooseFreeElement(scope,id),action:a=>void editFreeElement(scope,a),
     draw:()=>{chooseFreeElement(scope,null);editorView.beginFreeDrawing?.(scope);},
     readImage:async(file,id)=>{const revision=loadRevision,task=readLocalPhoto(file);pendingPhotoReads.add(task);try{const value=await task;return revision===loadRevision&&project?.[scope]?value:null;}finally{pendingPhotoReads.delete(task);}},
-    fontChoices:module.standaloneFontChoices,getUndo:()=>freeUndo[scope]?.revision===loadRevision,announce});
+    fontChoices:module.standaloneFontChoices,getUndo:()=>freeUndo[scope]?.revision===loadRevision&&(!freeUndo[scope]?.action.template||freeUndo[scope].action.template===project.cover?.template),announce,getCopyChoices:()=>module.standaloneCoverCopyChoices(project)});
 }
 function drawCoverDesign(panel) {
   const restoreScroll=captureDesignScroll(panel);
@@ -1969,6 +1985,11 @@ function drawCoverDesign(panel) {
     .catch(()=>{pending.textContent="Gestaltung konnte nicht geladen werden.";});
 }
 
+function updateTypographyValue(next,scope,el){
+  const id=el.dataset.dossierFieldId;if(!id||!["cv","letter"].includes(scope))return next;
+  const existing=Object.values(next.fieldTypography?.[scope]??{}).find(e=>e.fieldId===id);
+  return existing?editFieldTypography(next,scope,{...existing,value:el.value},existing.style):next;
+}
 function render() {
   documents.replaceChildren();refreshLetterTransfer=()=>{};
   refreshPreview();
@@ -2006,7 +2027,7 @@ function render() {
       card.append(summary,body);
       groups[key]=body;
       section.append(card);
-      if(letterGrouped&&key==="brief")section.append(renderLetterTransfer());
+      if(letterGrouped&&key==="brief")section.append(renderLetterTransfer(),renderFillCopyButton("letter"));
     }
     if (grouped) {
       groups.application.append(renderCoverTransfer());
@@ -2039,6 +2060,8 @@ function render() {
       const isBody = part === "letter" && path[0] === "text";
       const field = document.createElement(isBody ? "textarea" : "input");
       field.id = [part,...path].join("-");
+      const semantic=part==="cv"?(path[0]==="titel"?"cv.documentTitle":cvPersonFieldIds[path.at(-1)]):part==="letter"?letterFieldIds[path[0]]:null;
+      if(semantic)field.dataset.dossierFieldId=semantic;
       if (part==="cover") field.placeholder=({beruf:"z. B. Kaufmann/-frau EFZ",kicker:"Bewerbung um eine Lehrstelle als",eyebrow:"Vorgabe der Vorlage",lehrbeginn:"August 2027",betriebAdresse:"Strasse, PLZ Ort"})[path[0]]??"";
       if(part==="cover"&&path[0]==="beruf"){
         const suggestions=document.createElement("datalist");suggestions.id="lehrberufe";field.setAttribute("list",suggestions.id);
@@ -2086,14 +2109,14 @@ function render() {
         }
       }
       field.addEventListener("input", () => {
-        try { saveLocal(setText(project,part,path,field.value),"Änderung im Browser gespeichert."); refreshPreview(); }
+        try { saveLocal(updateTypographyValue(setText(project,part,path,field.value),part,field),"Änderung im Browser gespeichert."); refreshPreview(); }
         catch (error) { announce(error.message); }
       });
     }
     if (part === "cover" || (part === "cv" && project.cv.data.person && typeof project.cv.data.person === "object" && !Array.isArray(project.cv.data.person))) {
       (grouped||cvGrouped?groups.photo:section).append(renderPhotoPicker(part));
     }
-    if (part === "cv") section.append(renderCvTransfer(),renderCvRubrics());
+    if (part === "cv") section.append(renderCvTransfer(),renderFillCopyButton("cv"),renderCvRubrics());
     if (grouped) wrapDesignEditor(section,heading,part,drawCoverDesign);
     if (cvGrouped) wrapDesignEditor(section,heading,part,drawCvDesign);
     if (part==="letter") {wrapDesignEditor(section,heading,part,drawLetterDesign);mountLetterContextTypography(groups,section);}
@@ -2658,7 +2681,12 @@ const editorView=connectEditorView({preview,workArea,theme,onPart:openPart,
     if(original!==project||revision!==loadRevision||workArea.dataset.editorPart!=="letter")return;
     try{const next=module.editStandaloneLetterImage(project,{type:"geometry",id,patch});saveLocal(next,"Bildposition im Browser gespeichert.",{historyReason:"Vor Bildposition"});refreshPreview();document.querySelector("#letter-image-tools")?.syncLetterImageTools?.();}
     catch(error){announce(error.message);}
-  },onFreeElementSelect:chooseFreeElement,onFreeElementGeometry:(scope,id,style)=>{void editFreeElement(scope,{type:"patch",id,style});},onFreeElementDraw:(scope,points,page)=>{void editFreeElement(scope,{type:"add",kind:"path",points,page});}});
+  },onFreeElementSelect:chooseFreeElement,onFreeElementInspect:async(scope,id)=>{
+    chooseFreeElement(scope,id);const section=documents.querySelector('[data-editor-part="'+scope+'"]'),tab=section?.querySelector('[data-editor-area-tab="design"]');
+    if(tab?.getAttribute("aria-selected")!=="true")tab?.click();
+    await originalRenderer();await Promise.resolve();
+    const tools=document.querySelector("#"+scope+"-element-tools");if(!tools)return;tools.parentElement.open=true;tools.refresh?.();tools.scrollIntoView({block:"nearest",inline:"nearest"});tools.querySelector(".free-inspector-heading button")?.focus({preventScroll:true});
+  },onFreeElementGeometry:(scope,id,style)=>{void editFreeElement(scope,{type:"patch",id,style});},onFreeElementDraw:(scope,points,page)=>{void editFreeElement(scope,{type:"add",kind:"path",points,page});}});
 connectHomeStack(document.querySelector("[data-dossier-sheet-stack]"),preview,openPart);
 ready=(async()=>{
   let legacy=null,legacyError=null,legacyRaw=null,hasMigrated=false;
@@ -2730,3 +2758,5 @@ ready=(async()=>{
   render();
 })();
 ready.then(()=>{const initial=editorView.matchHash();if(initial&&recoveryPanel.hidden)openPart(initial);});
+
+mountFieldTypography({getProject:()=>project,save:saveLocal,refresh:refreshPreview,root:documents});

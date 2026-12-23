@@ -359,7 +359,9 @@ export function paintAuthoredBlock(page,model,block){
     const st = block.style;
     if (st.hidden) return;
     const el = document.createElement("div");
-    if(!model.scope||model.scope==="cover")el.dataset.coverBlock = block.id;
+    if(!model.scope||model.scope==="cover"){
+      el.dataset.coverBlock=block.id;el.dataset.coverKind=block.kind;el.dataset.coverShape=block.shape??"";el.dataset.coverRatioLocked=String(st.lockRatio??(["photo","image"].includes(block.kind)||block.shape==="circle"));
+    }
     if(block.custom){el.dataset.freeElement=block.id;el.dataset.freeKind=block.kind;el.dataset.freeShape=block.shape??"";el.dataset.freeRatioLocked=String(st.lockRatio??(block.kind==="image"||block.shape==="circle"));}
     const layer = block.custom ? (st.layer === "back" ? 1 : 7) : 5;
     Object.assign(el.style,{
@@ -491,6 +493,7 @@ export function paintAuthoredBlock(page,model,block){
         for (const segment of line) {
           const span = document.createElement("span");
           span.textContent = segment.t;
+          if(block.custom&&st.underline)span.style.textDecoration="underline";
           if (segment.color) span.style.color = segment.color;
           if (segment.weight) span.style.fontWeight = segment.weight;
           text.append(span);

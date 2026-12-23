@@ -10,7 +10,7 @@ function stateFor(model,part){
   if(part==="letter"&&document.data)delete document.data.images;
   const effectiveChrome=part!=="cover" && model.chrome
     ? model.chrome.sync!==false ? model.chrome.shared : model.chrome[part] : undefined;
-  return {document,...(own(model.pageMargins,part)?{margins:structuredClone(model.pageMargins[part])}:{}),
+  return {document,...(part!=="cover"?{fieldTypography:structuredClone(model.fieldTypography?.[part]??{})}:{}),...(own(model.pageMargins,part)?{margins:structuredClone(model.pageMargins[part])}:{}),
     ...(effectiveChrome?{chrome:{version:1,scope:part,options:structuredClone(effectiveChrome)}}:
        own(model.chrome,part)?{chrome:structuredClone(model.chrome[part])}:{})};
 }
@@ -31,7 +31,7 @@ function category(part,paths){
     const names={vorname:"Vorname",nachname:"Nachname",adresse:"Adresse",plzOrt:"PLZ und Ort",telefon:"Telefonnummer",email:"E-Mail",geburtsdatum:"Geburtsdatum",geburtsort:"Geburtsort",heimatort:"Heimatort",nationalitaet:"Nationalität",untertitel:"Untertitel",beruf:"Berufsbezeichnung",lehrbetrieb:"Lehrbetrieb",empfaengerFirma:"Lehrbetrieb",betreff:"Betreff",template:"Vorlage",font:"Schriftart",fontOverride:"Schriftart",fontScale:"Schriftgrösse",titleScale:"Schriftgrösse",bodyFontSizePt:"Schriftgrösse"};
     if(names[field])return "Vor Änderung: "+names[field];
   }
-  if(paths.some(p=>/^(?:document\.(?:design|template|layout|colors|font)|chrome|margins)/.test(p)))return "Gestaltung";
+  if(paths.some(p=>/^(?:document\.(?:design|template|layout|colors|font)|chrome|margins|fieldTypography)/.test(p)))return "Gestaltung";
   if(part==="letter"&&paths.some(p=>/document\.data\.(?:text|richTextHtml|importedBody|bodyMode|anrede|gruss|unterschrift)/.test(p)))return "Brieftext";
   if(paths.some(p=>/\.(?:beruf|betreff)(?:\.|$)/.test(p)))return "Berufsbezeichnung / Betreff";
   if(paths.some(p=>/\.(?:lehrbetrieb|empfaengerFirma|ansprechperson|empfaengerName|betriebAdresse|empfaengerAdresse)/.test(p)))return "Lehrbetrieb";
@@ -66,6 +66,12 @@ export function restoreDocumentHistory(project,part,state){
   if(part==="cv")transfer(document.data?.person,current.data?.person,"foto");
   if(part==="letter")transfer(document.data,current.data,"images");
   const next={...project,[part]:document};
+  // Old history entries did not capture this sidecar; preserve it instead of
+  // interpreting the absence as a request to clear all field formatting.
+  // Newly recorded entries own exactly this document's bucket, even if empty.
+  if(part!=="cover"&&own(state,"fieldTypography")){
+    next.fieldTypography={version:1,cv:{},letter:{},...project.fieldTypography,[part]:structuredClone(state.fieldTypography??{})};
+  }
   for(const [root,key] of [["pageMargins","margins"],["chrome","chrome"]]){
     if(root==="chrome" && part!=="cover" && state.chrome?.version===1 && state.chrome.scope===part &&
       state.chrome.options && project.chrome){
