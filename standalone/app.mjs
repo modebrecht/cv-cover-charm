@@ -995,6 +995,7 @@ function drawPalette(panel,part,module) {
     for(const [button,preset] of presetButtons)button.setAttribute("aria-pressed",String(isActive(model.colors,preset)));
     if(part==="cv")panel.querySelector("#cv-document-colors")?.dispatchEvent(new Event("cv-palette-change"));
     if(part==="cover")panel.querySelector("#cover-document-colors")?.dispatchEvent(new Event("cover-palette-change"));
+    if(part==="letter")panel.querySelector("#letter-document-colors")?.dispatchEvent(new Event("letter-palette-change"));
   }
   if(palettes.length){
     const heading=document.createElement("h3");heading.className="palette-heading";heading.textContent="Farbsets";
@@ -1307,6 +1308,46 @@ function drawCvDesign(panel,restoreTemplateFocus=false) {
     toggle("cv-design-rule","Rubrikenlinien anzeigen",design.headingRule!=="none","headingRule",value=>value?"full":"none");
 }
 
+function drawLetterDocumentColors(panel,module) {
+  const card=designCard(panel,"Dokumentfarben","letter-document-colors");card.parentElement.open=false;
+  const controls=[],valid=v=>typeof v==="string"&&/^#[0-9a-f]{6}$/i.test(v);
+  const contrast=document.createElement("p");contrast.className="muted";contrast.setAttribute("role","status");contrast.textContent="Wenig Kontrast zum Seitenhintergrund – der Text könnte schwer lesbar sein.";
+  const change=(key,value)=>{
+    const letter=project.letter;saveLocal({...project,letter:{...letter,design:{...letter.design,[key]:value??null}}},"Änderung im Browser gespeichert.");
+    refreshPreview();sync();
+  };
+  function sync(){
+    const model=module.modernAuthoredLetter(project),d=project.letter.design;
+    for(const {key,picker,auto,output,hex} of controls){
+      const v=d[key]??(key==="paperColor"?model?.paper:model?.palette?.ink);
+      picker.value=valid(v)?v:"#111111";auto.disabled=!d[key];output.textContent=d[key]?picker.value:"Automatisch";
+      if(hex&&document.activeElement!==hex)hex.value=picker.value.toUpperCase();
+    }
+    contrast.hidden=!d.textColor||!model||module.standaloneReadable(model.palette.ink,model.paper);
+  }
+  for(const [key,labelText] of [["paperColor","Seitenhintergrund"],["textColor","Textfarbe"]]){
+    const label=document.createElement("label"),row=document.createElement("div"),picker=document.createElement("input"),auto=document.createElement("button"),output=document.createElement("span");
+    row.className="cv-typography-color";picker.type="color";picker.id="letter-document-color-"+key;label.htmlFor=picker.id;label.textContent=labelText;
+    auto.type="button";auto.textContent="Automatisch";auto.addEventListener("click",()=>change(key,null));picker.addEventListener("input",()=>change(key,picker.value));
+    row.append(picker,auto);card.append(label,row);
+    let hex;
+    if(key==="textColor"){hex=document.createElement("input");hex.type="text";hex.spellcheck=false;hex.setAttribute("aria-label","Textfarbe des Motivationsschreibens als Hex-Code");hex.addEventListener("input",()=>{const v=hex.value.trim();const c=v.startsWith("#")?v:"#"+v;if(valid(c))change(key,c.toLowerCase());});hex.addEventListener("blur",()=>hex.value=picker.value.toUpperCase());card.append(hex);}
+    output.className="muted";card.append(output);controls.push({key,picker,auto,output,hex});
+  }
+  const help=document.createElement("p");help.className="muted";help.textContent="Papier und normaler Text sind unabhängig vom Farbset. Datum und Zierformen behalten ihre eigene Farbe.";card.append(help,contrast);
+  card.addEventListener("letter-palette-change",sync);sync();
+}
+function drawLetterMotif(panel) {
+  const container=panel.querySelector("#letter-template-options");if(!container)return;
+  const div=document.createElement("div");div.className="cv-motif-control";
+  const input=document.createElement("input"),label=document.createElement("label"),reset=document.createElement("button"),hint=document.createElement("small");
+  input.type="range";input.id="letter-motif-opacity";input.min=0;input.max=100;input.step=1;input.value=Math.round((project.letter.design.bgOpacity??.25)*100);
+  label.htmlFor=input.id;reset.type="button";reset.textContent="25 % (Standard)";hint.textContent="Nur Zierformen; feste Farbflächen bleiben sichtbar.";
+  const sync=()=>label.textContent="Hintergrundmotiv "+input.value+" % sichtbar";sync();
+  const change=()=>{const letter=project.letter;saveLocal({...project,letter:{...letter,design:{...letter.design,bgOpacity:Number(input.value)/100}}},"Änderung im Browser gespeichert.");refreshPreview();sync();};
+  input.addEventListener("input",change);reset.addEventListener("click",()=>{input.value=25;change();});div.append(label,input,reset,hint);container.append(div);
+}
+
 function drawLetterDesign(panel) {
   const restoreScroll=captureDesignScroll(panel);
   const letter=project.letter;
@@ -1321,7 +1362,9 @@ function drawLetterDesign(panel) {
       refreshPreview();
       drawLetterDesign(panel);
     });
+    drawLetterMotif(panel);
     drawPalette(panel,"letter",module);
+    drawLetterDocumentColors(panel,module);
     drawTypography(panel,"letter",module,drawLetterDesign);
     restoreScroll();
   }).catch(()=>{pending.textContent="Gestaltung konnte nicht geladen werden.";});
