@@ -9,8 +9,15 @@ export function paginateModernLetter(page, limit) {
   if (fits(page,limit)) return [page];
   const original = page.querySelector('[data-letter-region="text"]');
   const body = bodyOf(page);
-  if (!original || !body || original.querySelector("img") ||
+  if (!original || !body ||
       [...body.childNodes].some(node => node.nodeType !== 1 && node.textContent.trim()))
+    throw new Error("Dieses Brieflayout lässt sich nicht automatisch aufteilen. Nutze «Drucken».");
+  // Images placed before the body are owned by the opening page. A
+  // continuation contains only the remaining paragraphs and final tail.
+  // Refuse arbitrary inline/nested images rather than duplicating or clipping.
+  const pictures = [...original.querySelectorAll("img")];
+  if (pictures.some(img => img.parentElement !== original ||
+      !["left","right"].includes(getComputedStyle(img).float)))
     throw new Error("Dieses Brieflayout lässt sich nicht automatisch aufteilen. Nutze «Drucken».");
   const paragraphs = [...body.children];
   if (!paragraphs.length) throw new Error("Der Briefkopf ist zu hoch für eine A4-Seite.");
@@ -23,6 +30,8 @@ export function paginateModernLetter(page, limit) {
   const pages = [page];
   body.replaceChildren();
   tail.forEach(node=>node.remove());
+  if (!fits(page,limit))
+    throw new Error("Der Briefkopf oder das Bild ist zu hoch für eine A4-Seite. Nutze «Drucken».");
   const next = () => {
     if (pages.length === CV_PAGE_LIMIT)
       throw new Error("Das Dokument überschreitet das Limit von fünf Seiten. Nutze «Drucken».");
@@ -31,12 +40,19 @@ export function paginateModernLetter(page, limit) {
     pages.push(created);
     return created;
   };
-  for (const [i,paragraph] of paragraphs.entries()) {
-    const nodes = i === paragraphs.length - 1 ? [paragraph,...tail] : [paragraph];
+  const last = paragraphs.at(-1), prior = paragraphs.at(-2);
+  const groupedTail = pictures.length && body.dataset.letterUnified==="true" && prior && last &&
+    [prior,last].every(n=>n.textContent.trim() && n.textContent.trim().length<=100);
+  const chunks = groupedTail
+    ? [...paragraphs.slice(0,-2).map(p=>[p]),[prior,last]]
+    : paragraphs.map(p=>[p]);
+  for (const [i,chunk] of chunks.entries()) {
+    const isLast=i===chunks.length-1;
+    const nodes = isLast ? [...chunk,...tail] : chunk;
     const place = on => {
       const region = on.querySelector('[data-letter-region="text"]');
-      bodyOf(on).append(paragraph);
-      if (nodes.length>1) region.append(...tail);
+      bodyOf(on).append(...chunk);
+      if (isLast) region.append(...tail);
     };
     let current = pages.at(-1);
     place(current);

@@ -1252,6 +1252,12 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     !Object.keys(source.settings.fieldStyles??{}).some(id=>id.startsWith("letter."));
   if (modernPlainUnified && letter) {
     const part=model.letter;
+    if(letter.images.length && letter.complete) {
+      const bodies=walkBlocks(part.blocks).filter((p):p is Paragraph=>p.kind==="paragraph"&&p.id.startsWith("letter.body.paragraph:"));
+      const tail=bodies.slice(-2);
+      if(tail.length===2 && tail.every(p=>{const t=p.runs.map(r=>r.text).join("").trim();return t&&t.length<=100;}))
+        for(const p of tail)p.keepNext=true;
+    }
     for (const p of walkBlocks(part.blocks)) {
       if(p.kind!=="paragraph")continue;
       if(p.id.startsWith("letter.body.paragraph:")) {

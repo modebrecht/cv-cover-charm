@@ -389,6 +389,7 @@ export function paintAuthoredLetter(page,letter) {
   }
   const body=element("div","letter-authored-body");
   body.dataset.letterBlock="body";
+  if(letter.complete)body.dataset.letterUnified="true";
   typography(body,null,fonts,{fontSize:design.bodyFontSizePt ?? 10.5,font:design.bodyFont});
   // The original formatter allowlists elements and attributes. Reapply its
   // normalized inline colors through CSSOM so the strict CSP stays in place.

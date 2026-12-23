@@ -56,9 +56,8 @@
     "Explicit coverPaper and coverInk now render on actual Web/PDF/native DOCX; palette single export has exact RGB 237,242,247 paper"
   ],
   "remaining": [
-    "15pt right image overflows one-page letter; direct PDF currently refuses and offers print. Need actual multipage float layout and export preflight (#286, #287).",
-    "Same custom-position variants on broader styles/long content; real Microsoft Word Desktop acceptance pending.",
-    "Existing alternate contact modes Edel Dark and Mono Luxe: stock reconstructed tests contain deviations already identical on previous release."
+    "Broader preflight/long image variants (free/multiple placements, #284/#286) and actual Word Desktop when available.",
+    "Existing alternate contact modes Edel Dark and Mono Luxe: reconstructed tests contain deviations already identical on previous release."
   ],
   "secondCheckpoint": {
     "variantTextAnchors": {
@@ -166,5 +165,28 @@
         "allThree": true
       }
     }
+  },
+  "thirdCheckpoint": {
+    "15ptRightImageTop60": {
+      "webPages": 4,
+      "pdfPages": 4,
+      "libreOfficeDocxPages": 4,
+      "allThree2mm": [
+        40,
+        40
+      ],
+      "closingAndSignatureOnContinuation": true,
+      "imageOnlyOpening": true
+    },
+    "13.5ptRegression": {
+      "webPages": 3,
+      "pdfPages": 3,
+      "libreOfficeDocxPages": 3,
+      "allThree2mm": [
+        40,
+        40
+      ]
+    },
+    "note": "Opening floated images remain on page one, continuation uses remaining paragraphs, last contiguous short unified lines travel with attachments. Free/nested unsupported images still deliberately refused. Real Word desktop and broader preflight acceptance outstanding."
   }
 }
