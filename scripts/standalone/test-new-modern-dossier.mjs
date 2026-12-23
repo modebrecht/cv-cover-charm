@@ -34,6 +34,7 @@ try {
     "#cover-vorname":"Mira","#cover-nachname":"Testperson","#cover-beruf":"Informatikerin EFZ",
     "#cover-adresse":"Wiesenweg 8","#cover-plzOrt":"4500 Solothurn","#cover-lehrbeginn":"August 2028",
     "#cv-person-vorname":"Mira","#cv-person-nachname":"Testperson","#cv-person-geburtsdatum":"10.02.2011",
+    "#cv-person-geburtsort":"Bern","#cv-person-heimatort":"Solothurn","#cv-person-nationalitaet":"Schweiz",
     "#letter-absenderName":"Mira Testperson","#letter-empfaengerFirma":"Testwerk GmbH",
     "#letter-empfaengerAdresse":"Industrieweg 3","#letter-ort":"Solothurn","#letter-datum":"19.12.2026",
     "#letter-betreff":"Bewerbung Informatik Test",
@@ -106,6 +107,7 @@ try {
   const saved=parseProject(await readFile(output+".json","utf8"));
   assert.equal(saved.letter.data.empfaengerFirma,"Testwerk GmbH");
   assert.equal(saved.cv.data.person.geburtsdatum,"10.02.2011");
+  assert.deepEqual([saved.cv.data.person.geburtsort,saved.cv.data.person.heimatort,saved.cv.data.person.nationalitaet],["Bern","Solothurn","Schweiz"]);
   assert.doesNotMatch(JSON.stringify(saved),noDemo);
   for (const [key,values] of Object.entries(cvRows)) {
     const savedRow=saved.cv.data[key][0];

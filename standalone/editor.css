@@ -159,3 +159,21 @@
   .home-content > #status:is(:empty,.editor-status-quiet) { display:none }
   .home-content > #status { margin:0; color:var(--home-muted-fg); font-size:.75rem }
 }
+
+/* Match the original CV personal-data form: compact paired fields on wide
+   screens, full-width readable controls on a portrait phone. */
+#documents [data-cv-form-group="person"] {
+  display:grid; grid-template-columns:minmax(0,1fr); gap:.3rem .5rem;
+  background:color-mix(in oklab,#cdebf7 13%,var(--color-background));
+}
+#documents [data-cv-form-group="person"] [data-cv-personal-field] { min-width:0 }
+#documents [data-cv-form-group="person"] [data-cv-personal-field] > label { display:block; margin-top:0 }
+#documents [data-cv-form-group="person"] [data-cv-personal-field] > input { width:100%; min-width:0; box-sizing:border-box }
+@media (min-width:640px) {
+  #documents [data-cv-form-group="person"] { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  #documents [data-cv-personal-field]:not([data-cv-personal-field="vorname"],[data-cv-personal-field="nachname"],[data-cv-personal-field="telefon"],[data-cv-personal-field="email"],[data-cv-personal-field="geburtsdatum"],[data-cv-personal-field="geburtsort"],[data-cv-personal-field="nationalitaet"]) { grid-column:1/-1 }
+}
+
+#documents :is([id$="-typography"]) select { width:100%; min-height:2.25rem; margin:.2rem 0 .4rem; border:1px solid var(--color-border); border-radius:.5rem; color:var(--home-fg); background:var(--color-background); padding:.4rem .65rem; font:inherit }
+#documents .design-reset { width:100%; margin:.6rem 0 0; padding:.55rem .75rem; border:1px solid var(--color-border); border-radius:.5rem; background:var(--color-background); color:var(--home-fg); font-weight:500 }
+#documents .design-reset:hover { background:var(--color-accent) }

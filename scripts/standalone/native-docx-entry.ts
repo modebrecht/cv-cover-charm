@@ -2,7 +2,7 @@ import {templateLinearVeilStops} from "../../src/lib/docx-next/template-motifs";
 import { PETROL_COVER_FADE_HEIGHT_MM, petrolCoverGradient } from "../../src/lib/petrol-fade";
 import {color as nativeHex,compositeTextColor} from "../../src/lib/docx-next/colors";
 import {coverInlinePrefixMetrics,measuredInlineCoverLines} from "../../src/lib/docx-next/cover-inline-wrap";
-import {FRAME} from "../../src/default-config";
+import {FRAME,DEFAULTS,FONT} from "../../src/default-config";
 import {COLORFUL,EDGE,HUMAN,STUDIO_3,nextTemplate,registeredAppCoverProfile,registeredAppCvProfile,registeredAppLetterProfile} from "../../src/lib/docx-next/templates";
 import {paintDefaultCompactMasthead,paintOrbitCompactMasthead,paintCoveCompactMasthead,paintCoveCompactFooter,paintGlowCompactMasthead,paintPrismCompactMasthead,paintNeonCompactMasthead} from "../../src/lib/docx-next/compact-masthead";
 import {recommendedHeaderPatchForTemplate,resolveTemplateChromeOptions} from "../../src/lib/template-chrome";
@@ -31,7 +31,7 @@ import {dossierInteriorColors,FRESH_TEMPLATE_REGISTRY} from "../../src/component
 import {defaultCvLayoutForTemplate,normalizeCvSectionGapMm} from "../../src/components/cv/layout";
 import {normalizedCoverLabels,coverTextRole,coverTextPresentation,coverTextPresentationForDocx} from "../../src/components/cover/presentation";
 import {resolveColor} from "../../src/components/cover/layouts";
-import {FONT_STACKS} from "../../src/components/cover/types";
+import {FONT_STACKS,FONT_LABELS} from "../../src/components/cover/types";
 import { composeSourceLetterFlow, sourceLetterFlowInputIssue } from "../../src/lib/docx-next/letter-source-flow";
 import { boundedCoverGradientInkPaper } from "../../src/lib/docx-next/cover-gradient-backdrop";
 import { authoredCoverMeasurementBlocks } from "../../src/lib/docx-next/cover-authored";
@@ -50,7 +50,7 @@ import {
 } from "../../src/lib/dossier-pdf-document";
 import { toDossierSource } from "../../src/lib/docx-next/source-adapter";
 import { normalizeDossierPageMarginsState } from "../../src/lib/dossier-page-margins";
-import { dossierChromeStateFromLegacyLetter, normalizeDossierChromeState, patchDossierChromeState } from "../../src/lib/dossier-chrome";
+import { DEFAULT_DOSSIER_CHROME_STATE,dossierChromeStateFromLegacyLetter, normalizeDossierChromeState, patchDossierChromeState } from "../../src/lib/dossier-chrome";
 import {resolveCvRubricOptions} from "../../src/components/cv/citrus-rubric";
 import { normalizeCvPhotoPlacement } from "../../src/components/cv/photo-place";
 import { normalizeDossierPhotoStyle } from "../../src/lib/dossier-photo";
@@ -124,7 +124,7 @@ async function measureSupportedNativeCover(cover:DossierAppSnapshot["cover"]) {
     (cover.data.showBeilagenOnCover!==false || !["beilagen","beilagenTitel"].includes(block.id)));
   try {
     const fonts=await prepareBriefFontProfile(visible,["studio","sonne","pastell","welle","blockig","freundlich","klassisch","edel","edelDark","serioes","human","warm2","warm3","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3"].includes(cover.template)
-      ? (cover.template==="neon" ? [300,400,500,600,650,700,800] : [400,500,600,650,700,800]) : [400,600,650,700,800],{allowItalic:cover.template==="human" || ["klassisch","edel","edelDark","monoLuxe"].includes(cover.template),fontKey:["klassisch","edel","edelDark","welle","pastell","monoLuxe"].includes(cover.template) && visible.every(b=>b.style.font==="times") ? "times" : cover.template==="freundlich" && visible.every(b=>b.style.font==="freundlich") ? "freundlich" : "sans",allowInlineTitle:["freundlich","warm2","warm3","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","verlauf2","verlauf3"].includes(cover.template)});
+      ? (cover.template==="neon" ? [300,400,500,600,650,700,800] : [400,500,600,650,700,800]) : [400,600,650,700,800],{allowItalic:cover.template==="human" || ["klassisch","edel","edelDark","monoLuxe"].includes(cover.template),fontKey:visible.every(b=>b.style.font==="times") ? "times" : visible.every(b=>b.style.font==="freundlich") ? "freundlich" : "sans",allowInlineTitle:["freundlich","warm2","warm3","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","verlauf2","verlauf3"].includes(cover.template)});
     try {
       fonts.verify();
       const packet=captureCoverTextMetrics(measured,cover.fontScale,fonts.profile);
@@ -3344,6 +3344,45 @@ export const standaloneTemplateChoices = [...new Map([...TEMPLATES,...FRESH_TEMP
   .map(({id,name,description})=>({id,name,description}))
   .sort((a,b)=>a.name.localeCompare(b.name,"de",{sensitivity:"base"}));
 
+// Pure portable equivalents of the Main editor's typography controls and
+// reset actions. Never clear input text, photos, custom-element contents, or
+// the selected template. Keep shared stationery when resetting a single part.
+export const standaloneFontChoices = Object.entries(FONT_LABELS);
+export function resetStandaloneDesign(project:any,part:"cover"|"cv"|"letter") {
+  const current=project[part];
+  if (!current) return project;
+  if (part==="cover") return {...project,cover:{...current,colors:{},layout:{},
+    font:DEFAULTS.DOCUMENT_FONT,fontScale:FONT.DEFAULT_SCALE}};
+  const previousChrome=normalizeDossierChromeState(project.chrome ?? dossierChromeStateFromLegacyLetter(project.letter));
+  const chrome=!previousChrome.sync ? {...previousChrome,[part]:{...DEFAULT_DOSSIER_CHROME_STATE[part]}}
+    : part==="letter" ? {...previousChrome,shared:{...previousChrome.shared,letterRecipientOffsetYMm:0},
+        letter:{...previousChrome.letter,letterRecipientOffsetYMm:0}} : previousChrome;
+  const pageMargins={...project.pageMargins};delete pageMargins[part];
+  const fieldTypography=project.fieldTypography ? {...project.fieldTypography,[part]:{}} : undefined;
+  const shared={...project,chrome,pageMargins,...(fieldTypography?{fieldTypography}:{})};
+  const template=current.design.template;
+  if (part==="cv") {
+    const data={...current.data,person:{...current.data.person},sectionLayouts:{}};
+    delete data.person.nameStyle;delete data.sectionOrder;delete data.referencesSideBySide;
+    const portableState={...current.portableState,layout:standaloneClassicCv(template)?"classic":"modern"};
+    for (const key of ["mirrored","sectionGapMm","continuationTopMarginMm","continuationGapMm","photoStyle","photoPlacement","textAlign"]) delete portableState[key];
+    return {...shared,cv:{...current,data,portableState,elementStyles:{},design:{template,
+      colors:Object.fromEntries(coverTemplateSlots(template).map(s=>[s.key,s.default])),
+      paperColor:null,font:DEFAULTS.DOCUMENT_FONT,bgOpacity:.25,useElements:false,
+      chromeContent:current.design.chromeContent}}};
+  }
+  const data={...current.data,richTextHtml:resetLetterRichTypography(current.data.richTextHtml),
+    importedBody:current.data.importedBody?{...current.data.importedBody,
+      richTextHtml:resetLetterRichTypography(current.data.importedBody.richTextHtml)}:undefined,
+    images:current.data.images?.map((image:any,index:number)=>({...image,side:"right",
+      topMm:Math.min(LETTER_IMAGE_MAX_TOP_MM,LETTER_IMAGE_DEFAULT_TOP_MM+index*(LETTER_IMAGE_DEFAULT_WIDTH_MM+LETTER_IMAGE_DEFAULT_GAP_MM)),
+      widthMm:LETTER_IMAGE_DEFAULT_WIDTH_MM,gapMm:LETTER_IMAGE_DEFAULT_GAP_MM}))};
+  return {...shared,letter:{...current,data,design:{...emptyLetterDesign(),template,
+    colors:defaultLetterColors(template),continuationTopMarginMm:null,
+    chromeContent:current.design.chromeContent,
+    freeElements:current.design.freeElements?{items:current.design.freeElements.items,styles:{}}:undefined}}};
+}
+
 // Use the same saved-project normalization and text measurements as Main.
 // The DOM painter remains independent of React.
 // CSS gradients from Main's studio-rework.css, resolved against dossier colours.
@@ -3596,16 +3635,16 @@ export function modernAuthoredCv(project: Parameters<typeof modernSidebarProbeSn
 
 import {NEON_INTERIOR} from "../../src/lib/neon-interior";
 import {letterPageGeometry,visibleLetterAttachments} from "../../src/components/letter/layout-system";
-import {letterRichHtml} from "../../src/components/letter/rich-text";
+import {letterRichHtml,resetLetterRichTypography} from "../../src/components/letter/rich-text";
 import {usesCompleteLetterFlow} from "../../src/components/letter/complete-body";
 import {normalizeLetterPaperColor,resolveLetterPalette,resolveLetterPaperColor} from "../../src/components/letter/letter-paper";
 import {dossierThemeFor,effectiveDossierFont} from "../../src/lib/dossier-theme";
 import {dossierChromePaletteDefaults,dossierChromePaintSlots} from "../../src/lib/dossier-chrome-colors";
 import {dossierHeaderVisualHeightMmForOptions,dossierFooterVisualHeightMmForOptions,effectiveDossierHeaderModeForOptions,hasReducedContinuationHeader} from "../../src/lib/dossier-chrome";
 import {
-  defaultLetterColors,normalizeLetterMotifOpacity,normalizeLetterSpacingMm,DEFAULT_LETTER_CLOSING_GAP_MM,DEFAULT_LETTER_SIGNATURE_GAP_MM,
+  defaultLetterColors,emptyLetterDesign,normalizeLetterMotifOpacity,normalizeLetterSpacingMm,DEFAULT_LETTER_CLOSING_GAP_MM,DEFAULT_LETTER_SIGNATURE_GAP_MM,
 } from "../../src/components/letter/types";
-import {normalizeLetterImageGeometry} from "../../src/components/letter/letter-image-geometry";
+import {normalizeLetterImageGeometry,LETTER_IMAGE_MAX_TOP_MM,LETTER_IMAGE_DEFAULT_TOP_MM,LETTER_IMAGE_DEFAULT_WIDTH_MM,LETTER_IMAGE_DEFAULT_GAP_MM} from "../../src/components/letter/letter-image-geometry";
 
 /** Reuse Main's palette and chrome recommendation. Only choose layouts supported here. */
 export function switchStandaloneCvTemplate(

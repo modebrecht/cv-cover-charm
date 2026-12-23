@@ -42,8 +42,12 @@ const basicContact=[
 ];
 const schemas = [
   ["cover", "Titelblatt", [["Titelzeile","kicker"],["Lehrberuf","beruf"],["Kopfzeile","eyebrow"],["Lehrbeginn","lehrbeginn"],["Firma","lehrbetrieb"],["Ansprechperson","ansprechperson"],["Adresse","betriebAdresse"],...basicContact]],
-  ["cv", "Lebenslauf", [...basicContact.map(([label,key])=>[label,"person",key]),
-    ["Dokumenttitel","titel"],["Untertitel","person","untertitel"]]],
+  ["cv", "Lebenslauf", [
+    ...basicContact.slice(0,2).map(([label,key])=>[label,"person",key]),
+    ["Zeile unter dem Namen","person","untertitel"],
+    ...basicContact.slice(2).map(([label,key])=>[label,"person",key]),
+    ["Geburtsort","person","geburtsort"],["Heimatort (Schweizer Staatsbürger)","person","heimatort"],
+    ["Nationalität","person","nationalitaet"],["Dokumenttitel","titel"]]],
   ["letter", "Motivationsschreiben", [["Absender","absenderName"],["Absenderadresse","absenderAdresse"],
     ["Absender: PLZ und Ort","absenderPlzOrt"],["Absendertelefon","absenderTelefon"],["Absender-E-Mail","absenderEmail"],
     ["Betrieb","empfaengerFirma"],["Ansprechperson","empfaengerName"],["Empfängeradresse","empfaengerAdresse"],
@@ -486,6 +490,49 @@ function drawTemplateChoices(panel,part,templates,active,choose) {
   choices.append(scope);
 }
 
+// Show the same typography keys as the Main editors; all values are saved
+// into the ordinary v1 dossier, not in a Standalone-only preference store.
+function drawTypography(panel,part,module,redraw) {
+  const card=designCard(panel,"Schrift und Grösse",part+"-typography");
+  const obj=part==="cover"?project.cover:project[part].design;
+  const patch=values=>{
+    const current=project[part];
+    saveLocal({...project,[part]:part==="cover"?{...current,...values}:{...current,design:{...current.design,...values}}},"Änderung im Browser gespeichert.");
+    refreshPreview();
+  };
+  const select=document.createElement("select");select.id=part+"-design-font";
+  const fontValue=part==="letter"?(obj.template==="brief"?obj.font:obj.fontOverride):obj.font;
+  for (const [value,text] of [["","Vorlagenschrift"],...module.standaloneFontChoices]) {
+    const option=document.createElement("option");option.value=value;option.textContent=text;select.append(option);
+  }
+  select.value=fontValue??"";
+  const label=document.createElement("label");label.htmlFor=select.id;label.textContent="Schriftart";
+  card.append(label,select);
+  select.addEventListener("change",()=>{
+    const font=select.value||null;
+    patch(part==="letter"?{font:font??"freundlich",fontOverride:obj.template==="brief"?null:font}:{font});
+  });
+  const widths=part==="cover"?[["fontScale","Schriftgrösse gesamt",.8,3,.05,1.2]]
+    :part==="cv"?[["titleScale","Name",.75,1.35,.05,1],["headingScale","Rubriken",.75,1.35,.05,1],["bodyScale","Fliesstext",.75,1.35,.05,1]]
+    :[["bodyFontSizePt","Fliesstext (pt)",5,30,.5,10.5]];
+  for (const [key,text,min,max,step,fallback] of widths) {
+    const input=document.createElement("input");input.type="number";input.id=part+"-design-"+key;
+    input.min=min;input.max=max;input.step=step;input.value=obj[key]??fallback;
+    const caption=document.createElement("label");caption.htmlFor=input.id;caption.textContent=text;card.append(caption,input);
+    input.addEventListener("change",()=>{
+      if(!input.value||!input.checkValidity()) { input.value=(part==="cover"?project.cover:project[part].design)[key]??fallback;return; }
+      patch({[key]:Number(input.value)});
+    });
+  }
+  const reset=document.createElement("button");reset.type="button";reset.className="design-reset";
+  reset.textContent="Gestaltung zurücksetzen";
+  reset.addEventListener("click",()=>{
+    const next=module.resetStandaloneDesign(project,part);
+    saveLocal(next,"Gestaltung zurückgesetzt. Eingaben bleiben erhalten.");
+    lastCoverModel=null;refreshPreview();redraw(panel);
+  });
+  card.append(reset);
+}
 function drawCvDesign(panel,restoreTemplateFocus=false) {
   panel.replaceChildren();
   const templates=document.createElement("div");
@@ -510,6 +557,7 @@ function drawCvDesign(panel,restoreTemplateFocus=false) {
     error.hidden=true;
     error.textContent="Dieses gespeicherte Layout lässt sich noch nicht auf die gewählte Vorlage umstellen. Dein Lebenslauf bleibt unverändert.";
     templates.append(error);
+    drawTypography(panel,"cv",module,drawCvDesign);
   }).catch(()=>{templates.textContent="Vorlagen konnten nicht geladen werden.";});
   const layout=designCard(panel,"Layout","cv-layout-options");
   function toggle(id,text,checked,key,convert) {
@@ -548,6 +596,7 @@ function drawLetterDesign(panel) {
       refreshPreview();
       drawLetterDesign(panel);
     });
+    drawTypography(panel,"letter",module,drawLetterDesign);
   }).catch(()=>{pending.textContent="Gestaltung konnte nicht geladen werden.";});
 }
 
@@ -556,7 +605,7 @@ function drawCoverDesign(panel) {
   pending.textContent="Gestaltung wird geladen …";
   panel.replaceChildren(pending);
   const cover=project.cover;
-  const mount=model=>{
+  const mount=(model,module)=>{
     if (!panel.isConnected || project.cover.template!==cover.template) return;
     const controls=model?.designControls;
     if (!controls) { pending.textContent="Gestaltung konnte nicht geladen werden."; return; }
@@ -608,10 +657,10 @@ function drawCoverDesign(panel) {
       updateCover({colors:{...all,[cover.template]:saved}});
     });
     colors.append(restore);
+    drawTypography(panel,"cover",module,drawCoverDesign);
 
   };
-  if (lastCoverModel?.template===cover.template) mount(lastCoverModel);
-  else originalRenderer().then(module=>mount(module.modernAuthoredCover(cover)))
+  originalRenderer().then(module=>mount(lastCoverModel?.template===cover.template?lastCoverModel:module.modernAuthoredCover(cover),module))
     .catch(()=>{pending.textContent="Gestaltung konnte nicht geladen werden.";});
 }
 
@@ -672,7 +721,13 @@ function render() {
       const caption = document.createElement("label");
       caption.htmlFor = field.id;
       caption.textContent = label;
-      fieldHost(path[0]).append(caption,field);
+      if (cvGrouped) {
+        const cell=document.createElement("div");
+        cell.dataset.cvPersonalField=path.at(-1);
+        cell.append(caption,field);
+        if (path.at(-1)==="untertitel") field.placeholder="z. B. Schülerin, 3. Sekundarklasse";
+        fieldHost(path[0]).append(cell);
+      } else fieldHost(path[0]).append(caption,field);
       if (isBody && (parent.richTextHtml || parent.importedBody || parent.bodyMode === "imported-unified-v1")) {
         field.readOnly = true;
         const warning = document.createElement("small");
