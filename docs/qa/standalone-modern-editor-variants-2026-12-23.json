@@ -56,9 +56,115 @@
     "Explicit coverPaper and coverInk now render on actual Web/PDF/native DOCX; palette single export has exact RGB 237,242,247 paper"
   ],
   "remaining": [
-    "Modern default cover divider, title stroke/heading tracking and native text position differences",
-    "Modern contact sidebar paint and headings in noncanonical custom dossiers",
-    "Placed image wraps differently in Word from browser; page count and image retained, but visual anchor acceptance still open",
-    "Full 38x2 standard 2mm regression plus fresh/varied-size/placed-image matrix, real Word desktop acceptance not yet performed"
-  ]
+    "15pt right image overflows one-page letter; direct PDF currently refuses and offers print. Need actual multipage float layout and export preflight (#286, #287).",
+    "Same custom-position variants on broader styles/long content; real Microsoft Word Desktop acceptance pending.",
+    "Existing alternate contact modes Edel Dark and Mono Luxe: stock reconstructed tests contain deviations already identical on previous release."
+  ],
+  "secondCheckpoint": {
+    "variantTextAnchors": {
+      "default": {
+        "web_pdf": [
+          40,
+          40
+        ],
+        "web_docx": [
+          40,
+          40
+        ],
+        "pdf_docx": [
+          40,
+          40
+        ]
+      },
+      "custom": {
+        "web_pdf": [
+          40,
+          40
+        ],
+        "web_docx": [
+          40,
+          40
+        ],
+        "pdf_docx": [
+          40,
+          40
+        ]
+      }
+    },
+    "pdfDocxCustomLetterImageEdgeMaxMm": 1.764,
+    "pdfDocxCustomLetterAnchorMaxMm": 1.703,
+    "extraVariants": {
+      "11pt-left-image-top8": {
+        "pdfPages": 3,
+        "docxPages": 3
+      },
+      "12pt-right-image-top30": {
+        "pdfPages": 3,
+        "docxPages": 3
+      },
+      "13.5pt-no-image": {
+        "pdfPages": 3,
+        "docxPages": 3
+      },
+      "15pt-right-image-top60": {
+        "directPdfBlocked": true,
+        "message": "PDF-Direktdownload: Dieses Brieflayout lässt sich nicht automatisch aufteilen. Nutze «Drucken».",
+        "note": "Requires multi-page image-letter pagination/preflight follow-up."
+      }
+    },
+    "standardRegression": {
+      "compact": {
+        "dossiersSamePage": [
+          38,
+          38
+        ],
+        "web_pdf": [
+          1938,
+          1938
+        ],
+        "web_docx": [
+          1938,
+          1938
+        ],
+        "pdf_docx": [
+          1938,
+          1938
+        ]
+      },
+      "contact": {
+        "dossiersSamePage": [
+          38,
+          38
+        ],
+        "web_pdf": [
+          1938,
+          1938
+        ],
+        "web_docx": [
+          1921,
+          1938
+        ],
+        "pdf_docx": [
+          1920,
+          1938
+        ],
+        "exactFailuresUnchangedVsPreviousRelease": [
+          "edelDark",
+          "monoLuxe"
+        ],
+        "note": "Actual counterfactual baseline of the two failures gives identical per-anchor rows. Stock header gap 12mm; nonstock 4mm contact case is not the canonical test."
+      },
+      "modernRerunAfterFinalOpticalFix": {
+        "compact": [
+          51,
+          51
+        ],
+        "contact": [
+          51,
+          51
+        ],
+        "allThree": true
+      }
+    }
+  }
 }

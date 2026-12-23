@@ -873,6 +873,11 @@ export function validateDossierDocModel(model: DossierDocModel): void {
               block.leftInsetMm < 0 ||
               block.leftInsetMm + block.widthMm >
                 part.page.widthMm - part.page.margins.left - part.page.margins.right)) ||
+          (block.letterWrapTopMm !== undefined &&
+            (part.id !== "letter" || !block.id.startsWith("letter.image:") ||
+              !["left","right"].includes(block.placement) ||
+              !Number.isFinite(block.letterWrapTopMm) || block.letterWrapTopMm < 0 ||
+              block.letterWrapTopMm > 150)) ||
           (block.verticalWrapGapMm !== undefined &&
             (part.id !== "cv" ||
               block.id !== "cv.person.photo" ||

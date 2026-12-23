@@ -425,7 +425,7 @@ export async function renderDossierDocx(
     const extent = `<wp:extent cx="${cx}" cy="${cy}"/><wp:effectExtent l="${paintExtent}" t="${paintExtent}" r="${paintExtent}" b="${paintExtent}"/>`;
     const properties = `<wp:docPr id="${id}" name="${xml(value.id)}" descr="${xml(value.alt)}"/><wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr>`;
     const verticalGapMm = value.verticalWrapGapMm ?? value.gapMm;
-    const distances = `distT="${emu(verticalGapMm)}" distB="${emu(verticalGapMm)}" distL="${emu(value.gapMm)}" distR="${emu(value.gapMm)}"`;
+    const distances = `distT="${emu(value.letterWrapTopMm ?? verticalGapMm)}" distB="${emu(verticalGapMm)}" distL="${emu(value.gapMm)}" distR="${emu(value.gapMm)}"`;
     let drawing: string;
     if (value.placement === "inline")
       drawing = `<wp:inline ${distances}>${extent}${properties}${graphic}</wp:inline>`;

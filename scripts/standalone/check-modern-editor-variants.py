@@ -7,11 +7,15 @@ Checks are intentionally distinct from the canonical 2 mm anchor benchmark.
 """
 import argparse
 import json
+import math
+import unicodedata
 from pathlib import Path
 from zipfile import ZipFile
 from xml.etree import ElementTree as ET
 
 import fitz
+import numpy as np
+from PIL import Image
 
 parser = argparse.ArgumentParser()
 parser.add_argument("default", type=Path)
@@ -30,6 +34,34 @@ def color_at(page, x_mm, y_mm):
 
 def close_color(a, b, tol=5):
     return max(abs(x - y) for x, y in zip(a, b)) <= tol
+
+
+def semantic_anchor(page, label):
+    def norm(value):
+        return "".join(c for c in unicodedata.normalize("NFKC", value).casefold() if c.isalnum())
+    text, boxes = [], []
+    for b in page.get_text("rawdict")["blocks"]:
+        for line in b.get("lines", []):
+            for span in line["spans"]:
+                for c in span["chars"]:
+                    value = norm(c["c"])
+                    text.extend(value)
+                    boxes.extend([c["bbox"]] * len(value))
+    i = "".join(text).find(norm(label))
+    assert i >= 0, ("missing label", label)
+    return tuple(x * 25.4 / 72 for x in boxes[i][:2])
+
+
+def synthetic_photo_bounds(page):
+    # The QA fixture uses a highly saturated test picture (no private photo).
+    pix = page.get_pixmap(matrix=fitz.Matrix(2, 2))
+    rgb = np.array(Image.frombytes("RGB", (pix.width, pix.height), pix.samples))
+    mask = (rgb.max(2) - rgb.min(2) > 80) & (rgb.max(2) > 125)
+    mask[:150] = False
+    mask[:, :int(pix.width * .65)] = False
+    y, x = np.where(mask)
+    assert x.size > 0, "synthetic right-hand letter image missing"
+    return tuple(v * 25.4 / 144 for v in (x.min(), y.min(), x.max(), y.max()))
 
 
 for case in ("default", "custom", "palette"):
@@ -58,4 +90,15 @@ for case in ("default", "custom", "palette"):
                 assert any(c.attrib.get("{"+ns["w"]+"}val") == "123456" for c in xml.findall(".//w:color", ns)), "custom ink missing"
         results[case] = {"pdfPages": len(pdf), "libreOfficeDocxPages": len(doc),
                          "editableText": True, "nativePictures": images}
+        if case == "custom":
+            labels = ["Beispiel AG","Herr Thomas Weber","Industriestrasse 8","Hubersdorf, 15.11.2026",
+                      "Bewerbung um eine Lehrstelle","Guten Tag Herr Weber","Während meiner Schnupperlehre",
+                      "Auch in meiner Freizeit","Über eine Einladung","Freundliche Grüsse","Beilagen","Zeugnis"]
+            deltas = {label: math.dist(semantic_anchor(pdf[1], label), semantic_anchor(doc[1], label)) for label in labels}
+            image_delta = max(abs(a-b) for a,b in zip(synthetic_photo_bounds(pdf[1]), synthetic_photo_bounds(doc[1])))
+            assert all(d <= 2 for d in deltas.values()), deltas
+            assert image_delta <= 2, image_delta
+            results[case]["pdfDocxTextAnchors"] = {"passed": len(deltas), "total": len(deltas), "maxMm": round(max(deltas.values()),3)}
+            results[case]["pdfDocxImageEdgeMaxMm"] = round(image_delta,3)
+
 print(json.dumps(results, indent=2))
