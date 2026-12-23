@@ -37,7 +37,7 @@ function divider(parent,color) {
 }
 // Draw the shared Prism shapes using the same CSS-angle gradient geometry
 // as the native artwork. Using an image keeps the diagonal clip in PDF.
-function prismMastheadImage(shapes,height) {
+function prismMastheadImage(shapes,height,width=210) {
   const art=element("img","prism-authored-masthead");
   art.alt="";
   const body=shapes.map(({widthMm:w,heightMm:h,xMm:x,path,fill},i)=>{
@@ -54,7 +54,7 @@ function prismMastheadImage(shapes,height) {
     </svg>`;
   }).join("");
   art.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="210" height="${height}" viewBox="0 0 210 ${height}">${body}</svg>`);
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">${body}</svg>`);
   Object.assign(art.style,{position:"absolute",inset:"0",width:"100%",height:"100%",pointerEvents:"none"});
   return art;
 }
@@ -469,6 +469,15 @@ export function paintDiagonalArt(page,motifs) {
 
 export function paintGalleryArt(page,motifs,{cardShadow=false}={}) {
   for (const motif of motifs ?? []) {
+    if (motif.shape==="path" && motif.path && motif.fill?.stops) {
+      const art=prismMastheadImage([{...motif,xMm:0}],motif.heightMm,motif.widthMm);
+      art.className="gallery-authored-path";
+      art.setAttribute("aria-hidden","true");
+      Object.assign(art.style,{inset:"auto",left:mm(motif.xMm),top:mm(motif.yMm),
+        width:mm(motif.widthMm),height:mm(motif.heightMm),opacity:motif.opacity});
+      page.append(art);
+      continue;
+    }
     const plane=element("div");
     plane.dataset.galleryInteriorMotif="";
     if (motif.id==="cv.studio.accent") plane.dataset.studioCvAccent="";

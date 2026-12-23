@@ -3139,7 +3139,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       grid?.kind==="table" && grid.decoration && !grid.position && pairs.length===grid.rows.length &&
       pairs.every(([l,r])=>l && r && l.length<40 && r.length<60 && !/[\r\n\t]/.test(l+r));
     if(shortGrid && (compact||contact)) {
-      if(compact && ["edge","gallery","monoLuxe"].includes(t)) {
+      if(compact && ["edge","gallery","monoLuxe","studio2","studio3"].includes(t)) {
         // A short experience entry must not leave its description alone on
         // the next page. Very long entries remain free to flow in Word.
         for(const row of walkBlocks(cv.blocks))if(row.kind==="table" && row.id.endsWith(".dateRail") && !row.position &&
@@ -4065,9 +4065,13 @@ export function supportedAuthoredCv(project: Parameters<typeof modernSidebarProb
   const margins={pageMargins:saved.cv ?? null,continuationTopMarginMm:millimetres(state?.continuationTopMarginMm ?? state?.continuationGapMm) ?? null};
   const cvBox=(index:number)=>{
     const box=cvContentBox(cvFrameFor(template),index,"classic",undefined,chrome,margins);
-    if (["studio3","studio2"].includes(template) && !saved.cv && !(index>0 && margins.continuationTopMarginMm!=null))
-      return template==="studio2" ? {leftMm:69,widthMm:123,topMm:52,bottom:5}
-        : {leftMm:20,widthMm:170,topMm:index===0 ? 66 : 52,bottom:5};
+    if (["studio3","studio2"].includes(template) && !saved.cv && !(index>0 && margins.continuationTopMarginMm!=null)) {
+      const compact=effectiveDossierHeaderModeForOptions(chrome,index)==="compact";
+      // Match the production Classic CV inset. The taller contact masthead
+      // deliberately retains the separate readable contact clearance.
+      return template==="studio2" ? {leftMm:69,widthMm:123,topMm:compact ? Math.max(20,box.top) : 52,bottom:5}
+        : {leftMm:20,widthMm:170,topMm:compact ? Math.max(index===0 ? 34 : 20,box.top) : index===0 ? 66 : 52,bottom:5};
+    }
     if (["neon","verlauf"].includes(template) && index===0 && !saved.cv)
       return {leftMm:20,widthMm:170,topMm:box.top+(effectiveDossierHeaderModeForOptions(chrome,index)==="contact" ? 10.3 : 0),bottom:6};
     const citrusOpening=citrus && index===0;
@@ -4219,7 +4223,26 @@ export function supportedAuthoredCv(project: Parameters<typeof modernSidebarProb
   // primary contact band only when contact chrome is actually enabled.
   const studioCvArt=(index:number):DecorativeShape[]|undefined=>{
     if(!studio3CvArt)return undefined;
-    if(effectiveDossierHeaderModeForOptions(chrome,index)!=="contact")return studio3CvArt;
+    const mode=effectiveDossierHeaderModeForOptions(chrome,index);
+    if(mode==="compact" && hasStockHeaderSurface(template,colors,chrome)) {
+      const paper=nativeHex(palette.paper,"FFFFFF");
+      const shade=compositeTextColor("000000",paper,.1);
+      const space={kind:"decorative-shape" as const,semanticText:false as const,radiusMm:0,opacity:1,
+        stroke:{color:"000000",widthMm:0}};
+      if(template==="studio2") return [
+        {...space,id:"cv.studio2.0",shape:"rect",xMm:0,yMm:0,widthMm:58,heightMm:297,paintLayer:1,
+          fill:{color:paper,angleDeg:180,stops:[{offsetPct:0,color:paper},{offsetPct:46,color:paper},{offsetPct:100,color:shade}]}},
+        {...space,id:"cv.studio2.signal",shape:"rect",xMm:162.5,yMm:9.75,widthMm:38,heightMm:1.7,paintLayer:2,
+          stroke:{color:"969696",widthMm:.15}},
+      ];
+      if(index>0)return [];
+      const primary=nativeHex(colors.secondary,"1E1E1E");
+      return [{...space,id:"cv.studio3.0",shape:"path",xMm:128,yMm:0,widthMm:82,heightMm:60,paintLayer:1,
+        repeat:"first",path:"M 0 0 L 100 0 L 100 74 L 25 96 C 8 87 0 68 0 46 L 0 0",
+        fill:{color:primary,angleDeg:130,stops:[{offsetPct:0,color:compositeTextColor("FFFFFF",primary,.2)},
+          {offsetPct:70,color:primary},{offsetPct:100,color:primary}]}}];
+    }
+    if(mode!=="contact")return studio3CvArt;
     const height=dossierHeaderVisualHeightMmForOptions(chrome,index);
     const primary=nativeHex(chrome.headerBackgroundColor ?? (chrome.resolvedPalette?.colors ?? colors).primary,"1F2937");
     const end=chrome.headerGradientColor ? nativeHex(chrome.headerGradientColor,primary) : undefined;
