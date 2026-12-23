@@ -540,3 +540,21 @@ footer { color: #455569 }
 .paper-studio-cv[data-classic-header="compact"] .brief-cv-header {margin-bottom:calc(.1 * 100cqw / 210)}
 
 .paper-studio-cv .letter-authored-header > div {translate:0 calc(2 * 100cqw / 210)}
+
+/* Edel Dark does not use the 90% legacy Edel zoom in Main. */
+.paper-edel-dark-cv :is(.citrus-cv-language,.citrus-cv-bullet) {font-size:calc(var(--citrus-body-scale,1) * 11.88 * 25.4 * 100cqw / 72 / 210)}
+.paper-edel-dark-cv .citrus-cv-rubric-rule {opacity:.72;height:calc(.3 * 100cqw / 210)}
+.paper-edel-dark-cv .brief-cv-header {margin-bottom:calc(.96 * 100cqw / 210)}
+.paper-edel-dark-cv .brief-cv-contact {font-size:calc(11.04 * 25.4 * 100cqw / 72 / 210);color:var(--edel-dark-muted);line-height:1.35;margin-top:calc(2.8 * 100cqw / 210)}
+.paper-edel-dark-cv .brief-cv-contact-grid {column-gap:calc(2.1 * 100cqw / 210)}
+.paper-edel-dark-cv .cv-authored-dated [data-cv-entry="date"] {padding-top:0;line-height:1.19}
+.paper-edel-dark-cv .cv-authored-dated [data-cv-entry="title"] {font-weight:600;line-height:1.14}
+.paper-edel-dark-cv .cv-authored-dated [data-cv-entry="place"] {margin-top:calc(.35 * 100cqw / 210)}
+.paper-edel-dark-cv .cv-authored-dated [data-cv-entry="description"] {margin-top:calc(.75 * 100cqw / 210)}
+.paper-edel-dark-cv .citrus-cv-language {line-height:calc(4.88 * 100cqw / 210);margin-bottom:calc(.65 * 100cqw / 210);font-size:calc(12.24 * var(--citrus-body-scale,1) * 25.4 * 100cqw / 72 / 210)}
+.paper-edel-dark-cv .citrus-cv-language > :first-child {font-weight:600}
+.paper-edel-dark-cv .citrus-cv-language > :last-child {color:var(--edel-dark-muted)}
+.paper-edel-dark-cv .citrus-cv-bullet {line-height:calc(5.155 * 100cqw / 210);margin-bottom:calc(.57 * 100cqw / 210);gap:calc(2.6 * 100cqw / 210)}
+.paper-edel-dark-cv[data-classic-header="compact"] .brief-cv-contact {margin-top:calc(4.6 * 100cqw / 210)}
+.paper-edel-dark-cv[data-classic-header="compact"] .brief-cv-contact-grid {column-gap:calc(3.4 * 100cqw / 210)}
+.paper-edel-dark-cv[data-classic-header="compact"] .brief-cv-header {margin-bottom:calc(1.95 * 100cqw / 210)}

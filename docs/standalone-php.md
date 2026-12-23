@@ -1456,3 +1456,11 @@ Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textposit
 - Prüfer: `test-edel-dark-letter-reference.mjs`, `test-brief-letter.mjs` (Vorlage `edelDark`, Kontakt/Kompakt, `CV_EDEL_TIMES=1`), `check-edel-dark-letter-exports.py`.
 
 **113/117 nutzbare Teile (96,6 %), 37/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Edel Dark Classic-CV.
+
+### Edel Dark (edelDark): Classic-Lebenslauf
+
+- Main behält bei Edel Dark die unskalierte Classic-Typografie (anders als der 90%-Zoom von hellem Edel). Originale dunkle Schreibfläche, goldene Kopf-/Fussbänder, beide Rahmen, ruhige goldene Rubriklinien und farbige Aufzählungszeichen. Native Schriftgrössen und Kontaktspalten aus derselben Web-Geometrie, berechnete Absatzabstände bleiben flexibel; keine Rasterung des Texts. Explizite Palette aus dem Original getestet; zusätzlich importiertes altes JSON mit leerer CV-Palette: Main zeigt dann weisses Papier, dunkle Schrift und goldene Kopf-/Fussbänder, Standalone übernimmt dieselbe Auflösung und exportiert ebenfalls drei Seiten.
+- Main-Web ↔ Standalone-Web: 56/56 Textanker innerhalb 2 mm (max. 1,15 mm), Sans/Times, Kontakt/Kompakt, 390/1280 px; 13 Farbpositionen je Ansicht max. 1 RGB-Kanalwert. Web ↔ natives DOCX: 44/44 Textanker innerhalb 2 mm (max. 1,68 mm), Exportfarbproben max. 1 RGB-Kanalwert; Standard-/Langdossiers in beiden Schriften und Modi behalten 3/4 Seiten, alle 14 Praxisstationen und denselben Wortbestand nach LibreOffice-Speichern/Wiederöffnen. Vergleichsmontagen aller vier Varianten, Edel-/Studio-CV, Edel-Dark-Brief und 14 Modultests bestanden. Andere CV-Layouts, individuelle Einstellungen, Word Desktop, Shared Hosting und Gesamtabnahme offen.
+- Prüfer: `test-edel-dark-cv-reference.mjs`, `test-brief-cv.mjs` (Vorlage `edelDark`, Standard/Lang, Kontakt/Kompakt, `CV_EDEL_TIMES=1`, optional `CV_EDEL_DARK_EMPTY=1`), `check-edel-dark-cv-exports.py`.
+
+**114/117 nutzbare Teile (97,4 %), 38/39 Grunddossiers, 0/39 vollständig abgenommen.** Edel Dark als Grunddossier fertig. Noch Warm 3 (gespeicherte Altvariante), danach Gesamtabnahme.
