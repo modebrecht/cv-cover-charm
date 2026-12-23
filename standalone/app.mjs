@@ -1,3 +1,4 @@
+import {applyDossierFont,coverScalePercent,coverScaleFromPercent} from "./dossier-font.mjs";
 import {PDF_META_FIELDS,automaticCoverPdfMeta,dossierPdfMeta} from "./cover-pdf-meta.mjs";
 import {restoreDocumentHistory} from "./dossier-history.mjs";
 import {importDossierFiles,exportDossierZip} from "./dossier-archive.mjs";
@@ -249,8 +250,18 @@ const announce = message => {
   status.textContent=message;
   status.classList.toggle("editor-status-quiet",/^(Änderung im Browser gespeichert|Foto im Browser gespeichert|Gespeichertes Dossier geladen|Dossier geöffnet|Leeres Modern-Dossier angelegt)/.test(message));
 };
+function syncCoverFormHints() {
+  const d=project?.cover?.data;if(!d)return;
+  const filled=keys=>keys.filter(key=>typeof d[key]==="string"&&d[key].trim()).length;
+  const hints={application:`${filled(["beruf","lehrbeginn"])} / 2`,employer:d.showBetriebOnCover===true?`${filled(["lehrbetrieb","ansprechperson","betriebAdresse"])} / 3 · angezeigt`:"ausgeblendet",person:`${filled(["vorname","nachname","adresse","plzOrt","telefon","geburtsdatum","email"])} / 7`,photo:d.foto?"gesetzt":"optional",attachments:d.showBeilagenOnCover!==false?"angezeigt":"ausgeblendet"};
+  for(const [key,text] of Object.entries(hints)){
+    const hint=documents.querySelector('[data-cover-form-hint="'+key+'"]');
+    if(hint)hint.textContent=text;
+  }
+}
 function saveLocal(next, message, historyOptions={}) {
   project = next;
+  syncCoverFormHints();
   const sequence=++saveSequence,notice=announcementVersion;
   if(!dossierStore) {
     try {
@@ -667,7 +678,8 @@ function renderCoverTransfer() {
     documents.querySelector('[data-editor-part="cover"]').querySelectorAll("details").forEach((el,i)=>{el.open=details[i]});
     if (scroll) scroll.scrollTop=top;
     const note=document.querySelector("[data-transfer-note]");
-    note.textContent="Angaben aus dem Dossier übernommen.";
+    note.textContent="Aus dem Dossier übernommen: "+[personalSource&&"persönliche Angaben aus "+personalSource,applicationSource&&"Betrieb/Bewerbung aus "+applicationSource].filter(Boolean).join("; ")+".";
+
     note.hidden=false;
     document.querySelector("#cover-transfer").focus({preventScroll:true});
   });
@@ -833,13 +845,22 @@ function drawTypography(panel,part,module,redraw) {
     const option=document.createElement("option");option.value=value;option.textContent=text;select.append(option);
   }
   select.value=fontValue??"";
-  const label=document.createElement("label");label.htmlFor=select.id;label.textContent="Schriftart";
+  const label=document.createElement("label");label.htmlFor=select.id;label.textContent="Schriftart gesamtes Dossier";
   card.append(label,select);
+  const fontHelp=document.createElement("p");fontHelp.className="muted";fontHelp.textContent=part==="cover"?"Wird beim Übernehmen auch im Lebenslauf verwendet. Einzelne Textfelder dürfen abweichen.":"Eine konkrete Schriftwahl gilt für Lebenslauf und Motivationsschreiben. Einzelne Textfelder dürfen abweichen.";card.append(fontHelp);
   select.addEventListener("change",()=>{
-    const font=select.value||null;
-    patch(part==="letter"?{font:font??"freundlich",fontOverride:obj.template==="brief"?null:font}:{font});
+    saveLocal(applyDossierFont(project,part,select.value||null),"Änderung im Browser gespeichert.");refreshPreview();
   });
-  const widths=part==="cover"?[["fontScale","Schriftgrösse gesamt",.8,3,.05,1.2]]
+  if(part==="cover"){
+    const caption=document.createElement("label"),range=document.createElement("input"),resetScale=document.createElement("button");
+    range.type="range";range.id="cover-design-fontScale";const initial=coverScalePercent(obj.fontScale);range.min=Math.min(80,initial);range.max=Math.max(300,initial);range.step=5;range.value=initial;
+    caption.htmlFor=range.id;const sync=()=>{caption.textContent="Schriftgrösse gesamt "+range.value+" %";};sync();
+    range.addEventListener("input",()=>{sync();patch({fontScale:coverScaleFromPercent(range.value)});});
+    resetScale.type="button";resetScale.textContent="100 %";resetScale.className="design-reset";
+    resetScale.addEventListener("click",()=>{range.value=100;sync();patch({fontScale:1.2});});
+    card.append(caption,range,resetScale);
+  }
+  const widths=part==="cover"?[]
     :part==="cv"?[["titleScale","Name",.75,1.35,.05,1],["headingScale","Rubriken",.75,1.35,.05,1],["bodyScale","Fliesstext",.75,1.35,.05,1]]
     :[["bodyFontSizePt","Fliesstext (pt)",5,30,.5,10.5]];
   for (const [key,text,min,max,step,fallback] of widths) {
@@ -884,6 +905,7 @@ function drawPalette(panel,part,module) {
     }
     for(const [button,preset] of presetButtons)button.setAttribute("aria-pressed",String(isActive(model.colors,preset)));
     if(part==="cv")panel.querySelector("#cv-document-colors")?.dispatchEvent(new Event("cv-palette-change"));
+    if(part==="cover")panel.querySelector("#cover-document-colors")?.dispatchEvent(new Event("cover-palette-change"));
   }
   if(palettes.length){
     const heading=document.createElement("h3");heading.className="palette-heading";heading.textContent="Farbsets";
@@ -924,6 +946,40 @@ function drawPalette(panel,part,module) {
     apply(saved);
   });
   colors.append(restore);
+}
+function drawCoverDocumentColors(panel,module) {
+  const card=designCard(panel,"Dokumentfarben","cover-document-colors");card.parentElement.open=false;
+  const controls=[],hex=value=>typeof value==="string"&&/^#[0-9a-f]{6}$/i.test(value);
+  const saved=()=>project.cover.colors?.[project.cover.template]??{};
+  const contrast=document.createElement("p");contrast.className="muted";contrast.setAttribute("role","status");contrast.textContent="Wenig Kontrast zum Seitenhintergrund – der Text könnte schwer lesbar sein.";
+  function change(key,value){
+    const cover=project.cover,colors={...saved()};
+    if(value===undefined)delete colors[key];else colors[key]=value;
+    saveLocal({...project,cover:{...cover,colors:{...cover.colors,[cover.template]:colors}}},"Änderung im Browser gespeichert.");refreshPreview();sync();
+  }
+  function sync(){
+    const palette=module.standalonePaletteModel(project,"cover").colors,custom=saved();
+    const paper=custom.coverPaper||palette.bg||"#ffffff",ink=custom.coverInk||palette.ink||palette.primary||palette.accent||"#111111";
+    for(const {key,input,automatic,output,text} of controls){
+      const value=key==="coverPaper"?paper:ink;input.value=hex(value)?value:"#111111";automatic.disabled=!custom[key];output.textContent=custom[key]?value:"Automatisch";
+      if(text&&document.activeElement!==text)text.value=input.value.toUpperCase();
+    }
+    contrast.hidden=!custom.coverInk||module.standaloneReadable(ink,paper);
+  }
+  for(const [key,caption] of [["coverPaper","Seitenhintergrund"],["coverInk","Textfarbe"]]){
+    const label=document.createElement("label"),row=document.createElement("div"),input=document.createElement("input"),automatic=document.createElement("button"),output=document.createElement("span");
+    row.className="cv-typography-color";input.type="color";input.id="cover-document-color-"+key;label.htmlFor=input.id;label.textContent=caption;
+    automatic.type="button";automatic.textContent="Automatisch";automatic.addEventListener("click",()=>change(key,undefined));input.addEventListener("input",()=>change(key,input.value));row.append(input,automatic);
+    let text;
+    if(key==="coverInk"){text=document.createElement("input");text.type="text";text.spellcheck=false;text.setAttribute("aria-label","Textfarbe des Titelblatts als Hex-Code");text.placeholder="#1A1A1A";text.addEventListener("input",()=>{const value=text.value.trim();const normalized=value.startsWith("#")?value:"#"+value;if(hex(normalized))change(key,normalized.toLowerCase());});text.addEventListener("blur",()=>{text.value=input.value.toUpperCase();});}
+    output.className="muted";card.append(label,row);if(text)card.append(text);card.append(output);controls.push({key,input,automatic,output,text});
+  }
+  const reset=document.createElement("button");reset.type="button";reset.textContent="Dokumentfarben zurücksetzen";reset.className="design-reset";
+  reset.addEventListener("click",()=>{const cover=project.cover,colors={...saved()};delete colors.coverPaper;delete colors.coverInk;saveLocal({...project,cover:{...cover,colors:{...cover.colors,[cover.template]:colors}}},"Dokumentfarben zurückgesetzt.");refreshPreview();sync();});
+  if(["verlauf","verlauf2","verlauf3"].includes(project.cover.template)){
+    const note=document.createElement("p");note.className="muted";note.textContent="Der vollflächige Vorlagenverlauf bleibt bestehen. Seine Farben kannst du bei den Vorlagenfarben ändern.";card.append(note);
+  }
+  card.append(contrast,reset);card.addEventListener("cover-palette-change",sync);sync();
 }
 function drawCvDocumentColors(panel,module,redraw) {
   const card=designCard(panel,"Dokumentfarben","cv-document-colors");card.parentElement.open=false;
@@ -1193,8 +1249,23 @@ function drawCoverDesign(panel) {
     const controls=model?.designControls;
     if (!controls) { pending.textContent="Gestaltung konnte nicht geladen werden."; return; }
     panel.replaceChildren();
+    const hidden=model.blocks.filter(b=>b.style.hidden&&b.id!=="ortDatum");
+    if(hidden.length){
+      const card=designCard(panel,"Ausgeblendet","cover-hidden-elements");card.parentElement.open=true;
+      for(const block of hidden){
+        const button=document.createElement("button");button.type="button";button.textContent=block.label+" einblenden";button.dataset.coverShowBlock=block.id;button.className="design-reset";
+        button.addEventListener("click",()=>{
+          const active=project.cover,template=active.template,layout=active.layout??{},overrides=layout[template]??{};
+          saveLocal({...project,cover:{...active,layout:{...layout,[template]:{...overrides,[block.id]:{...overrides[block.id],hidden:false}}}}},"Element eingeblendet.",{historyReason:"Vor dem Einblenden"});
+          lastCoverModel=null;panel.dataset.restoreHiddenFocus="true";refreshPreview();drawCoverDesign(panel);
+        });
+        card.append(button);
+      }
+    }
     drawTemplateChoices(panel,"cover",controls.templates,cover.template,id=>{
-      updateCover({template:id});
+      const current=project.cover,old=current.colors?.[current.template]??{},next={...current.colors?.[id]};
+      for(const key of ["coverPaper","coverInk"]){if(old[key])next[key]=old[key];else delete next[key];}
+      updateCover({template:id,colors:{...current.colors,[id]:next}});
       drawCoverDesign(panel);
     });
     function updateCover(patch) {
@@ -1202,6 +1273,7 @@ function drawCoverDesign(panel) {
       refreshPreview();
     }
     drawPalette(panel,"cover",module);
+    drawCoverDocumentColors(panel,module);
     drawTypography(panel,"cover",module,drawCoverDesign);
     const metadata=designCard(panel,"PDF-Angaben","cover-pdf-meta");metadata.parentElement.open=false;
     const help=document.createElement("p");help.textContent="Leere Felder werden automatisch gefüllt. Die Angaben stehen in den Dokumentinformationen des PDF.";metadata.append(help);
@@ -1213,6 +1285,7 @@ function drawCoverDesign(panel) {
       metadata.append(label,field);
     }
     restoreScroll();
+    if(panel.dataset.restoreHiddenFocus){delete panel.dataset.restoreHiddenFocus;(panel.querySelector("[data-cover-show-block]")??panel.querySelector("[data-cover-template-grid] button[aria-pressed='true']"))?.focus({preventScroll:true});}
   };
   originalRenderer().then(module=>mount(lastCoverModel?.template===cover.template?lastCoverModel:module.modernAuthoredCover(cover),module))
     .catch(()=>{pending.textContent="Gestaltung konnte nicht geladen werden.";});
@@ -1244,7 +1317,8 @@ function render() {
       card.dataset.editorSection="";
       card.open=key==="application" || (cvGrouped && key==="person");
       const summary=document.createElement("summary");
-      summary.textContent=title;
+      if(grouped){const caption=document.createElement("span"),hint=document.createElement("small");caption.textContent=title;caption.className="cover-form-caption";hint.dataset.coverFormHint=key;hint.className="cover-form-hint";summary.append(caption,hint);}
+      else summary.textContent=title;
       const body=document.createElement("div");
       body.dataset.editorSectionBody="";
       if (cvGrouped) body.dataset.cvFormGroup=key;
@@ -1257,6 +1331,10 @@ function render() {
       groups.employer.append(coverVisibility("showBetriebOnCover", project.cover.data.showBetriebOnCover === true));
       groups.attachments.append(coverVisibility("showBeilagenOnCover", project.cover.data.showBeilagenOnCover !== false),
         renderCoverAttachments());
+      const realign=document.createElement("button");realign.type="button";realign.className="design-reset";realign.id="cover-realign-footer";realign.textContent="Kontakt & Beilagen neu ausrichten";
+      const note=document.createElement("p");note.className="editor-form-hint";note.textContent="Nur Position und Grösse dieser beiden Bereiche werden auf die Vorlage zurückgesetzt.";
+      realign.addEventListener("click",async()=>{const active=project;try{const module=await originalRenderer();if(project!==active)return;saveLocal(module.realignStandaloneCoverFooter(project),"Kontakt und Beilagen passend zur Vorlage neu ausgerichtet.",{historyReason:"Vor dem Ausrichten von Kontakt und Beilagen"});lastCoverModel=null;refreshPreview();}catch(error){announce(error.message);}});
+      groups.attachments.append(realign,note);
     }
     // Keep the same inputs/IDs regardless of editor mode.
     const fieldHost=(key)=> cvGrouped ? groups.person : !grouped ? section
@@ -1331,7 +1409,7 @@ function render() {
     if (part==="letter") wrapDesignEditor(section,heading,part,drawLetterDesign);
     documents.append(section);
   }
-  refreshCoverTransfer();
+  refreshCoverTransfer();syncCoverFormHints();
 }
 function importFailure(error,bulk,fileName){
   const friendly=error.message

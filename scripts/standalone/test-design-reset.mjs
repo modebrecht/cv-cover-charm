@@ -31,10 +31,10 @@ try {
       const changed=await saved();
       assert.equal(part==="cover"?changed.cover.font:changed[part].design.font,"times");
       const scale=panel.locator("#"+part+"-design-"+(part==="cover"?"fontScale":part==="cv"?"bodyScale":"bodyFontSizePt"));
-      const size=part==="cover"?"1.5":part==="cv"?"1.2":"13";
+      const size=part==="cover"?"125":part==="cv"?"1.2":"13";
       await scale.fill(size);await scale.press("Tab");
       const updated=await saved();
-      assert.equal(part==="cover"?updated.cover.fontScale:part==="cv"?updated.cv.design.bodyScale:updated.letter.design.bodyFontSizePt,Number(size));
+      assert.equal(part==="cover"?updated.cover.fontScale:part==="cv"?updated.cv.design.bodyScale:updated.letter.design.bodyFontSizePt,part==="cover"?1.5:Number(size));
       if(prefix) await page.screenshot({path:prefix+"-"+part+"-"+width+".png",animations:"disabled"});
       await panel.getByRole("button",{name:"Gestaltung zurücksetzen",exact:true}).click();
       await font.waitFor();
@@ -52,7 +52,12 @@ try {
         assert.equal(next.letter.design.bodyFontSizePt,undefined);assert.equal(next.letter.design.fontOverride,null);
         for (const [key,value] of Object.entries(old.letter.data))assert.deepEqual(next.letter.data[key],value);
       }
-      for(const sibling of ["cover","cv","letter"].filter(x=>x!==part))assert.deepEqual(next[sibling],old[sibling]);
+      for(const sibling of ["cover","cv","letter"].filter(x=>x!==part)){
+        // A concrete CV/letter font selection explicitly synchronizes those
+        // two. The subsequent reset remains scoped to the current document.
+        assert.deepEqual(next[sibling],updated[sibling]);
+        assert.deepEqual(next[sibling].data,old[sibling].data);
+      }
       await page.locator("#editor-home").click();
       await page.waitForFunction(()=>document.body.dataset.dossierSaveState==="saved");await page.reload();
       await page.waitForFunction(()=>!document.querySelector("#native-docx").disabled);

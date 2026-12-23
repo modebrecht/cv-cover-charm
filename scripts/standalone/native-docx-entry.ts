@@ -20,7 +20,7 @@ import {cvContentBox,cvFrameFor,cvSurface} from "../../src/components/cv/archety
 import {cvSidebarGeometry,cvSidebarPhotoWidthMm} from "../../src/components/cv/sidebar-geometry";
 import {resolveDossierChromeSnapshot} from "../../src/lib/dossier-resolved-chrome";
 import {resolveCvPalette} from "../../src/components/cv/cv-paper";
-import {onColorRoles} from "../../src/components/cv/palette";
+import {onColorRoles,readable} from "../../src/components/cv/palette";
 import {sidebarPlan,smartNameSize,cvVisualPolicy} from "../../src/components/cv/intelligence";
 import {DEMO_CV,emptyCv,DEFAULT_CV_PLACEMENTS,CV_DOC_TITLE_DEFAULTS,normalizeCvStructuredRowLayout,resolveCvHeadingRule,cvSectionLayout,cvSectionOrder,isCustomSectionKey} from "../../src/components/cv/types";
 import {resolveCvPhotoPosition} from "../../src/components/cv/photo-place";
@@ -31,7 +31,7 @@ import {cvPersonalInfoLines,cvPersonalInfoRows} from "../../src/lib/cv-personal-
 import {dossierInteriorColors,FRESH_TEMPLATE_REGISTRY} from "../../src/components/cover/fresh-template-registry";
 import {defaultCvLayoutForTemplate,normalizeCvSectionGapMm} from "../../src/components/cv/layout";
 import {normalizedCoverLabels,coverTextRole,coverTextPresentation,coverTextPresentationForDocx} from "../../src/components/cover/presentation";
-import {resolveColor} from "../../src/components/cover/layouts";
+import {resolveColor,resetCoverFooterGeometry} from "../../src/components/cover/layouts";
 import {FONT_STACKS,FONT_LABELS} from "../../src/components/cover/types";
 import { composeSourceLetterFlow, sourceLetterFlowInputIssue } from "../../src/lib/docx-next/letter-source-flow";
 import { boundedCoverGradientInkPaper } from "../../src/lib/docx-next/cover-gradient-backdrop";
@@ -852,9 +852,14 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     const d=source.cv.data;
     source.cv.data={...d,sectionOrder:cvSectionOrder(d).sort((a,b)=>cvSectionLayout(d,a).page-cvSectionLayout(d,b).page)};
   }
+  if (source.cover.colors.coverPaper) {
+    // Main paints paper through both the page and the template's background
+    // slot. Only the isolated native export snapshot receives this alias.
+    source.cover={...source.cover,colors:{...source.cover.colors,bg:source.cover.colors.coverPaper}};
+  }
   if (source.cover.colors.coverInk) {
     const ink=source.cover.colors.coverInk;
-    source.cover={...source.cover,blocks:source.cover.blocks.map(block=>coverTextRole(block,source.cover.template)
+    source.cover={...source.cover,blocks:source.cover.blocks.map(block=>coverTextRole(block,source.cover.template)&&!hasUserStyle(block,"color")
       ? {...block,style:{...block.style,color:ink},userStyleKeys:[...new Set([...((block as UserStyledBlock).userStyleKeys??[]),"color"])]} as UserStyledBlock : block)};
   }
   if (["klassisch","edel","edelDark"].includes(source.cover.template)) {
@@ -3720,7 +3725,22 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   return blob;
 }
 
+/** Match the original footer realignment, retaining explicit visibility.
+ * Other template overrides, typography and all dossier fields stay untouched. */
+export function realignStandaloneCoverFooter(project:any) {
+  const cover=project.cover;if(!cover)throw Error("Das Titelblatt fehlt.");
+  const migrated:any=migrateStandaloneCoverLayout(project);
+  const active=migrated.cover.template;
+  const layout=migrated.cover.layout??{};
+  const previous=layout[active]??{};
+  const reset=resetCoverFooterGeometry(previous);
+  for(const id of ["kontaktTitel","kontakt","beilagenTitel","beilagen"]){
+    if(previous[id]?.hidden!==undefined)reset[id]={...reset[id],hidden:previous[id].hidden};
+  }
+  return {...migrated,cover:{...migrated.cover,layout:{...layout,[active]:reset}}};
+}
 export const standaloneProfessionSuggestions = LEHRBERUFE;
+export const standaloneReadable = readable;
 
 export const standaloneTemplateChoices = [...new Map([...TEMPLATES,...FRESH_TEMPLATE_REGISTRY,...ADDITIONAL_TEMPLATE_DEFINITIONS].map(t=>[t.id,t])).values()]
   .filter(({id})=>!["warm3","warm4","warm5"].includes(id))
@@ -3940,7 +3960,7 @@ export function modernAuthoredCover(raw: unknown) {
         }
         if (block.id==="lehrbeginn") st.bgRadius=9999;
       }
-      const documentInk=colors.coverInk && coverTextRole(block,cover.template);
+      const documentInk=colors.coverInk && coverTextRole(block,cover.template) && !hasUserStyle(block,"color");
       if (documentInk) st.color=colors.coverInk;
       return {
         ...block,y,size:cover.template==="forestFlow" && block.id==="ortDatum" && !hasUserStyle(block,"size") ? st.size : size,

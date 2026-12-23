@@ -1,0 +1,170 @@
+{
+  "date": "2026-12-23",
+  "scope": "standalone-php",
+  "footerRealignment": {
+    "widths": [
+      390,
+      768,
+      1280
+    ],
+    "templates": [
+      "modern",
+      "citrus",
+      "studio3"
+    ],
+    "geometryRestoresWithinMm": 0.15,
+    "dataPhotoColorOtherTemplateNameOverridePreserved": true,
+    "historyUndo": true,
+    "coverSinglePageTests": 3,
+    "fullDossierTriads": {
+      "cases": 3,
+      "samePages": 3,
+      "anchors": 153,
+      "within2mm": {
+        "web_pdf": 153,
+        "web_docx": 153,
+        "pdf_docx": 153
+      }
+    }
+  },
+  "coverDocumentColors": {
+    "widths": [
+      390,
+      768,
+      1280
+    ],
+    "templates": [
+      "modern",
+      "citrus",
+      "studio3"
+    ],
+    "hexAndContrastWarning": true,
+    "templateSwitchAndPresetReset": true,
+    "customColorTriads": {
+      "cases": 38,
+      "samePages": 38,
+      "anchors": 1938,
+      "within2mm": {
+        "web_pdf": 1923,
+        "web_docx": 1938,
+        "pdf_docx": 1923
+      }
+    },
+    "lowContrastRasterUnresolved": 15,
+    "altContrastTriads": {
+      "cases": 4,
+      "samePages": 4,
+      "anchors": 204,
+      "within2mm": {
+        "web_pdf": 204,
+        "web_docx": 204,
+        "pdf_docx": 204
+      }
+    },
+    "alternativeInk": "#c41478",
+    "nativePaperVisible35of38": true,
+    "opaqueTemplateMotifs": [
+      "verlauf",
+      "verlauf2",
+      "verlauf3"
+    ],
+    "note": "For full-page gradient motifs, Main's independent base paper is behind the authored gradient. UI explains that motif colors are adjusted in template colors. Actual background color visible in 35 templates. Native Citrus and Colorful recovered after mapping coverPaper to the native background slot; PDF and Writer same pages.",
+    "individualFieldColorTriads": {
+      "cases": 3,
+      "samePages": 3,
+      "anchors": 153,
+      "within2mm": {
+        "web_pdf": 153,
+        "web_docx": 153,
+        "pdf_docx": 153
+      }
+    },
+    "individualFieldColorNote": "Independently colored contact block remains red; global text ink remains blue. Normal opacity blending preserved."
+  },
+  "dossierFont": {
+    "sharedConcreteCvLetter": true,
+    "coverExplicitTransfer": true,
+    "percentReset100": true,
+    "widths": [
+      390,
+      768,
+      1280
+    ],
+    "actualDossiers": {
+      "pdf": 3,
+      "editableDocxWriter": 3,
+      "allPages": 3
+    },
+    "roleStylesAndContentUnchanged": true
+  },
+  "hiddenElements": {
+    "widths": [
+      390,
+      768,
+      1280
+    ],
+    "templates": [
+      "modern",
+      "citrus",
+      "studio3"
+    ],
+    "restoredIndividually": [
+      "contact",
+      "attachments",
+      "photo"
+    ],
+    "dataSiblingStylePreserved": true,
+    "singleDocumentPdfDocx": 3
+  },
+  "coverFormHints": {
+    "widths": [
+      320,
+      390,
+      768,
+      1280
+    ],
+    "groups": 5,
+    "matchesMain": true,
+    "transferVerified": true,
+    "preserveOtherDocuments": true
+  },
+  "regression": {
+    "compact": {
+      "cases": 38,
+      "samePages": 38,
+      "anchors": 1938,
+      "within2mm": {
+        "web_pdf": 1938,
+        "web_docx": 1938,
+        "pdf_docx": 1938
+      }
+    },
+    "contact": {
+      "cases": 38,
+      "samePages": 38,
+      "anchors": 1938,
+      "within2mm": {
+        "web_pdf": 1938,
+        "web_docx": 1921,
+        "pdf_docx": 1920
+      }
+    },
+    "newFailedAnchors": 0,
+    "finalCodeSpots": {
+      "cases": 6,
+      "samePages": 6,
+      "anchorsPerComparison": 306,
+      "within2mm": {
+        "web_pdf": 306,
+        "web_docx": 306,
+        "pdf_docx": 306
+      }
+    }
+  },
+  "units": {
+    "passed": 36,
+    "total": 36
+  },
+  "scrollPass": 78,
+  "designResetPass": true
+}

@@ -314,3 +314,8 @@
 .cv-column-placements select {width:100%}
 
 .cv-motif-control {display:grid;gap:6px;margin-top:12px}.cv-motif-control small {opacity:.85}
+
+/* Match Main's unobtrusive completion hints, without widening mobile cards. */
+.cover-form-caption { flex:1; min-width:0 }
+.cover-form-hint { flex:none; margin-inline-start:auto; color:var(--home-muted-fg); font-size:.72rem; font-weight:400; white-space:nowrap }
+@media (width<380px) { .cover-form-hint { font-size:.67rem } }
