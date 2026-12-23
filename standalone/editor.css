@@ -367,3 +367,10 @@
 .chrome-option-field select{width:100%;min-width:0}
 .chrome-field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.3rem;font-size:.8rem}
 .chrome-field-grid label{min-width:0;overflow-wrap:anywhere}
+
+.chrome-option-subblock{display:grid;gap:.45rem;border:1px solid var(--color-border);border-radius:.4rem;padding:.5rem;min-width:0}
+/* Form-wide input sizing must not make a sync checkbox consume the row. */
+#documents .chrome-sync-label input[type="checkbox"]{flex:none;width:1rem;min-height:0;height:1rem;padding:0;margin:.2rem 0 0}
+#documents .chrome-sync-label span{flex:1;min-width:0;overflow-wrap:anywhere}
+#documents .chrome-option-field select{box-sizing:border-box;min-height:2.25rem;border:1px solid var(--color-border);border-radius:.5rem;background:var(--color-background);color:var(--home-fg);padding:.4rem .55rem;font:inherit}
+#documents .chrome-option-subblock input[type="color"]{box-sizing:border-box;width:2.75rem;height:2rem;min-height:0;padding:.15rem;cursor:pointer;border:1px solid var(--color-border);border-radius:.4rem}

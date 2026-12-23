@@ -81,7 +81,7 @@ export function paintChrome(page,letter) {
   const {content}=geometry;
   const plainStationery=["brief","serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3","klassisch","freundlich","edel","edelDark","blockig","welle","pastell","sonne","studio"].includes(letter.design?.template) && !letter.citrusChrome;
   const inset=`0 ${mm(content.right)} 0 ${mm(content.left)}`;
-  if (geometry.effectiveHeaderMode !== "none" && (!letter.kolumneCvArt || geometry.effectiveHeaderMode!=="compact")) {
+  if (geometry.effectiveHeaderMode !== "none" && (!letter.kolumneCvArt || geometry.effectiveHeaderMode!=="compact" || chrome.headerBackgroundColor)) {
     const header=element("div","letter-authored-chrome letter-authored-header");
     if (!letter.studioArt && !letter.forestArt && !letter.monoLuxeArt && !letter.kolumneArt && !letter.galleryChrome?.quietHeader && !letter.edgeChrome?.quietHeader && !letter.edgeChrome?.contactPanel && (!letter.diagonalMotifs || chrome.headerBackgroundColor || chrome.headerGradientColor))
       surface(header,letter.header,chrome.headerGradientColor);
@@ -217,9 +217,16 @@ export function paintChrome(page,letter) {
         backgroundColor:letter.ledgerChrome.secondary,pointerEvents:"none"});
       header.append(index);
     }
-    if (letter.warmCvHead) paintGalleryArt(header,letter.warmCvHead);
+    // A deliberate custom colour replaces the template's header surface,
+    // not the rest of its page decoration or any editable fields.
+    if(chrome.headerBackgroundColor){
+      header.replaceChildren();
+      header.className="letter-authored-chrome letter-authored-header";
+      header.style.backgroundImage="none";
+      surface(header,chrome.headerBackgroundColor,chrome.headerGradientColor);
+    }else if(letter.warmCvHead)paintGalleryArt(header,letter.warmCvHead);
     if (letter.warmCompactArt) {
-      paintGalleryArt(header,letter.warmCompactArt);
+      if(!chrome.headerBackgroundColor)paintGalleryArt(header,letter.warmCompactArt);
       const sender=block(header,"sender",[letter.data.absenderName,letter.data.absenderAdresse,letter.data.absenderPlzOrt,letter.data.absenderTelefon,letter.data.absenderEmail],{
         position:"relative",width:mm(82),fontSize:pt(9.3),lineHeight:1.42,color:letter.headerInk,
         transform:`translateY(${mm(chrome.headerContentOffsetYMm ?? 0)})`,textAlign:letter.design.senderAlign ?? "left",
@@ -255,7 +262,7 @@ export function paintChrome(page,letter) {
         ...(letter.prismMasthead ? {position:"relative",textShadow:`0 ${mm(.25)} ${mm(.55)} rgba(3,10,28,.3)`} : {}),
         fontSize:pt(chrome.headerFontSizePt ?? (stacked ? 8 : 8.5)),
         fontFamily:fonts[chrome.headerFontOverride] ?? (letter.design?.template==="aurora" ? '"Helvetica Neue", Helvetica, Arial, ui-sans-serif, system-ui, sans-serif' : fonts[chrome.textFont] ?? letter.font),
-        color:citrusHeader ? chrome.headerTextColor ?? citrusChrome.ink : letter.headerInk,lineHeight:stacked ? 1.08 : 1.18,
+        color:chrome.headerTextColor ?? (citrusHeader ? citrusChrome.ink : letter.headerInk),lineHeight:stacked ? 1.08 : 1.18,
         transform:`translateY(${mm(chrome.headerContentOffsetYMm ?? 0)})`,
       });
       if(!stacked) {

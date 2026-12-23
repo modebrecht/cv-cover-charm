@@ -1,0 +1,2799 @@
+{
+  "headers": {
+    "background": "#16455d",
+    "gradient": "#23877e",
+    "text": "#f5e6a0",
+    "fontSizePt": 12.5
+  },
+  "comparisonBase": "8acdbbfe2bf5e3aa13be37cc9ce8373a7f719d4b",
+  "stock": {
+    "compact": {
+      "web_pdf": {
+        "pass": 1938,
+        "total": 1938
+      },
+      "web_docx": {
+        "pass": 1938,
+        "total": 1938
+      },
+      "pdf_docx": {
+        "pass": 1938,
+        "total": 1938
+      },
+      "samePageDossiers": 38
+    },
+    "contact": {
+      "web_pdf": {
+        "pass": 1938,
+        "total": 1938
+      },
+      "web_docx": {
+        "pass": 1893,
+        "total": 1938
+      },
+      "pdf_docx": {
+        "pass": 1892,
+        "total": 1938
+      },
+      "samePageDossiers": 38
+    }
+  },
+  "custom": {
+    "compact": {
+      "before": {
+        "web_pdf": {
+          "pass": 1938,
+          "total": 1938
+        },
+        "web_docx": {
+          "pass": 1889,
+          "total": 1938
+        },
+        "pdf_docx": {
+          "pass": 1889,
+          "total": 1938
+        }
+      },
+      "after": {
+        "web_pdf": {
+          "pass": 1938,
+          "total": 1938
+        },
+        "web_docx": {
+          "pass": 1889,
+          "total": 1938
+        },
+        "pdf_docx": {
+          "pass": 1889,
+          "total": 1938
+        }
+      },
+      "samePageDossiers": 38,
+      "newFailedPairAnchors": 0,
+      "gainedPairAnchors": 0,
+      "paintPassed": 38,
+      "paintCases": 38,
+      "remainingMisses": [
+        {
+          "template": "forestFlow",
+          "part": "cv",
+          "label": "4535 Hubersdorf",
+          "web_docx": 5.51,
+          "pdf_docx": 5.768
+        },
+        {
+          "template": "forestFlow",
+          "part": "cv",
+          "label": "lea.mueller@example.ch",
+          "web_docx": 5.503,
+          "pdf_docx": 5.727
+        },
+        {
+          "template": "forestFlow",
+          "part": "cv",
+          "label": "14.03.2010",
+          "web_docx": 5.793,
+          "pdf_docx": 6.049
+        },
+        {
+          "template": "forestFlow",
+          "part": "cv",
+          "label": "Schulbildung",
+          "web_docx": 2.227,
+          "pdf_docx": 2.227
+        },
+        {
+          "template": "forestFlow",
+          "part": "cv",
+          "label": "Sekundarschule",
+          "web_docx": 2.921,
+          "pdf_docx": 3.121
+        },
+        {
+          "template": "forestFlow",
+          "part": "cv",
+          "label": "Primarschule",
+          "web_docx": 3.169,
+          "pdf_docx": 3.169
+        },
+        {
+          "template": "forestFlow",
+          "part": "cv",
+          "label": "Praktika",
+          "web_docx": 3.606,
+          "pdf_docx": 3.606
+        },
+        {
+          "template": "forestFlow",
+          "part": "cv",
+          "label": "Schnupperlehre Informatik",
+          "web_docx": 4.299,
+          "pdf_docx": 4.499
+        },
+        {
+          "template": "forestFlow",
+          "part": "cv",
+          "label": "Schnupperlehre Mediamatik",
+          "web_docx": 4.548,
+          "pdf_docx": 4.748
+        },
+        {
+          "template": "forestFlow",
+          "part": "cv",
+          "label": "Sprachen",
+          "web_docx": 5.283,
+          "pdf_docx": 5.283
+        },
+        {
+          "template": "forestFlow",
+          "part": "cv",
+          "label": "Deutsch",
+          "web_docx": 5.977,
+          "pdf_docx": 5.977
+        },
+        {
+          "template": "forestFlow",
+          "part": "cv",
+          "label": "Englisch",
+          "web_docx": 5.546,
+          "pdf_docx": 5.546
+        },
+        {
+          "template": "forestFlow",
+          "part": "cv",
+          "label": "Französisch",
+          "web_docx": 5.114,
+          "pdf_docx": 5.114
+        },
+        {
+          "template": "forestFlow",
+          "part": "cv",
+          "label": "Hobbys",
+          "web_docx": 3.724,
+          "pdf_docx": 3.724
+        },
+        {
+          "template": "forestFlow",
+          "part": "cv",
+          "label": "Volleyball",
+          "web_docx": 4.46,
+          "pdf_docx": 4.46
+        },
+        {
+          "template": "forestFlow",
+          "part": "cv",
+          "label": "Stärken",
+          "web_docx": 3.961,
+          "pdf_docx": 3.961
+        },
+        {
+          "template": "forestFlow",
+          "part": "cv",
+          "label": "Zuverlässig",
+          "web_docx": 4.695,
+          "pdf_docx": 4.497
+        },
+        {
+          "template": "forestFlow",
+          "part": "cv",
+          "label": "Referenzen",
+          "web_docx": 4.198,
+          "pdf_docx": 3.998
+        },
+        {
+          "template": "forestFlow",
+          "part": "cv",
+          "label": "Herr Thomas Weber",
+          "web_docx": 4.892,
+          "pdf_docx": 5.092
+        },
+        {
+          "template": "freundlich",
+          "part": "cv",
+          "label": "Sprachen",
+          "web_docx": 2.285,
+          "pdf_docx": 2.485
+        },
+        {
+          "template": "freundlich",
+          "part": "cv",
+          "label": "Deutsch",
+          "web_docx": 2.373,
+          "pdf_docx": 2.373
+        },
+        {
+          "template": "freundlich",
+          "part": "cv",
+          "label": "Englisch",
+          "web_docx": 2.249,
+          "pdf_docx": 2.249
+        },
+        {
+          "template": "freundlich",
+          "part": "cv",
+          "label": "Französisch",
+          "web_docx": 2.124,
+          "pdf_docx": 2.324
+        },
+        {
+          "template": "freundlich",
+          "part": "cv",
+          "label": "Hobbys",
+          "web_docx": 2.228,
+          "pdf_docx": 2.428
+        },
+        {
+          "template": "freundlich",
+          "part": "cv",
+          "label": "Volleyball",
+          "web_docx": 2.396,
+          "pdf_docx": 2.396
+        },
+        {
+          "template": "freundlich",
+          "part": "cv",
+          "label": "Stärken",
+          "web_docx": 2.329,
+          "pdf_docx": 2.529
+        },
+        {
+          "template": "freundlich",
+          "part": "cv",
+          "label": "Zuverlässig",
+          "web_docx": 2.494,
+          "pdf_docx": 2.3
+        },
+        {
+          "template": "freundlich",
+          "part": "cv",
+          "label": "Referenzen",
+          "web_docx": 2.43,
+          "pdf_docx": 2.63
+        },
+        {
+          "template": "freundlich",
+          "part": "cv",
+          "label": "Herr Thomas Weber",
+          "web_docx": 2.535,
+          "pdf_docx": 2.535
+        },
+        {
+          "template": "welle",
+          "part": "cv",
+          "label": "Dorfstrasse 12",
+          "web_docx": 3.394,
+          "pdf_docx": 3.394
+        },
+        {
+          "template": "welle",
+          "part": "cv",
+          "label": "4535 Hubersdorf",
+          "web_docx": 3.394,
+          "pdf_docx": 3.401
+        },
+        {
+          "template": "welle",
+          "part": "cv",
+          "label": "079 123 45 67",
+          "web_docx": 3.234,
+          "pdf_docx": 3.034
+        },
+        {
+          "template": "welle",
+          "part": "cv",
+          "label": "lea.mueller@example.ch",
+          "web_docx": 3.233,
+          "pdf_docx": 3.041
+        },
+        {
+          "template": "welle",
+          "part": "cv",
+          "label": "14.03.2010",
+          "web_docx": 3.072,
+          "pdf_docx": 3.08
+        },
+        {
+          "template": "welle",
+          "part": "cv",
+          "label": "Familie",
+          "web_docx": 3.903,
+          "pdf_docx": 3.703
+        },
+        {
+          "template": "welle",
+          "part": "cv",
+          "label": "Sohn von Monika",
+          "web_docx": 3.745,
+          "pdf_docx": 3.745
+        },
+        {
+          "template": "welle",
+          "part": "cv",
+          "label": "Schulbildung",
+          "web_docx": 4.601,
+          "pdf_docx": 4.401
+        },
+        {
+          "template": "welle",
+          "part": "cv",
+          "label": "Sekundarschule",
+          "web_docx": 3.873,
+          "pdf_docx": 3.673
+        },
+        {
+          "template": "welle",
+          "part": "cv",
+          "label": "Primarschule",
+          "web_docx": 2.824,
+          "pdf_docx": 2.824
+        },
+        {
+          "template": "welle",
+          "part": "cv",
+          "label": "Sprachen",
+          "web_docx": 2.214,
+          "pdf_docx": 2.214
+        },
+        {
+          "template": "welle",
+          "part": "cv",
+          "label": "Deutsch",
+          "web_docx": 2.636,
+          "pdf_docx": 2.636
+        },
+        {
+          "template": "welle",
+          "part": "cv",
+          "label": "Englisch",
+          "web_docx": 2.511,
+          "pdf_docx": 2.711
+        },
+        {
+          "template": "welle",
+          "part": "cv",
+          "label": "Französisch",
+          "web_docx": 2.387,
+          "pdf_docx": 2.387
+        },
+        {
+          "template": "welle",
+          "part": "cv",
+          "label": "Hobbys",
+          "web_docx": 2.98,
+          "pdf_docx": 2.98
+        },
+        {
+          "template": "welle",
+          "part": "cv",
+          "label": "Volleyball",
+          "web_docx": 3.456,
+          "pdf_docx": 3.456
+        },
+        {
+          "template": "welle",
+          "part": "cv",
+          "label": "Stärken",
+          "web_docx": 2.863,
+          "pdf_docx": 2.863
+        },
+        {
+          "template": "welle",
+          "part": "cv",
+          "label": "Zuverlässig",
+          "web_docx": 3.341,
+          "pdf_docx": 3.341
+        },
+        {
+          "template": "welle",
+          "part": "cv",
+          "label": "Referenzen",
+          "web_docx": 2.746,
+          "pdf_docx": 2.946
+        },
+        {
+          "template": "welle",
+          "part": "cv",
+          "label": "Herr Thomas Weber",
+          "web_docx": 3.188,
+          "pdf_docx": 3.388
+        }
+      ]
+    },
+    "contact": {
+      "before": {
+        "web_pdf": {
+          "pass": 1938,
+          "total": 1938
+        },
+        "web_docx": {
+          "pass": 1608,
+          "total": 1938
+        },
+        "pdf_docx": {
+          "pass": 1607,
+          "total": 1938
+        }
+      },
+      "after": {
+        "web_pdf": {
+          "pass": 1938,
+          "total": 1938
+        },
+        "web_docx": {
+          "pass": 1878,
+          "total": 1938
+        },
+        "pdf_docx": {
+          "pass": 1877,
+          "total": 1938
+        }
+      },
+      "samePageDossiers": 38,
+      "newFailedPairAnchors": 0,
+      "gainedPairAnchors": 540,
+      "paintPassed": 38,
+      "paintCases": 38,
+      "remainingMisses": [
+        {
+          "template": "citrus",
+          "part": "cv",
+          "label": "14.03.2010",
+          "web_docx": 2.609,
+          "pdf_docx": 2.569
+        },
+        {
+          "template": "citrus",
+          "part": "cv",
+          "label": "Familie",
+          "web_docx": 3.759,
+          "pdf_docx": 3.759
+        },
+        {
+          "template": "citrus",
+          "part": "cv",
+          "label": "Sohn von Monika",
+          "web_docx": 2.944,
+          "pdf_docx": 2.944
+        },
+        {
+          "template": "citrus",
+          "part": "cv",
+          "label": "Schulbildung",
+          "web_docx": 3.026,
+          "pdf_docx": 3.026
+        },
+        {
+          "template": "citrus",
+          "part": "cv",
+          "label": "Sekundarschule",
+          "web_docx": 2.299,
+          "pdf_docx": 2.299
+        },
+        {
+          "template": "citrus",
+          "part": "cv",
+          "label": "Praktika",
+          "web_docx": 3.392,
+          "pdf_docx": 3.392
+        },
+        {
+          "template": "citrus",
+          "part": "cv",
+          "label": "Schnupperlehre Informatik",
+          "web_docx": 2.401,
+          "pdf_docx": 2.201
+        },
+        {
+          "template": "citrus",
+          "part": "cv",
+          "label": "Schnupperlehre Mediamatik",
+          "web_docx": 3.491,
+          "pdf_docx": 3.491
+        },
+        {
+          "template": "citrus",
+          "part": "cv",
+          "label": "Sprachen",
+          "web_docx": 4.041,
+          "pdf_docx": 3.841
+        },
+        {
+          "template": "citrus",
+          "part": "cv",
+          "label": "Deutsch",
+          "web_docx": 3.05,
+          "pdf_docx": 3.05
+        },
+        {
+          "template": "citrus",
+          "part": "cv",
+          "label": "Englisch",
+          "web_docx": 3.269,
+          "pdf_docx": 3.269
+        },
+        {
+          "template": "citrus",
+          "part": "cv",
+          "label": "Französisch",
+          "web_docx": 3.489,
+          "pdf_docx": 3.689
+        },
+        {
+          "template": "citrus",
+          "part": "cv",
+          "label": "Hobbys",
+          "web_docx": 3.591,
+          "pdf_docx": 3.591
+        },
+        {
+          "template": "citrus",
+          "part": "cv",
+          "label": "Volleyball",
+          "web_docx": 3.015,
+          "pdf_docx": 3.211
+        },
+        {
+          "template": "citrus",
+          "part": "cv",
+          "label": "Stärken",
+          "web_docx": 3.547,
+          "pdf_docx": 3.547
+        },
+        {
+          "template": "citrus",
+          "part": "cv",
+          "label": "Zuverlässig",
+          "web_docx": 2.972,
+          "pdf_docx": 2.972
+        },
+        {
+          "template": "citrus",
+          "part": "cv",
+          "label": "Referenzen",
+          "web_docx": 3.503,
+          "pdf_docx": 3.503
+        },
+        {
+          "template": "citrus",
+          "part": "cv",
+          "label": "Herr Thomas Weber",
+          "web_docx": 2.865,
+          "pdf_docx": 2.665
+        },
+        {
+          "template": "edelDark",
+          "part": "cv",
+          "label": "Sekundarschule",
+          "web_docx": 2.17,
+          "pdf_docx": 2.182
+        },
+        {
+          "template": "edelDark",
+          "part": "cv",
+          "label": "Praktika",
+          "web_docx": 4.336,
+          "pdf_docx": 4.336
+        },
+        {
+          "template": "edelDark",
+          "part": "cv",
+          "label": "Schnupperlehre Informatik",
+          "web_docx": 4.841,
+          "pdf_docx": 4.846
+        },
+        {
+          "template": "edelDark",
+          "part": "cv",
+          "label": "Schnupperlehre Mediamatik",
+          "web_docx": 6.613,
+          "pdf_docx": 6.416
+        },
+        {
+          "template": "edelDark",
+          "part": "cv",
+          "label": "Sprachen",
+          "web_docx": 6.311,
+          "pdf_docx": 6.311
+        },
+        {
+          "template": "edelDark",
+          "part": "cv",
+          "label": "Deutsch",
+          "web_docx": 6.469,
+          "pdf_docx": 6.469
+        },
+        {
+          "template": "edelDark",
+          "part": "cv",
+          "label": "Englisch",
+          "web_docx": 6.177,
+          "pdf_docx": 6.177
+        },
+        {
+          "template": "edelDark",
+          "part": "cv",
+          "label": "Französisch",
+          "web_docx": 5.886,
+          "pdf_docx": 5.886
+        },
+        {
+          "template": "edelDark",
+          "part": "cv",
+          "label": "Hobbys",
+          "web_docx": 5.263,
+          "pdf_docx": 5.063
+        },
+        {
+          "template": "edelDark",
+          "part": "cv",
+          "label": "Volleyball",
+          "web_docx": 5.53,
+          "pdf_docx": 5.53
+        },
+        {
+          "template": "edelDark",
+          "part": "cv",
+          "label": "Stärken",
+          "web_docx": 6.673,
+          "pdf_docx": 6.673
+        },
+        {
+          "template": "edelDark",
+          "part": "cv",
+          "label": "Zuverlässig",
+          "web_docx": 6.939,
+          "pdf_docx": 7.139
+        },
+        {
+          "template": "edelDark",
+          "part": "cv",
+          "label": "Referenzen",
+          "web_docx": 7.483,
+          "pdf_docx": 7.483
+        },
+        {
+          "template": "edelDark",
+          "part": "cv",
+          "label": "Herr Thomas Weber",
+          "web_docx": 7.814,
+          "pdf_docx": 7.614
+        },
+        {
+          "template": "forestFlow",
+          "part": "cv",
+          "label": "Schnupperlehre Informatik",
+          "web_docx": 1.966,
+          "pdf_docx": 2.166
+        },
+        {
+          "template": "forestFlow",
+          "part": "cv",
+          "label": "Schnupperlehre Mediamatik",
+          "web_docx": 2.215,
+          "pdf_docx": 2.415
+        },
+        {
+          "template": "forestFlow",
+          "part": "cv",
+          "label": "Sprachen",
+          "web_docx": 2.421,
+          "pdf_docx": 2.421
+        },
+        {
+          "template": "forestFlow",
+          "part": "cv",
+          "label": "Deutsch",
+          "web_docx": 3.115,
+          "pdf_docx": 3.315
+        },
+        {
+          "template": "forestFlow",
+          "part": "cv",
+          "label": "Englisch",
+          "web_docx": 2.684,
+          "pdf_docx": 2.684
+        },
+        {
+          "template": "forestFlow",
+          "part": "cv",
+          "label": "Französisch",
+          "web_docx": 2.252,
+          "pdf_docx": 2.252
+        },
+        {
+          "template": "modern",
+          "part": "letter",
+          "label": "Bewerbung um eine Lehrstelle",
+          "web_docx": 2.182,
+          "pdf_docx": 1.982
+        },
+        {
+          "template": "modern",
+          "part": "cv",
+          "label": "14.03.2010",
+          "web_docx": 13.028,
+          "pdf_docx": 13.227
+        },
+        {
+          "template": "modern",
+          "part": "cv",
+          "label": "Familie",
+          "web_docx": 39.437,
+          "pdf_docx": 39.385
+        },
+        {
+          "template": "modern",
+          "part": "cv",
+          "label": "Sohn von Monika",
+          "web_docx": 38.827,
+          "pdf_docx": 38.827
+        },
+        {
+          "template": "modern",
+          "part": "cv",
+          "label": "Schulbildung",
+          "web_docx": 4.301,
+          "pdf_docx": 4.301
+        },
+        {
+          "template": "modern",
+          "part": "cv",
+          "label": "Sekundarschule",
+          "web_docx": 7.393,
+          "pdf_docx": 7.393
+        },
+        {
+          "template": "modern",
+          "part": "cv",
+          "label": "Primarschule",
+          "web_docx": 7.92,
+          "pdf_docx": 8.003
+        },
+        {
+          "template": "modern",
+          "part": "cv",
+          "label": "Praktika",
+          "web_docx": 6.455,
+          "pdf_docx": 6.455
+        },
+        {
+          "template": "modern",
+          "part": "cv",
+          "label": "Schnupperlehre Informatik",
+          "web_docx": 10.765,
+          "pdf_docx": 10.914
+        },
+        {
+          "template": "modern",
+          "part": "cv",
+          "label": "Schnupperlehre Mediamatik",
+          "web_docx": 12.102,
+          "pdf_docx": 12.102
+        },
+        {
+          "template": "modern",
+          "part": "cv",
+          "label": "Sprachen",
+          "web_docx": 12.498,
+          "pdf_docx": 12.688
+        },
+        {
+          "template": "modern",
+          "part": "cv",
+          "label": "Deutsch",
+          "web_docx": 15.3,
+          "pdf_docx": 15.3
+        },
+        {
+          "template": "modern",
+          "part": "cv",
+          "label": "Englisch",
+          "web_docx": 16.129,
+          "pdf_docx": 16.129
+        },
+        {
+          "template": "modern",
+          "part": "cv",
+          "label": "Französisch",
+          "web_docx": 16.96,
+          "pdf_docx": 16.96
+        },
+        {
+          "template": "modern",
+          "part": "cv",
+          "label": "Hobbys",
+          "web_docx": 18.184,
+          "pdf_docx": 18.379
+        },
+        {
+          "template": "modern",
+          "part": "cv",
+          "label": "Volleyball",
+          "web_docx": 21.168,
+          "pdf_docx": 21.168
+        },
+        {
+          "template": "modern",
+          "part": "cv",
+          "label": "Stärken",
+          "web_docx": 23.365,
+          "pdf_docx": 23.365
+        },
+        {
+          "template": "modern",
+          "part": "cv",
+          "label": "Zuverlässig",
+          "web_docx": 26.35,
+          "pdf_docx": 26.35
+        },
+        {
+          "template": "modern",
+          "part": "cv",
+          "label": "Referenzen",
+          "web_docx": 28.584,
+          "pdf_docx": 28.584
+        },
+        {
+          "template": "modern",
+          "part": "cv",
+          "label": "Herr Thomas Weber",
+          "web_docx": 31.487,
+          "pdf_docx": 31.487
+        },
+        {
+          "template": "monoLuxe",
+          "part": "cv",
+          "label": "14.03.2010",
+          "web_docx": 3.109,
+          "pdf_docx": 3.275
+        },
+        {
+          "template": "monoLuxe",
+          "part": "cv",
+          "label": "Sekundarschule",
+          "web_docx": 2.141,
+          "pdf_docx": 2.141
+        },
+        {
+          "template": "monoLuxe",
+          "part": "cv",
+          "label": "Schnupperlehre Informatik",
+          "web_docx": 2.335,
+          "pdf_docx": 2.335
+        },
+        {
+          "template": "monoLuxe",
+          "part": "cv",
+          "label": "Deutsch",
+          "web_docx": 1.947,
+          "pdf_docx": 2.147
+        }
+      ]
+    }
+  },
+  "uiPaintProof": [
+    {
+      "case": "1280-gradient",
+      "pages": [
+        3,
+        3
+      ],
+      "parts": [
+        {
+          "part": "letter",
+          "paint": [
+            [
+              5,
+              [
+                22,
+                71,
+                94
+              ],
+              [
+                22,
+                70,
+                93
+              ],
+              [
+                22,
+                70,
+                93
+              ],
+              1,
+              1
+            ],
+            [
+              105,
+              [
+                28,
+                102,
+                110
+              ],
+              [
+                28,
+                101,
+                109
+              ],
+              [
+                29,
+                102,
+                109
+              ],
+              1,
+              1
+            ],
+            [
+              205,
+              [
+                35,
+                133,
+                125
+              ],
+              [
+                34,
+                133,
+                125
+              ],
+              [
+                34,
+                134,
+                126
+              ],
+              1,
+              1
+            ]
+          ],
+          "paintOK": true,
+          "textOK": true,
+          "nativeText": [
+            [
+              "Lea Müller",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "Dorfstrasse 12",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "·",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "4535 Hubersdorf",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "079 123 45 67",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "·",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "lea.mueller@example.ch",
+              "F5E6A0",
+              "25"
+            ]
+          ]
+        },
+        {
+          "part": "cv",
+          "paint": [
+            [
+              5,
+              [
+                22,
+                71,
+                94
+              ],
+              [
+                22,
+                70,
+                93
+              ],
+              [
+                22,
+                70,
+                93
+              ],
+              1,
+              1
+            ],
+            [
+              105,
+              [
+                28,
+                102,
+                110
+              ],
+              [
+                28,
+                101,
+                109
+              ],
+              [
+                29,
+                102,
+                109
+              ],
+              1,
+              1
+            ],
+            [
+              205,
+              [
+                35,
+                133,
+                125
+              ],
+              [
+                34,
+                133,
+                125
+              ],
+              [
+                34,
+                134,
+                126
+              ],
+              1,
+              1
+            ]
+          ],
+          "paintOK": true,
+          "textOK": true,
+          "nativeText": [
+            [
+              "Lea Müller",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "Dorfstrasse 12",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "·",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "4535 Hubersdorf",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "079 123 45 67",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "·",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "lea.mueller@example.ch",
+              "F5E6A0",
+              "25"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case": "1280-mixed",
+      "pages": [
+        3,
+        3
+      ],
+      "parts": [
+        {
+          "part": "letter",
+          "paint": [
+            [
+              5,
+              [
+                22,
+                71,
+                94
+              ],
+              [
+                22,
+                70,
+                93
+              ],
+              [
+                22,
+                70,
+                93
+              ],
+              1,
+              1
+            ],
+            [
+              105,
+              [
+                28,
+                102,
+                110
+              ],
+              [
+                28,
+                101,
+                109
+              ],
+              [
+                29,
+                102,
+                109
+              ],
+              1,
+              1
+            ],
+            [
+              205,
+              [
+                35,
+                133,
+                125
+              ],
+              [
+                34,
+                133,
+                125
+              ],
+              [
+                34,
+                134,
+                126
+              ],
+              1,
+              1
+            ]
+          ],
+          "paintOK": true,
+          "textOK": true,
+          "nativeText": [
+            [
+              "Lea Müller",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "Dorfstrasse 12",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "·",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "4535 Hubersdorf",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "079 123 45 67",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "·",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "lea.mueller@example.ch",
+              "F5E6A0",
+              "25"
+            ]
+          ]
+        },
+        {
+          "part": "cv",
+          "paint": [
+            [
+              5,
+              [
+                244,
+                215,
+                176
+              ],
+              [
+                244,
+                215,
+                176
+              ],
+              [
+                244,
+                214,
+                176
+              ],
+              0,
+              1
+            ],
+            [
+              105,
+              [
+                244,
+                215,
+                176
+              ],
+              [
+                244,
+                215,
+                176
+              ],
+              [
+                244,
+                214,
+                176
+              ],
+              0,
+              1
+            ],
+            [
+              205,
+              [
+                244,
+                215,
+                176
+              ],
+              [
+                244,
+                215,
+                176
+              ],
+              [
+                244,
+                214,
+                176
+              ],
+              0,
+              1
+            ]
+          ],
+          "paintOK": true,
+          "textOK": true,
+          "nativeText": [
+            [
+              "Lea Müller",
+              "18181B",
+              "28"
+            ],
+            [
+              "Dorfstrasse 12",
+              "18181B",
+              "28"
+            ],
+            [
+              "·",
+              "18181B",
+              "28"
+            ],
+            [
+              "4535 Hubersdorf",
+              "18181B",
+              "28"
+            ],
+            [
+              "079 123 45 67",
+              "18181B",
+              "28"
+            ],
+            [
+              "·",
+              "18181B",
+              "28"
+            ],
+            [
+              "lea.mueller@example.ch",
+              "18181B",
+              "28"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case": "1280-solid",
+      "pages": [
+        3,
+        3
+      ],
+      "parts": [
+        {
+          "part": "letter",
+          "paint": [
+            [
+              5,
+              [
+                22,
+                69,
+                93
+              ],
+              [
+                22,
+                69,
+                93
+              ],
+              [
+                23,
+                69,
+                93
+              ],
+              0,
+              1
+            ],
+            [
+              105,
+              [
+                22,
+                69,
+                93
+              ],
+              [
+                22,
+                69,
+                93
+              ],
+              [
+                23,
+                69,
+                93
+              ],
+              0,
+              1
+            ],
+            [
+              205,
+              [
+                22,
+                69,
+                93
+              ],
+              [
+                22,
+                69,
+                93
+              ],
+              [
+                23,
+                69,
+                93
+              ],
+              0,
+              1
+            ]
+          ],
+          "paintOK": true,
+          "textOK": true,
+          "nativeText": [
+            [
+              "Lea Müller",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "Dorfstrasse 12",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "·",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "4535 Hubersdorf",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "079 123 45 67",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "·",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "lea.mueller@example.ch",
+              "F5E6A0",
+              "25"
+            ]
+          ]
+        },
+        {
+          "part": "cv",
+          "paint": [
+            [
+              5,
+              [
+                22,
+                69,
+                93
+              ],
+              [
+                22,
+                69,
+                93
+              ],
+              [
+                23,
+                69,
+                93
+              ],
+              0,
+              1
+            ],
+            [
+              105,
+              [
+                22,
+                69,
+                93
+              ],
+              [
+                22,
+                69,
+                93
+              ],
+              [
+                23,
+                69,
+                93
+              ],
+              0,
+              1
+            ],
+            [
+              205,
+              [
+                22,
+                69,
+                93
+              ],
+              [
+                22,
+                69,
+                93
+              ],
+              [
+                23,
+                69,
+                93
+              ],
+              0,
+              1
+            ]
+          ],
+          "paintOK": true,
+          "textOK": true,
+          "nativeText": [
+            [
+              "Lea Müller",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "Dorfstrasse 12",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "·",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "4535 Hubersdorf",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "079 123 45 67",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "·",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "lea.mueller@example.ch",
+              "F5E6A0",
+              "25"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case": "390-gradient",
+      "pages": [
+        3,
+        3
+      ],
+      "parts": [
+        {
+          "part": "letter",
+          "paint": [
+            [
+              5,
+              [
+                22,
+                71,
+                94
+              ],
+              [
+                22,
+                70,
+                93
+              ],
+              [
+                22,
+                70,
+                93
+              ],
+              1,
+              1
+            ],
+            [
+              105,
+              [
+                28,
+                102,
+                110
+              ],
+              [
+                28,
+                101,
+                109
+              ],
+              [
+                29,
+                102,
+                109
+              ],
+              1,
+              1
+            ],
+            [
+              205,
+              [
+                35,
+                133,
+                125
+              ],
+              [
+                34,
+                133,
+                125
+              ],
+              [
+                34,
+                134,
+                126
+              ],
+              1,
+              1
+            ]
+          ],
+          "paintOK": true,
+          "textOK": true,
+          "nativeText": [
+            [
+              "Lea Müller",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "Dorfstrasse 12",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "4535 Hubersdorf",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "079 123 45 67",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "lea.mueller@example.ch",
+              "F5E6A0",
+              "25"
+            ]
+          ]
+        },
+        {
+          "part": "cv",
+          "paint": [
+            [
+              5,
+              [
+                22,
+                71,
+                94
+              ],
+              [
+                22,
+                70,
+                93
+              ],
+              [
+                22,
+                70,
+                93
+              ],
+              1,
+              1
+            ],
+            [
+              105,
+              [
+                28,
+                102,
+                110
+              ],
+              [
+                28,
+                101,
+                109
+              ],
+              [
+                29,
+                102,
+                109
+              ],
+              1,
+              1
+            ],
+            [
+              205,
+              [
+                35,
+                133,
+                125
+              ],
+              [
+                34,
+                133,
+                125
+              ],
+              [
+                34,
+                134,
+                126
+              ],
+              1,
+              1
+            ]
+          ],
+          "paintOK": true,
+          "textOK": true,
+          "nativeText": [
+            [
+              "Lea Müller",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "Dorfstrasse 12",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "4535 Hubersdorf",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "079 123 45 67",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "lea.mueller@example.ch",
+              "F5E6A0",
+              "25"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case": "390-mixed",
+      "pages": [
+        3,
+        3
+      ],
+      "parts": [
+        {
+          "part": "letter",
+          "paint": [
+            [
+              5,
+              [
+                22,
+                71,
+                94
+              ],
+              [
+                22,
+                70,
+                93
+              ],
+              [
+                22,
+                70,
+                93
+              ],
+              1,
+              1
+            ],
+            [
+              105,
+              [
+                28,
+                102,
+                110
+              ],
+              [
+                28,
+                101,
+                109
+              ],
+              [
+                29,
+                102,
+                109
+              ],
+              1,
+              1
+            ],
+            [
+              205,
+              [
+                35,
+                133,
+                125
+              ],
+              [
+                34,
+                133,
+                125
+              ],
+              [
+                34,
+                134,
+                126
+              ],
+              1,
+              1
+            ]
+          ],
+          "paintOK": true,
+          "textOK": true,
+          "nativeText": [
+            [
+              "Lea Müller",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "Dorfstrasse 12",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "4535 Hubersdorf",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "079 123 45 67",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "lea.mueller@example.ch",
+              "F5E6A0",
+              "25"
+            ]
+          ]
+        },
+        {
+          "part": "cv",
+          "paint": [
+            [
+              5,
+              [
+                244,
+                215,
+                176
+              ],
+              [
+                244,
+                215,
+                176
+              ],
+              [
+                244,
+                214,
+                176
+              ],
+              0,
+              1
+            ],
+            [
+              105,
+              [
+                244,
+                215,
+                176
+              ],
+              [
+                244,
+                215,
+                176
+              ],
+              [
+                244,
+                214,
+                176
+              ],
+              0,
+              1
+            ],
+            [
+              205,
+              [
+                244,
+                215,
+                176
+              ],
+              [
+                244,
+                215,
+                176
+              ],
+              [
+                244,
+                214,
+                176
+              ],
+              0,
+              1
+            ]
+          ],
+          "paintOK": true,
+          "textOK": true,
+          "nativeText": [
+            [
+              "Lea Müller",
+              "18181B",
+              "28"
+            ],
+            [
+              "Dorfstrasse 12",
+              "18181B",
+              "28"
+            ],
+            [
+              "·",
+              "18181B",
+              "28"
+            ],
+            [
+              "4535 Hubersdorf",
+              "18181B",
+              "28"
+            ],
+            [
+              "079 123 45 67",
+              "18181B",
+              "28"
+            ],
+            [
+              "·",
+              "18181B",
+              "28"
+            ],
+            [
+              "lea.mueller@example.ch",
+              "18181B",
+              "28"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case": "390-solid",
+      "pages": [
+        3,
+        3
+      ],
+      "parts": [
+        {
+          "part": "letter",
+          "paint": [
+            [
+              5,
+              [
+                22,
+                69,
+                93
+              ],
+              [
+                22,
+                69,
+                93
+              ],
+              [
+                23,
+                69,
+                93
+              ],
+              0,
+              1
+            ],
+            [
+              105,
+              [
+                22,
+                69,
+                93
+              ],
+              [
+                22,
+                69,
+                93
+              ],
+              [
+                23,
+                69,
+                93
+              ],
+              0,
+              1
+            ],
+            [
+              205,
+              [
+                22,
+                69,
+                93
+              ],
+              [
+                22,
+                69,
+                93
+              ],
+              [
+                23,
+                69,
+                93
+              ],
+              0,
+              1
+            ]
+          ],
+          "paintOK": true,
+          "textOK": true,
+          "nativeText": [
+            [
+              "Lea Müller",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "Dorfstrasse 12",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "4535 Hubersdorf",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "079 123 45 67",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "lea.mueller@example.ch",
+              "F5E6A0",
+              "25"
+            ]
+          ]
+        },
+        {
+          "part": "cv",
+          "paint": [
+            [
+              5,
+              [
+                22,
+                69,
+                93
+              ],
+              [
+                22,
+                69,
+                93
+              ],
+              [
+                23,
+                69,
+                93
+              ],
+              0,
+              1
+            ],
+            [
+              105,
+              [
+                22,
+                69,
+                93
+              ],
+              [
+                22,
+                69,
+                93
+              ],
+              [
+                23,
+                69,
+                93
+              ],
+              0,
+              1
+            ],
+            [
+              205,
+              [
+                22,
+                69,
+                93
+              ],
+              [
+                22,
+                69,
+                93
+              ],
+              [
+                23,
+                69,
+                93
+              ],
+              0,
+              1
+            ]
+          ],
+          "paintOK": true,
+          "textOK": true,
+          "nativeText": [
+            [
+              "Lea Müller",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "Dorfstrasse 12",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "4535 Hubersdorf",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "079 123 45 67",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "lea.mueller@example.ch",
+              "F5E6A0",
+              "25"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case": "768-gradient",
+      "pages": [
+        3,
+        3
+      ],
+      "parts": [
+        {
+          "part": "letter",
+          "paint": [
+            [
+              5,
+              [
+                22,
+                71,
+                94
+              ],
+              [
+                22,
+                70,
+                93
+              ],
+              [
+                22,
+                70,
+                93
+              ],
+              1,
+              1
+            ],
+            [
+              105,
+              [
+                28,
+                102,
+                110
+              ],
+              [
+                28,
+                101,
+                109
+              ],
+              [
+                29,
+                102,
+                109
+              ],
+              1,
+              1
+            ],
+            [
+              205,
+              [
+                35,
+                133,
+                125
+              ],
+              [
+                34,
+                133,
+                125
+              ],
+              [
+                34,
+                134,
+                126
+              ],
+              1,
+              1
+            ]
+          ],
+          "paintOK": true,
+          "textOK": true,
+          "nativeText": [
+            [
+              "Lea Müller",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "Dorfstrasse 12",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "·",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "4535 Hubersdorf",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "079 123 45 67",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "·",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "lea.mueller@example.ch",
+              "F5E6A0",
+              "25"
+            ]
+          ]
+        },
+        {
+          "part": "cv",
+          "paint": [
+            [
+              5,
+              [
+                22,
+                71,
+                94
+              ],
+              [
+                22,
+                70,
+                93
+              ],
+              [
+                22,
+                70,
+                93
+              ],
+              1,
+              1
+            ],
+            [
+              105,
+              [
+                28,
+                102,
+                110
+              ],
+              [
+                28,
+                101,
+                109
+              ],
+              [
+                29,
+                102,
+                109
+              ],
+              1,
+              1
+            ],
+            [
+              205,
+              [
+                35,
+                133,
+                125
+              ],
+              [
+                34,
+                133,
+                125
+              ],
+              [
+                34,
+                134,
+                126
+              ],
+              1,
+              1
+            ]
+          ],
+          "paintOK": true,
+          "textOK": true,
+          "nativeText": [
+            [
+              "Lea Müller",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "Dorfstrasse 12",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "·",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "4535 Hubersdorf",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "079 123 45 67",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "·",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "lea.mueller@example.ch",
+              "F5E6A0",
+              "25"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case": "768-mixed",
+      "pages": [
+        3,
+        3
+      ],
+      "parts": [
+        {
+          "part": "letter",
+          "paint": [
+            [
+              5,
+              [
+                22,
+                71,
+                94
+              ],
+              [
+                22,
+                70,
+                93
+              ],
+              [
+                22,
+                70,
+                93
+              ],
+              1,
+              1
+            ],
+            [
+              105,
+              [
+                28,
+                102,
+                110
+              ],
+              [
+                28,
+                101,
+                109
+              ],
+              [
+                29,
+                102,
+                109
+              ],
+              1,
+              1
+            ],
+            [
+              205,
+              [
+                35,
+                133,
+                125
+              ],
+              [
+                34,
+                133,
+                125
+              ],
+              [
+                34,
+                134,
+                126
+              ],
+              1,
+              1
+            ]
+          ],
+          "paintOK": true,
+          "textOK": true,
+          "nativeText": [
+            [
+              "Lea Müller",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "Dorfstrasse 12",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "·",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "4535 Hubersdorf",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "079 123 45 67",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "·",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "lea.mueller@example.ch",
+              "F5E6A0",
+              "25"
+            ]
+          ]
+        },
+        {
+          "part": "cv",
+          "paint": [
+            [
+              5,
+              [
+                244,
+                215,
+                176
+              ],
+              [
+                244,
+                215,
+                176
+              ],
+              [
+                244,
+                214,
+                176
+              ],
+              0,
+              1
+            ],
+            [
+              105,
+              [
+                244,
+                215,
+                176
+              ],
+              [
+                244,
+                215,
+                176
+              ],
+              [
+                244,
+                214,
+                176
+              ],
+              0,
+              1
+            ],
+            [
+              205,
+              [
+                244,
+                215,
+                176
+              ],
+              [
+                244,
+                215,
+                176
+              ],
+              [
+                244,
+                214,
+                176
+              ],
+              0,
+              1
+            ]
+          ],
+          "paintOK": true,
+          "textOK": true,
+          "nativeText": [
+            [
+              "Lea Müller",
+              "18181B",
+              "28"
+            ],
+            [
+              "Dorfstrasse 12",
+              "18181B",
+              "28"
+            ],
+            [
+              "·",
+              "18181B",
+              "28"
+            ],
+            [
+              "4535 Hubersdorf",
+              "18181B",
+              "28"
+            ],
+            [
+              "079 123 45 67",
+              "18181B",
+              "28"
+            ],
+            [
+              "·",
+              "18181B",
+              "28"
+            ],
+            [
+              "lea.mueller@example.ch",
+              "18181B",
+              "28"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case": "768-solid",
+      "pages": [
+        3,
+        3
+      ],
+      "parts": [
+        {
+          "part": "letter",
+          "paint": [
+            [
+              5,
+              [
+                22,
+                69,
+                93
+              ],
+              [
+                22,
+                69,
+                93
+              ],
+              [
+                23,
+                69,
+                93
+              ],
+              0,
+              1
+            ],
+            [
+              105,
+              [
+                22,
+                69,
+                93
+              ],
+              [
+                22,
+                69,
+                93
+              ],
+              [
+                23,
+                69,
+                93
+              ],
+              0,
+              1
+            ],
+            [
+              205,
+              [
+                22,
+                69,
+                93
+              ],
+              [
+                22,
+                69,
+                93
+              ],
+              [
+                23,
+                69,
+                93
+              ],
+              0,
+              1
+            ]
+          ],
+          "paintOK": true,
+          "textOK": true,
+          "nativeText": [
+            [
+              "Lea Müller",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "Dorfstrasse 12",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "·",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "4535 Hubersdorf",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "079 123 45 67",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "·",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "lea.mueller@example.ch",
+              "F5E6A0",
+              "25"
+            ]
+          ]
+        },
+        {
+          "part": "cv",
+          "paint": [
+            [
+              5,
+              [
+                22,
+                69,
+                93
+              ],
+              [
+                22,
+                69,
+                93
+              ],
+              [
+                23,
+                69,
+                93
+              ],
+              0,
+              1
+            ],
+            [
+              105,
+              [
+                22,
+                69,
+                93
+              ],
+              [
+                22,
+                69,
+                93
+              ],
+              [
+                23,
+                69,
+                93
+              ],
+              0,
+              1
+            ],
+            [
+              205,
+              [
+                22,
+                69,
+                93
+              ],
+              [
+                22,
+                69,
+                93
+              ],
+              [
+                23,
+                69,
+                93
+              ],
+              0,
+              1
+            ]
+          ],
+          "paintOK": true,
+          "textOK": true,
+          "nativeText": [
+            [
+              "Lea Müller",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "Dorfstrasse 12",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "·",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "4535 Hubersdorf",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "079 123 45 67",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "·",
+              "F5E6A0",
+              "25"
+            ],
+            [
+              "lea.mueller@example.ch",
+              "F5E6A0",
+              "25"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1485,6 +1485,34 @@ function drawDossierChrome(panel,scope,module) {
         ["dot","Mittelpunkt ·"],["slash","Schrägstrich /"],["pipe","Senkrechter Strich |"],["space","Leerraum"]
       ],o.headerInlineSeparator==="icons"?"dot":o.headerInlineSeparator??"dot",v=>change({headerInlineSeparator:v}));
     }
+    if(o.headerMode!=="none"){
+      const surface=document.createElement("div");surface.className="chrome-option-subblock";block.append(surface);
+      const custom=o.headerBackgroundColor!=null||o.headerGradientColor!=null;
+      const colorField=(key,label,value,onChange,host)=>{
+        const row=document.createElement("label"),input=document.createElement("input");row.className="cv-typography-color";
+        row.append(document.createTextNode(label));input.type="color";input.id=scope+"-chrome-"+key;input.setAttribute("aria-label",label);input.value=value;
+        input.addEventListener("input",()=>onChange(input.value));row.append(input);host.append(row);
+      };
+      select("header-background-mode","Header-Hintergrund",[["template","Wie Vorlage"],["custom","Eigene Farbe"]],custom?"custom":"template",(v,id)=>{
+        change(v==="template"?{headerBackgroundColor:null,headerGradientColor:null}:{headerBackgroundColor:o.headerBackgroundColor??"#334155"});redraw(id);
+      },surface);
+      if(custom){
+        colorField("header-color","Header-Hintergrund erste Farbe",o.headerBackgroundColor??"#334155",v=>change({headerBackgroundColor:v}),surface);
+        check("header-gradient","Verlauf mit zweiter Farbe",!!o.headerGradientColor,(v,id)=>{change({headerGradientColor:v?"#ffffff":null});redraw(id);},surface);
+        if(o.headerGradientColor)colorField("header-gradient-color","Header-Hintergrund zweite Farbe",o.headerGradientColor,v=>change({headerGradientColor:v}),surface);
+      }
+      const text=document.createElement("div");text.className="chrome-option-subblock";block.append(text);
+      select("header-text-mode","Header-Schriftfarbe",[["automatic","Automatisch"],["custom","Eigene Farbe"]],o.headerTextColor?"custom":"automatic",(v,id)=>{
+        change({headerTextColor:v==="custom"?o.headerTextColor??"#ffffff":null});redraw(id);
+      },text);
+      if(o.headerTextColor)colorField("header-text-color","Header-Schriftfarbe eigene Farbe",o.headerTextColor,v=>change({headerTextColor:v}),text);
+      const line=document.createElement("label"),cap=document.createElement("span"),size=document.createElement("input"),reset=document.createElement("button"),note=document.createElement("small");
+      line.className="chrome-option-field";size.type="range";size.min=6;size.max=30;size.step=.5;size.id=scope+"-chrome-header-font-size";size.setAttribute("aria-label","Header-Schriftgrösse");
+      reset.type="button";reset.className="design-reset";reset.textContent="Wie Vorlage";note.className="muted";
+      const update=()=>{const v=current().headerFontSizePt;size.value=v??14;cap.textContent="Header-Schriftgrösse: "+size.value+" pt";reset.disabled=v==null;note.textContent=v==null?"Automatisch passend zur Vorlage":"";};
+      size.addEventListener("input",()=>{change({headerFontSizePt:Number(size.value)});update();});
+      reset.addEventListener("click",()=>{change({headerFontSizePt:null});update();});line.append(cap,size,reset,note);block.append(line);update();
+    }
     if(scroll)scroll.scrollTop=top;
     if(focus)document.getElementById(focus)?.focus({preventScroll:true});
   }

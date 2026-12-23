@@ -852,7 +852,7 @@ type ContactHeaderWitness=Partial<Record<"cv"|"letter",(ContactHeaderBox|null)[]
 function customContactHeader(o:ReturnType<typeof normalizeDossierChromeState>["shared"]){
   return o.headerMode==="contact" && (o.headerHeightMm==null||o.headerTextLayout==="inline"||
     !o.headerShowName||!o.headerShowAddress||!o.headerShowPhone||!o.headerShowEmail||
-    !["dot","icons",undefined].includes(o.headerInlineSeparator));
+    !["dot","icons",undefined].includes(o.headerInlineSeparator)||!!o.headerBackgroundColor||!!o.headerTextColor||(o.headerFontSizePt!=null&&o.headerFontSizePt!==14));
 }
 export function needsStandaloneContactHeaders(project:any):boolean {
   const c=standaloneChromeState(project);
@@ -3953,8 +3953,9 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       native.blocks=next;
     }
   }
+  const chromeOpening=profiledClassicSurface?.chromePages[0]??supportedAuthoredCv(project)?.chromePages[0]??authored?.chromePages[0];
   if(contactHeaderWitness){
-    const opening=profiledClassicSurface?.chromePages[0]??supportedAuthoredCv(project)?.chromePages[0]??authored?.chromePages[0];
+    const opening=chromeOpening;
     if((!part||part==="cv")&&opening)projectCustomContactHeader(model.cv,opening,contactHeaderWitness.cv?.[0]);
     if((!part||part==="letter")&&letter){
       if(letter.design.template==="modern"&&customContactHeader(letter.chrome)&&contactHeaderWitness.letter?.[0]){
@@ -3965,6 +3966,25 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       projectCustomContactHeader(model.letter,letter,contactHeaderWitness.letter?.[0]);
     }
   }
+  // The explicit surface is the user's choice, not an additional visual
+  // motif. Place it above stock artwork but keep all native header text.
+  const customAppearance=(native:DocumentPart,opening:any)=>{
+    if(!opening||opening.geometry.effectiveHeaderMode==="none"||opening.chrome.headerDifferentFirstPage)return;
+    const o=opening.chrome;
+    if(o.headerBackgroundColor&&opening.headerHeight>0){
+      const band:DecorativeShape={kind:"decorative-shape",id:native.id+".standalone.explicit-header-color",semanticText:false,shape:"rect",
+        xMm:0,yMm:0,widthMm:210,heightMm:opening.headerHeight,radiusMm:0,opacity:1,
+        fill:{color:nativeHex(o.headerBackgroundColor,"334155"),...(o.headerGradientColor?{endColor:nativeHex(o.headerGradientColor,"FFFFFF"),angleDeg:90}:{})},stroke:{color:"000000",widthMm:0}};
+      native.headerShapes=[...(native.headerShapes??[]),band];
+      native.paintOrder="layer";native.pagePaintComposition="single-asset";
+    }
+    if(o.headerBackgroundColor||o.headerTextColor){
+      const ink=nativeHex(opening.headerInk,"FFFFFF");
+      for(const row of [...native.header,...native.firstHeader??[]])for(const run of row.runs)run.style.color=ink;
+    }
+  };
+  if(!part||part==="letter")customAppearance(model.letter,letter);
+  if(!part||part==="cv")customAppearance(model.cv,chromeOpening);
   // The Web witness gives editable column tracks, avoiding inconsistent
   // balancing of a single rich paragraph in Word-compatible editors.
   if(!part||part==="letter"){
@@ -4320,7 +4340,7 @@ export function modernAuthoredCv(project: Parameters<typeof modernSidebarProbeSn
   const chromePage=(index:number)=>({
     chrome,contact:cvContact,chromeContent,header,footer,fonts:FONT_STACKS,palette,design:{template:"modern"},scope:"cv",
     font:FONT_STACKS[design.font ?? "sans"],
-    headerInk:chrome.headerTextColor ?? onColorRoles(header).ink,
+    headerInk:chrome.headerTextColor ?? onColorRoles(header,chrome.headerGradientColor??header).ink,
     footerInk:chrome.footerTextColor ?? onColorRoles(footer).ink,
     headerHeight:dossierHeaderVisualHeightMmForOptions(chrome,index),
     reducedContact:hasReducedContinuationHeader(chrome,index),
@@ -4831,8 +4851,8 @@ export function modernAuthoredLetter(project: Parameters<typeof modernSidebarPro
     neonSubject:template==="neon" ? {fontSize:NEON_INTERIOR.subjectPt,color:NEON_INTERIOR.violet} : undefined,
     horizonMasthead,orbitMasthead,coveChrome,galleryChrome,galleryArt,edgeChrome,edgeArt,petrolChrome,studioArt,forestArt,auroraChrome,auroraFoot,glowChrome,glowQuietFooter,monoLuxeArt,kolumneArt,verlaufLetterArt:legacyStudioArt ?? blockigArt ?? edelArt ?? darkFrame ?? editorialArt ?? verlauf2Art ?? verlaufLetterArt,
     ledgerChrome:chromeTemplate==="ledger" ? chromeSlots : undefined,
-    headerInk:edelChromeArt && !chrome.headerTextColor && !chrome.headerBackgroundColor && !chrome.headerGradientColor ? chromeSlots.ink : monoLuxeArt && geometry.effectiveHeaderMode==="contact" ? "#ffffff" : forestArt ? (forestContact ? "#ffffff" : letterPalette.ink) : studioArt && geometry.effectiveHeaderMode==="contact" ? "#ffffff" : chrome.headerTextColor ?? (neonStockContact ? "#ffffff" : edgeChrome?.contactPanel ? onColorRoles(header).ink : edgeChrome?.quietHeader ? edgeChrome.ink : galleryChrome?.stockHeader ? galleryChrome.ink : coveChrome && !chrome.headerBackgroundColor && !chrome.headerGradientColor
-      ? coveChrome.paper : horizonMasthead || prismChrome ? "#ffffff" : onColorRoles(header).ink),
+    headerInk:chrome.headerTextColor ?? (chrome.headerBackgroundColor ? onColorRoles(header,chrome.headerGradientColor??header).ink : undefined) ?? (edelChromeArt && !chrome.headerTextColor && !chrome.headerBackgroundColor && !chrome.headerGradientColor ? chromeSlots.ink : monoLuxeArt && geometry.effectiveHeaderMode==="contact" ? "#ffffff" : forestArt ? (forestContact ? "#ffffff" : letterPalette.ink) : studioArt && geometry.effectiveHeaderMode==="contact" ? "#ffffff" : chrome.headerTextColor ?? (neonStockContact ? "#ffffff" : edgeChrome?.contactPanel ? onColorRoles(header).ink : edgeChrome?.quietHeader ? edgeChrome.ink : galleryChrome?.stockHeader ? galleryChrome.ink : coveChrome && !chrome.headerBackgroundColor && !chrome.headerGradientColor
+      ? coveChrome.paper : horizonMasthead || prismChrome ? "#ffffff" : onColorRoles(header).ink)),
     footerInk:chrome.footerTextColor ?? (edelChromeArt && !chrome.footerBackgroundColor && !chrome.footerGradientColor ? chromeSlots.ink : galleryChrome?.quietFooter ? galleryChrome.ink : onColorRoles(footer).ink),
     richBody:letterRichHtml(data.richTextHtml,data.text),
     complete:usesCompleteLetterFlow(data),attachments,
@@ -5256,7 +5276,7 @@ export function supportedAuthoredCv(project: Parameters<typeof modernSidebarProb
     design:{template},
     citrusChrome:!["verlauf2","verlauf3"].includes(template) && template!=="verlauf" && template!=="neon" && template!=="terracotta" && template!=="horizon" && template!=="orbit" && template!=="diagonal" && template!=="violetPulse" && template!=="ribbon" && template!=="cove" && chrome.resolvedPalette?.template==="citrus"
       ? {scope:"cv",...dossierChromePaintSlots("citrus",chrome.resolvedPalette.colors)} : null,
-    headerInk:edelSlots && !chrome.headerTextColor && !chrome.headerBackgroundColor && !chrome.headerGradientColor ? edelSlots.ink : verlauf2Slots && !chrome.headerTextColor ? "#ffffff" : neonStock && effectiveDossierHeaderModeForOptions(chrome,index)==="contact" ? chrome.headerTextColor ?? "#ffffff" : template==="terracotta" ? chrome.headerTextColor ?? "#ffffff" : template==="monoLuxe" ? palette.ink : auroraChrome ? "#ffffff" : forestArt(index) && forestSlots ? forestSlots.ink : studio3CvArt ? chrome.headerTextColor ?? onColorRoles(chrome.headerBackgroundColor ?? (chrome.resolvedPalette?.colors ?? colors).primary ?? "#1f2937").ink : diagonalMotifs ? palette.ink : chrome.headerTextColor ?? (coveChrome && !chrome.headerBackgroundColor && !chrome.headerGradientColor ? coveChrome.paper : horizonSlots || prismChrome ? "#ffffff" : edgeStock ? palette.ink : galleryStock && gallerySlots ? gallerySlots.ink : onColorRoles(header).ink),
+    headerInk:chrome.headerTextColor ?? (chrome.headerBackgroundColor ? onColorRoles(header,chrome.headerGradientColor??header).ink : undefined) ?? (edelSlots && !chrome.headerTextColor && !chrome.headerBackgroundColor && !chrome.headerGradientColor ? edelSlots.ink : verlauf2Slots && !chrome.headerTextColor ? "#ffffff" : neonStock && effectiveDossierHeaderModeForOptions(chrome,index)==="contact" ? chrome.headerTextColor ?? "#ffffff" : template==="terracotta" ? chrome.headerTextColor ?? "#ffffff" : template==="monoLuxe" ? palette.ink : auroraChrome ? "#ffffff" : forestArt(index) && forestSlots ? forestSlots.ink : studio3CvArt ? chrome.headerTextColor ?? onColorRoles(chrome.headerBackgroundColor ?? (chrome.resolvedPalette?.colors ?? colors).primary ?? "#1f2937").ink : diagonalMotifs ? palette.ink : chrome.headerTextColor ?? (coveChrome && !chrome.headerBackgroundColor && !chrome.headerGradientColor ? coveChrome.paper : horizonSlots || prismChrome ? "#ffffff" : edgeStock ? palette.ink : galleryStock && gallerySlots ? gallerySlots.ink : onColorRoles(header).ink)),
     footerInk:chrome.footerTextColor ?? edelSlots?.ink ?? gallerySlots?.ink ?? onColorRoles(footer).ink,
     headerHeight:dossierHeaderVisualHeightMmForOptions(chrome,index),
     reducedContact:hasReducedContinuationHeader(chrome,index),
