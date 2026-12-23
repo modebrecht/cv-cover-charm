@@ -1408,3 +1408,11 @@ Bei 390 und 1280 px in beiden Kopfmodi 6/6 geprüfte Main↔Standalone-Textposit
 - Prüfer: `test-sonne-letter-reference.mjs`, `test-brief-letter.mjs` (Vorlage `sonne`, Kontakt/Kompakt), `check-sonne-letter-exports.py`.
 
 **107/117 nutzbare Teile (91,5 %), 35/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Sonne Classic-Lebenslauf.
+
+### Sonne (sonne): Lebenslauf (Classic)
+
+- Originale gelbe Kopfzone mit dunkler Schrift, goldbrauner Fuss, weisse Schreibfläche, Classic-Portrait und dunkelgraue horizontale Rubriklinien. Selbständige native Word-Absätze, kein Screenshot-DOCX.
+- Main-Web ↔ Standalone-Web: 28/28 Textanker innerhalb 2 mm (max. 1,27 mm), Sans, Kontakt/Kompakt, 390/1280 px; 13 Farbpositionen je Ansicht identisch. Standalone-Web ↔ editierbares DOCX: 22/22 Textanker innerhalb 2 mm (max. 0,95 mm), RGB-Abweichung Webdruck/Direkt-PDF/DOCX/Wiederöffnung max. 1 Kanalwert. Beide Standard- und Langvarianten behalten drei bzw. vier Seiten, alle 14 Praxisstationen und gleichen Wortbestand nach LibreOffice-Speichern/Wiederöffnen. Visueller Vergleich der Standardansichten, Rahmen-/Horizont-CV, Sonne-Brief und 14 Modultests bestanden. Word Desktop, andere CV-Layouts, individuelle Gestaltungsvarianten, vollständige Editorregression und Shared Hosting offen. Kein Deployment.
+- Prüfer: `test-sonne-cv-reference.mjs`, `test-brief-cv.mjs` (Vorlage `sonne`, Standard/Lang, Kontakt/Kompakt), `check-sonne-cv-exports.py`.
+
+**108/117 nutzbare Teile (92,3 %), 36/39 Grunddossiers, 0/39 vollständig abgenommen.** Als Nächstes: Studio (legacy `studio`, nicht Studio 2/3) Titelblatt, danach EdelDark und Warm3.

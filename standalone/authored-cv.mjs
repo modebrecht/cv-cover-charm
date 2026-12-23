@@ -50,6 +50,7 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false) {
       marginTop:mm(cv.sectionGap ?? (cv.template==="studio2" ? 1.86 : 1.3)),
     });
     if (cv.template==="blockig") Object.assign(heading.style,{fontSize:Number.isFinite(custom.sizePx)?heading.style.fontSize:px(14*.995*cv.headingScale),letterSpacing:".12em",marginTop:mm((cv.sectionGap ?? 1.25)*.995),color:custom.color ?? "#1f2937"});
+    if (cv.template==="sonne") Object.assign(heading.style,{fontSize:Number.isFinite(custom.sizePx)?heading.style.fontSize:px(14*.9*cv.headingScale),letterSpacing:".12em",marginTop:mm((cv.sectionGap ?? 1.25)*.9),color:custom.color ?? "#1f2937"});
     if (cv.template==="freundlich") Object.assign(heading.style,{fontSize:Number.isFinite(custom.sizePx) ? heading.style.fontSize : px(14*.9*cv.headingScale),marginTop:mm((cv.sectionGap ?? 1.2)*.9),marginBottom:mm(.44),letterSpacing:"0",color:custom.color ?? "#1f2937"});
     if (["klassisch","edel","welle","pastell"].includes(cv.template)) Object.assign(heading.style,{fontSize:Number.isFinite(custom.sizePx) ? heading.style.fontSize : px(14*.9*cv.headingScale),marginTop:mm((cv.sectionGap ?? 1.2)*.9),marginBottom:mm(.44),letterSpacing:".04em"});
     if (cv.template==="monoLuxe") Object.assign(heading.style,{
@@ -86,7 +87,7 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false) {
       const rule=node("span","citrus-cv-rubric-rule");
       rule.dataset.cvAccent="section";
       rule.setAttribute("aria-hidden","true");
-      rule.style.backgroundColor=custom.color ?? (cv.template==="freundlich" ? "#1f2937" : cv.neonInk ? "#a995c4" : ["forestFlow","terracotta"].includes(cv.template) ? cv.forestRubricInk : cv.palette.accent);
+      rule.style.backgroundColor=custom.color ?? (["freundlich","sonne"].includes(cv.template) ? "#1f2937" : cv.neonInk ? "#a995c4" : ["forestFlow","terracotta"].includes(cv.template) ? cv.forestRubricInk : cv.palette.accent);
       // The wrapper owns the existing vertical rhythm; the rule must not
       // reserve extra page height or split away from the heading.
       headingRow.style.marginTop=heading.style.marginTop;
@@ -288,8 +289,8 @@ export function paintAuthoredCv(page,data,cv) {
 export function paintClassicCv(page,data,cv) {
   const citrus=cv.template==="citrus";
   page.classList.add("paper-cv-authored",citrus ? "paper-citrus-cv" : "paper-brief-cv");
-  const serioes=cv.template==="pastell" || cv.template==="welle" || cv.template==="edel" || cv.template==="freundlich" || cv.template==="klassisch" || cv.template==="serioes" || cv.template==="human" || cv.template==="warm2" || cv.template==="ledger" || cv.template==="prism";
-  if (["klassisch","freundlich","edel","welle","pastell"].includes(cv.template)) {page.classList.add("paper-"+cv.template+"-cv");page.dataset.classicHeader=cv.chromePages[0].geometry.effectiveHeaderMode;}
+  const serioes=cv.template==="sonne" || cv.template==="pastell" || cv.template==="welle" || cv.template==="edel" || cv.template==="freundlich" || cv.template==="klassisch" || cv.template==="serioes" || cv.template==="human" || cv.template==="warm2" || cv.template==="ledger" || cv.template==="prism";
+  if (["klassisch","freundlich","edel","welle","pastell","sonne"].includes(cv.template)) {page.classList.add("paper-"+cv.template+"-cv");page.dataset.classicHeader=cv.chromePages[0].geometry.effectiveHeaderMode;}
   if (cv.template==="blockig") {page.classList.add("paper-blockig-cv");page.dataset.classicHeader=cv.chromePages[0].geometry.effectiveHeaderMode;}
   if (cv.template==="violetPulse") {
     page.classList.add("paper-violet-cv");
