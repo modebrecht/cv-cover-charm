@@ -3356,6 +3356,32 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     if(school?.kind==="section" && school.heading && !school.heading.position)
       school.heading.afterMm=Math.max(0,school.heading.afterMm-.42);
   }
+  // Standalone CV rubric defaults are calm and left-aligned for ALL
+  // templates: remove decorative leading vertical bars after native profile
+  // projection (retaining font, colour, horizontal rule and custom offsets).
+  // This is intentionally confined to semantic section headings, not list
+  // bullets, side rails, user artwork or the letter/cover.
+  for (const heading of walkBlocks(cv.blocks)) {
+    if (heading.kind!=="paragraph" || heading.role!=="heading" ||
+        !/^cv\.section\..+\.heading$/.test(heading.id) || !heading.leadingRule) continue;
+    const reserved=heading.leadingRule.widthMm+heading.leadingRule.gapMm;
+    heading.indentMm=(heading.indentMm??0)-reserved;
+    delete heading.leadingRule;
+    if (heading.flowSurface?.variant==="rule")
+      heading.flowSurface.rowWidthMm+=reserved;
+    if (heading.measuredInlineRule) {
+      const r=heading.measuredInlineRule;
+      const oldEnd=r.xMm+r.widthMm;
+      delete r.pairedStudioLeading;
+      delete r.pairedForestLeading;
+      delete r.stockLedgerSideBar;
+      // Keep the horizontal line reaching the right edge as its label
+      // moves to the left. Respect the existing native validation bounds.
+      r.xMm=Math.max(r.masonryTrackWidthMm!==undefined?14:20,r.xMm);
+      r.widthMm=oldEnd+reserved-r.xMm;
+      if (r.masonryTrackWidthMm!==undefined) r.masonryTrackWidthMm+=reserved;
+    }
+  }
   const blob = await renderDossierDocx(model, {
     allowUnacceptedModelIssues:sharedSidebar || sharedLetter || !!coverMetrics || citrusRubricRules || briefRubricRules,
     onDecorationFailure: (id) => issues.push(id),
@@ -4237,9 +4263,10 @@ export function supportedAuthoredCv(project: Parameters<typeof modernSidebarProb
       ];
       if(index>0)return [];
       const primary=nativeHex(colors.secondary,"1E1E1E");
-      // Match the clear 64 × 22 mm rectangular corner of the letter.
-      // The user explicitly rejected the angled, rounded compact CV motif.
-      return [{...space,id:"cv.studio3.0",shape:"rect",xMm:146,yMm:0,widthMm:64,heightMm:22,paintLayer:1,
+      // A single rounded lower-left corner, with no diagonal bottom edge.
+      // More character than a small rectangle, without the old bulky shape.
+      return [{...space,id:"cv.studio3.0",shape:"rect",xMm:140,yMm:0,widthMm:70,heightMm:35,paintLayer:1,
+        cornerRadiiMm:[0,0,0,20],
         repeat:"first",fill:{color:primary,angleDeg:130,stops:[{offsetPct:0,color:compositeTextColor("FFFFFF",primary,.2)},
           {offsetPct:70,color:primary},{offsetPct:100,color:primary}]}}];
     }

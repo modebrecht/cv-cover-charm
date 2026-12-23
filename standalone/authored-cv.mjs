@@ -46,7 +46,7 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false) {
     if (["studio3","studio2"].includes(cv.template)) Object.assign(heading.style,{
       ...(Number.isFinite(custom.sizePx) ? {} : {fontSize:pt(10.5*cv.headingScale)}),
       color:custom.color ?? (cv.template==="studio2" ? "#202a3b" : "#1f625c"),fontWeight:custom.bold===undefined ? 760 : custom.bold ? 700 : 400,
-      letterSpacing:".065em",lineHeight:1.07,borderLeft:mm(1.1)+(cv.template==="studio2" ? " solid #f2c84b" : " solid #5ec6b6"),paddingLeft:mm(2.4),
+      letterSpacing:".065em",lineHeight:1.07,paddingLeft:"0",
       marginTop:mm(cv.sectionGap ?? (cv.template==="studio2" ? 1.86 : 1.3)),
     });
     if (cv.template==="edelDark") Object.assign(heading.style,{fontSize:Number.isFinite(custom.sizePx)?heading.style.fontSize:px(14*cv.headingScale),color:custom.color??cv.palette.accent,letterSpacing:".055em",marginTop:mm(cv.sectionGap??1.2),marginBottom:mm(.5)});
