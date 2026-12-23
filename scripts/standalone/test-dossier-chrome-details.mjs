@@ -67,6 +67,32 @@ try{
   }
   assert.equal(full.state.letter.design.chromeContent.headerTitle,"Briefkopf");assert.equal(full.state.cv.design.chromeContent.headerTitle??"","");
   assert.equal(full.state.chrome.shared.textFont,"times");
+  // Integrated acceptance of the shared chrome, local physical margins and
+  // per-document content together, not just each control in isolation.
+  const marginCard=part=>panel(part).locator("#"+part+"-page-margins");
+  for(const part of ["cv","letter"]){
+    if(part==="letter")await open("letter",true);
+    const card=marginCard(part),details=card.locator("..");
+    if(!await details.evaluate(e=>e.open))await details.locator("summary").click();
+    for(const side of ["left","top"]){
+      const input=card.locator("#"+part+"-page-margin-"+side);
+      await input.fill(String(Number(await input.inputValue())+2));await input.press("Enter");
+    }
+  }
+  const combined=await phase("combined-margins");
+  assert.deepEqual(combined.state.chrome,full.state.chrome);
+  assert.deepEqual(combined.state.cv.design.chromeContent,full.state.cv.design.chromeContent);
+  assert.deepEqual(combined.state.letter.design.chromeContent,full.state.letter.design.chromeContent);
+  assert.ok(combined.state.pageMargins.cv&&combined.state.pageMargins.letter);
+  for(const part of ["cv","letter"])for(const page of combined.web[part]){
+    assert.ok(Math.abs(page.header.width-1.6)<.15&&Math.abs(page.footer.width-1.6)<.15);
+    assert.ok(page.header.fields.every(x=>/Times/.test(x.font)));assert.ok(page.footer.fields.every(x=>/Times/.test(x.font)));
+  }
+  await marginCard("letter").locator("#letter-page-margin-reset").click();
+  await open("cv",true);
+  const cvMargins=marginCard("cv");if(!await cvMargins.locator("..").evaluate(e=>e.open))await cvMargins.locator("..").locator("summary").click();
+  await cvMargins.locator("#cv-page-margin-reset").click();
+  assert.ok(!(await savedDossier(p)).pageMargins.cv&&!(await savedDossier(p)).pageMargins.letter);
   await field("cv","header-mode").selectOption("compact");await field("cv","footer-mode").selectOption("compact");await field("cv","footer-height").fill("10");
   const compact=await phase("compact");
   for(const part of ["cv","letter"])assert.ok(compact.web[part].every(x=>x.header.fields.length===2&&x.footer.fields.length===3&&Math.abs(x.header.width-1.6)<.15&&Math.abs(x.footer.width-1.6)<.15));
@@ -94,6 +120,12 @@ try{
   await card("cv").locator("#dossier-chrome-sync-cv").uncheck();await field("cv","shared-font").selectOption("humanist");
   const independent=await savedDossier(p);assert.equal(independent.chrome.cv.textFont,"humanist");assert.equal(independent.chrome.letter.textFont,null);
   assert.deepEqual(independent.cv.design.chromeContent,reset.cv.design.chromeContent);assert.deepEqual(independent.letter.design.chromeContent,reset.letter.design.chromeContent);
+  await field("cv","header-text-enabled").check();
+  const separated=await phase("independent");
+  assert.equal(separated.state.chrome.sync,false);assert.equal(separated.state.chrome.cv.textFont,"humanist");assert.equal(separated.state.chrome.letter.textFont,null);
+  assert.ok(separated.web.cv.every(p=>p.header.fields.some(x=>x.text==="Eigener CV Kopf"&&/Verdana/.test(x.font))));
+  assert.ok(separated.web.letter.every(p=>p.header.fields.every(x=>x.text!=="Eigener CV Kopf")));
+  await field("cv","header-text-enabled").uncheck();
   await field("cv","shared-font").selectOption("template");await card("cv").locator("#dossier-chrome-sync-cv").check();
   await p.locator("#editor-menu").click();const dl=p.waitForEvent("download");await p.locator("#download").click();const file=await dl,bytes=[];for await(const chunk of await file.createReadStream())bytes.push(chunk);
   const fresh=await browser.newPage();await fresh.goto(url);await fresh.locator("#load").setInputFiles({name:"roundtrip.json",mimeType:"application/json",buffer:Buffer.concat(bytes)});

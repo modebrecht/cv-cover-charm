@@ -97,13 +97,17 @@ for f in sorted(root.glob('*.docx')):
     if len(a)==len(b):
         for i,(p,q) in enumerate(zip(a,b)):
             for pattern in [r"Abschnitt \d+\.",r"Praxisstation \d+"]:
-                direct,native=re.findall(pattern,p.get_text()),re.findall(pattern,q.get_text())
+                direct,native=re.findall(pattern,re.sub(r"\s+"," ",p.get_text())),re.findall(pattern,re.sub(r"\s+"," ",q.get_text()))
                 r['membership'].append({'page':i+1,'labels':direct,'native':native,'ok':direct==native})
                 if direct!=native:r['issues'].append(f"{i+1} body page membership: {direct} != {native}")
     with ZipFile(f) as z:
         xml=' '.join(z.read(n).decode() for n in z.namelist() if n.startswith(('word/letter-header','word/letter-footer','word/cv-header','word/cv-footer')) and n.endswith('.xml'))
         r['nativeFont']='Times New Roman' in xml
         if state['chrome']['shared']['textFont']=='times' and not r['nativeFont']:r['issues'].append('Times native font absent')
+        if not state['chrome']['sync'] and state['chrome']['cv']['textFont']=='humanist':
+            cvxml=' '.join(z.read(n).decode() for n in z.namelist() if n.startswith('word/cv-header') and n.endswith('.xml'))
+            r['independentNativeFont']='Verdana' in cvxml and 'Eigener CV Kopf' in cvxml
+            if not r['independentNativeFont']:r['issues'].append('Independent CV editable header or Verdana missing')
         if '<w:pgBorders' in z.read('word/document.xml').decode():r['issues'].append('wrong page-wide border')
     out.append(r)
     print(ident,r['pages'],sum(x['mm'] is not None and x['mm']<=2 for x in r['fields']),'/',len(r['fields']),'anchors',sum(x['ok'] for x in r['paint']),'/',len(r['paint']),'edges',r['issues'][:12])
