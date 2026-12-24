@@ -1899,3 +1899,15 @@ PDF-Paaren (ein nicht registrierter, nachweislich vorhandener Telefonanker).
 12/12 finale Standardregressionen je 612/612. [Abnahme](qa/standalone-classic-person-free-2026-12-24.md).
 Automatische Personenlayouts und kombinierte ältere Layoutvarianten
 sind weiterhin in Arbeit, reale Word-/iPad-Abnahme separat.
+
+### 24. Dezember: vollständige CV-Rubrik-Layoutfunktionen
+
+Automatische/freie Personenposition, halbe/volle Breite und Seite 1/2
+auch bei gespeicherten Classic-, Modern/Executive- und Legacy-Layouts,
+kombinierte Legacy-Rubriken mit Masonry/Freiplatzierung, sichere physische
+Tabellen-/Regelgrenzen. Neue tatsächliche PDF-/DOCX- und UI-/JSON-Tests
+inklusive no-photo, schmale Rails und bewusst lesbarer Portrait-Anordnung.
+Alle 76 kanonischen Standarddossiers unverändert: 100 % / 99,97 % / 99,97 %
+bei 2 mm. [Funktionsabnahme](qa/standalone-person-flow-and-legacy-combinations-2026-12-24.md).
+Echte Word/iPad/Schulhost-Endabnahme bleibt separat, siehe
+[Geräte-Checkliste](qa/standalone-real-device-acceptance-2026-12-24.md).

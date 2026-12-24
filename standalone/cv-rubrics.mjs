@@ -54,10 +54,10 @@ export function editCvRubric(project,key,action){
  if(key==="person"){
   const prior={width:"full",page:1,positioning:"flow",packing:"rows",...data.sectionLayouts?.person};
   if(type==="positioning"&&["free","flow"].includes(value)){
-    if(value==="flow")next.sectionLayouts={...data.sectionLayouts,person:{...prior,positioning:"flow",page:1,width:"full",packing:"rows"}};
+    if(value==="flow")next.sectionLayouts={...data.sectionLayouts,person:{...prior,positioning:"flow",packing:"rows"}};
     else next.sectionLayouts={...data.sectionLayouts,person:{...prior,positioning:"free",...Object.fromEntries(["x","y","widthMm","heightMm"].filter(k=>prior[k]==null&&Number.isFinite(action.box?.[k])).map(k=>[k,action.box[k]]))}};
-  }else if(type==="page"&&(value===1||value===2)&&prior.positioning==="free")next.sectionLayouts={...data.sectionLayouts,person:{...prior,page:value}};
-  else if(type==="width"&&["full","half"].includes(value)&&prior.positioning==="free")next.sectionLayouts={...data.sectionLayouts,person:{...prior,width:value}};
+  }else if(type==="page"&&(value===1||value===2))next.sectionLayouts={...data.sectionLayouts,person:{...prior,page:value}};
+  else if(type==="width"&&["full","half"].includes(value))next.sectionLayouts={...data.sectionLayouts,person:{...prior,width:value}};
   else if((type==="freeBox"||type==="resetFreeBox")&&prior.positioning==="free"){
     const patch=type==="resetFreeBox"?{x:null,y:null,widthMm:null,heightMm:null}:value;
     for(const [k,v] of Object.entries(patch??{}))if(!["x","y","widthMm","heightMm"].includes(k)||v!==null&&(!Number.isFinite(v)||v<0||v>297))throw Error("Ungültige Rubrikposition.");

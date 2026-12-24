@@ -146,7 +146,7 @@ function syncCvLayoutWarnings(selected){
   if(exportDialog.open)syncExportDialog();
 }
 let coverLoadPending = false;
-const rawModernFreeSupported=(cv,key)=>!!cv?.design?.template&&(key==="person"&&templateSupported("cv",cv.design.template)&&standaloneClassicCv(cv.design.template,cv.portableState?.layout)&&(cv.portableState?.layout??"classic")==="classic"||!standaloneClassicCv(cv.design.template,cv.portableState?.layout)&&standaloneSidebarFree(cv.design.template,key));
+const rawModernFreeSupported=(cv,key)=>!!cv?.design?.template&&(key==="person"&&templateSupported("cv",cv.design.template)&&standaloneClassicCv(cv.design.template,cv.portableState?.layout)||!standaloneClassicCv(cv.design.template,cv.portableState?.layout)&&standaloneSidebarFree(cv.design.template,key));
 const browserPdf = document.querySelector("#browser-pdf");
 const hasBrowserPdf = document.documentElement.dataset.browserPdf === "enabled";
 browserPdf.hidden = !hasBrowserPdf;
@@ -2291,9 +2291,9 @@ function render() {
       const act=(action)=>{try{saveLocal(editCvRubric(project,"person",action),"Persönliche Angaben im Browser gespeichert.",{historyReason:"Vor Positionierung der persönlichen Angaben"});refreshPreview();if(action.type!=="freeBox")draw();}catch(e){announce(e.message);}};
       const draw=()=>{box.replaceChildren();const v=project.cv.data.sectionLayouts?.person??{};
         box.append(field("Positionierung",[["flow","Automatisch"],["free","Frei platzieren"]],v.positioning??"flow",value=>act({type:"positioning",value})));
-        if(v.positioning!=="free")return;
         box.append(field("Seite",[[1,"Seite 1"],[2,"Seite 2"]],v.page??1,value=>act({type:"page",value:Number(value)})));
         box.append(field("Breite",[["full","Ganze Breite"],["half","Halbe Breite"]],v.width??"full",value=>act({type:"width",value})));
+        if(v.positioning!=="free")return;
         const grid=document.createElement("div");grid.className="cv-rubric-free-fields";
         for(const [key,label,min,max] of [["x","Links (mm)",0,210],["y","Oben (mm)",0,297],["widthMm","Breite (mm)",20,190],["heightMm","Mindesthöhe (mm)",10,277]]){
           const l=document.createElement("label"),n=document.createElement("input");n.type="number";n.min=String(min);n.max=String(max);n.step="any";n.value=v[key]??"";n.dataset.rubricFreeField=key;l.textContent=label;l.append(n);grid.append(l);

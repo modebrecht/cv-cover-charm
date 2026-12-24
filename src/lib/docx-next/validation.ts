@@ -300,8 +300,28 @@ export function validateDossierDocModel(model: DossierDocModel): void {
         throw Error("DOCX Next invalid measured date backdrop");
       if (block.kind === "paragraph" && block.measuredInlineRule) {
         const r = block.measuredInlineRule;
-        const contentWidth = part.page.widthMm - part.page.margins.left - part.page.margins.right -
-          (block.indentMm ?? 0) - (block.rightIndentMm ?? 0);
+        // A free Classic rubric owns a real page-positioned, one-cell native
+        // table. Its heading rule is bounded by that table, not the narrower
+        // normal story (e.g. the Timeline inset on the preceding page).
+        // Keep the same explicit-rule validation and require the exact
+        // validated semantic/physical owner. Other rules use page margins.
+        const positionedOwner = r.standaloneExplicit && part.id === "cv" && part.layout.mode === "classic"
+          ? part.blocks.find(b => {
+            if (b.kind !== "table" || !b.position || !b.id.startsWith("cv.positioned.") ||
+                b.widthMm === undefined || !Number.isFinite(b.widthMm) || b.widthMm < 10 ||
+                !Number.isFinite(b.position.xMm) || b.position.xMm < 0 ||
+                b.position.xMm + b.widthMm > part.page.widthMm ||
+                !Number.isFinite(b.position.yMm) || b.position.yMm < 0 || b.position.yMm >= part.page.heightMm ||
+                b.rows.length !== 1 || b.rows[0].cells.length !== 1 || b.rows[0].cells[0].length !== 1) return false;
+            const section = b.rows[0].cells[0][0];
+            return section.kind === "section" && section.heading === block &&
+              block.id === "cv.section." + b.id.slice("cv.positioned.".length) + ".heading";
+          })
+          : undefined;
+        const ownerWidth = positionedOwner?.kind === "table" && positionedOwner.widthMm !== undefined
+          ? positionedOwner.widthMm - 2 * (positionedOwner.decoration?.paddingXMm ?? 0)
+          : part.page.widthMm - part.page.margins.left - part.page.margins.right;
+        const contentWidth = ownerWidth - (block.indentMm ?? 0) - (block.rightIndentMm ?? 0);
         const pairedStockLedger = r.stockLedgerSideBar === true &&
           r.masonryTrackWidthMm !== undefined && Boolean(block.leadingRule) &&
           Math.abs((block.leadingRule?.widthMm ?? 0) - .99) <= .03 &&

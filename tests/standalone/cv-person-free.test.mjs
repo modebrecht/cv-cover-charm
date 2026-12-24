@@ -17,8 +17,18 @@ test("personal composite placement retains record data, sibling documents and or
  d=editCvRubric(d,"person",{type:"resetFreeBox"});
  assert.equal(d.cv.data.sectionLayouts.person.x,null);
  d=editCvRubric(d,"person",{type:"positioning",value:"flow"});
- assert.equal(d.cv.data.sectionLayouts.person.page,1);
- assert.equal(d.cv.data.sectionLayouts.person.width,"full");
+ assert.equal(d.cv.data.sectionLayouts.person.page,2);
+ assert.equal(d.cv.data.sectionLayouts.person.width,"half");
  assert.equal(d.cv.data.sectionLayouts.person.positioning,"flow");
  assert.deepEqual(d.cv.data.person,original.cv.data.person);
+});
+
+test("automatic personal placement supports page and half width without altering other data",()=>{
+ const original=source();
+ let d=editCvRubric(original,"person",{type:"page",value:2});
+ d=editCvRubric(d,"person",{type:"width",value:"half"});
+ assert.deepEqual(d.cv.data.sectionLayouts.person,{positioning:"flow",page:2,width:"half",packing:"rows"});
+ assert.deepEqual(d.cv.data.person,original.cv.data.person);
+ assert.deepEqual(d.cover,original.cover);assert.deepEqual(d.letter,original.letter);
+ assert.deepEqual(original.cv.data.sectionLayouts,{});
 });

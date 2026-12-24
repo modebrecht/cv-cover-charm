@@ -244,7 +244,7 @@ export async function measureContactHeaders(preview) {
     // A Classic CV may naturally continue inside a dated rubric. Carry its
     // exact first row identity, not OCR, screenshots, or a guessed page count.
     const cvPages=[...frame.children].filter(page=>page.dataset.document==="cv");
-    const hasHalf=cvPages.some(p=>p.dataset.cvVariant||p.querySelector("[data-cv-half-row],[data-cv-free-section]"));
+    const hasHalf=cvPages.some(p=>p.dataset.cvVariant||p.querySelector("[data-cv-half-row],[data-cv-free-section],[data-cv-person-flow]"));
     // Explicit rubric rules are measured in the actual A4 DOM. The semantic
     // heading stays editable; only the non-text stroke becomes a native shape.
     result.cvRubricRules=cvPages.flatMap(page=>{
@@ -302,7 +302,9 @@ export async function measureContactHeaders(preview) {
             });
             const heading=group.querySelector(":scope > :is(.paper-label,[data-cv-rubric-row])");
             const headingLead=heading?(heading.getBoundingClientRect().y-box.y)*k:undefined;
+            const person=group.dataset.cvPersonFlow==="true",photo=person?group.querySelector(".cv-authored-photo")?.getBoundingClientRect():null;
             return {key:group.dataset.cvSection,headingLead,half:!!pair,masonry:!!pair?.dataset.cvMasonry,lane:pair?Number(group.parentElement?.dataset.cvMasonryLane??group.style.gridColumn):undefined,pair:pair?[...el.children].indexOf(pair):undefined,
+              ...(person?{fields:measureSidebar(group,true),...(photo?{photo:{x:(photo.x-b.x)*k,y:(photo.y-b.y)*k,w:photo.width*k,h:photo.height*k}}:{})}:{}),
               x:(box.x-b.x)*k,y:(box.y-b.y)*k,w:box.width*k,h:box.height*k,
               rows:rows.map((row,i)=>{const v=row.getBoundingClientRect(),next=rows[i+1]?.getBoundingClientRect();
                 return {index:row.dataset.cvReferenceGrid!==undefined&&group.parentElement?.matches("[data-cv-free-section]")?i:Number(row.dataset.cvRowIndex),title:row.querySelector('[data-cv-entry="title"]')?.textContent??row.textContent??"",
