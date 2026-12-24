@@ -302,6 +302,7 @@ export function paintAuthoredCv(page,data,cv) {
   page.classList.add("paper-cv-authored");
   if(cv.layout)page.dataset.cvLayout=cv.layout;
   const density=cv.mainDensity??mainDensity;
+  const groupCv=cv.portableGeneric?{...cv,template:"modern"}:cv;
   page.dataset.cvSide = cv.geometry.side;
   page.dataset.cvContinuation = JSON.stringify(cv.continuationGeometry);
   // Keep the alternate chrome in inert markup until a PDF page actually needs it.
@@ -367,12 +368,12 @@ export function paintAuthoredCv(page,data,cv) {
   if (data.subtitle) main.append(styleField(node("p","paper-line",data.subtitle),"cv.person.subtitle",cv.fieldStyles));
   const contact = [...cv.bodyContact,...cv.personalInfo];
   const owner = key => cv.placements[key] === "side" ? side : main;
-  if (contact.length) owner("kontakt").append(cvGroup(data.contactLabel,[contact],"kontakt",undefined,cv,owner("kontakt")===side,false,[[...(cv.bodyContactIds??[]),...(cv.personalInfoIds??[])]]));
+  if (contact.length) owner("kontakt").append(cvGroup(data.contactLabel,[contact],"kontakt",undefined,groupCv,owner("kontakt")===side,false,[[...(cv.bodyContactIds??[]),...(cv.personalInfoIds??[])]]));
   const halves=new Map();
   for (const section of data.sections) {
     const story=owner(section.key);
     const group=cvGroup(section.label,section.rows,section.key,
-      story===main||section.width==="half" ? section.datedRows : undefined,cv,story===side,section.width!=="half"&&section.sideBySide,section.fieldIds,section.width==="half");
+      story===main||section.width==="half" ? section.datedRows : undefined,groupCv,story===side,section.width!=="half"&&section.sideBySide,section.fieldIds,section.width==="half");
     if(section.startPage===2)group.dataset.cvStartPage="2";
     if(section.width==="half"&&section.packing!=="masonry"){
       let pair=halves.get(story);

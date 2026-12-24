@@ -1812,3 +1812,11 @@ mit nativen, gemessenen Datumszeilen und sicherer Fussreserve für den
 Seitenumbruch. [Abnahme](qa/standalone-aurora-sidebar-import-2026-12-24.md):
 12 Dossiers, je 612/612 bekannte Positionen innerhalb 2 mm und gleiche
 Seitenzahlen. Standardmatrix unverändert.
+
+### Human, Seriös, Edge, Glow und Violet Pulse (24.12.2026)
+
+Fünf weitere Vorlagen übernehmen explizite Modern-/Executive-Sidebar-
+Aufbauten mit ihrem Original-Theme, den Halbbreiten und dem gemessenen
+A4-Seitenumbruch. [Abnahme](qa/standalone-five-sidebar-imports-2026-12-24.md):
+60 Dossiers, 3'060/3'060 Positionen je Exportpaar, 60/60 gleiche Seitenzahl
+und die 76 Standarddossiers unverändert.

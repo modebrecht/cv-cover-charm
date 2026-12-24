@@ -6183,7 +6183,7 @@ export function modernAuthoredCover(raw: unknown) {
 export function modernAuthoredCv(project: Parameters<typeof modernSidebarProbeSnapshot>[0] | null) {
   if (!project) return null;
   const cv = cvPdfDocumentFromSaved(project.cv);
-  if (!cv||!["modern","brief","aurora"].includes(cv.design.template)) return null;
+  if (!cv||!["modern","brief","aurora","human","serioes","edge","glow","violetPulse"].includes(cv.design.template)) return null;
   const template=cv.design.template;
   const state = (project.cv as {portableState?:PortableCvState}).portableState;
   const layout = state?.layout ?? defaultCvLayoutForTemplate(template);
@@ -6243,7 +6243,7 @@ export function modernAuthoredCv(project: Parameters<typeof modernSidebarProbeSn
   // Explicit legacy Modern/Executive layout on Brief retains the source
   // theme, but uses Main's Sidebar story geometry and row density.
   const portableChrome=template!=="modern"?supportedAuthoredCv({...project,cv:{...(project.cv as any),portableState:{...state,layout:"classic"}}})?.chromePages?.map(page=>template==="aurora"?{...page,auroraChrome:undefined}:page):undefined;
-  const density=template==="brief"?.995:.9;
+  const density=["brief","edge","glow","violetPulse"].includes(template)?.995:.9;
   const typography=template!=="modern"?dossierThemeFor(template).typography:undefined;
   const pageGeometry=(index:number)=>{
     const result=cvSidebarGeometry(frame,index,design.sidebarPct,chrome,
@@ -6269,7 +6269,7 @@ export function modernAuthoredCv(project: Parameters<typeof modernSidebarProbeSn
     return result;
   };
   return {
-    ...(template!=="modern"?{template,layout,mainDensity:density,typography,sideHobbyGapMm:2.6}:{}),geometry:pageGeometry(0),continuationGeometry:pageGeometry(1),fieldStyles:standaloneFieldStyles(project,"cv"),...cvContactIdentity(bodyPerson,p,design),
+    ...(template!=="modern"?{template,layout,mainDensity:density,typography,sideHobbyGapMm:2.6,portableGeneric:!["brief","aurora"].includes(template)}:{}),geometry:pageGeometry(0),continuationGeometry:pageGeometry(1),fieldStyles:standaloneFieldStyles(project,"cv"),...cvContactIdentity(bodyPerson,p,design),
     chromePages:portableChrome??[chromePage(0),chromePage(1)],
     bodyContact:[bodyPerson.adresse,bodyPerson.plzOrt,bodyPerson.telefon,bodyPerson.email].map(value=>value.trim()).filter(Boolean),
     placements, palette, explicitPaper:design.paperColor, documentColors:{ink:design.colors.cvInk,muted:design.colors.cvMuted,heading:design.colors.cvHeading},railColors, tint, fullRail:frame.id === "column",
