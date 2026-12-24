@@ -1561,6 +1561,43 @@ function captureDesignScroll(panel) {
     scroll.scrollTop=top;scroll.scrollLeft=left;
   };
 }
+// Exact Main picker choices; left/right share the saved Modern layout ID.
+const cvLayoutChoices=[
+ ["classic","classic","Standard","Klares einspaltiges Grundraster"],
+ ["sidebar-left","modern","Sidebar links","Seitenspalte links, Hauptspalte rechts, Breite einstellbar","standard"],
+ ["sidebar-right","modern","Sidebar rechts","Seitenspalte rechts, Hauptspalte links, Breite einstellbar","mirrored"],
+ ["minimal","minimal","Luftig","Einspaltig mit besonders viel Weissraum"],
+ ["timeline","timeline","Timeline","Chronologie entlang einer vertikalen Achse"],
+ ["editorial","editorial","Magazin","Asymmetrisches Print-Raster"],
+];
+function drawCvLayoutPicker(host,module){
+  const root=document.createElement("div");root.className="cv-layout-picker";root.id="cv-layout-picker";
+  const heading=document.createElement("strong");heading.textContent="CV-Aufbau";
+  const hint=document.createElement("small");hint.textContent="Bestimmt nur die Anordnung des Inhalts. Der Dossier-Stil bleibt unverändert.";
+  const grid=document.createElement("div");grid.className="cv-layout-choice-grid";
+  const error=document.createElement("p");error.hidden=true;error.setAttribute("role","alert");error.textContent="Dieser Aufbau ist mit der aktuellen Anordnung nicht verfügbar. Dein Lebenslauf bleibt unverändert.";
+  root.append(heading,hint,grid,error);host.append(root);
+  const cv=project.cv,state=cv.portableState??{},layout=state.layout??(standaloneClassicCv(cv.design.template)?"classic":"modern");
+  const position=state.infoPosition??(state.mirrored?"mirrored":"standard");
+  for(const [key,id,name,description,side] of cvLayoutChoices){
+    const b=document.createElement("button");b.type="button";b.dataset.cvLayoutChoice=key;
+    b.className="cv-layout-choice";b.setAttribute("aria-pressed",String((layout===id||id==="modern"&&["executive","sidebar"].includes(layout))&&(!side||position===side)));
+    const miniature=document.createElement("span");miniature.className="cv-layout-mini";miniature.dataset.layoutPreview=key;miniature.setAttribute("aria-hidden","true");
+    const lines=document.createElement("span");lines.className="cv-layout-mini-lines";
+    for(let i=0;i<3;i++)lines.append(document.createElement("i"));miniature.append(lines);
+    const title=document.createElement("strong");title.textContent=name;const detail=document.createElement("small");detail.textContent=description;
+    b.append(miniature,title,detail);grid.append(b);
+    b.addEventListener("click",async()=>{
+      const current=project.cv,portableState={...current.portableState,layout:id,...(side?{infoPosition:side,mirrored:side==="mirrored"}:{})};
+      const next={...project,cv:{...current,portableState}};
+      if(!module.supportedAuthoredCv(next)){error.hidden=false;return;}
+      const previous=currentFormState("cv");
+      saveLocal(next,"CV-Aufbau im Browser gespeichert.",{historyReason:"Vor Änderung des CV-Aufbaus"});
+      await restoreFormAfterReplacement("cv",previous);
+      document.querySelector('[data-cv-layout-choice="'+key+'"]')?.focus({preventScroll:true});
+    });
+  }
+}
 function drawCvDesign(panel,restoreTemplateFocus=false) {
   const restoreScroll=captureDesignScroll(panel);
   panel.replaceChildren();
@@ -1586,6 +1623,7 @@ function drawCvDesign(panel,restoreTemplateFocus=false) {
     error.hidden=true;
     error.textContent="Dieses gespeicherte Layout lässt sich noch nicht auf die gewählte Vorlage umstellen. Dein Lebenslauf bleibt unverändert.";
     templates.append(error);
+    drawCvLayoutPicker(templates.querySelector("#cv-template-options")??templates,module);
     const motif=document.createElement("div");motif.className="cv-motif-control";
     const range=document.createElement("input");range.type="range";range.id="cv-motif-opacity";range.min=0;range.max=100;range.step=1;range.value=Math.round((project.cv.design.bgOpacity??.25)*100);
     const label=document.createElement("label");label.htmlFor=range.id;const reset=document.createElement("button");reset.type="button";reset.textContent="25 % (Standard)";
@@ -1655,7 +1693,7 @@ function drawCvDesign(panel,restoreTemplateFocus=false) {
   };
   const state=project.cv.portableState??{};
   layoutSelect("cv-layout-mirror","Seitenaufbau",state.infoPosition??(state.mirrored?"mirrored":"standard"),[["standard","Standard"],["mirrored","Gespiegelt"]],infoPosition=>{
-    const cv=project.cv;saveLocal({...project,cv:{...cv,portableState:{...cv.portableState,infoPosition,mirrored:infoPosition==="mirrored"}}},"Änderung im Browser gespeichert.");refreshPreview();
+    const cv=project.cv;saveLocal({...project,cv:{...cv,portableState:{...cv.portableState,infoPosition,mirrored:infoPosition==="mirrored"}}},"Änderung im Browser gespeichert.");refreshPreview();for(const b of panel.querySelectorAll('[data-cv-layout-choice^="sidebar-"]'))if(["modern","executive","sidebar"].includes(project.cv.portableState?.layout))b.setAttribute("aria-pressed",String(b.dataset.cvLayoutChoice===(infoPosition==="mirrored"?"sidebar-right":"sidebar-left")));
   });
   layoutSelect("cv-layout-alignment","Fliesstext ausrichten",state.textAlign??"left",[["left","Linksbündig"],["justify","Blocksatz"]],v=>set("portableState","textAlign",v));
   if(!standaloneClassicCv(design.template,state.layout)){
