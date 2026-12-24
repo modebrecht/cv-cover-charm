@@ -5,7 +5,9 @@ const editors={
   cv:["lebenslauf","Lebenslauf","Für deine Lehrstellenbewerbung"],
   letter:["anschreiben","Motivationsschreiben","Für deine Lehrstellenbewerbung"],
 };
-const WIDTH=794,HEIGHT=1123;
+// Keep the same physical CSS A4 width as the source and PDF. Rounding to
+// 794 px can rewrap a borderline justified line because its cqw font changes.
+const WIDTH=210*96/25.4,HEIGHT=297*96/25.4;
 
 /** Framework-free editor shell. The scaled copies never participate in export or measurement. */
 export function connectEditorView({preview,workArea,theme,onPart,onDownload,onImport,onCvPhotoPosition,onCvRubricGeometry,onLetterImagePosition,onFreeElementSelect,onFreeElementGeometry,onFreeElementDraw,onFreeElementInspect}) {
@@ -122,8 +124,9 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
       }
       area.append(copy);
       wrapper.append(area);
-      const width=source.offsetWidth;
-      const height=Math.max(source.offsetHeight,source.scrollHeight);
+      const rect=source.getBoundingClientRect();
+      const width=rect.width;
+      const height=Math.max(rect.height,source.scrollHeight);
       wrapper.style.setProperty("--editor-paper-height",`${width>0?Math.max(HEIGHT,height*WIDTH/width):HEIGHT}px`);
       return wrapper;
     });

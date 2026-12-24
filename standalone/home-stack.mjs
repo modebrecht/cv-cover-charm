@@ -14,7 +14,7 @@ export function cloneSheet(source) {
 export function connectHomeStack(scene, preview, openPart) {
   const sheets = [...scene.querySelectorAll("[data-stack-part]")];
   let gesture, activation, frame = 0, lastType = "";
-  const width = () => {const value=String(scene.clientWidth/794);if(scene.style.getPropertyValue("--scene-to-paper")!==value)scene.style.setProperty("--scene-to-paper",value);};
+  const width = () => {const value=String(scene.clientWidth/(210*96/25.4));if(scene.style.getPropertyValue("--scene-to-paper")!==value)scene.style.setProperty("--scene-to-paper",value);};
   const sync = () => {
     frame=0;
     for (const sheet of sheets) {

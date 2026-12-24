@@ -3518,6 +3518,18 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     plainCv.chromePages[0].geometry.effectiveHeaderMode==="contact"&&normalizeCvPhotoPlacement(source.settings.cvPhotoPlacement).mode==="auto"&&
     !Object.keys(source.settings.fieldStyles??{}).some(id=>id.startsWith("cv."))&&!source.cv.design.useElements;
 
+  // An explicit but ordinary first-page inset does not change the authored
+  // contact/body rhythm. Use the actual measured surface, never a stock seed.
+  const boundedClassicMargins=!!plainCv&&plainCv.template!=="edelDark"&&!!source.settings.margins?.cv&&projectCvFlow&&ordinaryFlow&&
+    contactHeaderWitness?.cvFlow?.length===1&&plainCv.mainText.widthMm>=(plainCv.template==="terracotta"?100:130)&&
+    plainCv.chromePages[0].geometry.effectiveHeaderMode==="contact"&&
+    normalizeCvPhotoPlacement(source.settings.cvPhotoPlacement).mode==="auto"&&
+    !Object.keys(source.settings.fieldStyles??{}).some(id=>id.startsWith("cv."))&&
+    !Object.keys(source.cv.elementStyles??{}).length&&!source.cv.design.useElements&&
+    plainCv.bodyScale===1&&plainCv.headingScale===1&&plainCv.sectionGap==null&&
+    !plainCv.rubric.pill&&!plainCv.rubric.horizontalOverride&&!plainCv.rubric.contentIndentOverride&&
+    !Object.values(plainCv.sectionTitle).some(value=>value!=null)&&
+    !Object.values(plainCv.docTitleStyle).some(value=>value!=null)&&!Object.keys(plainCv.nameStyle??{}).length;
   let briefRubricRules=false;
   if (plainCv?.template==="brief" || plainCv?.template==="modern" || plainCv?.template==="serioes" || plainCv?.template==="human" || plainCv?.template==="warm2" || plainCv?.template==="horizon" || plainCv?.template==="orbit" || plainCv?.template==="diagonal" || plainCv?.template==="violetPulse" || plainCv?.template==="ribbon" || plainCv?.template==="cove" || plainCv?.template==="sunrise" || plainCv?.template==="ledger" || plainCv?.template==="prism" || plainCv?.template==="gallery" || plainCv?.template==="edge" || plainCv?.template==="colorful" || plainCv?.template==="studio3" || plainCv?.template==="studio2" || plainCv?.template==="forestFlow" || plainCv?.template==="aurora" || plainCv?.template==="monoLuxe" || plainCv?.template==="glow" || plainCv?.template==="terracotta" || plainCv?.template==="neon" || plainCv?.template==="verlauf" || plainCv?.template==="verlauf2" || plainCv?.template==="verlauf3" || plainCv?.template==="klassisch" || plainCv?.template==="freundlich" || plainCv?.template==="edel" || plainCv?.template==="edelDark" || plainCv?.template==="blockig" || plainCv?.template==="welle" || plainCv?.template==="pastell" || plainCv?.template==="sonne" || plainCv?.template==="studio") {
     const opening=plainCv.chromePages[0];
@@ -3757,7 +3769,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     if (plainCv.template==="verlauf" && !opening.chrome.headerDifferentFirstPage && !opening.chrome.borderEnabled) {
       matchNativePlainStationeryPaint(cv,{...opening,paper:plainCv.palette.paper,
         verlaufCvArt:[...(opening.verlaufCvArt??[]),...(plainCv.chromePages[1].verlaufCvArt??[]).filter(s=>s.repeat==="continuation")]},true);
-      if (plainCv.sectionGap==null && plainCv.bodyScale===1 && plainCv.headingScale===1 && !source.settings.margins?.cv) {
+      if (plainCv.sectionGap==null && plainCv.bodyScale===1 && plainCv.headingScale===1 && (!source.settings.margins?.cv||boundedClassicMargins)) {
         cv.page.margins.bottom=plainCv.mainText.bottom;
         cv.page.footerDistanceMm=0;
         const compact=opening.geometry.effectiveHeaderMode==="compact";
@@ -3824,7 +3836,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       const compact=opening.geometry.effectiveHeaderMode==="compact";
       if (compact) matchNativePlainStationeryPaint(cv,{...opening,paper:plainCv.palette.paper},true);
       if (plainCv.sectionGap==null && plainCv.bodyScale===1 && plainCv.headingScale===1 &&
-          !source.settings.margins?.cv) {
+          (!source.settings.margins?.cv||boundedClassicMargins)) {
         if (source.settings.cvContinuationTopMarginMm===undefined && compact) {
           cv.page.margins.bottom=plainCv.mainText.bottom;
           cv.page.footerDistanceMm=0;
@@ -3889,7 +3901,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
           !opening.chromeContent.footerTitle && !opening.chromeContent.footerText)
         cv.footer=cv.firstFooter=[];
       if (plainCv.sectionGap==null && plainCv.bodyScale===1 && plainCv.headingScale===1 &&
-          !source.settings.margins?.cv) {
+          (!source.settings.margins?.cv||boundedClassicMargins)) {
         const title=cv.blocks.find(b=>b.id==="cv.documentTitle");
         if (title?.kind==="paragraph" && !source.settings.fieldStyles?.["cv.documentTitle"])
           for (const run of title.runs)
@@ -3904,6 +3916,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
           grid.columnWidthsMm=[29.0,null];
           grid.indentMm=plainCv.photo.position==="right"?0:plainCv.photo.width+plainCv.photo.gapMm;
           if (grid.decoration) grid.decoration.paddingXMm=0;
+          if(boundedClassicMargins)grid.afterMm=(grid.afterMm??0)+2.5;
         }
         for (const section of cv.blocks) {
           if (section.kind!=="section") continue;
@@ -3996,7 +4009,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       const grid=person?.kind==="section" && person.blocks.find(b=>b.id==="cv.person.contact");
       if (grid?.kind==="table" && grid.decoration && grid.widthMm && !grid.position &&
           plainCv.personalInfoAligned && plainCv.photo.src && (plainCv.photo.position==="left"||plainCv.photo.position==="right"&&!compact&&source.settings.sidebarSide==="right"&&contactHeaderWitness?.cvFlow?.length===1)) {
-        grid.columnWidthsMm=[stockContact&&source.cv.design.font==="times"&&!source.settings.margins?.cv?27:29.5,null];
+        grid.columnWidthsMm=[stockContact&&source.cv.design.font==="times"&&(!source.settings.margins?.cv||boundedClassicMargins)?27:29.5,null];
         grid.decoration.paddingXMm=0;
         // Keep the next heading below the floating portrait in both modes.
         grid.afterMm=(grid.afterMm ?? 0)+(compact ? .9 : 2.7);
@@ -4013,7 +4026,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
           if (row.kind!=="paragraph" || row.position) continue;
           if (row.role==="heading" && plainCv.sectionTitle.sizePx==null) {
             for (const run of row.runs) run.style={...run.style,font:"Georgia",sizePt:10.5};
-            const leadTrim=section.id==="cv.section.schule" ? (stockContact&&source.cv.design.font==="times"&&!source.settings.margins?.cv?1.37:.82) : section.id==="cv.section.sprachen" ? .4 : 0;
+            const leadTrim=section.id==="cv.section.schule" ? (stockContact&&source.cv.design.font==="times"&&(!source.settings.margins?.cv||boundedClassicMargins)?1.37:.82) : section.id==="cv.section.sprachen" ? .4 : 0;
             row.beforeMm=Math.max(0,row.beforeMm-leadTrim);
             row.afterMm=Math.max(0,row.afterMm-(section.id.startsWith("cv.section.custom:") ? .25 : stockContact&&source.cv.design.font==="times"&&!source.settings.margins?.cv&&section.id==="cv.section.erfahrung"?.45:.15));
           }
@@ -4121,7 +4134,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
           const person=cv.blocks.find(b=>b.id==="cv.section.person");
           const grid=person?.kind==="section" && person.blocks.find(b=>b.id==="cv.person.contact");
           if (grid?.kind==="table" && !grid.position && grid.rows.length===1)
-            grid.afterMm=Math.max(0,(grid.afterMm ?? 0)-.95);
+            grid.afterMm=Math.max(0,(grid.afterMm ?? 0)-.95-(boundedClassicMargins&&plainCv.template==="prism"?1.15:0));
         }
         // Match the standard unruled Classic story without fixing any row
         // to a page coordinate. Long and edited rows can still grow.
@@ -4260,7 +4273,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       }
     }
     if (["verlauf2","verlauf3"].includes(plainCv.template) && !cv.layout.pagination && plainCv.sectionGap==null &&
-        plainCv.bodyScale===1 && plainCv.headingScale===1 && !source.settings.margins?.cv) {
+        plainCv.bodyScale===1 && plainCv.headingScale===1 && (!source.settings.margins?.cv||boundedClassicMargins)) {
       const compact=opening.geometry.effectiveHeaderMode==="compact";
       const portrait=cv.blocks.find(b=>b.id==="cv.person.photo");
       if (portrait?.kind==="image" && (portrait.placement==="left"||mirroredClassicContact&&portrait.placement==="right")) portrait.verticalWrapGapMm=0;
@@ -4326,7 +4339,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       }
     }
     if (["freundlich","edel","welle","pastell","sonne","studio"].includes(plainCv.template) && plainCv.sectionGap==null &&
-        plainCv.bodyScale===1 && plainCv.headingScale===1 && !source.settings.margins?.cv &&
+        plainCv.bodyScale===1 && plainCv.headingScale===1 && (!source.settings.margins?.cv||boundedClassicMargins) &&
         source.settings.cvContinuationTopMarginMm===undefined && !opening.chrome.headerDifferentFirstPage &&
         (!opening.chrome.borderEnabled||footerWitness?.headers?.cv?.some(h=>h?.measured))) {
       const compact=opening.geometry.effectiveHeaderMode==="compact";
@@ -4422,7 +4435,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       }
     }
     if (plainCv.template==="blockig" && plainCv.sectionGap==null && plainCv.bodyScale===1 && plainCv.headingScale===1 &&
-        !source.settings.margins?.cv && !opening.chrome.headerDifferentFirstPage && (!opening.chrome.borderEnabled||footerWitness?.headers?.cv?.some(h=>h?.measured)) &&
+        (!source.settings.margins?.cv||boundedClassicMargins) && !opening.chrome.headerDifferentFirstPage && (!opening.chrome.borderEnabled||footerWitness?.headers?.cv?.some(h=>h?.measured)) &&
         source.settings.cvContinuationTopMarginMm===undefined) {
       const compact=opening.geometry.effectiveHeaderMode==="compact";
       if (compact && cv.layout.pagination && plainCv.mainText.topMm===plainCv.continuationGeometry.mainText.topMm) {
@@ -4474,7 +4487,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       }
     }
     if (plainCv.template==="klassisch" && !cv.layout.pagination && plainCv.sectionGap==null &&
-        plainCv.bodyScale===1 && plainCv.headingScale===1 && !source.settings.margins?.cv) {
+        plainCv.bodyScale===1 && plainCv.headingScale===1 && (!source.settings.margins?.cv||boundedClassicMargins)) {
       const compact=opening.geometry.effectiveHeaderMode==="compact";
       const portrait=cv.blocks.find(b=>b.id==="cv.person.photo");
       if (portrait?.kind==="image" && portrait.placement==="left") portrait.verticalWrapGapMm=0;
@@ -4512,7 +4525,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       }
     }
     if (plainCv.template==="edelDark" && plainCv.bodyScale===1 && plainCv.headingScale===1 &&
-        plainCv.sectionGap==null && !source.settings.margins?.cv &&
+        plainCv.sectionGap==null && (!source.settings.margins?.cv||boundedClassicMargins) &&
         !opening.chrome.headerDifferentFirstPage && !opening.chrome.borderEnabled && !cv.layout.pagination) {
       // Dark Edel uses the unzoomed Main flow, not light Edel's 90% reset.
       // Preserve the existing growable paragraph advances while matching ink.
@@ -5203,7 +5216,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       }
     }
     cv.footer=[]; cv.firstFooter=[];
-    if (!source.settings.margins?.cv && source.settings.cvContinuationTopMarginMm===undefined &&
+    if ((!source.settings.margins?.cv||boundedClassicMargins) && source.settings.cvContinuationTopMarginMm===undefined &&
         !opening.chrome.headerDifferentFirstPage && !opening.chrome.headerContentOffsetYMm) {
       cv.page.margins.bottom=plainCv.mainText.bottom;
       cv.page.footerDistanceMm=0;
@@ -5268,7 +5281,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
 
     }
   }
-  if (plainCv?.template==="colorful" && !source.settings.margins?.cv && source.settings.cvContinuationTopMarginMm===undefined) {
+  if (plainCv?.template==="colorful" && (!source.settings.margins?.cv||boundedClassicMargins) && source.settings.cvContinuationTopMarginMm===undefined) {
     const chrome=plainCv.chromePages[0];
     const compact=chrome.geometry.effectiveHeaderMode==="compact";
     const {primary,secondary,tertiary,accent,ink}=plainCv.colors;
@@ -5520,7 +5533,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   // The remaining stock Classic profiles use two distinct header rhythms,
   // but share the authored date track. Avoid touching explicit placements,
   // custom typography or manual margins.
-  if (plainCv && ordinaryFlow && !source.settings.margins?.cv &&
+  if (plainCv && ordinaryFlow && (!source.settings.margins?.cv||boundedClassicMargins) &&
       source.settings.cvContinuationTopMarginMm===undefined &&
       normalizeCvPhotoPlacement(source.settings.cvPhotoPlacement).mode==="auto" &&
       !plainCv.chromePages[0].chrome.headerDifferentFirstPage &&
@@ -6097,7 +6110,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
         // above its measured Web line box in the editable footer flow.
         // Shift just the default unruled subject, recovering the same amount
         // from the next gap so body/closing and page seams remain unchanged.
-        const subjectLead=key==="subject"&&(customFooterGeometry(letter.chrome)||letter.design.template==="modern"&&source.settings.cvLayout==="classic"&&letter.geometry.effectiveHeaderMode==="contact")&&
+        const subjectLead=key==="subject"&&(customFooterGeometry(letter.chrome)||!!originalLetterMargins&&letterRoleWitness.length===1&&exactBody||letter.design.template==="modern"&&source.settings.cvLayout==="classic"&&letter.geometry.effectiveHeaderMode==="contact")&&
           !source.letter.design.subjectTypography&&!rows.some(p=>p.ruleColor)?1:0;
         addSpace("letter.role-gap."+key,box.y-origin+subjectLead);
         const lh=box.lineHeightPt;

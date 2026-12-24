@@ -79,7 +79,8 @@ try {
     await page.locator("#editor-home").click();
     await page.locator('[data-open-part="letter"]').click();
     assert.equal(await page.locator("#work-area").getAttribute("data-editor-part"),"letter");
-    await page.locator("#home-theme").click();
+    if(await page.locator("#home-theme").isVisible()) await page.locator("#home-theme").click();
+    else {await page.locator("#editor-menu").click();await page.locator("#editor-theme-menu").click();}
     assert.equal(await page.locator("html").getAttribute("data-home-theme"),"grey");
     await page.reload();
     assert.equal(await page.locator("html").getAttribute("data-home-theme"),"grey");

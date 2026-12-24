@@ -99,7 +99,7 @@ try {
     assert.equal(await page.locator("#cover-beruf").inputValue(),"QA Beruf");
     await page.locator("#cover-beruf").fill("Prüfung Editor");
     await preview.getByText("Prüfung Editor",{exact:true}).waitFor();
-    await page.getByText("Firma / Lehrbetrieb",{exact:true}).click();
+    await page.locator("#cover-panel-fill").getByText("Firma / Lehrbetrieb",{exact:true}).click();
     await page.locator("#cover-lehrbetrieb").fill("QA Betrieb");
     await page.locator("#cover-ansprechperson").fill("QA Kontakt");
     await page.locator("#cover-betriebAdresse").fill("QA Strasse 5");
@@ -109,7 +109,7 @@ try {
     await company.uncheck();
     await preview.getByText("QA Betrieb",{exact:true}).waitFor({state:"hidden"});
     await company.check();
-    await page.locator('[data-editor-part="cover"] summary').getByText("Beilagen",{exact:true}).click();
+    await page.locator("#cover-panel-fill summary").getByText("Beilagen",{exact:true}).click();
     const items=page.locator("#cover-attachments");
     await items.getByRole("button",{name:"Beilage hinzufügen"}).click();
     const last=items.locator("input").last();
