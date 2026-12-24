@@ -20,7 +20,7 @@ try{
   let d=await savedDossier(p);assert.equal(d.cover.font,"times");assert.ok(Math.abs(d.cover.fontScale-1.32)<1e-9);assert.deepEqual(d.cv,initial.cv);assert.deepEqual(d.letter,initial.letter);
   await cover.locator("#cover-typography").getByRole("button",{name:"100 %"}).click();await p.waitForFunction(()=>document.body.dataset.dossierSaveState==="saved");d=await savedDossier(p);assert.equal(d.cover.fontScale,1.2);assert.deepEqual(d.cover.data,initial.cover.data);
   const cv=await show("cv");await cv.getByRole("tab",{name:"Ausfüllen"}).click();
-  const transfer=p.locator("details").filter({has:p.locator("summary").getByText("Vom Dossier übernehmen",{exact:true})}).last();
+  const transfer=cv.locator("details").filter({has:p.locator("summary").getByText("Vom Dossier übernehmen",{exact:true})}).last();
   if(!await transfer.evaluate(e=>e.open))await transfer.locator("summary").click();await transfer.locator(".cv-transfer-options").waitFor();
   for(const k of ["template","colors","photo","person"])await transfer.locator('input[value="'+k+'"]').uncheck();
   await transfer.getByRole("button",{name:"Auswahl übernehmen"}).click();await transfer.getByRole("button",{name:"Übernehmen",exact:true}).click();await p.waitForFunction(()=>document.body.dataset.dossierSaveState==="saved");d=await savedDossier(p);

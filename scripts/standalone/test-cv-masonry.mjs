@@ -26,8 +26,12 @@ try{
    const initial=await savedDossier(p);
    for(const key of keys){
     const card=p.locator('[data-cv-rubric="'+key+'"]');if(!await card.evaluate(e=>e.open))await card.locator(":scope > summary").click();
-    await card.locator("[data-rubric-width]").selectOption("half");
-    if(process.env.HALF_COMPARE_ROWS!=="1")await card.locator("[data-rubric-packing]").selectOption("masonry");
+    if(process.env.HALF_COMPARE_ROWS==="1")await card.locator("[data-rubric-width]").selectOption("half");
+    else{
+      await card.locator("[data-rubric-position]").selectOption("masonry");
+      assert.equal(await card.locator("[data-rubric-width]").inputValue(),"half");
+      assert.equal(await card.locator("[data-rubric-position]").inputValue(),"masonry");
+    }
     if(process.env.HALF_PAGE2==="1")await card.locator("[data-rubric-page]").selectOption("2");
    }
    let rowBaseline;
@@ -37,7 +41,7 @@ try{
      rowBaseline=await layoutExtent();
      for(const key of keys){
        const card=p.locator('[data-cv-rubric="'+key+'"]');if(!await card.evaluate(e=>e.open))await card.locator(":scope > summary").click();
-       await card.locator("[data-rubric-packing]").selectOption("masonry");
+       await card.locator("[data-rubric-position]").selectOption("masonry");
      }
    }
    await p.waitForFunction(()=>[...document.querySelectorAll('#preview [data-document="cv"]')].every(p=>p.dataset.cvPagination==="ready")&&!!document.querySelector('#preview [data-cv-masonry-balanced]'));
@@ -83,7 +87,7 @@ try{
       for(const key of keys){
         const card=p.locator('[data-cv-rubric="'+key+'"]');if(!await card.evaluate(e=>e.open))await card.locator(":scope > summary").click();
         assert.equal(await card.locator("[data-rubric-width]").inputValue(),"half");
-        assert.equal(await card.locator("[data-rubric-packing]").inputValue(),"masonry");
+        assert.equal(await card.locator("[data-rubric-position]").inputValue(),"masonry");
         await card.locator("[data-rubric-width]").selectOption("full");
       }
       await p.waitForFunction(()=>!document.querySelector('#preview [data-cv-half-row]'));

@@ -13,8 +13,9 @@ const labels={
  cv:["Lea","Dorfstrasse 12","4535 Hubersdorf","079 123 45 67","lea.mueller@example.ch","14.03.2010","Schulbildung","Sekundarschule","Primarschule","Praktika","Schnupperlehre Informatik","Schnupperlehre Mediamatik","Sprachen","Deutsch","Englisch","Französisch","Hobbys","Volleyball","Stärken","Zuverlässig","Referenzen","Herr Thomas Weber","Familie","Sohn von Monika"],
  letter:["Lea","Dorfstrasse 12","Beispiel AG","Herr Thomas Weber","Industriestrasse 8","15.11.2026","Bewerbung um eine Lehrstelle","Guten Tag Herr Weber","Die Informatik","In der Schule","Gerne möchte ich","Freundliche Grüsse","Beilagen","Zeugnis"]
 };
-const {chromium}=await import(pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href);
-const browser=await chromium.launch({executablePath:process.env.CHROMIUM_BIN});
+const engines=await import(pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href);
+const engine=process.env.CV_BROWSER_ENGINE??"chromium",binary=engine==="webkit"?process.env.WEBKIT_BIN:process.env.CHROMIUM_BIN;
+const browser=await engines[engine].launch(binary?{executablePath:binary}:{});
 function fixtureFor(id){
  const f=id==="modern"?modernQaFixture():id==="citrus"?citrusQaFixture():briefCvQaFixture("standard",id);
  f.cover.template=f.letter.design.template=f.cv.design.template=id;
@@ -110,4 +111,4 @@ async function run(id,version){
 }
 const only=process.env.CV_ONLY?.split(",")??templates,versions=process.env.CV_VERSIONS?.split(",")??["main","standalone"];
 const jobs=only.flatMap(id=>versions.map(v=>[id,v]));let index=0;
-try{await Promise.all(Array.from({length:2},async()=>{while(index<jobs.length){const [id,v]=jobs[index++];await run(id,v);}}));}finally{await browser.close();}
+try{await Promise.all(Array.from({length:Math.max(1,Number(process.env.CV_CONCURRENCY)||2)},async()=>{while(index<jobs.length){const [id,v]=jobs[index++];await run(id,v);}}));}finally{await browser.close();}

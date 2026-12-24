@@ -96,11 +96,14 @@ export function editCvRubric(project,key,action){
  }else if(type==="width"&&["half","full"].includes(value)){
   const prior=data.sectionLayouts?.[key]??{};
   if(r.custom)updateSections(rows=>rows);
-  next.sectionLayouts={...data.sectionLayouts,[key]:{...prior,page:prior.page===2?2:1,width:value,positioning:prior.positioning==="free"?"free":"flow",packing:prior.packing==="masonry"?"masonry":"rows"}};
- }else if(type==="positioning"&&["flow","free"].includes(value)){
+  next.sectionLayouts={...data.sectionLayouts,[key]:{...prior,page:prior.page===2?2:1,width:value,positioning:prior.positioning==="free"?"free":"flow",packing:value==="half"&&prior.packing==="masonry"?"masonry":"rows"}};
+ }else if(type==="positioning"&&["flow","free","masonry"].includes(value)){
   const prior=data.sectionLayouts?.[key]??{},initial=action.box??{};
-  const coords=Object.fromEntries(["x","y","widthMm","heightMm"].filter(k=>prior[k]==null&&typeof initial[k]==="number"&&Number.isFinite(initial[k])).map(k=>[k,initial[k]]));
-  next.sectionLayouts={...data.sectionLayouts,[key]:{...prior,...coords,positioning:value}};
+  const coords=value==="free"?Object.fromEntries(["x","y","widthMm","heightMm"].filter(k=>prior[k]==null&&typeof initial[k]==="number"&&Number.isFinite(initial[k])).map(k=>[k,initial[k]])):{};
+  // Main treats these modes atomically: selecting compact columns sets
+  // half width and clears stale free geometry; automatic/free clear packing.
+  const patch=value==="masonry"?{positioning:"flow",packing:"masonry",width:"half",x:null,y:null,widthMm:null,heightMm:null}:{...coords,positioning:value,packing:"rows"};
+  next.sectionLayouts={...data.sectionLayouts,[key]:{...prior,...patch}};
  }else if(type==="freeBox"||type==="resetFreeBox"){
   const prior=data.sectionLayouts?.[key]??{};
   if(prior.positioning!=="free")throw Error("Diese Rubrik ist nicht frei positioniert.");

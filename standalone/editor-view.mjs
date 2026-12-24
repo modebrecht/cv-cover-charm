@@ -52,6 +52,7 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
     workArea.classList.toggle("editor-menu-open",open);
     menu.setAttribute("aria-expanded",String(open));
   };
+  const setChanged=(node,key,value)=>{if(node.style.getPropertyValue(key)!==value)node.style.setProperty(key,value)};
   const scale=()=>{
     if (!part) return;
     const style=getComputedStyle(viewport);
@@ -59,10 +60,11 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
     const usableHeight=viewport.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom);
     if (usableWidth<=0||usableHeight<=0) return;
     const automatic=Math.max(.01,Math.floor(100*Math.min(usableWidth/WIDTH,usableHeight/HEIGHT))/100);
-    zoom.options[0].textContent=`Auto · ${Math.round(100*automatic)} %`;
+    const label=`Auto · ${Math.round(100*automatic)} %`;
+    if(zoom.options[0].textContent!==label)zoom.options[0].textContent=label;
     const factor=zoom.value==="auto"?automatic:Number(zoom.value);
-    viewport.style.setProperty("--editor-scale",String(factor));
-    viewport.style.setProperty("--editor-page-width",`${WIDTH*factor}px`);
+    setChanged(viewport,"--editor-scale",String(factor));
+    setChanged(viewport,"--editor-page-width",`${WIDTH*factor}px`);
   };
   const sync=()=>{
     frame=0;
@@ -136,7 +138,14 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
     if (part&&!frame) frame=requestAnimationFrame(sync);
   });
   changes.observe(preview,{childList:true,subtree:true,attributes:true});
-  new ResizeObserver(scale).observe(viewport);
+  let sizingFrame=0;
+  const scheduleSizing=()=>{if(!sizingFrame)sizingFrame=requestAnimationFrame(()=>{
+    sizingFrame=0;
+    if(formScroll.offsetWidth){const gutter=Math.max(0,(formScroll.offsetWidth-formScroll.clientWidth)/2);setChanged(formScroll,"--editor-form-gutter",gutter+"px");}
+    scale();
+  });};
+  const sizingObserver=new ResizeObserver(scheduleSizing);
+  sizingObserver.observe(viewport);sizingObserver.observe(formScroll);
   zoom.addEventListener("change",scale);
   // The visible editor owns interaction; the offscreen measured A4 source is
   // never edited or decorated by gestures. Commit only once on pointer release.

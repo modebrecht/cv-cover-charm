@@ -18,7 +18,7 @@ const info=async page=>page.evaluate(async()=>{
  const get=r=>new Promise(ok=>r.onsuccess=()=>ok(r.result));
  const [records,photos]=await Promise.all([get(tx.objectStore("dossiers").getAll()),get(tx.objectStore("photos").getAll())]);
  db.close();
- return {list,active:active?.id,records:records.map(r=>({id:r.id,refs:r.photoRefs,cover:r.model.cover?.data?.foto,cv:r.model.cv?.data?.person?.foto})),photos:photos.map(p=>({id:p.id,size:p.blob.size,type:p.blob.type})),legacy:localStorage.getItem(key)};
+ return {list,active:active?.id,records:records.map(r=>({id:r.id,refs:r.photoRefs,cover:r.model.cover?.data?.foto,cv:r.model.cv?.data?.person?.foto})),photos:photos.map(p=>({id:p.id,size:p.blob?.size??p.bytes?.byteLength,type:p.blob?.type??p.type})),legacy:localStorage.getItem(key)};
 });
 const flush=p=>p.waitForFunction(()=>document.body.dataset.dossierSaveState==="saved");
 async function select(p,part){

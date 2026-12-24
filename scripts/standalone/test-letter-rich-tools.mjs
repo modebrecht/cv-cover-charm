@@ -5,8 +5,9 @@ import {pathToFileURL} from "node:url";
 import {modernQaFixture} from "./modern-qa-fixture.mjs";
 import {savedDossier,waitForPersisted} from "./persisted-dossier.mjs";
 const [url,out]=process.argv.slice(2);
-const {chromium}=await import(pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href);
-const browser=await chromium.launch({executablePath:process.env.CHROMIUM_BIN});
+const engines=await import(pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href);
+const engine=process.env.CV_BROWSER_ENGINE??"chromium",binary=engine==="webkit"?process.env.WEBKIT_BIN:process.env.CHROMIUM_BIN;
+const browser=await engines[engine].launch(binary?{executablePath:binary}:{});
 const fixture=modernQaFixture();
 if(process.env.CV_CUSTOM_LETTER_ROLES==="1"){
   fixture.letter.design.bodyFontSizePt=11.5;

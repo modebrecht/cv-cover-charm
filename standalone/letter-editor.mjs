@@ -115,6 +115,14 @@ export function createLetterEditor({module,project,onEdit,onError,id="letter-tex
     b.addEventListener("mousedown",event=>{remember();event.preventDefault();});
     b.addEventListener("click",action);parent.append(b);return b;
   };
+  // Use the same small, line-style controls as the Main editor. The
+  // accessible names and the existing command handlers stay unchanged.
+  const toolbarIcon=(button,paths)=>{
+    const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");
+    svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("fill","none");svg.setAttribute("stroke","currentColor");svg.setAttribute("stroke-width","1.75");svg.setAttribute("stroke-linecap","round");svg.setAttribute("stroke-linejoin","round");svg.setAttribute("aria-hidden","true");
+    for(const d of paths){const path=document.createElementNS(ns,"path");path.setAttribute("d",d);svg.append(path);}
+    button.replaceChildren(svg);button.classList.add("letter-icon-tool");return button;
+  };
   const group=(legend)=>{
     const f=document.createElement("fieldset");f.className="letter-tool-group";
     const l=document.createElement("legend");l.textContent=legend;f.append(l);toolbar.append(f);return f;
@@ -179,9 +187,9 @@ export function createLetterEditor({module,project,onEdit,onError,id="letter-tex
     }
   }
   colorInput.addEventListener("input",()=>setColor(colorInput.value));fmt.append(colorInput);
-  const align=group("Ausrichtung");
+  const align=group("Textausrichtung");
   for(const [value,caption,name] of [["left","≡","Linksbündig"],["justify","▤","Blocksatz"]]){
-    const b=button(align,caption,name,()=>{for(const block of blocks(editor)){block.dataset.align=value;if(value==="justify")delete block.dataset.columns;}commit();});alignment.set(value,b);
+    const b=button(align,caption,name,()=>{for(const block of blocks(editor)){block.dataset.align=value;if(value==="justify")delete block.dataset.columns;}commit();});toolbarIcon(b,value==="left"?["M4 6h16","M4 10h10","M4 14h16","M4 18h10"]:["M4 6h16","M4 10h16","M4 14h16","M4 18h16"]);alignment.set(value,b);
   }
   const cols=group("Spalten");
   for(const n of [1,2,3]){
@@ -207,6 +215,7 @@ export function createLetterEditor({module,project,onEdit,onError,id="letter-tex
       const selected=selectedBlocks(savedRange);press(b,selected.length>0&&selected.every(x=>listOf(x)===value));
     }
   }));
+  toolbarIcon(listButton,["M8 6h12","M8 12h12","M8 18h12","M4 6h.01","M4 12h.01","M4 18h.01"]);
   listButton.setAttribute("aria-expanded","false");
   function siblingAfterSelection(element,range){
     const top=topChild(editor,range?.endContainer);
@@ -240,11 +249,12 @@ export function createLetterEditor({module,project,onEdit,onError,id="letter-tex
       });
     }
   }));
+  toolbarIcon(tableButton,["M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z","M4 10h16","M10 4v16"]);
   tableButton.setAttribute("aria-expanded","false");
-  button(inserts,"─","Trennlinie einfügen",()=>{const range=restoreRange();const hr=document.createElement("hr");const paragraph=siblingAfterSelection(hr,range);moveCaret(paragraph);commit();});
+  toolbarIcon(button(inserts,"─","Trennlinie einfügen",()=>{const range=restoreRange();const hr=document.createElement("hr");const paragraph=siblingAfterSelection(hr,range);moveCaret(paragraph);commit();}),["M4 12h16"]);
   const historyGroup=group("Verlauf");
-  undoControls=button(historyGroup,"↶","Rückgängig",()=>undo(-1));
-  redoControls=button(historyGroup,"↷","Wiederholen",()=>undo(1));
+  undoControls=toolbarIcon(button(historyGroup,"↶","Rückgängig",()=>undo(-1)),["M9 14 4 9l5-5","M4 9h10a5 5 0 0 1 0 10h-2"]);
+  redoControls=toolbarIcon(button(historyGroup,"↷","Wiederholen",()=>undo(1)),["m15 14 5-5-5-5","M20 9H10a5 5 0 0 0 0 10h2"]);
   root.addEventListener("keydown",event=>{if(event.key==="Escape"&&menuOwner){event.stopPropagation();closeMenu(true);}});
   // A paste/drop must never introduce active nodes or remote images. Import
   // only Main's whitelist, and preserve selection and local edit history.

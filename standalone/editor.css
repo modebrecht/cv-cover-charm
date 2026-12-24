@@ -30,7 +30,7 @@
   .editor-title-box { min-width:0; flex:1; overflow:hidden }
   .editor-title-box > h1 { margin:0; font-size:.875rem; line-height:1.2; font-weight:650;
     overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
-  .editor-title-box > p { margin:.15rem 0 0; color:var(--home-muted-fg); font-size:.75rem;
+  .editor-title-meta > p { margin:0; color:var(--home-muted-fg); font-size:.75rem;
     overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
   .editor-toolbar { flex:none; display:flex; align-items:center; gap:.5rem }
   #editor-theme-slot { display:flex }
@@ -121,7 +121,7 @@
     border:1px solid var(--color-border); border-radius:.5rem; background:var(--color-background);
     box-shadow:0 2px 6px rgb(0 0 0 / .12); font-size:.8rem; text-align:center }
   @media (width<768px) {
-    body[data-editor-active] [data-editor-panel] > aside > #documents { padding-inline:.75rem !important; padding-top:.5rem !important }
+    body[data-editor-active] [data-editor-panel] > aside > #documents { padding-inline:max(.4375rem,calc(1.375rem - var(--editor-form-gutter,0px))) !important; padding-top:.75rem !important }
   }
 }
 #documents .cover-visibility { display:flex; align-items:center; gap:.5rem; margin:.35rem 0 .65rem }
@@ -139,9 +139,10 @@
 :is(#cover-attachments,#letter-attachments) svg { width:1rem; height:1rem; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round }
 #cover-transfer-card { border:1px dashed var(--color-border); border-radius:.375rem; padding:.625rem;
   margin-bottom:.65rem; color:var(--home-muted-fg); font-size:.6875rem; line-height:1.55 }
-.cover-transfer-title { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.5rem;
+.cover-transfer-title { display:flex; justify-content:space-between; align-items:center; flex-wrap:nowrap; gap:.5rem;
   color:var(--home-fg); font-size:.75rem; margin-bottom:.35rem }
-#cover-transfer { margin:0; padding:.375rem .625rem; border:1px solid var(--color-border);
+.cover-transfer-title > strong {min-width:0;overflow-wrap:normal}
+#cover-transfer { flex:none;white-space:nowrap;margin:0; padding:.375rem .625rem; border:1px solid var(--color-border);
   border-radius:.375rem; color:var(--home-fg); background:var(--color-background); font-size:.75rem }
 #cover-transfer:hover { background:var(--color-accent) }
 [data-transfer-note] { margin-top:.4rem; background:var(--color-accent); border-radius:.25rem; padding:.25rem .5rem }
@@ -186,8 +187,8 @@
   background:color-mix(in oklab,#cdebf7 13%,var(--color-background));
 }
 #documents [data-cv-form-group="person"] [data-cv-personal-field] { min-width:0 }
-#documents [data-cv-form-group="person"] [data-cv-personal-field] > label { display:block; margin-top:0 }
-#documents [data-cv-form-group="person"] [data-cv-personal-field] > input { width:100%; min-width:0; box-sizing:border-box }
+#documents [data-cv-form-group="person"] [data-cv-personal-field] > label { display:block; margin-top:0;font-size:.75rem }
+#documents [data-cv-form-group="person"] [data-cv-personal-field] > input { width:100%; min-width:0; box-sizing:border-box;padding:.4rem .55rem }
 @media (min-width:640px) {
   #documents [data-cv-form-group="person"] { grid-template-columns:repeat(2,minmax(0,1fr)) }
   #documents [data-cv-personal-field]:not([data-cv-personal-field="vorname"],[data-cv-personal-field="nachname"],[data-cv-personal-field="telefon"],[data-cv-personal-field="email"],[data-cv-personal-field="geburtsdatum"],[data-cv-personal-field="geburtsort"],[data-cv-personal-field="nationalitaet"]) { grid-column:1/-1 }
@@ -317,8 +318,10 @@
 
 /* Match Main's unobtrusive completion hints, without widening mobile cards. */
 .cover-form-caption { flex:1; min-width:0 }
-.cover-form-hint { flex:none; margin-inline-start:auto; color:var(--home-muted-fg); font-size:.72rem; font-weight:400; white-space:nowrap }
-@media (width<380px) { .cover-form-hint { font-size:.67rem } }
+ .cover-form-hint {flex:none;margin-inline-start:auto;color:var(--home-muted-fg);font-size:.6875rem;font-weight:500;white-space:nowrap;border:1px solid color-mix(in oklab,var(--color-border) 65%,transparent);background:color-mix(in oklab,var(--color-accent) 55%,var(--color-background));border-radius:999px;padding:.125rem .5rem}
+.cover-form-hint[data-hint-kind="set"]{color:var(--home-fg);background:color-mix(in oklab,#10b981 10%,var(--color-background));border-color:color-mix(in oklab,#10b981 32%,var(--color-border))}
+.cover-form-hint[data-hint-kind="empty"]{color:var(--home-muted-fg)}
+@media (width<380px) {.cover-form-hint {font-size:.625rem;padding-inline:.35rem}}
 
 /* Keep the same zoom select on every viewport without crowding the toolbar. */
 #standalone-actions #editor-zoom-slot:not([hidden]) { display:block; padding:.2rem .5rem }
@@ -331,10 +334,12 @@
 #letter-attachments .letter-attachment-styles button[aria-pressed="true"] { background:var(--home-primary); color:var(--home-primary-ink); }
 
 .letter-form-warning:not([hidden]) { display:block; border:1px solid var(--color-border); border-radius:.5rem; padding:.55rem .65rem; font-size:.75rem; line-height:1.4; background:var(--color-accent); color:var(--home-fg); }
-.letter-rich-toolbar { gap:.35rem; align-items:flex-start }
-.letter-tool-group { display:flex; min-width:0; align-items:center; flex-wrap:wrap; gap:.2rem; border:1px solid var(--color-border); border-radius:.4rem; padding:.22rem .3rem .3rem; margin:0 }
-.letter-tool-group legend { padding:0 .18rem; font-size:.64rem; color:var(--home-muted-fg); font-weight:500 }
-.letter-tool-group button { min-height:1.9rem; padding:.25rem .42rem; font-size:.75rem }
+.letter-rich-toolbar { gap:.5rem; align-items:flex-start;padding:.5rem;background:color-mix(in oklab,var(--color-accent) 30%,var(--color-background)) }
+.letter-tool-group { display:flex; min-width:0; align-items:center; flex-wrap:wrap; gap:.25rem; border:1px solid var(--color-border); border-radius:.375rem; padding:.125rem .375rem .25rem; margin:0;background:var(--color-background) }
+.letter-tool-group legend { padding:0 .25rem; font-size:.5625rem; color:var(--home-muted-fg); font-weight:600;text-transform:uppercase;letter-spacing:.08em }
+.letter-tool-group button {min-height:2rem;min-width:2rem;padding:.25rem .4rem;font-size:.75rem;display:inline-flex;align-items:center;justify-content:center}
+.letter-tool-group .letter-icon-tool {width:2rem;padding:0}
+.letter-icon-tool svg {width:1rem;height:1rem;flex:none}
 .letter-tool-group input[type="color"] { width:1.9rem; min-width:1.9rem; height:1.9rem; min-height:1.9rem!important; border:1px solid var(--color-border); padding:1px!important; margin:0!important; border-radius:.35rem }
 .letter-rich-toolbar button[aria-pressed="true"],.letter-rich-menu button[aria-pressed="true"] { background:var(--home-primary);color:var(--home-primary-ink) }
 .letter-tool-group button:disabled { opacity:.35 }
@@ -533,3 +538,28 @@
 #documents .cv-overview-row select { width:2.6rem;min-height:1.8rem;padding:.2rem .25rem;font-size:.75rem;border:1px solid var(--color-border);border-radius:.375rem;background:var(--color-background);color:var(--home-fg) }
 .cv-overview-empty { display:block;text-align:center;border:1px dashed var(--color-border);padding:.6rem;color:var(--home-muted-fg);font-size:.6875rem }
 #documents #cv-overview-add {margin-top:.6rem;width:100%;font-size:.75rem;min-height:2.25rem;padding:.35rem .5rem;border:1px solid var(--color-border);border-radius:.375rem;background:var(--color-background);color:var(--home-fg)}
+
+/* Same quiet save-state signal as Main, backed by real storage outcomes. */
+.editor-title-meta {display:flex;align-items:center;gap:.45rem;min-width:0;margin-top:.15rem}
+.editor-title-meta > p {min-width:0;flex:0 1 auto}
+#editor-save-status {display:inline-flex;align-items:center;gap:.375rem;min-width:0;flex:0 1 auto;white-space:nowrap;color:var(--home-muted-fg);font-size:.75rem;overflow:hidden}
+#editor-save-status[hidden] {display:none}
+#editor-save-text {overflow:hidden;text-overflow:ellipsis}
+.editor-save-dot {width:.375rem;height:.375rem;flex:none;border-radius:999px;background:#10b981}
+#editor-save-status[data-state="saving"] .editor-save-dot {background:#f59e0b}
+#editor-save-status:is([data-state="error"],[data-state="unavailable"]) {color:var(--color-destructive,#b91c1c)}
+#editor-save-status:is([data-state="error"],[data-state="unavailable"]) .editor-save-dot {background:#dc2626}
+@media screen and (width<640px){
+  .editor-title-box {display:flex;align-items:center;gap:.35rem}
+  .editor-title-box > h1 {min-width:0}
+  .editor-title-meta {flex:none;margin:0}
+  #editor-save-text {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
+
+/* Main uses percentages, not internal decimal scale factors. */
+#documents .typography-scale-caption {display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+#documents .typography-scale-caption label {margin:0;min-width:0}
+#documents .typography-scale-reset {margin:0;padding:.15rem .25rem;min-height:1.5rem;background:transparent;border:0;text-decoration:underline;color:var(--home-muted-fg);font-size:.75rem;white-space:nowrap}
+#documents .typography-scale-reset:hover {color:var(--home-fg)}
+#documents .typography-scale-help {display:block;color:var(--home-muted-fg);font-size:.6875rem;line-height:1.45;margin:.15rem 0 .65rem}
+#documents :is(#cover-typography,#cv-typography) input[type="range"] {height:auto;min-height:1.5rem;padding:0;border:0;background:transparent;accent-color:var(--home-primary);width:100%;box-sizing:border-box}

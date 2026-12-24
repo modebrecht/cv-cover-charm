@@ -313,6 +313,9 @@ const libraryStatus=document.querySelector("#library-status");
 const warnUnsaved=event=>{event.preventDefault();event.returnValue="";};
 function setSaveState(state){
   document.body.dataset.dossierSaveState=state;
+  const indicator=document.querySelector("#editor-save-status"),label=document.querySelector("#editor-save-text");
+  const copy={saving:"Speichert…",saved:"Automatisch gespeichert",error:"Nicht automatisch gespeichert",unavailable:"Browser-Speicher nicht verfügbar"}[state];
+  if(indicator&&label){indicator.hidden=!copy;indicator.dataset.state=state;indicator.title=copy??"";label.textContent=copy??"";}
   window.removeEventListener("beforeunload",warnUnsaved);
   if(state==="saving"||state==="error")window.addEventListener("beforeunload",warnUnsaved);
 }
@@ -350,7 +353,7 @@ function activateStored(record) {
   else if(part&&!workArea.dataset.editorPart)focusPart(part);
   updateLibraryCount();
 }
-async function createStored(next,message,part) {
+async function createStored(next,message,part,{importName}={}) {
   parseProject(JSON.stringify(next));
   if(!dossierStore){
     ++loadRevision;
@@ -359,7 +362,8 @@ async function createStored(next,message,part) {
     return;
   }
   const id=newDossierId();
-  const revision=await dossierStore.save(id,next,0,{select:true});
+  let revision;
+  try{revision=await dossierStore.save(id,next,0,{select:true});}catch(error){if(importName)throw importFailure(error,false,importName);throw error;}
   // Switch the in-memory document only after the durable write succeeds.
   activateStored({id,revision,project:next});announce(message);
   if(part)focusPart(part);
@@ -383,8 +387,12 @@ function syncLetterFormHints() {
   const hints={brief:`${filled(["betreff","datum","text"])} / 3`,person:`${filled(["absenderName","absenderAdresse","absenderPlzOrt","absenderTelefon","absenderEmail"])} / 5`,employer:`${filled(["empfaengerFirma","empfaengerName","empfaengerAdresse","empfaengerPlzOrt"])} / 4`,images:(d.images?.length??0)+" Bilder",attachments:d.showBeilagen!==false?"angezeigt":"ausgeblendet"};
   for(const [key,value] of Object.entries(hints)){
     const hint=documents.querySelector('[data-letter-form-hint="'+key+'"]');
-    if(hint)hint.textContent=value;
+    if(hint)setFormHint(hint,value);
   }
+}
+function setFormHint(hint,text){
+  hint.textContent=text;
+  hint.dataset.hintKind=/(?:^| · )gesetzt$/.test(text)?"set":text==="leer"||text.endsWith(" · leer")?"empty":"neutral";
 }
 function syncCoverFormHints() {
   const d=project?.cover?.data;if(!d)return;
@@ -392,7 +400,7 @@ function syncCoverFormHints() {
   const hints={application:`${filled(["beruf","lehrbeginn"])} / 2`,employer:d.showBetriebOnCover===true?`${filled(["lehrbetrieb","ansprechperson","betriebAdresse"])} / 3 · angezeigt`:"ausgeblendet",person:`${filled(["vorname","nachname","adresse","plzOrt","telefon","geburtsdatum","email"])} / 7`,photo:d.foto?"gesetzt":"optional",attachments:d.showBeilagenOnCover!==false?"angezeigt":"ausgeblendet"};
   for(const [key,text] of Object.entries(hints)){
     const hint=documents.querySelector('[data-cover-form-hint="'+key+'"]');
-    if(hint)hint.textContent=text;
+    if(hint)setFormHint(hint,text);
   }
 }
 function syncCvFormHints(){
@@ -400,7 +408,7 @@ function syncCvFormHints(){
   const keys=["vorname","nachname","adresse","plzOrt","telefon","email","geburtsdatum","geburtsort","heimatort","nationalitaet"];
   const filled=keys.filter(k=>typeof d[k]==="string"&&d[k].trim()).length;
   const hints={person:`${filled} / ${keys.length} · ${d.vorname?.trim()||d.nachname?.trim()?"gesetzt":"leer"}`,photo:d.foto?"gesetzt":"optional"};
-  for(const [key,value] of Object.entries(hints)){const hint=documents.querySelector('[data-cv-form-hint="'+key+'"]');if(hint)hint.textContent=value;}
+  for(const [key,value] of Object.entries(hints)){const hint=documents.querySelector('[data-cv-form-hint="'+key+'"]');if(hint)setFormHint(hint,value);}
 }
 function cvPersonalAlignmentSupported(cv){return !!cv?.design;}
 function saveLocal(next, message, historyOptions={}) {
@@ -542,8 +550,9 @@ function renderCvList(key, label, fields, refreshRubrics) {
         label.append(width);options.append(label);
         const posLabel=document.createElement("label"),position=document.createElement("select");
         posLabel.textContent="Positionierung";position.dataset.rubricPosition="true";position.setAttribute("aria-label",r.title+" Positionierung");
-        for(const [v,t] of [["flow","Automatisch"],["free","Frei platzieren"]]){const o=document.createElement("option");o.value=v;o.textContent=t;position.append(o);}
-        position.value=pageLayout.positioning??"flow";
+        const masonryCapable=standaloneClassicCv(project.cv.design.template,project.cv.portableState?.layout);
+        for(const [v,t] of [["flow","Automatisch"],["masonry","Kompakte Spalten (Masonry)"],["free","Frei platzieren"]]){const o=document.createElement("option");o.value=v;o.textContent=t;o.disabled=v==="masonry"&&!masonryCapable;position.append(o);}
+        position.value=pageLayout.positioning==="free"?"free":masonryCapable&&pageLayout.width==="half"&&pageLayout.packing==="masonry"?"masonry":"flow";
         position.addEventListener("change",()=>{
           const group=[...preview.querySelectorAll("[data-cv-section]")].find(n=>n.dataset.cvSection===key),page=group?.closest('[data-document="cv"]');
           let box;
@@ -560,7 +569,7 @@ function renderCvList(key, label, fields, refreshRubrics) {
           const hint=document.createElement("small");hint.textContent="Die Rubrik lässt sich direkt auf der Seite verschieben oder am Rahmen vergrössern.";
           options.append(hint,grid,btn("Position & Grösse zurücksetzen",{type:"resetFreeBox"}));
         }
-        if(pageLayout.width==="half"&&pageLayout.positioning!=="free"){
+        if(!masonryCapable&&pageLayout.width==="half"&&pageLayout.positioning!=="free"){
           const label=document.createElement("label"),packing=document.createElement("select");
           label.textContent="Anordnung";packing.dataset.rubricPacking="true";packing.setAttribute("aria-label",r.title+" Anordnung");
           for(const [v,t] of [["rows","Nebeneinander in Zeilen"],["masonry","Kompakte Spalten"]]){const o=document.createElement("option");o.value=v;o.textContent=t;packing.append(o);}
@@ -1281,7 +1290,7 @@ function drawTemplateChoices(panel,part,templates,active,choose) {
 // Show the same typography keys as the Main editors; all values are saved
 // into the ordinary v1 dossier, not in a Standalone-only preference store.
 function drawTypography(panel,part,module,redraw) {
-  const card=designCard(panel,"Schrift und Grösse",part+"-typography");
+  const card=designCard(panel,part==="cover"?"Schrift und Layout":part==="cv"?"Schrift":"Schrift und Grösse",part+"-typography");
   const obj=part==="cover"?project.cover:project[part].design;
   const patch=values=>{
     const current=project[part];
@@ -1290,7 +1299,7 @@ function drawTypography(panel,part,module,redraw) {
   };
   const select=document.createElement("select");select.id=part+"-design-font";
   const fontValue=part==="letter"?(obj.template==="brief"?obj.font:obj.fontOverride):obj.font;
-  for (const [value,text] of [["","Vorlagenschrift"],...module.standaloneFontChoices]) {
+  for (const [value,text] of [["","Passend zur Vorlage"],...module.standaloneFontChoices]) {
     const option=document.createElement("option");option.value=value;option.textContent=text;select.append(option);
   }
   select.value=fontValue??"";
@@ -1303,25 +1312,22 @@ function drawTypography(panel,part,module,redraw) {
     saveLocal(applyDossierFont(project,part,select.value||null),"Änderung im Browser gespeichert.");refreshPreview();syncHint();
   });
   if(part==="cover"){
-    const caption=document.createElement("label"),range=document.createElement("input"),resetScale=document.createElement("button");
-    range.type="range";range.id="cover-design-fontScale";const initial=coverScalePercent(obj.fontScale);range.min=Math.min(80,initial);range.max=Math.max(300,initial);range.step=5;range.value=initial;
-    caption.htmlFor=range.id;const sync=()=>{caption.textContent="Schriftgrösse gesamt "+range.value+" %";};sync();
+    const caption=document.createElement("label"),range=document.createElement("input"),resetScale=document.createElement("button"),row=document.createElement("div"),help=document.createElement("small");
+    range.type="range";range.id="cover-design-fontScale";const initial=coverScalePercent(obj.fontScale);range.min=Math.min(80,initial);range.max=Math.max(300,initial);range.step=initial%5===0?5:1;range.value=initial;
+    caption.htmlFor=range.id;const sync=()=>{caption.textContent="Schriftgrösse gesamt "+range.value+" %";range.setAttribute("aria-valuetext",range.value+" %");};sync();
     range.addEventListener("input",()=>{sync();patch({fontScale:coverScaleFromPercent(range.value)});});
-    resetScale.type="button";resetScale.textContent="100 %";resetScale.className="design-reset";
+    resetScale.type="button";resetScale.textContent="100 %";resetScale.className="typography-scale-reset";
     resetScale.addEventListener("click",()=>{range.value=100;sync();patch({fontScale:1.2});});
-    card.append(caption,range,resetScale);
+    row.className="typography-scale-caption";row.append(caption,resetScale);help.className="typography-scale-help";help.textContent="Skaliert alle Texte. Einzelne Elemente stellst du direkt in der Vorschau ein.";
+    card.append(row,range,help);
   }
-  const widths=part==="cover"?[]
-    :part==="cv"?[["titleScale","Name",.75,1.35,.05,1],["headingScale","Rubriken",.75,1.35,.05,1],["bodyScale","Fliesstext",.75,1.35,.05,1]]
-    :[];
-  for (const [key,text,min,max,step,fallback] of widths) {
-    const input=document.createElement("input");input.type="number";input.id=part+"-design-"+key;
-    input.min=min;input.max=max;input.step=step;input.value=obj[key]??fallback;
-    const caption=document.createElement("label");caption.htmlFor=input.id;caption.textContent=text;card.append(caption,input);
-    input.addEventListener("change",()=>{
-      if(!input.value||!input.checkValidity()) { input.value=(part==="cover"?project.cover:project[part].design)[key]??fallback;return; }
-      patch({[key]:Number(input.value)});
-    });
+  const widths=part==="cv"?[["titleScale","Name","Der Name oben."],["headingScale","Untertitel / Rubriken-Basis","Untertitel sowie die Vorlagen-Grösse der Rubriken. Eine eigene Rubriktitel-Grösse überschreibt sie."],["bodyScale","Fliesstext","Alles Übrige. Mehr Text passt bei kleinerer Schrift auf eine Seite."]]:[];
+  for (const [key,text,hint] of widths) {
+    const input=document.createElement("input");input.type="range";input.id=part+"-design-"+key;
+    const initial=Math.round((obj[key]??1)*100);input.min=Math.min(75,initial);input.max=Math.max(135,initial);input.step=initial%5===0?5:1;input.value=initial;
+    const caption=document.createElement("label"),help=document.createElement("small");caption.htmlFor=input.id;help.className="typography-scale-help";help.textContent=hint;
+    const sync=()=>{caption.textContent=text+" "+input.value+" %";input.setAttribute("aria-valuetext",input.value+" %");};sync();card.append(caption,input,help);
+    input.addEventListener("input",()=>{sync();patch({[key]:Number(input.value)/100});});
   }
   const reset=document.createElement("button");reset.type="button";reset.className="design-reset";
   reset.textContent="Gestaltung zurücksetzen";
@@ -2480,13 +2486,14 @@ function render() {
   refreshCoverTransfer();syncCoverFormHints();syncLetterFormHints();syncCvFormHints();
 }
 function importFailure(error,bulk,fileName){
-  const friendly=error.message
+  const friendly=String(error.message??"Unbekannter Dateifehler")
     .replace("Die Datei enthält kein gültiges JSON.","Die Datei ist beschädigt.")
     .replace("Die Datei ist kein CVCC-Dossier im Format 1.","Diese Datei ist kein unterstütztes Bewerbungsdossier.")
     .replace("Das ZIP enthält keine Dossier-JSON-Dateien.","Die Datei enthält keine Bewerbungsdossiers.")
     .replace("Das ZIP ist beschädigt oder verwendet ein nicht unterstütztes Format.","Die Datei ist beschädigt oder kann nicht geöffnet werden.")
     .replace("Bitte JSON- oder ZIP-Dateien auswählen.","Bitte eine gespeicherte Dossierdatei auswählen.");
-  const detail=error.name==="QuotaExceededError"?"Der Browser-Speicher ist voll. Sichere deine Dossiers, bevor du Platz freigibst.":(fileName?"«"+fileName+"»: ":"")+friendly;
+  const storageFailure=["AbortError","UnknownError","InvalidStateError","TransactionInactiveError"].includes(error.name);
+  const detail=error.name==="QuotaExceededError"?"Der Browser-Speicher ist voll. Sichere deine Dossiers, bevor du Platz freigibst.":(fileName?"«"+fileName+"»: ":"")+(storageFailure?"Der Browser konnte die Datei nicht lokal speichern. Versuche es erneut oder wechsle den Browser.":friendly);
   const result=new Error(detail+" "+(bulk?"Keine der Dateien wurde importiert. ":"")+"Deine bestehenden Dossiers wurden nicht verändert.");
   result.importFailure=true;return result;
 }
@@ -2537,7 +2544,7 @@ input.addEventListener("change", async () => {
       libraryStatus.textContent=imported.length+" Dossiers hinzugefügt. Wähle ein Dossier zum Bearbeiten.";
     }else{
       const next=items[0].project;
-      await createStored(next,"Dossier geöffnet.",active&&Object.hasOwn(next,active)?active:null);
+      await createStored(next,"Dossier geöffnet.",active&&Object.hasOwn(next,active)?active:null,{importName:files[0].name});
       if(active&&!Object.hasOwn(next,active))editorView.show(null);
       if(libraryDialog.open)libraryDialog.close();
     }

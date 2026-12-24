@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import {pathToFileURL} from "node:url";
 import {resolve} from "node:path";
 import {modernQaFixture} from "./modern-qa-fixture.mjs";
-const {chromium}=await import(pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href);
-const browser=await chromium.launch({executablePath:process.env.CHROMIUM_BIN});
+const engines=await import(pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href);
+const engine=process.env.CV_BROWSER_ENGINE??"chromium",binary=engine==="webkit"?process.env.WEBKIT_BIN:process.env.CHROMIUM_BIN;
+const browser=await engines[engine].launch(binary?{executablePath:binary}:{});
 try{
  const p=await browser.newPage({viewport:{width:1280,height:900}});
  await p.goto(process.argv[2]);await p.locator("#load").setInputFiles({name:"zoom.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(modernQaFixture()))});

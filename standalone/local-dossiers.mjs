@@ -64,6 +64,22 @@ export async function openDossierStore(storageKey) {
   });
   db.onversionchange=()=>db.close();
   const cache=new Map();
+  let photoBlobSupport;
+  // Some WebKit engines can clone Blobs in memory yet abort an IndexedDB
+  // transaction when persisting one. Test the actual storage capability
+  // once, not the user agent. The probe is added and removed in the same
+  // atomic transaction and never references or changes a user's dossier.
+  async function canStorePhotoBlob(){
+    if(!photoBlobSupport)photoBlobSupport=(async()=>{
+      const tx=db.transaction("photos","readwrite"),done=finished(tx);
+      try{
+        const store=tx.objectStore("photos"),id="cvcc-probe:"+newDossierId();
+        await request(store.add({id,blob:new Blob([new Uint8Array([0])],{type:"application/octet-stream"})}));
+        await request(store.delete(id));await done;return true;
+      }catch{try{tx.abort();}catch{}await done.catch(()=>{});return false;}
+    })();
+    return photoBlobSupport;
+  }
   async function encode(project) {
     const model=parseStoredProject(serializeProject(project)),photoRefs={},photos=[];
     for(const [slot,get] of photoSlots){
@@ -72,11 +88,13 @@ export async function openDossierStore(storageKey) {
       let item=cache.get(value);
       if(!item){
         const blob=base64Blob(value);
-        // Secure origins have SHA-256. On an old/insecure browser use unique
-        // binary IDs; the content is still stored as a Blob, never lost.
+        // Same content ID and binary size in either representation. Keep
+        // the old Blob form when supported; otherwise store an ArrayBuffer
+        // plus MIME type, compatible with the same v1 JSON and references.
         if(!blob)continue;
-        const id=crypto.subtle?blob.type+":"+Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",await blob.arrayBuffer())),b=>b.toString(16).padStart(2,"0")).join(""):newDossierId();
-        item={id,blob};cache.set(value,item);
+        const bytes=await blob.arrayBuffer();
+        const id=crypto.subtle?blob.type+":"+Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),b=>b.toString(16).padStart(2,"0")).join(""):newDossierId();
+        item=await canStorePhotoBlob()?{id,blob}:{id,bytes,type:blob.type};cache.set(value,item);
         if(cache.size>8)cache.delete(cache.keys().next().value);
       }
       photoRefs[slot]=item.id;photos.push(item);obj.foto=null;
@@ -90,9 +108,11 @@ export async function openDossierStore(storageKey) {
     if(refs.length){
       const all=await Promise.all(refs.map(async ([slot,id])=>[slot,await request(tx.objectStore("photos").get(id))]));
       for(const [slot,item] of all){
-        if(!item?.blob)throw new Error("Ein gespeichertes Foto fehlt. Das Dossier wurde nicht verändert.");
+        const backup=item?.bytes instanceof ArrayBuffer&&/^image\/(jpeg|png|webp)$/.test(item.type??"")?new Blob([item.bytes],{type:item.type}):null;
+        const photo=item?.blob instanceof Blob?item.blob:backup;
+        if(!photo)throw new Error("Ein gespeichertes Foto fehlt. Das Dossier wurde nicht verändert.");
         const dest=photoSlots.find(([key])=>key===slot)?.[1](model);
-        if(dest)dest.foto=await dataUrl(item.blob);
+        if(dest)dest.foto=await dataUrl(photo);
       }
     }
     return {id:record.id,revision:record.revision,title:record.title,project:parseStoredProject(JSON.stringify(model))};

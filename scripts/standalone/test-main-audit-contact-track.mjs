@@ -5,8 +5,9 @@ import {mkdir,writeFile} from "node:fs/promises";
 import {modernQaFixture} from "./modern-qa-fixture.mjs";
 import {savedDossier,waitForPersisted} from "./persisted-dossier.mjs";
 const [url,out]=process.argv.slice(2);
-const {chromium}=await import(pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href);
-const browser=await chromium.launch({executablePath:process.env.CHROMIUM_BIN});
+const engines=await import(pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href);
+const engine=process.env.CV_BROWSER_ENGINE??"chromium",binary=engine==="webkit"?process.env.WEBKIT_BIN:process.env.CHROMIUM_BIN;
+const browser=await engines[engine].launch(binary?{executablePath:binary}:{});
 try{
  await mkdir(out,{recursive:true});
  const cases=process.env.CV_CONTACT_CASES?JSON.parse(process.env.CV_CONTACT_CASES):[[390,"sidebar","modern","modern"],[1280,"sidebar","modern","modern"],[1280,"citrus","citrus","classic"],[1280,"classic","modern","classic"],[1280,"mirrored","modern","modern","mirrored"],[1280,"narrow","ledger","modern"]];
