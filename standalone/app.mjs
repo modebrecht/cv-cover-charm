@@ -147,7 +147,7 @@ function syncCvLayoutWarnings(selected){
 }
 let coverLoadPending = false;
 const rawModernFreeSupported=(cv,key)=>cv?.design?.template==="modern"&&!standaloneClassicCv(cv.design.template,cv.portableState?.layout)&&
-  (["schule","erfahrung","sprachen","hobbys","staerken","referenzen"].includes(key)||key.startsWith("custom:"));
+  (["person","schule","erfahrung","sprachen","hobbys","staerken","referenzen"].includes(key)||key.startsWith("custom:"));
 const browserPdf = document.querySelector("#browser-pdf");
 const hasBrowserPdf = document.documentElement.dataset.browserPdf === "enabled";
 browserPdf.hidden = !hasBrowserPdf;
@@ -205,7 +205,7 @@ function refreshPreview() {
     if(details){earlyOpening=letterLayout?.(selected,0,false);earlyContinuation=letterLayout?.(selected,1,false);}
   }
   catch { announce("Das gespeicherte Brieflayout konnte nicht übernommen werden."); }
-  const unsupportedFree=!!selected?.cv&&Object.entries(selected.cv.data?.sectionLayouts??{}).some(([key,v])=>v?.positioning==="free"&&(key==="person"||!standaloneClassicCv(selected.cv.design?.template,selected.cv.portableState?.layout)&&!rawModernFreeSupported(selected.cv,key)));
+  const unsupportedFree=!!selected?.cv&&Object.entries(selected.cv.data?.sectionLayouts??{}).some(([key,v])=>v?.positioning==="free"&&(key==="person"?!rawModernFreeSupported(selected.cv,key):!standaloneClassicCv(selected.cv.design?.template,selected.cv.portableState?.layout)&&!rawModernFreeSupported(selected.cv,key)));
   const unsupportedSidebarMasonry=!!selected?.cv&&selected.cv.design?.template!=="modern"&&!standaloneClassicCv(selected.cv.design?.template,selected.cv.portableState?.layout)&&
     Object.values(selected.cv.data?.sectionLayouts??{}).some(v=>v?.width==="half"&&v?.packing==="masonry");
   const unsupportedLayout=unsupportedFree||unsupportedSidebarMasonry;
@@ -2279,7 +2279,25 @@ function render() {
     if (part === "cover" || (part === "cv" && project.cv.data.person && typeof project.cv.data.person === "object" && !Array.isArray(project.cv.data.person))) {
       (grouped||cvGrouped?groups.photo:section).append(renderPhotoPicker(part));
     }
-    if(part==="cv"&&project.cv.data.sectionLayouts?.person?.positioning==="free"){
+    if(part==="cv"&&rawModernFreeSupported(project.cv,"person")){
+      const box=document.createElement("div");box.className="cv-rubric-options";box.dataset.cvPersonFreeControls="true";
+      const field=(label,values,current,change)=>{const l=document.createElement("label"),select=document.createElement("select");l.textContent=label;select.setAttribute("aria-label",label);
+        for(const [v,t] of values){const o=document.createElement("option");o.value=String(v);o.textContent=t;select.append(o);}select.value=String(current);
+        select.addEventListener("change",()=>change(select.value));l.append(select);return l;};
+      const act=(action)=>{try{saveLocal(editCvRubric(project,"person",action),"Persönliche Angaben im Browser gespeichert.",{historyReason:"Vor Positionierung der persönlichen Angaben"});refreshPreview();if(action.type!=="freeBox")draw();}catch(e){announce(e.message);}};
+      const draw=()=>{box.replaceChildren();const v=project.cv.data.sectionLayouts?.person??{};
+        box.append(field("Positionierung",[["flow","Automatisch"],["free","Frei platzieren"]],v.positioning??"flow",value=>act({type:"positioning",value})));
+        if(v.positioning!=="free")return;
+        box.append(field("Seite",[[1,"Seite 1"],[2,"Seite 2"]],v.page??1,value=>act({type:"page",value:Number(value)})));
+        box.append(field("Breite",[["full","Ganze Breite"],["half","Halbe Breite"]],v.width??"full",value=>act({type:"width",value})));
+        const grid=document.createElement("div");grid.className="cv-rubric-free-fields";
+        for(const [key,label,min,max] of [["x","Links (mm)",0,210],["y","Oben (mm)",0,297],["widthMm","Breite (mm)",20,190],["heightMm","Mindesthöhe (mm)",10,277]]){
+          const l=document.createElement("label"),n=document.createElement("input");n.type="number";n.min=String(min);n.max=String(max);n.step="any";n.value=v[key]??"";n.dataset.rubricFreeField=key;l.textContent=label;l.append(n);grid.append(l);
+          n.addEventListener("change",()=>{if(n.reportValidity())act({type:"freeBox",value:{[key]:n.value===""?null:Number(n.value)}});});
+        }box.append(grid);
+        const reset=document.createElement("button");reset.type="button";reset.textContent="Position & Grösse zurücksetzen";reset.addEventListener("click",()=>act({type:"resetFreeBox"}));box.append(reset);
+      };draw();groups.person.append(box);
+    }else if(part==="cv"&&project.cv.data.sectionLayouts?.person?.positioning==="free"){
       const reset=document.createElement("button");reset.type="button";reset.textContent="Persönliche Angaben automatisch platzieren";
       reset.addEventListener("click",()=>{
         const data=project.cv.data,person={...data.sectionLayouts.person,positioning:"flow",page:1,width:"full",packing:"rows"};
@@ -3078,6 +3096,7 @@ const editorView=connectEditorView({preview,workArea,theme,onPart:openPart,
     catch(error){announce(error.message);}
   },onCvRubricGeometry:(key,box)=>{
     try{saveLocal(editCvRubric(project,key,{type:"freeBox",value:box}),"Rubrikposition im Browser gespeichert.",{historyReason:"Vor Rubrikposition"});refreshPreview();
+      if(key==="person")for(const input of documents.querySelectorAll('[data-cv-person-free-controls] [data-rubric-free-field]'))input.value=project.cv.data.sectionLayouts.person[input.dataset.rubricFreeField]??"";
       const card=[...documents.querySelectorAll("[data-cv-rubric]")].find(n=>n.dataset.cvRubric===key);
       for(const input of card?.querySelectorAll("[data-rubric-free-field]")??[])if(box[input.dataset.rubricFreeField]!=null)input.value=box[input.dataset.rubricFreeField];
     }catch(error){announce(error.message);}

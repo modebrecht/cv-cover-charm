@@ -1,0 +1,795 @@
+{
+  "cases": 10,
+  "anchorsPerPair": 510,
+  "nativeFields": 74,
+  "photos": 8,
+  "maxPhotoPositionMm": {
+    "web_pdf": 0.3333333333333286,
+    "web_docx": 0.3333333333333357,
+    "pdf_docx": 0.47140452079103
+  },
+  "reports": [
+    {
+      "case": "contact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "anchors": 51,
+      "fields": 8,
+      "nativeFrames": 13,
+      "photo": {
+        "page": 1,
+        "coords": [
+          [
+            90.33333333333333,
+            174.0,
+            14.666666666666666,
+            27.333333333333332
+          ],
+          [
+            90.0,
+            174.0,
+            14.666666666666666,
+            27.333333333333332
+          ],
+          [
+            90.33333333333333,
+            174.0,
+            14.333333333333334,
+            27.333333333333332
+          ]
+        ],
+        "mm": {
+          "web_pdf": {
+            "position": 0.3333333333333286,
+            "size": 0.0
+          },
+          "web_docx": {
+            "position": 0.0,
+            "size": 0.33333333333333215
+          },
+          "pdf_docx": {
+            "position": 0.3333333333333286,
+            "size": 0.33333333333333215
+          }
+        }
+      },
+      "mainFieldMm": {
+        "cv.person.geburtsdatum": 1.5902142330221805,
+        "cv.person.name": 0.07817655317255105
+      }
+    },
+    {
+      "case": "extra",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "anchors": 51,
+      "fields": 10,
+      "nativeFrames": 22,
+      "photo": {
+        "page": 1,
+        "coords": [
+          [
+            90.33333333333333,
+            174.0,
+            14.666666666666666,
+            27.333333333333332
+          ],
+          [
+            90.0,
+            174.0,
+            14.666666666666666,
+            27.333333333333332
+          ],
+          [
+            90.33333333333333,
+            174.0,
+            14.333333333333334,
+            27.333333333333332
+          ]
+        ],
+        "mm": {
+          "web_pdf": {
+            "position": 0.3333333333333286,
+            "size": 0.0
+          },
+          "web_docx": {
+            "position": 0.0,
+            "size": 0.33333333333333215
+          },
+          "pdf_docx": {
+            "position": 0.3333333333333286,
+            "size": 0.33333333333333215
+          }
+        }
+      },
+      "mainFieldMm": {
+        "cv.person.geburtsdatum": 0.6908943172545867,
+        "cv.person.name": 0.07817655317255105,
+        "cv.person.geburtsort": 0.5951932636066737,
+        "cv.person.phone": 0.5890843014340145,
+        "cv.person.place": 0.759927809337923,
+        "cv.person.address": 0.5868599985372317,
+        "cv.person.email": 0.7616468549912195,
+        "cv.person.subtitle": 0.7071996615582417,
+        "cv.person.nationalitaet": 0.5939936780106814
+      }
+    },
+    {
+      "case": "half",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "anchors": 51,
+      "fields": 7,
+      "nativeFrames": 17,
+      "photo": {},
+      "mainFieldMm": {
+        "cv.person.geburtsdatum": 0.5532149387218208,
+        "cv.person.name": 0.03472861930530459,
+        "cv.person.phone": 0.7953928941494111,
+        "cv.person.place": 0.9221861434654257,
+        "cv.person.address": 0.7909376766195221,
+        "cv.person.email": 0.9260101138576854
+      }
+    },
+    {
+      "case": "mirror",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "anchors": 51,
+      "fields": 7,
+      "nativeFrames": 17,
+      "photo": {
+        "page": 1,
+        "coords": [
+          [
+            109.0,
+            175.0,
+            15.0,
+            27.333333333333332
+          ],
+          [
+            109.0,
+            175.0,
+            14.666666666666666,
+            27.333333333333332
+          ],
+          [
+            109.0,
+            175.0,
+            14.666666666666666,
+            27.333333333333332
+          ]
+        ],
+        "mm": {
+          "web_pdf": {
+            "position": 0.0,
+            "size": 0.3333333333333339
+          },
+          "web_docx": {
+            "position": 0.0,
+            "size": 0.3333333333333339
+          },
+          "pdf_docx": {
+            "position": 0.0,
+            "size": 0.0
+          }
+        }
+      },
+      "mainFieldMm": {
+        "cv.person.geburtsdatum": 61.524849909456314,
+        "cv.person.name": 61.96733217655513,
+        "cv.person.phone": 61.96898196007169,
+        "cv.person.place": 61.52339926670778,
+        "cv.person.address": 61.96896554984634,
+        "cv.person.email": 61.523415795779634
+      }
+    },
+    {
+      "case": "none",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "anchors": 51,
+      "fields": 7,
+      "nativeFrames": 17,
+      "photo": {},
+      "mainFieldMm": {
+        "cv.person.geburtsdatum": 0.7839491582241814,
+        "cv.person.name": 0.07402803406970523,
+        "cv.person.phone": 0.4578666513259186,
+        "cv.person.place": 0.6576128429151318,
+        "cv.person.address": 0.4556421581280365,
+        "cv.person.email": 0.6591560856881755
+      }
+    },
+    {
+      "case": "page1",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "anchors": 51,
+      "fields": 7,
+      "nativeFrames": 17,
+      "photo": {
+        "page": 1,
+        "coords": [
+          [
+            90.33333333333333,
+            174.0,
+            14.666666666666666,
+            27.333333333333332
+          ],
+          [
+            90.0,
+            174.0,
+            14.666666666666666,
+            27.333333333333332
+          ],
+          [
+            90.33333333333333,
+            174.0,
+            14.333333333333334,
+            27.333333333333332
+          ]
+        ],
+        "mm": {
+          "web_pdf": {
+            "position": 0.3333333333333286,
+            "size": 0.0
+          },
+          "web_docx": {
+            "position": 0.0,
+            "size": 0.33333333333333215
+          },
+          "pdf_docx": {
+            "position": 0.3333333333333286,
+            "size": 0.33333333333333215
+          }
+        }
+      },
+      "mainFieldMm": {
+        "cv.person.geburtsdatum": 0.789587518225045,
+        "cv.person.name": 0.07817655317255105,
+        "cv.person.phone": 0.4585556607808103,
+        "cv.person.place": 0.6643243315002882,
+        "cv.person.address": 0.4563345263085951,
+        "cv.person.email": 0.6658520192626441
+      }
+    },
+    {
+      "case": "page2",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "anchors": 51,
+      "fields": 7,
+      "nativeFrames": 17,
+      "photo": {
+        "page": 2,
+        "coords": [
+          [
+            90.33333333333333,
+            48.333333333333336,
+            14.666666666666666,
+            27.0
+          ],
+          [
+            90.0,
+            48.333333333333336,
+            14.666666666666666,
+            27.0
+          ],
+          [
+            90.33333333333333,
+            48.0,
+            14.333333333333334,
+            27.333333333333332
+          ]
+        ],
+        "mm": {
+          "web_pdf": {
+            "position": 0.3333333333333286,
+            "size": 0.0
+          },
+          "web_docx": {
+            "position": 0.3333333333333357,
+            "size": 0.33333333333333215
+          },
+          "pdf_docx": {
+            "position": 0.47140452079103,
+            "size": 0.33333333333333215
+          }
+        }
+      },
+      "mainFieldMm": {
+        "cv.person.geburtsdatum": 0.8293109898521431,
+        "cv.person.name": 0.04286607792378534,
+        "cv.person.phone": 0.4091633265384909,
+        "cv.person.place": 0.6314184385143343,
+        "cv.person.address": 0.4069442553641287,
+        "cv.person.email": 0.6328508871022136
+      }
+    },
+    {
+      "case": "photo-free",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "anchors": 51,
+      "fields": 7,
+      "nativeFrames": 17,
+      "photo": {
+        "page": 1,
+        "coords": [
+          [
+            26.0,
+            204.0,
+            13.666666666666666,
+            25.333333333333332
+          ],
+          [
+            26.0,
+            204.0,
+            13.666666666666666,
+            25.333333333333332
+          ],
+          [
+            26.333333333333332,
+            204.0,
+            13.333333333333334,
+            25.333333333333332
+          ]
+        ],
+        "mm": {
+          "web_pdf": {
+            "position": 0.0,
+            "size": 0.0
+          },
+          "web_docx": {
+            "position": 0.33333333333333215,
+            "size": 0.33333333333333215
+          },
+          "pdf_docx": {
+            "position": 0.33333333333333215,
+            "size": 0.33333333333333215
+          }
+        }
+      },
+      "mainFieldMm": {
+        "cv.person.geburtsdatum": 0.7839491582241814,
+        "cv.person.name": 0.07402803406970523,
+        "cv.person.phone": 0.4578666513259186,
+        "cv.person.place": 0.6576128429151318,
+        "cv.person.address": 0.4556421581280365,
+        "cv.person.email": 0.6591560856881755
+      }
+    },
+    {
+      "case": "style",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "anchors": 51,
+      "fields": 7,
+      "nativeFrames": 17,
+      "photo": {
+        "page": 1,
+        "coords": [
+          [
+            90.33333333333333,
+            174.0,
+            14.666666666666666,
+            27.333333333333332
+          ],
+          [
+            90.0,
+            174.0,
+            14.666666666666666,
+            27.333333333333332
+          ],
+          [
+            90.33333333333333,
+            174.0,
+            14.333333333333334,
+            27.333333333333332
+          ]
+        ],
+        "mm": {
+          "web_pdf": {
+            "position": 0.3333333333333286,
+            "size": 0.0
+          },
+          "web_docx": {
+            "position": 0.0,
+            "size": 0.33333333333333215
+          },
+          "pdf_docx": {
+            "position": 0.3333333333333286,
+            "size": 0.33333333333333215
+          }
+        }
+      },
+      "mainFieldMm": {
+        "cv.person.geburtsdatum": 0.9133421351401549,
+        "cv.person.name": 0.07826700169173863,
+        "cv.person.phone": 0.3086030772614647,
+        "cv.person.place": 0.571805471126138,
+        "cv.person.address": 0.3063917089083345,
+        "cv.person.email": 0.5729934352305099
+      }
+    },
+    {
+      "case": "unaligned",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "anchors": 51,
+      "fields": 7,
+      "nativeFrames": 16,
+      "photo": {
+        "page": 1,
+        "coords": [
+          [
+            90.33333333333333,
+            174.0,
+            14.666666666666666,
+            27.333333333333332
+          ],
+          [
+            90.0,
+            174.0,
+            14.666666666666666,
+            27.333333333333332
+          ],
+          [
+            90.33333333333333,
+            174.0,
+            14.333333333333334,
+            27.333333333333332
+          ]
+        ],
+        "mm": {
+          "web_pdf": {
+            "position": 0.3333333333333286,
+            "size": 0.0
+          },
+          "web_docx": {
+            "position": 0.0,
+            "size": 0.33333333333333215
+          },
+          "pdf_docx": {
+            "position": 0.3333333333333286,
+            "size": 0.33333333333333215
+          }
+        }
+      },
+      "mainFieldMm": {
+        "cv.person.geburtsdatum": 0.6247902299290304,
+        "cv.person.name": 0.07817655317255105,
+        "cv.person.phone": 0.4585556607808103,
+        "cv.person.place": 0.4553966739076423,
+        "cv.person.address": 0.4563345263085951,
+        "cv.person.email": 0.45740307557591675
+      }
+    }
+  ],
+  "mixed": [
+    {
+      "case": "mixed-family",
+      "pages": 4,
+      "anchorsPerPair": 51,
+      "maxMm": {
+        "web_pdf": 0.447,
+        "web_docx": 1.727,
+        "pdf_docx": 1.532
+      }
+    },
+    {
+      "case": "mixed-masonry",
+      "pages": 3,
+      "anchorsPerPair": 51,
+      "maxMm": {
+        "web_pdf": 0.283,
+        "web_docx": 1.727,
+        "pdf_docx": 1.532
+      }
+    },
+    {
+      "case": "mixed-page2",
+      "pages": 4,
+      "anchorsPerPair": 51,
+      "maxMm": {
+        "web_pdf": 0.283,
+        "web_docx": 1.727,
+        "pdf_docx": 1.532
+      }
+    }
+  ],
+  "regression": [
+    {
+      "case": "free-executive",
+      "pages": 4,
+      "anchorsPerPair": 51,
+      "maxMm": {
+        "web_pdf": 0.283,
+        "web_docx": 1.727,
+        "pdf_docx": 1.532
+      }
+    },
+    {
+      "case": "free-family",
+      "pages": 3,
+      "anchorsPerPair": 51,
+      "maxMm": {
+        "web_pdf": 0.283,
+        "web_docx": 1.727,
+        "pdf_docx": 1.532
+      }
+    },
+    {
+      "case": "free-hobby-half",
+      "pages": 4,
+      "anchorsPerPair": 51,
+      "maxMm": {
+        "web_pdf": 0.283,
+        "web_docx": 1.727,
+        "pdf_docx": 1.532
+      }
+    },
+    {
+      "case": "free-lang-half",
+      "pages": 3,
+      "anchorsPerPair": 51,
+      "maxMm": {
+        "web_pdf": 0.283,
+        "web_docx": 1.727,
+        "pdf_docx": 1.532
+      }
+    },
+    {
+      "case": "free-mirror",
+      "pages": 3,
+      "anchorsPerPair": 51,
+      "maxMm": {
+        "web_pdf": 0.283,
+        "web_docx": 1.727,
+        "pdf_docx": 1.532
+      }
+    },
+    {
+      "case": "free-page2",
+      "pages": 4,
+      "anchorsPerPair": 51,
+      "maxMm": {
+        "web_pdf": 0.283,
+        "web_docx": 1.727,
+        "pdf_docx": 1.532
+      }
+    },
+    {
+      "case": "free-school-half",
+      "pages": 4,
+      "anchorsPerPair": 51,
+      "maxMm": {
+        "web_pdf": 0.283,
+        "web_docx": 1.727,
+        "pdf_docx": 1.532
+      }
+    },
+    {
+      "case": "free-two",
+      "pages": 3,
+      "anchorsPerPair": 51,
+      "maxMm": {
+        "web_pdf": 0.283,
+        "web_docx": 1.727,
+        "pdf_docx": 1.532
+      }
+    },
+    {
+      "case": "masonry-both",
+      "pages": 3,
+      "anchorsPerPair": 51,
+      "maxMm": {
+        "web_pdf": 0.283,
+        "web_docx": 1.727,
+        "pdf_docx": 1.532
+      }
+    },
+    {
+      "case": "masonry-contact",
+      "pages": 3,
+      "anchorsPerPair": 51,
+      "maxMm": {
+        "web_pdf": 0.283,
+        "web_docx": 1.84,
+        "pdf_docx": 1.839
+      }
+    },
+    {
+      "case": "masonry-mirror",
+      "pages": 3,
+      "anchorsPerPair": 51,
+      "maxMm": {
+        "web_pdf": 0.283,
+        "web_docx": 1.727,
+        "pdf_docx": 1.532
+      }
+    },
+    {
+      "case": "masonry-page2-main",
+      "pages": 4,
+      "anchorsPerPair": 51,
+      "maxMm": {
+        "web_pdf": 0.283,
+        "web_docx": 1.727,
+        "pdf_docx": 1.532
+      }
+    },
+    {
+      "case": "masonry-page2-side",
+      "pages": 4,
+      "anchorsPerPair": 51,
+      "maxMm": {
+        "web_pdf": 0.283,
+        "web_docx": 1.727,
+        "pdf_docx": 1.532
+      }
+    }
+  ],
+  "ui": [
+    {
+      "width": 1280,
+      "passed": true,
+      "initial": {
+        "x": 75,
+        "y": 48,
+        "widthMm": 112,
+        "heightMm": 80,
+        "minX": 70.99633829435388,
+        "maxX": 77.99468462083627,
+        "minY": 15.999992440349633,
+        "maxY": 212.0000056697378,
+        "pageRight": 189.99468462083627,
+        "pageBottom": 292.0000056697378
+      },
+      "after": {
+        "width": "full",
+        "page": 2,
+        "positioning": "free",
+        "packing": "rows",
+        "x": 77,
+        "y": 55,
+        "widthMm": 112,
+        "heightMm": 80
+      },
+      "reset": {
+        "width": "full",
+        "page": 1,
+        "positioning": "flow",
+        "packing": "rows",
+        "x": 77,
+        "y": 30,
+        "widthMm": 112,
+        "heightMm": 80
+      }
+    },
+    {
+      "width": 390,
+      "passed": true,
+      "initial": {
+        "x": 75,
+        "y": 48,
+        "widthMm": 112,
+        "heightMm": 80,
+        "minX": 70.99633829435388,
+        "maxX": 77.99468462083627,
+        "minY": 15.999992440349633,
+        "maxY": 212.0000056697378,
+        "pageRight": 189.99468462083627,
+        "pageBottom": 292.0000056697378
+      },
+      "after": {
+        "width": "full",
+        "page": 2,
+        "positioning": "free",
+        "packing": "rows",
+        "x": 75,
+        "y": 50,
+        "widthMm": 112,
+        "heightMm": 80
+      },
+      "reset": {
+        "width": "full",
+        "page": 1,
+        "positioning": "flow",
+        "packing": "rows",
+        "x": 75,
+        "y": 30,
+        "widthMm": 112,
+        "heightMm": 80
+      }
+    },
+    {
+      "width": 768,
+      "passed": true,
+      "initial": {
+        "x": 75,
+        "y": 48,
+        "widthMm": 112,
+        "heightMm": 80,
+        "minX": 70.99633829435388,
+        "maxX": 77.99468462083627,
+        "minY": 15.999992440349633,
+        "maxY": 212.0000056697378,
+        "pageRight": 189.99468462083627,
+        "pageBottom": 292.0000056697378
+      },
+      "after": {
+        "width": "full",
+        "page": 2,
+        "positioning": "free",
+        "packing": "rows",
+        "x": 77,
+        "y": 55,
+        "widthMm": 112,
+        "heightMm": 80
+      },
+      "reset": {
+        "width": "full",
+        "page": 1,
+        "positioning": "flow",
+        "packing": "rows",
+        "x": 77,
+        "y": 30,
+        "widthMm": 112,
+        "heightMm": 80
+      }
+    }
+  ],
+  "units": 52,
+  "stock": {
+    "compact": {
+      "perTemplateUnchanged": true,
+      "dossiers": 38,
+      "within2mm": {
+        "web_pdf": 1938,
+        "web_docx": 1938,
+        "pdf_docx": 1938
+      }
+    },
+    "contact": {
+      "perTemplateUnchanged": true,
+      "dossiers": 38,
+      "within2mm": {
+        "web_pdf": 1938,
+        "web_docx": 1937,
+        "pdf_docx": 1937
+      }
+    }
+  }
+}

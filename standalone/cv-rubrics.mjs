@@ -51,6 +51,20 @@ export function editCvRubric(project,key,action){
  const {type,value,direction,index,field}=action;
  const current=cvRubrics(project),r=current.find(r=>r.key===key);
  let next={...data};
+ if(key==="person"){
+  const prior={width:"full",page:1,positioning:"flow",packing:"rows",...data.sectionLayouts?.person};
+  if(type==="positioning"&&["free","flow"].includes(value)){
+    if(value==="flow")next.sectionLayouts={...data.sectionLayouts,person:{...prior,positioning:"flow",page:1,width:"full",packing:"rows"}};
+    else next.sectionLayouts={...data.sectionLayouts,person:{...prior,positioning:"free",...Object.fromEntries(["x","y","widthMm","heightMm"].filter(k=>prior[k]==null&&Number.isFinite(action.box?.[k])).map(k=>[k,action.box[k]]))}};
+  }else if(type==="page"&&(value===1||value===2)&&prior.positioning==="free")next.sectionLayouts={...data.sectionLayouts,person:{...prior,page:value}};
+  else if(type==="width"&&["full","half"].includes(value)&&prior.positioning==="free")next.sectionLayouts={...data.sectionLayouts,person:{...prior,width:value}};
+  else if((type==="freeBox"||type==="resetFreeBox")&&prior.positioning==="free"){
+    const patch=type==="resetFreeBox"?{x:null,y:null,widthMm:null,heightMm:null}:value;
+    for(const [k,v] of Object.entries(patch??{}))if(!["x","y","widthMm","heightMm"].includes(k)||v!==null&&(!Number.isFinite(v)||v<0||v>297))throw Error("Ungültige Rubrikposition.");
+    next.sectionLayouts={...data.sectionLayouts,person:{...prior,...patch}};
+  }else throw Error("Diese Anordnung der persönlichen Angaben ist nicht verfügbar.");
+  return {...project,cv:{...project.cv,data:next}};
+ }
  const updateSections=fn=>{next.customSections=fn(normalizedSections(data));next.sectionOrder=rubricOrder(data,{virtualFamily:true});};
  if(type==="create"){
   if(!["digitale-kenntnisse","eigene-rubrik"].includes(value))throw Error("Unbekannte Rubrik.");

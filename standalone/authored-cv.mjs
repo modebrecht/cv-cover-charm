@@ -352,7 +352,8 @@ export function paintAuthoredCv(page,data,cv) {
   Object.assign(side.style,{fontSize:pt(cv.sideBody),lineHeight:cv.sideLine,color:cv.railColors.ink});
   Object.assign(main.style,{fontSize:pt(11.4*cv.bodyScale),lineHeight:1.35});
   const photo = photoElement(cv.photo);
-  if (photo && cv.photo.position === "sidebar") {
+  if(cv.personFree&&photo&&cv.photo.position!=="free"){/* moved into the personal overlay below */}
+  else if (photo && cv.photo.position === "sidebar") {
     photo.style.marginBottom = mm(cv.photo.sideGap);
     side.append(photo);
   } else if (photo && cv.photo.position === "main") {
@@ -362,7 +363,7 @@ export function paintAuthoredCv(page,data,cv) {
     Object.assign(photo.style,{position:"absolute",left:mm(cv.photo.x),top:mm(cv.photo.y),zIndex:6});photo.dataset.cvPhotoFree="true";
     page.append(photo);
   }
-  if (data.title && cv.docTitle.visible) {
+  if (!cv.personFree&&data.title && cv.docTitle.visible) {
     const title = node("h2","paper-title",data.title);
     Object.assign(title.style,{fontSize:px(cv.docTitle.sizePx*density*(cv.portableCard?1.22:1)),lineHeight:1.5,
       letterSpacing:cv.portableCard?".12em":".16em",textTransform:"uppercase",fontWeight:cv.docTitle.bold?"700":"400",
@@ -372,7 +373,7 @@ export function paintAuthoredCv(page,data,cv) {
     applyExplicitTypography(title,cv.explicitDocTitle,cv.fonts);
     styleField(title,"cv.documentTitle",cv.fieldStyles);main.append(title);
   }
-  if (data.name) {
+  if (!cv.personFree&&data.name) {
     const name = node("p","paper-name",data.name);
     Object.assign(name.style,{fontSize:pt(cv.namePt*density),lineHeight:cv.typography?.nameLineHeight??1,letterSpacing:cv.typography?`${cv.typography.nameTrackingEm}em`:"-.025em",color:cv.portableNameInk??"",
       fontWeight:cv.nameStyle?.bold===undefined?String(cv.typography?.nameWeight??760):cv.nameStyle.bold?"700":"400",
@@ -382,10 +383,70 @@ export function paintAuthoredCv(page,data,cv) {
     applyExplicitTypography(name,{...cv.nameStyle,sizePt:cv.nameStyle?.fontSizePt},cv.fonts);
     styleField(name,"cv.person.name",cv.fieldStyles);styleFieldRuns(name,data.nameFields??[],cv.fieldStyles);main.append(name);
   }
-  if (data.subtitle) main.append(styleField(node("p","paper-line",data.subtitle),"cv.person.subtitle",cv.fieldStyles));
+  if (!cv.personFree&&data.subtitle) main.append(styleField(node("p","paper-line",data.subtitle),"cv.person.subtitle",cv.fieldStyles));
   const contact = [...cv.bodyContact,...cv.personalInfo];
   const owner = key => cv.placements[key] === "side" ? side : main;
-  if (contact.length) owner("kontakt").append(cvGroup(data.contactLabel,[contact],"kontakt",undefined,groupCv,owner("kontakt")===side,false,[[...(cv.bodyContactIds??[]),...(cv.personalInfoIds??[])]]));
+  if (!cv.personFree&&contact.length) owner("kontakt").append(cvGroup(data.contactLabel,[contact],"kontakt",undefined,groupCv,owner("kontakt")===side,false,[[...(cv.bodyContactIds??[]),...(cv.personalInfoIds??[])]]));
+  if(cv.personFree){
+    const model=cv.personFree,overlay=node("div","cv-authored-free-rubric cv-authored-story"),group=node("div","");
+    overlay.dataset.cvFreeSection="person";overlay.dataset.cvSectionLabel="Persönliche Angaben";
+    overlay.dataset.cvFreePage=String(model.page);overlay.dataset.cvFreeRequested=JSON.stringify(model);
+    group.dataset.cvSection="person";group.dataset.cvSectionLabel="Persönliche Angaben";
+    const row=node("div","paper-row");
+    row.dataset.cvRowIndex="0";
+    Object.assign(row.style,{display:"flex",flexDirection:model.photoSide==="right"?"row-reverse":"row",gap:mm(4),alignItems:"flex-start",marginBottom:mm(3.2)});
+    if(photo&&cv.photo.position!=="free"){
+      Object.assign(photo.style,{width:mm(30),height:mm(30*cv.photo.ratio),flexShrink:"0",margin:0});
+      row.append(photo);
+    }
+    const identity=node("div","");
+    Object.assign(identity.style,{flex:"1",minWidth:0,textAlign:"left"});
+    if(data.title&&cv.docTitle.visible){
+      const title=node("h2","paper-title",data.title);
+      Object.assign(title.style,{fontSize:px(cv.docTitle.sizePx),lineHeight:1.5,letterSpacing:".16em",textTransform:"uppercase",
+        color:cv.docTitle.color??cv.palette.muted,fontWeight:cv.docTitle.bold?"700":"400",marginBottom:px(cv.docTitle.gapPx)});
+      applyExplicitTypography(title,cv.explicitDocTitle,cv.fonts);styleField(title,"cv.documentTitle",cv.fieldStyles);identity.append(title);
+    }
+    if(data.name){
+      const name=node("p","paper-name",data.name);
+      Object.assign(name.style,{fontSize:pt(cv.namePt),fontWeight:"750",color:cv.palette.ink,lineHeight:1.02,letterSpacing:"-.02em",overflowWrap:"anywhere",margin:0});
+      applyExplicitTypography(name,{...cv.nameStyle,sizePt:cv.nameStyle?.fontSizePt},cv.fonts);
+      styleField(name,"cv.person.name",cv.fieldStyles);styleFieldRuns(name,data.nameFields??[],cv.fieldStyles);identity.append(name);
+    }
+    if(data.subtitle){
+      const subtitle=styleField(node("p","paper-line",data.subtitle),"cv.person.subtitle",cv.fieldStyles);
+      Object.assign(subtitle.style,{fontSize:pt(11.2*1.2*cv.headingScale),fontWeight:"600",color:cv.palette.accent,marginTop:mm(1.15),lineHeight:1.25});identity.append(subtitle);
+    }
+    const contacts=node("div","");
+    Object.assign(contacts.style,{marginTop:mm(2.5),fontSize:pt(9.7*1.2*cv.bodyScale),lineHeight:1.38,color:cv.palette.ink});
+    if(model.personalInfoAligned)Object.assign(contacts.style,{display:"grid",gridTemplateColumns:"max-content minmax(0,1fr)",columnGap:mm(2.5)});
+    const ids=[["cv.person.address","cv.person.place"],["cv.person.phone","cv.person.email"]];
+    for(const [i,pair] of model.contactPairs.entries()){
+      const vals=pair.map((v,k)=>({text:v?.trim(),id:ids[i][k]})).filter(v=>v.text);
+      if(!vals.length)continue;
+      const host=model.personalInfoAligned?contacts:node("div","");
+      if(!model.personalInfoAligned)Object.assign(host.style,{display:"flex",flexWrap:"wrap",columnGap:mm(2.5)});
+      for(const v of vals){
+        const child=styleField(node("span","",v.text),v.id,cv.fieldStyles);
+        Object.assign(child.style,{minWidth:0,overflowWrap:"anywhere"});
+        if(model.personalInfoAligned&&vals.length===1)child.style.gridColumn="1 / -1";
+        host.append(child);
+      }
+      if(host!==contacts)contacts.append(host);
+    }
+    for(const v of cv.personalInfoParts??[]){
+      const detail=v.id==="cv.person.geburtsdatum"?{}:{fontSize:pt(9.2*1.2*cv.bodyScale),lineHeight:1.35,color:cv.palette.muted};
+      if(model.personalInfoAligned){
+        const label=node("span","",v.prefix.trim());label.dataset.cvPersonalLabel=v.id;Object.assign(label.style,detail);
+        const value=styleField(node("span","",v.value),v.id,cv.fieldStyles);Object.assign(value.style,{...detail,minWidth:0,overflowWrap:"anywhere"});
+        contacts.append(label,value);
+      }else{const value=styleField(node("div","",v.prefix+v.value),v.id,cv.fieldStyles);Object.assign(value.style,detail);contacts.append(value);}
+    }
+    if(contacts.children.length)identity.append(contacts);
+    row.append(identity);group.append(row);overlay.append(group);
+    Object.assign(overlay.style,{position:"absolute",left:mm(mainText.leftMm),top:mm(mainText.topMm),width:mm(mainText.widthMm),zIndex:8,fontSize:main.style.fontSize,lineHeight:main.style.lineHeight});
+    page.append(overlay);
+  }
   const halves=new Map();let masonrySequence=0;
   for (const section of data.sections) {
     const story=section.free&&!cv.template?main:owner(section.key);

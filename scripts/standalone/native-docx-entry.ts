@@ -885,7 +885,7 @@ type LetterRoleWitness={region:{x:number;y:number;w:number;h:number;bottomMm?:nu
 type ContactHeaderBox={x:number;y:number;w:number;h:number;fontSizePt:number;lineHeightPt:number;text:string;rows:string[]};
 type CvHalfField={id:string;text:string;x:number;y:number;w:number;h:number;pt:number;lh:number;starts:number[];widths:number[]};
 type CvMeasuredRow={index:number;title:string;x:number;y:number;w:number;h:number;pitch:number;fields?:CvHalfField[]};
-type CvMeasuredRubric={key:string;fields?:CvSidebarField[];headingLead?:number;half:boolean;masonry?:boolean;lane?:number;pair?:number;x:number;y:number;w:number;h:number;rows:CvMeasuredRow[]};
+type CvMeasuredRubric={key:string;fields?:CvSidebarField[];photo?:{x:number;y:number;w:number;h:number};headingLead?:number;half:boolean;masonry?:boolean;lane?:number;pair?:number;x:number;y:number;w:number;h:number;rows:CvMeasuredRow[]};
 type CvMeasuredStory={left:number;right:number;top:number;bottom:number;rubrics:CvMeasuredRubric[]};
 type CvSidebarField={bullet?:boolean;align?:string;id:string;text:string;x:number;y:number;w:number;h:number;pt:number;lh:number;bold:boolean;italic:boolean;color:string;caps:boolean;trackingPt:number;starts?:number[];widths?:number[];inkX?:number};
 type CvVariantArt={kind:"axis"|"heading"|"entry"|"header";x:number;y:number;w:number;h:number;color:string;border:number};
@@ -1276,7 +1276,7 @@ function prepareMeasuredSidebarFree(part:DocumentPart,flow:CvMeasuredFlow,keys:S
   part.blocks=remove(part.blocks);
   const additions=flow.map((page,i)=>{
     const tables:DocBlock[]=[];
-    for(const r of page.free??[]){
+    for(const r of (page.free??[]).filter(r=>keys.has(r.key))){
       const src=found.get(r.key);if(!src||!keys.has(r.key))return fail();found.delete(r.key);
       if(!r.fields?.length||r.x<0||r.y<0||r.w<20||r.x+r.w>210.1||r.y+r.h>297.1)return fail();
       const overlap=(b:{x:number;y:number;w:number;h:number})=>Math.max(0,Math.min(r.x+r.w,b.x+b.w)-Math.max(r.x,b.x))*Math.max(0,Math.min(r.y+r.h,b.y+b.h)-Math.max(r.y,b.y));
@@ -1373,7 +1373,7 @@ function prepareMeasuredSidebarFree(part:DocumentPart,flow:CvMeasuredFlow,keys:S
     }
     return tables;
   });
-  if(found.size||new Set(flow.flatMap(p=>(p.free??[]).map(r=>r.key))).size!==keys.size)return fail();
+  if(found.size||new Set(flow.flatMap(p=>(p.free??[]).filter(r=>keys.has(r.key)).map(r=>r.key))).size!==keys.size)return fail();
   return ()=>{
     // A positioned table anchored after the flowing body may be moved to
     // the next physical page by Writer even with a page-relative position.
@@ -1394,6 +1394,118 @@ function prepareMeasuredSidebarFree(part:DocumentPart,flow:CvMeasuredFlow,keys:S
     if(signature(result)!==original)return fail();
   };
 }
+/** A free personal block owns the document title, name, optional subtitle,
+ * editable contact fields and its automatic portrait as one Web group.
+ * Native Word keeps the text in independently editable, physically
+ * positioned paragraphs; the automatic portrait is a native page image. */
+function prepareMeasuredSidebarPersonFree(part:DocumentPart,flow:CvMeasuredFlow){
+  const person=flow.flatMap((p,i)=>(p.free??[]).filter(r=>r.key==="person").map(r=>({r,i})));
+  const fail=()=>{throw Error("Die persönlichen Angaben lassen sich an dieser freien Position nicht sicher in Word abbilden.");};
+  if(part.layout.mode!=="sidebar"||person.length!==1)return fail();
+  const {r,i}=person[0],page=flow[i],fields=r.fields??[];
+  if(!fields.length||r.x<0||r.y<0||r.x+r.w>210.1||r.y+r.h>297.1)return fail();
+  const overlap=(b:{x:number;y:number;w:number;h:number})=>Math.max(0,Math.min(r.x+r.w,b.x+b.w)-Math.max(r.x,b.x))*Math.max(0,Math.min(r.y+r.h,b.y+b.h)-Math.max(r.y,b.y));
+  if([...(page.main?.rubrics??[]),...(page.side?.rubrics??[]),...(page.free??[]).filter(v=>v!==r)].some(v=>overlap(v)>1))return fail();
+  const norm=(s:string)=>s.normalize("NFKC").replace(/\s+/g,"");
+  const ps=new Map<string,Paragraph>();let picture:ImageBlock|undefined;
+  const register=(p:Paragraph)=>{if(ps.has(p.id))return fail();ps.set(p.id,p);};
+  const remove=(items:DocBlock[]):DocBlock[]=>items.filter(b=>{
+    if(b.kind==="section"&&b.id==="cv.section.person"){
+      // The sidebar-only decorated Kontakt heading is not part of Main's
+      // personal composite. Keep every actual personal field, not that label.
+      for(const p of walkBlocks(b.blocks))if(p.kind==="paragraph"&&p.runs.some(t=>t.text.trim()))register(p);
+      return false;
+    }
+    if(b.kind==="paragraph"&&["cv.documentTitle","cv.person.name","cv.person.subtitle"].includes(b.id)){
+      if(b.runs.some(t=>t.text.trim()))register(b);return false;
+    }
+    if(b.kind==="image"&&b.id==="cv.person.photo"&&r.photo){
+      if(picture)return fail();picture=b;return false;
+    }
+    if(b.kind==="table")for(const row of b.rows)row.cells=row.cells.map(remove);
+    else if(b.kind==="entry"||b.kind==="group")b.blocks=remove(b.blocks);
+    return true;
+  });
+  part.blocks=remove(part.blocks);
+  // The old opening native row reserved room for the sidebar portrait.
+  // The now independent personal block owns that photograph, so the
+  // ordinary rail begins at the measured sidebar's true physical top.
+  const body=part.blocks.find((b):b is Extract<DocBlock,{kind:"table"}>=>b.kind==="table"&&b.id==="cv.sidebar");
+  if(body?.bodyBoundaryLeadByCellMm){
+    const side=part.layout.side==="right"?2:0;
+    if(r.photo)body.bodyBoundaryLeadByCellMm[side]=0;
+    body.bodyBoundaryLeadByCellMm[2-side]=0;
+  }
+  const blocks:DocBlock[]=[];
+  const items:{p:Paragraph;f:CvSidebarField}[]=[];
+  const labels=new Map(fields.filter(f=>f.id.endsWith(".label")).map(f=>[f.id.slice(0,-6),f]));
+  for(const f of fields.filter(f=>!f.id.endsWith(".label"))){
+    const p=ps.get(f.id);
+    if(!p)return fail();
+    ps.delete(f.id);
+    const old=p.runs.map(run=>run.text).join("");
+    const label=labels.get(f.id);
+    if(norm(old)!==norm((label?.text??"")+f.text)&&norm(old)!==norm(f.text))return fail();
+    const style=p.runs[0].style;
+    if(label){
+      const labelP:Paragraph={...p,id:f.id+".label",runs:[{id:f.id+".label.value",text:label.text,style:{...style}}]};
+      items.push({p:labelP,f:label});
+      p.runs=[{...p.runs[0],text:f.text}];
+    }
+    items.push({p,f});
+  }
+  if(ps.size)return fail();
+  // Group same-x text into independently editable Word tracks. The label
+  // and value columns retain actual measured row starts even after a
+  // narrow name or address wraps in the source.
+  const tracks:{x:number;fields:typeof items}[]=[];
+  for(const pair of items){
+    const x=pair.f.x;
+    let track=tracks.find(t=>Math.abs(t.x-x)<.2);if(!track){track={x,fields:[]};tracks.push(track);}track.fields.push(pair);
+  }
+  for(const [j,track] of tracks.entries()){
+    track.fields.sort((a,b)=>a.f.y-b.f.y);
+    const first=track.fields[0].f;
+    const width=Math.min(210-track.x,Math.max(10,...track.fields.map(({f})=>f.w+f.x-track.x+.6)));
+    for(const [k,{p,f}] of track.fields.entries()){
+      if(![f.pt,f.lh,f.x,f.y,f.h].every(Number.isFinite)||f.pt<=0||f.lh<=0)return fail();
+      const color=cssFooterRgb(f.color);
+      for(const run of p.runs)run.style={...run.style,sizePt:f.pt,bold:f.bold,italic:f.italic,allCaps:f.caps,trackingPt:f.trackingPt,...(color?{color}:{})};
+      p.exactLineHeightPt=f.lh;delete p.minimumLineHeightPt;delete p.flowSurface;delete p.bottomRule;delete p.ruleColor;delete p.leadingRule;
+      delete p.list;delete p.listIndentMm;delete p.listGroupId;delete p.rightIndentMm;
+      p.align="left";p.indentMm=Math.max(0,f.x-track.x);p.beforeMm=0;p.keepNext=false;p.keepLines=false;
+      // A CSS grid cell can be stretched to its neighboring field's
+      // wrapped-row height. The native paragraph consumes its real lines,
+      // not that empty grid reserve; transfer the reserve to after-spacing.
+      const lineHeightMm=f.lh*25.4/72,consumed=Math.min(f.h,Math.max(1,f.starts?.length??1)*lineHeightMm);
+      const following=track.fields[k+1]?.f;p.afterMm=following?Math.max(0,following.y-f.y-consumed):0;
+      if(p.runs.length===1&&p.runs[0].text===f.text&&f.starts?.length>1){
+        const offsets=[...f.starts,f.text.length];p.runs[0].text=offsets.slice(0,-1).map((a,k)=>f.text.slice(a,offsets[k+1]).trim()).join("\n");
+      }
+    }
+    blocks.push({kind:"paragraph-frame",id:"cv.positioned.person.track."+j,xMm:track.x,yMm:Math.max(0,first.y-.45),widthMm:width,paragraphs:track.fields.map(v=>v.p),wrapMode:"none"});
+  }
+  if(r.photo){
+    if(!picture)return fail();
+    const b=r.photo;
+    // Existing standalone page-owned image path creates a one-twip
+    // boundary outside the native table, rather than anchoring inside a
+    // cell where the importer would add cell-relative offsets.
+    const image={...picture,id:"cv.element:custom-person-free-photo",widthMm:b.w,maxHeightMm:b.h,xMm:b.x,yMm:b.y,placement:"free" as const,coordinateOrigin:"page" as const,wrapMode:"none" as const};
+    delete image.nativeOwner;delete image.sourceLayout;delete image.measuredPageAnchor;delete image.standalonePageAnchor;delete image.verticalOrigin;
+    blocks.unshift(image);
+  }
+  return ()=>{
+    const result:DocBlock[]=[];let current=0;
+    if(i===0)result.push(...blocks);
+    for(const block of part.blocks){
+      if(block.kind==="page-break"&&block.continuationMargin){current++;result.push(block);if(current===i)result.push(...blocks);continue;}
+      result.push(block);
+    }
+    if(current!==flow.length-1||i>current)return fail();
+    part.blocks=result;
+  };
+}
 /** A custom sidebar can contain different semantic rubrics from the
  * default. Align actual measured plain rail paragraphs, not template-specific
  * guesses about headers, bullets and reference spacing. */
@@ -1411,7 +1523,10 @@ function projectMeasuredCustomSidebar(part:DocumentPart,flow:CvMeasuredFlow,keep
     part.page.headerDistanceMm=0;
     part.page.margins.top-=1.2;
     if(part.layout.pagination)part.layout.pagination.firstTopMarginMm-=1.2;
-    tables[0].bodyBoundaryLeadByCellMm[index]+=2.2;
+    // A freely placed personal composite removes the automatic rail
+    // portrait/identity reserve. Its first remaining rubric uses the
+    // measured story start, not the ordinary 2.2 mm rail compensation.
+    if(!flow.some(p=>p.free?.some(r=>r.key==="person")))tables[0].bodyBoundaryLeadByCellMm[index]+=2.2;
   }
   const norm=(s:string)=>s.normalize("NFKC").replace(/\s+/g," ").trim().toLocaleLowerCase("de-CH");
   function apply(side:Paragraph[],fields:CvSidebarField[],initialLead?:number){
@@ -2359,14 +2474,20 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   // stories, then apply actual paired widths to semantic sections late.
   const originalHalfLayouts=Object.entries((project.cv as any)?.data?.sectionLayouts??{}).filter(([key,v]:any)=>key!=="person"&&v?.width==="half"&&v.positioning!=="free");
   const originalFreeLayouts=Object.entries((project.cv as any)?.data?.sectionLayouts??{}).filter(([key,v]:any)=>key!=="person"&&v?.positioning==="free");
+  const originalPersonFree=(project.cv as any)?.data?.sectionLayouts?.person?.positioning==="free"&&
+    (project.cv as any)?.design?.template==="modern"&&!standaloneClassicCv("modern",(project.cv as any)?.portableState?.layout);
   if((!part||part==="cv")&&(project.cv as any)?.design?.template!=="modern"&&!standaloneClassicCv((project.cv as any)?.design?.template,(project.cv as any)?.portableState?.layout)&&originalHalfLayouts.some(([,v]:any)=>v?.packing==="masonry"))
     throw Error("Die kompakte Spaltenanordnung wird im Sidebar-Aufbau noch nicht unterstützt. Wähle Nebeneinander in Zeilen.");
-  if((!part||part==="cv")&&originalFreeLayouts.length&&!contactHeaderWitness?.cvFlow?.length)
+  if((!part||part==="cv")&&(originalFreeLayouts.length||originalPersonFree)&&!contactHeaderWitness?.cvFlow?.length)
     throw Error("Die freie Rubrikposition konnte für Word nicht vermessen werden.");
-  if((originalHalfLayouts.length||originalFreeLayouts.length)&&contactHeaderWitness?.cvRubricRules){
+  if((originalHalfLayouts.length||originalFreeLayouts.length||originalPersonFree)&&contactHeaderWitness?.cvRubricRules){
     const data={...(project.cv as any).data},sectionLayouts={...data.sectionLayouts};
     for(const [key,v] of originalHalfLayouts)sectionLayouts[key]={...(v as any),width:"full",packing:"rows"};
     for(const [key,v] of originalFreeLayouts)sectionLayouts[key]={...(v as any),width:"full",packing:"rows",positioning:"flow"};
+    if(originalPersonFree){
+      sectionLayouts.person={...sectionLayouts.person,width:"full",packing:"rows",positioning:"flow",page:1};
+      if(Array.isArray(data.sectionOrder))data.sectionOrder=["person",...data.sectionOrder.filter((key:string)=>key!=="person")];
+    }
     data.sectionLayouts=sectionLayouts;
     // Main keeps reference cards stacked inside a half-width rubric.
     // Preserve the saved toggle for when the user returns to full width.
@@ -5930,7 +6051,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   }
   if(projectCvFlow&&contactHeaderWitness?.cvFlow){
     const seedTop=model.cv.page.margins.top;
-    footerMeasured=projectMeasuredCvMargins(model.cv,(originalHalfLayouts.length||originalFreeLayouts.length)?[contactHeaderWitness.cvFlow[0]]:contactHeaderWitness.cvFlow)||footerMeasured;
+    footerMeasured=projectMeasuredCvMargins(model.cv,(originalHalfLayouts.length||originalFreeLayouts.length||originalPersonFree)?[contactHeaderWitness.cvFlow[0]]:contactHeaderWitness.cvFlow)||footerMeasured;
     if(halfMarginSeed&&seedCv&&"mainText" in seedCv&&model.cv.layout.mode==="classic"){
       const delta=halfMarginSeed.top-seedCv.mainText.topMm;
       if(Number.isFinite(delta))model.cv.page.margins.top=Math.max(0,seedTop+delta);
@@ -6099,9 +6220,11 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     footerMeasured=projectMeasuredHalfRows(model.cv,contactHeaderWitness.cvFlow,new Set(originalHalfLayouts.map(([key])=>key)),String((project.cv as any)?.design?.template),new Set(originalFreeLayouts.map(([key])=>key)))||footerMeasured;
   const measuredSidebarHalf=model.cv.layout.mode==="sidebar"&&originalHalfLayouts.length>0;
   const measuredSidebarFlow=contactHeaderWitness?.cvFlow;
+  const measuredPersonFree=(!part||part==="cv")&&originalPersonFree&&measuredSidebarFlow?.length
+    ?prepareMeasuredSidebarPersonFree(model.cv,measuredSidebarFlow):null;
   const measuredSidebarFree=(!part||part==="cv")&&model.cv.layout.mode==="sidebar"&&originalFreeLayouts.length&&measuredSidebarFlow?.length
     ?prepareMeasuredSidebarFree(model.cv,measuredSidebarFlow,new Set(originalFreeLayouts.map(([key])=>key)),contactHeaderWitness?.cvPhoto):null;
-  if(measuredSidebarFree&&measuredSidebarFlow!.length>1){
+  if((measuredSidebarFree||measuredPersonFree)&&measuredSidebarFlow!.length>1){
     footerMeasured=projectMeasuredCvMargins(model.cv,measuredSidebarFlow!)||footerMeasured;
   }
   const measuredMasonry=measuredSidebarHalf&&measuredSidebarFlow?.some(p=>[p.main,p.side].some(s=>s?.rubrics.some(r=>r.masonry)));
@@ -6147,9 +6270,10 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       image.sourceLayout={xMm:witness.x,yMm:witness.y,widthMm:witness.w,minimumHeightMm:witness.h};
     }
   }
-  const customSidebar=hasCustomSidebarLayout(project)||measuredSidebarHalf||!!measuredSidebarFree||!!(authored?.template&&model.cv.layout.mode==="sidebar");
+  const customSidebar=hasCustomSidebarLayout(project)||measuredSidebarHalf||!!measuredSidebarFree||!!measuredPersonFree||!!(authored?.template&&model.cv.layout.mode==="sidebar");
   if(customSidebar&&(explicitRule==null||measuredSidebarHalf)&&(!part||part==="cv")&&contactHeaderWitness?.cvFlow?.length)projectMeasuredCustomSidebar(model.cv,contactHeaderWitness.cvFlow,explicitRule!=null,["aurora","citrus","sonne","freundlich","edelDark","edel","welle","pastell","klassisch","monoLuxe"].includes(authored?.template??""),!!authored?.portableCard,authored?.template==="klassisch",["freundlich","edelDark","edel","welle","pastell","klassisch","monoLuxe"].includes(authored?.template??""),authored?.template==="monoLuxe");
   if(measuredSidebarFree)measuredSidebarFree();
+  if(measuredPersonFree)measuredPersonFree();
   // Template-specific calibration must never overwrite an explicit field toggle.
   const fieldStyles=explicitFieldStyles;
   if(Object.keys(fieldStyles).length)for(const target of [model.cv,model.letter]){
@@ -6510,7 +6634,7 @@ export function modernAuthoredCv(project: Parameters<typeof modernSidebarProbeSn
   const layout = state?.layout ?? defaultCvLayoutForTemplate(template);
   if (layout !== "modern" && layout !== "executive") return null;
   if(Object.entries(cv.data.sectionLayouts??{}).some(([key,v])=>v?.positioning==="free"&&
-    (template!=="modern"||!(["schule","erfahrung","sprachen","hobbys","staerken","referenzen"].includes(key)||key.startsWith("custom:")))))return null;
+    (template!=="modern"||!(["person","schule","erfahrung","sprachen","hobbys","staerken","referenzen"].includes(key)||key.startsWith("custom:")))))return null;
   const mirrored = state?.infoPosition === "mirrored" ||
     (state?.infoPosition === undefined && state?.mirrored === true);
   const side = mirrored ? "right" : "left";
@@ -6608,6 +6732,9 @@ export function modernAuthoredCv(project: Parameters<typeof modernSidebarProbeSn
     ...(template!=="modern"?{template,layout,mainDensity:density,typography,portableCard,sideHobbyGapMm:2.6,portableGeneric:!["brief","aurora","citrus"].includes(template)}:{}),geometry:pageGeometry(0),continuationGeometry:pageGeometry(1),fieldStyles:standaloneFieldStyles(project,"cv"),...cvContactIdentity(bodyPerson,p,design),
     chromePages:portableChrome??[chromePage(0),chromePage(1)],
     bodyContact:[bodyPerson.adresse,bodyPerson.plzOrt,bodyPerson.telefon,bodyPerson.email].map(value=>value.trim()).filter(Boolean),
+    personFree:template==="modern"&&person.positioning==="free"?{...person,personalInfoAligned:design.personalInfoAligned!==false,
+      photoSide:position,contactPairs:[[bodyPerson.adresse,bodyPerson.plzOrt],[bodyPerson.telefon,bodyPerson.email]],
+      birthWithContact:true}:undefined,
     placements, palette, explicitPaper:design.paperColor, documentColors:{ink:design.colors.cvInk,muted:design.colors.cvMuted,heading:design.colors.cvHeading},railColors, tint, fullRail:frame.id === "column",
     headingStyle:dossierThemeFor(template).headingStyle,
     explicitHeadingRule:design.headingRule, headingRule:design.headingRule==="short"?"full":design.headingRule,
