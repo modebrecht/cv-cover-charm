@@ -1,0 +1,1058 @@
+[
+  {
+    "template": "horizon",
+    "case": "compact",
+    "layout": "executive",
+    "id": "cv.documentTitle",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.369549873388685,
+      "pdf_docx": 1.3891920750758358
+    }
+  },
+  {
+    "template": "horizon",
+    "case": "compact",
+    "layout": "executive",
+    "id": "cv.person.name",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.5950829874160286,
+      "pdf_docx": 1.6119793740921706
+    }
+  },
+  {
+    "template": "orbit",
+    "case": "compact",
+    "layout": "executive",
+    "id": "cv.documentTitle",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.2840398326404991,
+      "pdf_docx": 1.3049697535046492
+    }
+  },
+  {
+    "template": "orbit",
+    "case": "compact",
+    "layout": "executive",
+    "id": "cv.person.name",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.5613101685032937,
+      "pdf_docx": 1.5785680878651789
+    }
+  },
+  {
+    "template": "diagonal",
+    "case": "compact",
+    "layout": "executive",
+    "id": "cv.documentTitle",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.4048290302160802,
+      "pdf_docx": 1.4239846803573402
+    }
+  },
+  {
+    "template": "diagonal",
+    "case": "compact",
+    "layout": "executive",
+    "id": "cv.person.name",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.598375716742099,
+      "pdf_docx": 1.6152376597966511
+    }
+  },
+  {
+    "template": "sunrise",
+    "case": "compact",
+    "layout": "executive",
+    "id": "cv.documentTitle",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.369549873388685,
+      "pdf_docx": 1.3891920750758358
+    }
+  },
+  {
+    "template": "sunrise",
+    "case": "compact",
+    "layout": "executive",
+    "id": "cv.person.name",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.5950829874160286,
+      "pdf_docx": 1.6119793740921706
+    }
+  },
+  {
+    "template": "horizon",
+    "case": "compact",
+    "layout": "modern",
+    "id": "cv.documentTitle",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.369549873388685,
+      "pdf_docx": 1.3891920750758358
+    }
+  },
+  {
+    "template": "horizon",
+    "case": "compact",
+    "layout": "modern",
+    "id": "cv.person.name",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.5950829874160286,
+      "pdf_docx": 1.6119793740921706
+    }
+  },
+  {
+    "template": "orbit",
+    "case": "compact",
+    "layout": "modern",
+    "id": "cv.documentTitle",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.2840398326404991,
+      "pdf_docx": 1.3049697535046492
+    }
+  },
+  {
+    "template": "orbit",
+    "case": "compact",
+    "layout": "modern",
+    "id": "cv.person.name",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.5613101685032937,
+      "pdf_docx": 1.5785680878651789
+    }
+  },
+  {
+    "template": "diagonal",
+    "case": "compact",
+    "layout": "modern",
+    "id": "cv.documentTitle",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.4048290302160802,
+      "pdf_docx": 1.4239846803573402
+    }
+  },
+  {
+    "template": "diagonal",
+    "case": "compact",
+    "layout": "modern",
+    "id": "cv.person.name",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.598375716742099,
+      "pdf_docx": 1.6152376597966511
+    }
+  },
+  {
+    "template": "sunrise",
+    "case": "compact",
+    "layout": "modern",
+    "id": "cv.documentTitle",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.369549873388685,
+      "pdf_docx": 1.3891920750758358
+    }
+  },
+  {
+    "template": "sunrise",
+    "case": "compact",
+    "layout": "modern",
+    "id": "cv.person.name",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.5950829874160286,
+      "pdf_docx": 1.6119793740921706
+    }
+  },
+  {
+    "template": "horizon",
+    "case": "contact",
+    "layout": "executive",
+    "id": "cv.documentTitle",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.3524165503118775,
+      "pdf_docx": 1.3723040083421831
+    }
+  },
+  {
+    "template": "horizon",
+    "case": "contact",
+    "layout": "executive",
+    "id": "cv.person.name",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.5779481265621016,
+      "pdf_docx": 1.5950260361120723
+    }
+  },
+  {
+    "template": "orbit",
+    "case": "contact",
+    "layout": "executive",
+    "id": "cv.documentTitle",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.2669073165181723,
+      "pdf_docx": 1.2881156448090443
+    }
+  },
+  {
+    "template": "orbit",
+    "case": "contact",
+    "layout": "executive",
+    "id": "cv.person.name",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.5441728052910408,
+      "pdf_docx": 1.5616201261366178
+    }
+  },
+  {
+    "template": "diagonal",
+    "case": "contact",
+    "layout": "executive",
+    "id": "cv.documentTitle",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.3876954166052804,
+      "pdf_docx": 1.4070843382760843
+    }
+  },
+  {
+    "template": "diagonal",
+    "case": "contact",
+    "layout": "executive",
+    "id": "cv.person.name",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.5812408381584249,
+      "pdf_docx": 1.59828356495789
+    }
+  },
+  {
+    "template": "sunrise",
+    "case": "contact",
+    "layout": "executive",
+    "id": "cv.documentTitle",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.3524165503118775,
+      "pdf_docx": 1.3723040083421831
+    }
+  },
+  {
+    "template": "sunrise",
+    "case": "contact",
+    "layout": "executive",
+    "id": "cv.person.name",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.5779481265621016,
+      "pdf_docx": 1.5950260361120723
+    }
+  },
+  {
+    "template": "horizon",
+    "case": "contact",
+    "layout": "modern",
+    "id": "cv.documentTitle",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.3524165503118775,
+      "pdf_docx": 1.3723040083421831
+    }
+  },
+  {
+    "template": "horizon",
+    "case": "contact",
+    "layout": "modern",
+    "id": "cv.person.name",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.5779481265621016,
+      "pdf_docx": 1.5950260361120723
+    }
+  },
+  {
+    "template": "orbit",
+    "case": "contact",
+    "layout": "modern",
+    "id": "cv.documentTitle",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.2669073165181723,
+      "pdf_docx": 1.2881156448090443
+    }
+  },
+  {
+    "template": "orbit",
+    "case": "contact",
+    "layout": "modern",
+    "id": "cv.person.name",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.5441728052910408,
+      "pdf_docx": 1.5616201261366178
+    }
+  },
+  {
+    "template": "diagonal",
+    "case": "contact",
+    "layout": "modern",
+    "id": "cv.documentTitle",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.3876954166052804,
+      "pdf_docx": 1.4070843382760843
+    }
+  },
+  {
+    "template": "diagonal",
+    "case": "contact",
+    "layout": "modern",
+    "id": "cv.person.name",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.5812408381584249,
+      "pdf_docx": 1.59828356495789
+    }
+  },
+  {
+    "template": "sunrise",
+    "case": "contact",
+    "layout": "modern",
+    "id": "cv.documentTitle",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.3524165503118775,
+      "pdf_docx": 1.3723040083421831
+    }
+  },
+  {
+    "template": "sunrise",
+    "case": "contact",
+    "layout": "modern",
+    "id": "cv.person.name",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.5779481265621016,
+      "pdf_docx": 1.5950260361120723
+    }
+  },
+  {
+    "template": "horizon",
+    "case": "half",
+    "layout": "executive",
+    "id": "cv.documentTitle",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 0.17332698710038302,
+      "pdf_docx": 0.2902240689740254
+    }
+  },
+  {
+    "template": "horizon",
+    "case": "half",
+    "layout": "executive",
+    "id": "cv.person.name",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 0.39682388464595103,
+      "pdf_docx": 0.4600619101599768
+    }
+  },
+  {
+    "template": "orbit",
+    "case": "half",
+    "layout": "executive",
+    "id": "cv.documentTitle",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 0.09127074883230911,
+      "pdf_docx": 0.250036228068962
+    }
+  },
+  {
+    "template": "orbit",
+    "case": "half",
+    "layout": "executive",
+    "id": "cv.person.name",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 0.36321172930963924,
+      "pdf_docx": 0.43140529211246603
+    }
+  },
+  {
+    "template": "diagonal",
+    "case": "half",
+    "layout": "executive",
+    "id": "cv.documentTitle",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 0.20797504340261178,
+      "pdf_docx": 0.3121560257833601
+    }
+  },
+  {
+    "template": "diagonal",
+    "case": "half",
+    "layout": "executive",
+    "id": "cv.person.name",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 0.4001257990109638,
+      "pdf_docx": 0.46291297323439284
+    }
+  },
+  {
+    "template": "sunrise",
+    "case": "half",
+    "layout": "executive",
+    "id": "cv.documentTitle",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 0.17332698710038302,
+      "pdf_docx": 0.2902240689740254
+    }
+  },
+  {
+    "template": "sunrise",
+    "case": "half",
+    "layout": "executive",
+    "id": "cv.person.name",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 0.39682388464595103,
+      "pdf_docx": 0.4600619101599768
+    }
+  },
+  {
+    "template": "horizon",
+    "case": "half",
+    "layout": "modern",
+    "id": "cv.documentTitle",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 0.17332698710038302,
+      "pdf_docx": 0.2902240689740254
+    }
+  },
+  {
+    "template": "horizon",
+    "case": "half",
+    "layout": "modern",
+    "id": "cv.person.name",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 0.39682388464595103,
+      "pdf_docx": 0.4600619101599768
+    }
+  },
+  {
+    "template": "orbit",
+    "case": "half",
+    "layout": "modern",
+    "id": "cv.documentTitle",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 0.09127074883230911,
+      "pdf_docx": 0.250036228068962
+    }
+  },
+  {
+    "template": "orbit",
+    "case": "half",
+    "layout": "modern",
+    "id": "cv.person.name",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 0.36321172930963924,
+      "pdf_docx": 0.43140529211246603
+    }
+  },
+  {
+    "template": "diagonal",
+    "case": "half",
+    "layout": "modern",
+    "id": "cv.documentTitle",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 0.20797504340261178,
+      "pdf_docx": 0.3121560257833601
+    }
+  },
+  {
+    "template": "diagonal",
+    "case": "half",
+    "layout": "modern",
+    "id": "cv.person.name",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 0.4001257990109638,
+      "pdf_docx": 0.46291297323439284
+    }
+  },
+  {
+    "template": "sunrise",
+    "case": "half",
+    "layout": "modern",
+    "id": "cv.documentTitle",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 0.17332698710038302,
+      "pdf_docx": 0.2902240689740254
+    }
+  },
+  {
+    "template": "sunrise",
+    "case": "half",
+    "layout": "modern",
+    "id": "cv.person.name",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 0.39682388464595103,
+      "pdf_docx": 0.4600619101599768
+    }
+  },
+  {
+    "template": "horizon",
+    "case": "long",
+    "layout": "executive",
+    "id": "cv.documentTitle",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.369549873388685,
+      "pdf_docx": 1.3891920750758358
+    }
+  },
+  {
+    "template": "horizon",
+    "case": "long",
+    "layout": "executive",
+    "id": "cv.person.name",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.5950829874160286,
+      "pdf_docx": 1.6119793740921706
+    }
+  },
+  {
+    "template": "orbit",
+    "case": "long",
+    "layout": "executive",
+    "id": "cv.documentTitle",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.2840398326404991,
+      "pdf_docx": 1.3049697535046492
+    }
+  },
+  {
+    "template": "orbit",
+    "case": "long",
+    "layout": "executive",
+    "id": "cv.person.name",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.5613101685032937,
+      "pdf_docx": 1.5785680878651789
+    }
+  },
+  {
+    "template": "diagonal",
+    "case": "long",
+    "layout": "executive",
+    "id": "cv.documentTitle",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.4048290302160802,
+      "pdf_docx": 1.4239846803573402
+    }
+  },
+  {
+    "template": "diagonal",
+    "case": "long",
+    "layout": "executive",
+    "id": "cv.person.name",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.598375716742099,
+      "pdf_docx": 1.6152376597966511
+    }
+  },
+  {
+    "template": "sunrise",
+    "case": "long",
+    "layout": "executive",
+    "id": "cv.documentTitle",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.369549873388685,
+      "pdf_docx": 1.3891920750758358
+    }
+  },
+  {
+    "template": "sunrise",
+    "case": "long",
+    "layout": "executive",
+    "id": "cv.person.name",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.5950829874160286,
+      "pdf_docx": 1.6119793740921706
+    }
+  },
+  {
+    "template": "horizon",
+    "case": "long",
+    "layout": "modern",
+    "id": "cv.documentTitle",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.369549873388685,
+      "pdf_docx": 1.3891920750758358
+    }
+  },
+  {
+    "template": "horizon",
+    "case": "long",
+    "layout": "modern",
+    "id": "cv.person.name",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.5950829874160286,
+      "pdf_docx": 1.6119793740921706
+    }
+  },
+  {
+    "template": "orbit",
+    "case": "long",
+    "layout": "modern",
+    "id": "cv.documentTitle",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.2840398326404991,
+      "pdf_docx": 1.3049697535046492
+    }
+  },
+  {
+    "template": "orbit",
+    "case": "long",
+    "layout": "modern",
+    "id": "cv.person.name",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.5613101685032937,
+      "pdf_docx": 1.5785680878651789
+    }
+  },
+  {
+    "template": "diagonal",
+    "case": "long",
+    "layout": "modern",
+    "id": "cv.documentTitle",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.4048290302160802,
+      "pdf_docx": 1.4239846803573402
+    }
+  },
+  {
+    "template": "diagonal",
+    "case": "long",
+    "layout": "modern",
+    "id": "cv.person.name",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.598375716742099,
+      "pdf_docx": 1.6152376597966511
+    }
+  },
+  {
+    "template": "sunrise",
+    "case": "long",
+    "layout": "modern",
+    "id": "cv.documentTitle",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.369549873388685,
+      "pdf_docx": 1.3891920750758358
+    }
+  },
+  {
+    "template": "sunrise",
+    "case": "long",
+    "layout": "modern",
+    "id": "cv.person.name",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.5950829874160286,
+      "pdf_docx": 1.6119793740921706
+    }
+  },
+  {
+    "template": "horizon",
+    "case": "mirror",
+    "layout": "executive",
+    "id": "cv.documentTitle",
+    "pairs": {
+      "web_pdf": 0.0,
+      "web_docx": 1.3520695432201661,
+      "pdf_docx": 1.3520695432201661
+    }
+  },
+  {
+    "template": "horizon",
+    "case": "mirror",
+    "layout": "executive",
+    "id": "cv.person.name",
+    "pairs": {
+      "web_pdf": 0.0,
+      "web_docx": 1.5775798790148243,
+      "pdf_docx": 1.5775798790148243
+    }
+  },
+  {
+    "template": "orbit",
+    "case": "mirror",
+    "layout": "executive",
+    "id": "cv.documentTitle",
+    "pairs": {
+      "web_pdf": 0.0,
+      "web_docx": 1.2665703426633645,
+      "pdf_docx": 1.2665703426633645
+    }
+  },
+  {
+    "template": "orbit",
+    "case": "mirror",
+    "layout": "executive",
+    "id": "cv.person.name",
+    "pairs": {
+      "web_pdf": 0.0,
+      "web_docx": 1.5438100337479317,
+      "pdf_docx": 1.5438100337479317
+    }
+  },
+  {
+    "template": "diagonal",
+    "case": "mirror",
+    "layout": "executive",
+    "id": "cv.documentTitle",
+    "pairs": {
+      "web_pdf": 0.0,
+      "web_docx": 1.387344630843273,
+      "pdf_docx": 1.387344630843273
+    }
+  },
+  {
+    "template": "diagonal",
+    "case": "mirror",
+    "layout": "executive",
+    "id": "cv.person.name",
+    "pairs": {
+      "web_pdf": 0.0,
+      "web_docx": 1.5808723254335764,
+      "pdf_docx": 1.5808723254335764
+    }
+  },
+  {
+    "template": "sunrise",
+    "case": "mirror",
+    "layout": "executive",
+    "id": "cv.documentTitle",
+    "pairs": {
+      "web_pdf": 0.0,
+      "web_docx": 1.3520695432201661,
+      "pdf_docx": 1.3520695432201661
+    }
+  },
+  {
+    "template": "sunrise",
+    "case": "mirror",
+    "layout": "executive",
+    "id": "cv.person.name",
+    "pairs": {
+      "web_pdf": 0.0,
+      "web_docx": 1.5775798790148243,
+      "pdf_docx": 1.5775798790148243
+    }
+  },
+  {
+    "template": "horizon",
+    "case": "mirror",
+    "layout": "modern",
+    "id": "cv.documentTitle",
+    "pairs": {
+      "web_pdf": 0.0,
+      "web_docx": 1.3520695432201661,
+      "pdf_docx": 1.3520695432201661
+    }
+  },
+  {
+    "template": "horizon",
+    "case": "mirror",
+    "layout": "modern",
+    "id": "cv.person.name",
+    "pairs": {
+      "web_pdf": 0.0,
+      "web_docx": 1.5775798790148243,
+      "pdf_docx": 1.5775798790148243
+    }
+  },
+  {
+    "template": "orbit",
+    "case": "mirror",
+    "layout": "modern",
+    "id": "cv.documentTitle",
+    "pairs": {
+      "web_pdf": 0.0,
+      "web_docx": 1.2665703426633645,
+      "pdf_docx": 1.2665703426633645
+    }
+  },
+  {
+    "template": "orbit",
+    "case": "mirror",
+    "layout": "modern",
+    "id": "cv.person.name",
+    "pairs": {
+      "web_pdf": 0.0,
+      "web_docx": 1.5438100337479317,
+      "pdf_docx": 1.5438100337479317
+    }
+  },
+  {
+    "template": "diagonal",
+    "case": "mirror",
+    "layout": "modern",
+    "id": "cv.documentTitle",
+    "pairs": {
+      "web_pdf": 0.0,
+      "web_docx": 1.387344630843273,
+      "pdf_docx": 1.387344630843273
+    }
+  },
+  {
+    "template": "diagonal",
+    "case": "mirror",
+    "layout": "modern",
+    "id": "cv.person.name",
+    "pairs": {
+      "web_pdf": 0.0,
+      "web_docx": 1.5808723254335764,
+      "pdf_docx": 1.5808723254335764
+    }
+  },
+  {
+    "template": "sunrise",
+    "case": "mirror",
+    "layout": "modern",
+    "id": "cv.documentTitle",
+    "pairs": {
+      "web_pdf": 0.0,
+      "web_docx": 1.3520695432201661,
+      "pdf_docx": 1.3520695432201661
+    }
+  },
+  {
+    "template": "sunrise",
+    "case": "mirror",
+    "layout": "modern",
+    "id": "cv.person.name",
+    "pairs": {
+      "web_pdf": 0.0,
+      "web_docx": 1.5775798790148243,
+      "pdf_docx": 1.5775798790148243
+    }
+  },
+  {
+    "template": "horizon",
+    "case": "no-photo",
+    "layout": "executive",
+    "id": "cv.documentTitle",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.351921283089454,
+      "pdf_docx": 1.3718159211150667
+    }
+  },
+  {
+    "template": "horizon",
+    "case": "no-photo",
+    "layout": "executive",
+    "id": "cv.person.name",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.577452814076882,
+      "pdf_docx": 1.5945360285655568
+    }
+  },
+  {
+    "template": "orbit",
+    "case": "no-photo",
+    "layout": "executive",
+    "id": "cv.documentTitle",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.2664120730951043,
+      "pdf_docx": 1.2876285584886595
+    }
+  },
+  {
+    "template": "orbit",
+    "case": "no-photo",
+    "layout": "executive",
+    "id": "cv.person.name",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.543680189115426,
+      "pdf_docx": 1.5611330154800969
+    }
+  },
+  {
+    "template": "diagonal",
+    "case": "no-photo",
+    "layout": "executive",
+    "id": "cv.documentTitle",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.3872001408219021,
+      "pdf_docx": 1.4065958895328994
+    }
+  },
+  {
+    "template": "diagonal",
+    "case": "no-photo",
+    "layout": "executive",
+    "id": "cv.person.name",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.5807455251521068,
+      "pdf_docx": 1.5977935351737262
+    }
+  },
+  {
+    "template": "sunrise",
+    "case": "no-photo",
+    "layout": "executive",
+    "id": "cv.documentTitle",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.351921283089454,
+      "pdf_docx": 1.3718159211150667
+    }
+  },
+  {
+    "template": "sunrise",
+    "case": "no-photo",
+    "layout": "executive",
+    "id": "cv.person.name",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.577452814076882,
+      "pdf_docx": 1.5945360285655568
+    }
+  },
+  {
+    "template": "horizon",
+    "case": "no-photo",
+    "layout": "modern",
+    "id": "cv.documentTitle",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.351921283089454,
+      "pdf_docx": 1.3718159211150667
+    }
+  },
+  {
+    "template": "horizon",
+    "case": "no-photo",
+    "layout": "modern",
+    "id": "cv.person.name",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.577452814076882,
+      "pdf_docx": 1.5945360285655568
+    }
+  },
+  {
+    "template": "orbit",
+    "case": "no-photo",
+    "layout": "modern",
+    "id": "cv.documentTitle",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.2664120730951043,
+      "pdf_docx": 1.2876285584886595
+    }
+  },
+  {
+    "template": "orbit",
+    "case": "no-photo",
+    "layout": "modern",
+    "id": "cv.person.name",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.543680189115426,
+      "pdf_docx": 1.5611330154800969
+    }
+  },
+  {
+    "template": "diagonal",
+    "case": "no-photo",
+    "layout": "modern",
+    "id": "cv.documentTitle",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.3872001408219021,
+      "pdf_docx": 1.4065958895328994
+    }
+  },
+  {
+    "template": "diagonal",
+    "case": "no-photo",
+    "layout": "modern",
+    "id": "cv.person.name",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.5807455251521068,
+      "pdf_docx": 1.5977935351737262
+    }
+  },
+  {
+    "template": "sunrise",
+    "case": "no-photo",
+    "layout": "modern",
+    "id": "cv.documentTitle",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.351921283089454,
+      "pdf_docx": 1.3718159211150667
+    }
+  },
+  {
+    "template": "sunrise",
+    "case": "no-photo",
+    "layout": "modern",
+    "id": "cv.person.name",
+    "pairs": {
+      "web_pdf": 0.20000000000000284,
+      "web_docx": 1.577452814076882,
+      "pdf_docx": 1.5945360285655568
+    }
+  }
+]

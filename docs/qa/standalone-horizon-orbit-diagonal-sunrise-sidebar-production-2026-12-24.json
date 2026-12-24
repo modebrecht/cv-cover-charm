@@ -1,0 +1,798 @@
+{
+  "stock": [
+    {
+      "case": "compact",
+      "template": "aurora",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "compact",
+      "template": "blockig",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "compact",
+      "template": "brief",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "compact",
+      "template": "citrus",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "compact",
+      "template": "colorful",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "compact",
+      "template": "cove",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "compact",
+      "template": "diagonal",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "compact",
+      "template": "edel",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "compact",
+      "template": "edelDark",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "compact",
+      "template": "edge",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "compact",
+      "template": "forestFlow",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "compact",
+      "template": "freundlich",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "compact",
+      "template": "gallery",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "compact",
+      "template": "glow",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "compact",
+      "template": "horizon",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "compact",
+      "template": "human",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "compact",
+      "template": "klassisch",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "compact",
+      "template": "ledger",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "compact",
+      "template": "modern",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "compact",
+      "template": "monoLuxe",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "compact",
+      "template": "neon",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "compact",
+      "template": "orbit",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "compact",
+      "template": "pastell",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "compact",
+      "template": "prism",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "compact",
+      "template": "ribbon",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "compact",
+      "template": "serioes",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "compact",
+      "template": "sonne",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "compact",
+      "template": "studio",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "compact",
+      "template": "studio2",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "compact",
+      "template": "studio3",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "compact",
+      "template": "sunrise",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "compact",
+      "template": "terracotta",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "compact",
+      "template": "verlauf",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "compact",
+      "template": "verlauf2",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "compact",
+      "template": "verlauf3",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "compact",
+      "template": "violetPulse",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "compact",
+      "template": "warm2",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "compact",
+      "template": "welle",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "contact",
+      "template": "aurora",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "contact",
+      "template": "blockig",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "contact",
+      "template": "brief",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "contact",
+      "template": "citrus",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "contact",
+      "template": "colorful",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "contact",
+      "template": "cove",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "contact",
+      "template": "diagonal",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "contact",
+      "template": "edel",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "contact",
+      "template": "edelDark",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "contact",
+      "template": "edge",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "contact",
+      "template": "forestFlow",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "contact",
+      "template": "freundlich",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "contact",
+      "template": "gallery",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "contact",
+      "template": "glow",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "contact",
+      "template": "horizon",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "contact",
+      "template": "human",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "contact",
+      "template": "klassisch",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "contact",
+      "template": "ledger",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "contact",
+      "template": "modern",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "contact",
+      "template": "monoLuxe",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "contact",
+      "template": "neon",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "contact",
+      "template": "orbit",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "contact",
+      "template": "pastell",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "contact",
+      "template": "prism",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "contact",
+      "template": "ribbon",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "contact",
+      "template": "serioes",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "contact",
+      "template": "sonne",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "contact",
+      "template": "studio",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "contact",
+      "template": "studio2",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "contact",
+      "template": "studio3",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "contact",
+      "template": "sunrise",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "contact",
+      "template": "terracotta",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "contact",
+      "template": "verlauf",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "contact",
+      "template": "verlauf2",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "contact",
+      "template": "verlauf3",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "contact",
+      "template": "violetPulse",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "contact",
+      "template": "warm2",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "contact",
+      "template": "welle",
+      "sameContent": true,
+      "differences": []
+    }
+  ],
+  "special": [
+    {
+      "case": "compact-executive",
+      "template": "diagonal",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "compact-executive",
+      "template": "horizon",
+      "sameContent": false,
+      "differences": [
+        "word/cv-footer.xml",
+        "word/media/decoration-5.png"
+      ],
+      "finalRetestSameContent": true
+    },
+    {
+      "case": "compact-executive",
+      "template": "orbit",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "compact-executive",
+      "template": "sunrise",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "compact-modern",
+      "template": "diagonal",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "compact-modern",
+      "template": "horizon",
+      "sameContent": false,
+      "differences": [
+        "word/cv-footer.xml",
+        "word/media/decoration-5.png"
+      ],
+      "finalRetestSameContent": true
+    },
+    {
+      "case": "compact-modern",
+      "template": "orbit",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "compact-modern",
+      "template": "sunrise",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "contact-executive",
+      "template": "diagonal",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "contact-executive",
+      "template": "horizon",
+      "sameContent": false,
+      "differences": [
+        "word/cv-footer.xml",
+        "word/media/decoration-5.png"
+      ],
+      "finalRetestSameContent": true
+    },
+    {
+      "case": "contact-executive",
+      "template": "orbit",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "contact-executive",
+      "template": "sunrise",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "contact-modern",
+      "template": "diagonal",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "contact-modern",
+      "template": "horizon",
+      "sameContent": false,
+      "differences": [
+        "word/cv-footer.xml",
+        "word/media/decoration-5.png"
+      ],
+      "finalRetestSameContent": true
+    },
+    {
+      "case": "contact-modern",
+      "template": "orbit",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "contact-modern",
+      "template": "sunrise",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "half-executive",
+      "template": "diagonal",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "half-executive",
+      "template": "horizon",
+      "sameContent": false,
+      "differences": [
+        "word/cv-footer.xml",
+        "word/media/decoration-5.png"
+      ],
+      "finalRetestSameContent": true
+    },
+    {
+      "case": "half-executive",
+      "template": "orbit",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "half-executive",
+      "template": "sunrise",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "half-modern",
+      "template": "diagonal",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "half-modern",
+      "template": "horizon",
+      "sameContent": false,
+      "differences": [
+        "word/cv-footer.xml",
+        "word/media/decoration-5.png"
+      ],
+      "finalRetestSameContent": true
+    },
+    {
+      "case": "half-modern",
+      "template": "orbit",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "half-modern",
+      "template": "sunrise",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "long-executive",
+      "template": "diagonal",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "long-executive",
+      "template": "horizon",
+      "sameContent": false,
+      "differences": [
+        "word/cv-footer.xml",
+        "word/media/decoration-5.png"
+      ],
+      "finalRetestSameContent": true
+    },
+    {
+      "case": "long-executive",
+      "template": "orbit",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "long-executive",
+      "template": "sunrise",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "long-modern",
+      "template": "diagonal",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "long-modern",
+      "template": "horizon",
+      "sameContent": false,
+      "differences": [
+        "word/cv-footer.xml",
+        "word/media/decoration-5.png"
+      ],
+      "finalRetestSameContent": true
+    },
+    {
+      "case": "long-modern",
+      "template": "orbit",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "long-modern",
+      "template": "sunrise",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "mirror-executive",
+      "template": "diagonal",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "mirror-executive",
+      "template": "horizon",
+      "sameContent": false,
+      "differences": [
+        "word/cv-footer.xml",
+        "word/media/decoration-5.png"
+      ],
+      "finalRetestSameContent": true
+    },
+    {
+      "case": "mirror-executive",
+      "template": "orbit",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "mirror-executive",
+      "template": "sunrise",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "mirror-modern",
+      "template": "diagonal",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "mirror-modern",
+      "template": "horizon",
+      "sameContent": false,
+      "differences": [
+        "word/cv-footer.xml",
+        "word/media/decoration-5.png"
+      ],
+      "finalRetestSameContent": true
+    },
+    {
+      "case": "mirror-modern",
+      "template": "orbit",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "mirror-modern",
+      "template": "sunrise",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "no-photo-executive",
+      "template": "diagonal",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "no-photo-executive",
+      "template": "horizon",
+      "sameContent": false,
+      "differences": [
+        "word/cv-footer.xml",
+        "word/media/decoration-5.png"
+      ],
+      "finalRetestSameContent": true
+    },
+    {
+      "case": "no-photo-executive",
+      "template": "orbit",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "no-photo-executive",
+      "template": "sunrise",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "no-photo-modern",
+      "template": "diagonal",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "no-photo-modern",
+      "template": "horizon",
+      "sameContent": false,
+      "differences": [
+        "word/cv-footer.xml",
+        "word/media/decoration-5.png"
+      ],
+      "finalRetestSameContent": true
+    },
+    {
+      "case": "no-photo-modern",
+      "template": "orbit",
+      "sameContent": true,
+      "differences": []
+    },
+    {
+      "case": "no-photo-modern",
+      "template": "sunrise",
+      "sameContent": true,
+      "differences": []
+    }
+  ]
+}
