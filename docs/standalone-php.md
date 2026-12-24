@@ -1869,3 +1869,7 @@ in Word nativ editierbar, bei Bedarf in verankerten Textspalten; tatsächliche
 Textfelder editierbar auf der vorgesehenen Seite, 16 Foto-Prüfungen,
 76/76 Standarddossiers unverändert. Freier Personenblock und andere
 Sidebar-Vorlagen separat offen.
+
+### Abnahme 24.12.2026 – statischer Upload und URL-Wechsel
+
+Die tatsächlich gebaute Standalone-App wurde in zwei Unterordner eines gewöhnlichen lokalen HTTP-Servers kopiert. 2 Dossiers mit unterschiedlichen Fotos auf `/bo-test/`, JSON- und ZIP-Export, Import in `/bo/` im selben Browserprofil, 3 wiederhergestellte Dossiers mit beiden Fotos, Reload und unabhängiger Quellbestand. 8/8 JavaScript-MIME-Prüfungen korrekt, keine externen Requests, keine Browser-Fehler. Echtes Gesamtdossier 3 A4-Seiten in PDF und LibreOffice-DOCX; der Word-Text bleibt editierbar. [Abnahme und Reproduktion](qa/standalone-static-host-migration-2026-12-24.md). Reale Word-Desktop-, iPadOS- und Schulhost-Abnahme bleibt separat; kein Schulserver-Deployment.

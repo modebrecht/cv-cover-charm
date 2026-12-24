@@ -1,0 +1,36 @@
+{
+  "source": "http://127.0.0.1:8184/bo-test/",
+  "target": "http://127.0.0.1:8184/bo/",
+  "sourceDossiers": 2,
+  "targetDossiers": 3,
+  "jsonWithPhoto": true,
+  "zipWithTwoDossiers": true,
+  "pathIsolation": true,
+  "reload": true,
+  "pdfDocx": true,
+  "mime": {
+    "http://127.0.0.1:8184/bo-test/app.mjs": "text/javascript",
+    "http://127.0.0.1:8184/bo-test/native-docx.mjs": "text/javascript",
+    "http://127.0.0.1:8184/bo-test/browser-pdf.mjs": "text/javascript",
+    "http://127.0.0.1:8184/bo-test/dossier-validation.mjs": "text/javascript",
+    "http://127.0.0.1:8184/bo/app.mjs": "text/javascript",
+    "http://127.0.0.1:8184/bo/native-docx.mjs": "text/javascript",
+    "http://127.0.0.1:8184/bo/browser-pdf.mjs": "text/javascript",
+    "http://127.0.0.1:8184/bo/dossier-validation.mjs": "text/javascript"
+  },
+  "external": [],
+  "errors": [],
+  "sourceCommit": "697a4c6f58e04bdeadee9a10b6f11bb45bb1d0ba",
+  "host": "ordinary Python static HTTP server on loopback, same origin separate URL paths; no rewrite, backend or external requests",
+  "webBrowser": "Chromium, no real iPadOS Safari",
+  "directPdfPages": 3,
+  "writerDocxPages": 3,
+  "nativeEditableText": true,
+  "nativeEmbeddedMediaFiles": 8,
+  "searchedText": [
+    "Bewerbung",
+    "Schnupperlehre"
+  ],
+  "wordDesktopTested": false,
+  "realSchoolHostTested": false
+}
