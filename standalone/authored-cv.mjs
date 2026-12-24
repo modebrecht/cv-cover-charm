@@ -41,6 +41,7 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false,sideBySide=false,fieldId
   block.dataset.cvSection = key;
   if (title) {
     const heading=node("h3","paper-label",title);
+    if(cv.explicitHeadingRule!=null)heading.dataset.cvExplicitHeading="true";
     const d=sidebar ? 1 : density;
     const custom=cv.sectionTitle;
     const style=cv.headingStyle;
@@ -99,9 +100,10 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false,sideBySide=false,fieldId
     });
     if(cv.sectionGap!=null)heading.style.marginTop=mm(cv.sectionGap);
     applyExplicitTypography(heading,{sizePx:custom.sizePx,color:custom.color??(cv.documentColors?.heading||cv.explicitPaper?cv.palette.accent:undefined),bold:custom.bold,italic:custom.italic,underline:custom.underline,gapPx:custom.gapPx},cv.fonts);
-    if (standaloneClassicCv(cv.template,cv.layout) && cv.headingRule==="full") {
+    if ((standaloneClassicCv(cv.template,cv.layout) || cv.explicitHeadingRule!=null) && (cv.headingRule==="full"||cv.explicitHeadingRule==="short")) {
       const headingRow=node("div","citrus-cv-rubric-row");
       headingRow.dataset.cvRubricRow="";
+      if(cv.explicitHeadingRule!=null)headingRow.dataset.cvExplicitRule="";
       heading.dataset.cvSectionTitle="";
       const rule=node("span","citrus-cv-rubric-rule");
       rule.dataset.cvAccent="section";

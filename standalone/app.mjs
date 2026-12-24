@@ -1370,7 +1370,7 @@ function drawCvDetailedTypography(panel,module,redraw) {
   const label=(card,id,text,control)=>{const l=document.createElement("label");l.htmlFor=id;l.textContent=text;control.id=id;card.append(l,control);};
   function select(card,scope,key,caption,entries) {
     const el=document.createElement("select");for(const [key,text] of entries){const o=document.createElement("option");o.value=key;o.textContent=text;el.append(o);}
-    const current=value(scope,key);el.value=current===undefined?"":String(current);
+    const current=value(scope,key);el.value=current===undefined?"":key==="headingRule"&&current==="short"?"full":String(current);
     label(card,"cv-"+scope+"-"+key,caption,el);
     el.addEventListener("change",()=>save(scope,key,el.value===""?undefined:el.value==="true"?true:el.value==="false"?false:el.value));
   }
@@ -1420,7 +1420,9 @@ function drawCvDetailedTypography(panel,module,redraw) {
   number(rubric,"rubric","sectionTitleFontSizePx","Schriftgrösse (pt)",{min:7.5,max:24,step:.5,fallback:"12 pt",from:x=>Number((x*.75).toFixed(2)),to:x=>x/.75});
   color(rubric,"rubric","sectionTitleColor","Schriftfarbe",palette.accent);
   number(rubric,"rubric","sectionTitleMarginBottomPx","Abstand darunter (px)",{min:0,max:100,fallback:"7 px"});
-  style(rubric,"rubric","sectionTitle");reset(rubric,"rubric",["sectionTitleFontSizePx","sectionTitleColor","sectionTitleMarginBottomPx","sectionTitleBold","sectionTitleItalic","sectionTitleUnderline"]);
+  style(rubric,"rubric","sectionTitle");
+  select(rubric,"rubric","headingRule","Trennlinie nach Rubriktitel",[["","Vorlage"],["none","Keine"],["full","Ganze Breite"]]);
+  reset(rubric,"rubric",["sectionTitleFontSizePx","sectionTitleColor","sectionTitleMarginBottomPx","sectionTitleBold","sectionTitleItalic","sectionTitleUnderline","headingRule"]);
 }
 // Rebuilding the design controls must not lose the user's position in
 // the template chooser, especially on narrow screens. Restore only after
@@ -1555,8 +1557,6 @@ function drawCvDesign(panel,restoreTemplateFocus=false) {
   layout.append(resetLayout);
   toggle("cv-design-title","Dokumenttitel anzeigen",design.showDocumentTitle!==false,
     "showDocumentTitle",value=>value);
-  if (standaloneClassicCv(design.template,project.cv.portableState?.layout))
-    toggle("cv-design-rule","Rubrikenlinien anzeigen",design.headingRule!=="none","headingRule",value=>value?"full":"none");
 }
 
 function drawLetterDocumentColors(panel,module) {

@@ -325,7 +325,20 @@ export function validateDossierDocModel(model: DossierDocModel): void {
           r.masonryTrackWidthMm === undefined && !r.stockLedgerSideBar && !block.runs[0]?.style.allCaps &&
           block.runs[0]?.style.bold && block.exactLineHeightPt !== undefined &&
           Math.round(block.exactLineHeightPt * 20) === 237 && contentWidth >= 171.8 && contentWidth <= 172.2;
-        if (part.id !== "cv" || part.layout.mode !== "classic" || block.role !== "heading" ||
+        if(r.standaloneExplicit){
+          // This path is opt-in and tied to a native semantic heading. The
+          // renderer additionally checks the actual enclosing table track,
+          // rather than treating a sidebar cell as a full page.
+          if(part.id!=="cv"||!["classic","sidebar"].includes(part.layout.mode)||block.role!=="heading"||
+            !/^cv[.]section[.].+[.]heading$/.test(block.id)||block.align!=="left"||block.list||
+            block.ruleColor||block.bottomRule||block.leadingRule||block.runs.length!==1||
+            /[\r\n\t]/.test(block.runs[0].text)||r.masonryTrackWidthMm!==undefined||
+            r.pairedStudioLeading||r.pairedForestLeading||r.stockLedgerSideBar||r.stockEdelDark||
+            ![r.xMm,r.yMm,r.widthMm,r.heightMm,r.opacity].every(Number.isFinite)||
+            r.xMm<0||r.widthMm<.5||r.xMm+r.widthMm>contentWidth+.15||r.yMm<0||r.yMm+r.heightMm>Math.min(20,Math.max(0,block.beforeMm??0)+8)||
+            r.heightMm<.1||r.heightMm>.8||r.opacity<.1||r.opacity>1||!/^[0-9A-F]{6}$/.test(r.color))
+            throw Error("DOCX Next invalid explicit rubric rule");
+        } else if (part.id !== "cv" || part.layout.mode !== "classic" || block.role !== "heading" ||
           block.align !== "left" || block.list || block.ruleColor || block.bottomRule ||
           (r.stockEdelDark === true && !stockEdelDark) ||
           Boolean(block.leadingRule) !== (pairedStockLedger || pairedForest || Boolean(pairedStudio)) ||

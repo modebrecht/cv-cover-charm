@@ -573,3 +573,7 @@ footer { color: #455569 }
  body[data-print-part="cv"] #preview > [data-document]:not([data-document="cv"]),
  body[data-print-part="letter"] #preview > [data-document]:not([data-document="letter"]) {display:none!important}
 }
+
+/* An explicitly chosen line never compresses a long editable rubric title. */
+[data-cv-explicit-rule] [data-cv-section-title] { flex:0 1 auto; }
+[data-cv-explicit-rule] [data-cv-accent="section"] { flex:1 1 0; min-width:0; }

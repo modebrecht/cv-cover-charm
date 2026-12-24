@@ -244,6 +244,35 @@ export async function measureContactHeaders(preview) {
     // A Classic CV may naturally continue inside a dated rubric. Carry its
     // exact first row identity, not OCR, screenshots, or a guessed page count.
     const cvPages=[...frame.children].filter(page=>page.dataset.document==="cv");
+    // Explicit rubric rules are measured in the actual A4 DOM. The semantic
+    // heading stays editable; only the non-text stroke becomes a native shape.
+    result.cvRubricRules=cvPages.flatMap(page=>{
+      const b=page.getBoundingClientRect(),k=210/b.width;
+      return [...page.querySelectorAll('[data-cv-explicit-heading]')].flatMap(heading=>{
+        const group=heading.closest('[data-cv-section]'),line=heading.closest('[data-cv-explicit-rule]')?.querySelector('[data-cv-accent="section"]');
+        if(!group)return [];
+        const h=heading.getBoundingClientRect(),r=line?.getBoundingClientRect(),c=line&&getComputedStyle(line),t=getComputedStyle(heading);
+        const range=document.createRange();range.selectNodeContents(heading);
+        const ink=[...range.getClientRects()],lines=new Set(ink.map(v=>Math.round(v.y))).size;
+        const visibleRule=lines===1&&r&&r.width*k>=.5;
+        // Georgia is sometimes absent from the browser device. If the actual
+        // CSS fallback is Times New Roman, carry that font to Word rather
+        // than allowing a different, wider native substitute under the rule.
+        let fontFallback;
+        if(/^["']?Georgia["']?,/i.test(t.fontFamily)){
+          const c=document.createElement("canvas").getContext("2d");
+          if(c){
+            const sample="Praktika & Schnuppertage MWQ",measure=font=>{c.font=`${t.fontStyle} ${t.fontWeight} ${t.fontSize} ${font}`;return c.measureText(sample).width;};
+            if(Math.abs(measure("Georgia, monospace")-measure("monospace"))<.02&&
+              Math.abs(measure(t.fontFamily)-measure('"Times New Roman", serif'))<.02)fontFallback="Times New Roman";
+          }
+        }
+        return [{key:group.dataset.cvSection,text:heading.textContent,x:visibleRule?(r.x-h.x)*k:0,y:visibleRule?(r.y-h.y)*k:0,
+          width:visibleRule?r.width*k:0,height:visibleRule?r.height*k:0,opacity:visibleRule?Number(c.opacity):0,color:visibleRule?c.backgroundColor:t.color,
+          pt:parseFloat(t.fontSize)*k*72/25.4,boxHeightPt:h.height*k*72/25.4/Math.max(1,lines),trackingPt:(parseFloat(t.letterSpacing)||0)*k*72/25.4,
+          bold:Number(t.fontWeight)>=600,caps:t.textTransform==="uppercase",fontFallback}];
+      });
+    });
     const photo=cvPages[0]?.querySelector('img[alt="Bewerbungsfoto"]')?.parentElement;
     if(photo){const page=cvPages[0].getBoundingClientRect(),r=photo.getBoundingClientRect(),k=210/page.width;
       result.cvPhoto={x:(r.x-page.x)*k,y:(r.y-page.y)*k,w:r.width*k,h:r.height*k};}

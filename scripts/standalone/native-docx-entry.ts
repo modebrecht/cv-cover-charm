@@ -884,7 +884,8 @@ type ContactHeaderBox={x:number;y:number;w:number;h:number;fontSizePt:number;lin
 type CvMeasuredStory={left:number;right:number;top:number;bottom:number;rubrics:{key:string;rows:{index:number;title:string}[]}[]};
 type CvMeasuredFlow={main:CvMeasuredStory|null;side:CvMeasuredStory|null}[];
 type ScaledCitrusField={id:string;text:string;x:number;y:number;w:number;h:number;pt:number;lh:number;bold:boolean;italic:boolean;underline:boolean;color:string;caps:boolean;trackingPt:number;before:number;after:number;lines:number};
-type ContactHeaderWitness=Partial<Record<"cv"|"letter",(ContactHeaderBox|null)[]>> & {cvCitrusFields?:ScaledCitrusField[];cvSeam?:{key:string;index:number;titles:string[];whole?:boolean;heading?:string};sidebarSeam?:{key:string;lastRow:number;lastEnd:number;nextEnd:number};cvFlow?:CvMeasuredFlow;cvPhoto?:{x:number;y:number;w:number;h:number};letterImages?:{id:string;x:number;y:number;w:number;h:number}[]};
+type CvRubricRuleWitness={key:string;text:string;x:number;y:number;width:number;height:number;opacity:number;color:string;pt:number;boxHeightPt:number;trackingPt:number;bold:boolean;caps:boolean;fontFallback?:"Times New Roman"};
+type ContactHeaderWitness=Partial<Record<"cv"|"letter",(ContactHeaderBox|null)[]>> & {cvRubricRules?:CvRubricRuleWitness[];cvCitrusFields?:ScaledCitrusField[];cvSeam?:{key:string;index:number;titles:string[];whole?:boolean;heading?:string};sidebarSeam?:{key:string;lastRow:number;lastEnd:number;nextEnd:number};cvFlow?:CvMeasuredFlow;cvPhoto?:{x:number;y:number;w:number;h:number};letterImages?:{id:string;x:number;y:number;w:number;h:number}[]};
 function customHeaderGeometry(o:ReturnType<typeof normalizeDossierChromeState>["shared"]){
   return !!o.headerDifferentFirstPage||!!o.headerContentOffsetYMm||(o.headerMode==="compact"?![4,12].includes(o.headerGapMm??12):(o.headerGapMm??12)!==12)||(o.headerHeightMm!=null&&o.headerHeightMm!==(o.headerMode==="compact"?4:o.headerTextLayout==="inline"?26:32));
 }
@@ -900,7 +901,7 @@ export function needsStandaloneContactHeaders(project:any):boolean {
   const scaledCitrus=project.cv?.design?.template==="citrus"&&(
     ["bodyScale","headingScale","titleScale"].some(k=>(project.cv.design[k]??1)!==1)||
     ["untertitel","nationalitaet","geburtsort","heimatort"].some(k=>!!project.cv.data?.person?.[k]?.trim()));
-  return scaledCitrus || !!project.letter?.data?.images?.some((i:any)=>["left","right","free"].includes(i.placement)) || !!customAutoSide || !!normalizeDossierPageMarginsState(project.pageMargins).cv || project.cv?.portableState?.continuationTopMarginMm!=null || project.cv?.portableState?.continuationGapMm!=null || (c.sync?customContactHeader(c.shared)||customFooterGeometry(c.shared):customContactHeader(c.cv)||customContactHeader(c.letter)||customFooterGeometry(c.cv)||customFooterGeometry(c.letter));
+  return project.cv?.design?.headingRule!=null || scaledCitrus || !!project.letter?.data?.images?.some((i:any)=>["left","right","free"].includes(i.placement)) || !!customAutoSide || !!normalizeDossierPageMarginsState(project.pageMargins).cv || project.cv?.portableState?.continuationTopMarginMm!=null || project.cv?.portableState?.continuationGapMm!=null || (c.sync?customContactHeader(c.shared)||customFooterGeometry(c.shared):customContactHeader(c.cv)||customContactHeader(c.letter)||customFooterGeometry(c.cv)||customFooterGeometry(c.letter));
 }
 function projectCustomContactHeader(part:DocumentPart,opening:any,witnesses:(ContactHeaderBox|null)[]|undefined,force=false) {
   const o=opening.chrome;
@@ -1247,6 +1248,18 @@ export function needsStandaloneLetterRoleFlow(project:any):boolean {
 }
 export async function renderModernSidebarProbe(project: Parameters<typeof modernSidebarProbeSnapshot>[0],studioRail?:{topMm:number;heightMm:number},part?:DocumentPart["id"],explicitContinuation?:{key?:string;inkTopMm?:number;natural?:true},letterColumns?:{count:number;strings:string[];gapMm:number}[],letterRoleWitness?:LetterRoleWitness,contactHeaderWitness?:ContactHeaderWitness,footerWitness?:FooterWitness,freeWitness?:FreeWitness[]) {
   const issues: string[] = [];
+  // A choice of horizontal line or rubric typography must not disable the
+  // reviewed native body/contact/photo geometry. Keep the user's raw design
+  // untouched; apply their actual heading treatment after the baseline.
+  const requestedRubric=(project.cv as any)?.design;
+  const explicitRule=requestedRubric?.headingRule;
+  const measuredRuleChoice=["full","short","none"].includes(explicitRule)&&!!contactHeaderWitness?.cvRubricRules;
+  const requestedRubricSurface=measuredRuleChoice?supportedAuthoredCv(project):null;
+  if(measuredRuleChoice){
+    const design={...requestedRubric};
+    for(const key of ["headingRule","sectionTitleFontSizePx","sectionTitleColor","sectionTitleBold","sectionTitleItalic","sectionTitleUnderline","sectionTitleMarginBottomPx"])delete design[key];
+    project={...project,cv:{...(project.cv as any),design}};
+  }
   // When the genuine Web page witness shows one sheet, "no header from
   // page 2" must not disturb the already calibrated first-page native flow.
   // Retain a separate empty continuation story for future editing in Word.
@@ -4264,6 +4277,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   // Template calibrations only own defaults. Reapply explicit document-level
   // typography to real editable native runs and paragraphs, after the
   // template-specific projection. Individual semantic overrides still win.
+  const rubricDesign=measuredRuleChoice?requestedRubric:cvDesign;
   for(const paragraph of walkBlocks(cv.blocks)) {
     if(paragraph.kind!=="paragraph"||source.settings.fieldStyles?.[paragraph.id])continue;
     const name=paragraph.id==="cv.person.name",title=paragraph.id==="cv.documentTitle";
@@ -4273,8 +4287,8 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       fontSizePt:cvDesign.docTitleFontSizePx==null?undefined:cvDesign.docTitleFontSizePx*.75,
       color:cvDesign.docTitleColor,bold:cvDesign.docTitleBold,italic:cvDesign.docTitleItalic,underline:cvDesign.docTitleUnderline
     }:{
-      fontSizePt:cvDesign.sectionTitleFontSizePx==null?undefined:cvDesign.sectionTitleFontSizePx*.75,
-      color:cvDesign.sectionTitleColor,bold:cvDesign.sectionTitleBold,italic:cvDesign.sectionTitleItalic,underline:cvDesign.sectionTitleUnderline
+      fontSizePt:rubricDesign.sectionTitleFontSizePx==null?undefined:rubricDesign.sectionTitleFontSizePx*.75,
+      color:rubricDesign.sectionTitleColor,bold:rubricDesign.sectionTitleBold,italic:rubricDesign.sectionTitleItalic,underline:rubricDesign.sectionTitleUnderline
     };
     if(style)for(const run of paragraph.runs) {
       if(style.fontSizePt!==undefined)run.style.sizePt=style.fontSizePt;
@@ -4284,7 +4298,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       if(style.italic!==undefined)run.style.italic=style.italic;
       if(style.underline!==undefined)run.style.underline=style.underline;
     }
-    const gap=title?cvDesign.docTitleMarginBottomPx:heading?cvDesign.sectionTitleMarginBottomPx:undefined;
+    const gap=title?cvDesign.docTitleMarginBottomPx:heading?rubricDesign.sectionTitleMarginBottomPx:undefined;
     if(gap!==undefined)paragraph.afterMm=gap*25.4/96;
     if(title&&source.settings.cvDocumentTitleMarginTopPx!==undefined)paragraph.beforeMm+=Math.max(0,Math.min(100,source.settings.cvDocumentTitleMarginTopPx))*25.4/96;
     if(heading&&source.settings.cvSectionGapMm!==undefined)paragraph.beforeMm=Math.max(0,Math.min(12,source.settings.cvSectionGapMm));
@@ -4835,6 +4849,60 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   }
   if(freeCv)attachStandaloneInteriorFreeElements(model.cv,freeCv.blocks as any,freeWitness??[],freeCv.colors.bg);
   if(freeLetter)attachStandaloneInteriorFreeElements(model.letter,freeLetter.blocks as any,freeWitness??[],freeLetter.colors.bg);
+  // The explicit choice is independent of template default painting. Do this
+  // after native calibration so a stock profile cannot restore an old border.
+  if((!part||part==="cv")&&(explicitRule==="none"||measuredRuleChoice)){
+    const witnesses=contactHeaderWitness?.cvRubricRules??[];
+    const normalized=(v:string)=>v.trim().toLocaleLowerCase("de-CH");
+    const rgb=(v:string)=>{const a=v.match(/\d+(?:\.\d+)?/g);return a&&a.length>=3?a.slice(0,3).map(x=>Math.round(Number(x)).toString(16).padStart(2,"0")).join("").toUpperCase():null;};
+    for(const h of walkBlocks(model.cv.blocks)){
+      if(h.kind!=="paragraph"||h.role!=="heading"||!/^cv[.]section[.].+[.]heading$/.test(h.id))continue;
+      // Removing a visible paragraph border must not remove its previously
+      // calibrated line/paragraph advance as well. Transfer only its actual
+      // physical spacing; the replacement is non-wrapping paint.
+      const borderAdvance=h.bottomRule?h.bottomRule.gapMm+h.bottomRule.heightMm:h.ruleColor?2.5*25.4/72:0;
+      h.afterMm+=borderAdvance;
+      delete h.ruleColor;delete h.bottomRule;delete h.measuredInlineRule;
+      if(h.flowSurface?.variant==="rule")delete h.flowSurface;
+      if(h.flowSurface){
+        delete h.flowSurface.rule;
+        if(requestedRubricSurface&&"verlaufInk" in requestedRubricSurface&&requestedRubricSurface.verlaufInk&&h.flowSurface.gradientFill){
+          const {rubricStart,rubricMid,rubricPaper}=requestedRubricSurface.verlaufInk;
+          h.flowSurface.gradientFill=[{color:nativeHex(rubricStart,"FFFFFF"),offsetPct:0},{color:nativeHex(rubricMid,"FFFFFF"),offsetPct:62},{color:nativeHex(rubricPaper,"FFFFFF"),offsetPct:100}];
+        }
+      }
+      if(h.runs.length!==1||h.list||h.leadingRule)continue;
+      const matches=witnesses.filter(w=>h.id==="cv.section."+(w.key==="kontakt"?"person":w.key)+".heading"&&normalized(w.text)===normalized(h.runs[0].text));
+      if(matches.length!==1)continue;
+      const w=matches[0],color=rgb(w.color);
+      if(!color||![w.x,w.y,w.width,w.height,w.opacity].every(Number.isFinite))continue;
+      // Use the actual authored heading font metrics before adding the
+      // parallel stroke. Preserve the native calibrated paragraph line box.
+      const r=h.runs[0],s=r.style;
+      if(Number.isFinite(w.pt)&&w.pt>=6&&w.pt<=30&&Number.isFinite(w.trackingPt)){
+        const old=s.sizePt;
+        // Auto leading uses font ascent/descent, not just nominal point size.
+        // Preserve that calibrated advance when aligning a stock heading's ink
+        // with its actual Web size or browser fallback. No text is clipped.
+        if(!h.exactLineHeightPt){
+          const ctx=document.createElement("canvas").getContext("2d");
+          let oldHeight=old*h.lineHeight;
+          if(ctx){
+            const font=s.font==="Georgia"&&w.fontFallback==="Times New Roman"?'"Noto Serif", Georgia, serif':`"${s.font.replaceAll('"',"")}", Arial`;
+            ctx.font=`${s.italic?"italic ":""}${s.bold?"bold ":""}${old}pt ${font}`;
+            const m=ctx.measureText("Hgj");
+            if(m.fontBoundingBoxAscent>0&&m.fontBoundingBoxDescent>=0)
+              oldHeight=(m.fontBoundingBoxAscent+m.fontBoundingBoxDescent)*.75*h.lineHeight;
+          }
+          if(requestedRubric?.sectionTitleFontSizePx!==undefined)
+            oldHeight=Math.max(oldHeight,w.boxHeightPt??0);
+          h.minimumLineHeightPt=Math.max(h.minimumLineHeightPt??0,oldHeight);
+        }
+        r.style={...s,sizePt:w.pt,trackingPt:w.trackingPt,bold:source.settings.fieldStyles?.[h.id]?.bold??w.bold,allCaps:w.caps,...(s.font==="Georgia"&&w.fontFallback==="Times New Roman"?{font:w.fontFallback}:{})};
+      }
+      if(explicitRule!=="none"&&w.width>=.5)h.measuredInlineRule={xMm:w.x,yMm:Math.max(0,w.y+(h.beforeMm??0)),widthMm:w.width,heightMm:w.height,color,opacity:w.opacity,standaloneExplicit:true};
+    }
+  }
   // Template-specific calibration must never overwrite an explicit field toggle.
   const fieldStyles=explicitFieldStyles;
   if(Object.keys(fieldStyles).length)for(const target of [model.cv,model.letter]){
@@ -5267,6 +5335,7 @@ export function modernAuthoredCv(project: Parameters<typeof modernSidebarProbeSn
     bodyContact:[bodyPerson.adresse,bodyPerson.plzOrt,bodyPerson.telefon,bodyPerson.email].map(value=>value.trim()).filter(Boolean),
     placements, palette, explicitPaper:design.paperColor, documentColors:{ink:design.colors.cvInk,muted:design.colors.cvMuted,heading:design.colors.cvHeading},railColors, tint, fullRail:frame.id === "column",
     headingStyle:dossierThemeFor("modern").headingStyle,
+    explicitHeadingRule:design.headingRule, headingRule:design.headingRule==="short"?"full":design.headingRule,
     sectionTitle:{sizePx:design.sectionTitleFontSizePx,gapPx:design.sectionTitleMarginBottomPx,
       bold:design.sectionTitleBold,italic:design.sectionTitleItalic,underline:design.sectionTitleUnderline,
       color:design.sectionTitleColor},
@@ -6357,7 +6426,7 @@ export function supportedAuthoredCv(project: Parameters<typeof modernSidebarProb
     chromePages:[chromePage(0),chromePage(1)],
     bodyContact:[body.adresse,body.plzOrt,body.telefon,body.email].map(v=>v.trim()).filter(Boolean),
     personalInfo:cvPersonalInfoLines(p,design),contactVisible:!cv.data.hidden?.kontakt,
-    headingStyle:dossierThemeFor(template).headingStyle,headingRule:template==="glow" && design.headingRule==null ? "none" as const : resolveCvHeadingRule(design),
+    headingStyle:dossierThemeFor(template).headingStyle,explicitHeadingRule:design.headingRule,headingRule:template==="glow" && design.headingRule==null ? "none" as const : resolveCvHeadingRule(design),
     neonInk:template==="neon" ? NEON_INTERIOR.violet : undefined,
     verlaufInk:template==="verlauf" ? {
       title:"#"+compositeTextColor(nativeHex(colors.primary,"111111"),"111827",.56),

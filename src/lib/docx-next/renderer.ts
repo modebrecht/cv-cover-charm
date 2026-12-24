@@ -855,8 +855,13 @@ export async function renderDossierDocx(
         );
       }
       if (block.dateBackdrop) surface = cvDateBackdropRun(block, ++drawingId);
-      if (block.measuredInlineRule)
-        surface = measuredInlineRuleRun(block, indentMm, ++drawingId);
+      if (block.measuredInlineRule) {
+        const rule=block.measuredInlineRule;
+        if(rule.standaloneExplicit && (rule.xMm+rule.widthMm+(block.indentMm??0)+(block.rightIndentMm??0)+indentMm>widthMm+.15))
+          throw Error("DOCX Next explicit rubric rule outside native text track");
+        const drawing=measuredInlineRuleRun(block, indentMm, ++drawingId);
+        surface=rule.standaloneExplicit ? surface+drawing : drawing;
+      }
       return renderParagraph(block, surface, indentMm);
     }
     if (block.kind === "paragraph-frame")

@@ -1710,3 +1710,7 @@ Konkrete fehlende Pflichtfelder, Teilstatus und gespeicherter Zwischenstand; üb
 ### Ein-/Zwei-Seiten-Fit im Lebenslauf (#280, 24.12.2026)
 
 Die drei Main-Aktionen im CV-Menü sind messbare Layoutänderungen, keine gespeicherten Modi. Kandidaten werden mit dem tatsächlichen A4-Paginator ausprobiert; die lesbare, erfolgreiche Einstellung wird atomar übernommen, andernfalls bleibt das Dossier unverändert. Native Word-Rhythmik für kompaktere Modern-Sidebar-Typografie und konservative Seitenreserve geprüft. Freie Rubriken/Masonry bleiben separat. [QA](qa/standalone-cv-page-fit-2026-12-24.md).
+
+### Rubriktitel: explizite horizontale Linie (24.12.2026)
+
+Die Karte Rubriktitel bietet Vorlage, Keine und Ganze Breite; der Reset entfernt die individuelle Auswahl. Kein Standard-Pillendesign, kein führender Strich. 266/266 tatsächlich gerenderte Classic-Linien in 38 Vorlagen, 21/21 weitere Linien in drei individuell gestalteten Fällen inklusive Sidebar. PDF und editierbares DOCX haben dieselbe Seitenzahl, horizontale und relative Linienposition innerhalb 2 mm, kein überlappender Text. Die native Typografie bleibt beim Wechsel Voll/Keine unverändert; die Standardmessung (76 Dossiers) bleibt 100 / 99,97 / 99,97 % bei 2 mm. Individuelle absolute Abstandsabweichungen und Main-Rubriklayout bleiben getrennte offene Punkte. [Abnahme und Messdaten](qa/standalone-cv-rubric-rule-2026-12-24.md).

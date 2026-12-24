@@ -69,7 +69,7 @@ export type Paragraph = {
   /** Measured non-text stroke attached to the paragraph, without modifying
    * the font, line box or editable heading content. */
   measuredInlineRule?: { xMm: number; yMm: number; widthMm: number; heightMm: number; color: string;
-    opacity: number; masonryTrackWidthMm?: number; stockLedgerSideBar?: true; stockEdelDark?: true; pairedForestLeading?: true; pairedStudioLeading?: true };
+    opacity: number; standaloneExplicit?: true; masonryTrackWidthMm?: number; stockLedgerSideBar?: true; stockEdelDark?: true; pairedForestLeading?: true; pairedStudioLeading?: true };
   /** A measured nonsemantic surface following the existing native date cell. */
   dateBackdrop?: { xMm: number; widthMm: number; heightMm: number; radiusMm: number; color: string };
   /** Full-width native paragraph border following a wrapped Sidebar heading. */

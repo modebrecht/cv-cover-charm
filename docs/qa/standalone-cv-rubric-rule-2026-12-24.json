@@ -1,0 +1,1853 @@
+{
+  "baseline": "ae45429321343869e136765a6576ce97e6a04bc6",
+  "scope": "standalone-php",
+  "actualClassic": {
+    "templateCount": 38,
+    "rules": 266,
+    "directVisible": 266,
+    "writerVisible": 266,
+    "noneAbsentBoth": 266,
+    "relative2mm": 266,
+    "absolute2mm": 210,
+    "horizontal2mm": 266,
+    "sameNativeTypography": 266,
+    "maxHorizontalMm": 0.037,
+    "maxRelativeMm": 1.838,
+    "maxAbsoluteMm": 3.904,
+    "cases": [
+      {
+        "template": "brief",
+        "pages": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "rules": 7,
+        "directVisible": 7,
+        "writerVisible": 7,
+        "noneAbsentBoth": 7,
+        "relative2mm": 7,
+        "sameNativeTypography": 7,
+        "absolute2mm": 7,
+        "horizontal2mm": 7,
+        "maxHorizontalMm": 0.016,
+        "maxRelativeMm": 1.427,
+        "maxAbsoluteMm": 1.31,
+        "maxInkOverlapMm": 0
+      },
+      {
+        "template": "citrus",
+        "pages": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "rules": 7,
+        "directVisible": 7,
+        "writerVisible": 7,
+        "noneAbsentBoth": 7,
+        "relative2mm": 7,
+        "sameNativeTypography": 7,
+        "absolute2mm": 3,
+        "horizontal2mm": 7,
+        "maxHorizontalMm": 0.024,
+        "maxRelativeMm": 0.832,
+        "maxAbsoluteMm": 2.437,
+        "maxInkOverlapMm": 0
+      },
+      {
+        "template": "diagonal",
+        "pages": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "rules": 7,
+        "directVisible": 7,
+        "writerVisible": 7,
+        "noneAbsentBoth": 7,
+        "relative2mm": 7,
+        "sameNativeTypography": 7,
+        "absolute2mm": 5,
+        "horizontal2mm": 7,
+        "maxHorizontalMm": 0.027,
+        "maxRelativeMm": 0.94,
+        "maxAbsoluteMm": 3.22,
+        "maxInkOverlapMm": 0
+      },
+      {
+        "template": "edelDark",
+        "pages": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "rules": 7,
+        "directVisible": 7,
+        "writerVisible": 7,
+        "noneAbsentBoth": 7,
+        "relative2mm": 7,
+        "sameNativeTypography": 7,
+        "absolute2mm": 7,
+        "horizontal2mm": 7,
+        "maxHorizontalMm": 0.02,
+        "maxRelativeMm": 0.442,
+        "maxAbsoluteMm": 1.349,
+        "maxInkOverlapMm": 0
+      },
+      {
+        "template": "horizon",
+        "pages": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "rules": 7,
+        "directVisible": 7,
+        "writerVisible": 7,
+        "noneAbsentBoth": 7,
+        "relative2mm": 7,
+        "sameNativeTypography": 7,
+        "absolute2mm": 5,
+        "horizontal2mm": 7,
+        "maxHorizontalMm": 0.027,
+        "maxRelativeMm": 0.728,
+        "maxAbsoluteMm": 2.407,
+        "maxInkOverlapMm": 0
+      },
+      {
+        "template": "human",
+        "pages": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "rules": 7,
+        "directVisible": 7,
+        "writerVisible": 7,
+        "noneAbsentBoth": 7,
+        "relative2mm": 7,
+        "sameNativeTypography": 7,
+        "absolute2mm": 7,
+        "horizontal2mm": 7,
+        "maxHorizontalMm": 0.016,
+        "maxRelativeMm": 0.245,
+        "maxAbsoluteMm": 1.141,
+        "maxInkOverlapMm": 0
+      },
+      {
+        "template": "modern",
+        "pages": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "rules": 7,
+        "directVisible": 7,
+        "writerVisible": 7,
+        "noneAbsentBoth": 7,
+        "relative2mm": 7,
+        "sameNativeTypography": 7,
+        "absolute2mm": 7,
+        "horizontal2mm": 7,
+        "maxHorizontalMm": 0.024,
+        "maxRelativeMm": 0.776,
+        "maxAbsoluteMm": 1.822,
+        "maxInkOverlapMm": 0
+      },
+      {
+        "template": "orbit",
+        "pages": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "rules": 7,
+        "directVisible": 7,
+        "writerVisible": 7,
+        "noneAbsentBoth": 7,
+        "relative2mm": 7,
+        "sameNativeTypography": 7,
+        "absolute2mm": 7,
+        "horizontal2mm": 7,
+        "maxHorizontalMm": 0.024,
+        "maxRelativeMm": 0.428,
+        "maxAbsoluteMm": 1.159,
+        "maxInkOverlapMm": 0
+      },
+      {
+        "template": "serioes",
+        "pages": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "rules": 7,
+        "directVisible": 7,
+        "writerVisible": 7,
+        "noneAbsentBoth": 7,
+        "relative2mm": 7,
+        "sameNativeTypography": 7,
+        "absolute2mm": 7,
+        "horizontal2mm": 7,
+        "maxHorizontalMm": 0.016,
+        "maxRelativeMm": 0.986,
+        "maxAbsoluteMm": 1.174,
+        "maxInkOverlapMm": 0
+      },
+      {
+        "template": "warm2",
+        "pages": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "rules": 7,
+        "directVisible": 7,
+        "writerVisible": 7,
+        "noneAbsentBoth": 7,
+        "relative2mm": 7,
+        "sameNativeTypography": 7,
+        "absolute2mm": 7,
+        "horizontal2mm": 7,
+        "maxHorizontalMm": 0.029,
+        "maxRelativeMm": 0.428,
+        "maxAbsoluteMm": 1.102,
+        "maxInkOverlapMm": 0
+      },
+      {
+        "template": "colorful",
+        "pages": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "rules": 7,
+        "directVisible": 7,
+        "writerVisible": 7,
+        "noneAbsentBoth": 7,
+        "relative2mm": 7,
+        "sameNativeTypography": 7,
+        "absolute2mm": 3,
+        "horizontal2mm": 7,
+        "maxHorizontalMm": 0.024,
+        "maxRelativeMm": 0.373,
+        "maxAbsoluteMm": 3.588,
+        "maxInkOverlapMm": 0
+      },
+      {
+        "template": "cove",
+        "pages": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "rules": 7,
+        "directVisible": 7,
+        "writerVisible": 7,
+        "noneAbsentBoth": 7,
+        "relative2mm": 7,
+        "sameNativeTypography": 7,
+        "absolute2mm": 2,
+        "horizontal2mm": 7,
+        "maxHorizontalMm": 0.024,
+        "maxRelativeMm": 0.154,
+        "maxAbsoluteMm": 3.297,
+        "maxInkOverlapMm": 0
+      },
+      {
+        "template": "edge",
+        "pages": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "rules": 7,
+        "directVisible": 7,
+        "writerVisible": 7,
+        "noneAbsentBoth": 7,
+        "relative2mm": 7,
+        "sameNativeTypography": 7,
+        "absolute2mm": 6,
+        "horizontal2mm": 7,
+        "maxHorizontalMm": 0.027,
+        "maxRelativeMm": 0.373,
+        "maxAbsoluteMm": 2.16,
+        "maxInkOverlapMm": 0
+      },
+      {
+        "template": "gallery",
+        "pages": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "rules": 7,
+        "directVisible": 7,
+        "writerVisible": 7,
+        "noneAbsentBoth": 7,
+        "relative2mm": 7,
+        "sameNativeTypography": 7,
+        "absolute2mm": 4,
+        "horizontal2mm": 7,
+        "maxHorizontalMm": 0.017,
+        "maxRelativeMm": 0.373,
+        "maxAbsoluteMm": 2.689,
+        "maxInkOverlapMm": 0
+      },
+      {
+        "template": "ledger",
+        "pages": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "rules": 7,
+        "directVisible": 7,
+        "writerVisible": 7,
+        "noneAbsentBoth": 7,
+        "relative2mm": 7,
+        "sameNativeTypography": 7,
+        "absolute2mm": 7,
+        "horizontal2mm": 7,
+        "maxHorizontalMm": 0.024,
+        "maxRelativeMm": 0.216,
+        "maxAbsoluteMm": 1.823,
+        "maxInkOverlapMm": 0
+      },
+      {
+        "template": "prism",
+        "pages": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "rules": 7,
+        "directVisible": 7,
+        "writerVisible": 7,
+        "noneAbsentBoth": 7,
+        "relative2mm": 7,
+        "sameNativeTypography": 7,
+        "absolute2mm": 3,
+        "horizontal2mm": 7,
+        "maxHorizontalMm": 0.024,
+        "maxRelativeMm": 0.376,
+        "maxAbsoluteMm": 3.904,
+        "maxInkOverlapMm": 0
+      },
+      {
+        "template": "ribbon",
+        "pages": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "rules": 7,
+        "directVisible": 7,
+        "writerVisible": 7,
+        "noneAbsentBoth": 7,
+        "relative2mm": 7,
+        "sameNativeTypography": 7,
+        "absolute2mm": 2,
+        "horizontal2mm": 7,
+        "maxHorizontalMm": 0.024,
+        "maxRelativeMm": 0.154,
+        "maxAbsoluteMm": 3.297,
+        "maxInkOverlapMm": 0
+      },
+      {
+        "template": "studio3",
+        "pages": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "rules": 7,
+        "directVisible": 7,
+        "writerVisible": 7,
+        "noneAbsentBoth": 7,
+        "relative2mm": 7,
+        "sameNativeTypography": 7,
+        "absolute2mm": 6,
+        "horizontal2mm": 7,
+        "maxHorizontalMm": 0.024,
+        "maxRelativeMm": 0.465,
+        "maxAbsoluteMm": 2.359,
+        "maxInkOverlapMm": 0
+      },
+      {
+        "template": "sunrise",
+        "pages": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "rules": 7,
+        "directVisible": 7,
+        "writerVisible": 7,
+        "noneAbsentBoth": 7,
+        "relative2mm": 7,
+        "sameNativeTypography": 7,
+        "absolute2mm": 4,
+        "horizontal2mm": 7,
+        "maxHorizontalMm": 0.027,
+        "maxRelativeMm": 0.446,
+        "maxAbsoluteMm": 3.033,
+        "maxInkOverlapMm": 0
+      },
+      {
+        "template": "violetPulse",
+        "pages": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "rules": 7,
+        "directVisible": 7,
+        "writerVisible": 7,
+        "noneAbsentBoth": 7,
+        "relative2mm": 7,
+        "sameNativeTypography": 7,
+        "absolute2mm": 6,
+        "horizontal2mm": 7,
+        "maxHorizontalMm": 0.027,
+        "maxRelativeMm": 0.64,
+        "maxAbsoluteMm": 2.088,
+        "maxInkOverlapMm": 0
+      },
+      {
+        "template": "aurora",
+        "pages": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "rules": 7,
+        "directVisible": 7,
+        "writerVisible": 7,
+        "noneAbsentBoth": 7,
+        "relative2mm": 7,
+        "sameNativeTypography": 7,
+        "absolute2mm": 7,
+        "horizontal2mm": 7,
+        "maxHorizontalMm": 0.024,
+        "maxRelativeMm": 0.428,
+        "maxAbsoluteMm": 1.925,
+        "maxInkOverlapMm": 0
+      },
+      {
+        "template": "forestFlow",
+        "pages": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "rules": 7,
+        "directVisible": 7,
+        "writerVisible": 7,
+        "noneAbsentBoth": 7,
+        "relative2mm": 7,
+        "sameNativeTypography": 7,
+        "absolute2mm": 4,
+        "horizontal2mm": 7,
+        "maxHorizontalMm": 0.027,
+        "maxRelativeMm": 0.37,
+        "maxAbsoluteMm": 3.21,
+        "maxInkOverlapMm": 0
+      },
+      {
+        "template": "glow",
+        "pages": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "rules": 7,
+        "directVisible": 7,
+        "writerVisible": 7,
+        "noneAbsentBoth": 7,
+        "relative2mm": 7,
+        "sameNativeTypography": 7,
+        "absolute2mm": 2,
+        "horizontal2mm": 7,
+        "maxHorizontalMm": 0.027,
+        "maxRelativeMm": 1.045,
+        "maxAbsoluteMm": 2.873,
+        "maxInkOverlapMm": 0
+      },
+      {
+        "template": "monoLuxe",
+        "pages": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "rules": 7,
+        "directVisible": 7,
+        "writerVisible": 7,
+        "noneAbsentBoth": 7,
+        "relative2mm": 7,
+        "sameNativeTypography": 7,
+        "absolute2mm": 7,
+        "horizontal2mm": 7,
+        "maxHorizontalMm": 0.014,
+        "maxRelativeMm": 0.938,
+        "maxAbsoluteMm": 1.646,
+        "maxInkOverlapMm": 0
+      },
+      {
+        "template": "neon",
+        "pages": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "rules": 7,
+        "directVisible": 7,
+        "writerVisible": 7,
+        "noneAbsentBoth": 7,
+        "relative2mm": 7,
+        "sameNativeTypography": 7,
+        "absolute2mm": 6,
+        "horizontal2mm": 7,
+        "maxHorizontalMm": 0.024,
+        "maxRelativeMm": 0.793,
+        "maxAbsoluteMm": 2.034,
+        "maxInkOverlapMm": 0
+      },
+      {
+        "template": "studio2",
+        "pages": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "rules": 7,
+        "directVisible": 7,
+        "writerVisible": 7,
+        "noneAbsentBoth": 7,
+        "relative2mm": 7,
+        "sameNativeTypography": 7,
+        "absolute2mm": 5,
+        "horizontal2mm": 7,
+        "maxHorizontalMm": 0.021,
+        "maxRelativeMm": 0.465,
+        "maxAbsoluteMm": 2.446,
+        "maxInkOverlapMm": 0
+      },
+      {
+        "template": "terracotta",
+        "pages": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "rules": 7,
+        "directVisible": 7,
+        "writerVisible": 7,
+        "noneAbsentBoth": 7,
+        "relative2mm": 7,
+        "sameNativeTypography": 7,
+        "absolute2mm": 5,
+        "horizontal2mm": 7,
+        "maxHorizontalMm": 0.028,
+        "maxRelativeMm": 0.356,
+        "maxAbsoluteMm": 2.785,
+        "maxInkOverlapMm": 0
+      },
+      {
+        "template": "verlauf",
+        "pages": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "rules": 7,
+        "directVisible": 7,
+        "writerVisible": 7,
+        "noneAbsentBoth": 7,
+        "relative2mm": 7,
+        "sameNativeTypography": 7,
+        "absolute2mm": 6,
+        "horizontal2mm": 7,
+        "maxHorizontalMm": 0.011,
+        "maxRelativeMm": 1.838,
+        "maxAbsoluteMm": 2.539,
+        "maxInkOverlapMm": 0
+      },
+      {
+        "template": "verlauf2",
+        "pages": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "rules": 7,
+        "directVisible": 7,
+        "writerVisible": 7,
+        "noneAbsentBoth": 7,
+        "relative2mm": 7,
+        "sameNativeTypography": 7,
+        "absolute2mm": 7,
+        "horizontal2mm": 7,
+        "maxHorizontalMm": 0.027,
+        "maxRelativeMm": 0.494,
+        "maxAbsoluteMm": 1.068,
+        "maxInkOverlapMm": 0
+      },
+      {
+        "template": "verlauf3",
+        "pages": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "rules": 7,
+        "directVisible": 7,
+        "writerVisible": 7,
+        "noneAbsentBoth": 7,
+        "relative2mm": 7,
+        "sameNativeTypography": 7,
+        "absolute2mm": 7,
+        "horizontal2mm": 7,
+        "maxHorizontalMm": 0.027,
+        "maxRelativeMm": 0.494,
+        "maxAbsoluteMm": 1.068,
+        "maxInkOverlapMm": 0
+      },
+      {
+        "template": "blockig",
+        "pages": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "rules": 7,
+        "directVisible": 7,
+        "writerVisible": 7,
+        "noneAbsentBoth": 7,
+        "relative2mm": 7,
+        "sameNativeTypography": 7,
+        "absolute2mm": 7,
+        "horizontal2mm": 7,
+        "maxHorizontalMm": 0.024,
+        "maxRelativeMm": 0.887,
+        "maxAbsoluteMm": 1.831,
+        "maxInkOverlapMm": 0
+      },
+      {
+        "template": "edel",
+        "pages": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "rules": 7,
+        "directVisible": 7,
+        "writerVisible": 7,
+        "noneAbsentBoth": 7,
+        "relative2mm": 7,
+        "sameNativeTypography": 7,
+        "absolute2mm": 7,
+        "horizontal2mm": 7,
+        "maxHorizontalMm": 0.037,
+        "maxRelativeMm": 0.33,
+        "maxAbsoluteMm": 0.656,
+        "maxInkOverlapMm": 0
+      },
+      {
+        "template": "freundlich",
+        "pages": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "rules": 7,
+        "directVisible": 7,
+        "writerVisible": 7,
+        "noneAbsentBoth": 7,
+        "relative2mm": 7,
+        "sameNativeTypography": 7,
+        "absolute2mm": 6,
+        "horizontal2mm": 7,
+        "maxHorizontalMm": 0.016,
+        "maxRelativeMm": 0.979,
+        "maxAbsoluteMm": 2.1,
+        "maxInkOverlapMm": 0
+      },
+      {
+        "template": "klassisch",
+        "pages": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "rules": 7,
+        "directVisible": 7,
+        "writerVisible": 7,
+        "noneAbsentBoth": 7,
+        "relative2mm": 7,
+        "sameNativeTypography": 7,
+        "absolute2mm": 2,
+        "horizontal2mm": 7,
+        "maxHorizontalMm": 0.017,
+        "maxRelativeMm": 0.787,
+        "maxAbsoluteMm": 3.541,
+        "maxInkOverlapMm": 0
+      },
+      {
+        "template": "pastell",
+        "pages": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "rules": 7,
+        "directVisible": 7,
+        "writerVisible": 7,
+        "noneAbsentBoth": 7,
+        "relative2mm": 7,
+        "sameNativeTypography": 7,
+        "absolute2mm": 7,
+        "horizontal2mm": 7,
+        "maxHorizontalMm": 0.037,
+        "maxRelativeMm": 0.302,
+        "maxAbsoluteMm": 0.666,
+        "maxInkOverlapMm": 0
+      },
+      {
+        "template": "sonne",
+        "pages": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "rules": 7,
+        "directVisible": 7,
+        "writerVisible": 7,
+        "noneAbsentBoth": 7,
+        "relative2mm": 7,
+        "sameNativeTypography": 7,
+        "absolute2mm": 7,
+        "horizontal2mm": 7,
+        "maxHorizontalMm": 0.024,
+        "maxRelativeMm": 0.988,
+        "maxAbsoluteMm": 1.964,
+        "maxInkOverlapMm": 0
+      },
+      {
+        "template": "studio",
+        "pages": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "rules": 7,
+        "directVisible": 7,
+        "writerVisible": 7,
+        "noneAbsentBoth": 7,
+        "relative2mm": 7,
+        "sameNativeTypography": 7,
+        "absolute2mm": 7,
+        "horizontal2mm": 7,
+        "maxHorizontalMm": 0.024,
+        "maxRelativeMm": 0.335,
+        "maxAbsoluteMm": 1.86,
+        "maxInkOverlapMm": 0
+      },
+      {
+        "template": "welle",
+        "pages": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "rules": 7,
+        "directVisible": 7,
+        "writerVisible": 7,
+        "noneAbsentBoth": 7,
+        "relative2mm": 7,
+        "sameNativeTypography": 7,
+        "absolute2mm": 6,
+        "horizontal2mm": 7,
+        "maxHorizontalMm": 0.024,
+        "maxRelativeMm": 0.781,
+        "maxAbsoluteMm": 2.066,
+        "maxInkOverlapMm": 0
+      }
+    ]
+  },
+  "responsiveCustom": {
+    "templateCount": 3,
+    "rules": 21,
+    "directVisible": 21,
+    "writerVisible": 21,
+    "noneAbsentBoth": 21,
+    "relative2mm": 21,
+    "absolute2mm": 15,
+    "horizontal2mm": 21,
+    "sameNativeTypography": 21,
+    "maxHorizontalMm": 0.024,
+    "maxRelativeMm": 1.067,
+    "maxAbsoluteMm": 6.707,
+    "cases": [
+      {
+        "template": "citrus",
+        "pages": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "rules": 7,
+        "directVisible": 7,
+        "writerVisible": 7,
+        "noneAbsentBoth": 7,
+        "relative2mm": 7,
+        "sameNativeTypography": 7,
+        "absolute2mm": 2,
+        "horizontal2mm": 7,
+        "maxHorizontalMm": 0.024,
+        "maxRelativeMm": 0.485,
+        "maxAbsoluteMm": 6.707,
+        "maxInkOverlapMm": 0
+      },
+      {
+        "template": "modern",
+        "pages": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "rules": 7,
+        "directVisible": 7,
+        "writerVisible": 7,
+        "noneAbsentBoth": 7,
+        "relative2mm": 7,
+        "sameNativeTypography": 7,
+        "absolute2mm": 7,
+        "horizontal2mm": 7,
+        "maxHorizontalMm": 0.024,
+        "maxRelativeMm": 1.067,
+        "maxAbsoluteMm": 1.843,
+        "maxInkOverlapMm": 0
+      },
+      {
+        "template": "studio3",
+        "pages": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "rules": 7,
+        "directVisible": 7,
+        "writerVisible": 7,
+        "noneAbsentBoth": 7,
+        "relative2mm": 7,
+        "sameNativeTypography": 7,
+        "absolute2mm": 6,
+        "horizontal2mm": 7,
+        "maxHorizontalMm": 0.024,
+        "maxRelativeMm": 0.459,
+        "maxAbsoluteMm": 2.073,
+        "maxInkOverlapMm": 0
+      }
+    ]
+  },
+  "standardTriads": {
+    "compact": {
+      "denominator": 1938,
+      "samePageDossiers": 38,
+      "web_pdf": 1938,
+      "web_docx": 1938,
+      "pdf_docx": 1938,
+      "unchangedByTemplate": true,
+      "cases": [
+        {
+          "template": "aurora",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "blockig",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "brief",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "citrus",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "colorful",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "cove",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "diagonal",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "edel",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "edelDark",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "edge",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "forestFlow",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "freundlich",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "gallery",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "glow",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "horizon",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "human",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "klassisch",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "ledger",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "modern",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "monoLuxe",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "neon",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "orbit",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "pastell",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "prism",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "ribbon",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "serioes",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "sonne",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "studio",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "studio2",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "studio3",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "sunrise",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "terracotta",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "verlauf",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "verlauf2",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "verlauf3",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "violetPulse",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "warm2",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "welle",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        }
+      ],
+      "outliers": []
+    },
+    "contact": {
+      "denominator": 1938,
+      "samePageDossiers": 38,
+      "web_pdf": 1938,
+      "web_docx": 1937,
+      "pdf_docx": 1937,
+      "unchangedByTemplate": true,
+      "cases": [
+        {
+          "template": "aurora",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "blockig",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "brief",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "citrus",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "colorful",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "cove",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "diagonal",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "edel",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "edelDark",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "edge",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "forestFlow",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "freundlich",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "gallery",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "glow",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "horizon",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "human",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "klassisch",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "ledger",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "modern",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "monoLuxe",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 50,
+          "pdf_docx": 50
+        },
+        {
+          "template": "neon",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "orbit",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "pastell",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "prism",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "ribbon",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "serioes",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "sonne",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "studio",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "studio2",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "studio3",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "sunrise",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "terracotta",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "verlauf",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "verlauf2",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "verlauf3",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "violetPulse",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "warm2",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        },
+        {
+          "template": "welle",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "web_pdf": 51,
+          "web_docx": 51,
+          "pdf_docx": 51
+        }
+      ],
+      "outliers": [
+        {
+          "template": "monoLuxe",
+          "part": "cv",
+          "label": "Schnupperlehre Informatik",
+          "web_pdf": 0.0,
+          "web_docx": 2.124,
+          "pdf_docx": 2.124
+        }
+      ]
+    }
+  },
+  "unitTests": 45,
+  "controlsScrollChecks": 90,
+  "templateScrollChecks": 18,
+  "actualWordDesktop": "not tested",
+  "actualIPad": "not tested"
+}
