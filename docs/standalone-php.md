@@ -1794,3 +1794,13 @@ Seitenspalte, inklusive gespiegelter Breiten und tatsächlicher Seitenübergäng
 je 1'173/1'173 Textpositionen bei 2 mm. Nicht unterstütztes Sidebar-Masonry bleibt
 gespeichert und wird nicht stillschweigend als Reihen-Layout exportiert.
 Freie und kompakte Sidebar-Spezialplatzierungen bleiben in #280 offen.
+
+### Brief: importierter Modern-/Executive-Sidebar (24.12.2026)
+
+Brief übernimmt explizit gespeicherte Modern-/Executive-Aufbauten
+einschliesslich Sidebar-Breite, Spiegelung und Halbbreiten, ohne den
+Standard-Classic-Aufbau zu verändern oder die Layout-ID umzuschreiben.
+[Abnahme](qa/standalone-brief-sidebar-import-2026-12-24.md): zwölf
+Dossiers und 612/612 Positionen in jedem der drei 2-mm-Vergleiche,
+inklusive elf Praktika über zwei CV-Seiten. Weitere importierte Sidebar-
+Vorlagen und kombinierte Spezialpositionierungen sind in #280 offen.

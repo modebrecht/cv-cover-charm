@@ -37,7 +37,7 @@ function applyCitrusRail(group,rail) {
 function cvGroup(title,lines,key,dated,cv,sidebar=false,sideBySide=false,fieldIds=[],sidebarHalf=false) {
   const gallery=["gallery","edge","colorful"].includes(cv.template);
   const legacy=cv.variant&&cv.variant!=="classic";
-  const density=cv.template==="edelDark" || legacy&&["studio3","diagonal"].includes(cv.template) ? 1 : legacy&&["forestFlow","monoLuxe","horizon","violetPulse","brief","glow"].includes(cv.template) ? .995 : gallery || cv.template==="blockig" || ["verlauf2","verlauf3"].includes(cv.template) ? .995 : mainDensity;
+  const density=cv.mainDensity??(cv.template==="edelDark" || legacy&&["studio3","diagonal"].includes(cv.template) ? 1 : legacy&&["forestFlow","monoLuxe","horizon","violetPulse","brief","glow"].includes(cv.template) ? .995 : gallery || cv.template==="blockig" || ["verlauf2","verlauf3"].includes(cv.template) ? .995 : mainDensity);
   const block = node("div","paper-rubric");
   block.dataset.cvSection = key;
   if (title) {
@@ -60,6 +60,7 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false,sideBySide=false,fieldId
       marginBottom:Number.isFinite(custom.gapPx)
         ? px(Math.max(0,Math.min(100,custom.gapPx))*d) : mm(citrus ? .27 : (gallery ? .5 : .6)*d),
     });
+    if(cv.sideHobbyGapMm&&sidebar&&key==="hobbys")heading.style.marginBottom=mm(.6+cv.sideHobbyGapMm);
     if (["studio3","studio2"].includes(cv.template)) Object.assign(heading.style,{
       ...(Number.isFinite(custom.sizePx) ? {} : {fontSize:pt(10.5*cv.headingScale)}),
       color:custom.color ?? (cv.template==="studio2" ? "#202a3b" : "#1f625c"),fontWeight:custom.bold===undefined ? 760 : custom.bold ? 700 : 400,
@@ -180,6 +181,7 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false,sideBySide=false,fieldId
       }
     } else if (fields) {
       group.classList.add("cv-authored-dated");
+      if(cv.mainDensity!=null&&!standaloneClassicCv(cv.template,cv.layout)){applyCitrusRail(group,{label:23*density,gap:4*density});group.style.marginBottom=mm(.8*density);}
       if (standaloneClassicCv(cv.template,cv.layout)) applyCitrusRail(group,["edelDark","blockig","diagonal","studio3","studio2","forestFlow","glow","verlauf2","verlauf3"].includes(cv.template) ? {label:27,gap:5} : citrusDateRailMm);
       const body=node("div","cv-authored-entry-body");
       const date=node("p","paper-line",fields.date);
@@ -193,6 +195,7 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false,sideBySide=false,fieldId
         if (role==="place") field.style.color=cv.palette.muted;
         body.append(field);
       }
+      if(cv.mainDensity!=null&&!standaloneClassicCv(cv.template,cv.layout)){date.style.paddingTop=mm(.45*density);for(const e of body.children){if(e.dataset.cvEntry==="place")e.style.marginTop=mm(.35*density);if(e.dataset.cvEntry==="description")e.style.marginTop=mm(.75*density);}}
       group.append(date,body);
     } else if (standaloneClassicCv(cv.template,cv.layout) && key==="sprachen") {
       group.classList.add("citrus-cv-language");
@@ -297,6 +300,8 @@ function photoElement(photo) {
 }
 export function paintAuthoredCv(page,data,cv) {
   page.classList.add("paper-cv-authored");
+  if(cv.layout)page.dataset.cvLayout=cv.layout;
+  const density=cv.mainDensity??mainDensity;
   page.dataset.cvSide = cv.geometry.side;
   page.dataset.cvContinuation = JSON.stringify(cv.continuationGeometry);
   // Keep the alternate chrome in inert markup until a PDF page actually needs it.
@@ -341,20 +346,20 @@ export function paintAuthoredCv(page,data,cv) {
   }
   if (data.title && cv.docTitle.visible) {
     const title = node("h2","paper-title",data.title);
-    Object.assign(title.style,{fontSize:px(cv.docTitle.sizePx*mainDensity),lineHeight:1.5,
+    Object.assign(title.style,{fontSize:px(cv.docTitle.sizePx*density),lineHeight:1.5,
       letterSpacing:".16em",textTransform:"uppercase",fontWeight:cv.docTitle.bold?"700":"400",
       fontStyle:cv.docTitle.italic?"italic":"normal",textDecoration:cv.docTitle.underline?"underline":"none",
-      color:cv.docTitle.color ?? cv.palette.muted,marginBottom:px(cv.docTitle.gapPx*mainDensity)});
+      color:cv.docTitle.color ?? cv.palette.muted,marginBottom:px(cv.docTitle.gapPx*density)});
     if(!cv.explicitDocTitle?.color&&(cv.documentColors?.muted||cv.explicitPaper))title.style.setProperty("color",cv.palette.muted,"important");
     applyExplicitTypography(title,cv.explicitDocTitle,cv.fonts);
     styleField(title,"cv.documentTitle",cv.fieldStyles);main.append(title);
   }
   if (data.name) {
     const name = node("p","paper-name",data.name);
-    Object.assign(name.style,{fontSize:pt(cv.namePt*mainDensity),lineHeight:1,letterSpacing:"-.025em",
-      fontWeight:cv.nameStyle?.bold===undefined?"760":cv.nameStyle.bold?"700":"400",
+    Object.assign(name.style,{fontSize:pt(cv.namePt*density),lineHeight:cv.typography?.nameLineHeight??1,letterSpacing:cv.typography?`${cv.typography.nameTrackingEm}em`:"-.025em",
+      fontWeight:cv.nameStyle?.bold===undefined?String(cv.typography?.nameWeight??760):cv.nameStyle.bold?"700":"400",
       fontStyle:cv.nameStyle?.italic?"italic":"normal",
-      textDecoration:cv.nameStyle?.underline?"underline":"none",marginBottom:mm(data.subtitle?0:3.3*mainDensity)});
+      textDecoration:cv.nameStyle?.underline?"underline":"none",marginBottom:mm(data.subtitle?0:3.3*density)});
     if(!cv.nameStyle?.color&&(cv.documentColors?.ink||cv.explicitPaper))name.style.setProperty("color",cv.palette.ink,"important");
     applyExplicitTypography(name,{...cv.nameStyle,sizePt:cv.nameStyle?.fontSizePt},cv.fonts);
     styleField(name,"cv.person.name",cv.fieldStyles);styleFieldRuns(name,data.nameFields??[],cv.fieldStyles);main.append(name);
@@ -378,7 +383,7 @@ export function paintAuthoredCv(page,data,cv) {
       }
       delete group.dataset.cvStartPage;group.dataset.cvSectionWidth="half";
       group.style.gridColumn=String(pair.children.length+1);
-      if(story===main)for(const row of group.querySelectorAll(".cv-authored-dated,.citrus-cv-language"))row.style.gridTemplateColumns=mm(20*mainDensity)+" minmax(0,1fr)";
+      if(story===main)for(const row of group.querySelectorAll(".cv-authored-dated,.citrus-cv-language"))row.style.gridTemplateColumns=mm(20*density)+" minmax(0,1fr)";
       // Main allows a one-glyph optical overhang into the empty side-lane gap.
       // Preserve readable language names/levels rather than break a nearly
       // fitting word into two lines; the adjoining lane still has 1.3 mm gap.

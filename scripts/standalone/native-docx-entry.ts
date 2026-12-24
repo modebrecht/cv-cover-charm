@@ -910,7 +910,8 @@ function hasCustomSidebarLayout(project:any):boolean{
 export function needsStandaloneContactHeaders(project:any):boolean {
   const c=standaloneChromeState(project);
   const raw=project.cv?.portableState;
-  const customAutoSide=hasCustomSidebarLayout(project)||raw?.photoPlacement?.mode==="right"||raw?.photoPlacement?.mode==="left"||raw?.infoPosition==="mirrored"||raw?.mirrored===true;
+  const portableImported=project.cv?.design?.template!=="modern"&&["modern","executive"].includes(raw?.layout)&&!standaloneClassicCv(project.cv.design.template,raw?.layout);
+  const customAutoSide=portableImported||hasCustomSidebarLayout(project)||raw?.photoPlacement?.mode==="right"||raw?.photoPlacement?.mode==="left"||raw?.infoPosition==="mirrored"||raw?.mirrored===true;
   const scaledCitrus=project.cv?.design?.template==="citrus"&&(
     ["bodyScale","headingScale","titleScale"].some(k=>(project.cv.design[k]??1)!==1)||
     ["untertitel","nationalitaet","geburtsort","heimatort"].some(k=>!!project.cv.data?.person?.[k]?.trim()));
@@ -2180,7 +2181,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   }
   const mixed = new Set([source.cover.template,source.letter.design.template,source.cv.design.template]).size > 1;
   const authored = modernAuthoredCv(project);
-  const profiledClassicSurface=(source.cv.design.template!=="modern" || source.settings.cvLayout==="classic") && ["modern","serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3","klassisch","freundlich","edel","edelDark","blockig","welle","pastell","sonne","studio"].includes(source.cv.design.template) ? supportedAuthoredCv(project) : null;
+  const profiledClassicSurface=!authored?.template&&(source.cv.design.template!=="modern" || source.settings.cvLayout==="classic") && ["modern","serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3","klassisch","freundlich","edel","edelDark","blockig","welle","pastell","sonne","studio"].includes(source.cv.design.template) ? supportedAuthoredCv(project) : null;
   const geometry = authored?.geometry;
   const data = source.cv.data;
   const ordinaryFlow = cvSectionOrder(data).every(key => {
@@ -2224,7 +2225,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     ...(sharedLetter ? {letterFlowComposition:"source-lines-with-recipient-guard" as const} : {}),
   };
   const model = await (async () => {
-    if (mixed || compactModernSidebar || standaloneClassicCv(source.cv.design.template,source.settings.cvLayout)) {
+    if (mixed || compactModernSidebar || standaloneClassicCv(source.cv.design.template,source.settings.cvLayout) || authored&&source.cv.design.template!=="modern") {
       // Main composes each mixed dossier part natively. Reuse the Modern
       // cover/CV options and apply the same CV spacing below.
       const authoredCover=(input:typeof source, metrics:Awaited<ReturnType<typeof measureSupportedNativeCover>>)=>buildDossierDocModel(input,{
@@ -2495,7 +2496,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
             headerShowAddress:false,headerShowPhone:false,headerShowEmail:false,
           }} : source.settings.chrome;
       const cv=buildDossierDocModel({...source,settings:{...source.settings,chrome:cvChrome}},{exportPart:"cv",
-        ...(source.cv.design.template==="brief" ? {
+        ...(source.cv.design.template==="brief"&&source.settings.cvLayout==="classic" ? {
           cvContentComposition:"reading-rows" as const,
           cvReadingRhythm:"brief-preview" as const,
           cvContactComposition:"compact-grid" as const,
@@ -2725,7 +2726,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     }
   }
   const cv = model.cv;
-  const plainCv=source.cv.design.template==="brief" ? supportedAuthoredCv(project) : profiledClassicSurface;
+  const plainCv=source.cv.design.template==="brief"&&source.settings.cvLayout==="classic" ? supportedAuthoredCv(project) : profiledClassicSurface;
   let briefRubricRules=false;
   if (plainCv?.template==="brief" || plainCv?.template==="modern" || plainCv?.template==="serioes" || plainCv?.template==="human" || plainCv?.template==="warm2" || plainCv?.template==="horizon" || plainCv?.template==="orbit" || plainCv?.template==="diagonal" || plainCv?.template==="violetPulse" || plainCv?.template==="ribbon" || plainCv?.template==="cove" || plainCv?.template==="sunrise" || plainCv?.template==="ledger" || plainCv?.template==="prism" || plainCv?.template==="gallery" || plainCv?.template==="edge" || plainCv?.template==="colorful" || plainCv?.template==="studio3" || plainCv?.template==="studio2" || plainCv?.template==="forestFlow" || plainCv?.template==="aurora" || plainCv?.template==="monoLuxe" || plainCv?.template==="glow" || plainCv?.template==="terracotta" || plainCv?.template==="neon" || plainCv?.template==="verlauf" || plainCv?.template==="verlauf2" || plainCv?.template==="verlauf3" || plainCv?.template==="klassisch" || plainCv?.template==="freundlich" || plainCv?.template==="edel" || plainCv?.template==="edelDark" || plainCv?.template==="blockig" || plainCv?.template==="welle" || plainCv?.template==="pastell" || plainCv?.template==="sonne" || plainCv?.template==="studio") {
     const opening=plainCv.chromePages[0];
@@ -4247,6 +4248,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     });
     cv.footer=footer;if(firstFooter)cv.firstFooter=firstFooter;
     cv.page.footerDistanceMm=0;
+    if(authored.template&&[...cv.header,...(cv.firstHeader??[])].every(p=>p.runs.every(r=>!r.text.trim())))cv.page.headerDistanceMm=0;
     if(opening.geometry.effectiveHeaderMode==="compact") {
       // The sidebar owns a full-width body, but footer identity follows the
       // Web content inset rather than the zero left margin of the rail.
@@ -4276,7 +4278,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
           const oldRule=row.bottomRule;
           // Preserve the already-accepted contact flow when removing its
           // decorative border. The old paragraph reserve was 0.88mm.
-          if(contact && (oldRule || row.ruleColor))row.afterMm+=oldRule ? oldRule.heightMm+oldRule.gapMm : .88;
+          if(contact && !authored.template && (oldRule || row.ruleColor))row.afterMm+=oldRule ? oldRule.heightMm+oldRule.gapMm : .88;
           delete row.bottomRule; delete row.ruleColor; delete row.leadingRule;
           for(const run of row.runs)run.style={...run.style,allCaps:true,bold:true,
             trackingPt:run.style.sizePt*authored.headingStyle.trackingEm,
@@ -5371,7 +5373,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   if(contactHeaderWitness){
     const opening=chromeOpening;
     if((!part||part==="cv")&&opening){
-      projectCustomContactHeader(model.cv,opening,contactHeaderWitness.cv,projectCvFlow||citrusMeasured);
+      projectCustomContactHeader(model.cv,opening,contactHeaderWitness.cv,projectCvFlow||citrusMeasured||!!authored?.template);
       if(citrusMeasured&&contactHeaderWitness.cv?.[0]){
         const h=contactHeaderWitness.cv[0];
         for(const rows of new Set([model.cv.header,model.cv.firstHeader??[]]))for(const p of rows){
@@ -5788,7 +5790,11 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       }
     }
   }
-  const customSidebar=hasCustomSidebarLayout(project)||measuredSidebarHalf;
+  const portableSidebarFlow=authored?.template&&model.cv.layout.mode==="sidebar"&&!measuredSidebarHalf&&(!part||part==="cv")?contactHeaderWitness?.cvFlow:undefined;
+  if(portableSidebarFlow&&portableSidebarFlow.length>1&&!model.cv.blocks.some(b=>b.kind==="page-break"&&b.continuationMargin)){
+    footerMeasured=projectMeasuredCvMargins(model.cv,portableSidebarFlow)||footerMeasured;
+  }
+  const customSidebar=hasCustomSidebarLayout(project)||measuredSidebarHalf||!!(authored?.template&&model.cv.layout.mode==="sidebar");
   if(customSidebar&&(explicitRule==null||measuredSidebarHalf)&&(!part||part==="cv")&&contactHeaderWitness?.cvFlow?.length)projectMeasuredCustomSidebar(model.cv,contactHeaderWitness.cvFlow,explicitRule!=null);
   // Template-specific calibration must never overwrite an explicit field toggle.
   const fieldStyles=explicitFieldStyles;
@@ -6144,31 +6150,32 @@ export function modernAuthoredCover(raw: unknown) {
 export function modernAuthoredCv(project: Parameters<typeof modernSidebarProbeSnapshot>[0] | null) {
   if (!project) return null;
   const cv = cvPdfDocumentFromSaved(project.cv);
-  if (cv?.design.template !== "modern") return null;
+  if (!cv||!["modern","brief"].includes(cv.design.template)) return null;
+  const template=cv.design.template;
   const state = (project.cv as {portableState?:PortableCvState}).portableState;
-  const layout = state?.layout ?? defaultCvLayoutForTemplate("modern");
+  const layout = state?.layout ?? defaultCvLayoutForTemplate(template);
   if (layout !== "modern" && layout !== "executive") return null;
   if(Object.values(cv.data.sectionLayouts??{}).some(v=>v?.positioning==="free"))return null;
   const mirrored = state?.infoPosition === "mirrored" ||
     (state?.infoPosition === undefined && state?.mirrored === true);
   const side = mirrored ? "right" : "left";
-  const frame = cvFrameFor("modern");
+  const frame = cvFrameFor(template);
   const {options:chrome,contact,content:chromeContent} = resolveDossierChromeSnapshot({
     cv, cover:coverPdfDocumentFromSaved(project.cover), letter:letterPdfDocumentFromSaved(project.letter),
   },normalizeDossierChromeState(project.chrome ?? dossierChromeStateFromLegacyLetter(project.letter))).cv;
   const savedMargins = normalizeDossierPageMarginsState(project.pageMargins);
-  const design = {...cv.design,colors:dossierInteriorColors("modern",cv.design.colors)};
+  const design = {...cv.design,colors:dossierInteriorColors(template,cv.design.colors)};
   const p = cv.data.person;
   const person = cvSectionLayout(cv.data,"person");
   const custom = cvSectionOrder(cv.data)[0] !== "person" ||
     person.page !== 1 || person.width !== "full" || person.positioning !== "flow" || person.packing !== "rows";
   const place = normalizeCvPhotoPlacement(state?.photoPlacement);
-  const position = resolveCvPhotoPosition(place,{template:"modern",layout:"modern",legacyMirrored:mirrored});
+  const position = resolveCvPhotoPosition(place,{template,layout:"modern",legacyMirrored:mirrored});
   const sidebarPhoto = !!p.foto && !custom && position === side;
   const shape = normalizeDossierPhotoStyle(state?.photoStyle);
   const sidebar = sidebarPlan(cv.data);
   const palette = resolveCvPalette(design);
-  const tint = cvVisualPolicy("modern","modern",design.bgOpacity).sidebarTint;
+  const tint = cvVisualPolicy(template,"modern",design.bgOpacity).sidebarTint;
   const area = design.colors.primary || design.colors.accent || palette.accent;
   const railColors = frame.id === "column" ? onColorRoles(area,design.colors.accent) :
     {...palette,bg:palette.paper};
@@ -6183,11 +6190,11 @@ export function modernAuthoredCv(project: Parameters<typeof modernSidebarProbeSn
   for (const key of ["name","address","place","phone","email"] as const) {
     if (localContact[key]) cvContact[key]=localContact[key];
   }
-  const defaults=dossierChromePaletteDefaults("modern",design.colors);
+  const defaults=dossierChromePaletteDefaults(template,design.colors);
   const header=chrome.headerBackgroundColor ?? (chrome.headerMode==="contact" ? (chrome.resolvedPalette?.colors ?? design.colors).primary ?? defaults.header : defaults.header);
   const footer=chrome.footerBackgroundColor ?? defaults.footer;
   const chromePage=(index:number)=>({
-    chrome,contact:cvContact,chromeContent,header,footer,fonts:FONT_STACKS,palette,design:{template:"modern"},fieldStyles:standaloneFieldStyles(project,"cv"),scope:"cv",footerInsetLeft:savedMargins.cv?.left??24,footerInsetRight:savedMargins.cv?.right??23,
+    chrome,contact:cvContact,chromeContent,header,footer,fonts:FONT_STACKS,palette,design:{template},fieldStyles:standaloneFieldStyles(project,"cv"),scope:"cv",footerInsetLeft:savedMargins.cv?.left??24,footerInsetRight:savedMargins.cv?.right??23,
     font:FONT_STACKS[design.font ?? "sans"],
     headerInk:chrome.headerTextColor ?? onColorRoles(header,chrome.headerGradientColor??header).ink,
     footerInk:chrome.footerTextColor ?? onColorRoles(footer,chrome.footerGradientColor??footer).ink,
@@ -6200,6 +6207,11 @@ export function modernAuthoredCv(project: Parameters<typeof modernSidebarProbeSn
       footer:{height:dossierFooterVisualHeightMmForOptions(chrome),showAttachments:false},
     },
   });
+  // Explicit legacy Modern/Executive layout on Brief retains the source
+  // theme, but uses Main's Sidebar story geometry and row density.
+  const portableChrome=template==="brief"?supportedAuthoredCv({...project,cv:{...(project.cv as any),portableState:{...state,layout:"classic"}}})?.chromePages:undefined;
+  const density=template==="brief"?.995:.9;
+  const typography=template==="brief"?dossierThemeFor(template).typography:undefined;
   const pageGeometry=(index:number)=>{
     const result=cvSidebarGeometry(frame,index,design.sidebarPct,chrome,
       {pageMargins:savedMargins.cv ?? null,continuationTopMarginMm:index?millimetres(state?.continuationTopMarginMm ?? state?.continuationGapMm)??null:null},
@@ -6218,11 +6230,11 @@ export function modernAuthoredCv(project: Parameters<typeof modernSidebarProbeSn
     return result;
   };
   return {
-    geometry:pageGeometry(0),continuationGeometry:pageGeometry(1),fieldStyles:standaloneFieldStyles(project,"cv"),...cvContactIdentity(bodyPerson,p,design),
-    chromePages:[chromePage(0),chromePage(1)],
+    ...(template!=="modern"?{template,layout,mainDensity:density,typography,sideHobbyGapMm:2.6}:{}),geometry:pageGeometry(0),continuationGeometry:pageGeometry(1),fieldStyles:standaloneFieldStyles(project,"cv"),...cvContactIdentity(bodyPerson,p,design),
+    chromePages:portableChrome??[chromePage(0),chromePage(1)],
     bodyContact:[bodyPerson.adresse,bodyPerson.plzOrt,bodyPerson.telefon,bodyPerson.email].map(value=>value.trim()).filter(Boolean),
     placements, palette, explicitPaper:design.paperColor, documentColors:{ink:design.colors.cvInk,muted:design.colors.cvMuted,heading:design.colors.cvHeading},railColors, tint, fullRail:frame.id === "column",
-    headingStyle:dossierThemeFor("modern").headingStyle,
+    headingStyle:dossierThemeFor(template).headingStyle,
     explicitHeadingRule:design.headingRule, headingRule:design.headingRule==="short"?"full":design.headingRule,
     sectionTitle:{sizePx:design.sectionTitleFontSizePx,gapPx:design.sectionTitleMarginBottomPx,
       bold:design.sectionTitleBold,italic:design.sectionTitleItalic,underline:design.sectionTitleUnderline,

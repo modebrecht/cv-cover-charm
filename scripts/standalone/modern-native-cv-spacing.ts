@@ -7,11 +7,11 @@ type ModernRoles = {
   sectionGap:number|null; namePt:number; nameStyle?:{fontSizePt?:number};
   docTitle:{sizePx:number;gapPx:number};
   familyLayouts:Record<string,unknown>;
+  mainDensity?:number; typography?:{nameWeight:number;nameTrackingEm:number;nameLineHeight:number}; sideHobbyGapMm?:number;
 };
 
 // Main’s Modern CV zooms its primary row wrappers to 90%, leaving the rail and
 // A4 margins alone. These are the authored role values, not fixture offsets.
-const density=.9;
 
 function role(paragraph:Paragraph,size:number,height:number,before:number,after:number) {
   paragraph.runs.forEach(run=>{run.style.sizePt=size;});
@@ -22,6 +22,7 @@ function role(paragraph:Paragraph,size:number,height:number,before:number,after:
 }
 
 export function alignModernNativeCv(part:DocumentPart,roles:ModernRoles) {
+  const density=roles.mainDensity??.9;
   const table=part.blocks.find(block=>block.kind==="table" && block.id==="cv.sidebar");
   if (table?.kind!=="table") return;
   const index=part.layout.side==="right" ? 2 : 0;
@@ -32,7 +33,7 @@ export function alignModernNativeCv(part:DocumentPart,roles:ModernRoles) {
     if(field.kind!=="paragraph") continue;
     if(/^cv\.section\.(person|sprachen|hobbys|staerken)\.heading$/.test(field.id)) {
       role(field,roles.sideHeadingPt,roles.headingStyle.lineHeight,
-        field.id==="cv.section.person.heading" ? 0 : 1.4,.6);
+        field.id==="cv.section.person.heading" ? 0 : 1.4,.6+(field.id==="cv.section.hobbys.heading"?(roles.sideHobbyGapMm??0):0));
     } else if (field.id==="cv.person.geburtsdatum") {
       role(field,roles.sideBody,1.23,0,.8);
     } else if(/^cv\.entry\.sprachen:.*\.name$/.test(field.id)) {
@@ -58,7 +59,8 @@ export function alignModernNativeCv(part:DocumentPart,roles:ModernRoles) {
     } else if (field.id==="cv.documentTitle") {
       role(field,roles.docTitle.sizePx*.75*density,1.5,0,roles.docTitle.gapPx*25.4/96*density);
     } else if (field.id==="cv.person.name" && !roles.nameStyle?.fontSizePt) {
-      role(field,roles.namePt*density,1,0,3.3*density);
+      role(field,roles.namePt*density,roles.typography?.nameLineHeight??1,0,3.3*density);
+      if(roles.typography)for(const run of field.runs)run.style={...run.style,bold:roles.typography.nameWeight>=600,trackingPt:run.style.sizePt*roles.typography.nameTrackingEm};
     } else if (familyField(field.id) && field.id.endsWith(".place")) {
       role(field,pt(9.9),1.35,0,.3*density);
     } else if (familyField(field.id) && field.id.endsWith(".description")) {
