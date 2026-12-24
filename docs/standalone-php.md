@@ -1881,3 +1881,7 @@ Alle 38 sichtbaren Vorlagen unterstützen gemessene kompakte Spalten bei importi
 ### 24. Dezember: freie Rubriken und Personenblock im importierten Modern/Executive
 
 Alle 38 sichtbaren Vorlagen unterstützen frei platzierbare Rubriken und persönliche Angaben in den importierten Modern-/Executive-Sidebar-Layouts. Editierbare Word-Absätze, Text und Portrait, mehrere freie Elemente, Tastatur/Drag und Wiederherstellung. 228/228 freie Rubrikdossiers und 76/76 freie Personen-Dossiers über alle Vorlagen; je 100 % innerhalb 2 mm in allen drei Paaren. 18 zusätzliche Dossiers auf dem exakt finalen Paket, je 100 %. 12 responsive UI-Prüfungen, 60 Units. Siehe [Abnahme und Reproduktion](qa/standalone-portable-sidebar-free-2026-12-24.md). Freie Classic-Personenposition, individuelle Sidebar-Breiten und reale Geräteabnahmen bleiben offen; Main/Dev/Render unverändert.
+
+### 24. Dezember: individuelle Sidebarbreiten
+
+Alle 38 importierten Modern-/Executive-Vorlagen respektieren ausdrücklich eingestellte Breiten in Web, PDF und DOCX und zeigen den tatsächlichen Vorlagenstandard an. 114 vollständige Dossiers (22/50/36 % gespiegelt), je 5’814/5’814 bei 2 mm; 18 kombinierte freie/Masonry-Fälle je 918/918. Sechs responsive UI-Prüfungen, zwei echte PDF-/DOCX-UI-Downloads, 60 Units. [QA](qa/standalone-portable-sidebar-width-2026-12-24.md). Native Word-Desktop-Abnahme und freie Classic-Personenposition bleiben separat offen.

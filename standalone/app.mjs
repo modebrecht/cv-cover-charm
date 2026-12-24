@@ -1609,8 +1609,13 @@ function drawCvDesign(panel,restoreTemplateFocus=false) {
   layoutSelect("cv-layout-alignment","Fliesstext ausrichten",state.textAlign??"left",[["left","Linksbündig"],["justify","Blocksatz"]],v=>set("portableState","textAlign",v));
   if(!standaloneClassicCv(design.template,state.layout)){
     const label=document.createElement("label"),range=document.createElement("input");range.type="range";range.id="cv-layout-sidebar-width";range.min=22;range.max=50;range.step=1;range.value=Math.round((design.sidebarPct??.3)*100);
-    const sync=()=>{label.textContent="Seitenspalte "+range.value+" / "+(100-Number(range.value));};sync();label.htmlFor=range.id;
-    range.addEventListener("input",()=>{sync();set("design","sidebarPct",Number(range.value)/100);});
+    const sync=()=>{
+      const value=Number(range.value);let physical;
+      if(value===30)try{physical=cvLayout?.(project)?.geometry?.rail?.widthMm;}catch{}
+      const actual=Number.isFinite(physical)?Math.round(physical/210*100):value;
+      label.textContent="Seitenspalte "+(value===30&&actual!==30?"Vorlage ("+actual+" / "+(100-actual)+")":value+" / "+(100-value));
+    };sync();label.htmlFor=range.id;
+    range.addEventListener("input",()=>{set("design","sidebarPct",Number(range.value)/100);sync();});
     layout.append(label,range);
     const sideDefault=new Set(["kontakt","sprachen","hobbys","staerken"]);
     const placements=document.createElement("details");placements.className="cv-column-placements";
