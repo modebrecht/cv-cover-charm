@@ -1706,3 +1706,7 @@ Originale Titelblattelemente und unabhängige freie Elemente lassen sich auswäh
 ### Navigation und sicherer Export (#277/#286, 24.12.2026)
 
 Konkrete fehlende Pflichtfelder, Teilstatus und gespeicherter Zwischenstand; überprüfter Download je Einzel-/Gesamtdossier. Der aufklappbare Exportcheck misst die wirkliche A4-Ausgabe, bereitet Word bei Auswahl vor und blockiert sichtbaren Überlauf vor dem Download. Ein einzelner nicht versandbereiter Brief erfordert ausdrückliche Entwurfsbestätigung. Desktop-Formularbreite unabhängig vom Dossier per Ziehen/Tastatur veränderbar; mobiler Editor unverändert. Native Word-Desktop-/iPad-Abnahme bleibt separat. [QA](qa/standalone-navigation-export-preflight-2026-12-24.md).
+
+### Ein-/Zwei-Seiten-Fit im Lebenslauf (#280, 24.12.2026)
+
+Die drei Main-Aktionen im CV-Menü sind messbare Layoutänderungen, keine gespeicherten Modi. Kandidaten werden mit dem tatsächlichen A4-Paginator ausprobiert; die lesbare, erfolgreiche Einstellung wird atomar übernommen, andernfalls bleibt das Dossier unverändert. Native Word-Rhythmik für kompaktere Modern-Sidebar-Typografie und konservative Seitenreserve geprüft. Freie Rubriken/Masonry bleiben separat. [QA](qa/standalone-cv-page-fit-2026-12-24.md).

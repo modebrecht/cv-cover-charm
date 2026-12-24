@@ -18,6 +18,7 @@ import {coverTemplateSlots,resolveCoverPalette, ADDITIONAL_TEMPLATE_DEFINITIONS}
 import {citrusDateRailMm,citrusLanguageRailMm} from "../../standalone/citrus-cv-rails.mjs";
 import {CITRUS_COVER_CARD,CITRUS_LETTER_HEAD,citrusCvHeadStops} from "../../src/lib/citrus-cv-head";
 import {templateSupported,standaloneClassicCv} from "../../standalone/template-support.mjs";
+import {buildCvPageFitPlan,cvPageFitSectionWeight} from "../../src/components/cv/page-fit";
 import {letterReadiness,printableTextClips} from "../../src/components/letter/preflight";
 import {letterDossierSourceFromParts,mergeNonEmptyLetterData} from "../../src/components/letter/dossier-transfer";
 /** Isolated native export, with no dependency on React or editor browser state. */
@@ -4104,7 +4105,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   }
   if(source.cv.design.template==="modern" && alignNativeCv && authored &&
       authored.chromePages[0].geometry.effectiveHeaderMode==="contact" &&
-      !source.settings.margins?.cv && authored.bodyScale===1 && authored.headingScale===1 && authored.sectionGap==null &&
+      !source.settings.margins?.cv && ((authored.bodyScale===1 && authored.headingScale===1)||(authored.bodyScale<1 && authored.headingScale<=1 && authored.titleScale<=1)) && authored.sectionGap==null &&
       !authored.nameStyle?.fontSizePt) {
     const opening=authored.chromePages[0];
     modernHeader(cv,opening.chrome,opening.chromeContent,opening.geometry.content.left,opening.headerInk,opening.header,opening.footer,opening.geometry.footer.height);
@@ -4127,9 +4128,13 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
         if(row.id==="cv.person.name")row.afterMm=Math.max(0,row.afterMm-.9);
         if(row.role==="heading")row.afterMm=Math.max(0,row.afterMm-.35);
         if(/^cv\.entry\.(schule|erfahrung):/.test(row.id) && !row.id.endsWith(".date")) {
-          row.afterMm=Math.max(0,row.afterMm-.13);
-          if(row.minimumLineHeightPt)row.minimumLineHeightPt*=.97;
-          row.lineHeight*=.97;
+          // The unscaled stock contact rhythm needs the full 3% adjustment.
+          // Already-reduced page-fit typography has less native overhead;
+          // applying the stock correction again accumulated negative drift.
+          const compactScale=authored.bodyScale<1;
+          row.afterMm=Math.max(0,row.afterMm-(compactScale ? .05 : .13));
+          if(row.minimumLineHeightPt)row.minimumLineHeightPt*=compactScale ? .99 : .97;
+          row.lineHeight*=compactScale ? .99 : .97;
         }
       }
     }
@@ -5420,13 +5425,49 @@ export function standaloneLetterReadiness(project:any) {
   if(data.bodyMode==="imported-unified-v1"&&typeof data.importedBody?.text==="string")data.text=data.importedBody.text;
   return letterReadiness(data);
 }
-/** Content readiness is separate from a renderer's technical availability.
- * Reuse Main's normalized content predicates and exact letter requirements. */
-// Only inspect real overflowing story boxes. Main's ink-based check
+/** Main's page-fit planner is used as an action on a private project copy.
+ * Keep unsupported manual layouts intact rather than silently dropping them.
+ * Trials are subsequently measured in the same A4 browser paginator. */
+export function standaloneCvPageFitCandidates(project:any,mode:"one"|"two",measured?:Record<string,number>){
+  const cv=cvPdfDocumentFromSaved(project.cv);if(!cv)return [];
+  const data=cv.data,order=cvSectionOrder(data);
+  if(order.some(key=>{const l=cvSectionLayout(data,key);return l.positioning!=="flow"||l.width!=="full"||l.packing!=="rows";}))
+    throw Error("Frei platzierte oder individuell gepackte Rubriken bleiben unverändert. Diese zuerst auf eine normale Rubrik zurückstellen.");
+  const free=standaloneInteriorFreeElements(project,"cv");
+  if(mode==="one"&&free?.blocks.some(b=>!b.style.hidden&&b.page>1))throw Error("Frei platzierte Inhalte auf Seite 2 bleiben erhalten. Verschiebe sie zuerst auf Seite 1.");
+  const design=project.cv.design;
+  const withPages=(pages:Record<string,number>,reduction:number)=>{
+    const sectionLayouts={...project.cv.data.sectionLayouts};let changed=false;
+    for(const key of order){
+      const l=cvSectionLayout(data,key),page=pages[key]??1;
+      if(l.page!==page){sectionLayouts[key]={...l,page};changed=true;}
+    }
+    if(!changed&&!reduction)return project;
+    const nextDesign={...design};
+    if(reduction)for(const [key,minimum] of [["titleScale",.9],["headingScale",.86],["bodyScale",.82]] as const)
+      nextDesign[key]=Math.max(.75,(design[key]??1)*Math.max(minimum,1-reduction/100));
+    return {...project,cv:{...project.cv,data:{...project.cv.data,sectionLayouts},design:nextDesign}};
+  };
+  if(mode==="one"){
+    const pages=Object.fromEntries(order.map(k=>[k,1]));
+    return Array.from({length:19},(_,i)=>withPages(pages,i));
+  }
+  const plan=buildCvPageFitPlan(data,"two",{allowHalfWidth:false,measuredSectionHeightsPx:measured});
+  const sidebar=(project.cv.portableState?.layout==="modern"||project.cv.portableState?.layout==="executive")&&project.cv.design.template==="modern";
+  const sideKeys=new Set(sidebar?order.filter(key=>key!=="person"&&(project.cv.portableState?.placements?.[key]??( ["sprachen","hobbys","staerken","kontakt"].includes(key)?"side":"main"))==="side"):[]);
+  const active=order.filter(key=>key!=="person"&&!sideKeys.has(key)&&cvPageFitSectionWeight(data,key)>0);
+  const preferred=active.findIndex(key=>plan.pageBySection[key]===2);
+  const candidates=active.map((key,i)=>({key,i})).sort((a,b)=>Math.abs(a.i-preferred)-Math.abs(b.i-preferred));
+  const twoPages=candidates.map(({key})=>Object.fromEntries(order.map((k,i)=>[k,k==="person"||sideKeys.has(k)||i<order.indexOf(key)?1:2])));
+  return twoPages.map(pages=>withPages(pages,0));
+}
+// Only inspect real overflowing story boxes. Main’s ink-based check
 // distinguishes clipping from internal scrollHeight and font descent.
 export function standaloneCvStoryTextClips(story:HTMLElement) {
   return printableTextClips(story);
 }
+/** Content readiness is separate from a renderer’s technical availability.
+ * Reuse Main’s normalized content predicates and exact letter requirements. */
 export function standaloneDossierReadiness(project:any) {
   const cover=coverPdfDocumentFromSaved(project?.cover),cv=cvPdfDocumentFromSaved(project?.cv);
   const letter=standaloneLetterReadiness(project);

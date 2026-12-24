@@ -336,6 +336,7 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
   actions.querySelector("#editor-library").addEventListener("click",()=>setMenu(false));
   actions.querySelector("#editor-import").addEventListener("click",()=>{setMenu(false);onImport()});
   actions.querySelector("#editor-menu-reset").addEventListener("click",()=>setMenu(false));
+  actions.querySelectorAll("[data-cv-fit]").forEach(button=>button.addEventListener("click",()=>{setMenu(false);menu.focus({preventScroll:true});}));
   actions.querySelector("#print").addEventListener("click",()=>setMenu(false));
   for (const button of actions.querySelectorAll("[data-editor-open]"))
     button.addEventListener("click",()=>onPart(button.dataset.editorOpen));
@@ -344,6 +345,7 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
     closeHistory();
     if(next===part){setMenu(false);return;}
     part=next;
+    actions.querySelector("#cv-page-fit-control").hidden=part!=="cv";
     setMenu(false);
     bar.hidden=viewport.hidden=backdrop.hidden=notice.hidden=!part;
     if (!part) {

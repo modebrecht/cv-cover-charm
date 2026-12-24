@@ -1,0 +1,7378 @@
+{
+  "stock": {
+    "compact": {
+      "exactVsPrior": true,
+      "total": 1938,
+      "pass": [
+        1938,
+        1938,
+        1938
+      ],
+      "samePages": 38,
+      "perTemplate": {
+        "aurora": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "blockig": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "brief": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "citrus": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "colorful": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "cove": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "diagonal": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "edel": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "edelDark": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "edge": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "forestFlow": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "freundlich": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "gallery": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "glow": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "horizon": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "human": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "klassisch": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "ledger": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "modern": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "monoLuxe": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "neon": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "orbit": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "pastell": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "prism": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "ribbon": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "serioes": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "sonne": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "studio": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "studio2": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "studio3": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "sunrise": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "terracotta": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "verlauf": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "verlauf2": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "verlauf3": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "violetPulse": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "warm2": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "welle": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        }
+      }
+    },
+    "contact": {
+      "exactVsPrior": true,
+      "total": 1938,
+      "pass": [
+        1938,
+        1937,
+        1937
+      ],
+      "samePages": 38,
+      "perTemplate": {
+        "aurora": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "blockig": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "brief": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "citrus": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "colorful": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "cove": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "diagonal": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "edel": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "edelDark": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "edge": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "forestFlow": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "freundlich": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "gallery": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "glow": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "horizon": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "human": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "klassisch": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "ledger": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "modern": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "monoLuxe": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            50,
+            50
+          ]
+        },
+        "neon": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "orbit": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "pastell": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "prism": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "ribbon": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "serioes": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "sonne": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "studio": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "studio2": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "studio3": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "sunrise": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "terracotta": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "verlauf": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "verlauf2": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "verlauf3": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "violetPulse": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "warm2": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        },
+        "welle": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ]
+        }
+      }
+    }
+  },
+  "actualPageFitCases": [
+    {
+      "case": "1280-auto",
+      "pages": [
+        2,
+        2,
+        2
+      ],
+      "bodyScale": 1,
+      "allEntryText": true,
+      "semanticWebWriter": {
+        "total": 89,
+        "within2mm": 79,
+        "unresolved": 1,
+        "maxMm": 17.507
+      },
+      "rows": [
+        {
+          "id": "cv.person.name",
+          "text": "Lea Müller",
+          "page": 0,
+          "web": [
+            13.9983463264824,
+            7.635837467517127
+          ],
+          "writer": [
+            14.04055528640747,
+            7.472104607688055
+          ],
+          "deltaMm": 0.169
+        },
+        {
+          "id": "cv.person.address",
+          "text": "Dorfstrasse 12",
+          "page": 0,
+          "web": [
+            13.9983463264824,
+            13.167375383888494
+          ],
+          "writer": [
+            14.04055528640747,
+            13.786836115519204
+          ],
+          "deltaMm": 0.621
+        },
+        {
+          "id": "cv.person.place",
+          "text": "4535 Hubersdorf",
+          "page": 0,
+          "web": [
+            49.8334514528703,
+            13.167375383888494
+          ],
+          "writer": [
+            50.51777670118543,
+            13.786836115519204
+          ],
+          "deltaMm": 0.923
+        },
+        {
+          "id": "cv.person.phone",
+          "text": "079 123 45 67",
+          "page": 0,
+          "web": [
+            13.9983463264824,
+            18.500472478147884
+          ],
+          "writer": [
+            14.04055528640747,
+            19.907521947224932
+          ],
+          "deltaMm": 1.408
+        },
+        {
+          "id": "cv.person.email",
+          "text": "lea.mueller@example.ch",
+          "page": 0,
+          "web": [
+            49.304275927238365,
+            18.500472478147884
+          ],
+          "writer": [
+            49.988610034518764,
+            19.907521947224932
+          ],
+          "deltaMm": 1.565
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "text": "Kontakt",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            91.93184502716748
+          ],
+          "writer": [
+            8.043333064185248,
+            90.4692409939236
+          ],
+          "deltaMm": 1.463
+        },
+        {
+          "id": "cv.person.geburtsdatum",
+          "text": "Geburtsdatum: 14.03.2010",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            96.78124261752893
+          ],
+          "writer": [
+            8.043333064185248,
+            96.50088187323675
+          ],
+          "deltaMm": 0.284
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "text": "Sprachen",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            103.44968107725018
+          ],
+          "writer": [
+            8.043333064185248,
+            102.35785641140407
+          ],
+          "deltaMm": 1.093
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l1.name",
+          "text": "Deutsch",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            108.29907866761161
+          ],
+          "writer": [
+            8.043333064185248,
+            108.10725784301756
+          ],
+          "deltaMm": 0.197
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l1.level",
+          "text": "Muttersprache",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            112.88802267895109
+          ],
+          "writer": [
+            8.043333064185248,
+            112.83536071777343
+          ],
+          "deltaMm": 0.068
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l2.name",
+          "text": "Englisch",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            118.0185447673045
+          ],
+          "writer": [
+            8.043333064185248,
+            117.8968411763509
+          ],
+          "deltaMm": 0.129
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l2.level",
+          "text": "Gute Schulkenntnisse (B1)",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            122.60748877864398
+          ],
+          "writer": [
+            8.043333064185248,
+            122.62494405110677
+          ],
+          "deltaMm": 0.047
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l3.name",
+          "text": "Französisch",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            127.73801086699739
+          ],
+          "writer": [
+            8.043333064185248,
+            127.68642450968423
+          ],
+          "deltaMm": 0.068
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l3.level",
+          "text": "Grundkenntnisse (A2)",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            132.32695487833686
+          ],
+          "writer": [
+            8.043333064185248,
+            132.4145273844401
+          ],
+          "deltaMm": 0.098
+        },
+        {
+          "id": "cv.entry.hobbys:0",
+          "text": "Volleyball im Verein",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            147.42499409402313
+          ],
+          "writer": [
+            8.043333064185248,
+            147.0018906487359
+          ],
+          "deltaMm": 0.425
+        },
+        {
+          "id": "cv.entry.hobbys:2",
+          "text": "Fotografieren",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            162.97365934325535
+          ],
+          "writer": [
+            8.043333064185248,
+            163.33549745347764
+          ],
+          "deltaMm": 0.364
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "text": "Stärken",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            169.55527994330262
+          ],
+          "writer": [
+            8.043333064185248,
+            168.99758724636501
+          ],
+          "deltaMm": 0.559
+        },
+        {
+          "id": "cv.entry.staerken:0",
+          "text": "Zuverlässig und pünktlich",
+          "page": 0,
+          "web": [
+            11.046539097566736,
+            174.66926529648003
+          ],
+          "writer": [
+            11.218333064185247,
+            175.5416107177734
+          ],
+          "deltaMm": 0.889
+        },
+        {
+          "id": "cv.entry.staerken:1",
+          "text": "Arbeitet gern im Team",
+          "page": 0,
+          "web": [
+            11.046539097566736,
+            180.53567210016536
+          ],
+          "writer": [
+            11.218333064185247,
+            181.39773474799262
+          ],
+          "deltaMm": 0.879
+        },
+        {
+          "id": "cv.entry.staerken:2",
+          "text": "Lernt schnell Neues",
+          "page": 0,
+          "web": [
+            11.046539097566736,
+            186.40207890385068
+          ],
+          "writer": [
+            11.218333064185247,
+            187.253837246365
+          ],
+          "deltaMm": 0.869
+        },
+        {
+          "id": "cv.documentTitle",
+          "text": "Lebenslauf",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            52.793527049373964
+          ],
+          "writer": [
+            71.03180770874023,
+            54.05993775261773
+          ],
+          "deltaMm": 1.267
+        },
+        {
+          "id": "cv.person.name",
+          "text": "Lea Müller",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            60.01181195369713
+          ],
+          "writer": [
+            71.03180770874023,
+            61.55557734171549
+          ],
+          "deltaMm": 1.544
+        },
+        {
+          "id": "cv.section.custom:familie.heading",
+          "text": "Familie",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            76.19714150720529
+          ],
+          "writer": [
+            71.03180770874023,
+            76.19849815368651
+          ],
+          "deltaMm": 0.035
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "text": "Schulbildung",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            101.82908103000236
+          ],
+          "writer": [
+            71.03180770874023,
+            101.98657201131184
+          ],
+          "deltaMm": 0.161
+        },
+        {
+          "id": "cv.entry.schule:demo-s1.date",
+          "text": "2023 – heute",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            107.45157098984171
+          ],
+          "writer": [
+            71.03180770874023,
+            108.6558354695638
+          ],
+          "deltaMm": 1.205
+        },
+        {
+          "id": "cv.entry.schule:demo-s1.title",
+          "text": "Sekundarschule, Niveau A",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            106.78596739900779
+          ],
+          "writer": [
+            95.33819444444444,
+            107.54016282823349
+          ],
+          "deltaMm": 0.756
+        },
+        {
+          "id": "cv.entry.schule:demo-s1.place",
+          "text": "Schulhaus Zentrum, Hubersdorf",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            112.00744153082918
+          ],
+          "writer": [
+            95.33819444444444,
+            112.76480085584852
+          ],
+          "deltaMm": 0.759
+        },
+        {
+          "id": "cv.entry.schule:demo-s1.description",
+          "text": "Schwerpunkt Mathematik und Informatik",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            117.0759508622726
+          ],
+          "writer": [
+            95.33819444444444,
+            117.80952953762477
+          ],
+          "deltaMm": 0.735
+        },
+        {
+          "id": "cv.entry.schule:demo-s2.date",
+          "text": "2017 – 2023",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            123.09532246633592
+          ],
+          "writer": [
+            71.03180770874023,
+            123.93110894097221
+          ],
+          "deltaMm": 0.837
+        },
+        {
+          "id": "cv.entry.schule:demo-s2.title",
+          "text": "Primarschule",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            122.429718875502
+          ],
+          "writer": [
+            95.33819444444444,
+            122.81544706556531
+          ],
+          "deltaMm": 0.388
+        },
+        {
+          "id": "cv.entry.schule:demo-s2.place",
+          "text": "Primarschule Hubersdorf",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            127.6511930073234
+          ],
+          "writer": [
+            95.33819444444444,
+            128.04008509318032
+          ],
+          "deltaMm": 0.392
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "text": "Praktika & Schnuppertage",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            133.7573824710607
+          ],
+          "writer": [
+            71.03180770874023,
+            134.2657386779785
+          ],
+          "deltaMm": 0.51
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-1.date",
+          "text": "Sept. 2026",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            139.37987243090006
+          ],
+          "writer": [
+            71.03180770874023,
+            140.93500213623045
+          ],
+          "deltaMm": 1.556
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-1.title",
+          "text": "Praxisstation 1",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            138.71426884006613
+          ],
+          "writer": [
+            95.33819444444444,
+            139.81932949490016
+          ],
+          "deltaMm": 1.106
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-1.place",
+          "text": "Beispiel AG, Hubersdorf",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            143.93574297188755
+          ],
+          "writer": [
+            95.33819444444444,
+            145.04396752251517
+          ],
+          "deltaMm": 1.109
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-1.description",
+          "text": "Support, kleine Automatisierungen mit Python",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            149.00425230333096
+          ],
+          "writer": [
+            95.33819444444444,
+            150.08869620429144
+          ],
+          "deltaMm": 1.085
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-2.date",
+          "text": "Sept. 2026",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            155.02362390739427
+          ],
+          "writer": [
+            71.03180770874023,
+            156.21027560763886
+          ],
+          "deltaMm": 1.187
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-2.title",
+          "text": "Praxisstation 2",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            154.35802031656036
+          ],
+          "writer": [
+            95.33819444444444,
+            155.09461373223198
+          ],
+          "deltaMm": 0.738
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-2.place",
+          "text": "Beispiel AG, Hubersdorf",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            159.57949444838175
+          ],
+          "writer": [
+            95.33819444444444,
+            160.319251759847
+          ],
+          "deltaMm": 0.741
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-2.description",
+          "text": "Support, kleine Automatisierungen mit Python",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            164.64800377982516
+          ],
+          "writer": [
+            95.33819444444444,
+            165.36396967569985
+          ],
+          "deltaMm": 0.717
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-3.date",
+          "text": "Sept. 2026",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            170.66737538388847
+          ],
+          "writer": [
+            71.03180770874023,
+            171.4855490790473
+          ],
+          "deltaMm": 0.819
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-3.title",
+          "text": "Praxisstation 3",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            170.00177179305456
+          ],
+          "writer": [
+            95.33819444444444,
+            170.3698872036404
+          ],
+          "deltaMm": 0.371
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-3.place",
+          "text": "Beispiel AG, Hubersdorf",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            175.22324592487595
+          ],
+          "writer": [
+            95.33819444444444,
+            175.5945252312554
+          ],
+          "deltaMm": 0.374
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-3.description",
+          "text": "Support, kleine Automatisierungen mit Python",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            180.2917552563194
+          ],
+          "writer": [
+            95.33819444444444,
+            180.63925391303167
+          ],
+          "deltaMm": 0.35
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-4.date",
+          "text": "Sept. 2026",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            186.3111268603827
+          ],
+          "writer": [
+            71.03180770874023,
+            186.7608440823025
+          ],
+          "deltaMm": 0.451
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-4.title",
+          "text": "Praxisstation 4",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            185.64552326954876
+          ],
+          "writer": [
+            95.33819444444444,
+            185.6451714409722
+          ],
+          "deltaMm": 0.045
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-4.place",
+          "text": "Beispiel AG, Hubersdorf",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            190.86699740137018
+          ],
+          "writer": [
+            95.33819444444444,
+            190.86980946858722
+          ],
+          "deltaMm": 0.045
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-4.description",
+          "text": "Support, kleine Automatisierungen mit Python",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            195.9355067328136
+          ],
+          "writer": [
+            95.33819444444444,
+            195.91452738444008
+          ],
+          "deltaMm": 0.05
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-5.date",
+          "text": "Sept. 2026",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            201.9548783368769
+          ],
+          "writer": [
+            71.03180770874023,
+            202.03609602186413
+          ],
+          "deltaMm": 0.089
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-5.title",
+          "text": "Praxisstation 5",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            201.289274746043
+          ],
+          "writer": [
+            95.33819444444444,
+            200.92044491238062
+          ],
+          "deltaMm": 0.372
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-5.place",
+          "text": "Beispiel AG, Hubersdorf",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            206.5107488778644
+          ],
+          "writer": [
+            95.33819444444444,
+            206.14508293999563
+          ],
+          "deltaMm": 0.368
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-5.description",
+          "text": "Support, kleine Automatisierungen mit Python",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            211.5792582093078
+          ],
+          "writer": [
+            95.33819444444444,
+            211.18980085584852
+          ],
+          "deltaMm": 0.392
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-6.date",
+          "text": "Sept. 2026",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            217.5986298133711
+          ],
+          "writer": [
+            71.03180770874023,
+            217.31139102511935
+          ],
+          "deltaMm": 0.289
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-6.title",
+          "text": "Praxisstation 6",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            216.9330262225372
+          ],
+          "writer": [
+            95.33819444444444,
+            216.19571838378906
+          ],
+          "deltaMm": 0.739
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-6.place",
+          "text": "Beispiel AG, Hubersdorf",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            222.1545003543586
+          ],
+          "writer": [
+            95.33819444444444,
+            221.42035641140407
+          ],
+          "deltaMm": 0.736
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-6.description",
+          "text": "Support, kleine Automatisierungen mit Python",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            227.22300968580203
+          ],
+          "writer": [
+            95.33819444444444,
+            226.4650958591037
+          ],
+          "deltaMm": 0.759
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-7.date",
+          "text": "Sept. 2026",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            233.24238128986534
+          ],
+          "writer": [
+            71.03180770874023,
+            232.58666449652776
+          ],
+          "deltaMm": 0.657
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-7.title",
+          "text": "Praxisstation 7",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            232.5767776990314
+          ],
+          "writer": [
+            95.33819444444444,
+            231.47101338704425
+          ],
+          "deltaMm": 1.107
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-7.place",
+          "text": "Beispiel AG, Hubersdorf",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            237.7982518308528
+          ],
+          "writer": [
+            95.33819444444444,
+            236.69565141465927
+          ],
+          "deltaMm": 1.104
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-7.description",
+          "text": "Support, kleine Automatisierungen mit Python",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            242.86676116229623
+          ],
+          "writer": [
+            95.33819444444444,
+            241.74034779866534
+          ],
+          "deltaMm": 1.127
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-8.date",
+          "text": "Sept. 2026",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            248.88613276635954
+          ],
+          "writer": [
+            71.03180770874023,
+            247.86193796793617
+          ],
+          "deltaMm": 1.025
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-8.title",
+          "text": "Praxisstation 8",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            248.2205291755256
+          ],
+          "writer": [
+            95.33819444444444,
+            246.74626532660588
+          ],
+          "deltaMm": 1.475
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-8.place",
+          "text": "Beispiel AG, Hubersdorf",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            253.44200330734702
+          ],
+          "writer": [
+            95.33819444444444,
+            251.97092488606768
+          ],
+          "deltaMm": 1.472
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-8.description",
+          "text": "Support, kleine Automatisierungen mit Python",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            258.51051263879043
+          ],
+          "writer": [
+            95.33819444444444,
+            257.01564280192054
+          ],
+          "deltaMm": 1.496
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-9.date",
+          "text": "Sept. 2026",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            264.52988424285377
+          ],
+          "writer": [
+            71.03180770874023,
+            263.1372114393446
+          ],
+          "deltaMm": 1.393
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-9.title",
+          "text": "Praxisstation 9",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            263.86428065201983
+          ],
+          "writer": [
+            95.33819444444444,
+            262.0215603298611
+          ],
+          "deltaMm": 1.843
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-9.place",
+          "text": "Beispiel AG, Hubersdorf",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            269.08575478384125
+          ],
+          "writer": [
+            95.33819444444444,
+            267.2461983574761
+          ],
+          "deltaMm": 1.84
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-9.description",
+          "text": "Support, kleine Automatisierungen mit Python",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            274.15426411528466
+          ],
+          "writer": [
+            95.33819444444444,
+            272.29091627332895
+          ],
+          "deltaMm": 1.864
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-10.date",
+          "text": "Sept. 2026",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            280.17363571934794
+          ],
+          "writer": [
+            71.03180770874023,
+            263.1372114393446
+          ],
+          "deltaMm": 17.036
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-10.title",
+          "text": "Praxisstation 10",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            279.50803212851406
+          ],
+          "writer": null,
+          "deltaMm": null
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-10.place",
+          "text": "Beispiel AG, Hubersdorf",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            284.7295062603354
+          ],
+          "writer": [
+            95.33819444444444,
+            267.2461983574761
+          ],
+          "deltaMm": 17.483
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-10.description",
+          "text": "Support, kleine Automatisierungen mit Python",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            289.79801559177884
+          ],
+          "writer": [
+            95.33819444444444,
+            272.29091627332895
+          ],
+          "deltaMm": 17.507
+        },
+        {
+          "id": "cv.person.name",
+          "text": "Lea Müller",
+          "page": 1,
+          "web": [
+            13.9983463264824,
+            7.635837467517127
+          ],
+          "writer": [
+            14.04055528640747,
+            7.472104607688055
+          ],
+          "deltaMm": 0.169
+        },
+        {
+          "id": "cv.person.address",
+          "text": "Dorfstrasse 12",
+          "page": 1,
+          "web": [
+            13.9983463264824,
+            13.167375383888494
+          ],
+          "writer": [
+            14.04055528640747,
+            13.786836115519204
+          ],
+          "deltaMm": 0.621
+        },
+        {
+          "id": "cv.person.place",
+          "text": "4535 Hubersdorf",
+          "page": 1,
+          "web": [
+            49.8334514528703,
+            13.167375383888494
+          ],
+          "writer": [
+            50.51777670118543,
+            13.786836115519204
+          ],
+          "deltaMm": 0.923
+        },
+        {
+          "id": "cv.person.phone",
+          "text": "079 123 45 67",
+          "page": 1,
+          "web": [
+            13.9983463264824,
+            18.500472478147884
+          ],
+          "writer": [
+            14.04055528640747,
+            19.907521947224932
+          ],
+          "deltaMm": 1.408
+        },
+        {
+          "id": "cv.person.email",
+          "text": "lea.mueller@example.ch",
+          "page": 1,
+          "web": [
+            49.304275927238365,
+            18.500472478147884
+          ],
+          "writer": [
+            49.988610034518764,
+            19.907521947224932
+          ],
+          "deltaMm": 1.565
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-11.date",
+          "text": "Sept. 2026",
+          "page": 1,
+          "web": [
+            70.99633829435388,
+            52.665367351759976
+          ],
+          "writer": [
+            71.03180770874023,
+            53.252084392971454
+          ],
+          "deltaMm": 0.588
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-11.title",
+          "text": "Praxisstation 11",
+          "page": 1,
+          "web": [
+            95.2929364516891,
+            51.99976376092605
+          ],
+          "writer": [
+            95.33819444444444,
+            67.41169060601128
+          ],
+          "deltaMm": 15.412
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-11.place",
+          "text": "Beispiel AG, Hubersdorf",
+          "page": 1,
+          "web": [
+            95.2929364516891,
+            57.22123789274745
+          ],
+          "writer": [
+            95.33819444444444,
+            57.36105516221787
+          ],
+          "deltaMm": 0.147
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-11.description",
+          "text": "Support, kleine Automatisierungen mit Python",
+          "page": 1,
+          "web": [
+            95.2929364516891,
+            62.289747224190876
+          ],
+          "writer": [
+            95.33819444444444,
+            62.40577307807074
+          ],
+          "deltaMm": 0.125
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-12.date",
+          "text": "Sept. 2026",
+          "page": 1,
+          "web": [
+            70.99633829435388,
+            68.30911882825419
+          ],
+          "writer": [
+            71.03180770874023,
+            68.52735786437988
+          ],
+          "deltaMm": 0.221
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-12.title",
+          "text": "Praxisstation 12",
+          "page": 1,
+          "web": [
+            95.2929364516891,
+            67.64351523742026
+          ],
+          "writer": [
+            95.33819444444444,
+            82.6869640774197
+          ],
+          "deltaMm": 15.044
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-12.place",
+          "text": "Beispiel AG, Hubersdorf",
+          "page": 1,
+          "web": [
+            95.2929364516891,
+            72.86498936924167
+          ],
+          "writer": [
+            95.33819444444444,
+            72.63632863362629
+          ],
+          "deltaMm": 0.233
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-12.description",
+          "text": "Support, kleine Automatisierungen mit Python",
+          "page": 1,
+          "web": [
+            95.2929364516891,
+            77.93349870068509
+          ],
+          "writer": [
+            95.33819444444444,
+            77.68104654947916
+          ],
+          "deltaMm": 0.256
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "text": "Referenzen",
+          "page": 1,
+          "web": [
+            70.99633829435388,
+            84.27947082447436
+          ],
+          "writer": [
+            71.03180770874023,
+            99.18198437160915
+          ],
+          "deltaMm": 14.903
+        },
+        {
+          "id": "cv.entry.referenzen:demo-r1.name",
+          "text": "Herr Thomas Weber",
+          "page": 1,
+          "web": [
+            70.99633829435388,
+            89.23635719347979
+          ],
+          "writer": [
+            71.03180770874023,
+            104.73735156589083
+          ],
+          "deltaMm": 15.501
+        },
+        {
+          "id": "cv.entry.referenzen:demo-r1.role",
+          "text": "Klassenlehrer, Schulhaus Zentrum",
+          "page": 1,
+          "web": [
+            70.99633829435388,
+            94.15190172454523
+          ],
+          "writer": [
+            71.03180770874023,
+            109.78382432725694
+          ],
+          "deltaMm": 15.632
+        },
+        {
+          "id": "cv.entry.referenzen:demo-r1.contact",
+          "text": "079 555 12 34",
+          "page": 1,
+          "web": [
+            70.99633829435388,
+            98.8607370659107
+          ],
+          "writer": [
+            71.03180770874023,
+            114.6521641201443
+          ],
+          "deltaMm": 15.791
+        }
+      ]
+    },
+    {
+      "case": "1280-reduced-one",
+      "pages": [
+        1,
+        1,
+        1
+      ],
+      "bodyScale": 0.9299999999999999,
+      "allEntryText": true,
+      "semanticWebWriter": {
+        "total": 73,
+        "within2mm": 73,
+        "unresolved": 0,
+        "maxMm": 1.565
+      },
+      "rows": [
+        {
+          "id": "cv.person.name",
+          "text": "Lea Müller",
+          "page": 0,
+          "web": [
+            13.9983463264824,
+            7.635837467517127
+          ],
+          "writer": [
+            14.04055528640747,
+            7.472104607688055
+          ],
+          "deltaMm": 0.169
+        },
+        {
+          "id": "cv.person.address",
+          "text": "Dorfstrasse 12",
+          "page": 0,
+          "web": [
+            13.9983463264824,
+            13.167375383888494
+          ],
+          "writer": [
+            14.04055528640747,
+            13.786836115519204
+          ],
+          "deltaMm": 0.621
+        },
+        {
+          "id": "cv.person.place",
+          "text": "4535 Hubersdorf",
+          "page": 0,
+          "web": [
+            49.8334514528703,
+            13.167375383888494
+          ],
+          "writer": [
+            50.51777670118543,
+            13.786836115519204
+          ],
+          "deltaMm": 0.923
+        },
+        {
+          "id": "cv.person.phone",
+          "text": "079 123 45 67",
+          "page": 0,
+          "web": [
+            13.9983463264824,
+            18.500472478147884
+          ],
+          "writer": [
+            14.04055528640747,
+            19.907521947224932
+          ],
+          "deltaMm": 1.408
+        },
+        {
+          "id": "cv.person.email",
+          "text": "lea.mueller@example.ch",
+          "page": 0,
+          "web": [
+            49.304275927238365,
+            18.500472478147884
+          ],
+          "writer": [
+            49.988610034518764,
+            19.907521947224932
+          ],
+          "deltaMm": 1.565
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "text": "Kontakt",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            91.93184502716748
+          ],
+          "writer": [
+            8.043333064185248,
+            90.47014533148871
+          ],
+          "deltaMm": 1.462
+        },
+        {
+          "id": "cv.person.geburtsdatum",
+          "text": "Geburtsdatum: 14.03.2010",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            96.50011811953696
+          ],
+          "writer": [
+            8.043333064185248,
+            96.36151699490017
+          ],
+          "deltaMm": 0.145
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "text": "Sprachen",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            102.83782187573824
+          ],
+          "writer": [
+            8.043333064185248,
+            101.81193796793619
+          ],
+          "deltaMm": 1.027
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l1.name",
+          "text": "Deutsch",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            107.40609496810772
+          ],
+          "writer": [
+            8.043333064185248,
+            107.34967057969834
+          ],
+          "deltaMm": 0.071
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l1.level",
+          "text": "Muttersprache",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            111.68910937869123
+          ],
+          "writer": [
+            8.043333064185248,
+            111.97282723320853
+          ],
+          "deltaMm": 0.287
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l2.name",
+          "text": "Englisch",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            116.51370186628867
+          ],
+          "writer": [
+            8.043333064185248,
+            116.62772182888453
+          ],
+          "deltaMm": 0.122
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l2.level",
+          "text": "Gute Schulkenntnisse (B1)",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            120.79671627687219
+          ],
+          "writer": [
+            8.043333064185248,
+            121.25087848239474
+          ],
+          "deltaMm": 0.456
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l3.name",
+          "text": "Französisch",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            125.62130876446963
+          ],
+          "writer": [
+            8.043333064185248,
+            125.90577307807074
+          ],
+          "deltaMm": 0.288
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l3.level",
+          "text": "Grundkenntnisse (A2)",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            129.90432317505315
+          ],
+          "writer": [
+            8.043333064185248,
+            130.52892973158094
+          ],
+          "deltaMm": 0.626
+        },
+        {
+          "id": "cv.entry.hobbys:0",
+          "text": "Volleyball im Verein",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            144.1341837939995
+          ],
+          "writer": [
+            8.043333064185248,
+            144.16291664971246
+          ],
+          "deltaMm": 0.052
+        },
+        {
+          "id": "cv.entry.hobbys:1",
+          "text": "Programmieren kleiner Spiele",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            149.25230333097093
+          ],
+          "writer": [
+            8.043333064185248,
+            149.66625213623047
+          ],
+          "deltaMm": 0.416
+        },
+        {
+          "id": "cv.entry.hobbys:2",
+          "text": "Fotografieren",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            154.37042286794235
+          ],
+          "writer": [
+            8.043333064185248,
+            155.16957685682507
+          ],
+          "deltaMm": 0.8
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "text": "Stärken",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            160.62130876446963
+          ],
+          "writer": [
+            8.043333064185248,
+            160.6199978298611
+          ],
+          "deltaMm": 0.044
+        },
+        {
+          "id": "cv.entry.staerken:0",
+          "text": "Zuverlässig und pünktlich",
+          "page": 0,
+          "web": [
+            10.955587054098746,
+            165.4541696196551
+          ],
+          "writer": [
+            11.218333064185247,
+            166.81124352349173
+          ],
+          "deltaMm": 1.382
+        },
+        {
+          "id": "cv.entry.staerken:1",
+          "text": "Arbeitet gern im Team",
+          "page": 0,
+          "web": [
+            10.955587054098746,
+            170.96090243326245
+          ],
+          "writer": [
+            11.218333064185247,
+            172.31457901000974
+          ],
+          "deltaMm": 1.379
+        },
+        {
+          "id": "cv.entry.staerken:2",
+          "text": "Lernt schnell Neues",
+          "page": 0,
+          "web": [
+            10.955587054098746,
+            176.4676352468698
+          ],
+          "writer": [
+            11.218333064185247,
+            177.81791449652775
+          ],
+          "deltaMm": 1.376
+        },
+        {
+          "id": "cv.documentTitle",
+          "text": "Lebenslauf",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            52.793527049373964
+          ],
+          "writer": [
+            71.03180770874023,
+            54.05993775261773
+          ],
+          "deltaMm": 1.267
+        },
+        {
+          "id": "cv.person.name",
+          "text": "Lea Müller",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            60.01181195369713
+          ],
+          "writer": [
+            71.03180770874023,
+            61.524722205268006
+          ],
+          "deltaMm": 1.513
+        },
+        {
+          "id": "cv.section.custom:familie.heading",
+          "text": "Familie",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            75.39510985116938
+          ],
+          "writer": [
+            71.03180770874023,
+            75.1948449452718
+          ],
+          "deltaMm": 0.203
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "text": "Schulbildung",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            90.74533427828962
+          ],
+          "writer": [
+            71.03180770874023,
+            90.54068366156683
+          ],
+          "deltaMm": 0.208
+        },
+        {
+          "id": "cv.entry.schule:demo-s1.date",
+          "text": "2023 – heute",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            96.078431372549
+          ],
+          "writer": [
+            71.03180770874023,
+            96.66226306491427
+          ],
+          "deltaMm": 0.585
+        },
+        {
+          "id": "cv.entry.schule:demo-s1.title",
+          "text": "Sekundarschule, Niveau A",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            95.4128277817151
+          ],
+          "writer": [
+            95.33819444444444,
+            95.68859295315212
+          ],
+          "deltaMm": 0.279
+        },
+        {
+          "id": "cv.entry.schule:demo-s1.place",
+          "text": "Schulhaus Zentrum, Hubersdorf",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            100.29116465863453
+          ],
+          "writer": [
+            95.33819444444444,
+            100.80740195380316
+          ],
+          "deltaMm": 0.518
+        },
+        {
+          "id": "cv.entry.schule:demo-s1.description",
+          "text": "Schwerpunkt Mathematik und Informatik",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            105.04961020552798
+          ],
+          "writer": [
+            95.33819444444444,
+            105.49847005208332
+          ],
+          "deltaMm": 0.451
+        },
+        {
+          "id": "cv.entry.schule:demo-s2.date",
+          "text": "2017 – 2023",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            110.75064965745334
+          ],
+          "writer": [
+            71.03180770874023,
+            111.26727167765299
+          ],
+          "deltaMm": 0.518
+        },
+        {
+          "id": "cv.entry.schule:demo-s2.title",
+          "text": "Primarschule",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            110.08504606661941
+          ],
+          "writer": [
+            95.33819444444444,
+            110.29360156589084
+          ],
+          "deltaMm": 0.213
+        },
+        {
+          "id": "cv.entry.schule:demo-s2.place",
+          "text": "Primarschule Hubersdorf",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            114.96338294353885
+          ],
+          "writer": [
+            95.33819444444444,
+            115.41239980061847
+          ],
+          "deltaMm": 0.451
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "text": "Praktika & Schnuppertage",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            120.75950862272619
+          ],
+          "writer": [
+            71.03180770874023,
+            121.23236109415689
+          ],
+          "deltaMm": 0.474
+        },
+        {
+          "id": "cv.entry.erfahrung:fit-nine-0.date",
+          "text": "Sept. 2026",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            126.09260571698557
+          ],
+          "writer": [
+            71.03180770874023,
+            127.35392973158093
+          ],
+          "deltaMm": 1.262
+        },
+        {
+          "id": "cv.entry.erfahrung:fit-nine-0.title",
+          "text": "Praxisstation 1",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            125.42700212615165
+          ],
+          "writer": [
+            95.33819444444444,
+            126.38025961981879
+          ],
+          "deltaMm": 0.954
+        },
+        {
+          "id": "cv.entry.erfahrung:fit-nine-0.place",
+          "text": "Beispiel AG, Hubersdorf",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            130.3053390030711
+          ],
+          "writer": [
+            95.33819444444444,
+            131.4990686204698
+          ],
+          "deltaMm": 1.195
+        },
+        {
+          "id": "cv.entry.erfahrung:fit-nine-0.description",
+          "text": "Support, kleine Automatisierungen mit Python",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            135.06378454996457
+          ],
+          "writer": [
+            95.33819444444444,
+            136.19013671874998
+          ],
+          "deltaMm": 1.127
+        },
+        {
+          "id": "cv.entry.erfahrung:fit-nine-1.date",
+          "text": "Sept. 2026",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            140.7648240018899
+          ],
+          "writer": [
+            71.03180770874023,
+            141.95892757839624
+          ],
+          "deltaMm": 1.195
+        },
+        {
+          "id": "cv.entry.erfahrung:fit-nine-1.title",
+          "text": "Praxisstation 2",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            140.09922041105597
+          ],
+          "writer": [
+            95.33819444444444,
+            140.9852682325575
+          ],
+          "deltaMm": 0.887
+        },
+        {
+          "id": "cv.entry.erfahrung:fit-nine-1.place",
+          "text": "Beispiel AG, Hubersdorf",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            144.97755728797543
+          ],
+          "writer": [
+            95.33819444444444,
+            146.10406646728515
+          ],
+          "deltaMm": 1.127
+        },
+        {
+          "id": "cv.entry.erfahrung:fit-nine-1.description",
+          "text": "Support, kleine Automatisierungen mit Python",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            149.73600283486888
+          ],
+          "writer": [
+            95.33819444444444,
+            150.79513456556532
+          ],
+          "deltaMm": 1.06
+        },
+        {
+          "id": "cv.entry.erfahrung:fit-nine-2.date",
+          "text": "Sept. 2026",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            155.43704228679422
+          ],
+          "writer": [
+            71.03180770874023,
+            156.56392542521158
+          ],
+          "deltaMm": 1.127
+        },
+        {
+          "id": "cv.entry.erfahrung:fit-nine-2.title",
+          "text": "Praxisstation 3",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            154.7714386959603
+          ],
+          "writer": [
+            95.33819444444444,
+            155.5902660793728
+          ],
+          "deltaMm": 0.82
+        },
+        {
+          "id": "cv.entry.erfahrung:fit-nine-2.place",
+          "text": "Beispiel AG, Hubersdorf",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            159.64977557287975
+          ],
+          "writer": [
+            95.33819444444444,
+            160.70906431410046
+          ],
+          "deltaMm": 1.06
+        },
+        {
+          "id": "cv.entry.erfahrung:fit-nine-2.description",
+          "text": "Support, kleine Automatisierungen mit Python",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            164.4082211197732
+          ],
+          "writer": [
+            95.33819444444444,
+            165.40013241238063
+          ],
+          "deltaMm": 0.993
+        },
+        {
+          "id": "cv.entry.erfahrung:fit-nine-3.date",
+          "text": "Sept. 2026",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            170.10926057169854
+          ],
+          "writer": [
+            71.03180770874023,
+            171.1689340379503
+          ],
+          "deltaMm": 1.06
+        },
+        {
+          "id": "cv.entry.erfahrung:fit-nine-3.title",
+          "text": "Praxisstation 4",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            169.44365698086463
+          ],
+          "writer": [
+            95.33819444444444,
+            170.19526392618815
+          ],
+          "deltaMm": 0.753
+        },
+        {
+          "id": "cv.entry.erfahrung:fit-nine-3.place",
+          "text": "Beispiel AG, Hubersdorf",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            174.32199385778407
+          ],
+          "writer": [
+            95.33819444444444,
+            175.31407292683917
+          ],
+          "deltaMm": 0.993
+        },
+        {
+          "id": "cv.entry.erfahrung:fit-nine-3.description",
+          "text": "Support, kleine Automatisierungen mit Python",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            179.08043940467752
+          ],
+          "writer": [
+            95.33819444444444,
+            180.00514102511934
+          ],
+          "deltaMm": 0.926
+        },
+        {
+          "id": "cv.entry.erfahrung:fit-nine-4.date",
+          "text": "Sept. 2026",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            184.78147885660286
+          ],
+          "writer": [
+            71.03180770874023,
+            185.7739534166124
+          ],
+          "deltaMm": 0.993
+        },
+        {
+          "id": "cv.entry.erfahrung:fit-nine-4.title",
+          "text": "Praxisstation 5",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            184.11587526576895
+          ],
+          "writer": [
+            95.33819444444444,
+            184.80026177300346
+          ],
+          "deltaMm": 0.686
+        },
+        {
+          "id": "cv.entry.erfahrung:fit-nine-4.place",
+          "text": "Beispiel AG, Hubersdorf",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            188.99421214268838
+          ],
+          "writer": [
+            95.33819444444444,
+            189.9190923055013
+          ],
+          "deltaMm": 0.926
+        },
+        {
+          "id": "cv.entry.erfahrung:fit-nine-4.description",
+          "text": "Support, kleine Automatisierungen mit Python",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            193.75265768958184
+          ],
+          "writer": [
+            95.33819444444444,
+            194.61014963785806
+          ],
+          "deltaMm": 0.859
+        },
+        {
+          "id": "cv.entry.erfahrung:fit-nine-5.date",
+          "text": "Sept. 2026",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            199.45369714150718
+          ],
+          "writer": [
+            71.03180770874023,
+            200.37894049750432
+          ],
+          "deltaMm": 0.926
+        },
+        {
+          "id": "cv.entry.erfahrung:fit-nine-5.title",
+          "text": "Praxisstation 6",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            198.78809355067327
+          ],
+          "writer": [
+            95.33819444444444,
+            199.40527038574217
+          ],
+          "deltaMm": 0.619
+        },
+        {
+          "id": "cv.entry.erfahrung:fit-nine-5.place",
+          "text": "Beispiel AG, Hubersdorf",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            203.6664304275927
+          ],
+          "writer": [
+            95.33819444444444,
+            204.5240793863932
+          ],
+          "deltaMm": 0.859
+        },
+        {
+          "id": "cv.entry.erfahrung:fit-nine-5.description",
+          "text": "Support, kleine Automatisierungen mit Python",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            208.42487597448616
+          ],
+          "writer": [
+            95.33819444444444,
+            209.21513671875
+          ],
+          "deltaMm": 0.792
+        },
+        {
+          "id": "cv.entry.erfahrung:fit-nine-6.date",
+          "text": "Sept. 2026",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            214.12591542641152
+          ],
+          "writer": [
+            71.03180770874023,
+            214.98392757839625
+          ],
+          "deltaMm": 0.859
+        },
+        {
+          "id": "cv.entry.erfahrung:fit-nine-6.title",
+          "text": "Praxisstation 7",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            213.46031183557758
+          ],
+          "writer": [
+            95.33819444444444,
+            214.01027899848089
+          ],
+          "deltaMm": 0.552
+        },
+        {
+          "id": "cv.entry.erfahrung:fit-nine-6.place",
+          "text": "Beispiel AG, Hubersdorf",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            218.33864871249702
+          ],
+          "writer": [
+            95.33819444444444,
+            219.12906646728513
+          ],
+          "deltaMm": 0.792
+        },
+        {
+          "id": "cv.entry.erfahrung:fit-nine-6.description",
+          "text": "Support, kleine Automatisierungen mit Python",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            223.09709425939047
+          ],
+          "writer": [
+            95.33819444444444,
+            223.82012379964192
+          ],
+          "deltaMm": 0.724
+        },
+        {
+          "id": "cv.entry.erfahrung:fit-nine-7.date",
+          "text": "Sept. 2026",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            228.79813371131584
+          ],
+          "writer": [
+            71.03180770874023,
+            229.58893619113496
+          ],
+          "deltaMm": 0.792
+        },
+        {
+          "id": "cv.entry.erfahrung:fit-nine-7.title",
+          "text": "Praxisstation 8",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            228.1325301204819
+          ],
+          "writer": [
+            95.33819444444444,
+            228.6152876112196
+          ],
+          "deltaMm": 0.485
+        },
+        {
+          "id": "cv.entry.erfahrung:fit-nine-7.place",
+          "text": "Beispiel AG, Hubersdorf",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            233.01086699740137
+          ],
+          "writer": [
+            95.33819444444444,
+            233.73407508002384
+          ],
+          "deltaMm": 0.725
+        },
+        {
+          "id": "cv.entry.erfahrung:fit-nine-7.description",
+          "text": "Support, kleine Automatisierungen mit Python",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            237.76931254429482
+          ],
+          "writer": [
+            95.33819444444444,
+            238.42513241238063
+          ],
+          "deltaMm": 0.657
+        },
+        {
+          "id": "cv.entry.erfahrung:fit-nine-8.date",
+          "text": "Sept. 2026",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            243.47035199622016
+          ],
+          "writer": [
+            71.03180770874023,
+            244.19394480387368
+          ],
+          "deltaMm": 0.724
+        },
+        {
+          "id": "cv.entry.erfahrung:fit-nine-8.title",
+          "text": "Praxisstation 9",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            242.80474840538622
+          ],
+          "writer": [
+            95.33819444444444,
+            243.22027469211153
+          ],
+          "deltaMm": 0.418
+        },
+        {
+          "id": "cv.entry.erfahrung:fit-nine-8.place",
+          "text": "Beispiel AG, Hubersdorf",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            247.68308528230568
+          ],
+          "writer": [
+            95.33819444444444,
+            248.33908369276256
+          ],
+          "deltaMm": 0.658
+        },
+        {
+          "id": "cv.entry.erfahrung:fit-nine-8.description",
+          "text": "Support, kleine Automatisierungen mit Python",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            252.44153082919914
+          ],
+          "writer": [
+            95.33819444444444,
+            253.03014102511935
+          ],
+          "deltaMm": 0.59
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "text": "Referenzen",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            258.46917080085046
+          ],
+          "writer": [
+            71.03180770874023,
+            259.0449978298611
+          ],
+          "deltaMm": 0.577
+        },
+        {
+          "id": "cv.entry.referenzen:demo-r1.name",
+          "text": "Herr Thomas Weber",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            263.1366643042759
+          ],
+          "writer": [
+            71.03180770874023,
+            264.1761445787218
+          ],
+          "deltaMm": 1.04
+        },
+        {
+          "id": "cv.entry.referenzen:demo-r1.role",
+          "text": "Klassenlehrer, Schulhaus Zentrum",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            267.7297424994094
+          ],
+          "writer": [
+            71.03180770874023,
+            269.13533799913193
+          ],
+          "deltaMm": 1.406
+        },
+        {
+          "id": "cv.entry.referenzen:demo-r1.contact",
+          "text": "079 555 12 34",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            272.1285140562249
+          ],
+          "writer": [
+            71.03180770874023,
+            273.6861584133572
+          ],
+          "deltaMm": 1.558
+        }
+      ]
+    },
+    {
+      "case": "1280-two",
+      "pages": [
+        2,
+        2,
+        2
+      ],
+      "bodyScale": 1,
+      "allEntryText": true,
+      "semanticWebWriter": {
+        "total": 89,
+        "within2mm": 79,
+        "unresolved": 1,
+        "maxMm": 17.507
+      },
+      "rows": [
+        {
+          "id": "cv.person.name",
+          "text": "Lea Müller",
+          "page": 0,
+          "web": [
+            13.9983463264824,
+            7.635837467517127
+          ],
+          "writer": [
+            14.04055528640747,
+            7.472104607688055
+          ],
+          "deltaMm": 0.169
+        },
+        {
+          "id": "cv.person.address",
+          "text": "Dorfstrasse 12",
+          "page": 0,
+          "web": [
+            13.9983463264824,
+            13.167375383888494
+          ],
+          "writer": [
+            14.04055528640747,
+            13.786836115519204
+          ],
+          "deltaMm": 0.621
+        },
+        {
+          "id": "cv.person.place",
+          "text": "4535 Hubersdorf",
+          "page": 0,
+          "web": [
+            49.8334514528703,
+            13.167375383888494
+          ],
+          "writer": [
+            50.51777670118543,
+            13.786836115519204
+          ],
+          "deltaMm": 0.923
+        },
+        {
+          "id": "cv.person.phone",
+          "text": "079 123 45 67",
+          "page": 0,
+          "web": [
+            13.9983463264824,
+            18.500472478147884
+          ],
+          "writer": [
+            14.04055528640747,
+            19.907521947224932
+          ],
+          "deltaMm": 1.408
+        },
+        {
+          "id": "cv.person.email",
+          "text": "lea.mueller@example.ch",
+          "page": 0,
+          "web": [
+            49.304275927238365,
+            18.500472478147884
+          ],
+          "writer": [
+            49.988610034518764,
+            19.907521947224932
+          ],
+          "deltaMm": 1.565
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "text": "Kontakt",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            91.93184502716748
+          ],
+          "writer": [
+            8.043333064185248,
+            90.4692409939236
+          ],
+          "deltaMm": 1.463
+        },
+        {
+          "id": "cv.person.geburtsdatum",
+          "text": "Geburtsdatum: 14.03.2010",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            96.78124261752893
+          ],
+          "writer": [
+            8.043333064185248,
+            96.50088187323675
+          ],
+          "deltaMm": 0.284
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "text": "Sprachen",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            103.44968107725018
+          ],
+          "writer": [
+            8.043333064185248,
+            102.35785641140407
+          ],
+          "deltaMm": 1.093
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l1.name",
+          "text": "Deutsch",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            108.29907866761161
+          ],
+          "writer": [
+            8.043333064185248,
+            108.10725784301756
+          ],
+          "deltaMm": 0.197
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l1.level",
+          "text": "Muttersprache",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            112.88802267895109
+          ],
+          "writer": [
+            8.043333064185248,
+            112.83536071777343
+          ],
+          "deltaMm": 0.068
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l2.name",
+          "text": "Englisch",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            118.0185447673045
+          ],
+          "writer": [
+            8.043333064185248,
+            117.8968411763509
+          ],
+          "deltaMm": 0.129
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l2.level",
+          "text": "Gute Schulkenntnisse (B1)",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            122.60748877864398
+          ],
+          "writer": [
+            8.043333064185248,
+            122.62494405110677
+          ],
+          "deltaMm": 0.047
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l3.name",
+          "text": "Französisch",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            127.73801086699739
+          ],
+          "writer": [
+            8.043333064185248,
+            127.68642450968423
+          ],
+          "deltaMm": 0.068
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l3.level",
+          "text": "Grundkenntnisse (A2)",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            132.32695487833686
+          ],
+          "writer": [
+            8.043333064185248,
+            132.4145273844401
+          ],
+          "deltaMm": 0.098
+        },
+        {
+          "id": "cv.entry.hobbys:0",
+          "text": "Volleyball im Verein",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            147.42499409402313
+          ],
+          "writer": [
+            8.043333064185248,
+            147.0018906487359
+          ],
+          "deltaMm": 0.425
+        },
+        {
+          "id": "cv.entry.hobbys:2",
+          "text": "Fotografieren",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            162.97365934325535
+          ],
+          "writer": [
+            8.043333064185248,
+            163.33549745347764
+          ],
+          "deltaMm": 0.364
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "text": "Stärken",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            169.55527994330262
+          ],
+          "writer": [
+            8.043333064185248,
+            168.99758724636501
+          ],
+          "deltaMm": 0.559
+        },
+        {
+          "id": "cv.entry.staerken:0",
+          "text": "Zuverlässig und pünktlich",
+          "page": 0,
+          "web": [
+            11.046539097566736,
+            174.66926529648003
+          ],
+          "writer": [
+            11.218333064185247,
+            175.5416107177734
+          ],
+          "deltaMm": 0.889
+        },
+        {
+          "id": "cv.entry.staerken:1",
+          "text": "Arbeitet gern im Team",
+          "page": 0,
+          "web": [
+            11.046539097566736,
+            180.53567210016536
+          ],
+          "writer": [
+            11.218333064185247,
+            181.39773474799262
+          ],
+          "deltaMm": 0.879
+        },
+        {
+          "id": "cv.entry.staerken:2",
+          "text": "Lernt schnell Neues",
+          "page": 0,
+          "web": [
+            11.046539097566736,
+            186.40207890385068
+          ],
+          "writer": [
+            11.218333064185247,
+            187.253837246365
+          ],
+          "deltaMm": 0.869
+        },
+        {
+          "id": "cv.documentTitle",
+          "text": "Lebenslauf",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            52.793527049373964
+          ],
+          "writer": [
+            71.03180770874023,
+            54.05993775261773
+          ],
+          "deltaMm": 1.267
+        },
+        {
+          "id": "cv.person.name",
+          "text": "Lea Müller",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            60.01181195369713
+          ],
+          "writer": [
+            71.03180770874023,
+            61.55557734171549
+          ],
+          "deltaMm": 1.544
+        },
+        {
+          "id": "cv.section.custom:familie.heading",
+          "text": "Familie",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            76.19714150720529
+          ],
+          "writer": [
+            71.03180770874023,
+            76.19849815368651
+          ],
+          "deltaMm": 0.035
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "text": "Schulbildung",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            101.82908103000236
+          ],
+          "writer": [
+            71.03180770874023,
+            101.98657201131184
+          ],
+          "deltaMm": 0.161
+        },
+        {
+          "id": "cv.entry.schule:demo-s1.date",
+          "text": "2023 – heute",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            107.45157098984171
+          ],
+          "writer": [
+            71.03180770874023,
+            108.6558354695638
+          ],
+          "deltaMm": 1.205
+        },
+        {
+          "id": "cv.entry.schule:demo-s1.title",
+          "text": "Sekundarschule, Niveau A",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            106.78596739900779
+          ],
+          "writer": [
+            95.33819444444444,
+            107.54016282823349
+          ],
+          "deltaMm": 0.756
+        },
+        {
+          "id": "cv.entry.schule:demo-s1.place",
+          "text": "Schulhaus Zentrum, Hubersdorf",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            112.00744153082918
+          ],
+          "writer": [
+            95.33819444444444,
+            112.76480085584852
+          ],
+          "deltaMm": 0.759
+        },
+        {
+          "id": "cv.entry.schule:demo-s1.description",
+          "text": "Schwerpunkt Mathematik und Informatik",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            117.0759508622726
+          ],
+          "writer": [
+            95.33819444444444,
+            117.80952953762477
+          ],
+          "deltaMm": 0.735
+        },
+        {
+          "id": "cv.entry.schule:demo-s2.date",
+          "text": "2017 – 2023",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            123.09532246633592
+          ],
+          "writer": [
+            71.03180770874023,
+            123.93110894097221
+          ],
+          "deltaMm": 0.837
+        },
+        {
+          "id": "cv.entry.schule:demo-s2.title",
+          "text": "Primarschule",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            122.429718875502
+          ],
+          "writer": [
+            95.33819444444444,
+            122.81544706556531
+          ],
+          "deltaMm": 0.388
+        },
+        {
+          "id": "cv.entry.schule:demo-s2.place",
+          "text": "Primarschule Hubersdorf",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            127.6511930073234
+          ],
+          "writer": [
+            95.33819444444444,
+            128.04008509318032
+          ],
+          "deltaMm": 0.392
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "text": "Praktika & Schnuppertage",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            133.7573824710607
+          ],
+          "writer": [
+            71.03180770874023,
+            134.2657386779785
+          ],
+          "deltaMm": 0.51
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-1.date",
+          "text": "Sept. 2026",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            139.37987243090006
+          ],
+          "writer": [
+            71.03180770874023,
+            140.93500213623045
+          ],
+          "deltaMm": 1.556
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-1.title",
+          "text": "Praxisstation 1",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            138.71426884006613
+          ],
+          "writer": [
+            95.33819444444444,
+            139.81932949490016
+          ],
+          "deltaMm": 1.106
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-1.place",
+          "text": "Beispiel AG, Hubersdorf",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            143.93574297188755
+          ],
+          "writer": [
+            95.33819444444444,
+            145.04396752251517
+          ],
+          "deltaMm": 1.109
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-1.description",
+          "text": "Support, kleine Automatisierungen mit Python",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            149.00425230333096
+          ],
+          "writer": [
+            95.33819444444444,
+            150.08869620429144
+          ],
+          "deltaMm": 1.085
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-2.date",
+          "text": "Sept. 2026",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            155.02362390739427
+          ],
+          "writer": [
+            71.03180770874023,
+            156.21027560763886
+          ],
+          "deltaMm": 1.187
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-2.title",
+          "text": "Praxisstation 2",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            154.35802031656036
+          ],
+          "writer": [
+            95.33819444444444,
+            155.09461373223198
+          ],
+          "deltaMm": 0.738
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-2.place",
+          "text": "Beispiel AG, Hubersdorf",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            159.57949444838175
+          ],
+          "writer": [
+            95.33819444444444,
+            160.319251759847
+          ],
+          "deltaMm": 0.741
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-2.description",
+          "text": "Support, kleine Automatisierungen mit Python",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            164.64800377982516
+          ],
+          "writer": [
+            95.33819444444444,
+            165.36396967569985
+          ],
+          "deltaMm": 0.717
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-3.date",
+          "text": "Sept. 2026",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            170.66737538388847
+          ],
+          "writer": [
+            71.03180770874023,
+            171.4855490790473
+          ],
+          "deltaMm": 0.819
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-3.title",
+          "text": "Praxisstation 3",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            170.00177179305456
+          ],
+          "writer": [
+            95.33819444444444,
+            170.3698872036404
+          ],
+          "deltaMm": 0.371
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-3.place",
+          "text": "Beispiel AG, Hubersdorf",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            175.22324592487595
+          ],
+          "writer": [
+            95.33819444444444,
+            175.5945252312554
+          ],
+          "deltaMm": 0.374
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-3.description",
+          "text": "Support, kleine Automatisierungen mit Python",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            180.2917552563194
+          ],
+          "writer": [
+            95.33819444444444,
+            180.63925391303167
+          ],
+          "deltaMm": 0.35
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-4.date",
+          "text": "Sept. 2026",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            186.3111268603827
+          ],
+          "writer": [
+            71.03180770874023,
+            186.7608440823025
+          ],
+          "deltaMm": 0.451
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-4.title",
+          "text": "Praxisstation 4",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            185.64552326954876
+          ],
+          "writer": [
+            95.33819444444444,
+            185.6451714409722
+          ],
+          "deltaMm": 0.045
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-4.place",
+          "text": "Beispiel AG, Hubersdorf",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            190.86699740137018
+          ],
+          "writer": [
+            95.33819444444444,
+            190.86980946858722
+          ],
+          "deltaMm": 0.045
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-4.description",
+          "text": "Support, kleine Automatisierungen mit Python",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            195.9355067328136
+          ],
+          "writer": [
+            95.33819444444444,
+            195.91452738444008
+          ],
+          "deltaMm": 0.05
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-5.date",
+          "text": "Sept. 2026",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            201.9548783368769
+          ],
+          "writer": [
+            71.03180770874023,
+            202.03609602186413
+          ],
+          "deltaMm": 0.089
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-5.title",
+          "text": "Praxisstation 5",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            201.289274746043
+          ],
+          "writer": [
+            95.33819444444444,
+            200.92044491238062
+          ],
+          "deltaMm": 0.372
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-5.place",
+          "text": "Beispiel AG, Hubersdorf",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            206.5107488778644
+          ],
+          "writer": [
+            95.33819444444444,
+            206.14508293999563
+          ],
+          "deltaMm": 0.368
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-5.description",
+          "text": "Support, kleine Automatisierungen mit Python",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            211.5792582093078
+          ],
+          "writer": [
+            95.33819444444444,
+            211.18980085584852
+          ],
+          "deltaMm": 0.392
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-6.date",
+          "text": "Sept. 2026",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            217.5986298133711
+          ],
+          "writer": [
+            71.03180770874023,
+            217.31139102511935
+          ],
+          "deltaMm": 0.289
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-6.title",
+          "text": "Praxisstation 6",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            216.9330262225372
+          ],
+          "writer": [
+            95.33819444444444,
+            216.19571838378906
+          ],
+          "deltaMm": 0.739
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-6.place",
+          "text": "Beispiel AG, Hubersdorf",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            222.1545003543586
+          ],
+          "writer": [
+            95.33819444444444,
+            221.42035641140407
+          ],
+          "deltaMm": 0.736
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-6.description",
+          "text": "Support, kleine Automatisierungen mit Python",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            227.22300968580203
+          ],
+          "writer": [
+            95.33819444444444,
+            226.4650958591037
+          ],
+          "deltaMm": 0.759
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-7.date",
+          "text": "Sept. 2026",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            233.24238128986534
+          ],
+          "writer": [
+            71.03180770874023,
+            232.58666449652776
+          ],
+          "deltaMm": 0.657
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-7.title",
+          "text": "Praxisstation 7",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            232.5767776990314
+          ],
+          "writer": [
+            95.33819444444444,
+            231.47101338704425
+          ],
+          "deltaMm": 1.107
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-7.place",
+          "text": "Beispiel AG, Hubersdorf",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            237.7982518308528
+          ],
+          "writer": [
+            95.33819444444444,
+            236.69565141465927
+          ],
+          "deltaMm": 1.104
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-7.description",
+          "text": "Support, kleine Automatisierungen mit Python",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            242.86676116229623
+          ],
+          "writer": [
+            95.33819444444444,
+            241.74034779866534
+          ],
+          "deltaMm": 1.127
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-8.date",
+          "text": "Sept. 2026",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            248.88613276635954
+          ],
+          "writer": [
+            71.03180770874023,
+            247.86193796793617
+          ],
+          "deltaMm": 1.025
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-8.title",
+          "text": "Praxisstation 8",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            248.2205291755256
+          ],
+          "writer": [
+            95.33819444444444,
+            246.74626532660588
+          ],
+          "deltaMm": 1.475
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-8.place",
+          "text": "Beispiel AG, Hubersdorf",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            253.44200330734702
+          ],
+          "writer": [
+            95.33819444444444,
+            251.97092488606768
+          ],
+          "deltaMm": 1.472
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-8.description",
+          "text": "Support, kleine Automatisierungen mit Python",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            258.51051263879043
+          ],
+          "writer": [
+            95.33819444444444,
+            257.01564280192054
+          ],
+          "deltaMm": 1.496
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-9.date",
+          "text": "Sept. 2026",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            264.52988424285377
+          ],
+          "writer": [
+            71.03180770874023,
+            263.1372114393446
+          ],
+          "deltaMm": 1.393
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-9.title",
+          "text": "Praxisstation 9",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            263.86428065201983
+          ],
+          "writer": [
+            95.33819444444444,
+            262.0215603298611
+          ],
+          "deltaMm": 1.843
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-9.place",
+          "text": "Beispiel AG, Hubersdorf",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            269.08575478384125
+          ],
+          "writer": [
+            95.33819444444444,
+            267.2461983574761
+          ],
+          "deltaMm": 1.84
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-9.description",
+          "text": "Support, kleine Automatisierungen mit Python",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            274.15426411528466
+          ],
+          "writer": [
+            95.33819444444444,
+            272.29091627332895
+          ],
+          "deltaMm": 1.864
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-10.date",
+          "text": "Sept. 2026",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            280.17363571934794
+          ],
+          "writer": [
+            71.03180770874023,
+            263.1372114393446
+          ],
+          "deltaMm": 17.036
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-10.title",
+          "text": "Praxisstation 10",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            279.50803212851406
+          ],
+          "writer": null,
+          "deltaMm": null
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-10.place",
+          "text": "Beispiel AG, Hubersdorf",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            284.7295062603354
+          ],
+          "writer": [
+            95.33819444444444,
+            267.2461983574761
+          ],
+          "deltaMm": 17.483
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-10.description",
+          "text": "Support, kleine Automatisierungen mit Python",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            289.79801559177884
+          ],
+          "writer": [
+            95.33819444444444,
+            272.29091627332895
+          ],
+          "deltaMm": 17.507
+        },
+        {
+          "id": "cv.person.name",
+          "text": "Lea Müller",
+          "page": 1,
+          "web": [
+            13.9983463264824,
+            7.635837467517127
+          ],
+          "writer": [
+            14.04055528640747,
+            7.472104607688055
+          ],
+          "deltaMm": 0.169
+        },
+        {
+          "id": "cv.person.address",
+          "text": "Dorfstrasse 12",
+          "page": 1,
+          "web": [
+            13.9983463264824,
+            13.167375383888494
+          ],
+          "writer": [
+            14.04055528640747,
+            13.786836115519204
+          ],
+          "deltaMm": 0.621
+        },
+        {
+          "id": "cv.person.place",
+          "text": "4535 Hubersdorf",
+          "page": 1,
+          "web": [
+            49.8334514528703,
+            13.167375383888494
+          ],
+          "writer": [
+            50.51777670118543,
+            13.786836115519204
+          ],
+          "deltaMm": 0.923
+        },
+        {
+          "id": "cv.person.phone",
+          "text": "079 123 45 67",
+          "page": 1,
+          "web": [
+            13.9983463264824,
+            18.500472478147884
+          ],
+          "writer": [
+            14.04055528640747,
+            19.907521947224932
+          ],
+          "deltaMm": 1.408
+        },
+        {
+          "id": "cv.person.email",
+          "text": "lea.mueller@example.ch",
+          "page": 1,
+          "web": [
+            49.304275927238365,
+            18.500472478147884
+          ],
+          "writer": [
+            49.988610034518764,
+            19.907521947224932
+          ],
+          "deltaMm": 1.565
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-11.date",
+          "text": "Sept. 2026",
+          "page": 1,
+          "web": [
+            70.99633829435388,
+            52.665367351759976
+          ],
+          "writer": [
+            71.03180770874023,
+            53.252084392971454
+          ],
+          "deltaMm": 0.588
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-11.title",
+          "text": "Praxisstation 11",
+          "page": 1,
+          "web": [
+            95.2929364516891,
+            51.99976376092605
+          ],
+          "writer": [
+            95.33819444444444,
+            67.41169060601128
+          ],
+          "deltaMm": 15.412
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-11.place",
+          "text": "Beispiel AG, Hubersdorf",
+          "page": 1,
+          "web": [
+            95.2929364516891,
+            57.22123789274745
+          ],
+          "writer": [
+            95.33819444444444,
+            57.36105516221787
+          ],
+          "deltaMm": 0.147
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-11.description",
+          "text": "Support, kleine Automatisierungen mit Python",
+          "page": 1,
+          "web": [
+            95.2929364516891,
+            62.289747224190876
+          ],
+          "writer": [
+            95.33819444444444,
+            62.40577307807074
+          ],
+          "deltaMm": 0.125
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-12.date",
+          "text": "Sept. 2026",
+          "page": 1,
+          "web": [
+            70.99633829435388,
+            68.30911882825419
+          ],
+          "writer": [
+            71.03180770874023,
+            68.52735786437988
+          ],
+          "deltaMm": 0.221
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-12.title",
+          "text": "Praxisstation 12",
+          "page": 1,
+          "web": [
+            95.2929364516891,
+            67.64351523742026
+          ],
+          "writer": [
+            95.33819444444444,
+            82.6869640774197
+          ],
+          "deltaMm": 15.044
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-12.place",
+          "text": "Beispiel AG, Hubersdorf",
+          "page": 1,
+          "web": [
+            95.2929364516891,
+            72.86498936924167
+          ],
+          "writer": [
+            95.33819444444444,
+            72.63632863362629
+          ],
+          "deltaMm": 0.233
+        },
+        {
+          "id": "cv.entry.erfahrung:qa-practice-12.description",
+          "text": "Support, kleine Automatisierungen mit Python",
+          "page": 1,
+          "web": [
+            95.2929364516891,
+            77.93349870068509
+          ],
+          "writer": [
+            95.33819444444444,
+            77.68104654947916
+          ],
+          "deltaMm": 0.256
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "text": "Referenzen",
+          "page": 1,
+          "web": [
+            70.99633829435388,
+            84.27947082447436
+          ],
+          "writer": [
+            71.03180770874023,
+            99.18198437160915
+          ],
+          "deltaMm": 14.903
+        },
+        {
+          "id": "cv.entry.referenzen:demo-r1.name",
+          "text": "Herr Thomas Weber",
+          "page": 1,
+          "web": [
+            70.99633829435388,
+            89.23635719347979
+          ],
+          "writer": [
+            71.03180770874023,
+            104.73735156589083
+          ],
+          "deltaMm": 15.501
+        },
+        {
+          "id": "cv.entry.referenzen:demo-r1.role",
+          "text": "Klassenlehrer, Schulhaus Zentrum",
+          "page": 1,
+          "web": [
+            70.99633829435388,
+            94.15190172454523
+          ],
+          "writer": [
+            71.03180770874023,
+            109.78382432725694
+          ],
+          "deltaMm": 15.632
+        },
+        {
+          "id": "cv.entry.referenzen:demo-r1.contact",
+          "text": "079 555 12 34",
+          "page": 1,
+          "web": [
+            70.99633829435388,
+            98.8607370659107
+          ],
+          "writer": [
+            71.03180770874023,
+            114.6521641201443
+          ],
+          "deltaMm": 15.791
+        }
+      ]
+    },
+    {
+      "case": "390-one",
+      "pages": [
+        1,
+        1,
+        1
+      ],
+      "bodyScale": 1,
+      "allEntryText": true,
+      "semanticWebWriter": {
+        "total": 45,
+        "within2mm": 43,
+        "unresolved": 0,
+        "maxMm": 3.016
+      },
+      "rows": [
+        {
+          "id": "cv.person.name",
+          "text": "Lea Müller",
+          "page": 0,
+          "web": [
+            23.998936924167257,
+            7.635837467517127
+          ],
+          "writer": [
+            24.041806093851722,
+            7.472104607688055
+          ],
+          "deltaMm": 0.169
+        },
+        {
+          "id": "cv.person.address",
+          "text": "Dorfstrasse 12",
+          "page": 0,
+          "web": [
+            23.998936924167257,
+            13.167375383888494
+          ],
+          "writer": [
+            24.041806093851722,
+            13.786836115519204
+          ],
+          "deltaMm": 0.621
+        },
+        {
+          "id": "cv.person.place",
+          "text": "4535 Hubersdorf",
+          "page": 0,
+          "web": [
+            59.834042050555155,
+            13.167375383888494
+          ],
+          "writer": [
+            60.51902885437011,
+            13.786836115519204
+          ],
+          "deltaMm": 0.924
+        },
+        {
+          "id": "cv.person.phone",
+          "text": "079 123 45 67",
+          "page": 0,
+          "web": [
+            23.998936924167257,
+            18.500472478147884
+          ],
+          "writer": [
+            24.041806093851722,
+            19.907521947224932
+          ],
+          "deltaMm": 1.408
+        },
+        {
+          "id": "cv.person.email",
+          "text": "lea.mueller@example.ch",
+          "page": 0,
+          "web": [
+            59.30486652492322,
+            18.500472478147884
+          ],
+          "writer": [
+            59.989862187703444,
+            19.907521947224932
+          ],
+          "deltaMm": 1.565
+        },
+        {
+          "id": "cv.documentTitle",
+          "text": "Citrus Lebenslauf Test",
+          "page": 0,
+          "web": [
+            53.289629104653905,
+            49.432435624852346
+          ],
+          "writer": [
+            53.357638888888886,
+            52.16993145412869
+          ],
+          "deltaMm": 2.738
+        },
+        {
+          "id": "cv.person.name",
+          "text": "Lea Müller",
+          "page": 0,
+          "web": [
+            53.289629104653905,
+            58.50283486888731
+          ],
+          "writer": [
+            53.357638888888886,
+            61.51765975952148
+          ],
+          "deltaMm": 3.016
+        },
+        {
+          "id": "cv.person.geburtsdatum",
+          "text": "Geburtsdatum: 14.03.2010",
+          "page": 0,
+          "web": [
+            53.289629104653905,
+            77.37951807228914
+          ],
+          "writer": [
+            53.339998923407656,
+            78.75703599717882
+          ],
+          "deltaMm": 1.378
+        },
+        {
+          "id": "cv.section.custom:familie.heading",
+          "text": "Familie",
+          "page": 0,
+          "web": [
+            19.997047011575713,
+            90.89416489487361
+          ],
+          "writer": [
+            20.03777750862969,
+            91.0486845228407
+          ],
+          "deltaMm": 0.16
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "text": "Schulbildung",
+          "page": 0,
+          "web": [
+            19.997047011575713,
+            105.38034490904795
+          ],
+          "writer": [
+            20.03777750862969,
+            106.27105424669053
+          ],
+          "deltaMm": 0.892
+        },
+        {
+          "id": "cv.entry.schule:demo-s1.date",
+          "text": "2023 – heute",
+          "page": 0,
+          "web": [
+            19.997047011575713,
+            110.40337821875737
+          ],
+          "writer": [
+            20.03777750862969,
+            111.35368974473741
+          ],
+          "deltaMm": 0.951
+        },
+        {
+          "id": "cv.entry.schule:demo-s1.title",
+          "text": "Sekundarschule, Niveau A",
+          "page": 0,
+          "web": [
+            48.79163713678242,
+            109.73777462792344
+          ],
+          "writer": [
+            48.84208225674099,
+            111.35368974473741
+          ],
+          "deltaMm": 1.617
+        },
+        {
+          "id": "cv.entry.schule:demo-s1.place",
+          "text": "Schulhaus Zentrum, Hubersdorf",
+          "page": 0,
+          "web": [
+            48.79163713678242,
+            114.95924875974485
+          ],
+          "writer": [
+            48.84208225674099,
+            116.1161897447374
+          ],
+          "deltaMm": 1.158
+        },
+        {
+          "id": "cv.entry.schule:demo-s1.description",
+          "text": "Schwerpunkt Mathematik und Informatik",
+          "page": 0,
+          "web": [
+            48.79163713678242,
+            120.02775809118828
+          ],
+          "writer": [
+            48.84208225674099,
+            120.8786897447374
+          ],
+          "deltaMm": 0.852
+        },
+        {
+          "id": "cv.entry.schule:demo-s2.date",
+          "text": "2017 – 2023",
+          "page": 0,
+          "web": [
+            19.997047011575713,
+            125.64197968343963
+          ],
+          "writer": [
+            20.03777750862969,
+            125.50008078681097
+          ],
+          "deltaMm": 0.148
+        },
+        {
+          "id": "cv.entry.schule:demo-s2.title",
+          "text": "Primarschule",
+          "page": 0,
+          "web": [
+            48.79163713678242,
+            124.9763760926057
+          ],
+          "writer": [
+            48.84208225674099,
+            125.50008078681097
+          ],
+          "deltaMm": 0.526
+        },
+        {
+          "id": "cv.entry.schule:demo-s2.place",
+          "text": "Primarschule Hubersdorf",
+          "page": 0,
+          "web": [
+            48.79163713678242,
+            130.1978502244271
+          ],
+          "writer": [
+            48.84208225674099,
+            130.26258078681096
+          ],
+          "deltaMm": 0.082
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "text": "Praktika & Schnuppertage",
+          "page": 0,
+          "web": [
+            19.997047011575713,
+            135.10512638790456
+          ],
+          "writer": [
+            20.03777750862969,
+            135.622169664171
+          ],
+          "deltaMm": 0.519
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p1.date",
+          "text": "Sept. 2026",
+          "page": 0,
+          "web": [
+            19.997047011575713,
+            140.12815969761397
+          ],
+          "writer": [
+            20.03777750862969,
+            140.96938849555121
+          ],
+          "deltaMm": 0.842
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p1.title",
+          "text": "Schnupperlehre Informatik",
+          "page": 0,
+          "web": [
+            48.79163713678242,
+            139.46255610678006
+          ],
+          "writer": [
+            48.84208225674099,
+            140.96938849555121
+          ],
+          "deltaMm": 1.508
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p1.place",
+          "text": "Beispiel AG, Hubersdorf",
+          "page": 0,
+          "web": [
+            48.79163713678242,
+            144.68403023860145
+          ],
+          "writer": [
+            48.84208225674099,
+            145.7318884955512
+          ],
+          "deltaMm": 1.049
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p1.description",
+          "text": "Support, kleine Automatisierungen mit Python",
+          "page": 0,
+          "web": [
+            48.79163713678242,
+            149.75253957004486
+          ],
+          "writer": [
+            48.84208225674099,
+            150.4943884955512
+          ],
+          "deltaMm": 0.744
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p2.date",
+          "text": "März 2026",
+          "page": 0,
+          "web": [
+            19.997047011575713,
+            155.36676116229623
+          ],
+          "writer": [
+            20.03777750862969,
+            155.11577953762477
+          ],
+          "deltaMm": 0.254
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p2.title",
+          "text": "Schnupperlehre Mediamatik",
+          "page": 0,
+          "web": [
+            48.79163713678242,
+            154.70115757146232
+          ],
+          "writer": [
+            48.84208225674099,
+            155.11577953762477
+          ],
+          "deltaMm": 0.418
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p2.place",
+          "text": "Muster GmbH, Hubersdorf",
+          "page": 0,
+          "web": [
+            48.79163713678242,
+            159.9226317032837
+          ],
+          "writer": [
+            48.84208225674099,
+            159.87827953762476
+          ],
+          "deltaMm": 0.067
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p2.description",
+          "text": "Website-Pflege, Bildbearbeitung",
+          "page": 0,
+          "web": [
+            48.79163713678242,
+            164.99114103472712
+          ],
+          "writer": [
+            48.84208225674099,
+            164.64077953762478
+          ],
+          "deltaMm": 0.354
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "text": "Sprachen",
+          "page": 0,
+          "web": [
+            19.997047011575713,
+            170.13819985825654
+          ],
+          "writer": [
+            20.03777750862969,
+            170.0003576490614
+          ],
+          "deltaMm": 0.144
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l1.name",
+          "text": "Deutsch",
+          "page": 0,
+          "web": [
+            19.997047011575713,
+            174.49562957713204
+          ],
+          "writer": [
+            20.03777750862969,
+            175.347587246365
+          ],
+          "deltaMm": 0.853
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l1.level",
+          "text": "Muttersprache",
+          "page": 0,
+          "web": [
+            48.79163713678242,
+            174.49562957713204
+          ],
+          "writer": [
+            48.84208225674099,
+            175.347587246365
+          ],
+          "deltaMm": 0.853
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l2.name",
+          "text": "Englisch",
+          "page": 0,
+          "web": [
+            19.997047011575713,
+            179.2499409402315
+          ],
+          "writer": [
+            20.03777750862969,
+            179.88077307807072
+          ],
+          "deltaMm": 0.632
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l2.level",
+          "text": "Gute Schulkenntnisse (B1)",
+          "page": 0,
+          "web": [
+            48.79163713678242,
+            179.2499409402315
+          ],
+          "writer": [
+            48.84208225674099,
+            179.88077307807072
+          ],
+          "deltaMm": 0.633
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l3.name",
+          "text": "Französisch",
+          "page": 0,
+          "web": [
+            19.997047011575713,
+            184.00425230333096
+          ],
+          "writer": [
+            20.03777750862969,
+            184.41395890977645
+          ],
+          "deltaMm": 0.412
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l3.level",
+          "text": "Grundkenntnisse (A2)",
+          "page": 0,
+          "web": [
+            48.79163713678242,
+            184.00425230333096
+          ],
+          "writer": [
+            48.84208225674099,
+            184.41395890977645
+          ],
+          "deltaMm": 0.413
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "text": "Hobbys & Interessen",
+          "page": 0,
+          "web": [
+            19.997047011575713,
+            188.9570044885424
+          ],
+          "writer": [
+            20.03777750862969,
+            189.26202646891275
+          ],
+          "deltaMm": 0.308
+        },
+        {
+          "id": "cv.entry.hobbys:0",
+          "text": "Volleyball im Verein",
+          "page": 0,
+          "web": [
+            23.659933853059293,
+            193.3144342074179
+          ],
+          "writer": [
+            24.271112187703448,
+            194.25646752251518
+          ],
+          "deltaMm": 1.123
+        },
+        {
+          "id": "cv.entry.hobbys:1",
+          "text": "Programmieren kleiner Spiele",
+          "page": 0,
+          "web": [
+            23.659933853059293,
+            198.11008740845733
+          ],
+          "writer": [
+            24.271112187703448,
+            198.9131384955512
+          ],
+          "deltaMm": 1.009
+        },
+        {
+          "id": "cv.entry.hobbys:2",
+          "text": "Fotografieren",
+          "page": 0,
+          "web": [
+            23.659933853059293,
+            202.9057406094968
+          ],
+          "writer": [
+            24.271112187703448,
+            203.5698094685872
+          ],
+          "deltaMm": 0.903
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "text": "Stärken",
+          "page": 0,
+          "web": [
+            19.997047011575713,
+            207.89983463264824
+          ],
+          "writer": [
+            20.03777750862969,
+            208.24146660698784
+          ],
+          "deltaMm": 0.344
+        },
+        {
+          "id": "cv.entry.staerken:0",
+          "text": "Zuverlässig und pünktlich",
+          "page": 0,
+          "web": [
+            23.659933853059293,
+            212.25726435152373
+          ],
+          "writer": [
+            24.271112187703448,
+            213.23592919243706
+          ],
+          "deltaMm": 1.154
+        },
+        {
+          "id": "cv.entry.staerken:1",
+          "text": "Arbeitet gern im Team",
+          "page": 0,
+          "web": [
+            23.659933853059293,
+            217.05291755256317
+          ],
+          "writer": [
+            24.271112187703448,
+            217.89257863362627
+          ],
+          "deltaMm": 1.039
+        },
+        {
+          "id": "cv.entry.staerken:2",
+          "text": "Lernt schnell Neues",
+          "page": 0,
+          "web": [
+            23.659933853059293,
+            221.84857075360262
+          ],
+          "writer": [
+            24.271112187703448,
+            222.5492496066623
+          ],
+          "deltaMm": 0.93
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "text": "Referenzen",
+          "page": 0,
+          "web": [
+            19.997047011575713,
+            226.84266477675405
+          ],
+          "writer": [
+            20.03777750862969,
+            227.2209282769097
+          ],
+          "deltaMm": 0.38
+        },
+        {
+          "id": "cv.entry.referenzen:demo-r1.name",
+          "text": "Herr Thomas Weber",
+          "page": 0,
+          "web": [
+            19.997047011575713,
+            231.20009449562957
+          ],
+          "writer": [
+            20.03777750862969,
+            232.21534779866533
+          ],
+          "deltaMm": 1.016
+        },
+        {
+          "id": "cv.entry.referenzen:demo-r1.role",
+          "text": "Klassenlehrer, Schulhaus Zentrum",
+          "page": 0,
+          "web": [
+            19.997047011575713,
+            236.115639026695
+          ],
+          "writer": [
+            20.03777750862969,
+            236.90730946858721
+          ],
+          "deltaMm": 0.793
+        },
+        {
+          "id": "cv.entry.referenzen:demo-r1.contact",
+          "text": "079 555 12 34",
+          "page": 0,
+          "web": [
+            19.997047011575713,
+            240.82447436806046
+          ],
+          "writer": [
+            20.03777750862969,
+            241.5992496066623
+          ],
+          "deltaMm": 0.776
+        }
+      ]
+    },
+    {
+      "case": "390-two",
+      "pages": [
+        2,
+        2,
+        2
+      ],
+      "bodyScale": 1,
+      "allEntryText": true,
+      "semanticWebWriter": {
+        "total": 50,
+        "within2mm": 43,
+        "unresolved": 0,
+        "maxMm": 3.943
+      },
+      "rows": [
+        {
+          "id": "cv.person.name",
+          "text": "Lea Müller",
+          "page": 0,
+          "web": [
+            23.998936924167257,
+            7.635837467517127
+          ],
+          "writer": [
+            24.041806093851722,
+            7.472104607688055
+          ],
+          "deltaMm": 0.169
+        },
+        {
+          "id": "cv.person.address",
+          "text": "Dorfstrasse 12",
+          "page": 0,
+          "web": [
+            23.998936924167257,
+            13.167375383888494
+          ],
+          "writer": [
+            24.041806093851722,
+            13.786836115519204
+          ],
+          "deltaMm": 0.621
+        },
+        {
+          "id": "cv.person.place",
+          "text": "4535 Hubersdorf",
+          "page": 0,
+          "web": [
+            59.834042050555155,
+            13.167375383888494
+          ],
+          "writer": [
+            60.51902885437011,
+            13.786836115519204
+          ],
+          "deltaMm": 0.924
+        },
+        {
+          "id": "cv.person.phone",
+          "text": "079 123 45 67",
+          "page": 0,
+          "web": [
+            23.998936924167257,
+            18.500472478147884
+          ],
+          "writer": [
+            24.041806093851722,
+            19.907521947224932
+          ],
+          "deltaMm": 1.408
+        },
+        {
+          "id": "cv.person.email",
+          "text": "lea.mueller@example.ch",
+          "page": 0,
+          "web": [
+            59.30486652492322,
+            18.500472478147884
+          ],
+          "writer": [
+            59.989862187703444,
+            19.907521947224932
+          ],
+          "deltaMm": 1.565
+        },
+        {
+          "id": "cv.documentTitle",
+          "text": "Citrus Lebenslauf Test",
+          "page": 0,
+          "web": [
+            53.289629104653905,
+            49.432435624852346
+          ],
+          "writer": [
+            53.357638888888886,
+            52.16993145412869
+          ],
+          "deltaMm": 2.738
+        },
+        {
+          "id": "cv.person.name",
+          "text": "Lea Müller",
+          "page": 0,
+          "web": [
+            53.289629104653905,
+            58.50283486888731
+          ],
+          "writer": [
+            53.357638888888886,
+            61.51765975952148
+          ],
+          "deltaMm": 3.016
+        },
+        {
+          "id": "cv.person.geburtsdatum",
+          "text": "Geburtsdatum: 14.03.2010",
+          "page": 0,
+          "web": [
+            53.289629104653905,
+            77.37951807228914
+          ],
+          "writer": [
+            53.339998923407656,
+            78.75703599717882
+          ],
+          "deltaMm": 1.378
+        },
+        {
+          "id": "cv.section.custom:familie.heading",
+          "text": "Familie",
+          "page": 0,
+          "web": [
+            19.997047011575713,
+            90.89416489487361
+          ],
+          "writer": [
+            20.03777750862969,
+            91.0486845228407
+          ],
+          "deltaMm": 0.16
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "text": "Schulbildung",
+          "page": 0,
+          "web": [
+            19.997047011575713,
+            105.38034490904795
+          ],
+          "writer": [
+            20.03777750862969,
+            106.27105424669053
+          ],
+          "deltaMm": 0.892
+        },
+        {
+          "id": "cv.entry.schule:demo-s1.date",
+          "text": "2023 – heute",
+          "page": 0,
+          "web": [
+            19.997047011575713,
+            110.40337821875737
+          ],
+          "writer": [
+            20.03777750862969,
+            111.35368974473741
+          ],
+          "deltaMm": 0.951
+        },
+        {
+          "id": "cv.entry.schule:demo-s1.title",
+          "text": "Sekundarschule, Niveau A",
+          "page": 0,
+          "web": [
+            48.79163713678242,
+            109.73777462792344
+          ],
+          "writer": [
+            48.84208225674099,
+            111.35368974473741
+          ],
+          "deltaMm": 1.617
+        },
+        {
+          "id": "cv.entry.schule:demo-s1.place",
+          "text": "Schulhaus Zentrum, Hubersdorf",
+          "page": 0,
+          "web": [
+            48.79163713678242,
+            114.95924875974485
+          ],
+          "writer": [
+            48.84208225674099,
+            116.1161897447374
+          ],
+          "deltaMm": 1.158
+        },
+        {
+          "id": "cv.entry.schule:demo-s1.description",
+          "text": "Schwerpunkt Mathematik und Informatik",
+          "page": 0,
+          "web": [
+            48.79163713678242,
+            120.02775809118828
+          ],
+          "writer": [
+            48.84208225674099,
+            120.8786897447374
+          ],
+          "deltaMm": 0.852
+        },
+        {
+          "id": "cv.entry.schule:demo-s2.date",
+          "text": "2017 – 2023",
+          "page": 0,
+          "web": [
+            19.997047011575713,
+            125.64197968343963
+          ],
+          "writer": [
+            20.03777750862969,
+            125.50008078681097
+          ],
+          "deltaMm": 0.148
+        },
+        {
+          "id": "cv.entry.schule:demo-s2.title",
+          "text": "Primarschule",
+          "page": 0,
+          "web": [
+            48.79163713678242,
+            124.9763760926057
+          ],
+          "writer": [
+            48.84208225674099,
+            125.50008078681097
+          ],
+          "deltaMm": 0.526
+        },
+        {
+          "id": "cv.entry.schule:demo-s2.place",
+          "text": "Primarschule Hubersdorf",
+          "page": 0,
+          "web": [
+            48.79163713678242,
+            130.1978502244271
+          ],
+          "writer": [
+            48.84208225674099,
+            130.26258078681096
+          ],
+          "deltaMm": 0.082
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "text": "Praktika & Schnuppertage",
+          "page": 0,
+          "web": [
+            19.997047011575713,
+            135.10512638790456
+          ],
+          "writer": [
+            20.03777750862969,
+            135.622169664171
+          ],
+          "deltaMm": 0.519
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p1.date",
+          "text": "Sept. 2026",
+          "page": 0,
+          "web": [
+            19.997047011575713,
+            140.12815969761397
+          ],
+          "writer": [
+            20.03777750862969,
+            140.96938849555121
+          ],
+          "deltaMm": 0.842
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p1.title",
+          "text": "Schnupperlehre Informatik",
+          "page": 0,
+          "web": [
+            48.79163713678242,
+            139.46255610678006
+          ],
+          "writer": [
+            48.84208225674099,
+            140.96938849555121
+          ],
+          "deltaMm": 1.508
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p1.place",
+          "text": "Beispiel AG, Hubersdorf",
+          "page": 0,
+          "web": [
+            48.79163713678242,
+            144.68403023860145
+          ],
+          "writer": [
+            48.84208225674099,
+            145.7318884955512
+          ],
+          "deltaMm": 1.049
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p1.description",
+          "text": "Support, kleine Automatisierungen mit Python",
+          "page": 0,
+          "web": [
+            48.79163713678242,
+            149.75253957004486
+          ],
+          "writer": [
+            48.84208225674099,
+            150.4943884955512
+          ],
+          "deltaMm": 0.744
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p2.date",
+          "text": "März 2026",
+          "page": 0,
+          "web": [
+            19.997047011575713,
+            155.36676116229623
+          ],
+          "writer": [
+            20.03777750862969,
+            155.11577953762477
+          ],
+          "deltaMm": 0.254
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p2.title",
+          "text": "Schnupperlehre Mediamatik",
+          "page": 0,
+          "web": [
+            48.79163713678242,
+            154.70115757146232
+          ],
+          "writer": [
+            48.84208225674099,
+            155.11577953762477
+          ],
+          "deltaMm": 0.418
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p2.place",
+          "text": "Muster GmbH, Hubersdorf",
+          "page": 0,
+          "web": [
+            48.79163713678242,
+            159.9226317032837
+          ],
+          "writer": [
+            48.84208225674099,
+            159.87827953762476
+          ],
+          "deltaMm": 0.067
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p2.description",
+          "text": "Website-Pflege, Bildbearbeitung",
+          "page": 0,
+          "web": [
+            48.79163713678242,
+            164.99114103472712
+          ],
+          "writer": [
+            48.84208225674099,
+            164.64077953762478
+          ],
+          "deltaMm": 0.354
+        },
+        {
+          "id": "cv.person.name",
+          "text": "Lea Müller",
+          "page": 1,
+          "web": [
+            23.998936924167257,
+            7.635837467517127
+          ],
+          "writer": [
+            27.040417204962832,
+            7.472104607688055
+          ],
+          "deltaMm": 3.046
+        },
+        {
+          "id": "cv.person.address",
+          "text": "Dorfstrasse 12",
+          "page": 1,
+          "web": [
+            23.998936924167257,
+            13.167375383888494
+          ],
+          "writer": [
+            27.040417204962832,
+            13.786836115519204
+          ],
+          "deltaMm": 3.104
+        },
+        {
+          "id": "cv.person.place",
+          "text": "4535 Hubersdorf",
+          "page": 1,
+          "web": [
+            59.834042050555155,
+            13.167375383888494
+          ],
+          "writer": [
+            63.51763996548122,
+            13.786836115519204
+          ],
+          "deltaMm": 3.735
+        },
+        {
+          "id": "cv.person.phone",
+          "text": "079 123 45 67",
+          "page": 1,
+          "web": [
+            23.998936924167257,
+            18.500472478147884
+          ],
+          "writer": [
+            27.040417204962832,
+            19.907521947224932
+          ],
+          "deltaMm": 3.351
+        },
+        {
+          "id": "cv.person.email",
+          "text": "lea.mueller@example.ch",
+          "page": 1,
+          "web": [
+            59.30486652492322,
+            18.500472478147884
+          ],
+          "writer": [
+            62.988473298814554,
+            19.907521947224932
+          ],
+          "deltaMm": 3.943
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "text": "Sprachen",
+          "page": 1,
+          "web": [
+            22.99846444601937,
+            52.19820458303803
+          ],
+          "writer": [
+            23.036389965481227,
+            52.08439080980089
+          ],
+          "deltaMm": 0.12
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l1.name",
+          "text": "Deutsch",
+          "page": 1,
+          "web": [
+            22.99846444601937,
+            56.555634301913535
+          ],
+          "writer": [
+            23.036389965481227,
+            57.43161502414279
+          ],
+          "deltaMm": 0.877
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l1.level",
+          "text": "Muttersprache",
+          "page": 1,
+          "web": [
+            51.79305457122608,
+            56.555634301913535
+          ],
+          "writer": [
+            51.823053402370874,
+            57.43161502414279
+          ],
+          "deltaMm": 0.876
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l2.name",
+          "text": "Englisch",
+          "page": 1,
+          "web": [
+            22.99846444601937,
+            61.30994566501299
+          ],
+          "writer": [
+            23.036389965481227,
+            61.964800855848516
+          ],
+          "deltaMm": 0.656
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l2.level",
+          "text": "Gute Schulkenntnisse (B1)",
+          "page": 1,
+          "web": [
+            51.79305457122608,
+            61.30994566501299
+          ],
+          "writer": [
+            51.823053402370874,
+            61.964800855848516
+          ],
+          "deltaMm": 0.656
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l3.name",
+          "text": "Französisch",
+          "page": 1,
+          "web": [
+            22.99846444601937,
+            66.06425702811245
+          ],
+          "writer": [
+            23.036389965481227,
+            66.49800821940103
+          ],
+          "deltaMm": 0.435
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l3.level",
+          "text": "Grundkenntnisse (A2)",
+          "page": 1,
+          "web": [
+            51.79305457122608,
+            66.06425702811245
+          ],
+          "writer": [
+            51.823053402370874,
+            66.49800821940103
+          ],
+          "deltaMm": 0.435
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "text": "Hobbys & Interessen",
+          "page": 1,
+          "web": [
+            22.99846444601937,
+            71.01700921332387
+          ],
+          "writer": [
+            23.036389965481227,
+            71.34604886372884
+          ],
+          "deltaMm": 0.331
+        },
+        {
+          "id": "cv.entry.hobbys:0",
+          "text": "Volleyball im Verein",
+          "page": 1,
+          "web": [
+            26.66135128750295,
+            75.37443893219938
+          ],
+          "writer": [
+            27.269723298814558,
+            76.34049530029296
+          ],
+          "deltaMm": 1.142
+        },
+        {
+          "id": "cv.entry.hobbys:1",
+          "text": "Programmieren kleiner Spiele",
+          "page": 1,
+          "web": [
+            26.66135128750295,
+            80.17009213323882
+          ],
+          "writer": [
+            27.269723298814558,
+            80.99716627332899
+          ],
+          "deltaMm": 1.027
+        },
+        {
+          "id": "cv.entry.hobbys:2",
+          "text": "Fotografieren",
+          "page": 1,
+          "web": [
+            26.66135128750295,
+            84.96574533427828
+          ],
+          "writer": [
+            27.269723298814558,
+            85.65383724636501
+          ],
+          "deltaMm": 0.918
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "text": "Stärken",
+          "page": 1,
+          "web": [
+            22.99846444601937,
+            89.95983935742971
+          ],
+          "writer": [
+            23.036389965481227,
+            90.32549438476562
+          ],
+          "deltaMm": 0.368
+        },
+        {
+          "id": "cv.entry.staerken:0",
+          "text": "Zuverlässig und pünktlich",
+          "page": 1,
+          "web": [
+            26.66135128750295,
+            94.31726907630521
+          ],
+          "writer": [
+            27.269723298814558,
+            95.31993543836805
+          ],
+          "deltaMm": 1.173
+        },
+        {
+          "id": "cv.entry.staerken:1",
+          "text": "Arbeitet gern im Team",
+          "page": 1,
+          "web": [
+            26.66135128750295,
+            99.11292227734467
+          ],
+          "writer": [
+            27.269723298814558,
+            99.97660641140408
+          ],
+          "deltaMm": 1.056
+        },
+        {
+          "id": "cv.entry.staerken:2",
+          "text": "Lernt schnell Neues",
+          "page": 1,
+          "web": [
+            26.66135128750295,
+            103.90857547838412
+          ],
+          "writer": [
+            27.269723298814558,
+            104.63327738444009
+          ],
+          "deltaMm": 0.946
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "text": "Referenzen",
+          "page": 1,
+          "web": [
+            22.99846444601937,
+            108.90266950153554
+          ],
+          "writer": [
+            23.036389965481227,
+            109.3049345228407
+          ],
+          "deltaMm": 0.404
+        },
+        {
+          "id": "cv.entry.referenzen:demo-r1.name",
+          "text": "Herr Thomas Weber",
+          "page": 1,
+          "web": [
+            22.99846444601937,
+            113.26009922041105
+          ],
+          "writer": [
+            23.036389965481227,
+            114.29938634236653
+          ],
+          "deltaMm": 1.04
+        },
+        {
+          "id": "cv.entry.referenzen:demo-r1.role",
+          "text": "Klassenlehrer, Schulhaus Zentrum",
+          "page": 1,
+          "web": [
+            22.99846444601937,
+            118.17564375147649
+          ],
+          "writer": [
+            23.036389965481227,
+            118.991337246365
+          ],
+          "deltaMm": 0.817
+        },
+        {
+          "id": "cv.entry.referenzen:demo-r1.contact",
+          "text": "079 555 12 34",
+          "page": 1,
+          "web": [
+            22.99846444601937,
+            122.88447909284194
+          ],
+          "writer": [
+            23.036389965481227,
+            123.68327738444009
+          ],
+          "deltaMm": 0.8
+        }
+      ]
+    },
+    {
+      "case": "768-one",
+      "pages": [
+        1,
+        1,
+        1
+      ],
+      "bodyScale": 1,
+      "allEntryText": true,
+      "semanticWebWriter": {
+        "total": 44,
+        "within2mm": 44,
+        "unresolved": 0,
+        "maxMm": 1.565
+      },
+      "rows": [
+        {
+          "id": "cv.person.name",
+          "text": "Lea Müller",
+          "page": 0,
+          "web": [
+            13.9983463264824,
+            7.635837467517127
+          ],
+          "writer": [
+            14.04055528640747,
+            7.472104607688055
+          ],
+          "deltaMm": 0.169
+        },
+        {
+          "id": "cv.person.address",
+          "text": "Dorfstrasse 12",
+          "page": 0,
+          "web": [
+            13.9983463264824,
+            13.167375383888494
+          ],
+          "writer": [
+            14.04055528640747,
+            13.786836115519204
+          ],
+          "deltaMm": 0.621
+        },
+        {
+          "id": "cv.person.place",
+          "text": "4535 Hubersdorf",
+          "page": 0,
+          "web": [
+            49.8334514528703,
+            13.167375383888494
+          ],
+          "writer": [
+            50.51777670118543,
+            13.786836115519204
+          ],
+          "deltaMm": 0.923
+        },
+        {
+          "id": "cv.person.phone",
+          "text": "079 123 45 67",
+          "page": 0,
+          "web": [
+            13.9983463264824,
+            18.500472478147884
+          ],
+          "writer": [
+            14.04055528640747,
+            19.907521947224932
+          ],
+          "deltaMm": 1.408
+        },
+        {
+          "id": "cv.person.email",
+          "text": "lea.mueller@example.ch",
+          "page": 0,
+          "web": [
+            49.304275927238365,
+            18.500472478147884
+          ],
+          "writer": [
+            49.988610034518764,
+            19.907521947224932
+          ],
+          "deltaMm": 1.565
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "text": "Kontakt",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            91.93184502716748
+          ],
+          "writer": [
+            8.043333064185248,
+            90.4692409939236
+          ],
+          "deltaMm": 1.463
+        },
+        {
+          "id": "cv.person.geburtsdatum",
+          "text": "Geburtsdatum: 14.03.2010",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            96.78124261752893
+          ],
+          "writer": [
+            8.043333064185248,
+            96.50088187323675
+          ],
+          "deltaMm": 0.284
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "text": "Sprachen",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            103.44968107725018
+          ],
+          "writer": [
+            8.043333064185248,
+            102.35785641140407
+          ],
+          "deltaMm": 1.093
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l1.name",
+          "text": "Deutsch",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            108.29907866761161
+          ],
+          "writer": [
+            8.043333064185248,
+            108.10725784301756
+          ],
+          "deltaMm": 0.197
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l1.level",
+          "text": "Muttersprache",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            112.88802267895109
+          ],
+          "writer": [
+            8.043333064185248,
+            112.83536071777343
+          ],
+          "deltaMm": 0.068
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l2.name",
+          "text": "Englisch",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            118.0185447673045
+          ],
+          "writer": [
+            8.043333064185248,
+            117.8968411763509
+          ],
+          "deltaMm": 0.129
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l2.level",
+          "text": "Gute Schulkenntnisse (B1)",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            122.60748877864398
+          ],
+          "writer": [
+            8.043333064185248,
+            122.62494405110677
+          ],
+          "deltaMm": 0.047
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l3.name",
+          "text": "Französisch",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            127.73801086699739
+          ],
+          "writer": [
+            8.043333064185248,
+            127.68642450968423
+          ],
+          "deltaMm": 0.068
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l3.level",
+          "text": "Grundkenntnisse (A2)",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            132.32695487833686
+          ],
+          "writer": [
+            8.043333064185248,
+            132.4145273844401
+          ],
+          "deltaMm": 0.098
+        },
+        {
+          "id": "cv.entry.hobbys:0",
+          "text": "Volleyball im Verein",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            147.42499409402313
+          ],
+          "writer": [
+            8.043333064185248,
+            147.0018906487359
+          ],
+          "deltaMm": 0.425
+        },
+        {
+          "id": "cv.entry.hobbys:2",
+          "text": "Fotografieren",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            162.97365934325535
+          ],
+          "writer": [
+            8.043333064185248,
+            163.33549745347764
+          ],
+          "deltaMm": 0.364
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "text": "Stärken",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            169.55527994330262
+          ],
+          "writer": [
+            8.043333064185248,
+            168.99758724636501
+          ],
+          "deltaMm": 0.559
+        },
+        {
+          "id": "cv.entry.staerken:0",
+          "text": "Zuverlässig und pünktlich",
+          "page": 0,
+          "web": [
+            11.046539097566736,
+            174.66926529648003
+          ],
+          "writer": [
+            11.218333064185247,
+            175.5416107177734
+          ],
+          "deltaMm": 0.889
+        },
+        {
+          "id": "cv.entry.staerken:1",
+          "text": "Arbeitet gern im Team",
+          "page": 0,
+          "web": [
+            11.046539097566736,
+            180.53567210016536
+          ],
+          "writer": [
+            11.218333064185247,
+            181.39773474799262
+          ],
+          "deltaMm": 0.879
+        },
+        {
+          "id": "cv.entry.staerken:2",
+          "text": "Lernt schnell Neues",
+          "page": 0,
+          "web": [
+            11.046539097566736,
+            186.40207890385068
+          ],
+          "writer": [
+            11.218333064185247,
+            187.253837246365
+          ],
+          "deltaMm": 0.869
+        },
+        {
+          "id": "cv.documentTitle",
+          "text": "Lebenslauf",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            52.793527049373964
+          ],
+          "writer": [
+            71.03180770874023,
+            54.05993775261773
+          ],
+          "deltaMm": 1.267
+        },
+        {
+          "id": "cv.person.name",
+          "text": "Lea Müller",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            60.01181195369713
+          ],
+          "writer": [
+            71.03180770874023,
+            61.55557734171549
+          ],
+          "deltaMm": 1.544
+        },
+        {
+          "id": "cv.section.custom:familie.heading",
+          "text": "Familie",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            76.19714150720529
+          ],
+          "writer": [
+            71.03180770874023,
+            76.19849815368651
+          ],
+          "deltaMm": 0.035
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "text": "Schulbildung",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            101.82908103000236
+          ],
+          "writer": [
+            71.03180770874023,
+            101.98657201131184
+          ],
+          "deltaMm": 0.161
+        },
+        {
+          "id": "cv.entry.schule:demo-s1.date",
+          "text": "2023 – heute",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            107.45157098984171
+          ],
+          "writer": [
+            71.03180770874023,
+            108.6558354695638
+          ],
+          "deltaMm": 1.205
+        },
+        {
+          "id": "cv.entry.schule:demo-s1.title",
+          "text": "Sekundarschule, Niveau A",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            106.78596739900779
+          ],
+          "writer": [
+            95.33819444444444,
+            107.54016282823349
+          ],
+          "deltaMm": 0.756
+        },
+        {
+          "id": "cv.entry.schule:demo-s1.place",
+          "text": "Schulhaus Zentrum, Hubersdorf",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            112.00744153082918
+          ],
+          "writer": [
+            95.33819444444444,
+            112.76480085584852
+          ],
+          "deltaMm": 0.759
+        },
+        {
+          "id": "cv.entry.schule:demo-s1.description",
+          "text": "Schwerpunkt Mathematik und Informatik",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            117.0759508622726
+          ],
+          "writer": [
+            95.33819444444444,
+            117.80952953762477
+          ],
+          "deltaMm": 0.735
+        },
+        {
+          "id": "cv.entry.schule:demo-s2.date",
+          "text": "2017 – 2023",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            123.09532246633592
+          ],
+          "writer": [
+            71.03180770874023,
+            123.93110894097221
+          ],
+          "deltaMm": 0.837
+        },
+        {
+          "id": "cv.entry.schule:demo-s2.title",
+          "text": "Primarschule",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            122.429718875502
+          ],
+          "writer": [
+            95.33819444444444,
+            122.81544706556531
+          ],
+          "deltaMm": 0.388
+        },
+        {
+          "id": "cv.entry.schule:demo-s2.place",
+          "text": "Primarschule Hubersdorf",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            127.6511930073234
+          ],
+          "writer": [
+            95.33819444444444,
+            128.04008509318032
+          ],
+          "deltaMm": 0.392
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "text": "Praktika & Schnuppertage",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            133.7573824710607
+          ],
+          "writer": [
+            71.03180770874023,
+            134.2657386779785
+          ],
+          "deltaMm": 0.51
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p1.date",
+          "text": "Sept. 2026",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            139.37987243090006
+          ],
+          "writer": [
+            71.03180770874023,
+            140.93500213623045
+          ],
+          "deltaMm": 1.556
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p1.title",
+          "text": "Schnupperlehre Informatik",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            138.71426884006613
+          ],
+          "writer": [
+            95.33819444444444,
+            139.81932949490016
+          ],
+          "deltaMm": 1.106
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p1.place",
+          "text": "Beispiel AG, Hubersdorf",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            143.93574297188755
+          ],
+          "writer": [
+            95.33819444444444,
+            145.04396752251517
+          ],
+          "deltaMm": 1.109
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p1.description",
+          "text": "Support, kleine Automatisierungen mit Python",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            149.00425230333096
+          ],
+          "writer": [
+            95.33819444444444,
+            150.08869620429144
+          ],
+          "deltaMm": 1.085
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p2.date",
+          "text": "März 2026",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            155.02362390739427
+          ],
+          "writer": [
+            71.03180770874023,
+            156.21027560763886
+          ],
+          "deltaMm": 1.187
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p2.title",
+          "text": "Schnupperlehre Mediamatik",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            154.35802031656036
+          ],
+          "writer": [
+            95.33819444444444,
+            155.09461373223198
+          ],
+          "deltaMm": 0.738
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p2.place",
+          "text": "Muster GmbH, Hubersdorf",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            159.57949444838175
+          ],
+          "writer": [
+            95.33819444444444,
+            160.319251759847
+          ],
+          "deltaMm": 0.741
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p2.description",
+          "text": "Website-Pflege, Bildbearbeitung",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            164.64800377982516
+          ],
+          "writer": [
+            95.33819444444444,
+            165.36396967569985
+          ],
+          "deltaMm": 0.717
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "text": "Referenzen",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            170.99397590361446
+          ],
+          "writer": [
+            71.03180770874023,
+            171.58962326049803
+          ],
+          "deltaMm": 0.597
+        },
+        {
+          "id": "cv.entry.referenzen:demo-r1.name",
+          "text": "Herr Thomas Weber",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            175.95086227261987
+          ],
+          "writer": [
+            71.03180770874023,
+            177.1449904547797
+          ],
+          "deltaMm": 1.195
+        },
+        {
+          "id": "cv.entry.referenzen:demo-r1.role",
+          "text": "Klassenlehrer, Schulhaus Zentrum",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            180.86640680368532
+          ],
+          "writer": [
+            71.03180770874023,
+            182.1914847479926
+          ],
+          "deltaMm": 1.326
+        },
+        {
+          "id": "cv.entry.referenzen:demo-r1.contact",
+          "text": "079 555 12 34",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            185.57524214505077
+          ],
+          "writer": [
+            71.03180770874023,
+            187.0597922431098
+          ],
+          "deltaMm": 1.485
+        }
+      ]
+    },
+    {
+      "case": "768-two",
+      "pages": [
+        2,
+        2,
+        2
+      ],
+      "bodyScale": 1,
+      "allEntryText": true,
+      "semanticWebWriter": {
+        "total": 49,
+        "within2mm": 45,
+        "unresolved": 0,
+        "maxMm": 11.695
+      },
+      "rows": [
+        {
+          "id": "cv.person.name",
+          "text": "Lea Müller",
+          "page": 0,
+          "web": [
+            13.9983463264824,
+            7.635837467517127
+          ],
+          "writer": [
+            14.04055528640747,
+            7.472104607688055
+          ],
+          "deltaMm": 0.169
+        },
+        {
+          "id": "cv.person.address",
+          "text": "Dorfstrasse 12",
+          "page": 0,
+          "web": [
+            13.9983463264824,
+            13.167375383888494
+          ],
+          "writer": [
+            14.04055528640747,
+            13.786836115519204
+          ],
+          "deltaMm": 0.621
+        },
+        {
+          "id": "cv.person.place",
+          "text": "4535 Hubersdorf",
+          "page": 0,
+          "web": [
+            49.8334514528703,
+            13.167375383888494
+          ],
+          "writer": [
+            50.51777670118543,
+            13.786836115519204
+          ],
+          "deltaMm": 0.923
+        },
+        {
+          "id": "cv.person.phone",
+          "text": "079 123 45 67",
+          "page": 0,
+          "web": [
+            13.9983463264824,
+            18.500472478147884
+          ],
+          "writer": [
+            14.04055528640747,
+            19.907521947224932
+          ],
+          "deltaMm": 1.408
+        },
+        {
+          "id": "cv.person.email",
+          "text": "lea.mueller@example.ch",
+          "page": 0,
+          "web": [
+            49.304275927238365,
+            18.500472478147884
+          ],
+          "writer": [
+            49.988610034518764,
+            19.907521947224932
+          ],
+          "deltaMm": 1.565
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "text": "Kontakt",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            91.93184502716748
+          ],
+          "writer": [
+            8.043333064185248,
+            90.4692409939236
+          ],
+          "deltaMm": 1.463
+        },
+        {
+          "id": "cv.person.geburtsdatum",
+          "text": "Geburtsdatum: 14.03.2010",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            96.78124261752893
+          ],
+          "writer": [
+            8.043333064185248,
+            96.50088187323675
+          ],
+          "deltaMm": 0.284
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "text": "Sprachen",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            103.44968107725018
+          ],
+          "writer": [
+            8.043333064185248,
+            102.35785641140407
+          ],
+          "deltaMm": 1.093
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l1.name",
+          "text": "Deutsch",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            108.29907866761161
+          ],
+          "writer": [
+            8.043333064185248,
+            108.10725784301756
+          ],
+          "deltaMm": 0.197
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l1.level",
+          "text": "Muttersprache",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            112.88802267895109
+          ],
+          "writer": [
+            8.043333064185248,
+            112.83536071777343
+          ],
+          "deltaMm": 0.068
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l2.name",
+          "text": "Englisch",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            118.0185447673045
+          ],
+          "writer": [
+            8.043333064185248,
+            117.8968411763509
+          ],
+          "deltaMm": 0.129
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l2.level",
+          "text": "Gute Schulkenntnisse (B1)",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            122.60748877864398
+          ],
+          "writer": [
+            8.043333064185248,
+            122.62494405110677
+          ],
+          "deltaMm": 0.047
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l3.name",
+          "text": "Französisch",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            127.73801086699739
+          ],
+          "writer": [
+            8.043333064185248,
+            127.68642450968423
+          ],
+          "deltaMm": 0.068
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l3.level",
+          "text": "Grundkenntnisse (A2)",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            132.32695487833686
+          ],
+          "writer": [
+            8.043333064185248,
+            132.4145273844401
+          ],
+          "deltaMm": 0.098
+        },
+        {
+          "id": "cv.entry.hobbys:0",
+          "text": "Volleyball im Verein",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            147.42499409402313
+          ],
+          "writer": [
+            8.043333064185248,
+            147.0018906487359
+          ],
+          "deltaMm": 0.425
+        },
+        {
+          "id": "cv.entry.hobbys:2",
+          "text": "Fotografieren",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            162.97365934325535
+          ],
+          "writer": [
+            8.043333064185248,
+            163.33549745347764
+          ],
+          "deltaMm": 0.364
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "text": "Stärken",
+          "page": 0,
+          "web": [
+            7.999645641389085,
+            169.55527994330262
+          ],
+          "writer": [
+            8.043333064185248,
+            168.99758724636501
+          ],
+          "deltaMm": 0.559
+        },
+        {
+          "id": "cv.entry.staerken:0",
+          "text": "Zuverlässig und pünktlich",
+          "page": 0,
+          "web": [
+            11.046539097566736,
+            174.66926529648003
+          ],
+          "writer": [
+            11.218333064185247,
+            175.5416107177734
+          ],
+          "deltaMm": 0.889
+        },
+        {
+          "id": "cv.entry.staerken:1",
+          "text": "Arbeitet gern im Team",
+          "page": 0,
+          "web": [
+            11.046539097566736,
+            180.53567210016536
+          ],
+          "writer": [
+            11.218333064185247,
+            181.39773474799262
+          ],
+          "deltaMm": 0.879
+        },
+        {
+          "id": "cv.entry.staerken:2",
+          "text": "Lernt schnell Neues",
+          "page": 0,
+          "web": [
+            11.046539097566736,
+            186.40207890385068
+          ],
+          "writer": [
+            11.218333064185247,
+            187.253837246365
+          ],
+          "deltaMm": 0.869
+        },
+        {
+          "id": "cv.documentTitle",
+          "text": "Lebenslauf",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            52.793527049373964
+          ],
+          "writer": [
+            71.03180770874023,
+            54.05993775261773
+          ],
+          "deltaMm": 1.267
+        },
+        {
+          "id": "cv.person.name",
+          "text": "Lea Müller",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            60.01181195369713
+          ],
+          "writer": [
+            71.03180770874023,
+            61.55557734171549
+          ],
+          "deltaMm": 1.544
+        },
+        {
+          "id": "cv.section.custom:familie.heading",
+          "text": "Familie",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            76.19714150720529
+          ],
+          "writer": [
+            71.03180770874023,
+            76.19849815368651
+          ],
+          "deltaMm": 0.035
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "text": "Schulbildung",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            101.82908103000236
+          ],
+          "writer": [
+            71.03180770874023,
+            101.98657201131184
+          ],
+          "deltaMm": 0.161
+        },
+        {
+          "id": "cv.entry.schule:demo-s1.date",
+          "text": "2023 – heute",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            107.45157098984171
+          ],
+          "writer": [
+            71.03180770874023,
+            108.6558354695638
+          ],
+          "deltaMm": 1.205
+        },
+        {
+          "id": "cv.entry.schule:demo-s1.title",
+          "text": "Sekundarschule, Niveau A",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            106.78596739900779
+          ],
+          "writer": [
+            95.33819444444444,
+            107.54016282823349
+          ],
+          "deltaMm": 0.756
+        },
+        {
+          "id": "cv.entry.schule:demo-s1.place",
+          "text": "Schulhaus Zentrum, Hubersdorf",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            112.00744153082918
+          ],
+          "writer": [
+            95.33819444444444,
+            112.76480085584852
+          ],
+          "deltaMm": 0.759
+        },
+        {
+          "id": "cv.entry.schule:demo-s1.description",
+          "text": "Schwerpunkt Mathematik und Informatik",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            117.0759508622726
+          ],
+          "writer": [
+            95.33819444444444,
+            117.80952953762477
+          ],
+          "deltaMm": 0.735
+        },
+        {
+          "id": "cv.entry.schule:demo-s2.date",
+          "text": "2017 – 2023",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            123.09532246633592
+          ],
+          "writer": [
+            71.03180770874023,
+            123.93110894097221
+          ],
+          "deltaMm": 0.837
+        },
+        {
+          "id": "cv.entry.schule:demo-s2.title",
+          "text": "Primarschule",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            122.429718875502
+          ],
+          "writer": [
+            95.33819444444444,
+            122.81544706556531
+          ],
+          "deltaMm": 0.388
+        },
+        {
+          "id": "cv.entry.schule:demo-s2.place",
+          "text": "Primarschule Hubersdorf",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            127.6511930073234
+          ],
+          "writer": [
+            95.33819444444444,
+            128.04008509318032
+          ],
+          "deltaMm": 0.392
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "text": "Praktika & Schnuppertage",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            133.7573824710607
+          ],
+          "writer": [
+            71.03180770874023,
+            134.2657386779785
+          ],
+          "deltaMm": 0.51
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p1.date",
+          "text": "Sept. 2026",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            139.37987243090006
+          ],
+          "writer": [
+            71.03180770874023,
+            140.93500213623045
+          ],
+          "deltaMm": 1.556
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p1.title",
+          "text": "Schnupperlehre Informatik",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            138.71426884006613
+          ],
+          "writer": [
+            95.33819444444444,
+            139.81932949490016
+          ],
+          "deltaMm": 1.106
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p1.place",
+          "text": "Beispiel AG, Hubersdorf",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            143.93574297188755
+          ],
+          "writer": [
+            95.33819444444444,
+            145.04396752251517
+          ],
+          "deltaMm": 1.109
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p1.description",
+          "text": "Support, kleine Automatisierungen mit Python",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            149.00425230333096
+          ],
+          "writer": [
+            95.33819444444444,
+            150.08869620429144
+          ],
+          "deltaMm": 1.085
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p2.date",
+          "text": "März 2026",
+          "page": 0,
+          "web": [
+            70.99633829435388,
+            155.02362390739427
+          ],
+          "writer": [
+            71.03180770874023,
+            156.21027560763886
+          ],
+          "deltaMm": 1.187
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p2.title",
+          "text": "Schnupperlehre Mediamatik",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            154.35802031656036
+          ],
+          "writer": [
+            95.33819444444444,
+            155.09461373223198
+          ],
+          "deltaMm": 0.738
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p2.place",
+          "text": "Muster GmbH, Hubersdorf",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            159.57949444838175
+          ],
+          "writer": [
+            95.33819444444444,
+            160.319251759847
+          ],
+          "deltaMm": 0.741
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p2.description",
+          "text": "Website-Pflege, Bildbearbeitung",
+          "page": 0,
+          "web": [
+            95.2929364516891,
+            164.64800377982516
+          ],
+          "writer": [
+            95.33819444444444,
+            165.36396967569985
+          ],
+          "deltaMm": 0.717
+        },
+        {
+          "id": "cv.person.name",
+          "text": "Lea Müller",
+          "page": 1,
+          "web": [
+            13.9983463264824,
+            7.635837467517127
+          ],
+          "writer": [
+            14.04055528640747,
+            7.472104607688055
+          ],
+          "deltaMm": 0.169
+        },
+        {
+          "id": "cv.person.address",
+          "text": "Dorfstrasse 12",
+          "page": 1,
+          "web": [
+            13.9983463264824,
+            13.167375383888494
+          ],
+          "writer": [
+            14.04055528640747,
+            13.786836115519204
+          ],
+          "deltaMm": 0.621
+        },
+        {
+          "id": "cv.person.place",
+          "text": "4535 Hubersdorf",
+          "page": 1,
+          "web": [
+            49.8334514528703,
+            13.167375383888494
+          ],
+          "writer": [
+            50.51777670118543,
+            13.786836115519204
+          ],
+          "deltaMm": 0.923
+        },
+        {
+          "id": "cv.person.phone",
+          "text": "079 123 45 67",
+          "page": 1,
+          "web": [
+            13.9983463264824,
+            18.500472478147884
+          ],
+          "writer": [
+            14.04055528640747,
+            19.907521947224932
+          ],
+          "deltaMm": 1.408
+        },
+        {
+          "id": "cv.person.email",
+          "text": "lea.mueller@example.ch",
+          "page": 1,
+          "web": [
+            49.304275927238365,
+            18.500472478147884
+          ],
+          "writer": [
+            49.988610034518764,
+            19.907521947224932
+          ],
+          "deltaMm": 1.565
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "text": "Referenzen",
+          "page": 1,
+          "web": [
+            70.99633829435388,
+            52.99196787148594
+          ],
+          "writer": [
+            71.03180770874023,
+            57.481886503431525
+          ],
+          "deltaMm": 4.49
+        },
+        {
+          "id": "cv.entry.referenzen:demo-r1.name",
+          "text": "Herr Thomas Weber",
+          "page": 1,
+          "web": [
+            70.99633829435388,
+            57.94885424049137
+          ],
+          "writer": [
+            71.03180770874023,
+            66.0393798828125
+          ],
+          "deltaMm": 8.091
+        },
+        {
+          "id": "cv.entry.referenzen:demo-r1.role",
+          "text": "Klassenlehrer, Schulhaus Zentrum",
+          "page": 1,
+          "web": [
+            70.99633829435388,
+            62.86439877155681
+          ],
+          "writer": [
+            71.03180770874023,
+            72.65396321614583
+          ],
+          "deltaMm": 9.79
+        },
+        {
+          "id": "cv.entry.referenzen:demo-r1.contact",
+          "text": "079 555 12 34",
+          "page": 1,
+          "web": [
+            70.99633829435388,
+            67.57323411292228
+          ],
+          "writer": [
+            71.03180770874023,
+            79.26854654947915
+          ],
+          "deltaMm": 11.695
+        }
+      ]
+    },
+    {
+      "case": "citrus-5",
+      "pages": [
+        1,
+        1,
+        1
+      ],
+      "bodyScale": 0.83,
+      "allEntryText": true,
+      "semanticWebWriter": {
+        "total": 0,
+        "within2mm": 0,
+        "unresolved": 0,
+        "maxMm": null
+      },
+      "rows": []
+    },
+    {
+      "case": "modern-10",
+      "pages": [
+        1,
+        1,
+        1
+      ],
+      "bodyScale": 0.86,
+      "allEntryText": true,
+      "semanticWebWriter": {
+        "total": 0,
+        "within2mm": 0,
+        "unresolved": 0,
+        "maxMm": null
+      },
+      "rows": []
+    },
+    {
+      "case": "modern-9",
+      "pages": [
+        1,
+        1,
+        1
+      ],
+      "bodyScale": 0.9299999999999999,
+      "allEntryText": true,
+      "semanticWebWriter": {
+        "total": 0,
+        "within2mm": 0,
+        "unresolved": 0,
+        "maxMm": null
+      },
+      "rows": []
+    }
+  ],
+  "responsive": [
+    {
+      "width": 390,
+      "oldPages": 1,
+      "two": true,
+      "one": true,
+      "auto": true,
+      "preserved": true,
+      "reload": true
+    },
+    {
+      "width": 768,
+      "oldPages": 1,
+      "two": true,
+      "one": true,
+      "auto": true,
+      "preserved": true,
+      "reload": true
+    },
+    {
+      "width": 1280,
+      "oldPages": 2,
+      "two": true,
+      "one": false,
+      "auto": true,
+      "preserved": true,
+      "reload": true
+    }
+  ],
+  "boundaries": [
+    "modern 9 old 2 new 1 scale 0.9299999999999999 status Lebenslauf auf 1 Seite verteilt.",
+    "modern 10 old 2 new 1 scale 0.86 status Lebenslauf auf 1 Seite verteilt.",
+    "modern 11 old 2 new 2 scale undefined status Dieser Inhalt passt nicht vollständig und lesbar auf die gewählte Seitenzahl. Bitte kürzen oder anders verteilen. Deine Eingaben wurden nicht geändert.",
+    "citrus 5 old 2 new 1 scale 0.83 status Lebenslauf auf 1 Seite verteilt.",
+    "citrus 6 old 2 new 2 scale undefined status Dieser Inhalt passt nicht vollständig und lesbar auf die gewählte Seitenzahl. Bitte kürzen oder anders verteilen. Deine Eingaben wurden nicht geändert."
+  ],
+  "controls": 90,
+  "templateScroll": 18,
+  "units": 45,
+  "limitations": [
+    "Masonry/half/free rubric layout separately open",
+    "Other custom two-page layouts have positional differences; real Word Desktop and iPadOS acceptance pending"
+  ]
+}

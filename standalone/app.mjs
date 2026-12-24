@@ -15,7 +15,7 @@ import {connectHomeStack} from "./home-stack.mjs";
 import {templateSupported,standaloneClassicCv} from "./template-support.mjs";
 import {paginateVisibleModernLetter,measureLetterColumns,measureLetterRoleFlow,measureContactHeaders,measureDossierFooters} from "./paginate-modern-letter.mjs";
 import {createModernTextDocx,DOCX_MIME} from "./docx.mjs";
-import {paginateVisibleModernCv,measureStudioCvRail,measureExplicitCvContinuation} from "./paginate-modern-cv.mjs";
+import {paginateVisibleModernCv,measureStudioCvRail,measureExplicitCvContinuation,createA4MeasureFrame,settleA4Frame,paginateModernCv,hasExplicitCvPageBreak} from "./paginate-modern-cv.mjs";
 import {renderDocuments} from "./document-view.mjs";
 import {CV_LISTS,coverAttachments,createBlankModernProject,editCoverDetails,editCvList,parseProject,parseStoredProject,setText,serializeProject} from "./project.mjs";
 
@@ -124,6 +124,8 @@ function syncCvLayoutWarnings(selected){
     }
   }
   cvLayoutWarnings=[...new Set(warnings)];
+  document.querySelector("#cv-page-fit-count").textContent=pages.length
+    ?`Aktuell ${pages.length} ${pages.length===1?"Seite":"Seiten"}`:"Keine Seite";
   const target=document.querySelector("#cv-form-layout-warnings");
   if(target){target.hidden=!cvLayoutWarnings.length;target.textContent=cvLayoutWarnings.join(" ");}
   if(exportDialog.open)syncExportDialog();
@@ -2603,7 +2605,7 @@ function currentLayoutIssue(scope){
     return "Ein eigenes Element ist einer nicht vorhandenen Seite zugeordnet. Korrigiere die Seitenzuordnung.";
   return "";
 }
-async function nativeExportBlob(selected,part){
+async function nativeExportBlob(selected,part,root=preview){
   const module=await originalRenderer();await document.fonts.ready;
   let source=selected;
   if(part){
@@ -2611,7 +2613,7 @@ async function nativeExportBlob(selected,part){
     source={...selected};
     for(const sibling of ["cover","cv","letter"])if(sibling!==part&&!technicalReady("docx",sibling))source[sibling]=blank[sibling];
   }
-  return module.renderModernSidebarProbe(source,measureStudioCvRail(preview.querySelector('[data-document="cv"][data-template="studio"]')),part,measureExplicitCvContinuation(preview),part==="cover"||part==="cv"?undefined:await measureLetterColumns(preview),part==="cover"||part==="cv"||!module.needsStandaloneLetterRoleFlow(source)?undefined:await measureLetterRoleFlow(preview),part==="cover"||!module.needsStandaloneContactHeaders(source)?undefined:await measureContactHeaders(preview),part==="cover"||!module.needsStandaloneFooters(source)?undefined:await measureDossierFooters(preview),module.captureStandaloneFreeElements(preview));
+  return module.renderModernSidebarProbe(source,measureStudioCvRail(root.querySelector('[data-document="cv"][data-template="studio"]')),part,measureExplicitCvContinuation(root),part==="cover"||part==="cv"?undefined:await measureLetterColumns(root),part==="cover"||part==="cv"||!module.needsStandaloneLetterRoleFlow(source)?undefined:await measureLetterRoleFlow(root),part==="cover"||!module.needsStandaloneContactHeaders(source)?undefined:await measureContactHeaders(root),part==="cover"||!module.needsStandaloneFooters(source)?undefined:await measureDossierFooters(root),module.captureStandaloneFreeElements(root));
 }
 // For the selected snapshot and scope, measure the actual PDF page jobs or
 // prepare the actual editable Word document. No file is downloaded by a
@@ -2855,6 +2857,106 @@ async function runExport(format,fromDialog,scope="dossier") {
     if (success&&fromDialog&&exportDialog.open) exportDialog.close();
   }
 }
+// Page fit is an atomic action, not a repeatedly applied saved preference.
+let cvFitBusy=false;
+async function fitCv(mode){
+  if(cvFitBusy||!project?.cv||workArea.dataset.editorPart!=="cv")return;
+  const source=project,revision=loadRevision,buttons=[...document.querySelectorAll("[data-cv-fit]")];
+  cvFitBusy=true;buttons.forEach(b=>b.disabled=true);
+  announce("Lebenslauf wird auf A4-Seiten geprüft …");
+  const stillCurrent=()=>project===source&&revision===loadRevision&&workArea.dataset.editorPart==="cv";
+  let module;
+  async function trial(candidate,target){
+    const model=module.supportedAuthoredCv(candidate);if(!model)return null;
+    const frame=createA4MeasureFrame();
+    renderDocuments(frame,{cv:candidate.cv},undefined,model);
+    document.body.append(frame);
+    try{
+      const page=frame.querySelector('[data-document="cv"]');
+      if(!page?.dataset.cvContinuation)return null;
+      const {a4Height}=await settleA4Frame(frame);
+      if(!stillCurrent())return null;
+      const sections={};let person=0;
+      for(const story of page.querySelectorAll("[data-cv-story]"))for(const group of story.children){
+        const height=group.getBoundingClientRect().height;
+        if(group.dataset.cvSection)sections[group.dataset.cvSection]=(sections[group.dataset.cvSection]??0)+height;
+        else person+=height;
+      }
+      sections.person=person;
+      let pages;
+      try{pages=Math.ceil(page.getBoundingClientRect().height)<=a4Height&&!hasExplicitCvPageBreak(page)?[page]:paginateModernCv(page,a4Height,5);}
+      catch{return {sections,count:6,pass:false};}
+      for(const [i,p] of pages.entries()){p.dataset.cvPagination="ready";p.dataset.cvPage=String(i+1);}
+      if(target&&pages.length===target){
+        // Main's auto fit reserves headroom for native font/flow differences.
+        // Near-full custom one-page trials used to gain a second Writer page
+        // (reference paragraph moved). Reserve 18 mm in the shared A4 story
+        // rather than pretending model generation can measure Word pagination.
+        if(target===1){
+          const box=pages[0].getBoundingClientRect(),reserve=18*box.width/210;
+          const bottom=Math.max(...[...pages[0].querySelectorAll(":scope > [data-cv-story]")].map(story=>story.getBoundingClientRect().bottom-box.top));
+          if(bottom>a4Height-reserve)return {sections,count:pages.length,pass:false};
+        }
+        const free=module.standaloneInteriorFreeElements(candidate,"cv");
+        for(const block of free?.blocks??[]){
+          if(block.style.hidden||block.kind==="image"&&!block.src||block.kind==="text"&&!block.lines.some(line=>line.some(s=>s.t.trim())))continue;
+          if(!pages[block.page-1])return {sections,count:pages.length,pass:false};
+          paintAuthoredBlock(pages[block.page-1],free,block);
+        }
+        // Check the real PDF painter and actual editable Word model before
+        // committing. Word's physical pagination is separately tested.
+        try{
+          const pdf=await import("./browser-pdf.mjs");
+          await pdf.inspectBrowserPdf(frame,"cv");if(!stillCurrent())return null;
+          await nativeExportBlob(candidate,"cv",frame);
+        }catch{return {sections,count:pages.length,pass:false};}
+        return {sections,count:pages.length,pass:true};
+      }
+      return {sections,count:pages.length,pass:false};
+    }finally{frame.remove();}
+  }
+  try{
+    module=await originalRenderer();
+    let chosen=null,chosenCount=0;
+    let baseline=await trial(source,mode==="auto"?1:mode==="two"?2:undefined);
+    if(!stillCurrent())return;
+    if((mode==="auto"||mode==="two")&&baseline?.pass){chosen=source;chosenCount=mode==="auto"?1:2;}
+    if(mode==="one"||mode==="auto"&&!chosen){
+      let candidates;
+      try{candidates=module.standaloneCvPageFitCandidates(source,"one");}
+      catch(e){if(mode==="one")throw e;candidates=[];}
+      // Auto keeps existing readable type, then tries a balanced two-page
+      // layout. Manual one-page follows Main's bounded 1% scale search.
+      for(const candidate of mode==="auto"?candidates.slice(0,1):candidates){
+        if(!stillCurrent())return;
+        const result=await trial(candidate,1);
+        if(result?.pass){chosen=candidate;chosenCount=1;break;}
+      }
+    }
+    if(!chosen&&(mode==="two"||mode==="auto")){
+      // Natural flow already has two physical pages: do not introduce an
+      // explicit Sidebar break that could become an empty third page in Word.
+      if(baseline?.count===2){const stable=await trial(source,2);if(stable?.pass){chosen=source;chosenCount=2;}}
+      const candidates=chosen?[]:module.standaloneCvPageFitCandidates(source,"two",baseline?.sections);
+      for(const candidate of candidates){
+        if(!stillCurrent())return;
+        const result=await trial(candidate,2);
+        if(result?.pass){chosen=candidate;chosenCount=2;break;}
+      }
+    }
+    if(!stillCurrent())return;
+    if(!chosen){announce("Dieser Inhalt passt nicht vollständig und lesbar auf die gewählte Seitenzahl. Bitte kürzen oder anders verteilen. Deine Eingaben wurden nicht geändert.");return;}
+    const scroll=documents.closest("[data-editor-form-scroll]"),top=scroll?.scrollTop??0,activeTab=documents.querySelector('[data-editor-part="cv"] [role="tab"][aria-selected="true"]')?.id;
+    if(chosen!==source&&JSON.stringify(chosen.cv)!==JSON.stringify(source.cv)){
+      saveLocal(chosen,"Lebenslauf auf "+chosenCount+" "+(chosenCount===1?"Seite":"Seiten")+" verteilt.",{historyReason:"Vor Seitenfit"});
+      render();if(activeTab?.endsWith("design"))documents.querySelector("#cv-tab-design")?.click();
+      if(scroll)scroll.scrollTop=top;
+    }else announce("Der Lebenslauf passt bereits auf "+chosenCount+" "+(chosenCount===1?"Seite":"Seiten")+".");
+  }catch(e){if(stillCurrent())announce(e.message);}
+  finally{cvFitBusy=false;buttons.forEach(b=>b.disabled=false);}
+}
+document.querySelectorAll("[data-cv-fit]").forEach(b=>b.addEventListener("click",()=>void fitCv(b.dataset.cvFit)));
+
 function focusPart(part) {
   const section=[...documents.children].find(el=>el.dataset.editorPart===part);
   if (!section) {

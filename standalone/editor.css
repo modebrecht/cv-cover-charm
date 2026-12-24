@@ -484,3 +484,10 @@
 @media screen and (min-width:1024px){body[data-editor-active] #editor-panel{width:var(--editor-panel-width,381px)}}
 @media screen and (min-width:1280px){body[data-editor-active] #editor-panel{width:var(--editor-panel-width,421px)}}
 @media screen and (min-width:1536px){body[data-editor-active] #editor-panel{width:var(--editor-panel-width,461px)}}
+
+#cv-page-fit-control[hidden]{display:none!important}
+#cv-page-fit-control{border-top:1px solid var(--color-border);padding:.6rem .75rem;background:var(--color-accent)}
+#cv-page-fit-control .cv-page-fit-buttons{display:grid;grid-template-columns:1fr 1fr;gap:.35rem}
+#standalone-actions #cv-page-fit-control button{justify-content:center;text-align:center;border:1px solid var(--color-border);border-radius:.35rem;background:var(--color-background);font-size:.75rem;min-height:2.25rem;padding:.35rem}
+#cv-page-fit-control [data-cv-fit="auto"]{grid-column:1/-1}
+#cv-page-fit-count{margin:.25rem 0 0;text-align:center;font-size:.7rem;color:var(--home-muted-fg)}
