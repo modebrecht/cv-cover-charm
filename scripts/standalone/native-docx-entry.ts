@@ -4573,8 +4573,8 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   const scaledCitrusFields=source.cv.design.template==="citrus"&&
     ([cvDesign.bodyScale,cvDesign.headingScale,cvDesign.titleScale].some(v=>(v??1)!==1)||
       [data.person.untertitel,data.person.nationalitaet,data.person.geburtsort,data.person.heimatort].some(v=>!!v?.trim())||
-      source.settings.sidebarSide==="right"&&contactHeaderWitness?.cvFlow?.length===1)&&
-    !source.settings.margins?.cv&&!freeCv&&!source.cv.design.useElements&&
+      (source.settings.sidebarSide==="right"||source.settings.margins?.cv&&projectCvFlow)&&contactHeaderWitness?.cvFlow?.length===1)&&
+    (!source.settings.margins?.cv||projectCvFlow&&contactHeaderWitness?.cvFlow?.length===1)&&!freeCv&&!source.cv.design.useElements&&
     !Object.keys(source.settings.fieldStyles??{}).some(id=>id.startsWith("cv."))&&
     contactHeaderWitness?.cvCitrusFields?.every(f=>f.lines===1&&Number.isFinite(f.lh)&&Number.isFinite(f.pt))?
       contactHeaderWitness.cvCitrusFields:undefined;
@@ -4919,7 +4919,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       delete cv.layout.pagination;
       photo.yMm=Math.max(0,(contactHeaderWitness?.cvPhoto?.y??surf.mainText.topMm)-cv.page.margins.top);
       photo.gapMm=Math.max(0,surf.photo.gapMm-(photo.frame?.borderWidthMm??0));
-      for(const p of details)p.indentMm=Math.max(0,fields.get(p.id.replace(/\.row$/,""))!.x-cv.page.margins.left);
+      for(const p of details)p.indentMm=Math.max(0,fields.get(p.id.replace(/\.row$/,""))!.x-cv.page.margins.left-(projectCvFlow&&photo.placement==="left"?photo.widthMm+photo.gapMm:0));
       for(const row of walkBlocks(cv.blocks))if(row.kind==="table"&&row.rows.length===1&&row.columnWidthsMm?.length===2){
         const rail=row.id.endsWith(".dateRail")?citrusDateRailMm:row.id.endsWith(".languageRow")?{label:citrusLanguageRailMm.label+3.5,gap:citrusLanguageRailMm.gap-3.5}:undefined;
         if(rail){row.columnWidthsMm=[rail.label,null];for(const field of row.rows[0].cells[1])if(field.kind==="paragraph")field.indentMm=rail.gap;}
@@ -6425,6 +6425,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   if(projectCvFlow&&contactHeaderWitness?.cvFlow){
     const seedTop=model.cv.page.margins.top;
     footerMeasured=projectMeasuredCvMargins(model.cv,(originalHalfLayouts.length||originalFreeLayouts.length||originalPersonFree||originalPersonFlow)?[contactHeaderWitness.cvFlow[0]]:contactHeaderWitness.cvFlow)||footerMeasured;
+    if(citrusMeasured&&contactHeaderWitness.cvFlow.length===1)model.cv.page.margins.top=seedTop;
     if(halfMarginSeed&&seedCv&&"mainText" in seedCv&&model.cv.layout.mode==="classic"){
       const delta=halfMarginSeed.top-seedCv.mainText.topMm;
       if(Number.isFinite(delta))model.cv.page.margins.top=Math.max(0,seedTop+delta);
