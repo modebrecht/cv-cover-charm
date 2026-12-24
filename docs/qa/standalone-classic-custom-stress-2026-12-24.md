@@ -1,0 +1,14 @@
+# Classic custom geometry: retest of #287 (24 December)
+ 
+Canonical reference remains the 76 standard files on 5f96d21: 100/99.97/99.97% at 2 mm. This stress set is deliberately separate. Same canonical contact fixtures, then (a) mirrored Classic frame with synthetic four-colour portrait, or (b) independent +4mm left/right/top margins for CV and letter, 12mm letter bottom. Source fixture generation: generate-classic-mirror-fixtures.py and generate-page-margin-fixtures.mjs.
+
+## Fresh 3f92150 measurements, without product changes
+Both matrices contain 38 actual Web/PDF/native Word dossiers with all 38 page counts matching; no failed exports or page errors.
+- Mirrored: Web/PDF 1938/1938 (100%), Web/Writer 1351/1938 (69.71%), PDF/Writer 1350/1938 (69.66%). Exactly the previous aggregate from 23 December, no regression.
+- Margins: Web/PDF 1934/1938 (99.79%), Web/Writer 1561/1938 (80.55%), PDF/Writer 1595/1938 (82.30%). Not a canonical acceptance score. Actual visible CV body mismatches remain on some templates; all text and pages exist. Modern mirrored CV showed visibly cramped name / displaced body in native Word, despite photo coordinates matching.
+
+## Bounded Modern Classic fix
+Use the existing reviewed editable Classic body calibration for a single measured mirrored right portrait (including an explicit border) and a single measured ordinary custom margin layout at a body width of at least 130mm. Preserve the actual contact rail side, original size and line rhythm, actual picture and all fields. Do not enable for arbitrary free geometry or unverified multi-page edited settings. No change to browser or PDF renderer. Native Word stays editable. Other templates unchanged.
+
+Same exact Modern mirror fixture: before Web/Writer 35/51, after 51/51 in all three format pairs. Same exact Modern custom margins fixture: before Web/Writer 33/51, after 51/51 all pairs (2mm). Both Web/PDF/Writer 3/3/3 actual pages. Visual before/after inspection confirms much better body alignment, normal name size and unchanged photo. Tested the Brief mirrored alternative but it did not improve the score, so that change was not retained. 61/61 unit tests. The canonical Modern and Brief compact/contact regression is tested separately.
+Final native build: actual Modern and Brief stock compact/contact re-exported (4/4 same page counts, 204/204 anchors in each format pair, 100%). Scoped new branch only changes Modern with explicit measured margins or mirrored portrait; no mutation of persisted settings.

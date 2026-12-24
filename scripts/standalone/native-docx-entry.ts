@@ -3524,13 +3524,20 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       const title=cv.blocks.find(b=>b.id==="cv.documentTitle");
       const name=cv.blocks.find(b=>b.id==="cv.person.name");
       const grid=Array.from(walkBlocks(cv.blocks)).find(b=>b.kind==="table" && b.id==="cv.person.contact");
+      // A mirrored Modern Classic portrait and ordinary custom margins keep
+      // the same body typography/rhythm. Reuse that calibrated editable flow
+      // only when the corresponding physical story has enough width.
       if (plainCv.bodyScale===1 && plainCv.headingScale===1 && plainCv.sectionGap==null &&
           source.cv.design.font==="sans" && !plainCv.rubric.pill && !plainCv.rubric.horizontalOverride &&
-          !plainCv.rubric.contentIndentOverride && !source.settings.margins?.cv &&
+          !plainCv.rubric.contentIndentOverride && (!source.settings.margins?.cv ||
+            plainCv.template==="modern"&&projectCvFlow&&contactHeaderWitness?.cvFlow?.length===1&&plainCv.mainText.widthMm>=130) &&
           !Object.values(plainCv.sectionTitle).some(value=>value!=null) &&
           !Object.keys(source.settings.fieldStyles??{}).some(id=>id.startsWith("cv.")) &&
-          !source.cv.design.useElements && portrait?.kind==="image" && portrait.placement===(plainCv.template==="brief"?"right":"left") &&
-          plainCv.photo.shape==="portrait" && !plainCv.photo.borderWidth && plainCv.personalInfoAligned && grid?.kind==="table" &&
+          !source.cv.design.useElements && portrait?.kind==="image" &&
+          (portrait.placement===(plainCv.template==="brief"?"right":"left") ||
+            plainCv.template==="modern"&&portrait.placement==="right"&&source.settings.sidebarSide==="right"&&contactHeaderWitness?.cvFlow?.length===1) &&
+          plainCv.photo.shape==="portrait" && (!plainCv.photo.borderWidth || plainCv.template==="modern"&&portrait.placement==="right"&&source.settings.sidebarSide==="right") &&
+          plainCv.personalInfoAligned && grid?.kind==="table" &&
           grid.rows.length===plainCv.briefContactRows.length+plainCv.briefPersonalRows.length && !grid.position) {
         portrait.gapMm=plainCv.photo.gapMm;
         if(plainCv.template==="brief")portrait.widthMm=plainCv.photo.width;
@@ -3552,7 +3559,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
           const track=Math.max(...rows.map(([left])=>ctx.measureText(left).width*25.4/96))+2.25;
           if(track>12 && track<grid.widthMm*.5) {
             grid.columnWidthsMm=[track,null];grid.decoration.paddingXMm=0;
-            grid.indentMm=plainCv.template==="brief"?0:plainCv.photo.width+plainCv.photo.gapMm;
+            grid.indentMm=portrait.placement==="right"?0:plainCv.photo.width+plainCv.photo.gapMm;
           }
         }
         for(const row of walkBlocks([grid])) if(row.kind==="paragraph") {
