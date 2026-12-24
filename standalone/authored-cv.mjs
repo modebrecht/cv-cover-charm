@@ -725,10 +725,11 @@ export function paintClassicCv(page,data,cv) {
     paddingBottom:mm(box.bottom),fontSize:pt(11.4*cv.bodyScale),lineHeight:1.35,textAlign:cv.alignment});
   story.style.setProperty("--cv-heading",cv.palette.accent);
   story.style.setProperty("--citrus-body-scale",cv.bodyScale);
-  const header=node("header",citrus ? "citrus-cv-header" : "brief-cv-header");
-  header.style.gap=mm(cv.photo.gapMm);
-  if (citrus && cv.tighterHeader) header.classList.add("citrus-cv-compact-contact");
-  const photo=photoElement(cv.photo);
+  const header=node("header",cv.personFree?"":citrus?"citrus-cv-header":"brief-cv-header");
+  header.style.gap=mm(cv.personFree?7:cv.photo.gapMm);
+  if(cv.personFree)Object.assign(header.style,{display:"flex",alignItems:"flex-start",marginBottom:mm(3.2),textAlign:"left"});
+  if (citrus && cv.tighterHeader&&!cv.personFree) header.classList.add("citrus-cv-compact-contact");
+  const photo=photoElement(cv.personFree&&cv.photo.position!=="free"?{...cv.photo,width:30}:cv.photo);
   if (photo) {
     if(cv.photo.position==="free"){
       Object.assign(photo.style,{position:"absolute",left:mm(cv.photo.x),top:mm(cv.photo.y),zIndex:6});
@@ -738,7 +739,8 @@ export function paintClassicCv(page,data,cv) {
       header.append(photo);
     }
   }
-  const identity=node("div","citrus-cv-identity");
+  const identity=node("div",cv.personFree?"":"citrus-cv-identity");
+  if(cv.personFree)Object.assign(identity.style,{flex:1,minWidth:0,...(cv.template==="neon"?{position:"relative",top:mm(-1.2)}:{})});
   if (data.title && cv.titleVisible) {
     const title=node("h2","citrus-cv-label",data.title);
     Object.assign(title.style,citrus
@@ -769,11 +771,12 @@ export function paintClassicCv(page,data,cv) {
       letterSpacing:".14em",
     });
     if(!cv.explicitDocTitle?.color&&(cv.documentColors?.muted||cv.explicitPaper))title.style.setProperty("color",cv.palette.muted,"important");
+    if(cv.personFree&&!["studio2","studio3","verlauf","neon","colorful"].includes(cv.template))Object.assign(title.style,{fontSize:px(cv.titleSizePx),lineHeight:1.5,letterSpacing:".16em",textTransform:"uppercase",margin:0,marginBottom:cv.template==="citrus"&&cv.explicitDocTitle?.gapPx===undefined?`calc(${px(cv.titleGapPx)} + 2mm)`:px(cv.titleGapPx),color:cv.docTitleStyle.color??cv.palette.muted,opacity:cv.docTitleStyle.color?1:.85,fontWeight:cv.docTitleStyle.bold===false?"400":"700"});
     applyExplicitTypography(title,cv.explicitDocTitle,cv.fonts);
     styleField(title,"cv.documentTitle",cv.fieldStyles);identity.append(title);
   }
   if (data.name) {
-    const name=node("p","citrus-cv-name",data.name);
+    const name=node("p",cv.personFree?"":"citrus-cv-name",data.name);
     const namePt=!citrus && photo && !cv.nameStyle?.fontSizePt &&
       Array.from(data.name).length>27 ? Math.min(cv.template==="colorful" ? 18.5 : 19.5,cv.namePt) : cv.namePt;
     Object.assign(name.style,{fontSize:pt(namePt*((citrus || serioes) ? .9 : .995)),...(citrus ? {} : {color:cv.palette.ink,letterSpacing:"-.02em"}),
@@ -782,15 +785,34 @@ export function paintClassicCv(page,data,cv) {
     if (cv.verlaufInk) Object.assign(name.style,{color:cv.verlaufInk.name,fontWeight:cv.nameStyle?.bold===undefined?"720":cv.nameStyle.bold?"700":"400",letterSpacing:"-.03em"});
     if (["studio3","studio2"].includes(cv.template)) Object.assign(name.style,{fontSize:pt(cv.nameStyle?.fontSizePt ?? 25),lineHeight:.98,letterSpacing:"-.025em"});
     if(!cv.nameStyle?.color&&(cv.documentColors?.ink||cv.explicitPaper))name.style.setProperty("color",cv.palette.ink,"important");
+    if(cv.personFree)Object.assign(name.style,{margin:0,fontSize:pt(["studio2","studio3"].includes(cv.template)?(cv.nameStyle?.fontSizePt??25):cv.namePt),lineHeight:["studio2","studio3"].includes(cv.template)?.98:1.02,letterSpacing:"-.02em",color:cv.palette.ink,overflowWrap:"anywhere"});
     applyExplicitTypography(name,{...cv.nameStyle,sizePt:cv.nameStyle?.fontSizePt},cv.fonts);
     styleField(name,"cv.person.name",cv.fieldStyles);styleFieldRuns(name,data.nameFields??[],cv.fieldStyles);identity.append(name);
   }
   if (data.subtitle) {
-    const subtitle=node("p","citrus-cv-subtitle",data.subtitle);
+    const subtitle=node("p",cv.personFree?"":"citrus-cv-subtitle",data.subtitle);
     if (!citrus) Object.assign(subtitle.style,{color:cv.verlaufInk?.subtitle ?? cv.palette.accent,fontSize:pt(11.2*1.2*mainDensity),lineHeight:1.25});
+    if(cv.personFree)Object.assign(subtitle.style,{margin:0,marginTop:mm(1.15),fontSize:pt(11.2*1.2*cv.headingScale),fontWeight:600,lineHeight:1.25,color:cv.palette.accent});
     styleField(subtitle,"cv.person.subtitle",cv.fieldStyles);identity.append(subtitle);
   }
-  if (cv.contactVisible && (cv.bodyContact.length || cv.personalInfo.length)) {
+  if(cv.personFree&&cv.contactVisible&&(cv.bodyContact.length||cv.personalInfo.length)){
+    const contacts=node("div","");
+    Object.assign(contacts.style,{marginTop:mm(2.5),fontSize:pt(9.7*1.2*cv.bodyScale),lineHeight:1.38,color:cv.palette.ink});
+    if(cv.personalInfoAligned)Object.assign(contacts.style,{display:"grid",gridTemplateColumns:["serioes","human","terracotta","studio"].includes(cv.template)&&cv.briefPersonalRows.length===1?"minmax(30.5mm,max-content) minmax(0,1fr)":"max-content minmax(0,1fr)",columnGap:mm(2.5)});
+    for(const [i,pair] of cv.briefContactRows.entries()){
+      const ids=cv.contactPairIds?.[i]??[],vals=pair.map((text,k)=>({text:text.trim(),id:ids[k]})).filter(v=>v.text);
+      const host=cv.personalInfoAligned?contacts:node("div","");
+      if(!cv.personalInfoAligned)Object.assign(host.style,{display:"flex",flexWrap:"wrap",columnGap:mm(2.5)});
+      for(const v of vals){const child=styleField(node("span","",v.text),v.id,cv.fieldStyles);Object.assign(child.style,{minWidth:0,overflowWrap:"anywhere"});if(cv.personalInfoAligned&&vals.length===1)child.style.gridColumn="1 / -1";host.append(child);}
+      if(host!==contacts)contacts.append(host);
+    }
+    for(const v of cv.personalInfoParts??[]){
+      const detail=v.id==="cv.person.geburtsdatum"?{}:{fontSize:pt(9.2*1.2*cv.bodyScale),lineHeight:1.35,color:cv.palette.muted};
+      if(cv.personalInfoAligned){const label=node("span","",v.prefix.trim());label.dataset.cvPersonalLabel=v.id;Object.assign(label.style,detail);const value=styleField(node("span","",v.value),v.id,cv.fieldStyles);Object.assign(value.style,{...detail,minWidth:0,overflowWrap:"anywhere"});contacts.append(label,value);}
+      else{const value=styleField(node("div","",v.prefix+v.value),v.id,cv.fieldStyles);Object.assign(value.style,detail);contacts.append(value);}
+    }
+    if(contacts.children.length)identity.append(contacts);
+  }else if (cv.contactVisible && (cv.bodyContact.length || cv.personalInfo.length)) {
     const contact=node("div","citrus-cv-contact");
     if (citrus && (!cv.variant||cv.variant==="classic")) {
       for (const [i,value] of [...cv.bodyContact,...cv.personalInfo].entries()){
@@ -804,7 +826,7 @@ export function paintClassicCv(page,data,cv) {
       for (const [i,[left,right]] of fields.entries()) {
         const fieldClass="paper-line"+(cv.template==="freundlich" && i>=cv.briefContactRows.length ? " warm-cv-personal" : "");
         if (cv.personalInfoAligned && left && right) {
-          const ids=cv.contactPairIds?.[i]??[];contact.append(styleField(node("span",fieldClass,left),ids[0],cv.fieldStyles),styleField(node("span",fieldClass,right),ids[1],cv.fieldStyles));
+          const ids=cv.contactPairIds?.[i]??[],l=styleField(node("span",fieldClass,left),ids[0],cv.fieldStyles),r=styleField(node("span",fieldClass,right),ids[1],cv.fieldStyles);if(cv.personFree&&!ids[0]&&ids[1]&&left.trim().endsWith(":"))l.dataset.cvPersonalLabel=ids[1];contact.append(l,r);
         } else {
           const line=node("div",fieldClass+" brief-cv-contact-line",[left,right].filter(Boolean).join("   "));
           const ids=cv.contactPairIds?.[i]??[];styleFieldRuns(line,[{id:ids[0],text:left},{id:ids[1],text:right}],cv.fieldStyles,"   ");contact.append(line);
@@ -815,7 +837,16 @@ export function paintClassicCv(page,data,cv) {
     identity.append(contact);
   }
   header.append(identity);
-  story.append(header);
+  if(cv.personFree){
+    const overlay=node("div","cv-authored-free-rubric cv-authored-story"),group=node("div","");
+    overlay.dataset.cvFreeSection="person";overlay.dataset.cvSectionLabel="Persönliche Angaben";
+    overlay.dataset.cvFreePage=String(cv.personFree.page);overlay.dataset.cvFreeRequested=JSON.stringify(cv.personFree);
+    if(cv.personFreeBounds)overlay.dataset.cvFreeBounds=JSON.stringify(cv.personFreeBounds[Math.max(0,Math.min(1,cv.personFree.page-1))]);
+    group.dataset.cvSection="person";group.dataset.cvSectionLabel="Persönliche Angaben";
+    header.dataset.cvRowIndex="0";header.classList.add("paper-row");
+    Object.assign(overlay.style,{position:"absolute",left:mm(box.leftMm),top:mm(box.topMm),width:mm(box.widthMm),zIndex:8,fontSize:story.style.fontSize,lineHeight:story.style.lineHeight,textAlign:story.style.textAlign});
+    group.append(header);overlay.append(group);page.append(overlay);
+  }else story.append(header);
   let pair=null,pairPage=1,pairMode="rows",sequence=0;
   for (const section of data.sections) {
     const group=cvGroup(section.label,section.rows,section.key,section.datedRows,cv,false,section.width!=="half"&&section.sideBySide,section.fieldIds);

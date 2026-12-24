@@ -222,10 +222,10 @@ export function layoutFreeRubrics(pages){
     const r=story.getBoundingClientRect(),k=210/b.width,c=getComputedStyle(story),left=(r.left-b.left)*k;
     const box={left,right:210-left-r.width*k,top:(r.top-b.top+parseFloat(c.paddingTop))*k,bottom:parseFloat(c.paddingBottom)*k};
     for(const el of page.querySelectorAll(':scope > [data-cv-free-section]')){
-      const requested=JSON.parse(el.dataset.cvFreeRequested),first=freeRubricBox(requested,box,ordinal);
+      const requested=JSON.parse(el.dataset.cvFreeRequested),bounds=el.dataset.cvFreeBounds?JSON.parse(el.dataset.cvFreeBounds):box,first=freeRubricBox(requested,bounds,ordinal);
       el.style.width=mm(first.widthMm);el.style.minHeight="0";
       const height=el.firstElementChild.getBoundingClientRect().height*k;
-      const actual=freeRubricBox(requested,box,ordinal++,height);
+      const actual=freeRubricBox(requested,bounds,ordinal++,height);
       Object.assign(el.style,{left:mm(actual.x),top:mm(actual.y),width:mm(actual.widthMm),minHeight:mm(actual.heightMm)});
       el.dataset.cvFreeBox=JSON.stringify(actual);
     }

@@ -1,0 +1,2817 @@
+{
+  "scope": "standalone-php",
+  "toleranceMm": 2,
+  "unitsPassed": 60,
+  "uiPassedV9": 6,
+  "realWordDesktop": false,
+  "realIPadOS": false,
+  "v9Matrix": {
+    "compact": {
+      "dossiers": 38,
+      "samePages": 38,
+      "anchors": 1938,
+      "within2mm": {
+        "web_pdf": 1938,
+        "web_docx": 1938,
+        "pdf_docx": 1938
+      },
+      "unresolved": {
+        "web_pdf": 0,
+        "web_docx": 0,
+        "pdf_docx": 0
+      },
+      "templates": [
+        {
+          "id": "aurora",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "blockig",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "brief",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "citrus",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "colorful",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "cove",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "diagonal",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "edel",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "edelDark",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "edge",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "forestFlow",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "freundlich",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "gallery",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "glow",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "horizon",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "human",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "klassisch",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "ledger",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "modern",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "monoLuxe",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "neon",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "orbit",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "pastell",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "prism",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "ribbon",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "serioes",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "sonne",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "studio",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "studio2",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "studio3",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "sunrise",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "terracotta",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "verlauf",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "verlauf2",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "verlauf3",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "violetPulse",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "warm2",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "welle",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        }
+      ]
+    },
+    "contact": {
+      "dossiers": 38,
+      "samePages": 38,
+      "anchors": 1938,
+      "within2mm": {
+        "web_pdf": 1938,
+        "web_docx": 1937,
+        "pdf_docx": 1937
+      },
+      "unresolved": {
+        "web_pdf": 0,
+        "web_docx": 0,
+        "pdf_docx": 0
+      },
+      "templates": [
+        {
+          "id": "aurora",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "blockig",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "brief",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "citrus",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "colorful",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "cove",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "diagonal",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "edel",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "edelDark",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "edge",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "forestFlow",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "freundlich",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "gallery",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "glow",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "horizon",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "human",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "klassisch",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "ledger",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "modern",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "monoLuxe",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 50,
+            "pdf_docx": 50
+          }
+        },
+        {
+          "id": "neon",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "orbit",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "pastell",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "prism",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "ribbon",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "serioes",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "sonne",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "studio",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "studio2",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "studio3",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "sunrise",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "terracotta",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "verlauf",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "verlauf2",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "verlauf3",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "violetPulse",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "warm2",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "welle",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        }
+      ]
+    },
+    "page1": {
+      "dossiers": 38,
+      "samePages": 38,
+      "anchors": 1938,
+      "within2mm": {
+        "web_pdf": 1937,
+        "web_docx": 1938,
+        "pdf_docx": 1937
+      },
+      "unresolved": {
+        "web_pdf": 1,
+        "web_docx": 0,
+        "pdf_docx": 1
+      },
+      "templates": [
+        {
+          "id": "aurora",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "blockig",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "brief",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "citrus",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "colorful",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 50,
+            "web_docx": 51,
+            "pdf_docx": 50
+          }
+        },
+        {
+          "id": "cove",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "diagonal",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "edel",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "edelDark",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "edge",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "forestFlow",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "freundlich",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "gallery",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "glow",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "horizon",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "human",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "klassisch",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "ledger",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "modern",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "monoLuxe",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "neon",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "orbit",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "pastell",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "prism",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "ribbon",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "serioes",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "sonne",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "studio",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "studio2",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "studio3",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "sunrise",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "terracotta",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "verlauf",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "verlauf2",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "verlauf3",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "violetPulse",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "warm2",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "welle",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        }
+      ]
+    },
+    "page2": null,
+    "photo-free": {
+      "dossiers": 6,
+      "samePages": 6,
+      "anchors": 306,
+      "within2mm": {
+        "web_pdf": 306,
+        "web_docx": 306,
+        "pdf_docx": 306
+      },
+      "unresolved": {
+        "web_pdf": 0,
+        "web_docx": 0,
+        "pdf_docx": 0
+      },
+      "templates": [
+        {
+          "id": "brief",
+          "pages": [
+            4,
+            4,
+            4
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "citrus",
+          "pages": [
+            4,
+            4,
+            4
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "edel",
+          "pages": [
+            4,
+            4,
+            4
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "modern",
+          "pages": [
+            4,
+            4,
+            4
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "studio2",
+          "pages": [
+            4,
+            4,
+            4
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "verlauf2",
+          "pages": [
+            4,
+            4,
+            4
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        }
+      ]
+    }
+  },
+  "v9Stress": {
+    "none": {
+      "dossiers": 6,
+      "samePages": 6,
+      "anchors": 306,
+      "within2mm": {
+        "web_pdf": 306,
+        "web_docx": 306,
+        "pdf_docx": 306
+      },
+      "unresolved": {
+        "web_pdf": 0,
+        "web_docx": 0,
+        "pdf_docx": 0
+      },
+      "templates": [
+        {
+          "id": "brief",
+          "pages": [
+            4,
+            4,
+            4
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "citrus",
+          "pages": [
+            4,
+            4,
+            4
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "edel",
+          "pages": [
+            4,
+            4,
+            4
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "modern",
+          "pages": [
+            4,
+            4,
+            4
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "studio2",
+          "pages": [
+            4,
+            4,
+            4
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "verlauf2",
+          "pages": [
+            4,
+            4,
+            4
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        }
+      ]
+    },
+    "unaligned": {
+      "dossiers": 6,
+      "samePages": 6,
+      "anchors": 306,
+      "within2mm": {
+        "web_pdf": 305,
+        "web_docx": 306,
+        "pdf_docx": 305
+      },
+      "unresolved": {
+        "web_pdf": 1,
+        "web_docx": 0,
+        "pdf_docx": 1
+      },
+      "templates": [
+        {
+          "id": "brief",
+          "pages": [
+            4,
+            4,
+            4
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "citrus",
+          "pages": [
+            4,
+            4,
+            4
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 50,
+            "web_docx": 51,
+            "pdf_docx": 50
+          }
+        },
+        {
+          "id": "edel",
+          "pages": [
+            4,
+            4,
+            4
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "modern",
+          "pages": [
+            4,
+            4,
+            4
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "studio2",
+          "pages": [
+            4,
+            4,
+            4
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "verlauf2",
+          "pages": [
+            4,
+            4,
+            4
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        }
+      ]
+    },
+    "half": {
+      "dossiers": 6,
+      "samePages": 6,
+      "anchors": 306,
+      "within2mm": {
+        "web_pdf": 306,
+        "web_docx": 306,
+        "pdf_docx": 306
+      },
+      "unresolved": {
+        "web_pdf": 0,
+        "web_docx": 0,
+        "pdf_docx": 0
+      },
+      "templates": [
+        {
+          "id": "brief",
+          "pages": [
+            4,
+            4,
+            4
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "citrus",
+          "pages": [
+            4,
+            4,
+            4
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "edel",
+          "pages": [
+            4,
+            4,
+            4
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "modern",
+          "pages": [
+            4,
+            4,
+            4
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "studio2",
+          "pages": [
+            4,
+            4,
+            4
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "verlauf2",
+          "pages": [
+            4,
+            4,
+            4
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        }
+      ]
+    },
+    "both": {
+      "dossiers": 2,
+      "samePages": 2,
+      "anchors": 102,
+      "within2mm": {
+        "web_pdf": 102,
+        "web_docx": 102,
+        "pdf_docx": 102
+      },
+      "unresolved": {
+        "web_pdf": 0,
+        "web_docx": 0,
+        "pdf_docx": 0
+      },
+      "templates": [
+        {
+          "id": "edel",
+          "pages": [
+            4,
+            4,
+            4
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "studio2",
+          "pages": [
+            4,
+            4,
+            4
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        }
+      ]
+    },
+    "flow-half": {
+      "dossiers": 2,
+      "samePages": 2,
+      "anchors": 102,
+      "within2mm": {
+        "web_pdf": 102,
+        "web_docx": 102,
+        "pdf_docx": 102
+      },
+      "unresolved": {
+        "web_pdf": 0,
+        "web_docx": 0,
+        "pdf_docx": 0
+      },
+      "templates": [
+        {
+          "id": "edel",
+          "pages": [
+            4,
+            4,
+            4
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "studio2",
+          "pages": [
+            4,
+            4,
+            4
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        }
+      ]
+    }
+  },
+  "v10Final": {
+    "page2": {
+      "dossiers": 12,
+      "samePages": 12,
+      "anchors": 612,
+      "within2mm": {
+        "web_pdf": 611,
+        "web_docx": 612,
+        "pdf_docx": 611
+      },
+      "unresolved": {
+        "web_pdf": 1,
+        "web_docx": 0,
+        "pdf_docx": 1
+      },
+      "templates": [
+        {
+          "id": "blockig",
+          "pages": [
+            4,
+            4,
+            4
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "brief",
+          "pages": [
+            4,
+            4,
+            4
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "citrus",
+          "pages": [
+            4,
+            4,
+            4
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 50,
+            "web_docx": 51,
+            "pdf_docx": 50
+          }
+        },
+        {
+          "id": "cove",
+          "pages": [
+            4,
+            4,
+            4
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "edel",
+          "pages": [
+            4,
+            4,
+            4
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "edge",
+          "pages": [
+            4,
+            4,
+            4
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "gallery",
+          "pages": [
+            4,
+            4,
+            4
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "modern",
+          "pages": [
+            4,
+            4,
+            4
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "studio2",
+          "pages": [
+            4,
+            4,
+            4
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "studio3",
+          "pages": [
+            4,
+            4,
+            4
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "verlauf2",
+          "pages": [
+            4,
+            4,
+            4
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "warm2",
+          "pages": [
+            4,
+            4,
+            4
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        }
+      ]
+    },
+    "page1": {
+      "dossiers": 12,
+      "samePages": 12,
+      "anchors": 612,
+      "within2mm": {
+        "web_pdf": 612,
+        "web_docx": 612,
+        "pdf_docx": 612
+      },
+      "unresolved": {
+        "web_pdf": 0,
+        "web_docx": 0,
+        "pdf_docx": 0
+      },
+      "templates": [
+        {
+          "id": "blockig",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "brief",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "citrus",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "cove",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "edel",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "edge",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "gallery",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "modern",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "studio2",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "studio3",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "verlauf2",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "warm2",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        }
+      ]
+    },
+    "compact": {
+      "dossiers": 6,
+      "samePages": 6,
+      "anchors": 306,
+      "within2mm": {
+        "web_pdf": 306,
+        "web_docx": 306,
+        "pdf_docx": 306
+      },
+      "unresolved": {
+        "web_pdf": 0,
+        "web_docx": 0,
+        "pdf_docx": 0
+      },
+      "templates": [
+        {
+          "id": "brief",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "citrus",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "edel",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "modern",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "studio2",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "verlauf2",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        }
+      ]
+    },
+    "contact": {
+      "dossiers": 6,
+      "samePages": 6,
+      "anchors": 306,
+      "within2mm": {
+        "web_pdf": 306,
+        "web_docx": 306,
+        "pdf_docx": 306
+      },
+      "unresolved": {
+        "web_pdf": 0,
+        "web_docx": 0,
+        "pdf_docx": 0
+      },
+      "templates": [
+        {
+          "id": "brief",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "citrus",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "edel",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "modern",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "studio2",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        },
+        {
+          "id": "verlauf2",
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "anchors": 51,
+          "within2mm": {
+            "web_pdf": 51,
+            "web_docx": 51,
+            "pdf_docx": 51
+          }
+        }
+      ]
+    }
+  },
+  "directMainPersonalFields": [
+    {
+      "id": "blockig",
+      "fields": 7,
+      "samePage": true,
+      "maxMm": 0.85
+    },
+    {
+      "id": "brief",
+      "fields": 7,
+      "samePage": true,
+      "maxMm": 1.251
+    },
+    {
+      "id": "citrus",
+      "fields": 7,
+      "samePage": true,
+      "maxMm": 1.145
+    },
+    {
+      "id": "cove",
+      "fields": 7,
+      "samePage": true,
+      "maxMm": 0.852
+    },
+    {
+      "id": "edel",
+      "fields": 7,
+      "samePage": true,
+      "maxMm": 1.009
+    },
+    {
+      "id": "edge",
+      "fields": 7,
+      "samePage": true,
+      "maxMm": 0.852
+    },
+    {
+      "id": "gallery",
+      "fields": 7,
+      "samePage": true,
+      "maxMm": 0.852
+    },
+    {
+      "id": "modern",
+      "fields": 7,
+      "samePage": true,
+      "maxMm": 0.852
+    },
+    {
+      "id": "studio2",
+      "fields": 7,
+      "samePage": true,
+      "maxMm": 0.864
+    },
+    {
+      "id": "studio3",
+      "fields": 7,
+      "samePage": true,
+      "maxMm": 1.167
+    },
+    {
+      "id": "verlauf2",
+      "fields": 7,
+      "samePage": true,
+      "maxMm": 0.852
+    },
+    {
+      "id": "warm2",
+      "fields": 7,
+      "samePage": true,
+      "maxMm": 0.852
+    }
+  ],
+  "nativePortrait": {
+    "absentPortraitCases": 6,
+    "separatePortraitCases": 6,
+    "separatePortraitPositionMm": [
+      150,
+      215
+    ],
+    "duplicateOrTemporarySeed": false
+  },
+  "v10ModulesByteExact": 6,
+  "rasterUnresolvedNote": "Unresolved PDF phone anchors are counted as failures; searchable phone text exists on the intended page, corresponding native DOCX position is within 0.15 mm. No scorer change.",
+  "v9StockSamePerTemplate": {
+    "compact": true,
+    "contact": true
+  }
+}

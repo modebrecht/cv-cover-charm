@@ -1885,3 +1885,17 @@ Alle 38 sichtbaren Vorlagen unterstützen frei platzierbare Rubriken und persön
 ### 24. Dezember: individuelle Sidebarbreiten
 
 Alle 38 importierten Modern-/Executive-Vorlagen respektieren ausdrücklich eingestellte Breiten in Web, PDF und DOCX und zeigen den tatsächlichen Vorlagenstandard an. 114 vollständige Dossiers (22/50/36 % gespiegelt), je 5’814/5’814 bei 2 mm; 18 kombinierte freie/Masonry-Fälle je 918/918. Sechs responsive UI-Prüfungen, zwei echte PDF-/DOCX-UI-Downloads, 60 Units. [QA](qa/standalone-portable-sidebar-width-2026-12-24.md). Native Word-Desktop-Abnahme und freie Classic-Personenposition bleiben separat offen.
+
+### 24. Dezember: frei platzierbare persönliche Angaben in Classic
+
+Alle 38 Classic-Vorlagen können den persönlichen Block unabhängig auf
+Seite 1 oder 2 platzieren. Native editierbare Word-Absatzrahmen basieren
+auf dem tatsächlichen gemessenen Block, inklusive getrennt positioniertem
+Portrait und Kombinationen mit freien/halben Rubriken. Korrigierte
+physische Begrenzungen entsprechen Main; 84 direkte Personenfelder in
+zwölf Vorlagen maximal 1,251 mm auseinander. 24/24 finale v10-Spezialfälle
+mit gleicher Seitenzahl und 1'224/1'224 Web↔DOCX, 1'223/1'224 in beiden
+PDF-Paaren (ein nicht registrierter, nachweislich vorhandener Telefonanker).
+12/12 finale Standardregressionen je 612/612. [Abnahme](qa/standalone-classic-person-free-2026-12-24.md).
+Automatische Personenlayouts und kombinierte ältere Layoutvarianten
+sind weiterhin in Arbeit, reale Word-/iPad-Abnahme separat.

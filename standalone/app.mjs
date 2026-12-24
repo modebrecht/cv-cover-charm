@@ -146,7 +146,7 @@ function syncCvLayoutWarnings(selected){
   if(exportDialog.open)syncExportDialog();
 }
 let coverLoadPending = false;
-const rawModernFreeSupported=(cv,key)=>!!cv?.design?.template&&!standaloneClassicCv(cv.design.template,cv.portableState?.layout)&&standaloneSidebarFree(cv.design.template,key);
+const rawModernFreeSupported=(cv,key)=>!!cv?.design?.template&&(key==="person"&&templateSupported("cv",cv.design.template)&&standaloneClassicCv(cv.design.template,cv.portableState?.layout)&&(cv.portableState?.layout??"classic")==="classic"||!standaloneClassicCv(cv.design.template,cv.portableState?.layout)&&standaloneSidebarFree(cv.design.template,key));
 const browserPdf = document.querySelector("#browser-pdf");
 const hasBrowserPdf = document.documentElement.dataset.browserPdf === "enabled";
 browserPdf.hidden = !hasBrowserPdf;
