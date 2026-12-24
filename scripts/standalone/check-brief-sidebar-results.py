@@ -1,9 +1,10 @@
-"""Verify actual browser exports and original Main geometry for Brief Sidebar imports."""
+"""Verify actual browser exports and original Main geometry for imported Sidebar layouts."""
 import argparse, json, math, zipfile, xml.etree.ElementTree as ET
 from pathlib import Path
 import fitz
 p=argparse.ArgumentParser()
 p.add_argument("matrix",type=Path)
+p.add_argument("--template",default="brief")
 p.add_argument("--reference",required=True,type=Path)
 p.add_argument("--stock",required=True,type=Path)
 p.add_argument("--prior-stock",required=True,type=Path)
@@ -27,7 +28,7 @@ for f in sorted(a.matrix.glob("*/*/score.json")):
     pages=[r[k] for k in ("webPages","pdfPages","docxPages")]
     assert len(set(pages))==1 and r["status"]["pdf"]==r["status"]["docx"]=="ok" and not r["status"]["errors"],f
     assert all(v["pass"]==v["total"]==51 for v in m.values()),f
-    dest=f.parent/"standalone"/"brief"
+    dest=f.parent/"standalone"/a.template
     fixture=json.loads((dest/"fixture.json").read_text())
     terms=[e["titel"] for e in fixture["cv"]["data"]["erfahrung"]]
     direct=locations(dest/"dossier.pdf",terms);writer=locations(dest/"writer/dossier.pdf",terms)

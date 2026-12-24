@@ -1804,3 +1804,11 @@ Standard-Classic-Aufbau zu verändern oder die Layout-ID umzuschreiben.
 Dossiers und 612/612 Positionen in jedem der drei 2-mm-Vergleiche,
 inklusive elf Praktika über zwei CV-Seiten. Weitere importierte Sidebar-
 Vorlagen und kombinierte Spezialpositionierungen sind in #280 offen.
+
+### Aurora: importierter Modern-/Executive-Sidebar (24.12.2026)
+
+Aurora übernimmt dieselben expliziten Layouts in der Original-Farbgebung,
+mit nativen, gemessenen Datumszeilen und sicherer Fussreserve für den
+Seitenumbruch. [Abnahme](qa/standalone-aurora-sidebar-import-2026-12-24.md):
+12 Dossiers, je 612/612 bekannte Positionen innerhalb 2 mm und gleiche
+Seitenzahlen. Standardmatrix unverändert.

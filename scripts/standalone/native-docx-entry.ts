@@ -1,3 +1,4 @@
+import {NATIVE_BOUNDARY_HEIGHT_MM} from "../../src/lib/docx-next/flow-boundaries";
 import {normalizeDossierFieldTypographyState} from "../../src/lib/dossier-field-typography";
 import {bindSavedTypography} from "../../src/lib/docx-next/typography-bindings";
 import {letterAttachmentValues} from "../../src/components/letter/attachments";
@@ -1249,7 +1250,7 @@ function projectMeasuredCvMargins(part:DocumentPart,flow:CvMeasuredFlow){
 /** A custom sidebar can contain different semantic rubrics from the
  * default. Align actual measured plain rail paragraphs, not template-specific
  * guesses about headers, bullets and reference spacing. */
-function projectMeasuredCustomSidebar(part:DocumentPart,flow:CvMeasuredFlow,keepRule=false){
+function projectMeasuredCustomSidebar(part:DocumentPart,flow:CvMeasuredFlow,keepRule=false,portableMeasured=false){
   if(part.layout.mode!=="sidebar"||!flow.length)return false;
   const tables=part.blocks.filter((b):b is Extract<DocBlock,{kind:"table"}>=>b.kind==="table"&&/^cv\.sidebar(?:\.continuation|\.margin\.\d+)?$/.test(b.id));
   const half=flow.some(p=>[p.main,p.side].some(story=>story?.rubrics.some(r=>r.half)));
@@ -1414,6 +1415,38 @@ function projectMeasuredCustomSidebar(part:DocumentPart,flow:CvMeasuredFlow,keep
           }
         };
         packing(cell);
+      }
+    }
+    if(portableMeasured&&!half&&flow[page].main){
+      // Preserve measured editable date rows, using each column's original
+      // line box and the semantic row's pitch rather than accumulating Word's
+      // auto-leading differences at a witnessed page boundary.
+      const mainFields=flow[page].mainFields??[],mainBlocks=walkBlocks(table.rows[0].cells[2-index]);
+      for(const rubric of flow[page].main!.rubrics.filter(r=>["schule","erfahrung"].includes(r.key))){
+        const section=mainBlocks.find(b=>b.kind==="section"&&b.id.replace(/\.margin\.\d+$/,"")==="cv.section."+rubric.key);
+        if(section?.kind!=="section")continue;
+        const h=section.heading&&mainFields.find(f=>f.id===section.heading!.id);
+        if(h&&section.heading&&rubric.rows[0]){
+          const before=section.heading.beforeMm;
+          apply([section.heading],[h],before);
+          section.heading.afterMm=Math.max(0,rubric.rows[0].y-h.y-h.h);
+        }
+        for(const row of walkBlocks([section])){
+          if(row.kind!=="table"||!row.id.endsWith(".dateTrack")||row.rows[0]?.cells.length!==2)continue;
+          const date=row.rows[0].cells[0].find(b=>b.kind==="paragraph");
+          const title=row.rows[0].cells[1].find(b=>b.kind==="paragraph");
+          const first=mainFields.find(f=>f.id===date?.id),second=mainFields.find(f=>f.id===title?.id);
+          if(!first||!second||second.x-first.x<5)continue;
+          const measured=rubric.rows.find(r=>r.y<=second.y+.2&&r.y+r.h>=second.y+second.h-.2);
+          if(!measured)continue;
+          row.columnWidthsMm=[second.x-first.x,null];
+          for(const cell of row.rows[0].cells){
+            const ps=cell.filter((p):p is Paragraph=>p.kind==="paragraph"&&p.runs.some(r=>r.text.trim()));
+            const fs=ps.map(p=>mainFields.find(f=>f.id===p.id)!).filter(Boolean);
+            if(ps.length&&fs.length===ps.length&&apply(ps,fs,Math.max(0,fs[0].y-measured.y)))ps.at(-1)!.afterMm=0;
+          }
+          row.afterMm=Math.max(0,measured.pitch-measured.h-2*NATIVE_BOUNDARY_HEIGHT_MM);
+        }
       }
     }
     // In the main track languages are actually two stacked semantic lines.
@@ -5795,7 +5828,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     footerMeasured=projectMeasuredCvMargins(model.cv,portableSidebarFlow)||footerMeasured;
   }
   const customSidebar=hasCustomSidebarLayout(project)||measuredSidebarHalf||!!(authored?.template&&model.cv.layout.mode==="sidebar");
-  if(customSidebar&&(explicitRule==null||measuredSidebarHalf)&&(!part||part==="cv")&&contactHeaderWitness?.cvFlow?.length)projectMeasuredCustomSidebar(model.cv,contactHeaderWitness.cvFlow,explicitRule!=null);
+  if(customSidebar&&(explicitRule==null||measuredSidebarHalf)&&(!part||part==="cv")&&contactHeaderWitness?.cvFlow?.length)projectMeasuredCustomSidebar(model.cv,contactHeaderWitness.cvFlow,explicitRule!=null,authored?.template==="aurora");
   // Template-specific calibration must never overwrite an explicit field toggle.
   const fieldStyles=explicitFieldStyles;
   if(Object.keys(fieldStyles).length)for(const target of [model.cv,model.letter]){
@@ -6150,7 +6183,7 @@ export function modernAuthoredCover(raw: unknown) {
 export function modernAuthoredCv(project: Parameters<typeof modernSidebarProbeSnapshot>[0] | null) {
   if (!project) return null;
   const cv = cvPdfDocumentFromSaved(project.cv);
-  if (!cv||!["modern","brief"].includes(cv.design.template)) return null;
+  if (!cv||!["modern","brief","aurora"].includes(cv.design.template)) return null;
   const template=cv.design.template;
   const state = (project.cv as {portableState?:PortableCvState}).portableState;
   const layout = state?.layout ?? defaultCvLayoutForTemplate(template);
@@ -6209,13 +6242,19 @@ export function modernAuthoredCv(project: Parameters<typeof modernSidebarProbeSn
   });
   // Explicit legacy Modern/Executive layout on Brief retains the source
   // theme, but uses Main's Sidebar story geometry and row density.
-  const portableChrome=template==="brief"?supportedAuthoredCv({...project,cv:{...(project.cv as any),portableState:{...state,layout:"classic"}}})?.chromePages:undefined;
+  const portableChrome=template!=="modern"?supportedAuthoredCv({...project,cv:{...(project.cv as any),portableState:{...state,layout:"classic"}}})?.chromePages?.map(page=>template==="aurora"?{...page,auroraChrome:undefined}:page):undefined;
   const density=template==="brief"?.995:.9;
-  const typography=template==="brief"?dossierThemeFor(template).typography:undefined;
+  const typography=template!=="modern"?dossierThemeFor(template).typography:undefined;
   const pageGeometry=(index:number)=>{
     const result=cvSidebarGeometry(frame,index,design.sidebarPct,chrome,
       {pageMargins:savedMargins.cv ?? null,continuationTopMarginMm:index?millimetres(state?.continuationTopMarginMm ?? state?.continuationGapMm)??null:null},
       side,index?false:sidebarPhoto,custom);
+    if(template==="aurora"){
+      // Reserve the physical stationery footer and native table clearance,
+      // rather than allowing an entry to touch the bottom band.
+      result.mainText.bottomMm=Math.max(result.mainText.bottomMm,dossierFooterVisualHeightMmForOptions(chrome)+2);
+      Object.assign(result.mainText,{bottom:result.mainText.bottomMm});
+    }
     if(customFooterGeometry(chrome)){
       const reserve=dossierFooterVisualHeightMmForOptions(chrome)+1;
       result.mainText.bottomMm=Math.max(result.mainText.bottomMm,reserve);

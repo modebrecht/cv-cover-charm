@@ -538,7 +538,7 @@ function renderCvList(key, label, fields, refreshRubrics) {
       }
     }
 
-    if(["modern","brief"].includes(project.cv.design.template)&&!standaloneClassicCv(project.cv.design.template,project.cv.portableState?.layout)&&pageLayout.positioning!=="free"&&pageLayout.packing!=="masonry"){
+    if(["modern","brief","aurora"].includes(project.cv.design.template)&&!standaloneClassicCv(project.cv.design.template,project.cv.portableState?.layout)&&pageLayout.positioning!=="free"&&pageLayout.packing!=="masonry"){
       const label=document.createElement("label"),width=document.createElement("select");
       label.textContent="Rubrikbreite";width.dataset.rubricWidth="true";width.setAttribute("aria-label",r.title+" Breite");
       for(const [v,t] of [["full","Ganze Breite"],["half","Halbe Breite"]]){const o=document.createElement("option");o.value=v;o.textContent=t;width.append(o);}
