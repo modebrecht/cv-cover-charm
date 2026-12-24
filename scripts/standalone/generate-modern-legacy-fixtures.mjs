@@ -1,0 +1,17 @@
+import {readFile,mkdir,writeFile} from "node:fs/promises";
+import {join} from "node:path";
+const [out]=process.argv.slice(2);
+if(!out)throw Error("Usage: node generate-modern-legacy-fixtures.mjs <out>");
+const base=JSON.parse(await readFile(new URL("../../tests/fixtures/standalone/modern-legacy-compact.json",import.meta.url),"utf8"));
+for(const scenario of ["compact","contact","long","no-photo"])for(const variant of ["minimal","timeline","editorial"]){
+  const f=structuredClone(base);f.cv.portableState.layout=variant;
+  if(scenario==="contact")for(const chrome of [f.chrome.shared,f.chrome.cv,f.chrome.letter])
+    Object.assign(chrome,{headerMode:"contact",headerHeightMm:32,headerGapMm:12,headerFontSizePt:14});
+  if(scenario==="no-photo")f.cv.data.person.foto="";
+  if(scenario==="long"){
+    const src=f.cv.data.erfahrung[0];
+    f.cv.data.erfahrung.push(...Array.from({length:9},(_,i)=>({...src,id:"extra-"+(i+1),titel:"Zusätzliche Schnupperlehre "+(i+1),beschreibung:"Unterstützung bei täglichen Aufgaben und Dokumentation von Arbeitsabläufen."})));
+  }
+  const dir=join(out,scenario,variant,"modern");
+  await mkdir(dir,{recursive:true});await writeFile(join(dir,"fixture.json"),JSON.stringify(f));
+}

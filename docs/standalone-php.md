@@ -1746,3 +1746,7 @@ oder inaktiven Packungseinstellung. Word-Dateien enthalten native editierbare
 Zellen und die gemessene Rubrik-/Zeilenreihenfolge jeder Seite.
 
 [Abnahme kompakter Spalten](qa/standalone-cv-masonry-2026-12-24.md).
+
+### Ältere CV-Aufbauten: Modern-Pilot (24.12.2026)
+
+Importe mit `minimal`, `timeline` oder `editorial` behalten in Modern bei normalem einspaltigem Rubrikfluss ihre vorhandene Layout-ID und die unterschiedlichen Geometrien. Der native Word-Export richtet sich nach den tatsächlich gerenderten Rubriken und Dekorationen; Text und Daten bleiben editierbar. 12 reale Dossiers, je Paar 612/612 Positionen innerhalb 2 mm, identische Seitenzahlen. Import/Änderung/Neuladen/JSON-Roundtrip bei drei Bildschirmbreiten geprüft. Siehe [Abnahme](qa/standalone-modern-legacy-layouts-2026-12-24.md). Andere Vorlagen und kombinierte alte Spezialplatzierungen bleiben in #280 offen.

@@ -1,0 +1,1507 @@
+{
+  "scope": "Modern imported single-track full-width Classic legacy layout IDs, not other templates or arbitrary free/half combinations",
+  "sourceMain": "edd62e18933c26670f22901b2b19057d7240ae53",
+  "toleranceMm": 2,
+  "cases": [
+    {
+      "scenario": "compact",
+      "variant": "editorial",
+      "pages": {
+        "web": 4,
+        "pdf": 4,
+        "docx": 4
+      },
+      "anchors": 51,
+      "web_pdf": {
+        "pass": 51,
+        "maxMm": 0.283,
+        "unresolved": 0
+      },
+      "web_docx": {
+        "pass": 51,
+        "maxMm": 1.727,
+        "unresolved": 0
+      },
+      "pdf_docx": {
+        "pass": 51,
+        "maxMm": 1.544,
+        "unresolved": 0
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "minimal",
+      "pages": {
+        "web": 3,
+        "pdf": 3,
+        "docx": 3
+      },
+      "anchors": 51,
+      "web_pdf": {
+        "pass": 51,
+        "maxMm": 0.283,
+        "unresolved": 0
+      },
+      "web_docx": {
+        "pass": 51,
+        "maxMm": 1.727,
+        "unresolved": 0
+      },
+      "pdf_docx": {
+        "pass": 51,
+        "maxMm": 1.638,
+        "unresolved": 0
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "timeline",
+      "pages": {
+        "web": 3,
+        "pdf": 3,
+        "docx": 3
+      },
+      "anchors": 51,
+      "web_pdf": {
+        "pass": 51,
+        "maxMm": 0.283,
+        "unresolved": 0
+      },
+      "web_docx": {
+        "pass": 51,
+        "maxMm": 1.727,
+        "unresolved": 0
+      },
+      "pdf_docx": {
+        "pass": 51,
+        "maxMm": 1.532,
+        "unresolved": 0
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "editorial",
+      "pages": {
+        "web": 4,
+        "pdf": 4,
+        "docx": 4
+      },
+      "anchors": 51,
+      "web_pdf": {
+        "pass": 51,
+        "maxMm": 0.2,
+        "unresolved": 0
+      },
+      "web_docx": {
+        "pass": 51,
+        "maxMm": 1.897,
+        "unresolved": 0
+      },
+      "pdf_docx": {
+        "pass": 51,
+        "maxMm": 1.862,
+        "unresolved": 0
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "minimal",
+      "pages": {
+        "web": 4,
+        "pdf": 4,
+        "docx": 4
+      },
+      "anchors": 51,
+      "web_pdf": {
+        "pass": 51,
+        "maxMm": 0.2,
+        "unresolved": 0
+      },
+      "web_docx": {
+        "pass": 51,
+        "maxMm": 1.897,
+        "unresolved": 0
+      },
+      "pdf_docx": {
+        "pass": 51,
+        "maxMm": 1.862,
+        "unresolved": 0
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "timeline",
+      "pages": {
+        "web": 3,
+        "pdf": 3,
+        "docx": 3
+      },
+      "anchors": 51,
+      "web_pdf": {
+        "pass": 51,
+        "maxMm": 0.2,
+        "unresolved": 0
+      },
+      "web_docx": {
+        "pass": 51,
+        "maxMm": 1.897,
+        "unresolved": 0
+      },
+      "pdf_docx": {
+        "pass": 51,
+        "maxMm": 1.862,
+        "unresolved": 0
+      }
+    },
+    {
+      "scenario": "long",
+      "variant": "editorial",
+      "pages": {
+        "web": 4,
+        "pdf": 4,
+        "docx": 4
+      },
+      "anchors": 51,
+      "web_pdf": {
+        "pass": 51,
+        "maxMm": 0.283,
+        "unresolved": 0
+      },
+      "web_docx": {
+        "pass": 51,
+        "maxMm": 1.727,
+        "unresolved": 0
+      },
+      "pdf_docx": {
+        "pass": 51,
+        "maxMm": 1.544,
+        "unresolved": 0
+      },
+      "additionalPracticesPresentInPdfWriterAndEditableXml": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "minimal",
+      "pages": {
+        "web": 4,
+        "pdf": 4,
+        "docx": 4
+      },
+      "anchors": 51,
+      "web_pdf": {
+        "pass": 51,
+        "maxMm": 0.283,
+        "unresolved": 0
+      },
+      "web_docx": {
+        "pass": 51,
+        "maxMm": 1.727,
+        "unresolved": 0
+      },
+      "pdf_docx": {
+        "pass": 51,
+        "maxMm": 1.532,
+        "unresolved": 0
+      },
+      "additionalPracticesPresentInPdfWriterAndEditableXml": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "timeline",
+      "pages": {
+        "web": 4,
+        "pdf": 4,
+        "docx": 4
+      },
+      "anchors": 51,
+      "web_pdf": {
+        "pass": 51,
+        "maxMm": 0.283,
+        "unresolved": 0
+      },
+      "web_docx": {
+        "pass": 51,
+        "maxMm": 1.727,
+        "unresolved": 0
+      },
+      "pdf_docx": {
+        "pass": 51,
+        "maxMm": 1.532,
+        "unresolved": 0
+      },
+      "additionalPracticesPresentInPdfWriterAndEditableXml": 9
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "editorial",
+      "pages": {
+        "web": 4,
+        "pdf": 4,
+        "docx": 4
+      },
+      "anchors": 51,
+      "web_pdf": {
+        "pass": 51,
+        "maxMm": 0.283,
+        "unresolved": 0
+      },
+      "web_docx": {
+        "pass": 51,
+        "maxMm": 1.783,
+        "unresolved": 0
+      },
+      "pdf_docx": {
+        "pass": 51,
+        "maxMm": 1.783,
+        "unresolved": 0
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "minimal",
+      "pages": {
+        "web": 3,
+        "pdf": 3,
+        "docx": 3
+      },
+      "anchors": 51,
+      "web_pdf": {
+        "pass": 51,
+        "maxMm": 0.283,
+        "unresolved": 0
+      },
+      "web_docx": {
+        "pass": 51,
+        "maxMm": 1.783,
+        "unresolved": 0
+      },
+      "pdf_docx": {
+        "pass": 51,
+        "maxMm": 1.783,
+        "unresolved": 0
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "timeline",
+      "pages": {
+        "web": 3,
+        "pdf": 3,
+        "docx": 3
+      },
+      "anchors": 51,
+      "web_pdf": {
+        "pass": 51,
+        "maxMm": 0.283,
+        "unresolved": 0
+      },
+      "web_docx": {
+        "pass": 51,
+        "maxMm": 1.783,
+        "unresolved": 0
+      },
+      "pdf_docx": {
+        "pass": 51,
+        "maxMm": 1.783,
+        "unresolved": 0
+      }
+    }
+  ],
+  "summary": {
+    "cases": 12,
+    "anchorsPerPair": 612,
+    "equalPageCounts": 12,
+    "maxMm": {
+      "web_pdf": 0.283,
+      "web_docx": 1.897,
+      "pdf_docx": 1.862
+    }
+  },
+  "mainVisualHeadingCrosscheck": [
+    {
+      "variant": "minimal",
+      "field": "Familie",
+      "mainPage": 0,
+      "standalonePage": 0,
+      "mainMm": [
+        19.9891766372796,
+        66.44324622166248
+      ],
+      "standaloneMm": [
+        19.997441750629722,
+        66.31545333110702
+      ],
+      "distanceMm": 0.128
+    },
+    {
+      "variant": "minimal",
+      "field": "Schulbildung",
+      "mainPage": 0,
+      "standalonePage": 0,
+      "mainMm": [
+        19.9891766372796,
+        86.99031801007557
+      ],
+      "standaloneMm": [
+        19.997441750629722,
+        87.38746034396394
+      ],
+      "distanceMm": 0.397
+    },
+    {
+      "variant": "minimal",
+      "field": "Sprachen",
+      "mainPage": 0,
+      "standalonePage": 0,
+      "mainMm": [
+        19.9891766372796,
+        167.88924748110833
+      ],
+      "standaloneMm": [
+        19.997441750629722,
+        169.16701452663216
+      ],
+      "distanceMm": 1.278
+    },
+    {
+      "variant": "minimal",
+      "field": "St\u00e4rken",
+      "mainPage": 0,
+      "standalonePage": 0,
+      "mainMm": [
+        19.9891766372796,
+        225.96406643576827
+      ],
+      "standaloneMm": [
+        19.997441750629722,
+        228.44882284187676
+      ],
+      "distanceMm": 2.485
+    },
+    {
+      "variant": "minimal",
+      "field": "Referenzen",
+      "mainPage": 0,
+      "standalonePage": 0,
+      "mainMm": [
+        19.9891766372796,
+        255.29282115869017
+      ],
+      "standaloneMm": [
+        19.997441750629722,
+        258.0463349474036
+      ],
+      "distanceMm": 2.754
+    },
+    {
+      "variant": "timeline",
+      "field": "Familie",
+      "mainPage": 0,
+      "standalonePage": 0,
+      "mainMm": [
+        29.882517317380355,
+        59.0625
+      ],
+      "standaloneMm": [
+        29.894914987405542,
+        59.87276673902154
+      ],
+      "distanceMm": 0.81
+    },
+    {
+      "variant": "timeline",
+      "field": "Schulbildung",
+      "mainPage": 0,
+      "standalonePage": 0,
+      "mainMm": [
+        29.882517317380355,
+        76.36964735516374
+      ],
+      "standaloneMm": [
+        29.894914987405542,
+        77.18412923693438
+      ],
+      "distanceMm": 0.815
+    },
+    {
+      "variant": "timeline",
+      "field": "Sprachen",
+      "mainPage": 0,
+      "standalonePage": 0,
+      "mainMm": [
+        29.882517317380355,
+        151.5077928211587
+      ],
+      "standaloneMm": [
+        29.894914987405542,
+        152.1614626815829
+      ],
+      "distanceMm": 0.654
+    },
+    {
+      "variant": "timeline",
+      "field": "St\u00e4rken",
+      "mainPage": 0,
+      "standalonePage": 0,
+      "mainMm": [
+        29.882517317380355,
+        204.54089263224182
+      ],
+      "standaloneMm": [
+        29.894914987405542,
+        205.36011855067625
+      ],
+      "distanceMm": 0.819
+    },
+    {
+      "variant": "timeline",
+      "field": "Referenzen",
+      "mainPage": 0,
+      "standalonePage": 0,
+      "mainMm": [
+        29.882517317380355,
+        231.34878778337531
+      ],
+      "standaloneMm": [
+        29.894914987405542,
+        231.9160544331274
+      ],
+      "distanceMm": 0.567
+    },
+    {
+      "variant": "editorial",
+      "field": "Familie",
+      "mainPage": 0,
+      "standalonePage": 0,
+      "mainMm": [
+        19.9891766372796,
+        75.15467569269522
+      ],
+      "standaloneMm": [
+        19.997441750629722,
+        74.37397729170145
+      ],
+      "distanceMm": 0.781
+    },
+    {
+      "variant": "editorial",
+      "field": "Schulbildung",
+      "mainPage": 0,
+      "standalonePage": 0,
+      "mainMm": [
+        19.9891766372796,
+        96.96217726700252
+      ],
+      "standaloneMm": [
+        19.997441750629722,
+        97.27258306895976
+      ],
+      "distanceMm": 0.311
+    },
+    {
+      "variant": "editorial",
+      "field": "Sprachen",
+      "mainPage": 0,
+      "standalonePage": 0,
+      "mainMm": [
+        19.9891766372796,
+        185.95265270780857
+      ],
+      "standaloneMm": [
+        19.997441750629722,
+        187.928911337452
+      ],
+      "distanceMm": 1.976
+    },
+    {
+      "variant": "editorial",
+      "field": "St\u00e4rken",
+      "mainPage": 0,
+      "standalonePage": 0,
+      "mainMm": [
+        19.9891766372796,
+        246.44914987405542
+      ],
+      "standaloneMm": [
+        19.997441750629722,
+        249.76878443813658
+      ],
+      "distanceMm": 3.32
+    },
+    {
+      "variant": "editorial",
+      "field": "Referenzen",
+      "mainPage": 1,
+      "standalonePage": 1,
+      "mainMm": [
+        19.9891766372796,
+        21.57607840050378
+      ],
+      "standaloneMm": [
+        19.997441750629722,
+        22.22912840207046
+      ],
+      "distanceMm": 0.653
+    }
+  ],
+  "responsiveImportRoundtripPx": [
+    390,
+    768,
+    1280
+  ],
+  "unitTests": 51,
+  "writer": "LibreOffice, Microsoft Word Desktop not run",
+  "canonicalRegression": {
+    "equalPageCounts": 76,
+    "samePerTemplateAsPrior": true,
+    "sets": {
+      "compact": {
+        "web_pdf": {
+          "pass": 1938,
+          "total": 1938
+        },
+        "web_docx": {
+          "pass": 1938,
+          "total": 1938
+        },
+        "pdf_docx": {
+          "pass": 1938,
+          "total": 1938
+        },
+        "perTemplate": {
+          "aurora": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "blockig": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "brief": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "citrus": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "colorful": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "cove": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "diagonal": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "edel": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "edelDark": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "edge": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "forestFlow": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "freundlich": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "gallery": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "glow": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "horizon": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "human": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "klassisch": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "ledger": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "modern": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "monoLuxe": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "neon": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "orbit": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "pastell": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "prism": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "ribbon": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "serioes": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "sonne": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "studio": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "studio2": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "studio3": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "sunrise": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "terracotta": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "verlauf": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "verlauf2": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "verlauf3": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "violetPulse": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "warm2": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "welle": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ]
+        }
+      },
+      "contact": {
+        "web_pdf": {
+          "pass": 1938,
+          "total": 1938
+        },
+        "web_docx": {
+          "pass": 1937,
+          "total": 1938
+        },
+        "pdf_docx": {
+          "pass": 1937,
+          "total": 1938
+        },
+        "perTemplate": {
+          "aurora": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "blockig": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "brief": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "citrus": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "colorful": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "cove": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "diagonal": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "edel": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "edelDark": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "edge": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "forestFlow": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "freundlich": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "gallery": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "glow": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "horizon": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "human": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "klassisch": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "ledger": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "modern": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "monoLuxe": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              50,
+              50
+            ]
+          ],
+          "neon": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "orbit": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "pastell": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "prism": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "ribbon": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "serioes": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "sonne": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "studio": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "studio2": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "studio3": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "sunrise": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "terracotta": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "verlauf": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "verlauf2": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "verlauf3": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "violetPulse": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "warm2": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "welle": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ]
+        }
+      }
+    },
+    "source": "fresh final v14 actual Web / downloaded PDF / editable DOCX rendered by LibreOffice; no scoring changes"
+  },
+  "scrollControls": 90,
+  "templateScroll": 18
+}

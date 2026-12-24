@@ -128,7 +128,7 @@ footer { color: #455569 }
 .citrus-cv-compact-contact :is(.citrus-cv-label,.citrus-cv-name) { position:relative; top:calc(-3.1 * 100cqw / 210) }
 .paper-citrus-cv :is(.citrus-cv-language,.citrus-cv-bullet) { margin-bottom:calc(.315 * 100cqw / 210); font-size:calc(var(--citrus-body-scale,1) * 10.7 * 25.4 * 100cqw / 72 / 210) }
 .paper-citrus-cv .citrus-cv-language { line-height:calc(var(--citrus-body-scale,1) * 4.44 * 100cqw / 210); display:grid }
-.paper-citrus-cv .citrus-cv-language > :first-child { font-weight:650 }
+.paper-citrus-cv .citrus-cv-language > p:first-of-type { font-weight:650 }
 .paper-citrus-cv .citrus-cv-bullet { line-height:calc(var(--citrus-body-scale,1) * 4.48 * 100cqw / 210); gap:calc(2.34 * 100cqw / 210) }
 
 /* Citrus uses Main's heading + remaining-width separator. Paper-relative
@@ -171,7 +171,7 @@ footer { color: #455569 }
 .brief-cv-contact-grid { display:grid; grid-template-columns:max-content minmax(0,1fr); column-gap:calc(2.25 * 100cqw / 210) }
 .brief-cv-contact-grid .brief-cv-contact-line { grid-column:1/-1 }
 .paper-brief-cv .citrus-cv-language { display:grid; line-height:calc(4.58 * 100cqw / 210) }
-.paper-brief-cv .citrus-cv-language > :first-child { font-weight:650 }
+.paper-brief-cv .citrus-cv-language > p:first-of-type { font-weight:650 }
 .paper-brief-cv :is(.citrus-cv-language,.citrus-cv-bullet) { margin-bottom:calc(.315 * 100cqw / 210); font-size:calc(var(--citrus-body-scale,1) * 10.7 * 25.4 * 100cqw / 72 / 210) }
 .paper-brief-cv .citrus-cv-bullet { line-height:calc(4.55 * 100cqw / 210); gap:calc(2.34 * 100cqw / 210) }
 .paper-brief-cv .cv-authored-dated { margin-bottom:calc(.75 * 100cqw / 210) }
@@ -349,7 +349,7 @@ footer { color: #455569 }
 .paper-gallery-cv .citrus-cv-language { line-height:calc(4.91 * 100cqw / 210) }
 .paper-gallery-cv .citrus-cv-bullet { line-height:calc(5.13 * 100cqw / 210) }
 .paper-gallery-cv .citrus-cv-rubric-rule { height:calc(.616 * 100cqw / 210) }
-.paper-gallery-cv .citrus-cv-language > :first-child { overflow-wrap:normal }
+.paper-gallery-cv .citrus-cv-language > p:first-of-type { overflow-wrap:normal }
 
 /* Petrol's original Classic portrait card. The live palette follows the saved design. */
 .paper-petrol-cv .brief-cv-header {
@@ -486,7 +486,7 @@ footer { color: #455569 }
 .paper-blockig-cv[data-classic-header="compact"] .brief-cv-contact {top:calc(2.6 * 100cqw / 210)}
 .paper-blockig-cv[data-classic-header="compact"] .brief-cv-contact-grid {column-gap:calc(3.1 * 100cqw / 210)}
 .paper-blockig-cv .citrus-cv-language {font-size:calc(11.76 * var(--citrus-body-scale,1) * 25.4 * 100cqw / 72 / 210);line-height:calc(5.18 * 100cqw / 210)}
-.paper-blockig-cv .citrus-cv-language > :first-child {font-size:calc(12.24 * var(--citrus-body-scale,1) * 25.4 * 100cqw / 72 / 210)}
+.paper-blockig-cv .citrus-cv-language > p:first-of-type {font-size:calc(12.24 * var(--citrus-body-scale,1) * 25.4 * 100cqw / 72 / 210)}
 .paper-blockig-cv .citrus-cv-bullet {font-size:calc(11.88 * var(--citrus-body-scale,1) * 25.4 * 100cqw / 72 / 210);line-height:calc(5.45 * 100cqw / 210);gap:calc(2.55 * 100cqw / 210)}
 
 .paper-blockig-cv .citrus-cv-rubric-rule {opacity:.72}
@@ -546,7 +546,7 @@ footer { color: #455569 }
 .paper-edel-dark-cv .cv-authored-dated [data-cv-entry="place"] {margin-top:calc(.35 * 100cqw / 210)}
 .paper-edel-dark-cv .cv-authored-dated [data-cv-entry="description"] {margin-top:calc(.75 * 100cqw / 210)}
 .paper-edel-dark-cv .citrus-cv-language {line-height:calc(4.88 * 100cqw / 210);margin-bottom:calc(.65 * 100cqw / 210);font-size:calc(12.24 * var(--citrus-body-scale,1) * 25.4 * 100cqw / 72 / 210)}
-.paper-edel-dark-cv .citrus-cv-language > :first-child {font-weight:600}
+.paper-edel-dark-cv .citrus-cv-language > p:first-of-type {font-weight:600}
 .paper-edel-dark-cv .citrus-cv-language > :last-child {color:var(--edel-dark-muted)}
 .paper-edel-dark-cv .citrus-cv-bullet {line-height:calc(5.155 * 100cqw / 210);margin-bottom:calc(.57 * 100cqw / 210);gap:calc(2.6 * 100cqw / 210)}
 .paper-edel-dark-cv[data-classic-header="compact"] .brief-cv-contact {margin-top:calc(4.6 * 100cqw / 210)}
@@ -602,3 +602,47 @@ footer { color: #455569 }
 .cv-rubric-free-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;}
 .cv-rubric-free-fields label {min-width:0;}
 .cv-rubric-free-fields input {width:100%;min-width:0;}
+
+/* Portable legacy layout IDs are geometry, independent from template colors.
+ * Main source: src/components/cv/layout-variants.css. */
+.paper-cv-authored[data-cv-variant="minimal"] [data-cv-story="main"] > header {
+ margin-bottom:calc(5.2 * 100cqw / 210)!important;gap:calc(7.2 * 100cqw / 210)!important;
+}
+.paper-cv-authored[data-cv-variant="minimal"] [data-cv-section]:has(.paper-label) {
+ padding-top:calc(5.2 * 100cqw / 210)!important;
+}
+.paper-cv-authored[data-cv-variant="minimal"] [data-cv-accent="section"] {
+ width:auto!important;flex:1 1 auto!important;
+}
+.paper-cv-authored[data-cv-variant="minimal"] .paper-row {margin-bottom:calc(2.25 * 100cqw / 210)!important;}
+.paper-cv-authored[data-cv-variant="editorial"] [data-cv-story="main"] > header {
+ margin-bottom:calc(6.75 * 100cqw / 210)!important;padding-bottom:calc(4.95 * 100cqw / 210)!important;
+ gap:calc(7.65 * 100cqw / 210)!important;border-bottom:1px solid color-mix(in srgb,currentColor 12%,transparent)!important;
+}
+.paper-cv-authored[data-cv-variant="editorial"] [data-cv-section]:has(.paper-label) {padding-top:calc(6.5 * 100cqw / 210)!important;}
+.paper-cv-authored[data-cv-variant="editorial"] .cv-authored-dated {grid-template-columns:calc(21.15 * 100cqw / 210) minmax(0,1fr)!important;gap:calc(5.85 * 100cqw / 210)!important;margin-bottom:calc(2.79 * 100cqw / 210)!important;}
+.paper-cv-authored[data-cv-variant="timeline"] [data-cv-story="main"] > :is(header,[data-cv-section]) {padding-left:calc(9.9 * 100cqw / 210)!important;}
+.paper-cv-authored[data-cv-variant="timeline"] [data-cv-story="main"]::before {content:"";position:absolute;left:calc(3.6 * 100cqw / 210);top:calc(38.7 * 100cqw / 210);bottom:calc(1.8 * 100cqw / 210);width:calc(0.252 * 100cqw / 210);border-radius:999px;background:color-mix(in srgb,currentColor 13%,transparent);pointer-events:none;}
+.paper-cv-authored[data-cv-variant="timeline"][data-cv-page]:not([data-cv-page="1"]) [data-cv-story="main"]::before {top:calc(5.4 * 100cqw / 210);}
+.paper-cv-authored[data-cv-variant="timeline"] [data-cv-section] {position:relative;}
+.paper-cv-authored[data-cv-variant="timeline"] [data-cv-section]::before {content:"";position:absolute;left:calc(2.295 * 100cqw / 210);top:calc(4.005 * 100cqw / 210);width:calc(2.61 * 100cqw / 210);height:calc(2.61 * 100cqw / 210);box-sizing:border-box;border-radius:50%;background:white;border:calc(0.495 * 100cqw / 210) solid currentColor;opacity:.5;}
+.paper-cv-authored[data-cv-variant="timeline"] .cv-authored-dated {grid-template-columns:calc(21.15 * 100cqw / 210) minmax(0,1fr)!important;}
+.paper-cv-authored[data-cv-variant="timeline"] .paper-row {margin-bottom:calc(2.61 * 100cqw / 210)!important;}
+.paper-cv-authored[data-cv-variant="timeline"] [data-cv-accent="section"] {width:auto!important;flex:1 1 auto!important;}
+/* The timeline marks each actual entry and each visible rubric title, not
+ * the entire section wrapper. Decorative markers never carry field text. */
+.paper-cv-authored[data-cv-variant="timeline"] [data-cv-section]:not(:has(.paper-label))::before {display:none;}
+.paper-cv-authored[data-cv-variant="timeline"] [data-cv-section] > .paper-row {position:relative;}
+.paper-cv-authored[data-cv-variant="timeline"] [data-cv-section] > .paper-row::before {
+ content:"";position:absolute;left:calc(-8.055 * 100cqw / 210);top:calc(2.115 * 100cqw / 210);
+ width:calc(3.51 * 100cqw / 210);height:calc(3.51 * 100cqw / 210);box-sizing:border-box;
+ border:calc(.9 * 100cqw / 210) solid #fff;border-radius:50%;
+ background:color-mix(in srgb,currentColor 43%,transparent);
+ box-shadow:0 0 0 calc(.225 * 100cqw / 210) color-mix(in srgb,currentColor 16%,transparent);pointer-events:none;
+}
+
+/* The actual production cascade keeps full-width rules in these imported
+ * layouts. Variant section spacing belongs to the heading, not the final row. */
+.paper-cv-authored:is([data-cv-variant="minimal"],[data-cv-variant="editorial"]) [data-cv-section] > :is([data-cv-rubric-row],.paper-label) {margin-top:0!important;}
+.paper-cv-authored[data-cv-variant="editorial"] [data-cv-section] > :is([data-cv-rubric-row],.paper-label) {margin-bottom:calc(2.5 * 100cqw / 210)!important;}
+.paper-cv-authored[data-cv-variant="editorial"] .citrus-cv-language {margin-bottom:calc(2.8 * 100cqw / 210)!important;}

@@ -244,7 +244,7 @@ export async function measureContactHeaders(preview) {
     // A Classic CV may naturally continue inside a dated rubric. Carry its
     // exact first row identity, not OCR, screenshots, or a guessed page count.
     const cvPages=[...frame.children].filter(page=>page.dataset.document==="cv");
-    const hasHalf=cvPages.some(p=>p.querySelector("[data-cv-half-row],[data-cv-free-section]"));
+    const hasHalf=cvPages.some(p=>p.dataset.cvVariant||p.querySelector("[data-cv-half-row],[data-cv-free-section]"));
     // Explicit rubric rules are measured in the actual A4 DOM. The semantic
     // heading stays editable; only the non-text stroke becomes a native shape.
     result.cvRubricRules=cvPages.flatMap(page=>{
@@ -325,8 +325,29 @@ export async function measureContactHeaders(preview) {
           bold:Number(c.fontWeight)>=600,italic:c.fontStyle==="italic"||c.fontStyle==="oblique",color:c.color,caps:c.textTransform==="uppercase",
           trackingPt:(parseFloat(c.letterSpacing)||0)*k*72/25.4,starts,inkX:ink?(ink.x-b.x)*k:undefined};
       }):[];
-      const id=page.querySelector('[data-cv-story="main"] > header')?.getBoundingClientRect();
-      return {sidebarFields:page.dataset.cvSide?measureSidebar(page.querySelector('[data-cv-story="side"]')):undefined,mainFields:page.dataset.cvSide?measureSidebar(page.querySelector('[data-cv-story="main"]')):undefined,identity:id?{x:(id.x-b.x)*k,y:(id.y-b.y)*k,w:id.width*k,h:id.height*k}:undefined,main:read(page.querySelector('[data-cv-story="main"]')),side:read(page.querySelector('[data-cv-story="side"]')),free:[...page.querySelectorAll(':scope > [data-cv-free-section] > [data-cv-section]')].map(group=>measureRubric(group,page))};
+      const header=page.querySelector('[data-cv-story="main"] > header');
+      const id=header?.getBoundingClientRect();
+      const headerStyle=header&&getComputedStyle(header);
+      // Measure only explicitly rendered nonsemantic legacy decoration.
+      const art=[];
+      if(page.dataset.cvVariant==="timeline"){
+        const story=page.querySelector('[data-cv-story="main"]');
+        for(const el of [story,...story.querySelectorAll("[data-cv-section], [data-cv-section] > .paper-row")]){
+          const d=getComputedStyle(el,"::before"),v=el.getBoundingClientRect();
+          if(d.display==="none"||d.content==="none"||d.content==="normal")continue;
+          const width=parseFloat(d.width),top=parseFloat(d.top),left=parseFloat(d.left);
+          const height=parseFloat(d.height)||v.height-top-parseFloat(d.bottom);
+          if([width,height,top,left].every(Number.isFinite)&&width>0&&height>0)
+            art.push({kind:el===story?"axis":el.matches("[data-cv-section]")?"heading":"entry",
+              x:(v.x-b.x+left)*k,y:(v.y-b.y+top)*k,w:width*k,h:height*k,color:getComputedStyle(el).color,border:parseFloat(d.borderLeftWidth)*k||0});
+        }
+      }
+      if(page.dataset.cvVariant==="editorial"&&header&&headerStyle&&parseFloat(headerStyle.borderBottomWidth)>0){
+        const v=header.getBoundingClientRect(),h=parseFloat(headerStyle.borderBottomWidth)*k;
+        art.push({kind:"header",x:(v.x-b.x)*k,y:(v.bottom-b.y)*k-h,w:v.width*k,h,color:headerStyle.color,border:0});
+      }
+      const trailing=headerStyle?(parseFloat(headerStyle.paddingBottom)+parseFloat(headerStyle.borderBottomWidth))*k:0;
+      return {footerText:page.querySelector(".letter-authored-footer")?.textContent?.trim()??"",art:art.length?art:undefined,sidebarFields:page.dataset.cvSide?measureSidebar(page.querySelector('[data-cv-story="side"]')):undefined,mainFields:page.dataset.cvSide||page.dataset.cvVariant?measureSidebar(page.querySelector('[data-cv-story="main"]')):undefined,identity:id?{x:(id.x-b.x)*k,y:(id.y-b.y)*k,w:id.width*k,h:id.height*k,trailing}:undefined,main:read(page.querySelector('[data-cv-story="main"]')),side:read(page.querySelector('[data-cv-story="side"]')),free:[...page.querySelectorAll(':scope > [data-cv-free-section] > [data-cv-section]')].map(group=>measureRubric(group,page))};
     });
     if(cvPages.length===1&&cvPages[0].dataset.template==="citrus"&&cvPages[0].dataset.cvLayout==="classic"){
       const page=cvPages[0],bounds=page.getBoundingClientRect(),k=210/bounds.width;

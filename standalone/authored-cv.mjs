@@ -347,6 +347,7 @@ export function paintAuthoredCv(page,data,cv) {
 
 export function paintClassicCv(page,data,cv) {
   page.dataset.cvLayout="classic";
+  if(cv.variant&&cv.variant!=="classic")page.dataset.cvVariant=cv.variant;
   const citrus=cv.template==="citrus";
   page.classList.add("paper-cv-authored",citrus ? "paper-citrus-cv" : "paper-brief-cv");
   const serioes=["modern","sonne","studio"].includes(cv.template) || cv.template==="pastell" || cv.template==="welle" || cv.template==="edel" || cv.template==="freundlich" || cv.template==="klassisch" || cv.template==="serioes" || cv.template==="human" || cv.template==="warm2" || cv.template==="ledger" || cv.template==="prism";
