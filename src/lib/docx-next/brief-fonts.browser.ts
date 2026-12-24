@@ -68,10 +68,12 @@ export async function prepareBriefFontProfile(
     allowItalic = false,
     fontKey = "sans",
     allowInlineTitle = false,
+    packagedFace,
   }: {
     allowItalic?: boolean;
     fontKey?: "sans" | "times" | "freundlich";
     allowInlineTitle?: boolean;
+    packagedFace?: "CVCC Compatible Sans" | "CVCC Compatible Serif";
   } = {},
 ) {
   const profiles = fontKey === "times" ? TIMES_PROFILES : SANS_PROFILES;
@@ -152,6 +154,26 @@ export async function prepareBriefFontProfile(
       throw new Error("Brief DOCX Next: Der Browser liefert keine vollständigen Schriftmesswerte.");
     return values;
   };
+  if (packagedFace && packagedFace === (fontKey === "times" ? "CVCC Compatible Serif" : "CVCC Compatible Sans")) {
+    const requests = styles.flatMap(style => [400,700].map(weight => `${style} ${weight} 48px "${packagedFace}"`));
+    const loaded = await fontDeadline(Promise.all(requests.map(request => document.fonts.load(request, PROBE))));
+    const verify = () => {
+      if (loaded.some(faces => !faces.some(face => face.status === "loaded" && face.family.replaceAll('"',"") === packagedFace)) ||
+          !requests.every(request => document.fonts.check(request, PROBE)) ||
+          document.fonts.status !== "loaded")
+        throw new Error("DOCX Next: Die mitgelieferte Ersatzschrift ist nicht verfügbar.");
+      for (const style of styles)
+        for (const weight of new Set([400,600,700,...visible.map(b=>b.style.weight)]))
+          for (const text of [PROBE,...visible.map(b=>{const text=b.lines.map(lineText).join(" ");return b.style.uppercase?text.toUpperCase():text;})]) {
+            const actual=fingerprint(FONT_STACKS[fontKey],weight,text,style);
+            const expected=fingerprint(`"${packagedFace}"`,weight>=600?700:400,text,style);
+            if (actual.some((n,i)=>Math.abs(n-expected[i])>0.001))
+              throw new Error("DOCX Next: Die mitgelieferte Ersatzschrift passt nicht zur Vorschau.");
+          }
+    };
+    verify();
+    return {profile:`brief-${fontKey}-v1; browser=${profiles[1].name}; Word=${wordFace}; target-font-identity=unverified`,verify,dispose:()=>{}};
+  }
   let mismatch: unknown;
   for (const profile of profiles) {
     const faces = styles.flatMap((style) =>

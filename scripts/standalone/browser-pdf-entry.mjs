@@ -228,7 +228,7 @@ export async function renderBrowserPdf(preview,part,metadata){
           pdf.setFillColor(...color);
           pdf.rect(0,0,210,297,"F");
           pdf.addImage(chunk,"PNG",0,y,210,(to-from)*297/a4Height,undefined,"FAST");
-          addCvTextLayer(pdf,page,{from,to,inset,pageHeight:a4Height});
+          addCvTextLayer(pdf,page,{from,to,inset,pageHeight:a4Height,preserveSpaces:[...document.fonts].some(face=>face.status==="loaded"&&face.family.includes("CVCC Compatible"))});
           chunk.width = chunk.height = 0;
         }
       } finally {

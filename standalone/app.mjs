@@ -96,7 +96,7 @@ const hasNativePackage = document.documentElement.dataset.nativeDocx === "enable
 nativeDocx.hidden = !hasNativePackage;
 let nativeBusy = false;
 let engine;
-const originalRenderer = () => engine ??= import("./native-docx.mjs");
+const originalRenderer = () => engine ??= import("./native-docx.mjs").then(async module=>{await module.prepareStandaloneBrowserFonts();return module;});
 let coverLayout, cvLayout, letterLayout, interiorElements, lastCoverModel;
 let freePreviewReady=Promise.resolve();const missingFreeElements={cv:[],letter:[]};
 let cvLayoutWarnings=[],cvStoryTextClips;

@@ -145,6 +145,34 @@ export function modernSidebarProbeSnapshot(project: {
   };
 }
 
+// Standalone only: preserve the original local stack where the browser can
+// verify it. Privacy-restricted browsers may refuse every local() FontFace.
+// Supply the certified metric-compatible packaged face in that case.
+type PackagedBrowserFace = "CVCC Compatible Sans" | "CVCC Compatible Serif";
+const packagedBrowserFaces: Partial<Record<"sans"|"times",PackagedBrowserFace>> = {};
+let browserFontsReady: Promise<void> | undefined;
+export const standaloneBrowserFontProfiles=()=>({...packagedBrowserFaces});
+export function prepareStandaloneBrowserFonts(): Promise<void> {
+  return browserFontsReady ??= (async()=>{
+    if(typeof document==="undefined" || !document.fonts) return;
+    for(const key of ["sans","times"] as const){
+      try {const profile=await prepareBriefFontProfile([],undefined,{fontKey:key});profile.dispose();continue;} catch { /* local font unavailable or not metric-compatible */ }
+      const family=key==="sans"?"CVCC Compatible Sans":"CVCC Compatible Serif";
+      const loaded=await Promise.all(["normal","italic"].flatMap(style=>[400,700].map(weight=>document.fonts.load(`${style} ${weight} 48px "${family}"`,"ÄÖÜ MWil 0123456789"))));
+      if(loaded.some(faces=>!faces.some(face=>face.status==="loaded")))throw Error("Die mitgelieferte Vorschau-Schrift konnte nicht geladen werden.");
+      FONT_STACKS[key]=`"${family}", ${FONT_STACKS[key]}`;
+      if(key==="times")FONT_STACKS.serif=`"${family}", ${FONT_STACKS.serif}`;
+      packagedBrowserFaces[key]=family;
+      await document.fonts.ready;
+      const verified=await prepareBriefFontProfile([],undefined,{fontKey:key,packagedFace:family});verified.dispose();
+    }
+  })();
+}
+const standaloneEffectiveFont=(template:Parameters<typeof effectiveDossierFont>[0],override:Parameters<typeof effectiveDossierFont>[1])=>{
+  const stack=effectiveDossierFont(template,override);
+  return !override&&packagedBrowserFaces.sans&&stack.includes("Helvetica Neue")?FONT_STACKS.sans:stack;
+};
+
 async function measureSupportedNativeCover(cover:DossierAppSnapshot["cover"]) {
   if (!templateSupported("cover",cover.template) || cover.customFieldIds?.length) return undefined;
   const blocks=normalizedCoverLabels(cover.blocks,cover.data.labelKontakt);
@@ -154,7 +182,7 @@ async function measureSupportedNativeCover(cover:DossierAppSnapshot["cover"]) {
     (cover.data.showBeilagenOnCover!==false || !["beilagen","beilagenTitel"].includes(block.id)));
   try {
     const fonts=await prepareBriefFontProfile(visible,["studio","sonne","pastell","welle","blockig","freundlich","klassisch","edel","edelDark","serioes","human","warm2","warm3","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3"].includes(cover.template)
-      ? (cover.template==="neon" ? [300,400,500,600,650,700,800] : [400,500,600,650,700,800]) : [400,600,650,700,800],{allowItalic:cover.template==="human" || ["klassisch","edel","edelDark","monoLuxe"].includes(cover.template),fontKey:visible.every(b=>b.style.font==="times") ? "times" : visible.every(b=>b.style.font==="freundlich") ? "freundlich" : "sans",allowInlineTitle:["freundlich","warm2","warm3","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","verlauf2","verlauf3"].includes(cover.template)});
+      ? (cover.template==="neon" ? [300,400,500,600,650,700,800] : [400,500,600,650,700,800]) : [400,600,650,700,800],{allowItalic:cover.template==="human" || ["klassisch","edel","edelDark","monoLuxe"].includes(cover.template),fontKey:visible.every(b=>b.style.font==="times") ? "times" : visible.every(b=>b.style.font==="freundlich") ? "freundlich" : "sans",packagedFace:visible.every(b=>b.style.font==="times")?packagedBrowserFaces.times:packagedBrowserFaces.sans,allowInlineTitle:["freundlich","warm2","warm3","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","verlauf2","verlauf3"].includes(cover.template)});
     try {
       fonts.verify();
       const packet=captureCoverTextMetrics(measured,cover.fontScale,fonts.profile);
@@ -1089,7 +1117,7 @@ function applySharedPersonalTrack(part:DocumentPart,rows:SharedPersonalRow[]){
 }
 function footerFont(css:string){
   const first=css.split(",")[0].replace(/["']/g,"").trim().toLowerCase();
-  return wordFont(first.includes("cabin")||first.includes("trebuchet")?"freundlich":first.includes("times")?"times":first.includes("georgia")?"serif":first.includes("verdana")?"humanist":first.includes("courier")?"maschine":first.includes("impact")?"plakativ":first.includes("narrow")?"schmal":"sans","Arial");
+  return wordFont(first.includes("cabin")||first.includes("trebuchet")?"freundlich":(first.includes("times")||first.includes("compatible serif"))?"times":first.includes("georgia")?"serif":first.includes("verdana")?"humanist":first.includes("courier")?"maschine":first.includes("impact")?"plakativ":first.includes("narrow")?"schmal":"sans","Arial");
 }
 function footerPaintFill(witness:FooterPageWitness):DecorativeShape["fill"]|undefined{
   const color=cssFooterRgb(witness.background);
@@ -8224,7 +8252,7 @@ export function modernAuthoredLetter(project: Parameters<typeof modernSidebarPro
             ...citrusCvHeadStops(design.colors,normalizeLetterPaperColor(design.paperColor),normalizeLetterMotifOpacity(design.bgOpacity))},
         } : null,
     palette:letterPalette,paper,footerInsetLeft:normalizeDossierPageMarginsState(project.pageMargins).letter?.left??24,footerInsetRight:normalizeDossierPageMarginsState(project.pageMargins).letter?.right??23,
-    font:effectiveDossierFont(template,design.fontOverride),fonts:FONT_STACKS,
+    font:standaloneEffectiveFont(template,design.fontOverride),fonts:FONT_STACKS,
     headerHeight,reducedContact:hasReducedContinuationHeader(chrome,pageIndex),warmCompactArt,edelChromeArt,prismChrome,prismMasthead:prismMastheadFor(headerHeight,prismChrome),
     header:edelChromeArt && geometry.effectiveHeaderMode==="compact" && !chrome.headerBackgroundColor && !chrome.headerGradientColor ? chromeSlots.paper : neonStock && geometry.effectiveHeaderMode==="compact" ? NEON_INTERIOR.band : header,
     footer:edelChromeArt && !chrome.footerBackgroundColor && !chrome.footerGradientColor ? chromeSlots.paper : neonFooter ? NEON_INTERIOR.band : footer,neonStockContact,
@@ -8314,7 +8342,7 @@ export function supportedAuthoredCv(project: Parameters<typeof modernSidebarProb
   const p=cv.data.person;
   const {person:body}=cvBodyData(cv.data,template==="terracotta" ? {...chrome,headerShowAddress:false,headerShowPhone:false,headerShowEmail:false} : chrome);
   const palette=resolveCvPalette(design);
-  const font=effectiveDossierFont(template,design.font);
+  const font=standaloneEffectiveFont(template,design.font);
   const defaults=String(template)==="edelDark" || template==="studio" || template==="sonne" || template==="pastell" || template==="welle" || template==="serioes" || template==="human" || template==="violetPulse" || template==="ribbon" || template==="cove" || template==="sunrise" || template==="ledger" || template==="prism" || template==="gallery"
     ? dossierChromePaletteDefaults(chrome.resolvedPalette?.template ?? template,chrome.resolvedPalette?.colors ?? colors)
     : dossierChromePaletteDefaults(template,colors);

@@ -28,6 +28,8 @@ try {
   mkdirSync(join(stage,"fonts"));
   for (const file of ["Cabin-Regular.ttf","Cabin-Bold.ttf","Cabin-Italic.ttf","Cabin-BoldItalic.ttf","Cabin-OFL.txt"])
     copyFileSync(join(root,"public","fonts",file),join(stage,"fonts",file));
+  for(const kind of ["Sans","Serif"])for(const style of ["Regular","Bold","Italic","BoldItalic"]){const file="CVCCCompatible"+kind+"-"+style+".woff";copyFileSync(join(root,"standalone","fonts",file),join(stage,"fonts",file));}
+  for(const file of ["README.md","compatible-fonts-OFL.txt"])copyFileSync(join(root,"standalone","fonts",file),join(stage,"fonts",file));
   const page = readFileSync(join(root,"standalone","index.html"),"utf8");
   const tag = '<html lang="de-CH">';
   if (!page.includes(tag)) throw new Error("Standalone entry changed: cannot enable native DOCX.");

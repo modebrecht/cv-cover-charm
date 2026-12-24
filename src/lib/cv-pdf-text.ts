@@ -208,7 +208,7 @@ function unionRects(rects: DOMRect[]): DOMRect {
 }
 
 /** Optional physical crop of a tall source, used by the static exporter. */
-type PdfTextSlice = { from: number; to: number; inset: number; pageHeight: number };
+type PdfTextSlice = { from: number; to: number; inset: number; pageHeight: number; preserveSpaces?: boolean };
 function drawCvTextLayer(pdf: JsPdf, page: HTMLElement, slice?: PdfTextSlice) {
   const pageRect = page.getBoundingClientRect();
   if (pageRect.width <= 0 || pageRect.height <= 0) {
@@ -283,6 +283,17 @@ function drawCvTextLayer(pdf: JsPdf, page: HTMLElement, slice?: PdfTextSlice) {
         flushFragment();
       }
 
+      // Browsers can return very narrow spaces in Range geometry. PDF viewers
+      // may infer no separator from positioned words; carry the actual source
+      // space into the invisible stream, fitted to its measured advance.
+      const end=start+match[0].length;
+      const whitespace=raw.slice(end).match(/^[ \t\u00a0]+(?=\S)/u)?.[0];
+      if(slice?.preserveSpaces&&whitespace&&fragments.length){
+        const last=fragments[fragments.length-1];
+        range.setStart(node,end);range.setEnd(node,end+whitespace.length);
+        const gap=Array.from(range.getClientRects()).find(rect=>rect.width>0&&Math.abs(rect.top-last.rect.top)<1&&rect.left>=last.rect.right-1);
+        if(gap){last.text+=" ";last.rect=unionRects([last.rect,gap]);}
+      }
       for (const fragment of fragments) {
         const x = (fragment.rect.left - pageRect.left) * mmX;
         const sourceTop = fragment.rect.top - pageRect.top;

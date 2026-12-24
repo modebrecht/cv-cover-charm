@@ -1,3 +1,12 @@
+@font-face { font-family: "CVCC Compatible Sans"; src: url("./fonts/CVCCCompatibleSans-Regular.woff") format("woff"); font-style: normal; font-weight: 100 500; font-display: block }
+@font-face { font-family: "CVCC Compatible Sans"; src: url("./fonts/CVCCCompatibleSans-Bold.woff") format("woff"); font-style: normal; font-weight: 600 900; font-display: block }
+@font-face { font-family: "CVCC Compatible Sans"; src: url("./fonts/CVCCCompatibleSans-Italic.woff") format("woff"); font-style: italic; font-weight: 100 500; font-display: block }
+@font-face { font-family: "CVCC Compatible Sans"; src: url("./fonts/CVCCCompatibleSans-BoldItalic.woff") format("woff"); font-style: italic; font-weight: 600 900; font-display: block }
+@font-face { font-family: "CVCC Compatible Serif"; src: url("./fonts/CVCCCompatibleSerif-Regular.woff") format("woff"); font-style: normal; font-weight: 100 500; font-display: block }
+@font-face { font-family: "CVCC Compatible Serif"; src: url("./fonts/CVCCCompatibleSerif-Bold.woff") format("woff"); font-style: normal; font-weight: 600 900; font-display: block }
+@font-face { font-family: "CVCC Compatible Serif"; src: url("./fonts/CVCCCompatibleSerif-Italic.woff") format("woff"); font-style: italic; font-weight: 100 500; font-display: block }
+@font-face { font-family: "CVCC Compatible Serif"; src: url("./fonts/CVCCCompatibleSerif-BoldItalic.woff") format("woff"); font-style: italic; font-weight: 600 900; font-display: block }
+
 @font-face { font-family: "Cabin"; src: url("./fonts/Cabin-Regular.ttf") format("truetype");
   font-style: normal; font-weight: 400 500; font-display: swap }
 @font-face { font-family: "Cabin"; src: url("./fonts/Cabin-Bold.ttf") format("truetype");
