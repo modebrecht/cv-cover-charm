@@ -6,6 +6,7 @@ const [url,out,variant="scaled"]=process.argv.slice(2);
 const f=JSON.parse(await readFile(new URL("../../tests/fixtures/standalone/citrus-transfer-scaled.json",import.meta.url),"utf8"));
 if(variant==="unscaled"){for(const key of ["titleScale","headingScale","bodyScale"])f.cv.design[key]=1;}
 else if(variant==="body-only"){f.cv.design.titleScale=f.cv.design.headingScale=1;}
+else if(variant==="aligned-off"){f.cv.design.personalInfoAligned=false;}
 else if(variant!=="scaled")throw Error("Unknown variant");
 const {chromium}=await import(pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href);
 const b=await chromium.launch({executablePath:process.env.CHROMIUM_BIN});
@@ -22,6 +23,18 @@ try{
   });
  }));
  await writeFile(join(out,"web.json"),JSON.stringify(web,null,2));
+ // The new shared contact alignment deliberately separates label and value.
+ // Measure both actual text ranges rather than relying on a combined string.
+ const personalTrack=await p.evaluate(()=>[...document.querySelectorAll('#preview [data-document="cv"]')].flatMap(page=>{
+  const b=page.getBoundingClientRect(),k=210/b.width;
+  return [...page.querySelectorAll("[data-cv-personal-track-row]")].flatMap(row=>
+   ["label","value"].map(role=>{
+    const el=row.querySelector("[data-cv-shared-personal-"+role+"]"),range=document.createRange();range.selectNodeContents(el);
+    const r=range.getBoundingClientRect();
+    return {id:row.dataset.cvPersonalTrackRow,mode:row.dataset.cvPersonalTrackMode,role,text:el.textContent.trim(),x:(r.x-b.x)*k,y:(r.y-b.y)*k};
+   }));
+ }));
+ await writeFile(join(out,"personal-track.json"),JSON.stringify(personalTrack,null,2));
  await p.locator('[data-open-part="cv"]').click();
  for(const fmt of ["pdf","docx"]){
   await p.locator("#editor-download").click();await p.locator(process.env.CV_ONLY==="1"?"#export-part":"#export-all").click();await p.locator('[data-export-format="'+fmt+'"]').click();const pending=p.waitForEvent("download",{timeout:40000});await p.locator("#export-submit").click();

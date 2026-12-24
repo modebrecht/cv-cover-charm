@@ -1050,7 +1050,7 @@ function cssFooterRgb(value:string){
 // Transfer only the measured personal-detail grid to normal editable Word
 // cells. The existing semantic body/contact fields remain owned by their
 // original story. Never split unrecognised paragraphs, or discard text.
-function applySharedPersonalTrack(part:DocumentPart,rows:SharedPersonalRow[]){
+function applySharedPersonalTrack(part:DocumentPart,rows:SharedPersonalRow[],measuredCitrus=false){
   if(!rows.length)return;
   const fail=()=>{throw Error("Der gemeinsame Abstand der persönlichen Angaben konnte für Word nicht sicher übernommen werden.");};
   const norm=(v:string)=>v.normalize("NFKC").replace(/\s+/g,"");
@@ -1060,7 +1060,8 @@ function applySharedPersonalTrack(part:DocumentPart,rows:SharedPersonalRow[]){
     r.aligned!==aligned||r.stacked!==stacked||aligned&&!stacked&&(r.track<5||r.w-r.track<5||Math.abs(r.track-first.track)>.5)||stacked&&(r.track<0||r.w-r.track<5)||r.h<=0||r.labelPt<=0||r.valuePt<=0||r.labelLh<=0||r.valueLh<=0||Math.abs(r.w-first.w)>.5))return fail();
   const paragraphs=walkBlocks(part.blocks).filter((b):b is Paragraph=>b.kind==="paragraph"&&b.runs.some(t=>t.text.trim()));
   const pairs=rows.map(r=>{
-    const p=paragraphs.filter(p=>p.id===r.id),l=paragraphs.filter(p=>p.id===r.id+".label");
+    const p=paragraphs.filter(p=>p.id===r.id||(measuredCitrus&&p.id===r.id+".row"&&
+      p.runs.some(run=>run.fieldId===r.id)&&p.runs.some(run=>run.fieldId===r.id+".label"))),l=paragraphs.filter(p=>p.id===r.id+".label");
     if(p.length!==1||l.length>1)return fail();
     const value=p[0],label=l[0],old=value.runs.map(t=>t.text).join("");
     if(label?norm(old)!==norm(r.value)||norm(label.runs.map(t=>t.text).join(""))!==norm(r.label):norm(old)!==norm(r.label+r.value))return fail();
@@ -1085,7 +1086,14 @@ function applySharedPersonalTrack(part:DocumentPart,rows:SharedPersonalRow[]){
       return {cells:[[l,v]],keepTogether:true,minimumHeightMm:Math.max(.3,pitch-25.4/72)};
     }
     if(!aligned){
-      const combined={...v,runs:[{...l.runs[0],text:r.label+" "},...v.runs]};
+      const labelRun={...l.runs[0],text:r.label+" "};
+      // The browser uses Cabin for the friendly family; the editable
+      // native equivalent Trebuchet has wider labels. With the shared
+      // track OFF there is no stable value column to absorb that change.
+      // Compensate the label's character advance, not its point size.
+      if(measuredCitrus&&labelRun.style.font==="Trebuchet MS")
+        labelRun.style={...labelRun.style,trackingPt:(labelRun.style.trackingPt??0)-r.labelPt*.06};
+      const combined={...v,runs:[labelRun,...v.runs]};
       return {cells:[[combined]],keepTogether:true,minimumHeightMm:Math.max(.3,pitch-25.4/72)};
     }
     return {cells:[[l],[v]],keepTogether:true,minimumHeightMm:Math.max(.3,pitch-25.4/72)};
@@ -1101,10 +1109,23 @@ function applySharedPersonalTrack(part:DocumentPart,rows:SharedPersonalRow[]){
     if(done)return;
     for(let i=0;i<items.length;i++){
       const b=items[i];
-      if(b.kind==="paragraph"&&b.id===rows[0].id&&pairs.every(p=>!p.label)){
+      if(b.kind==="paragraph"&&b===pairs[0].value&&pairs.every(p=>!p.label)){
         const sequence=items.slice(i,i+pairs.length);
         if(sequence.length!==pairs.length||!sequence.every((p,j)=>p===pairs[j].value))return fail();
-        items.splice(i,sequence.length,makeTable());done=true;return;
+        const table=makeTable();
+        if(measuredCitrus&&pairs.every(p=>p.value.id===p.r.id+".row")){
+          // The measured Citrus flow has already reserved the inter-rubric
+          // clearance. Keep it when replacing its verified editable runs.
+          table.indentMm=pairs[0].value.indentMm??table.indentMm;
+          table.afterMm=pairs.at(-1)?.value.afterMm??0;
+          // Cabin's longest ordinary detail label is narrower than its
+          // native Trebuchet counterpart. Preserve the visible gap without
+          // shrinking type: allow a small native-only reserve on roomy
+          // single-line aligned identity columns (within the 2 mm budget).
+          if(aligned&&!stacked&&first.w-first.track>=35&&rows.every(r=>r.value.length<=24))
+            table.columnWidthsMm=[first.track+1.25,null];
+        }
+        items.splice(i,sequence.length,table);done=true;return;
       }
       if(b.kind==="table"){
         // Classic Citrus already has a distinct native label/value grid.
@@ -4890,7 +4911,17 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       if(row.cells.length!==2||row.cells.some(cell=>cell.length!==1))return null;
       const [left,right]=row.cells.flat();return left?.kind==="paragraph"&&right?.kind==="paragraph"&&fields.has(right.id)&&
         norm(left.runs.map(r=>r.text).join("")+" "+right.runs.map(r=>r.text).join(""))===norm(fields.get(right.id)!.text)?{left,right,f:fields.get(right.id)!}:null;
-    }):[];
+    }):source.cv.design.personalInfoAligned===false&&person?.kind==="section"?
+      person.blocks.map(block=>{
+        if(block.kind!=="paragraph"||!fields.has(block.id)||!matches(block,fields.get(block.id)!))return null;
+        const row=contactHeaderWitness?.cvSharedPersonalRows?.find(r=>r.id===block.id&&!r.aligned);
+        if(!row||norm(row.label+" "+row.value)!==norm(fields.get(block.id)!.text)||block.runs.length!==1)return null;
+        // The original native inline row is already a verified single
+        // paragraph. Split its exact label/value for the measured step.
+        const left:Paragraph={...block,id:block.id+".label",runs:[{...block.runs[0],text:row.label}]};
+        const right:Paragraph={...block,runs:[{...block.runs[0],text:row.value}]};
+        return {left,right,f:fields.get(block.id)!};
+      }):[];
     const textFields=walkBlocks(cv.blocks).filter((b):b is Paragraph=>b.kind==="paragraph"&&!b.id.startsWith("cv.person."));
     const accounted=new Set([...textFields,...identity,...pairs.flatMap(pair=>pair?[pair.right]:[])].map(p=>p.id));
     const regular=!!surf&&"mainText" in surf&&surf.template==="citrus"&&
@@ -4901,12 +4932,12 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       !surf.rubric.pill&&!surf.rubric.horizontalMm&&!surf.rubric.contentIndentMm&&surf.sectionGap==null&&
       !Object.values(surf.sectionTitle).some(v=>v!=null)&&normalizeCvPhotoPlacement(source.settings.cvPhotoPlacement).mode==="auto";
     const valid=regular&&!!photo&&(photo.placement==="left"||photo.placement==="right"&&source.settings.sidebarSide==="right")&&person?.kind==="section"&&
-      !!detail&&pairs.length>0&&pairs.every(Boolean)&&person.blocks.length===1&&
+      pairs.length>0&&pairs.every(Boolean)&&(detail?person.blocks.length===1:person.blocks.length===pairs.length)&&
       !!title&&!!name&&identity.every(p=>fields.has(p.id)&&matches(p,fields.get(p.id)!))&&
       textFields.every(p=>fields.has(p.id)&&matches(p,fields.get(p.id)!))&&
       fields.size===scaledCitrusFields.length&&fields.size===accounted.size&&
       [...fields.keys()].every(id=>accounted.has(id));
-    if(valid&&surf&&"mainText" in surf&&person?.kind==="section"&&photo&&title&&name&&detail?.kind==="table"){
+    if(valid&&surf&&"mainText" in surf&&person?.kind==="section"&&photo&&title&&name){
       const set=(p:Paragraph,f:ScaledCitrusField)=>{
         p.beforeMm=f.before;p.afterMm=f.after;p.lineHeight=1;
         // Same physical font and line pitch as Web, not a smaller font.
@@ -7115,12 +7146,12 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     }
   }
   if((!part||part==="cv")&&contactHeaderWitness?.cvSharedPersonalRows?.length){
-    applySharedPersonalTrack(model.cv,contactHeaderWitness.cvSharedPersonalRows);
+    applySharedPersonalTrack(model.cv,contactHeaderWitness.cvSharedPersonalRows,citrusMeasured);
     // Citrus's original title/name profile reserves additional vertical
     // space before a wrapping portrait contact paragraph. The measured
     // native contact table owns its own boundary; recover a bounded part
     // of the redundant gap only for this explicit contact composition.
-    if(model.cv.layout.mode==="classic"&&(project.cv as any)?.design?.template==="citrus"&&
+    if(!citrusMeasured&&model.cv.layout.mode==="classic"&&(project.cv as any)?.design?.template==="citrus"&&
       !legacyVariant&&model.cv.blocks.some(b=>b.kind==="image"&&b.id==="cv.person.photo"&&b.placement==="left")){
       const name=model.cv.blocks.find((b):b is Paragraph=>b.kind==="paragraph"&&b.id==="cv.person.name");
       if(name)name.afterMm=Math.max(0,name.afterMm-.9);
