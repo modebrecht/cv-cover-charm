@@ -1750,3 +1750,13 @@ Zellen und die gemessene Rubrik-/Zeilenreihenfolge jeder Seite.
 ### Ältere CV-Aufbauten: Modern-Pilot (24.12.2026)
 
 Importe mit `minimal`, `timeline` oder `editorial` behalten in Modern bei normalem einspaltigem Rubrikfluss ihre vorhandene Layout-ID und die unterschiedlichen Geometrien. Der native Word-Export richtet sich nach den tatsächlich gerenderten Rubriken und Dekorationen; Text und Daten bleiben editierbar. 12 reale Dossiers, je Paar 612/612 Positionen innerhalb 2 mm, identische Seitenzahlen. Import/Änderung/Neuladen/JSON-Roundtrip bei drei Bildschirmbreiten geprüft. Siehe [Abnahme](qa/standalone-modern-legacy-layouts-2026-12-24.md). Andere Vorlagen und kombinierte alte Spezialplatzierungen bleiben in #280 offen.
+
+### Ältere CV-Aufbauten: acht Vorlagen (24.12.2026)
+
+Der Modern-Pilot ist auf Citrus, Edge, Studio 3, Forest Flow, Edel Dark,
+Neon und Mono Luxe erweitert. Importierte `minimal`, `timeline` und
+`editorial`-IDs bleiben unverändert, die tatsächlichen unterschiedlichen
+Rubrikabstände, Kontaktanordnung und Seitenumbrüche werden exportiert.
+Die anderen alten Vorlagen und gemischten Spezialplatzierungen bleiben
+offen und werden nicht als regulärer Classic-Aufbau ausgegeben.
+[Abnahme der Legacy-Matrix](qa/standalone-expanded-legacy-layouts-2026-12-24.md).

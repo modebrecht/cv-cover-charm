@@ -49,7 +49,8 @@ async function anchors(locator,keys){
 }
 async function save(page,action,destination){
  const pending=page.waitForEvent("download",{timeout:90000});
- await Promise.all([pending.then(d=>d.saveAs(destination)),action()]);
+ const blocked=page.waitForFunction(()=>/Export fehlgeschlagen|Export nicht verfügbar/.test(document.querySelector("#status")?.textContent??""),{},{timeout:90000}).then(async()=>{throw Error(await page.locator("#status").textContent())});
+ await Promise.all([Promise.race([pending.then(d=>d.saveAs(destination)),blocked]),action()]);
 }
 async function run(id,version){
  let f=fixtureFor(id); const page=await browser.newPage({viewport:{width,height:1200},deviceScaleFactor:1,bypassCSP:true});

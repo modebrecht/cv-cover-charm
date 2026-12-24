@@ -48,7 +48,13 @@ export function paginateModernCv(page, pageHeight, pageLimit) {
     }
     return pages[index];
   };
-  const fits = story => story.getBoundingClientRect().height <= pageHeight;
+  const fits = story => {
+    // Main's Magazin measurement wrappers reserve 0.5 mm per semantic row;
+    // this is measurement headroom, not a visible gap or a font reduction.
+    const rows=page.dataset.cvVariant==="editorial"&&["forestFlow","monoLuxe","edge","edelDark","neon"].includes(page.dataset.template)
+      ? story.querySelectorAll(":scope > header, :scope > [data-cv-section] > :is(.paper-row,.paper-label,[data-cv-rubric-row])").length : 0;
+    return story.getBoundingClientRect().height+rows*.5*page.getBoundingClientRect().width/210 <= pageHeight;
+  };
   for (const original of stories) {
     const blocks = [...original.children];
     original.replaceChildren();
@@ -123,6 +129,16 @@ export function paginateModernCv(page, pageHeight, pageLimit) {
         continue;
       }
       const heading = block.querySelector(":scope > :is(.paper-label,[data-cv-rubric-row])");
+      if(page.dataset.cvVariant==="editorial"&&["forestFlow","monoLuxe","edge","edelDark"].includes(page.dataset.template)&&
+        ["hobbys","staerken"].includes(block.dataset.cvSection)&&rows.length<=3&&story.children.length){
+        // Preserve short semantic list groups on the next physical page
+        // when the Main editorial headroom would split them.
+        story.append(block);
+        if(fits(story))continue;
+        block.remove();moveToNext();story.append(block);
+        if(fits(story))continue;
+        block.remove();
+      }
       let group;
       for (const [i,row] of rows.entries()) {
         if (!group) {

@@ -36,7 +36,8 @@ function applyCitrusRail(group,rail) {
 }
 function cvGroup(title,lines,key,dated,cv,sidebar=false,sideBySide=false,fieldIds=[]) {
   const gallery=["gallery","edge","colorful"].includes(cv.template);
-  const density=cv.template==="edelDark" ? 1 : gallery || cv.template==="blockig" || ["verlauf2","verlauf3"].includes(cv.template) ? .995 : mainDensity;
+  const legacy=cv.variant&&cv.variant!=="classic";
+  const density=cv.template==="edelDark" || legacy&&cv.template==="studio3" ? 1 : legacy&&["forestFlow","monoLuxe"].includes(cv.template) ? .995 : gallery || cv.template==="blockig" || ["verlauf2","verlauf3"].includes(cv.template) ? .995 : mainDensity;
   const block = node("div","paper-rubric");
   block.dataset.cvSection = key;
   if (title) {
@@ -611,7 +612,7 @@ export function paintClassicCv(page,data,cv) {
   }
   if (cv.contactVisible && (cv.bodyContact.length || cv.personalInfo.length)) {
     const contact=node("div","citrus-cv-contact");
-    if (citrus) {
+    if (citrus && (!cv.variant||cv.variant==="classic")) {
       for (const [i,value] of [...cv.bodyContact,...cv.personalInfo].entries()){
         const id=[...(cv.bodyContactIds??[]),...(cv.personalInfoIds??[])][i],line=node("p","paper-line",value),info=cv.personalInfoParts?.find(row=>row.id===id);
         if(info&&cv.fieldStyles?.[id])styleFieldRuns(line,[{text:info.prefix},{id,text:info.value}],cv.fieldStyles,"");else styleField(line,id,cv.fieldStyles);contact.append(line);
