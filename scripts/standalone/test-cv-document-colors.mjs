@@ -21,6 +21,23 @@ try{
   const roles={paperColor:"#f7efd8",cvInk:"#134b64",cvMuted:"#6b5530",cvHeading:"#893443"};
   for(const [k,v] of Object.entries(roles))await panel.locator("#cv-document-color-"+k).fill(v);
   await p.waitForFunction(()=>document.body.dataset.dossierSaveState==="saved");
+  const card=panel.locator("#cv-document-colors"),hex=card.getByRole("textbox",{name:"Textfarbe des Lebenslaufs als Hex-Code"});
+  const warning=card.getByRole("status"),picker=card.locator("#cv-document-color-cvInk");
+  assert.equal(await hex.inputValue(),roles.cvInk.toUpperCase());
+  await hex.fill("F7EFD8");await warning.waitFor({state:"visible"});
+  await p.waitForFunction(()=>document.body.dataset.dossierSaveState==="saved");
+  assert.equal((await savedDossier(p)).cv.design.colors.cvInk,roles.paperColor);
+  assert.equal(await picker.inputValue(),roles.paperColor);
+  // Partial/invalid input must not persist or change the active colour.
+  await hex.fill("#12XYZ");await hex.blur();
+  assert.equal(await hex.inputValue(),roles.paperColor.toUpperCase());
+  assert.equal((await savedDossier(p)).cv.design.colors.cvInk,roles.paperColor);
+  // Paper changes update the warning independently of the explicit text.
+  await card.locator("#cv-document-color-paperColor").fill("#111111");await warning.waitFor({state:"hidden"});
+  await card.locator("#cv-document-color-paperColor").fill(roles.paperColor);await warning.waitFor({state:"visible"});
+  await hex.fill("134b64");await hex.blur();await warning.waitFor({state:"hidden"});
+  assert.equal(await picker.inputValue(),roles.cvInk);assert.equal(await hex.inputValue(),roles.cvInk.toUpperCase());
+  await p.waitForFunction(()=>document.body.dataset.dossierSaveState==="saved");
   const read=()=>p.evaluate(()=>{
     const p=document.querySelector('#preview [data-document="cv"]');
     const s=selector=>getComputedStyle(p.querySelector(selector)).color;
@@ -41,7 +58,10 @@ try{
   for(const format of ["pdf","docx"]){await p.locator("#editor-download").click();await p.locator("#export-all").click();await p.locator(`[data-export-format="${format}"]`).click();const dl=p.waitForEvent("download",{timeout:90000});await p.locator("#export-submit").click();await(await dl).saveAs(join(out,template+"."+format));await p.locator("#export-dialog").waitFor({state:"hidden"});}
   await p.reload();await p.waitForFunction(()=>document.body.dataset.dossierSaveState==="saved");await panel.getByRole("tab",{name:"Gestalten"}).click();await open();
   assert.equal(await panel.locator("#cv-document-color-paperColor").inputValue(),roles.paperColor);
+  assert.equal(await hex.inputValue(),roles.cvInk.toUpperCase());await warning.waitFor({state:"hidden"});
+  await picker.locator("..").getByRole("button",{name:"Automatisch"}).click();await p.waitForFunction(()=>document.body.dataset.dossierSaveState==="saved");
+  assert.equal((await savedDossier(p)).cv.design.colors.cvInk,undefined);assert.equal(await hex.inputValue(),(await picker.inputValue()).toUpperCase());await warning.waitFor({state:"hidden"});
   await panel.getByRole("button",{name:"Dokumentfarben zurücksetzen"}).click();await p.waitForFunction(()=>document.body.dataset.dossierSaveState==="saved");d=await savedDossier(p);assert.equal(d.cv.design.paperColor,null);for(const k of ["cvInk","cvMuted","cvHeading"])assert.equal(d.cv.design.colors[k],undefined);assert.deepEqual(errors,[]);
-  console.log(JSON.stringify({width,template,roles,templateSwitch:true,reset:true}));await p.close();
+  console.log(JSON.stringify({width,template,roles,hex:true,invalidSafe:true,contrast:true,persistence:true,automatic:true,templateSwitch:true,reset:true}));await p.close();
  }
 }finally{await browser.close()}

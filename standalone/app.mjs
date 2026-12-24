@@ -1474,7 +1474,8 @@ function drawCoverDocumentColors(panel,module) {
 function drawCvDocumentColors(panel,module,redraw) {
   const card=designCard(panel,"Dokumentfarben","cv-document-colors");card.parentElement.open=false;
   const roles=[["paperColor","Papier","paper"],["cvInk","Haupttext","ink"],["cvMuted","Sekundärtext","muted"],["cvHeading","Überschriften","accent"]];
-  const controls=[];
+  const controls=[],valid=v=>typeof v==="string"&&/^#[0-9a-f]{6}$/i.test(v);
+  const contrast=document.createElement("p");contrast.className="muted";contrast.setAttribute("role","status");contrast.textContent="Wenig Kontrast zum Seitenhintergrund – der Text könnte schwer lesbar sein.";
   const read=key=>key==="paperColor"?project.cv.design.paperColor:project.cv.design.colors?.[key];
   const change=(key,v)=>{
     const cv=project.cv,design={...cv.design,colors:{...cv.design.colors}};
@@ -1484,22 +1485,33 @@ function drawCvDocumentColors(panel,module,redraw) {
   };
   function sync(){
     const palette=module.supportedAuthoredCv(project)?.palette??{};
-    for(const {key,role,input,auto,output} of controls){
+    for(const {key,role,input,auto,output,hex} of controls){
       const raw=read(key),fallback=palette[role];
-      const v=/^#[0-9a-f]{6}$/i.test(raw??"")?raw:/^#[0-9a-f]{6}$/i.test(fallback??"")?fallback:"#111111";
+      const v=valid(raw)?raw:valid(fallback)?fallback:"#111111";
       input.value=v;auto.disabled=!raw;output.textContent=raw?v:"Automatisch";
+      if(hex&&document.activeElement!==hex)hex.value=input.value.toUpperCase();
     }
+    const ink=read("cvInk"),paper=palette.paper;
+    contrast.hidden=!valid(ink)||!paper||module.standaloneReadable(ink,paper);
   }
   for(const [key,caption,role] of roles){
     const label=document.createElement("label"),row=document.createElement("div"),input=document.createElement("input"),auto=document.createElement("button"),output=document.createElement("span");
     row.className="cv-typography-color";input.type="color";input.id="cv-document-color-"+key;label.htmlFor=input.id;label.textContent=caption;
     auto.type="button";auto.textContent="Automatisch";auto.addEventListener("click",()=>change(key,undefined));
     input.addEventListener("input",()=>change(key,input.value));output.className="muted";
-    row.append(input,auto);card.append(label,row,output);controls.push({key,role,input,auto,output});
+    row.append(input,auto);card.append(label,row);
+    let hex;
+    if(key==="cvInk"){
+      hex=document.createElement("input");hex.type="text";hex.spellcheck=false;hex.setAttribute("aria-label","Textfarbe des Lebenslaufs als Hex-Code");hex.placeholder="#1A1A1A";
+      hex.addEventListener("input",()=>{const v=hex.value.trim();const c=v.startsWith("#")?v:"#"+v;if(valid(c))change(key,c.toLowerCase());});
+      hex.addEventListener("blur",()=>{hex.value=input.value.toUpperCase();});
+      card.append(hex);
+    }
+    card.append(output);controls.push({key,role,input,auto,output,hex});
   }
   const reset=document.createElement("button");reset.type="button";reset.className="design-reset";reset.textContent="Dokumentfarben zurücksetzen";
   reset.addEventListener("click",()=>{const cv=project.cv,colors={...cv.design.colors};for(const k of ["cvInk","cvMuted","cvHeading"])delete colors[k];saveLocal({...project,cv:{...cv,design:{...cv.design,colors,paperColor:null}}},"Dokumentfarben zurückgesetzt.");refreshPreview();sync();});
-  card.append(reset);card.addEventListener("cv-palette-change",sync);sync();
+  card.append(contrast,reset);card.addEventListener("cv-palette-change",sync);sync();
 }
 // Main stores explicit typography independently from the general CV scales.
 function drawCvDetailedTypography(panel,module,redraw) {
