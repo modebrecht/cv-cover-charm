@@ -3884,9 +3884,7 @@
           }
         }
       ]
-    }
-  },
-  "successiveCandidates": {
+    },
     "executive-main": {
       "dossiers": 38,
       "samePages": 38,
@@ -4855,8 +4853,7 @@
             }
           }
         }
-      ],
-      "stage": "v5 plus v8 targeted reruns"
+      ]
     },
     "executive-side": {
       "dossiers": 38,
@@ -5826,8 +5823,7 @@
             }
           }
         }
-      ],
-      "stage": "v5 plus v6 targeted reruns"
+      ]
     },
     "modern-both": {
       "dossiers": 38,
@@ -6797,8 +6793,7 @@
             }
           }
         }
-      ],
-      "stage": "v4"
+      ]
     },
     "executive-both": {
       "dossiers": 38,
@@ -7768,10 +7763,10 @@
             }
           }
         }
-      ],
-      "stage": "v4"
+      ]
     }
   },
+  "successiveCandidates": {},
   "stress": {
     "modern-mirror": {
       "dossiers": 6,
