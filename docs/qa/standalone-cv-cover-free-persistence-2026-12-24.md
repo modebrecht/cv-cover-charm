@@ -33,3 +33,5 @@ Die CV-Standardrubriken, persönlichen Angaben und das Bewerbungsfoto nutzen wei
 Die automatische lokale Speicherung ist keine Cloud-Synchronisation. Dossierdatei/ZIP erhalten die bearbeiteten Dokumente auch ausserhalb des Browsers. Microsoft Word Desktop und der tatsächliche Schulhost bleiben gesonderte externe Abnahmepunkte.
 
 Ergebnis 76/76 gleiche Seitenzahlen, 0 fehlgeschlagene Exporte, 0 offene Textanker. Web/PDF 3876/3876 (100%), Web/Writer und PDF/Writer jeweils 3875/3876 (99.97%). Damit sind die Werte des vorherigen Standes unverändert.
+
+Letzter Sondertest: CV-Textfelder ohne Text, aber mit Bild waren im Vorschau- und Seitenfit-Filter noch ausgeblendet. Beide CV-Codepfade korrigiert, Motivationsschreiben unverändert. test-cv-text-image.mjs bei 768 px bestanden: Bild und editierbarer Text, expliziter JSON-Import ins frische Profil, Bild-only nach Löschen des Texts, PDF und DOCX, Überdeckungswarnung mit PDF-Fallback, Bild leeren unter Erhalt derselben Element-ID. Standarddossiers ohne freie Elemente sind vom Filter nicht betroffen.
