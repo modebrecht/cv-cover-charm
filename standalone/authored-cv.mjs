@@ -319,9 +319,15 @@ export function paintAuthoredCv(page,data,cv) {
   // Keep the alternate chrome in inert markup until a PDF page actually needs it.
   const continuationChrome=document.createElement("template");
   continuationChrome.dataset.cvContinuationChrome="";
-  paintChrome(continuationChrome.content,cv.chromePages[1]);
+  if(cv.template==="monoLuxe")paintGalleryArt(continuationChrome.content,cv.chromePages[1].monoLuxeArt);
+  const sidebarChrome=(target,model)=>{
+    if(model.portableWarmHead){paintChrome(target,{...model,warmCvHead:undefined});paintGalleryArt(target,model.warmCvHead);if(target.lastElementChild)target.lastElementChild.style.zIndex="2";}
+    else paintChrome(target,model);
+  };
+  sidebarChrome(continuationChrome.content,cv.chromePages[1]);
   page.append(continuationChrome);
-  paintChrome(page,cv.chromePages[0]);
+  if(cv.template==="monoLuxe")paintGalleryArt(page,cv.chromePages[0].monoLuxeArt);
+  sidebarChrome(page,cv.chromePages[0]);
   page.style.backgroundColor = cv.palette.paper;
   page.style.color = cv.palette.ink;
   page.style.fontFamily = cv.font;

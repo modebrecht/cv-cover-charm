@@ -318,12 +318,12 @@ export async function measureContactHeaders(preview) {
         const r=e.getBoundingClientRect(),c=getComputedStyle(e);
         const range=document.createRange();range.selectNodeContents(e);
         const ink=range.getClientRects()[0];
-        const starts=[];let offset=0,previous=null;const walker=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);
-        while(walker.nextNode()){const n=walker.currentNode;for(let i=0;i<n.length;i++){range.setStart(n,i);range.setEnd(n,i+1);const a=range.getBoundingClientRect();if(a.width>0&&(previous===null||Math.abs(a.y-previous)>1)){starts.push(offset+i);previous=a.y;}}offset+=n.length;}
+        const starts=[],widths=[];let offset=0,previous=null;const walker=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);
+        while(walker.nextNode()){const n=walker.currentNode;for(let i=0;i<n.length;i++){range.setStart(n,i);range.setEnd(n,i+1);const a=range.getBoundingClientRect();if(a.width>0){if(previous===null||Math.abs(a.y-previous)>1){starts.push(offset+i);widths.push(a.width*k);previous=a.y;}else widths[widths.length-1]+=a.width*k;}}offset+=n.length;}
         return {id:e.dataset.dossierFieldId,text:e.textContent,x:(r.x-b.x)*k,y:(r.y-b.y)*k,w:r.width*k,h:r.height*k,
           pt:parseFloat(c.fontSize)*k*72/25.4,lh:parseFloat(c.lineHeight)*k*72/25.4,
           bold:Number(c.fontWeight)>=600,italic:c.fontStyle==="italic"||c.fontStyle==="oblique",color:c.color,caps:c.textTransform==="uppercase",
-          trackingPt:(parseFloat(c.letterSpacing)||0)*k*72/25.4,starts,inkX:ink?(ink.x-b.x)*k:undefined};
+          trackingPt:(parseFloat(c.letterSpacing)||0)*k*72/25.4,starts,widths,inkX:ink?(ink.x-b.x)*k:undefined};
       }):[];
       const header=page.querySelector('[data-cv-story="main"] > header');
       const id=header?.getBoundingClientRect();

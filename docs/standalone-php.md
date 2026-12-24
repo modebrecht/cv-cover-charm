@@ -1837,3 +1837,13 @@ Farbverlauf, gerundeter Papierfläche, unabhängiger Fotoverankerung und
 editierbaren Datumszeilen. [Abnahme](qa/standalone-citrus-sidebar-import-2026-12-24.md):
 12 Dossiers, je 612/612 Positionen innerhalb 2 mm, 10 echte Foto-Prüfungen
 (maximal 0,334 mm), 76 Standarddossiers unverändert.
+
+### Acht weitere importierte Modern-/Executive-Sidebars (24.12.2026)
+
+Sonne, Freundlich, Edel Dark, Edel, Welle, Pastell, Klassisch und Mono Luxe
+respektieren gespeicherte Sidebar-Aufbauten mit Originaltypografie,
+Fotogeometrie, nativen Datumszeilen und halben Rubriken.
+[Abnahme](qa/standalone-eight-sidebar-imports-2026-12-24.md):
+96/96 Dossiers, 4'896/4'896 Textpositionen je Paar bei 2 mm,
+96/96 gleiche Seitenzahlen, 80 echte Foto-Prüfungen und
+76/76 Standarddossiers pro Vorlage unverändert.
