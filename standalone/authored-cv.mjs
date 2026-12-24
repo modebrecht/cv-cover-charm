@@ -60,6 +60,8 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false,sideBySide=false,fieldId
       marginBottom:Number.isFinite(custom.gapPx)
         ? px(Math.max(0,Math.min(100,custom.gapPx))*d) : mm(citrus ? .27 : (gallery ? .5 : .6)*d),
     });
+    if(cv.portableOriginalTemplate==="gallery"&&!Number.isFinite(custom.sizePx))Object.assign(heading.style,{fontSize:px((sidebar?14.4:16.6)*.995*cv.headingScale),textTransform:"none",letterSpacing:".035em",marginBottom:mm(.5)});
+    if(cv.portableOriginalTemplate==="forestFlow"&&sidebar&&!Number.isFinite(custom.sizePx))heading.style.fontSize=pt(cv.sideHeadingPt*1.055);
     if(cv.sideHobbyGapMm&&sidebar&&key==="hobbys")heading.style.marginBottom=mm(.6+cv.sideHobbyGapMm);
     if (["studio3","studio2"].includes(cv.template)) Object.assign(heading.style,{
       ...(Number.isFinite(custom.sizePx) ? {} : {fontSize:pt(10.5*cv.headingScale)}),
@@ -303,7 +305,7 @@ export function paintAuthoredCv(page,data,cv) {
   page.classList.add("paper-cv-authored");
   if(cv.layout)page.dataset.cvLayout=cv.layout;
   const density=cv.mainDensity??mainDensity;
-  const groupCv=cv.portableStudio?{...cv,bodyScale:cv.bodyScale*.91,sideSmall:cv.sideSmall*.96}:cv.portableGeneric?{...cv,template:"modern"}:cv;
+  const groupCv=cv.portableStudio?{...cv,bodyScale:cv.bodyScale*.91,sideSmall:cv.sideSmall*.96}:cv.portableGeneric?{...cv,template:"modern",portableOriginalTemplate:cv.template}:cv;
   if(cv.portableCard){
     const {start,end,opacity,paper}=cv.portableCard;
     const ground=node("div","");ground.setAttribute("aria-hidden","true");
@@ -320,6 +322,8 @@ export function paintAuthoredCv(page,data,cv) {
   const continuationChrome=document.createElement("template");
   continuationChrome.dataset.cvContinuationChrome="";
   if(cv.template==="monoLuxe")paintGalleryArt(continuationChrome.content,cv.chromePages[1].monoLuxeArt);
+  if(cv.template==="gallery")paintGalleryArt(continuationChrome.content,cv.chromePages[1].galleryArt);
+  if(cv.template==="forestFlow")paintGalleryArt(continuationChrome.content,cv.chromePages[1].forestArt);
   if(cv.portablePetrol)paintGalleryArt(continuationChrome.content,cv.chromePages[1].petrolChrome?.art);
   if(cv.portableStudio)paintGalleryArt(continuationChrome.content,cv.chromePages[1].studioArt);
   const sidebarChrome=(target,model)=>{
@@ -329,6 +333,8 @@ export function paintAuthoredCv(page,data,cv) {
   sidebarChrome(continuationChrome.content,cv.chromePages[1]);
   page.append(continuationChrome);
   if(cv.template==="monoLuxe")paintGalleryArt(page,cv.chromePages[0].monoLuxeArt);
+  if(cv.template==="gallery")paintGalleryArt(page,cv.chromePages[0].galleryArt);
+  if(cv.template==="forestFlow")paintGalleryArt(page,cv.chromePages[0].forestArt);
   if(cv.portablePetrol)paintGalleryArt(page,cv.chromePages[0].petrolChrome?.art);
   if(cv.portableStudio)paintGalleryArt(page,cv.chromePages[0].studioArt);
   sidebarChrome(page,cv.chromePages[0]);
@@ -340,8 +346,8 @@ export function paintAuthoredCv(page,data,cv) {
   railPaint.setAttribute("aria-hidden","true");
   Object.assign(railPaint.style,{
     left:mm(rail.leftMm),top:mm(rail.topMm),width:mm(rail.widthMm),bottom:mm(rail.bottomMm),
-    backgroundColor:cv.fullRail ? cv.railColors.bg : cv.palette.accent,
-    opacity:cv.fullRail ? 1 : cv.tint,
+    backgroundColor:cv.portableRailPaint??(cv.fullRail ? cv.railColors.bg : cv.palette.accent),
+    opacity:cv.fullRail || cv.portableRailPaint ? 1 : cv.tint,
   });
   const side = node("div","cv-authored-story");
   const main = node("div","cv-authored-story");
