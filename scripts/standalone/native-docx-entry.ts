@@ -2914,7 +2914,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
           nativeLetter.letter.footer=[]; nativeLetter.letter.firstFooter=[];
         }
       }
-      const cvChrome=profiledClassicSurface?.template==="terracotta" && source.settings.chrome
+      const cvChrome=(profiledClassicSurface?.template==="terracotta"||authored?.template==="terracotta") && source.settings.chrome
         ? {...source.settings.chrome,sync:false,cv:{
             ...(source.settings.chrome.sync ? source.settings.chrome.shared : source.settings.chrome.cv),
             headerShowAddress:false,headerShowPhone:false,headerShowEmail:false,
@@ -6256,7 +6256,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   // by the first native body row, while the editable contact already has
   // the correct independent reserve. Anchor the picture to its actual A4
   // rectangle instead of incorrectly inheriting the main story's origin.
-  if(authored?.template&&["edge","glow","violetPulse","citrus","sonne","freundlich","edelDark","edel","welle","pastell","klassisch","monoLuxe"].includes(authored.template)&&authored.photo.position==="sidebar"&&(!part||part==="cv")&&contactHeaderWitness?.cvPhoto){
+  if(authored?.template&&["edge","glow","violetPulse","citrus","sonne","freundlich","edelDark","edel","welle","pastell","klassisch","monoLuxe","terracotta"].includes(authored.template)&&authored.photo.position==="sidebar"&&(!part||part==="cv")&&contactHeaderWitness?.cvPhoto){
     const witness=contactHeaderWitness.cvPhoto;
     const image=walkBlocks(model.cv.blocks).find((b):b is ImageBlock=>b.kind==="image"&&b.id==="cv.person.photo"&&b.nativeOwner==="page-picture");
     const rail=authored.geometry.rail,border=image?.frame?.borderWidthMm??0;
@@ -6271,7 +6271,19 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     }
   }
   const customSidebar=hasCustomSidebarLayout(project)||measuredSidebarHalf||!!measuredSidebarFree||!!measuredPersonFree||!!(authored?.template&&model.cv.layout.mode==="sidebar");
-  if(customSidebar&&(explicitRule==null||measuredSidebarHalf)&&(!part||part==="cv")&&contactHeaderWitness?.cvFlow?.length)projectMeasuredCustomSidebar(model.cv,contactHeaderWitness.cvFlow,explicitRule!=null,["aurora","citrus","sonne","freundlich","edelDark","edel","welle","pastell","klassisch","monoLuxe"].includes(authored?.template??""),!!authored?.portableCard,authored?.template==="klassisch",["freundlich","edelDark","edel","welle","pastell","klassisch","monoLuxe"].includes(authored?.template??""),authored?.template==="monoLuxe");
+  if(customSidebar&&(explicitRule==null||measuredSidebarHalf)&&(!part||part==="cv")&&contactHeaderWitness?.cvFlow?.length)projectMeasuredCustomSidebar(model.cv,contactHeaderWitness.cvFlow,explicitRule!=null,["aurora","citrus","sonne","freundlich","edelDark","edel","welle","pastell","klassisch","monoLuxe","terracotta"].includes(authored?.template??""),!!authored?.portableCard,authored?.template==="klassisch",["freundlich","edelDark","edel","welle","pastell","klassisch","monoLuxe","terracotta"].includes(authored?.template??""),authored?.template==="monoLuxe");
+  if(authored?.template==="terracotta"&&model.cv.layout.mode==="sidebar"&&(!part||part==="cv")&&contactHeaderWitness?.cvFlow?.length){
+    // Main's dark reading rail has one additional millimetre of opening
+    // text clearance after the positioned portrait. Match the actual
+    // native rail baseline without moving the independent image or main story.
+    const table=model.cv.blocks.find((b):b is Extract<DocBlock,{kind:"table"}>=>b.kind==="table"&&b.id==="cv.sidebar");
+    const i=model.cv.layout.side==="right"?2:0;
+    if(table?.bodyBoundaryLeadByCellMm)table.bodyBoundaryLeadByCellMm[i]+=1;
+    else if(table){
+      const first=walkBlocks(table.rows[0].cells[i]).find((b):b is Paragraph=>b.kind==="paragraph"&&b.runs.some(r=>r.text.trim()));
+      if(first)first.beforeMm=(first.beforeMm??0)+1;
+    }
+  }
   if(measuredSidebarFree)measuredSidebarFree();
   if(measuredPersonFree)measuredPersonFree();
   // Template-specific calibration must never overwrite an explicit field toggle.
@@ -6628,7 +6640,7 @@ export function modernAuthoredCover(raw: unknown) {
 export function modernAuthoredCv(project: Parameters<typeof modernSidebarProbeSnapshot>[0] | null) {
   if (!project) return null;
   const cv = cvPdfDocumentFromSaved(project.cv);
-  if (!cv||!["modern","brief","aurora","citrus","human","serioes","edge","glow","violetPulse","sonne","freundlich","edelDark","edel","welle","pastell","klassisch","monoLuxe"].includes(cv.design.template)) return null;
+  if (!cv||!["modern","brief","aurora","citrus","human","serioes","edge","glow","violetPulse","sonne","freundlich","edelDark","edel","welle","pastell","klassisch","monoLuxe","terracotta"].includes(cv.design.template)) return null;
   const template=cv.design.template;
   const state = (project.cv as {portableState?:PortableCvState}).portableState;
   const layout = state?.layout ?? defaultCvLayoutForTemplate(template);
@@ -6655,7 +6667,7 @@ export function modernAuthoredCv(project: Parameters<typeof modernSidebarProbeSn
   const sidebar = sidebarPlan(cv.data);
   const palette = resolveCvPalette(design);
   const tint = cvVisualPolicy(template,"modern",design.bgOpacity).sidebarTint;
-  const area = design.colors.primary || design.colors.accent || palette.accent;
+  const area = template==="terracotta" ? (cv.design.colors.primary || cv.design.colors.accent || "#1b1b1b") : design.colors.primary || design.colors.accent || palette.accent;
   const railColors = frame.id === "column" ? onColorRoles(area,design.colors.accent) :
     {...palette,bg:palette.paper};
   const placements = {...DEFAULT_CV_PLACEMENTS};
@@ -6663,7 +6675,7 @@ export function modernAuthoredCv(project: Parameters<typeof modernSidebarProbeSn
     if ((value === "side" || value === "main") && (Object.hasOwn(placements,key) || isCustomSectionKey(key)))
       Object.assign(placements,{[key]:value});
   }
-  const {person:bodyPerson}=cvBodyData(cv.data,chrome);
+  const {person:bodyPerson}=cvBodyData(cv.data,template==="terracotta"?{...chrome,headerShowAddress:false,headerShowPhone:false,headerShowEmail:false}:chrome);
   const localContact=dossierContactFromCv(cv.data);
   const cvContact={...contact};
   for (const key of ["name","address","place","phone","email"] as const) {
@@ -6729,14 +6741,14 @@ export function modernAuthoredCv(project: Parameters<typeof modernSidebarProbeSn
     return result;
   };
   return {
-    ...(template!=="modern"?{template,layout,mainDensity:density,typography,portableCard,sideHobbyGapMm:2.6,portableGeneric:!["brief","aurora","citrus"].includes(template)}:{}),geometry:pageGeometry(0),continuationGeometry:pageGeometry(1),fieldStyles:standaloneFieldStyles(project,"cv"),...cvContactIdentity(bodyPerson,p,design),
+    ...(template!=="modern"?{template,layout,mainDensity:density,typography,portableCard,sideHobbyGapMm:template==="terracotta"?0:2.6,portableGeneric:!["brief","aurora","citrus"].includes(template)}:{}),geometry:pageGeometry(0),continuationGeometry:pageGeometry(1),fieldStyles:standaloneFieldStyles(project,"cv"),...cvContactIdentity(bodyPerson,p,design),
     chromePages:portableChrome??[chromePage(0),chromePage(1)],
     bodyContact:[bodyPerson.adresse,bodyPerson.plzOrt,bodyPerson.telefon,bodyPerson.email].map(value=>value.trim()).filter(Boolean),
     personFree:template==="modern"&&person.positioning==="free"?{...person,personalInfoAligned:design.personalInfoAligned!==false,
       photoSide:position,contactPairs:[[bodyPerson.adresse,bodyPerson.plzOrt],[bodyPerson.telefon,bodyPerson.email]],
       birthWithContact:true}:undefined,
     placements, palette, explicitPaper:design.paperColor, documentColors:{ink:design.colors.cvInk,muted:design.colors.cvMuted,heading:design.colors.cvHeading},railColors, tint, fullRail:frame.id === "column",
-    headingStyle:dossierThemeFor(template).headingStyle,
+    headingStyle:template==="terracotta"?{...dossierThemeFor(template).headingStyle,uppercase:false,trackingEm:.015,weight:700,lineHeight:1.1}:dossierThemeFor(template).headingStyle,
     explicitHeadingRule:design.headingRule, headingRule:design.headingRule==="short"?"full":design.headingRule,
     sectionTitle:{sizePx:design.sectionTitleFontSizePx,gapPx:design.sectionTitleMarginBottomPx,
       bold:design.sectionTitleBold,italic:design.sectionTitleItalic,underline:design.sectionTitleUnderline,
