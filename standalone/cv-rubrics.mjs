@@ -141,3 +141,26 @@ export function editCvRubric(project,key,action){
  }else throw Error("Diese Änderung ist nicht verfügbar.");
  return {...project,cv:{...project.cv,data:next}};
 }
+
+// Same robust date key as Main; recognised dates newest first, unknown stable.
+export function experienceDateKey(text){
+ const value=String(text??"").trim().toLowerCase();
+ if(!value)return null;
+ if(/\b(heute|aktuell|gegenwart)\b/.test(value))return Number.MAX_SAFE_INTEGER;
+ const years=Array.from(value.matchAll(/\b(?:19|20)\d{2}\b/g),m=>Number(m[0]));if(!years.length)return null;
+ const months=[[/jan/,1],[/feb/,2],[/mär|mae|mar/,3],[/apr/,4],[/mai|may/,5],[/jun/,6],[/jul/,7],[/aug/,8],[/sep/,9],[/okt|oct/,10],[/nov/,11],[/dez|dec/,12]];
+ let month=0;for(const [pattern,number] of months)if(pattern.test(value))month=Math.max(month,number);
+ return Math.max(...years)*12+month;
+}
+export function sortExperienceNewestFirst(project){
+ const data=project?.cv?.data,rows=data?.erfahrung;
+ if(!Array.isArray(rows))return project;
+ const next=rows.map((entry,index)=>({entry,index,key:experienceDateKey(entry?.zeit)})).sort((a,b)=>{
+  if(a.key==null&&b.key==null)return a.index-b.index;
+  if(a.key==null)return 1;
+  if(b.key==null)return -1;
+  return b.key-a.key||a.index-b.index;
+ }).map(({entry})=>entry);
+ if(next.every((entry,index)=>entry===rows[index]))return project;
+ return {...project,cv:{...project.cv,data:{...data,erfahrung:next}}};
+}

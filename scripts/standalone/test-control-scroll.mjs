@@ -41,6 +41,7 @@ try{
   await select("cv");
   const cv=section("cv"),list=cv.locator("#cv-list-erfahrung"),details=list.locator("xpath=ancestor::details[1]");
   await details.locator("summary").click();
+  await p.locator("#cv-experience-auto-sort").uncheck();
   await check("CV move",list.locator("[data-row]").nth(5).getByRole("button",{name:"Nach oben"}),undefined,{keyboard:true});
   await check("CV delete",list.locator("[data-row]").nth(5).getByRole("button",{name:"Entfernen"}),undefined,{keyboard:true});
   const field=list.locator("[data-row]").nth(5).locator("input").first();
