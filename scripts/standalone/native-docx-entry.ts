@@ -4572,7 +4572,8 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   }
   const scaledCitrusFields=source.cv.design.template==="citrus"&&
     ([cvDesign.bodyScale,cvDesign.headingScale,cvDesign.titleScale].some(v=>(v??1)!==1)||
-      [data.person.untertitel,data.person.nationalitaet,data.person.geburtsort,data.person.heimatort].some(v=>!!v?.trim()))&&
+      [data.person.untertitel,data.person.nationalitaet,data.person.geburtsort,data.person.heimatort].some(v=>!!v?.trim())||
+      source.settings.sidebarSide==="right"&&contactHeaderWitness?.cvFlow?.length===1)&&
     !source.settings.margins?.cv&&!freeCv&&!source.cv.design.useElements&&
     !Object.keys(source.settings.fieldStyles??{}).some(id=>id.startsWith("cv."))&&
     contactHeaderWitness?.cvCitrusFields?.every(f=>f.lines===1&&Number.isFinite(f.lh)&&Number.isFinite(f.pt))?
@@ -4876,7 +4877,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       !surf.chromePages[0].chromeContent.footerTitle&&!surf.chromePages[0].chromeContent.footerText&&
       !surf.rubric.pill&&!surf.rubric.horizontalMm&&!surf.rubric.contentIndentMm&&surf.sectionGap==null&&
       !Object.values(surf.sectionTitle).some(v=>v!=null)&&normalizeCvPhotoPlacement(source.settings.cvPhotoPlacement).mode==="auto";
-    const valid=regular&&!!photo&&photo.placement==="left"&&person?.kind==="section"&&
+    const valid=regular&&!!photo&&(photo.placement==="left"||photo.placement==="right"&&source.settings.sidebarSide==="right")&&person?.kind==="section"&&
       !!detail&&pairs.length>0&&pairs.every(Boolean)&&person.blocks.length===1&&
       !!title&&!!name&&identity.every(p=>fields.has(p.id)&&matches(p,fields.get(p.id)!))&&
       textFields.every(p=>fields.has(p.id)&&matches(p,fields.get(p.id)!))&&
