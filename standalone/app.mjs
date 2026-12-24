@@ -117,10 +117,25 @@ function syncCvLayoutWarnings(selected){
       if(candidate.width&&candidate.bottom>box.bottom+tol&&[...story.querySelectorAll("[data-cv-section]")].some(group=>group.getBoundingClientRect().bottom>box.bottom+tol))
         warnings.push(`Auf Seite ${index+1} ragt Inhalt aus dem druckbaren Bereich und könnte im PDF abgeschnitten werden.`);
     }
+    const free=[...page.querySelectorAll("[data-cv-free-section]")].map(el=>({el,r:el.getBoundingClientRect(),label:el.dataset.cvSectionLabel||"Rubrik"}));
+    for(const [i,a] of free.entries()){
+      if(a.r.left<box.left-tol||a.r.top<box.top-tol||a.r.right>box.right+tol||a.r.bottom>box.bottom+tol)
+        warnings.push(`„${a.label}“ ragt über den Seitenrand und könnte im PDF abgeschnitten werden.`);
+      const flow=page.querySelectorAll('[data-cv-story] > header,[data-cv-story] [data-cv-section]');
+      for(const b of flow){
+        if(b.closest("[data-cv-free-section]"))continue;
+        const r=b.getBoundingClientRect(),w=Math.max(0,Math.min(a.r.right,r.right)-Math.max(a.r.left,r.left)),h=Math.max(0,Math.min(a.r.bottom,r.bottom)-Math.max(a.r.top,r.top));
+        if(w*h>tol*tol)warnings.push(`„${a.label}“ überlappt den automatischen Dokumentinhalt. Verschiebe die Rubrik für den Word-Export.`);
+      }
+      for(const b of free.slice(i+1)){
+        const w=Math.max(0,Math.min(a.r.right,b.r.right)-Math.max(a.r.left,b.r.left)),h=Math.max(0,Math.min(a.r.bottom,b.r.bottom)-Math.max(a.r.top,b.r.top));
+        const area=Math.min(a.r.width*a.r.height,b.r.width*b.r.height);
+        if(area>0&&w*h/area>=.25)warnings.push(`„${a.label}“ und „${b.label}“ überlappen sich deutlich.`);
+      }
+    }
     for(const element of page.querySelectorAll("[data-free-element]")){
-      const kind=element.dataset.freeKind;if(kind!=="text"&&kind!=="image")continue;
       const r=element.getBoundingClientRect();if(r.width>0&&r.height>0&&(r.left<box.left-tol||r.top<box.top-tol||r.right>box.right+tol||r.bottom>box.bottom+tol))
-        warnings.push("Ein freies Element ragt über den Seitenrand und könnte abgeschnitten werden.");
+        warnings.push(`Das freie Element „${element.dataset.freeLabel||"Element"}“ ragt über den Seitenrand und könnte abgeschnitten werden.`);
     }
   }
   cvLayoutWarnings=[...new Set(warnings)];
@@ -188,7 +203,8 @@ function refreshPreview() {
     if(details){earlyOpening=letterLayout?.(selected,0,false);earlyContinuation=letterLayout?.(selected,1,false);}
   }
   catch { announce("Das gespeicherte Brieflayout konnte nicht übernommen werden."); }
-  const allSupported = templateSupported("cover",selected?.cover?.template) &&
+  const unsupportedFree=!!selected?.cv&&Object.entries(selected.cv.data?.sectionLayouts??{}).some(([key,v])=>v?.positioning==="free"&&(key==="person"||!standaloneClassicCv(selected.cv.design?.template,selected.cv.portableState?.layout)));
+  const allSupported = !unsupportedFree && templateSupported("cover",selected?.cover?.template) &&
     templateSupported("cv",selected?.cv?.design?.template) &&
     (!standaloneClassicCv(selected?.cv?.design?.template,selected?.cv?.portableState?.layout) || !!cvModel) &&
     templateSupported("letter",selected?.letter?.design?.template);
@@ -216,6 +232,10 @@ function refreshPreview() {
   cvPagesNote.hidden=true;
   const cvWarning=document.querySelector("#cv-form-page-error");if(cvWarning){cvWarning.hidden=true;cvWarning.textContent="";}
   const cvAdvice=document.querySelector("#cv-form-layout-warnings");if(cvAdvice){cvAdvice.hidden=true;cvAdvice.textContent="";}cvLayoutWarnings=[];
+  if(unsupportedFree){
+    cvPagesNote.textContent="Dieses importierte freie Rubriklayout wird in dieser Vorlage noch nicht vollständig unterstützt. Die Daten bleiben erhalten; wähle vor dem Export automatische Positionierung oder ein unterstütztes Layout.";
+    cvPagesNote.hidden=false;if(cvWarning){cvWarning.textContent=cvPagesNote.textContent;cvWarning.hidden=false;}
+  }
   const cvSheet=preview.querySelector('[data-document="cv"][data-cv-continuation]');
   if (cvSheet) pendingFree.push(paginateVisibleModernCv(cvSheet).catch(() => {
     if (cvSheet.parentElement!==preview) return;
@@ -240,7 +260,7 @@ function refreshPreview() {
   docx.disabled = count === 0;
   const availableParts={
     cover:templateSupported("cover",selected?.cover?.template)&&!!coverModel,
-    cv:templateSupported("cv",selected?.cv?.design?.template)&&(!standaloneClassicCv(selected?.cv?.design?.template,selected?.cv?.portableState?.layout)||!!cvModel),
+    cv:!unsupportedFree&&templateSupported("cv",selected?.cv?.design?.template)&&(!standaloneClassicCv(selected?.cv?.design?.template,selected?.cv?.portableState?.layout)||!!cvModel),
     letter:templateSupported("letter",selected?.letter?.design?.template),
   };
   for(const [part,supported] of Object.entries(availableParts)){
@@ -474,7 +494,7 @@ function renderCvList(key, label, fields, refreshRubrics) {
     options.append(btn("Standardtitel",{type:"resetTitle"}),check("Im Lebenslauf anzeigen",!r.hidden,v=>{if(apply({type:"visibility",value:v})){details.dataset.cvHidden=String(!v);syncSummary();}}));
     details.dataset.cvHidden=String(r.hidden);
     const pageLayout=project.cv.data.sectionLayouts?.[key]??{};
-    if(pageLayout.positioning!=="free"&&(pageLayout.packing!=="masonry"||standaloneClassicCv(project.cv.design.template,project.cv.portableState?.layout))){
+    if((pageLayout.positioning!=="free"&&pageLayout.packing!=="masonry")||standaloneClassicCv(project.cv.design.template,project.cv.portableState?.layout)){
       const l=document.createElement("label"),select=document.createElement("select");l.textContent="Rubrik beginnt auf";select.dataset.rubricPage="true";select.setAttribute("aria-label",r.title+" Seite");
       for(const [v,t] of [[1,"Seite 1 (fortlaufend)"],[2,"Seite 2"]]){const o=document.createElement("option");o.value=String(v);o.textContent=t;select.append(o);}
       select.value=String(pageLayout.page??1);select.addEventListener("change",()=>{if(apply({type:"page",value:Number(select.value)})){refreshRubrics(key);const card=[...documents.querySelectorAll("[data-cv-rubric]")].find(n=>n.dataset.cvRubric===key);card?.querySelector("[data-rubric-page]")?.focus({preventScroll:true});}});
@@ -485,7 +505,27 @@ function renderCvList(key, label, fields, refreshRubrics) {
         for(const [v,t] of [["full","Ganze Breite"],["half","Halbe Breite"]]){const o=document.createElement("option");o.value=v;o.textContent=t;width.append(o);}
         width.value=pageLayout.width??"full";width.addEventListener("change",()=>{if(apply({type:"width",value:width.value}))drawOptions();});
         label.append(width);options.append(label);
-        if(pageLayout.width==="half"){
+        const posLabel=document.createElement("label"),position=document.createElement("select");
+        posLabel.textContent="Positionierung";position.dataset.rubricPosition="true";position.setAttribute("aria-label",r.title+" Positionierung");
+        for(const [v,t] of [["flow","Automatisch"],["free","Frei platzieren"]]){const o=document.createElement("option");o.value=v;o.textContent=t;position.append(o);}
+        position.value=pageLayout.positioning??"flow";
+        position.addEventListener("change",()=>{
+          const group=[...preview.querySelectorAll("[data-cv-section]")].find(n=>n.dataset.cvSection===key),page=group?.closest('[data-document="cv"]');
+          let box;
+          if(group&&page){const a=group.getBoundingClientRect(),b=page.getBoundingClientRect(),k=210/b.width;if(b.width)box={x:(a.x-b.x)*k,y:(a.y-b.y)*k,widthMm:a.width*k,heightMm:a.height*k};}
+          if(apply({type:"positioning",value:position.value,box}))drawOptions();
+        });posLabel.append(position);options.append(posLabel);
+        if(pageLayout.positioning==="free"){
+          const grid=document.createElement("div");grid.className="cv-rubric-free-fields";
+          for(const [k,caption,max,min] of [["x","Links (mm)",210,0],["y","Oben (mm)",297,0],["widthMm","Breite (mm)",190,20],["heightMm","Mindesthöhe (mm)",277,10]]){
+            const l=document.createElement("label"),n=document.createElement("input");n.type="number";n.min=String(min);n.max=String(max);n.step="any";
+            n.value=pageLayout[k]??"";n.placeholder="Automatisch";n.dataset.rubricFreeField=k;n.setAttribute("aria-label",r.title+" "+caption);l.textContent=caption;l.append(n);grid.append(l);
+            n.addEventListener("change",()=>{if(n.reportValidity())apply({type:"freeBox",value:{[k]:n.value===""?null:Number(n.value)}});});
+          }
+          const hint=document.createElement("small");hint.textContent="Die Rubrik lässt sich direkt auf der Seite verschieben oder am Rahmen vergrössern.";
+          options.append(hint,grid,btn("Position & Grösse zurücksetzen",{type:"resetFreeBox"}));
+        }
+        if(pageLayout.width==="half"&&pageLayout.positioning!=="free"){
           const label=document.createElement("label"),packing=document.createElement("select");
           label.textContent="Anordnung";packing.dataset.rubricPacking="true";packing.setAttribute("aria-label",r.title+" Anordnung");
           for(const [v,t] of [["rows","Nebeneinander in Zeilen"],["masonry","Kompakte Spalten"]]){const o=document.createElement("option");o.value=v;o.textContent=t;packing.append(o);}
@@ -495,6 +535,10 @@ function renderCvList(key, label, fields, refreshRubrics) {
       }
     }
 
+    if(pageLayout.positioning==="free"&&!standaloneClassicCv(project.cv.design.template,project.cv.portableState?.layout)){
+      const msg=document.createElement("small");msg.textContent="Die freie Position ist gespeichert. Dieser Aufbau unterstützt sie noch nicht.";
+      options.append(msg,btn("Automatische Positionierung",{type:"positioning",value:"flow"}));
+    }
     const order=cvRubrics(project),i=order.findIndex(x=>x.key===key);
     const actions=document.createElement("div");actions.className="cv-row-actions";
     const up=btn("Rubrik nach oben",{type:"reorder",direction:-1},true),down=btn("Rubrik nach unten",{type:"reorder",direction:1},true);
@@ -2212,6 +2256,14 @@ function render() {
     if (part === "cover" || (part === "cv" && project.cv.data.person && typeof project.cv.data.person === "object" && !Array.isArray(project.cv.data.person))) {
       (grouped||cvGrouped?groups.photo:section).append(renderPhotoPicker(part));
     }
+    if(part==="cv"&&project.cv.data.sectionLayouts?.person?.positioning==="free"){
+      const reset=document.createElement("button");reset.type="button";reset.textContent="Persönliche Angaben automatisch platzieren";
+      reset.addEventListener("click",()=>{
+        const data=project.cv.data,person={...data.sectionLayouts.person,positioning:"flow",page:1,width:"full",packing:"rows"};
+        saveLocal({...project,cv:{...project.cv,data:{...data,sectionLayouts:{...data.sectionLayouts,person}}}},"Persönliche Angaben im Dokumentfluss platziert.",{historyReason:"Vor automatischer Positionierung"});
+        reset.remove();refreshPreview();
+      });groups.person.append(reset);
+    }
     if (part === "cv") section.append(renderCvTransfer(),renderFillCopyButton("cv"),renderCvRubrics());
     if (grouped) wrapDesignEditor(section,heading,part,drawCoverDesign);
     if (cvGrouped) wrapDesignEditor(section,heading,part,drawCvDesign);
@@ -3001,6 +3053,11 @@ const editorView=connectEditorView({preview,workArea,theme,onPart:openPart,
     if(original!==project||revision!==loadRevision||workArea.dataset.editorPart!=="letter")return;
     try{const next=module.editStandaloneLetterImage(project,{type:"geometry",id,patch});saveLocal(next,"Bildposition im Browser gespeichert.",{historyReason:"Vor Bildposition"});refreshPreview();document.querySelector("#letter-image-tools")?.syncLetterImageTools?.();}
     catch(error){announce(error.message);}
+  },onCvRubricGeometry:(key,box)=>{
+    try{saveLocal(editCvRubric(project,key,{type:"freeBox",value:box}),"Rubrikposition im Browser gespeichert.",{historyReason:"Vor Rubrikposition"});refreshPreview();
+      const card=[...documents.querySelectorAll("[data-cv-rubric]")].find(n=>n.dataset.cvRubric===key);
+      for(const input of card?.querySelectorAll("[data-rubric-free-field]")??[])if(box[input.dataset.rubricFreeField]!=null)input.value=box[input.dataset.rubricFreeField];
+    }catch(error){announce(error.message);}
   },onFreeElementSelect:chooseFreeElement,onFreeElementInspect:async(scope,id)=>{
     chooseFreeElement(scope,id);const section=documents.querySelector('[data-editor-part="'+scope+'"]'),tab=section?.querySelector('[data-editor-area-tab="design"]');
     if(tab?.getAttribute("aria-selected")!=="true")tab?.click();

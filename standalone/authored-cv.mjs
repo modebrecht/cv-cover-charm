@@ -644,6 +644,22 @@ export function paintClassicCv(page,data,cv) {
       (label.closest("[data-cv-rubric-row]") ?? label).style.marginLeft=mm(cv.rubric.horizontalMm);
     }
     for (const row of group.querySelectorAll(".paper-row")) row.style.marginLeft=mm(cv.rubric.contentIndentMm);
+    if(section.free){
+      pair=null;
+      const overlay=node("div","cv-authored-free-rubric cv-authored-story");
+      overlay.dataset.cvFreeSection=section.key;overlay.dataset.cvSectionLabel=section.label;
+      overlay.dataset.cvFreePage=String(section.startPage);
+      overlay.dataset.cvFreeRequested=JSON.stringify({...section.free,width:section.width??"full"});
+      delete group.dataset.cvStartPage;
+      const heading=group.querySelector(".paper-label"),lineRow=heading?.closest("[data-cv-rubric-row]");
+      if(heading)heading.dataset.cvExplicitHeading="true";if(lineRow)lineRow.dataset.cvExplicitRule="";
+      if(section.width==="half")for(const row of group.querySelectorAll(".cv-authored-dated,.citrus-cv-language"))
+        row.style.gridTemplateColumns=mm(20)+" minmax(0,1fr)";
+      Object.assign(overlay.style,{position:"absolute",left:mm(box.leftMm),top:mm(box.topMm),width:mm(box.widthMm),zIndex:8,
+        fontSize:story.style.fontSize,lineHeight:story.style.lineHeight,textAlign:story.style.textAlign});
+      for(const key of ["--cv-heading","--citrus-body-scale"])overlay.style.setProperty(key,story.style.getPropertyValue(key));
+      overlay.append(group);page.append(overlay);continue;
+    }
     if(section.width==="half"){
       const mode=section.packing==="masonry"?"masonry":"rows";
       if(!pair||pairMode!==mode||(mode==="rows"&&pair.children.length===2)||pairPage!==section.startPage){

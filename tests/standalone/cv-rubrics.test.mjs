@@ -50,7 +50,7 @@ test("explicit rubric page changes preserve contents, siblings and custom layout
  assert.deepEqual(reset.letter,saved.letter);
  assert.deepEqual(reset.cv.data.customSections,saved.cv.data.customSections);
  const free=structuredClone(reset);free.cv.data.sectionLayouts["custom:familie"]={page:1,width:"half",positioning:"free"};
- assert.throws(()=>editCvRubric(free,"custom:familie",{type:"page",value:2}),/individuelle Position/);
+ assert.equal(editCvRubric(free,"custom:familie",{type:"page",value:2}).cv.data.sectionLayouts["custom:familie"].positioning,"free");
 });
 test("half-width rows survive serialization and page changes without touching other dossier parts",()=>{
  let p=createBlankModernProject();p.cv.data.hobbys=["Wandern","Programmieren"];
@@ -63,7 +63,7 @@ test("half-width rows survive serialization and page changes without touching ot
  p=editCvRubric(p,"hobbys",{type:"width",value:"full"});
  assert.equal(p.cv.data.sectionLayouts.hobbys.page,2);assert.equal(p.cv.data.sectionLayouts.hobbys.width,"full");
  const free=structuredClone(p);free.cv.data.sectionLayouts.hobbys={page:2,width:"half",positioning:"free"};
- assert.throws(()=>editCvRubric(free,"hobbys",{type:"width",value:"full"}),/individuelle Position/);
+ assert.equal(editCvRubric(free,"hobbys",{type:"width",value:"full"}).cv.data.sectionLayouts.hobbys.positioning,"free");
 });
 test("compact packing retains independent width, page and edits",()=>{
  let p=createBlankModernProject();p.cv.data.hobbys=["Wandern"];
@@ -78,4 +78,16 @@ test("compact packing retains independent width, page and edits",()=>{
  p=editCvRubric(p,"hobbys",{type:"width",value:"half"});
  p=editCvRubric(p,"hobbys",{type:"packing",value:"rows"});
  assert.equal(p.cv.data.sectionLayouts.hobbys.packing,"rows");
+});
+
+test("free rubric geometry is portable and reset preserves content",()=>{
+ let p=createBlankModernProject();p.cv.data.hobbys=["Wandern"];
+ p=editCvRubric(p,"hobbys",{type:"positioning",value:"free",box:{x:24,y:40,widthMm:60,heightMm:20}});
+ p=editCvRubric(p,"hobbys",{type:"freeBox",value:{x:45,widthMm:75}});
+ p=parseProject(serializeProject(p));
+ assert.equal(p.cv.data.sectionLayouts.hobbys.x,45);
+ assert.equal(p.cv.data.sectionLayouts.hobbys.widthMm,75);
+ assert.throws(()=>editCvRubric(p,"hobbys",{type:"freeBox",value:{x:"oops"}}));
+ p=editCvRubric(p,"hobbys",{type:"resetFreeBox"});assert.equal(p.cv.data.sectionLayouts.hobbys.x,null);
+ p=editCvRubric(p,"hobbys",{type:"positioning",value:"flow"});assert.deepEqual(p.cv.data.hobbys,["Wandern"]);
 });

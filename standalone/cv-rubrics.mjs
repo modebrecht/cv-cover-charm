@@ -74,17 +74,27 @@ export function editCvRubric(project,key,action){
   order.splice(i,1);order.splice(to,0,key);next.sectionOrder=order;
  }else if(type==="page"&&(value===1||value===2)){
   const prior=data.sectionLayouts?.[key]??{};
-  if(prior.positioning==="free")throw Error("Diese Rubrik hat eine individuelle Position. Die Seitenwahl bleibt unverändert.");
   if(r.custom)updateSections(rows=>rows);
   const order=rubricOrder(data,{virtualFamily:true}).filter(k=>k!==key);
   const last=order.findLastIndex(k=>(data.sectionLayouts?.[k]?.page??1)===value);
   order.splice(last>=0?last+1:order.length,0,key);next.sectionOrder=order;
-  next.sectionLayouts={...data.sectionLayouts,[key]:{...prior,page:value,width:prior.width==="half"?"half":"full",positioning:"flow",packing:prior.packing==="masonry"?"masonry":"rows"}};
+  next.sectionLayouts={...data.sectionLayouts,[key]:{...prior,page:value,width:prior.width==="half"?"half":"full",positioning:prior.positioning==="free"?"free":"flow",packing:prior.packing==="masonry"?"masonry":"rows"}};
  }else if(type==="width"&&["half","full"].includes(value)){
   const prior=data.sectionLayouts?.[key]??{};
-  if(prior.positioning==="free")throw Error("Diese Rubrik hat eine individuelle Position. Die Breite bleibt unverändert.");
   if(r.custom)updateSections(rows=>rows);
-  next.sectionLayouts={...data.sectionLayouts,[key]:{...prior,page:prior.page===2?2:1,width:value,positioning:"flow",packing:prior.packing==="masonry"?"masonry":"rows"}};
+  next.sectionLayouts={...data.sectionLayouts,[key]:{...prior,page:prior.page===2?2:1,width:value,positioning:prior.positioning==="free"?"free":"flow",packing:prior.packing==="masonry"?"masonry":"rows"}};
+ }else if(type==="positioning"&&["flow","free"].includes(value)){
+  const prior=data.sectionLayouts?.[key]??{},initial=action.box??{};
+  const coords=Object.fromEntries(["x","y","widthMm","heightMm"].filter(k=>prior[k]==null&&typeof initial[k]==="number"&&Number.isFinite(initial[k])).map(k=>[k,initial[k]]));
+  next.sectionLayouts={...data.sectionLayouts,[key]:{...prior,...coords,positioning:value}};
+ }else if(type==="freeBox"||type==="resetFreeBox"){
+  const prior=data.sectionLayouts?.[key]??{};
+  if(prior.positioning!=="free")throw Error("Diese Rubrik ist nicht frei positioniert.");
+  const patch=type==="resetFreeBox"?{x:null,y:null,widthMm:null,heightMm:null}:value;
+  for(const [k,v] of Object.entries(patch??{})){
+    if(!["x","y","widthMm","heightMm"].includes(k)||v!==null&&(!Number.isFinite(v)||v<0||v>297))throw Error("Ungültige Rubrikposition.");
+  }
+  next.sectionLayouts={...data.sectionLayouts,[key]:{...prior,...patch}};
  }else if(type==="packing"&&["rows","masonry"].includes(value)){
   const prior=data.sectionLayouts?.[key]??{};
   if(prior.positioning==="free"||prior.width!=="half")throw Error("Die Packung gilt nur für halbbreite fliessende Rubriken.");

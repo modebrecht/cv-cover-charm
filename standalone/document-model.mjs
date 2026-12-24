@@ -71,7 +71,7 @@ export function modernCv(part) {
     name:name(p),nameFields:[{id:cvPersonFieldIds.vorname,text:text(p.vorname)},{id:cvPersonFieldIds.nachname,text:text(p.nachname)}],subtitle:text(p.untertitel),photo:photo(p.foto),
     contactAddress:lines([p.adresse,p.plzOrt,p.telefon,p.email]),contactLabel:text(d.labels?.kontakt)||"Kontakt",
     contact:[...contact(p),...lines([p.geburtsort,p.heimatort,p.nationalitaet])],
-    sections:[...order].flatMap(key=>sections.has(key) ? [{...sections.get(key),startPage:d.sectionLayouts?.[key]?.page===2?2:1,...(d.sectionLayouts?.[key]?.width==="half"?{width:"half",packing:d.sectionLayouts?.[key]?.packing==="masonry"?"masonry":"rows"}:{})}] : []).sort((a,b)=>a.startPage-b.startPage)};
+    sections:[...order].flatMap(key=>sections.has(key) ? [{...sections.get(key),startPage:d.sectionLayouts?.[key]?.page===2?2:1,...(d.sectionLayouts?.[key]?.positioning==="free"?{free:Object.fromEntries(["x","y","widthMm","heightMm"].map(k=>[k,d.sectionLayouts[key][k]??null]))}:{}),...(d.sectionLayouts?.[key]?.width==="half"?{width:"half",packing:d.sectionLayouts?.[key]?.packing==="masonry"?"masonry":"rows"}:{})}] : []).sort((a,b)=>a.startPage-b.startPage)};
 }
 
 export function modernLetter(part) {

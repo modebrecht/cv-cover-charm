@@ -1,12 +1,14 @@
 import {standaloneClassicCv} from "./template-support.mjs";
 const mm = value => `${value*100/210}cqw`;
 export const CV_PAGE_LIMIT=5;
-export const hasExplicitCvPageBreak=page=>!!page.querySelector('[data-cv-start-page="2"]');
+export const hasExplicitCvPageBreak=page=>!!page.querySelector('[data-cv-start-page="2"],[data-cv-free-page="2"]');
 const overflow = () => new Error("Ein Lebenslauf-Abschnitt passt nicht vollständig auf eine A4-Seite. Nutze «Drucken».");
 
 // The rail and main content are independent stories, not stripes from one
 // tall screenshot. Move each intact entry into the next page of its own story.
 export function paginateModernCv(page, pageHeight, pageLimit) {
+  const free=[...page.querySelectorAll(":scope > [data-cv-free-section]")];
+  free.forEach(el=>el.remove());
   const geometry = JSON.parse(page.dataset.cvContinuation);
   const stories = [...page.querySelectorAll(":scope > [data-cv-story]")];
   const classic=standaloneClassicCv(page.dataset.template,page.dataset.cvLayout);
@@ -144,6 +146,8 @@ export function paginateModernCv(page, pageHeight, pageLimit) {
       }
     }
   }
+  for(const el of free)at(Number(el.dataset.cvFreePage??1)-1).append(el);
+  layoutFreeRubrics(pages);
   return pages;
 }
 
@@ -182,10 +186,38 @@ function balanceMasonry(frame){
     row.dataset.cvMasonryBalanced="true";
   }
 }
+// Main clamps the saved physical box within the actual page content region.
+export function freeRubricBox(requested,box,ordinal=0,contentHeight=0){
+  const number=(v,f)=>typeof v==="number"&&Number.isFinite(v)?v:f;
+  const available=210-box.left-box.right;
+  const widthMm=Math.max(20,Math.min(190,available,number(requested.widthMm,requested.width==="half"?Math.max(20,(available-6)/2):available)));
+  const heightMm=Math.max(10,Math.min(277,number(requested.heightMm,0)),contentHeight);
+  const minX=box.left,maxX=Math.max(minX,210-box.right-widthMm),minY=box.top,maxY=Math.max(minY,297-box.bottom-heightMm);
+  return {x:Math.max(minX,Math.min(maxX,number(requested.x,minX))),y:Math.max(minY,Math.min(maxY,number(requested.y,minY+ordinal*18))),
+    widthMm,heightMm,minX,maxX,minY,maxY,pageRight:210-box.right,pageBottom:297-box.bottom};
+}
+export function layoutFreeRubrics(pages){
+  let ordinal=0;
+  for(const page of pages){
+    const b=page.getBoundingClientRect(),story=page.querySelector(':scope > [data-cv-story="main"]');
+    if(!story||!b.width)continue;
+    const r=story.getBoundingClientRect(),k=210/b.width,c=getComputedStyle(story),left=(r.left-b.left)*k;
+    const box={left,right:210-left-r.width*k,top:(r.top-b.top+parseFloat(c.paddingTop))*k,bottom:parseFloat(c.paddingBottom)*k};
+    for(const el of page.querySelectorAll(':scope > [data-cv-free-section]')){
+      const requested=JSON.parse(el.dataset.cvFreeRequested),first=freeRubricBox(requested,box,ordinal);
+      el.style.width=mm(first.widthMm);el.style.minHeight="0";
+      const height=el.firstElementChild.getBoundingClientRect().height*k;
+      const actual=freeRubricBox(requested,box,ordinal++,height);
+      Object.assign(el.style,{left:mm(actual.x),top:mm(actual.y),width:mm(actual.widthMm),minHeight:mm(actual.heightMm)});
+      el.dataset.cvFreeBox=JSON.stringify(actual);
+    }
+  }
+}
 export async function settleA4Frame(frame) {
   await Promise.all([...frame.querySelectorAll("img")].map(image=>image.decode()));
   await document.fonts.ready;
   balanceMasonry(frame);
+  layoutFreeRubrics([...frame.querySelectorAll(':scope > [data-document="cv"]')]);
   const width=Math.round(frame.getBoundingClientRect().width);
   return {width,a4Height:Math.ceil(width*297/210)};
 }
@@ -235,7 +267,7 @@ export async function paginateVisibleModernCv(cv) {
     positionStudioCvRail(clone,studioRail);
     positionStudioCvRail(cv,studioRail);
     if (Math.ceil(clone.getBoundingClientRect().height)<=a4Height && !hasExplicitCvPageBreak(clone)) {
-      const ready=clone.querySelector("[data-cv-masonry]")?clone:cv;
+      const ready=clone.querySelector("[data-cv-masonry],[data-cv-free-section]")?clone:cv;
       ready.dataset.cvPagination="ready";ready.dataset.cvPage="1";
       if(ready!==cv)cv.replaceWith(ready);
       return;

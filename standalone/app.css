@@ -591,3 +591,14 @@ footer { color: #455569 }
 /* The stock Kolumne rhythm uses a negative inter-rubric margin. Independent
    measured masonry lanes must not overlap their actual section rectangles. */
 .paper-kolumne-stock .cv-authored-masonry-lane > .paper-rubric {margin-bottom:0}
+
+.cv-authored-free-rubric { box-sizing:border-box;min-width:0;overflow-wrap:anywhere; }
+.cv-authored-free-rubric > .paper-rubric { display:flow-root;max-width:100%;min-width:0; }
+#editor-sheets [data-cv-free-section] {cursor:grab;touch-action:none;}
+#editor-sheets [data-cv-free-section]:focus-within {outline:2px solid var(--accent,#6366f1);outline-offset:2px;}
+#editor-sheets .free-rubric-resize {position:absolute;right:-4px;bottom:-4px;width:18px;height:18px;border:2px solid white;border-radius:50%;background:#6366f1;cursor:nwse-resize;opacity:0;}
+#editor-sheets [data-cv-free-section]:focus-within .free-rubric-resize,#editor-sheets [data-cv-free-section]:hover .free-rubric-resize {opacity:1;}
+
+.cv-rubric-free-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;}
+.cv-rubric-free-fields label {min-width:0;}
+.cv-rubric-free-fields input {width:100%;min-width:0;}

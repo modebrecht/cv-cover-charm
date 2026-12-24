@@ -8,7 +8,7 @@ const editors={
 const WIDTH=794,HEIGHT=1123;
 
 /** Framework-free editor shell. The scaled copies never participate in export or measurement. */
-export function connectEditorView({preview,workArea,theme,onPart,onDownload,onImport,onCvPhotoPosition,onLetterImagePosition,onFreeElementSelect,onFreeElementGeometry,onFreeElementDraw,onFreeElementInspect}) {
+export function connectEditorView({preview,workArea,theme,onPart,onDownload,onImport,onCvPhotoPosition,onCvRubricGeometry,onLetterImagePosition,onFreeElementSelect,onFreeElementGeometry,onFreeElementDraw,onFreeElementInspect}) {
   const bar=workArea.querySelector(".editor-bar");
   const home=bar.querySelector("#editor-home");
   const toggle=bar.querySelector("#editor-form-toggle");
@@ -66,8 +66,13 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
   };
   const sync=()=>{
     frame=0;
-    if (!part||freeGesture||freeDrawing?.pointer!=null) return;
+    if (!part||freeGesture||rubricGesture||freeDrawing?.pointer!=null) return;
+    // A new authored CV begins as one unpaginated source. Retain the old
+    // visible sheets until the actual async pagination is ready so preserving
+    // scrollTop does not clamp page two to zero during a rubric move.
+    if(part==="cv"&&sheets.children.length&&preview.querySelector('[data-document="cv"][data-cv-pagination="pending"]'))return;
     const previousTop=viewport.scrollTop,previousLeft=viewport.scrollLeft;
+    const rubricFocus=document.activeElement?.closest("[data-cv-free-section]"),rubricFocusId=sheets.contains(rubricFocus)?rubricFocus?.dataset.cvFreeSection:null,rubricResizeFocus=!!document.activeElement?.closest(".free-rubric-resize");
     const focused=document.activeElement?.closest("[data-free-element]"),focusId=sheets.contains(focused)?focused?.dataset.freeElement:null,resizeFocus=!!document.activeElement?.closest(".free-element-resize");
 
     const copies=[...preview.children].filter(node=>node.dataset.document===part).map(source=>{
@@ -83,6 +88,10 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
         const clip=document.createElement("div");clip.className="photo-editor-clip";
         clip.append(...photo.childNodes);photo.append(clip);photo.style.overflow="visible";
         const handle=document.createElement("button");handle.type="button";handle.className="photo-resize-handle";handle.setAttribute("aria-label","Fotobreite ändern");photo.append(handle);
+      }
+      if(part==="cv"&&onCvRubricGeometry)for(const box of copy.querySelectorAll("[data-cv-free-section]")){
+        box.tabIndex=0;box.setAttribute("role","button");box.setAttribute("aria-label",(box.dataset.cvSectionLabel??"Rubrik")+" verschieben");
+        const handle=document.createElement("button");handle.type="button";handle.className="free-rubric-resize";handle.setAttribute("aria-label","Rubrikgrösse ändern");box.append(handle);
       }
       if(part==="letter"&&onLetterImagePosition)for(const img of copy.querySelectorAll("img[data-letter-flow-image]")){
         const box=document.createElement("div");box.className="letter-image-editor-box";box.dataset.letterImageEditor=img.dataset.letterFlowImage;box.dataset.placement=img.dataset.letterImagePlacement;
@@ -115,6 +124,7 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
     sheets.replaceChildren(...copies);
     scale();
     viewport.scrollTop=previousTop;viewport.scrollLeft=previousLeft;
+    if(rubricFocusId){const next=sheets.querySelector('[data-cv-free-section="'+CSS.escape(rubricFocusId)+'"]');(rubricResizeFocus?next?.querySelector(".free-rubric-resize")??next:next)?.focus({preventScroll:true});}
     if(focusId){const next=sheets.querySelector('[data-free-element="'+CSS.escape(focusId)+'"]');(resizeFocus?next?.querySelector(".free-element-resize")??next:next)?.focus({preventScroll:true});}
     updateSelectionBar();
   };
@@ -156,6 +166,28 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
     e.preventDefault();const box=physicalPhoto(photo);
     if(e.target.closest(".photo-resize-handle"))onCvPhotoPosition({width:box.width+(d[0]||d[1])});
     else onCvPhotoPosition({x:box.x+d[0],y:box.y+d[1]});
+  });
+  let rubricGesture=null;
+  const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+  const round=v=>Math.round(v*100)/100;
+  const rubricPatch=(start,dx,dy,resize)=>resize?{widthMm:round(clamp(start.widthMm+dx,20,start.pageRight-start.x)),heightMm:round(clamp(start.heightMm+dy,10,start.pageBottom-start.y))}:{x:round(clamp(start.x+dx,start.minX,start.maxX)),y:round(clamp(start.y+dy,start.minY,start.maxY))};
+  sheets.addEventListener("pointerdown",e=>{
+    const el=e.target.closest("[data-cv-free-section]");if(!el||!onCvRubricGeometry||e.button!==0||part!=="cv"||!el.dataset.cvFreeBox)return;
+    e.preventDefault();e.stopPropagation();el.focus({preventScroll:true});
+    const start=JSON.parse(el.dataset.cvFreeBox),k=210/el.closest('[data-document="cv"]').getBoundingClientRect().width;
+    rubricGesture={el,start,k,resize:!!e.target.closest(".free-rubric-resize"),id:e.pointerId,x:e.clientX,y:e.clientY};el.setPointerCapture?.(e.pointerId);
+  });
+  sheets.addEventListener("pointermove",e=>{
+    const g=rubricGesture;if(!g||g.id!==e.pointerId)return;
+    g.patch=rubricPatch(g.start,(e.clientX-g.x)*g.k,(e.clientY-g.y)*g.k,g.resize);
+    for(const [key,v] of Object.entries(g.patch))g.el.style[{x:"left",y:"top",widthMm:"width",heightMm:"minHeight"}[key]]=v*100/210+"cqw";
+  });
+  sheets.addEventListener("pointerup",e=>{const g=rubricGesture;if(!g||g.id!==e.pointerId)return;rubricGesture=null;if(g.patch)onCvRubricGeometry(g.el.dataset.cvFreeSection,g.patch);});
+  sheets.addEventListener("pointercancel",e=>{if(rubricGesture?.id===e.pointerId){rubricGesture=null;sync();}});
+  sheets.addEventListener("keydown",e=>{
+    const el=e.target.closest("[data-cv-free-section]");if(!el?.dataset.cvFreeBox||!onCvRubricGeometry)return;
+    const n=e.shiftKey?.5:2,d={ArrowLeft:[-n,0],ArrowRight:[n,0],ArrowUp:[0,-n],ArrowDown:[0,n]}[e.key];if(!d)return;
+    e.preventDefault();onCvRubricGeometry(el.dataset.cvFreeSection,rubricPatch(JSON.parse(el.dataset.cvFreeBox),d[0],d[1],!!e.target.closest(".free-rubric-resize")));
   });
   function letterPhysical(box){
     const page=box.closest('[data-document="letter"]'),region=box.closest('[data-letter-region="text"]'),p=page.getBoundingClientRect(),r=region.getBoundingClientRect(),b=box.getBoundingClientRect(),k=210/p.width;
