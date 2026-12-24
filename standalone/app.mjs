@@ -541,7 +541,7 @@ function renderCvList(key, label, fields, refreshRubrics) {
       }
     }
 
-    if(!freeCapable&&["modern","brief","aurora","citrus","human","serioes","edge","glow","violetPulse","sonne","freundlich","edelDark","edel","welle","pastell","klassisch","monoLuxe","terracotta","colorful","studio3"].includes(project.cv.design.template)&&!standaloneClassicCv(project.cv.design.template,project.cv.portableState?.layout)&&pageLayout.positioning!=="free"&&(pageLayout.packing!=="masonry"||project.cv.design.template==="modern")){
+    if(!freeCapable&&["modern","brief","aurora","citrus","human","serioes","edge","glow","violetPulse","sonne","freundlich","edelDark","edel","welle","pastell","klassisch","monoLuxe","terracotta","colorful","studio3","cove","prism"].includes(project.cv.design.template)&&!standaloneClassicCv(project.cv.design.template,project.cv.portableState?.layout)&&pageLayout.positioning!=="free"&&(pageLayout.packing!=="masonry"||project.cv.design.template==="modern")){
       const label=document.createElement("label"),width=document.createElement("select");
       label.textContent="Rubrikbreite";width.dataset.rubricWidth="true";width.setAttribute("aria-label",r.title+" Breite");
       for(const [v,t] of [["full","Ganze Breite"],["half","Halbe Breite"]]){const o=document.createElement("option");o.value=v;o.textContent=t;width.append(o);}

@@ -1509,7 +1509,7 @@ function prepareMeasuredSidebarPersonFree(part:DocumentPart,flow:CvMeasuredFlow)
 /** A custom sidebar can contain different semantic rubrics from the
  * default. Align actual measured plain rail paragraphs, not template-specific
  * guesses about headers, bullets and reference spacing. */
-function projectMeasuredCustomSidebar(part:DocumentPart,flow:CvMeasuredFlow,keepRule=false,portableMeasured=false,portableCard=false,portableReference=false,portableHalfPrefix=false,portableDateWidthCorrection=false){
+function projectMeasuredCustomSidebar(part:DocumentPart,flow:CvMeasuredFlow,keepRule=false,portableMeasured=false,portableCard=false,portableReference=false,portableHalfPrefix=false,portableDateWidthCorrection=false,portableMainHalfInkOverhang=false){
   if(part.layout.mode!=="sidebar"||!flow.length)return false;
   const tables=part.blocks.filter((b):b is Extract<DocBlock,{kind:"table"}>=>b.kind==="table"&&/^cv\.sidebar(?:\.continuation|\.margin\.\d+)?$/.test(b.id));
   const half=flow.some(p=>[p.main,p.side].some(story=>story?.rubrics.some(r=>r.half)));
@@ -1752,18 +1752,19 @@ function projectMeasuredCustomSidebar(part:DocumentPart,flow:CvMeasuredFlow,keep
             const following=story.rubrics.some(v=>v.y>r.y+.1);
             const inlineWidth=(rubric:CvMeasuredRubric)=>Math.max(0,...rubric.rows.flatMap(row=>(row.fields??[]).filter(f=>f.widths?.length===1).map(f=>f.widths![0])));
             const headingWidth=(rubric:CvMeasuredRubric)=>fields.find(f=>f.id==="cv.section."+rubric.key+".heading")?.widths?.[0]??0;
-            const close=story===flow[page].side&&inlineWidth(r)>r.w-.65&&(r.w>=35||r.key==="sprachen")||portableHalfPrefix&&story===flow[page].main&&headingWidth(r)>r.w-.9;
-            const otherClose=!!other&&(story===flow[page].side&&inlineWidth(other)>other.w-.65&&(other.w>=35||other.key==="sprachen")||portableHalfPrefix&&story===flow[page].main&&headingWidth(other)>other.w-.9);
+            const overhang=(rubric:CvMeasuredRubric)=>portableMainHalfInkOverhang&&story===flow[page].main?Math.max(0,...rubric.rows.flatMap(row=>(row.fields??[]).flatMap(f=>f.widths.map(w=>w*Math.round(f.pt*2)/2/f.pt-f.w+.2)))):0;
+            const close=overhang(r)>0||story===flow[page].side&&inlineWidth(r)>r.w-.65&&(r.w>=35||r.key==="sprachen")||portableHalfPrefix&&story===flow[page].main&&headingWidth(r)>r.w-.9;
+            const otherClose=!!other&&(overhang(other)>0||story===flow[page].side&&inlineWidth(other)>other.w-.65&&(other.w>=35||other.key==="sprachen")||portableHalfPrefix&&story===flow[page].main&&headingWidth(other)>other.w-.9);
             if(!following&&!close&&!otherClose)continue;
             const temp=halfWidthRubricRow(block.id+".half-row",[{...block,width:"full"}],other&&right?.kind==="section"?[{...right,width:"full"}]:[],{sidebar:story===flow[page].side});
             const gap=other?other.x-r.x-r.w:2.2;
-            const spare=close?Math.min(Math.max(.65,inlineWidth(r)-r.w+.55,portableHalfPrefix?headingWidth(r)-r.w+.9:0),Math.max(0,gap-.9)):0;
+            const spare=close?Math.min(Math.max(.65,overhang(r),inlineWidth(r)-r.w+.55,portableHalfPrefix?headingWidth(r)-r.w+.9:0),Math.max(0,gap-.9)):0;
             if(other&&gap>0&&spare>0){
               temp.columnWidthsMm=[r.w+spare,gap-spare,null];
               if(block.heading)block.heading.rightIndentMm=(block.heading.rightIndentMm??0)+spare;
             }
             if(other&&otherClose&&right?.kind==="section"){
-              const rightSpare=Math.min(Math.max(.65,inlineWidth(other)-other.w+.55,portableHalfPrefix?headingWidth(other)-other.w+.9:0),Math.max(0,gap-spare-.9));
+              const rightSpare=Math.min(Math.max(.65,overhang(other),inlineWidth(other)-other.w+.55,portableHalfPrefix?headingWidth(other)-other.w+.9:0),Math.max(0,gap-spare-.9));
               if(rightSpare>0){
                 temp.columnWidthsMm=[r.w+spare,gap-spare-rightSpare,null];
                 if(right.heading)right.heading.rightIndentMm=(right.heading.rightIndentMm??0)+rightSpare;
@@ -6256,7 +6257,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   // by the first native body row, while the editable contact already has
   // the correct independent reserve. Anchor the picture to its actual A4
   // rectangle instead of incorrectly inheriting the main story's origin.
-  if(authored?.template&&["edge","glow","violetPulse","citrus","sonne","freundlich","edelDark","edel","welle","pastell","klassisch","monoLuxe","terracotta","colorful","studio3"].includes(authored.template)&&authored.photo.position==="sidebar"&&(!part||part==="cv")&&contactHeaderWitness?.cvPhoto){
+  if(authored?.template&&["edge","glow","violetPulse","citrus","sonne","freundlich","edelDark","edel","welle","pastell","klassisch","monoLuxe","terracotta","colorful","studio3","cove","prism"].includes(authored.template)&&authored.photo.position==="sidebar"&&(!part||part==="cv")&&contactHeaderWitness?.cvPhoto){
     const witness=contactHeaderWitness.cvPhoto;
     const image=walkBlocks(model.cv.blocks).find((b):b is ImageBlock=>b.kind==="image"&&b.id==="cv.person.photo"&&b.nativeOwner==="page-picture");
     const rail=authored.geometry.rail,border=image?.frame?.borderWidthMm??0;
@@ -6271,7 +6272,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     }
   }
   const customSidebar=hasCustomSidebarLayout(project)||measuredSidebarHalf||!!measuredSidebarFree||!!measuredPersonFree||!!(authored?.template&&model.cv.layout.mode==="sidebar");
-  if(customSidebar&&(explicitRule==null||measuredSidebarHalf)&&(!part||part==="cv")&&contactHeaderWitness?.cvFlow?.length)projectMeasuredCustomSidebar(model.cv,contactHeaderWitness.cvFlow,explicitRule!=null,["aurora","citrus","sonne","freundlich","edelDark","edel","welle","pastell","klassisch","monoLuxe","terracotta","colorful","studio3"].includes(authored?.template??""),!!authored?.portableCard,["klassisch","studio3"].includes(authored?.template??""),["freundlich","edelDark","edel","welle","pastell","klassisch","monoLuxe","terracotta","colorful","studio3"].includes(authored?.template??""),authored?.template==="monoLuxe");
+  if(customSidebar&&(explicitRule==null||measuredSidebarHalf)&&(!part||part==="cv")&&contactHeaderWitness?.cvFlow?.length)projectMeasuredCustomSidebar(model.cv,contactHeaderWitness.cvFlow,explicitRule!=null,["aurora","citrus","sonne","freundlich","edelDark","edel","welle","pastell","klassisch","monoLuxe","terracotta","colorful","studio3","cove","prism"].includes(authored?.template??""),!!authored?.portableCard,["klassisch","studio3"].includes(authored?.template??""),["freundlich","edelDark","edel","welle","pastell","klassisch","monoLuxe","terracotta","colorful","studio3","cove","prism"].includes(authored?.template??""),authored?.template==="monoLuxe",["cove","prism"].includes(authored?.template??""));
   if((authored?.portablePetrol||authored?.portableStudio)&&model.cv.layout.mode==="sidebar"&&(!part||part==="cv")&&contactHeaderWitness?.cvFlow?.[0]?.identity){
     const pg=contactHeaderWitness.cvFlow[0],box=pg.identity!,main=pg.main,colors=authored.portablePetrol;
     const i=model.cv.layout.side==="right"?0:2;
@@ -6679,7 +6680,7 @@ export function modernAuthoredCover(raw: unknown) {
 export function modernAuthoredCv(project: Parameters<typeof modernSidebarProbeSnapshot>[0] | null) {
   if (!project) return null;
   const cv = cvPdfDocumentFromSaved(project.cv);
-  if (!cv||!["modern","brief","aurora","citrus","human","serioes","edge","glow","violetPulse","sonne","freundlich","edelDark","edel","welle","pastell","klassisch","monoLuxe","terracotta","colorful","studio3"].includes(cv.design.template)) return null;
+  if (!cv||!["modern","brief","aurora","citrus","human","serioes","edge","glow","violetPulse","sonne","freundlich","edelDark","edel","welle","pastell","klassisch","monoLuxe","terracotta","colorful","studio3","cove","prism"].includes(cv.design.template)) return null;
   const template=cv.design.template;
   const state = (project.cv as {portableState?:PortableCvState}).portableState;
   const layout = state?.layout ?? defaultCvLayoutForTemplate(template);
@@ -6705,7 +6706,7 @@ export function modernAuthoredCv(project: Parameters<typeof modernSidebarProbeSn
   const shape = normalizeDossierPhotoStyle(state?.photoStyle);
   const sidebar = sidebarPlan(cv.data);
   const palette = resolveCvPalette(design);
-  const tint = cvVisualPolicy(template,"modern",design.bgOpacity).sidebarTint;
+  const tint = ["cove","prism"].includes(template)&&design.bgOpacity===.25?0:cvVisualPolicy(template,"modern",design.bgOpacity).sidebarTint;
   const area = template==="terracotta" ? (cv.design.colors.primary || cv.design.colors.accent || "#1b1b1b") : design.colors.primary || design.colors.accent || palette.accent;
   const railColors = frame.id === "column" ? onColorRoles(area,design.colors.accent) :
     {...palette,bg:palette.paper};
@@ -6778,6 +6779,7 @@ export function modernAuthoredCv(project: Parameters<typeof modernSidebarProbeSn
         result.mainText.topMm=25+h+(contactMode?8:0);
       }
     }
+    if(["cove","prism"].includes(template)){result.mainText.bottomMm=Math.max(8,result.mainText.bottomMm);Object.assign(result.mainText,{bottom:result.mainText.bottomMm});}
     if(portableCitrus){result.mainText.bottomMm=Math.max(15,result.mainText.bottomMm);Object.assign(result.mainText,{bottom:result.mainText.bottomMm});}
     if(["aurora","sonne","freundlich","klassisch","colorful"].includes(template)){
       // Reserve the real stationery footer before page packing, including
