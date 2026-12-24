@@ -1,5 +1,5 @@
 import {styleField,styleFieldRuns} from "./field-typography.mjs";
-import {standaloneClassicCv} from "./template-support.mjs";
+import {standaloneClassicCv,standaloneSidebarMasonry} from "./template-support.mjs";
 import {paintChrome,paintDiagonalArt,paintGalleryArt} from "./authored-letter.mjs";
 
 import {citrusDateRailMm,citrusLanguageRailMm} from "./citrus-cv-rails.mjs";
@@ -497,7 +497,7 @@ export function paintAuthoredCv(page,data,cv) {
       for(const key of ["--cv-heading","--cv-heading-size"])overlay.style.setProperty(key,main.style.getPropertyValue(key));
       overlay.append(group);page.append(overlay);continue;
     }
-    if(section.width==="half"&&(section.packing!=="masonry"||!cv.template)){
+    if(section.width==="half"&&(section.packing!=="masonry"||standaloneSidebarMasonry(cv.template??"modern"))){
       const masonry=section.packing==="masonry";
       let pair=halves.get(story);
       if(!pair||!!pair.dataset.cvMasonry!==masonry||(!masonry&&pair.children.length===2)||Number(pair.dataset.cvStartPage??1)!==section.startPage){

@@ -18,7 +18,7 @@ import {TEMPLATES,DEMO_DATA,EMPTY_META,DEFAULT_COVER_BEILAGEN,LEHRBERUFE,type Te
 import {coverTemplateSlots,resolveCoverPalette, ADDITIONAL_TEMPLATE_DEFINITIONS} from "../../src/components/cover/template-slots";
 import {citrusDateRailMm,citrusLanguageRailMm} from "../../standalone/citrus-cv-rails.mjs";
 import {CITRUS_COVER_CARD,CITRUS_LETTER_HEAD,citrusCvHeadStops} from "../../src/lib/citrus-cv-head";
-import {templateSupported,standaloneClassicCv} from "../../standalone/template-support.mjs";
+import {templateSupported,standaloneClassicCv,standaloneSidebarMasonry} from "../../standalone/template-support.mjs";
 import {buildCvPageFitPlan,cvPageFitSectionWeight} from "../../src/components/cv/page-fit";
 import {letterReadiness,printableTextClips} from "../../src/components/letter/preflight";
 import {letterDossierSourceFromParts,mergeNonEmptyLetterData} from "../../src/components/letter/dossier-transfer";
@@ -1509,11 +1509,13 @@ function prepareMeasuredSidebarPersonFree(part:DocumentPart,flow:CvMeasuredFlow)
 /** A custom sidebar can contain different semantic rubrics from the
  * default. Align actual measured plain rail paragraphs, not template-specific
  * guesses about headers, bullets and reference spacing. */
-function projectMeasuredCustomSidebar(part:DocumentPart,flow:CvMeasuredFlow,keepRule=false,portableMeasured=false,portableCard=false,portableReference=false,portableHalfPrefix=false,portableDateWidthCorrection=false,portableMainHalfInkOverhang=false,portableNarrowDateTrack=false,portableNarrowRailWrap=false,portableCompactStudio=false){
+function projectMeasuredCustomSidebar(part:DocumentPart,flow:CvMeasuredFlow,keepRule=false,portableMeasured=false,portableCard=false,portableReference=false,portableHalfPrefix=false,portableDateWidthCorrection=false,portableMainHalfInkOverhang=false,portableNarrowDateTrack=false,portableNarrowRailWrap=false,portableCompactStudio=false,portableMasonrySideLead=0,portableMirrorNoRightSpare=false){
   if(part.layout.mode!=="sidebar"||!flow.length)return false;
   const tables=part.blocks.filter((b):b is Extract<DocBlock,{kind:"table"}>=>b.kind==="table"&&/^cv\.sidebar(?:\.continuation|\.margin\.\d+)?$/.test(b.id));
   const half=flow.some(p=>[p.main,p.side].some(story=>story?.rubrics.some(r=>r.half)));
   const oneFlowingTable=half&&tables.length===1&&flow.length>1&&flow.slice(1).every(p=>p.main&&p.side);
+  const masonryOnlySide=portableMeasured&&flow.some(p=>p.side?.rubrics.some(r=>r.masonry))&&!flow.some(p=>p.main?.rubrics.some(r=>r.half));
+  const masonryOnlyMain=portableMeasured&&flow.some(p=>p.main?.rubrics.some(r=>r.masonry))&&!flow.some(p=>p.side?.rubrics.some(r=>r.half));
   if((tables.length!==flow.length&&!oneFlowingTable)||tables.some(t=>t.rows.length!==1))return false;
   const index=part.layout.side==="right"?2:0;
   if((half||flow.some(p=>p.free?.length))&&tables[0].bodyBoundary==="section-start"&&tables[0].bodyBoundaryLeadByCellMm&&part.page.margins.top>=5&&[...part.header,...(part.firstHeader??[])].every(p=>p.runs.every(r=>!r.text.trim()))){
@@ -1526,7 +1528,7 @@ function projectMeasuredCustomSidebar(part:DocumentPart,flow:CvMeasuredFlow,keep
     // A freely placed personal composite removes the automatic rail
     // portrait/identity reserve. Its first remaining rubric uses the
     // measured story start, not the ordinary 2.2 mm rail compensation.
-    if(!flow.some(p=>p.free?.some(r=>r.key==="person")))tables[0].bodyBoundaryLeadByCellMm[index]+=2.2;
+    if(!flow.some(p=>p.free?.some(r=>r.key==="person")))tables[0].bodyBoundaryLeadByCellMm[index]+=2.2+(masonryOnlyMain?portableMasonrySideLead:0);
   }
   const norm=(s:string)=>s.normalize("NFKC").replace(/\s+/g," ").trim().toLocaleLowerCase("de-CH");
   function apply(side:Paragraph[],fields:CvSidebarField[],initialLead?:number){
@@ -1728,7 +1730,7 @@ function projectMeasuredCustomSidebar(part:DocumentPart,flow:CvMeasuredFlow,keep
                 const ink=(lane:number)=>Math.max(0,...lanes.filter(v=>v.lane===lane).flatMap(v=>v.rows.flatMap(row=>(row.fields??[]).filter(f=>f.widths?.length===1).map(f=>f.widths[0]))));
                 const overhang=(lane:number)=>Math.max(0,...lanes.filter(v=>v.lane===lane).flatMap(v=>v.rows.flatMap(row=>(row.fields??[]).flatMap(f=>f.widths.map(w=>w*Math.round(f.pt*2)/2/f.pt-f.w+.2)))));
                 const spare=story===flow[page].side&&ink(1)>l.w-.65?Math.min(Math.max(.65,ink(1)-l.w+.55),Math.max(0,gap-.9)):Math.min(overhang(1),Math.max(0,gap-1.5));
-                const spareRight=story===flow[page].side&&ink(2)>right.w-.65?Math.min(Math.max(.65,ink(2)-right.w+.55),Math.max(0,gap-spare-.9)):Math.min(overhang(2),Math.max(0,gap-spare-1.5));
+                const spareRight=portableMirrorNoRightSpare&&part.layout.side==="right"&&story===flow[page].main?0:story===flow[page].side&&ink(2)>right.w-.65?Math.min(Math.max(.65,ink(2)-right.w+.55),Math.max(0,gap-spare-.9)):Math.min(overhang(2),Math.max(0,gap-spare-1.5));
                 temp.columnWidthsMm=[l.w+spare,gap-spare-spareRight,null];
                 for(const section of cells[0])if(section.kind==="section"&&section.heading)section.heading.rightIndentMm=(section.heading.rightIndentMm??0)+spare;
                 for(const section of cells[1])if(section.kind==="section"&&section.heading)section.heading.rightIndentMm=(section.heading.rightIndentMm??0)+spareRight;
@@ -1779,7 +1781,7 @@ function projectMeasuredCustomSidebar(part:DocumentPart,flow:CvMeasuredFlow,keep
         packing(cell);
       }
     }
-    if(portableMeasured&&!half&&flow[page].main){
+    if(portableMeasured&&(!half||masonryOnlySide)&&flow[page].main){
       // Preserve measured editable date rows, using each column's original
       // line box and the semantic row's pitch rather than accumulating Word's
       // auto-leading differences at a witnessed page boundary.
@@ -2479,10 +2481,17 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   const originalFreeLayouts=Object.entries((project.cv as any)?.data?.sectionLayouts??{}).filter(([key,v]:any)=>key!=="person"&&v?.positioning==="free");
   const originalPersonFree=(project.cv as any)?.data?.sectionLayouts?.person?.positioning==="free"&&
     (project.cv as any)?.design?.template==="modern"&&!standaloneClassicCv("modern",(project.cv as any)?.portableState?.layout);
-  if((!part||part==="cv")&&(project.cv as any)?.design?.template!=="modern"&&!standaloneClassicCv((project.cv as any)?.design?.template,(project.cv as any)?.portableState?.layout)&&originalHalfLayouts.some(([,v]:any)=>v?.packing==="masonry"))
+  if((!part||part==="cv")&&!standaloneSidebarMasonry((project.cv as any)?.design?.template)&&!standaloneClassicCv((project.cv as any)?.design?.template,(project.cv as any)?.portableState?.layout)&&originalHalfLayouts.some(([,v]:any)=>v?.packing==="masonry"))
     throw Error("Die kompakte Spaltenanordnung wird im Sidebar-Aufbau noch nicht unterstützt. Wähle Nebeneinander in Zeilen.");
   if((!part||part==="cv")&&(originalFreeLayouts.length||originalPersonFree)&&!contactHeaderWitness?.cvFlow?.length)
     throw Error("Die freie Rubrikposition konnte für Word nicht vermessen werden.");
+  // The legacy Ribbon side story is only 25 mm wide. Compact half lanes
+  // need a readable physical rail; derive it from the original choice
+  // before the internal Word seed is converted to full-width rubrics.
+  const originalRibbonSideMasonry=(project.cv as any)?.design?.template==="ribbon"&&
+    originalHalfLayouts.some(([key,v]:any)=>v?.packing==="masonry"&&
+      (((project.cv as any).portableState?.placements?.[key]??(["kontakt","sprachen","hobbys","staerken"].includes(key)?"side":"main"))==="side"));
+  if(originalRibbonSideMasonry)project={...project,cv:{...(project.cv as any),portableState:{...(project.cv as any).portableState,standaloneMasonryRail:true}}};
   if((originalHalfLayouts.length||originalFreeLayouts.length||originalPersonFree)&&contactHeaderWitness?.cvRubricRules){
     const data={...(project.cv as any).data},sectionLayouts={...data.sectionLayouts};
     for(const [key,v] of originalHalfLayouts)sectionLayouts[key]={...(v as any),width:"full",packing:"rows"};
@@ -6282,7 +6291,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     }
   }
   const customSidebar=hasCustomSidebarLayout(project)||measuredSidebarHalf||!!measuredSidebarFree||!!measuredPersonFree||!!(authored?.template&&model.cv.layout.mode==="sidebar");
-  if(customSidebar&&(explicitRule==null||measuredSidebarHalf)&&(!part||part==="cv")&&contactHeaderWitness?.cvFlow?.length)projectMeasuredCustomSidebar(model.cv,contactHeaderWitness.cvFlow,explicitRule!=null,["aurora","citrus","sonne","freundlich","edelDark","edel","welle","pastell","klassisch","monoLuxe","terracotta","colorful","studio3","cove","prism","ledger","horizon","orbit","diagonal","sunrise","gallery","forestFlow","warm2","verlauf2","verlauf3","ribbon","studio2","neon","verlauf","blockig","studio"].includes(authored?.template??""),!!authored?.portableCard,["klassisch","studio3","gallery","studio2","ribbon"].includes(authored?.template??""),["freundlich","edelDark","edel","welle","pastell","klassisch","monoLuxe","terracotta","colorful","studio3","cove","prism","ledger","horizon","orbit","diagonal","sunrise","gallery","forestFlow","warm2","verlauf2","verlauf3","ribbon","studio2","neon","verlauf","blockig","studio"].includes(authored?.template??""),authored?.template==="monoLuxe",["cove","prism","ledger","horizon","orbit","diagonal","sunrise","gallery","forestFlow","warm2","verlauf2","verlauf3","ribbon","studio2","neon","verlauf","blockig","studio"].includes(authored?.template??""),authored?.template==="ledger",authored?.template==="ribbon",authored?.template==="studio2");
+  if(customSidebar&&(explicitRule==null||measuredSidebarHalf)&&(!part||part==="cv")&&contactHeaderWitness?.cvFlow?.length)projectMeasuredCustomSidebar(model.cv,contactHeaderWitness.cvFlow,explicitRule!=null,["aurora","citrus","sonne","freundlich","edelDark","edel","welle","pastell","klassisch","monoLuxe","terracotta","colorful","studio3","cove","prism","ledger","horizon","orbit","diagonal","sunrise","gallery","forestFlow","warm2","verlauf2","verlauf3","ribbon","studio2","neon","verlauf","blockig","studio"].includes(authored?.template??"")||authored?.template==="brief"&&originalHalfLayouts.some(([,v]:any)=>v?.packing==="masonry"),!!authored?.portableCard,["klassisch","studio3","gallery","studio2","ribbon"].includes(authored?.template??""),["freundlich","edelDark","edel","welle","pastell","klassisch","monoLuxe","terracotta","colorful","studio3","cove","prism","ledger","horizon","orbit","diagonal","sunrise","gallery","forestFlow","warm2","verlauf2","verlauf3","ribbon","studio2","neon","verlauf","blockig","studio"].includes(authored?.template??""),authored?.template==="monoLuxe",["cove","prism","ledger","horizon","orbit","diagonal","sunrise","gallery","forestFlow","warm2","verlauf2","verlauf3","ribbon","studio2","neon","verlauf","blockig","studio"].includes(authored?.template??""),authored?.template==="ledger",authored?.template==="ribbon",authored?.template==="studio2",["cove","ledger"].includes(authored?.template??"")?.8:["blockig", "colorful", "diagonal", "forestFlow", "freundlich", "gallery", "horizon", "klassisch", "monoLuxe", "neon", "orbit", "prism", "studio", "studio2", "sunrise", "verlauf", "verlauf2", "verlauf3", "warm2"].includes(authored?.template??"")?.6:0,["neon","studio2"].includes(authored?.template??""));
   if((authored?.portablePetrol||authored?.portableStudio||authored?.portableStudio2||authored?.portableCardIdentity)&&model.cv.layout.mode==="sidebar"&&(!part||part==="cv")&&contactHeaderWitness?.cvFlow?.[0]?.identity){
     const pg=contactHeaderWitness.cvFlow[0],box=pg.identity!,main=pg.main,colors=authored.portablePetrol;
     const i=model.cv.layout.side==="right"?0:2;
@@ -6338,6 +6347,57 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     else if(table){
       const first=walkBlocks(table.rows[0].cells[i]).find((b):b is Paragraph=>b.kind==="paragraph"&&b.runs.some(r=>r.text.trim()));
       if(first)first.beforeMm=(first.beforeMm??0)+1;
+    }
+  }
+  // A main story with intact full-width rows needs its independent opening
+  // advance when the side track uses measured Masonry. This restores the
+  // editable paragraph lead without changing the two short side columns.
+  if(authored?.template&&["human","serioes","neon","verlauf","studio2","studio3"].includes(authored.template)&&
+    model.cv.layout.mode==="sidebar"&&contactHeaderWitness?.cvFlow?.some(p=>p.side?.rubrics.some(r=>r.masonry))&&
+    !contactHeaderWitness.cvFlow.some(p=>p.main?.rubrics.some(r=>r.half))){
+    const table=model.cv.blocks.find((b):b is Extract<DocBlock,{kind:"table"}>=>b.kind==="table"&&b.id==="cv.sidebar");
+    const main=model.cv.layout.side==="right"?0:2;
+    if(table?.bodyBoundaryLeadByCellMm)table.bodyBoundaryLeadByCellMm[main]+=1.2;
+    else if(table){const first=walkBlocks(table.rows[0].cells[main]).find((b):b is Paragraph=>b.kind==="paragraph"&&b.runs.some(r=>r.text.trim()));if(first)first.beforeMm=(first.beforeMm??0)+1.2;}
+  }
+  if(authored?.template==="citrus"&&model.cv.layout.mode==="sidebar"&&
+    contactHeaderWitness?.cvFlow?.length>1&&contactHeaderWitness.cvFlow.slice(1).some(p=>p.side?.rubrics.some(r=>r.masonry))&&
+    !contactHeaderWitness.cvFlow.some(p=>p.main?.rubrics.some(r=>r.half))){
+    const table=model.cv.blocks.find((b):b is Extract<DocBlock,{kind:"table"}>=>b.kind==="table"&&b.id==="cv.sidebar");
+    const main=model.cv.layout.side==="right"?0:2;
+    if(table){if(table.bodyBoundaryLeadByCellMm)table.bodyBoundaryLeadByCellMm[main]+=1.2;
+      for(const row of walkBlocks(table.rows[0].cells[main]))if(row.kind==="table"&&row.id.endsWith(".dateTrack"))row.afterMm=(row.afterMm??0)+.45;}
+  }
+  // Reserve the native table-ending and next-section structural paragraphs
+  // on an almost full measured intermediate Masonry page. They carry no
+  // content; retain the authored final row, footer and exact page seam.
+  if(model.cv.layout.mode==="sidebar"&&contactHeaderWitness?.cvFlow?.length>2){
+    const flow=contactHeaderWitness.cvFlow;let page=0;
+    for(const block of model.cv.blocks){
+      if(block.kind!=="page-break"||!block.continuationMargin)continue;
+      page++;const witness=flow[page];
+      if(page>=flow.length-1||!witness?.main?.rubrics.some(r=>r.masonry))continue;
+      const bottom=block.continuationMargin.bottomMm??witness.main.bottom;
+      const end=Math.max(0,...[...(witness.main.rubrics??[]),...(witness.side?.rubrics??[])].map(r=>r.y+r.h));
+      if(end>=297-bottom-5)block.continuationMargin.bottomMm=Math.max(0,bottom-2);
+    }
+  }
+  // Narrow long side lists carry an additional native cell/table closing
+  // line. Make room for that non-content line at the measured section seam;
+  // keep all actual printed list lines and their physical Y coordinates.
+  if(model.cv.layout.mode==="sidebar"&&contactHeaderWitness?.cvFlow?.length>1){
+    const flow=contactHeaderWitness.cvFlow;
+    const needsClosingRoom=(p:CvMeasuredFlow[number],bottom:number)=>{
+      const packed=p.side?.rubrics.filter(r=>r.masonry)??[];
+      return packed.reduce((n,r)=>n+r.rows.length,0)>=7&&Math.max(0,...packed.map(r=>r.y+r.h))>=297-bottom-20;
+    };
+    if(needsClosingRoom(flow[0],model.cv.page.margins.bottom))model.cv.page.margins.bottom=Math.max(0,model.cv.page.margins.bottom-(["blockig","studio2"].includes(authored?.template??"")?6:4));
+    let page=0;
+    for(const block of model.cv.blocks){
+      if(block.kind!=="page-break"||!block.continuationMargin)continue;
+      page++;const witness=flow[page];if(!witness)continue;
+      const bottom=block.continuationMargin.bottomMm??witness.main?.bottom??model.cv.page.margins.bottom;
+      if(needsClosingRoom(witness,bottom))block.continuationMargin.bottomMm=Math.max(0,bottom-4);
     }
   }
   if(measuredSidebarFree)measuredSidebarFree();
@@ -6801,7 +6861,8 @@ export function modernAuthoredCv(project: Parameters<typeof modernSidebarProbeSn
       // Old fixed 19/20 mm decorative rails are too narrow for a reading
       // story. Restore the actual ribbon/studio2 grid, and provide a safe
       // readable legacy rail for the two unusably narrow column templates.
-      const next=ribbon?36:studio2?58:58,left=ribbon?7:studio2?9:10,right=ribbon?4:studio2?9:9;
+      const ribbonMasonry=ribbon&&((state as any)?.standaloneMasonryRail||Object.entries(cv.data.sectionLayouts??{}).some(([key,v])=>v?.width==="half"&&v.packing==="masonry"&&(placements[key as keyof typeof placements]??"main")==="side"));
+      const next=ribbon?(ribbonMasonry?58:36):studio2?58:58,left=ribbon?7:studio2?9:10,right=ribbon?4:studio2?9:9;
       result.rail.leftMm=mirrored?210-next:0;result.rail.widthMm=next;
       result.rail.padding.left=left;result.rail.padding.right=right;
       result.sideText.leftMm=result.rail.leftMm+left;result.sideText.widthMm=next-left-right;

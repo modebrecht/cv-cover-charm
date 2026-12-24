@@ -47,7 +47,7 @@ try{
    }));
    assert.equal(new Set(before.map(v=>v.key)).size,keys.length);
    assert.equal(new Set(before.map(v=>v.lane)).size,2);
-   for(const r of before)for(const other of before)if(r!==other&&r.page===other.page&&r.lane===other.lane&&r.y<other.y)assert.ok(r.y+r.h<=other.y+.1,JSON.stringify({r,other}));
+   for(const r of before)for(const other of before)if(r!==other&&r.page===other.page&&r.lane===other.lane&&Math.abs(r.x-other.x)<.2&&r.y<other.y)assert.ok(r.y+r.h<=other.y+.1,JSON.stringify({r,other}));
    const masonryExtent=await layoutExtent();
    const d=await savedDossier(p);assert.deepEqual(d.cover,initial.cover);assert.deepEqual(d.letter,initial.letter);assert.deepEqual(d.cv.data.hobbys,initial.cv.data.hobbys);for(const key of keys){assert.equal(d.cv.data.sectionLayouts[key].width,"half");assert.equal(d.cv.data.sectionLayouts[key].packing,"masonry");}
    for(const ext of ["pdf","docx"]){
