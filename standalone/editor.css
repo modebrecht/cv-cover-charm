@@ -272,7 +272,7 @@
 
 @media screen and (width<360px) {
   #documents .palette-presets {grid-template-columns:repeat(3,minmax(0,1fr))}
-  .editor-title-box > h1 {white-space:normal;overflow-wrap:anywhere;line-height:1.1}
+  .editor-title-box > h1 {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
 }
 @media screen and (640px<=width<900px) {
   .editor-bar #editor-home span,.editor-bar #editor-download span {display:none}
@@ -563,3 +563,15 @@
 #documents .typography-scale-reset:hover {color:var(--home-fg)}
 #documents .typography-scale-help {display:block;color:var(--home-muted-fg);font-size:.6875rem;line-height:1.45;margin:.15rem 0 .65rem}
 #documents :is(#cover-typography,#cv-typography) input[type="range"] {height:auto;min-height:1.5rem;padding:0;border:0;background:transparent;accent-color:var(--home-primary);width:100%;box-sizing:border-box}
+
+/* Like Main, distinguish document deletion from ordinary editor actions. */
+#standalone-actions #editor-clear {color:var(--color-destructive,#b91c1c)}
+#standalone-actions #editor-clear:hover:not(:disabled) {background:color-mix(in oklab,var(--color-destructive,#b91c1c) 9%,var(--color-background))}
+:root[data-home-theme="dark"] #standalone-actions #editor-clear {color:#ffb2b2}
+/* Main offers the column switch alongside the rubric, not only in Design. */
+.cv-column-toggle {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.4rem;padding:.45rem 0;color:var(--home-muted-fg);font-size:.75rem}
+.cv-column-toggle[hidden] {display:none}
+.cv-column-toggle-buttons {display:inline-flex;overflow:hidden;border:1px solid var(--color-border);border-radius:.375rem;background:var(--color-background)}
+#documents .cv-column-toggle-buttons button {min-height:1.9rem;padding:.3rem .45rem;margin:0;border:0;border-radius:0;font-size:.6875rem;color:var(--home-muted-fg);background:var(--color-background)}
+#documents .cv-column-toggle-buttons button[aria-pressed="true"] {background:var(--home-primary);color:var(--home-primary-ink)}
+#documents .cv-column-toggle-buttons button[aria-pressed="false"]:hover {background:var(--color-accent)}

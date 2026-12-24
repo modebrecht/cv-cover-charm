@@ -410,13 +410,43 @@ function syncCvFormHints(){
   const hints={person:`${filled} / ${keys.length} · ${d.vorname?.trim()||d.nachname?.trim()?"gesetzt":"leer"}`,photo:d.foto?"gesetzt":"optional"};
   for(const [key,value] of Object.entries(hints)){const hint=documents.querySelector('[data-cv-form-hint="'+key+'"]');if(hint)setFormHint(hint,value);}
 }
+const cvSideDefault=new Set(["kontakt","sprachen","hobbys","staerken"]);
+function cvColumnPlacement(key){return project.cv?.portableState?.placements?.[key]??(cvSideDefault.has(key)?"side":"main");}
+function cvColumnToggleSupported(cv){
+  return !!cv?.design&&["modern","executive","sidebar"].includes(cv.portableState?.layout)&&!standaloneClassicCv(cv.design.template,cv.portableState?.layout);
+}
+function syncCvColumnToggles(){
+  if(!project.cv)return;
+  const active=cvColumnToggleSupported(project.cv);
+  for(const group of documents.querySelectorAll("[data-cv-column-toggle]")){
+    group.hidden=!active;
+    const key=group.dataset.cvColumnToggle;
+    for(const b of group.querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.cvColumnValue===cvColumnPlacement(key)));
+  }
+  for(const sel of documents.querySelectorAll("[data-cv-column-select]"))sel.value=cvColumnPlacement(sel.dataset.cvColumnSelect);
+}
+function applyCvColumnPlacement(key,value){
+  const cv=project.cv;if(!cv||!["main","side"].includes(value)||cvColumnPlacement(key)===value)return;
+  saveLocal({...project,cv:{...cv,portableState:{...cv.portableState,placements:{...cv.portableState?.placements,[key]:value}}}},"Änderung im Browser gespeichert.");
+  refreshPreview();
+}
+function renderCvColumnToggle(key,title){
+  const row=document.createElement("div");row.className="cv-column-toggle";row.dataset.cvColumnToggle=key;row.hidden=!cvColumnToggleSupported(project.cv);
+  const label=document.createElement("span");label.textContent="Bereich";
+  const toggle=document.createElement("div");toggle.className="cv-column-toggle-buttons";toggle.setAttribute("role","group");toggle.setAttribute("aria-label",title+" Bereich");
+  for(const [value,text] of [["side","Seitenspalte"],["main","Hauptspalte"]]){
+    const b=document.createElement("button");b.type="button";b.textContent=text;b.dataset.cvColumnValue=value;b.setAttribute("aria-pressed",String(cvColumnPlacement(key)===value));
+    b.addEventListener("click",()=>applyCvColumnPlacement(key,value));toggle.append(b);
+  }
+  row.append(label,toggle);return row;
+}
 function cvPersonalAlignmentSupported(cv){return !!cv?.design;}
 function saveLocal(next, message, historyOptions={}) {
   project = next;
   const aligned=documents.querySelector("#cv-person-personalInfoAligned");
   if(aligned)aligned.parentElement.hidden=!cvPersonalAlignmentSupported(project.cv);
   for(const button of documents.querySelectorAll("[data-cover-copy-fill]"))button.hidden=!project.cover?.customs?.length;
-  syncCoverFormHints();syncLetterFormHints();syncCvFormHints();
+  syncCoverFormHints();syncLetterFormHints();syncCvFormHints();syncCvColumnToggles();
   const sequence=++saveSequence,notice=announcementVersion;
   if(!dossierStore) {
     try {
@@ -535,6 +565,7 @@ function renderCvList(key, label, fields, refreshRubrics) {
     title.addEventListener("input",()=>{if(apply({type:"title",value:title.value},title))syncSummary();});
     options.append(btn("Standardtitel",{type:"resetTitle"}),check("Im Lebenslauf anzeigen",!r.hidden,v=>{if(apply({type:"visibility",value:v})){details.dataset.cvHidden=String(!v);syncSummary();}}));
     details.dataset.cvHidden=String(r.hidden);
+    if(!r.custom)options.append(renderCvColumnToggle(key,r.title));
     const pageLayout=project.cv.data.sectionLayouts?.[key]??{};
     const freeCapable=standaloneClassicCv(project.cv.design.template,project.cv.portableState?.layout)||rawModernFreeSupported(project.cv,key);
     if((pageLayout.positioning!=="free"&&(pageLayout.packing!=="masonry"||standaloneSidebarMasonry(project.cv.design.template)))||freeCapable){
@@ -1761,13 +1792,12 @@ function drawCvDesign(panel,restoreTemplateFocus=false) {
     };sync();label.htmlFor=range.id;
     range.addEventListener("input",()=>{set("design","sidebarPct",Number(range.value)/100);sync();});
     layout.append(label,range);
-    const sideDefault=new Set(["kontakt","sprachen","hobbys","staerken"]);
     const placements=document.createElement("details");placements.className="cv-column-placements";
     const summary=document.createElement("summary");summary.textContent="Rubriken auf Spalten verteilen";placements.append(summary);
     for(const {key,title} of [{key:"kontakt",title:"Kontakt"},...cvRubrics(project)]){
       const id="cv-placement-"+key,l=document.createElement("label"),sel=document.createElement("select");l.htmlFor=id;l.textContent=title;sel.id=id;
       for(const [value,text] of [["main","Hauptspalte"],["side","Seitenspalte"]]){const o=document.createElement("option");o.value=value;o.textContent=text;sel.append(o);}
-      sel.value=state.placements?.[key]??(sideDefault.has(key)?"side":"main");sel.addEventListener("change",()=>{const cv=project.cv;set("portableState","placements",{...cv.portableState?.placements,[key]:sel.value});});
+      sel.dataset.cvColumnSelect=key;sel.value=cvColumnPlacement(key);sel.addEventListener("change",()=>applyCvColumnPlacement(key,sel.value));
       placements.append(l,sel);
     }
     const reset=document.createElement("button");reset.type="button";reset.textContent="Spalten zurücksetzen";reset.className="design-reset";
@@ -2449,7 +2479,7 @@ function render() {
         if(key==="personalInfoAligned")l.hidden=!cvPersonalAlignmentSupported(project.cv);
         c.addEventListener("change",()=>{const cv=project.cv;saveLocal({...project,cv:{...cv,design:{...cv.design,[key]:c.checked}}},"Änderung im Browser gespeichert.");refreshPreview();});
       }
-      groups.person.append(options);
+      groups.person.append(options,renderCvColumnToggle("kontakt","Persönliche Angaben"));
     }
     if(part==="cv"&&rawModernFreeSupported(project.cv,"person")){
       const box=document.createElement("div");box.className="cv-rubric-options";box.dataset.cvPersonFreeControls="true";
