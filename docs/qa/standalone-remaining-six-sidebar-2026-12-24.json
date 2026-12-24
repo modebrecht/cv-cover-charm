@@ -1,0 +1,6763 @@
+{
+  "cases": 72,
+  "anchorsPerPair": 3672,
+  "mainHeadingPositionsWithin2mm": 82,
+  "mainHeadingsTotal": 576,
+  "matchingMainPageCounts": 46,
+  "safeLegacyRailCases": 24,
+  "safeRibbonHalfCases": 2,
+  "stock": {
+    "compact": {
+      "dossiers": 38,
+      "equalPerTemplate": true,
+      "anchors": {
+        "web_pdf": 1938,
+        "web_docx": 1938,
+        "pdf_docx": 1938
+      }
+    },
+    "contact": {
+      "dossiers": 38,
+      "equalPerTemplate": true,
+      "anchors": {
+        "web_pdf": 1938,
+        "web_docx": 1937,
+        "pdf_docx": 1937
+      }
+    }
+  },
+  "reports": [
+    {
+      "template": "blockig",
+      "case": "compact",
+      "layout": "executive",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.758
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.672
+        }
+      },
+      "mainCvPages": 4,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 39.008
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 40.367
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 2,
+          "standalonePage": 1,
+          "distanceMm": 120.221
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.271
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 40.371
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 40.364
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 119.611
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 3,
+          "standalonePage": 1,
+          "distanceMm": 92.55
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": true,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "neon",
+      "case": "compact",
+      "layout": "executive",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.785
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.901
+        }
+      },
+      "mainCvPages": 1,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 1.78
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 6.754
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 12.123
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.265
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 9.243
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 4.265
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 9.41
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 12.238
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": false,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "ribbon",
+      "case": "compact",
+      "layout": "executive",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.4
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.748
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.948
+        }
+      },
+      "mainCvPages": 1,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.021
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.627
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 11.161
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 1.286
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.943
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.309
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 8.25
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 8.126
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": false,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "studio",
+      "case": "compact",
+      "layout": "executive",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.758
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.672
+        }
+      },
+      "mainCvPages": 4,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 38.012
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 38.254
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 2,
+          "standalonePage": 1,
+          "distanceMm": 120.221
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.271
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 38.256
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 38.253
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 119.611
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 3,
+          "standalonePage": 1,
+          "distanceMm": 92.55
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": true,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "studio2",
+      "case": "compact",
+      "layout": "executive",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.72
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.92
+        }
+      },
+      "mainCvPages": 1,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.462
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 10.174
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 11.905
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.865
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 13.816
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 7.616
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 9.215
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 10.659
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": false,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "verlauf",
+      "case": "compact",
+      "layout": "executive",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.785
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.901
+        }
+      },
+      "mainCvPages": 1,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.919
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 7.428
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 13.04
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.391
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 9.425
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 5.538
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 10.756
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 12.832
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": false,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "blockig",
+      "case": "compact",
+      "layout": "modern",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.758
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.672
+        }
+      },
+      "mainCvPages": 4,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 39.008
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 40.367
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 2,
+          "standalonePage": 1,
+          "distanceMm": 120.221
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.271
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 40.371
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 40.364
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 119.611
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 3,
+          "standalonePage": 1,
+          "distanceMm": 92.55
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": true,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "neon",
+      "case": "compact",
+      "layout": "modern",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.785
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.901
+        }
+      },
+      "mainCvPages": 1,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 1.78
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 6.754
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 12.123
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.265
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 9.243
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 4.265
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 9.41
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 12.238
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": false,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "ribbon",
+      "case": "compact",
+      "layout": "modern",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.4
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.748
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.948
+        }
+      },
+      "mainCvPages": 1,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.021
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.627
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 11.161
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 1.286
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.943
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.309
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 8.25
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 8.126
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": false,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "studio",
+      "case": "compact",
+      "layout": "modern",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.758
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.672
+        }
+      },
+      "mainCvPages": 4,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 38.012
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 38.254
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 2,
+          "standalonePage": 1,
+          "distanceMm": 120.221
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.271
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 38.256
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 38.253
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 119.611
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 3,
+          "standalonePage": 1,
+          "distanceMm": 92.55
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": true,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "studio2",
+      "case": "compact",
+      "layout": "modern",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.72
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.92
+        }
+      },
+      "mainCvPages": 1,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.462
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 10.174
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 11.905
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.865
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 13.816
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 7.616
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 9.215
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 10.659
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": false,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "verlauf",
+      "case": "compact",
+      "layout": "modern",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.785
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.901
+        }
+      },
+      "mainCvPages": 1,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.919
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 7.428
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 13.04
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.391
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 9.425
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 5.538
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 10.756
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 12.832
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": false,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "blockig",
+      "case": "contact",
+      "layout": "executive",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.83
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.83
+        }
+      },
+      "mainCvPages": 4,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 39.008
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 40.371
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 28.872
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 14.715
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 40.375
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 40.367
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 17.614
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 3,
+          "standalonePage": 1,
+          "distanceMm": 112.111
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": true,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "neon",
+      "case": "contact",
+      "layout": "executive",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.825
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.94
+        }
+      },
+      "mainCvPages": 1,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 11.649
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 16.634
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 10.525
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.263
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 19.123
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 14.143
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 7.812
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 10.639
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": false,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "ribbon",
+      "case": "contact",
+      "layout": "executive",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.4
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.798
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.797
+        }
+      },
+      "mainCvPages": 1,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.033
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.613
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 15.658
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 21.786
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.929
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.295
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 18.569
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 18.692
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": false,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "studio",
+      "case": "contact",
+      "layout": "executive",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.83
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.83
+        }
+      },
+      "mainCvPages": 4,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 38.012
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 38.256
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 28.872
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 14.715
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 38.257
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 38.254
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 17.614
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 3,
+          "standalonePage": 1,
+          "distanceMm": 112.111
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": true,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "studio2",
+      "case": "contact",
+      "layout": "executive",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.564
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.389
+        }
+      },
+      "mainCvPages": 1,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 8.256
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 17.895
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 37.593
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 29.933
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 21.642
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 15.178
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 34.755
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 36.289
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": false,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "verlauf",
+      "case": "contact",
+      "layout": "executive",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.825
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.94
+        }
+      },
+      "mainCvPages": 1,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 12.738
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 16.938
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 11.503
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.391
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 19.05
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 14.833
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 9.253
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 11.297
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": false,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "blockig",
+      "case": "contact",
+      "layout": "modern",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.83
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.83
+        }
+      },
+      "mainCvPages": 4,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 39.008
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 40.371
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 28.872
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 14.715
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 40.375
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 40.367
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 17.614
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 3,
+          "standalonePage": 1,
+          "distanceMm": 112.111
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": true,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "neon",
+      "case": "contact",
+      "layout": "modern",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.825
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.94
+        }
+      },
+      "mainCvPages": 1,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 11.649
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 16.634
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 10.525
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.263
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 19.123
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 14.143
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 7.812
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 10.639
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": false,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "ribbon",
+      "case": "contact",
+      "layout": "modern",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.4
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.798
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.797
+        }
+      },
+      "mainCvPages": 1,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.033
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.613
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 15.658
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 21.786
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.929
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.295
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 18.569
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 18.692
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": false,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "studio",
+      "case": "contact",
+      "layout": "modern",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.83
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.83
+        }
+      },
+      "mainCvPages": 4,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 38.012
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 38.256
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 28.872
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 14.715
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 38.257
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 38.254
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 17.614
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 3,
+          "standalonePage": 1,
+          "distanceMm": 112.111
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": true,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "studio2",
+      "case": "contact",
+      "layout": "modern",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.564
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.389
+        }
+      },
+      "mainCvPages": 1,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 8.256
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 17.895
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 37.593
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 29.933
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 21.642
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 15.178
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 34.755
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 36.289
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": false,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "verlauf",
+      "case": "contact",
+      "layout": "modern",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.825
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.94
+        }
+      },
+      "mainCvPages": 1,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 12.738
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 16.938
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 11.503
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.391
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 19.05
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 14.833
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 9.253
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 11.297
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": false,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "blockig",
+      "case": "half",
+      "layout": "executive",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.321
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.321
+        }
+      },
+      "mainCvPages": 3,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 39.008
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 21.831
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 2,
+          "standalonePage": 1,
+          "distanceMm": 120.221
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.271
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 43.889
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 40.364
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 114.875
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 2,
+          "standalonePage": 1,
+          "distanceMm": 121.621
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": true,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "neon",
+      "case": "half",
+      "layout": "executive",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.722
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.732
+        }
+      },
+      "mainCvPages": 1,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 1.78
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 4.266
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 12.123
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.265
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 6.734
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 4.265
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 9.41
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 12.123
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": false,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "ribbon",
+      "case": "half",
+      "layout": "executive",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.4
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.314
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.514
+        }
+      },
+      "mainCvPages": 2,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.021
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.309
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 2,
+          "standalonePage": 1,
+          "distanceMm": 138.74
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 1.286
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.615
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.309
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 8.25
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 2,
+          "standalonePage": 1,
+          "distanceMm": 138.743
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": false,
+      "safeRibbonHalf": true
+    },
+    {
+      "template": "studio",
+      "case": "half",
+      "layout": "executive",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.321
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.321
+        }
+      },
+      "mainCvPages": 3,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 38.012
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 19.475
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 2,
+          "standalonePage": 1,
+          "distanceMm": 120.221
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.271
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 49.316
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 38.253
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 114.875
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 2,
+          "standalonePage": 1,
+          "distanceMm": 121.621
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": true,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "studio2",
+      "case": "half",
+      "layout": "executive",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.885
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.92
+        }
+      },
+      "mainCvPages": 1,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.462
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 7.766
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 11.905
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.865
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 19.563
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 7.616
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 9.215
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 12.057
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": false,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "verlauf",
+      "case": "half",
+      "layout": "executive",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.722
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.732
+        }
+      },
+      "mainCvPages": 1,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.919
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 5.549
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 13.04
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.391
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 16.311
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 5.538
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 10.756
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 13.038
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": false,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "blockig",
+      "case": "half",
+      "layout": "modern",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.321
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.321
+        }
+      },
+      "mainCvPages": 3,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 39.008
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 21.831
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 2,
+          "standalonePage": 1,
+          "distanceMm": 120.221
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.271
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 43.889
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 40.364
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 114.875
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 2,
+          "standalonePage": 1,
+          "distanceMm": 121.621
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": true,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "neon",
+      "case": "half",
+      "layout": "modern",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.722
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.732
+        }
+      },
+      "mainCvPages": 1,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 1.78
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 4.266
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 12.123
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.265
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 6.734
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 4.265
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 9.41
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 12.123
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": false,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "ribbon",
+      "case": "half",
+      "layout": "modern",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.4
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.314
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.514
+        }
+      },
+      "mainCvPages": 2,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.021
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.309
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 2,
+          "standalonePage": 1,
+          "distanceMm": 138.74
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 1.286
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.615
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.309
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 8.25
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 2,
+          "standalonePage": 1,
+          "distanceMm": 138.743
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": false,
+      "safeRibbonHalf": true
+    },
+    {
+      "template": "studio",
+      "case": "half",
+      "layout": "modern",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.321
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.321
+        }
+      },
+      "mainCvPages": 3,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 38.012
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 19.475
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 2,
+          "standalonePage": 1,
+          "distanceMm": 120.221
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.271
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 49.316
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 38.253
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 114.875
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 2,
+          "standalonePage": 1,
+          "distanceMm": 121.621
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": true,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "studio2",
+      "case": "half",
+      "layout": "modern",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.885
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.92
+        }
+      },
+      "mainCvPages": 1,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.462
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 7.766
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 11.905
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.865
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 19.563
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 7.616
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 9.215
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 12.057
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": false,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "verlauf",
+      "case": "half",
+      "layout": "modern",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.722
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.732
+        }
+      },
+      "mainCvPages": 1,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.919
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 5.549
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 13.04
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.391
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 16.311
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 5.538
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 10.756
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 13.038
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": false,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "blockig",
+      "case": "long",
+      "layout": "executive",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.758
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.672
+        }
+      },
+      "mainCvPages": 4,
+      "standaloneCvPages": 2,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 39.008
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 40.367
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 2,
+          "standalonePage": 1,
+          "distanceMm": 120.221
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.271
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 2,
+          "standalonePage": 2,
+          "distanceMm": 39.008
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 40.364
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 119.611
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 3,
+          "standalonePage": 1,
+          "distanceMm": 92.55
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 1": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 2": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 3": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 4": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 5": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 6": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 7": [
+          4
+        ],
+        "Zusätzliche Schnupperlehre 8": [
+          4
+        ],
+        "Zusätzliche Schnupperlehre 9": [
+          4
+        ]
+      },
+      "safeLegacyRail": true,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "neon",
+      "case": "long",
+      "layout": "executive",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.785
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.901
+        }
+      },
+      "mainCvPages": 2,
+      "standaloneCvPages": 2,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 1.78
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 6.754
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 12.123
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.265
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 2,
+          "standalonePage": 2,
+          "distanceMm": 21.498
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 4.265
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 9.41
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 12.238
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 1": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 2": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 3": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 4": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 5": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 6": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 7": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 8": [
+          4
+        ],
+        "Zusätzliche Schnupperlehre 9": [
+          4
+        ]
+      },
+      "safeLegacyRail": false,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "ribbon",
+      "case": "long",
+      "layout": "executive",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.4
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.748
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.948
+        }
+      },
+      "mainCvPages": 2,
+      "standaloneCvPages": 2,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.021
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.627
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 11.161
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 1.286
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 2,
+          "standalonePage": 2,
+          "distanceMm": 0.02
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.309
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 8.25
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 8.126
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 1": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 2": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 3": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 4": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 5": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 6": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 7": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 8": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 9": [
+          4
+        ]
+      },
+      "safeLegacyRail": false,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "studio",
+      "case": "long",
+      "layout": "executive",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.758
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.672
+        }
+      },
+      "mainCvPages": 4,
+      "standaloneCvPages": 2,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 38.012
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 38.254
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 2,
+          "standalonePage": 1,
+          "distanceMm": 120.221
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.271
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 2,
+          "distanceMm": 212.105
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 38.253
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 119.611
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 3,
+          "standalonePage": 1,
+          "distanceMm": 92.55
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 1": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 2": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 3": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 4": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 5": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 6": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 7": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 8": [
+          4
+        ],
+        "Zusätzliche Schnupperlehre 9": [
+          4
+        ]
+      },
+      "safeLegacyRail": true,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "studio2",
+      "case": "long",
+      "layout": "executive",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.447
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.72
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.92
+        }
+      },
+      "mainCvPages": 2,
+      "standaloneCvPages": 2,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.462
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 10.174
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 11.905
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.865
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 2,
+          "standalonePage": 2,
+          "distanceMm": 24.825
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 7.616
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 9.215
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 10.659
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 1": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 2": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 3": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 4": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 5": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 6": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 7": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 8": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 9": [
+          4
+        ]
+      },
+      "safeLegacyRail": false,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "verlauf",
+      "case": "long",
+      "layout": "executive",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.785
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.901
+        }
+      },
+      "mainCvPages": 2,
+      "standaloneCvPages": 2,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.919
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 7.428
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 13.04
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.391
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 2,
+          "standalonePage": 2,
+          "distanceMm": 21.537
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 5.538
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 10.756
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 12.832
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 1": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 2": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 3": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 4": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 5": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 6": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 7": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 8": [
+          4
+        ],
+        "Zusätzliche Schnupperlehre 9": [
+          4
+        ]
+      },
+      "safeLegacyRail": false,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "blockig",
+      "case": "long",
+      "layout": "modern",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.758
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.672
+        }
+      },
+      "mainCvPages": 4,
+      "standaloneCvPages": 2,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 39.008
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 40.367
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 2,
+          "standalonePage": 1,
+          "distanceMm": 120.221
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.271
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 2,
+          "standalonePage": 2,
+          "distanceMm": 39.008
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 40.364
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 119.611
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 3,
+          "standalonePage": 1,
+          "distanceMm": 92.55
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 1": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 2": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 3": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 4": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 5": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 6": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 7": [
+          4
+        ],
+        "Zusätzliche Schnupperlehre 8": [
+          4
+        ],
+        "Zusätzliche Schnupperlehre 9": [
+          4
+        ]
+      },
+      "safeLegacyRail": true,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "neon",
+      "case": "long",
+      "layout": "modern",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.785
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.901
+        }
+      },
+      "mainCvPages": 2,
+      "standaloneCvPages": 2,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 1.78
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 6.754
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 12.123
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.265
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 2,
+          "standalonePage": 2,
+          "distanceMm": 21.498
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 4.265
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 9.41
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 12.238
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 1": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 2": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 3": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 4": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 5": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 6": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 7": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 8": [
+          4
+        ],
+        "Zusätzliche Schnupperlehre 9": [
+          4
+        ]
+      },
+      "safeLegacyRail": false,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "ribbon",
+      "case": "long",
+      "layout": "modern",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.4
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.748
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.948
+        }
+      },
+      "mainCvPages": 2,
+      "standaloneCvPages": 2,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.021
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.627
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 11.161
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 1.286
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 2,
+          "standalonePage": 2,
+          "distanceMm": 0.02
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.309
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 8.25
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 8.126
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 1": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 2": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 3": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 4": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 5": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 6": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 7": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 8": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 9": [
+          4
+        ]
+      },
+      "safeLegacyRail": false,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "studio",
+      "case": "long",
+      "layout": "modern",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.758
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.672
+        }
+      },
+      "mainCvPages": 4,
+      "standaloneCvPages": 2,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 38.012
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 38.254
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 2,
+          "standalonePage": 1,
+          "distanceMm": 120.221
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.271
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 2,
+          "distanceMm": 212.105
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 38.253
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 119.611
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 3,
+          "standalonePage": 1,
+          "distanceMm": 92.55
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 1": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 2": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 3": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 4": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 5": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 6": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 7": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 8": [
+          4
+        ],
+        "Zusätzliche Schnupperlehre 9": [
+          4
+        ]
+      },
+      "safeLegacyRail": true,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "studio2",
+      "case": "long",
+      "layout": "modern",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.447
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.72
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.92
+        }
+      },
+      "mainCvPages": 2,
+      "standaloneCvPages": 2,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.462
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 10.174
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 11.905
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.865
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 2,
+          "standalonePage": 2,
+          "distanceMm": 24.825
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 7.616
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 9.215
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 10.659
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 1": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 2": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 3": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 4": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 5": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 6": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 7": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 8": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 9": [
+          4
+        ]
+      },
+      "safeLegacyRail": false,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "verlauf",
+      "case": "long",
+      "layout": "modern",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.785
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.901
+        }
+      },
+      "mainCvPages": 2,
+      "standaloneCvPages": 2,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.919
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 7.428
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 13.04
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.391
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 2,
+          "standalonePage": 2,
+          "distanceMm": 21.537
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 5.538
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 10.756
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 12.832
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 1": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 2": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 3": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 4": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 5": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 6": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 7": [
+          3
+        ],
+        "Zusätzliche Schnupperlehre 8": [
+          4
+        ],
+        "Zusätzliche Schnupperlehre 9": [
+          4
+        ]
+      },
+      "safeLegacyRail": false,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "blockig",
+      "case": "mirror",
+      "layout": "executive",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.776
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.705
+        }
+      },
+      "mainCvPages": 4,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.022
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 10.386
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 2,
+          "standalonePage": 1,
+          "distanceMm": 126.39
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 39.142
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 10.402
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 10.372
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 125.811
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 3,
+          "standalonePage": 1,
+          "distanceMm": 100.433
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": true,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "neon",
+      "case": "mirror",
+      "layout": "executive",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.803
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.82
+        }
+      },
+      "mainCvPages": 1,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 1.783
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 6.753
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 7.544
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.307
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 9.24
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 4.266
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 4.833
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 7.662
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": false,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "ribbon",
+      "case": "mirror",
+      "layout": "executive",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.4
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.765
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.979
+        }
+      },
+      "mainCvPages": 1,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.018
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.627
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 11.161
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 1.286
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.943
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.309
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 8.25
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 8.126
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": false,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "studio",
+      "case": "mirror",
+      "layout": "executive",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.776
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.705
+        }
+      },
+      "mainCvPages": 4,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.018
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 4.293
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 2,
+          "standalonePage": 1,
+          "distanceMm": 126.085
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 38.146
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 4.308
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 4.28
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 125.504
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 3,
+          "standalonePage": 1,
+          "distanceMm": 100.049
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": true,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "studio2",
+      "case": "mirror",
+      "layout": "executive",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.72
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.92
+        }
+      },
+      "mainCvPages": 1,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.48
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 10.18
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 11.912
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.886
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 13.82
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 7.624
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 9.223
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 10.666
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": false,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "verlauf",
+      "case": "mirror",
+      "layout": "executive",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.803
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.82
+        }
+      },
+      "mainCvPages": 1,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.938
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 7.436
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 8.713
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.434
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 9.429
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 5.551
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 6.59
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 8.519
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": false,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "blockig",
+      "case": "mirror",
+      "layout": "modern",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.776
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.705
+        }
+      },
+      "mainCvPages": 4,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.022
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 10.386
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 2,
+          "standalonePage": 1,
+          "distanceMm": 126.39
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 39.142
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 10.402
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 10.372
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 125.811
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 3,
+          "standalonePage": 1,
+          "distanceMm": 100.433
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": true,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "neon",
+      "case": "mirror",
+      "layout": "modern",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.803
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.82
+        }
+      },
+      "mainCvPages": 1,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 1.783
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 6.753
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 7.544
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.307
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 9.24
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 4.266
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 4.833
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 7.662
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": false,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "ribbon",
+      "case": "mirror",
+      "layout": "modern",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.4
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.765
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.979
+        }
+      },
+      "mainCvPages": 1,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.018
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.627
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 11.161
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 1.286
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.943
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.309
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 8.25
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 8.126
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": false,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "studio",
+      "case": "mirror",
+      "layout": "modern",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.776
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.705
+        }
+      },
+      "mainCvPages": 4,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.018
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 4.293
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 2,
+          "standalonePage": 1,
+          "distanceMm": 126.085
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 38.146
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 4.308
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 4.28
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 125.504
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 3,
+          "standalonePage": 1,
+          "distanceMm": 100.049
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": true,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "studio2",
+      "case": "mirror",
+      "layout": "modern",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.72
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.92
+        }
+      },
+      "mainCvPages": 1,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.48
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 10.18
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 11.912
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.886
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 13.82
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 7.624
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 9.223
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 10.666
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": false,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "verlauf",
+      "case": "mirror",
+      "layout": "modern",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.803
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.82
+        }
+      },
+      "mainCvPages": 1,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.938
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 7.436
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 8.713
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.434
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 9.429
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 5.551
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 6.59
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 8.519
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": false,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "blockig",
+      "case": "no-photo",
+      "layout": "executive",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.321
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.321
+        }
+      },
+      "mainCvPages": 4,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 39.008
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 40.367
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 2,
+          "standalonePage": 1,
+          "distanceMm": 81.421
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 2.004
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 40.371
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 40.364
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 120.879
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 3,
+          "standalonePage": 1,
+          "distanceMm": 53.75
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": true,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "neon",
+      "case": "no-photo",
+      "layout": "executive",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.68
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.686
+        }
+      },
+      "mainCvPages": 1,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 1.78
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 6.754
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 13.392
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 1.36
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 9.243
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 4.265
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 10.679
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 13.507
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": false,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "ribbon",
+      "case": "no-photo",
+      "layout": "executive",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.4
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.314
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.514
+        }
+      },
+      "mainCvPages": 1,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.021
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.627
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 16.431
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.985
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.943
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.309
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 13.52
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 13.396
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": false,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "studio",
+      "case": "no-photo",
+      "layout": "executive",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.321
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.471
+        }
+      },
+      "mainCvPages": 4,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 38.012
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 38.254
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 2,
+          "standalonePage": 1,
+          "distanceMm": 81.421
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 2.004
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 38.256
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 38.253
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 120.879
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 3,
+          "standalonePage": 1,
+          "distanceMm": 53.75
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": true,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "studio2",
+      "case": "no-photo",
+      "layout": "executive",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.72
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.92
+        }
+      },
+      "mainCvPages": 1,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.462
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 10.174
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 10.698
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.487
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 13.816
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 7.616
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 8.054
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 9.469
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": false,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "verlauf",
+      "case": "no-photo",
+      "layout": "executive",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.68
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.686
+        }
+      },
+      "mainCvPages": 1,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.919
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 7.428
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 14.269
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.585
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 9.425
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 5.538
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 11.967
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 14.059
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": false,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "blockig",
+      "case": "no-photo",
+      "layout": "modern",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.321
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.321
+        }
+      },
+      "mainCvPages": 4,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 39.008
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 40.367
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 2,
+          "standalonePage": 1,
+          "distanceMm": 81.421
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 2.004
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 40.371
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 40.364
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 120.879
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 3,
+          "standalonePage": 1,
+          "distanceMm": 53.75
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": true,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "neon",
+      "case": "no-photo",
+      "layout": "modern",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.68
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.686
+        }
+      },
+      "mainCvPages": 1,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 1.78
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 6.754
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 13.392
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 1.36
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 9.243
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 4.265
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 10.679
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 13.507
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": false,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "ribbon",
+      "case": "no-photo",
+      "layout": "modern",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.4
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.314
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.514
+        }
+      },
+      "mainCvPages": 1,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.021
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.627
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 16.431
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.985
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.943
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.309
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 13.52
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 13.396
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": false,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "studio",
+      "case": "no-photo",
+      "layout": "modern",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.321
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.471
+        }
+      },
+      "mainCvPages": 4,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 38.012
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 38.254
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 2,
+          "standalonePage": 1,
+          "distanceMm": 81.421
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 2.004
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 38.256
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 38.253
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 120.879
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 3,
+          "standalonePage": 1,
+          "distanceMm": 53.75
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": true,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "studio2",
+      "case": "no-photo",
+      "layout": "modern",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.72
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.92
+        }
+      },
+      "mainCvPages": 1,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.462
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 10.174
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 10.698
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.487
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 13.816
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 7.616
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 8.054
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 9.469
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": false,
+      "safeRibbonHalf": false
+    },
+    {
+      "template": "verlauf",
+      "case": "no-photo",
+      "layout": "modern",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "all": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.68
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.686
+        }
+      },
+      "mainCvPages": 1,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.919
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 7.428
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 14.269
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.585
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 9.425
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 5.538
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 11.967
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 14.059
+        }
+      ],
+      "practiceEntries": {
+        "Schnupperlehre Informatik": [
+          3
+        ],
+        "Schnupperlehre Mediamatik": [
+          3
+        ]
+      },
+      "safeLegacyRail": false,
+      "safeRibbonHalf": false
+    }
+  ]
+}

@@ -20,6 +20,7 @@ export function composeSharedCvSidebar(
   differentContactContinuation = false,
   measuredAutomaticSidePhoto?: CvSidebarPhotoRect,
   measuredAutomaticSidePhotoPaint?: CvSidebarPhotoRect,
+  standaloneRailPicture = false,
 ): void {
   if (part.layout.mode !== "sidebar") throw Error("DOCX Next shared grid requires Sidebar");
   const { rail, mainText, sideText } = first;
@@ -104,7 +105,7 @@ export function composeSharedCvSidebar(
             : block.widthMm;
         if (
           widthMm + 2 * (block.frame?.borderWidthMm ?? 0) >
-          (target === side ? sideText.widthMm : mainText.widthMm)
+          (target === side ? (standaloneRailPicture && ordinaryPicture ? Math.max(sideText.widthMm,rail.leftMm+rail.widthMm-sideText.leftMm) : sideText.widthMm) : mainText.widthMm)
         )
           throw Error(`DOCX Next sidebar photo exceeds shared text area ${block.id}`);
         if (ordinaryPicture) {

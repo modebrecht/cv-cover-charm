@@ -176,6 +176,8 @@ export type BuildModelOptions = {
   cvSidebarComposition?: "body-stories" | "shared-body-stories";
   /** Explicit physical A4 grid from the standalone authored Sidebar. */
   cvSidebarStandaloneGeometry?: readonly [ReturnType<typeof cvSidebarGeometry>, ReturnType<typeof cvSidebarGeometry>];
+  cvSidebarStandalonePhotoWidth?: number;
+  cvSidebarStandaloneRailPicture?: boolean;
   /** Ordinary body-anchored picture, outside table cells and content controls. */
   cvPhotoComposition?: "ordinary-picture";
   /** Fresh source-bound Web typography; internal shared Sidebar candidate only. */
@@ -2811,7 +2813,7 @@ export function buildDossierDocModel(
         color(cv.design.paperColor, color(cvPalette?.paper, theme.paper)),
         cv.design.bgOpacity,
         sidebarPhoto
-          ? cvSidebarPhotoWidthMm(
+          ? options.cvSidebarStandalonePhotoWidth ?? cvSidebarPhotoWidthMm(
               cvFrameFor(cv.design.template),
               cv.design.sidebarPct,
               sidebarPlan(cv.data).veryCompact,
@@ -2836,6 +2838,7 @@ export function buildDossierDocModel(
           import.meta.env.VITE_CV_FLOW_SIDEBAR_PHOTO_PAINT_SIZE_LAB === "1"
           ? capturedSidebarMetrics?.automaticSidePhoto
           : undefined,
+        options.cvSidebarStandaloneRailPicture === true,
       );
     } else {
       composeCvSidebar(

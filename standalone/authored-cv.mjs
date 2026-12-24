@@ -60,6 +60,7 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false,sideBySide=false,fieldId
       marginBottom:Number.isFinite(custom.gapPx)
         ? px(Math.max(0,Math.min(100,custom.gapPx))*d) : mm(citrus ? .27 : (gallery ? .5 : .6)*d),
     });
+    if(cv.portableOriginalTemplate==="ribbon"&&!Number.isFinite(custom.sizePx))heading.style.fontSize=pt((sidebar?cv.sideHeadingPt:(style.uppercase?10.2:11.4)*1.2*cv.headingScale*d)*.92);
     if(cv.portableOriginalTemplate==="gallery"&&!Number.isFinite(custom.sizePx))Object.assign(heading.style,{fontSize:px((sidebar?14.4:16.6)*.995*cv.headingScale),textTransform:"none",letterSpacing:".035em",marginBottom:mm(.5)});
     if(cv.portableOriginalTemplate==="forestFlow"&&sidebar&&!Number.isFinite(custom.sizePx))heading.style.fontSize=pt(cv.sideHeadingPt*1.055);
     if(cv.sideHobbyGapMm&&sidebar&&key==="hobbys")heading.style.marginBottom=mm(.6+cv.sideHobbyGapMm);
@@ -305,7 +306,7 @@ export function paintAuthoredCv(page,data,cv) {
   page.classList.add("paper-cv-authored");
   if(cv.layout)page.dataset.cvLayout=cv.layout;
   const density=cv.mainDensity??mainDensity;
-  const groupCv=cv.portableStudio?{...cv,bodyScale:cv.bodyScale*.91,sideSmall:cv.sideSmall*.96}:cv.portableGeneric?{...cv,template:"modern",portableOriginalTemplate:cv.template}:cv;
+  const groupCv=cv.portableStudio?{...cv,bodyScale:cv.bodyScale*.91,sideSmall:cv.sideSmall*.96}:cv.portableStudio2?{...cv,bodyScale:cv.bodyScale*.88,sideSmall:cv.sideSmall*.96}:cv.portableGeneric?{...cv,template:"modern",portableOriginalTemplate:cv.template}:cv;
   if(cv.portableCard){
     const {start,end,opacity,paper}=cv.portableCard;
     const ground=node("div","");ground.setAttribute("aria-hidden","true");
@@ -325,7 +326,8 @@ export function paintAuthoredCv(page,data,cv) {
   if(cv.template==="gallery")paintGalleryArt(continuationChrome.content,cv.chromePages[1].galleryArt);
   if(cv.template==="forestFlow")paintGalleryArt(continuationChrome.content,cv.chromePages[1].forestArt);
   if(cv.portablePetrol)paintGalleryArt(continuationChrome.content,cv.chromePages[1].petrolChrome?.art);
-  if(cv.portableStudio)paintGalleryArt(continuationChrome.content,cv.chromePages[1].studioArt);
+  if(cv.portableStudio||cv.portableStudio2)paintGalleryArt(continuationChrome.content,cv.chromePages[1].studioArt);
+  if(["neon","verlauf","blockig","studio"].includes(cv.template))paintGalleryArt(continuationChrome.content,cv.chromePages[1].neonCvArt??cv.chromePages[1].verlaufCvArt);
   const sidebarChrome=(target,model)=>{
     if(model.portableWarmHead){paintChrome(target,{...model,warmCvHead:undefined});paintGalleryArt(target,model.warmCvHead);if(target.lastElementChild)target.lastElementChild.style.zIndex="2";}
     else paintChrome(target,model);
@@ -336,7 +338,8 @@ export function paintAuthoredCv(page,data,cv) {
   if(cv.template==="gallery")paintGalleryArt(page,cv.chromePages[0].galleryArt);
   if(cv.template==="forestFlow")paintGalleryArt(page,cv.chromePages[0].forestArt);
   if(cv.portablePetrol)paintGalleryArt(page,cv.chromePages[0].petrolChrome?.art);
-  if(cv.portableStudio)paintGalleryArt(page,cv.chromePages[0].studioArt);
+  if(cv.portableStudio||cv.portableStudio2)paintGalleryArt(page,cv.chromePages[0].studioArt);
+  if(["neon","verlauf","blockig","studio"].includes(cv.template))paintGalleryArt(page,cv.chromePages[0].neonCvArt??cv.chromePages[0].verlaufCvArt);
   sidebarChrome(page,cv.chromePages[0]);
   page.style.backgroundColor = cv.palette.paper;
   page.style.color = cv.palette.ink;
@@ -375,6 +378,8 @@ export function paintAuthoredCv(page,data,cv) {
   }
   let identity=main;
   if(cv.portableStudio){identity=node("header","");Object.assign(identity.style,{display:"flow-root",minHeight:mm(47),marginBottom:mm(4)});main.append(identity);}
+  if(cv.portableStudio2){identity=node("header","");Object.assign(identity.style,{display:"flow-root",minHeight:mm(33),marginBottom:mm(2)});main.append(identity);}
+  if(cv.portableCardIdentity){identity=node("header","");Object.assign(identity.style,{display:"flow-root",marginBottom:0});main.append(identity);}
   if(cv.portablePetrol){
     identity=node("header","");const {base,rail,middle}=cv.portablePetrol;
     const tint=(hex,f)=>"#"+hex.slice(1).match(/../g).map(c=>Math.round(parseInt(c,16)*f+255*(1-f)).toString(16).padStart(2,"0")).join("");
@@ -383,12 +388,13 @@ export function paintAuthoredCv(page,data,cv) {
   }
   if (!cv.personFree&&data.title && cv.docTitle.visible) {
     const title = node("h2","paper-title",data.title);
-    Object.assign(title.style,{fontSize:px(cv.docTitle.sizePx*density*(cv.portableCard?1.22:1)),lineHeight:1.5,
+    Object.assign(title.style,{fontSize:px(cv.docTitle.sizePx*density*(cv.portableCard?1.22:cv.portableCardIdentity?1.16:1)),lineHeight:1.5,
       letterSpacing:cv.portableCard?".12em":".16em",textTransform:"uppercase",fontWeight:cv.docTitle.bold?"700":"400",
       fontStyle:cv.docTitle.italic?"italic":"normal",textDecoration:cv.docTitle.underline?"underline":"none",
-      color:cv.docTitle.color ?? cv.palette.muted,marginBottom:cv.portableCard?mm(2.8*1.22*density):px(cv.docTitle.gapPx*density)});
+      color:cv.docTitle.color ?? cv.palette.muted,marginBottom:cv.portableCard?mm(2.8*1.22*density):cv.portableCardIdentity?mm(2.8*1.16*density):px(cv.docTitle.gapPx*density)});
     if(!cv.explicitDocTitle?.color&&(cv.documentColors?.muted||cv.explicitPaper))title.style.setProperty("color",cv.palette.muted,"important");
     if(cv.portableStudio)Object.assign(title.style,{fontSize:pt(11.6),letterSpacing:".10em"});
+    if(cv.portableStudio2)Object.assign(title.style,{fontSize:pt(9),letterSpacing:".10em"});
     if(cv.portablePetrol)Object.assign(title.style,{fontWeight:"800",letterSpacing:".14em",color:cv.portablePetrol.base});
     applyExplicitTypography(title,cv.explicitDocTitle,cv.fonts);
     styleField(title,"cv.documentTitle",cv.fieldStyles);identity.append(title);
@@ -398,9 +404,9 @@ export function paintAuthoredCv(page,data,cv) {
     Object.assign(name.style,{fontSize:pt(cv.namePt*density),lineHeight:cv.typography?.nameLineHeight??1,letterSpacing:cv.typography?`${cv.typography.nameTrackingEm}em`:"-.025em",color:cv.portableNameInk??"",
       fontWeight:cv.nameStyle?.bold===undefined?String(cv.typography?.nameWeight??760):cv.nameStyle.bold?"700":"400",
       fontStyle:cv.nameStyle?.italic?"italic":"normal",
-      textDecoration:cv.nameStyle?.underline?"underline":"none",marginBottom:mm(data.subtitle?0:(cv.portableCard?8:3.3)*density)});
+      textDecoration:cv.nameStyle?.underline?"underline":"none",marginBottom:mm(data.subtitle?0:(cv.portableCard||cv.portableCardIdentity?8:3.3)*density)});
     if(!cv.nameStyle?.color&&(cv.documentColors?.ink||cv.explicitPaper))name.style.setProperty("color",cv.palette.ink,"important");
-    if(cv.portableStudio)Object.assign(name.style,{fontSize:pt(cv.namePt*.72)});
+    if(cv.portableStudio||cv.portableStudio2)Object.assign(name.style,{fontSize:pt(cv.namePt*.72)});
     if(cv.portablePetrol)Object.assign(name.style,{fontWeight:"820",letterSpacing:"-.03em",marginBottom:0});
     applyExplicitTypography(name,{...cv.nameStyle,sizePt:cv.nameStyle?.fontSizePt},cv.fonts);
     styleField(name,"cv.person.name",cv.fieldStyles);styleFieldRuns(name,data.nameFields??[],cv.fieldStyles);identity.append(name);
