@@ -109,8 +109,12 @@ await field("opacity",80);await waitForPersisted(p,v=>styles(v)[rect].opacity===
  }
  // Unsupported native image opacity must stop only the Word export, not silently drop the image.
  await p.locator('[data-free-choice="'+second+'"]').click();await field("opacity",55);await waitForPersisted(p,v=>styles(v)[second].opacity===.55);
- await p.locator("#editor-download").click();await p.locator("#export-all").click();await p.locator('[data-export-format="docx"]').click();await p.locator("#export-submit").click();
- const warning=p.locator("#export-dialog [role=alert]");await warning.waitFor({state:"visible"});assert.match(await warning.innerText(),/Bilddeckkraft/);
+ await p.locator("#editor-download").click();await p.locator("#export-all").click();await p.locator('[data-export-format="docx"]').click();
+ await p.waitForFunction(()=>document.querySelector("#export-check-items")?.textContent.includes("Bilddeckkraft")&&document.querySelector('[data-export-format="docx"]')?.disabled===true);
+ const checks=p.locator("#export-check-items").locator("xpath=ancestor::details[1]");
+ if(!await checks.evaluate(el=>el.open))await checks.locator(":scope > summary").click();
+ assert.match(await p.locator("#export-check-items").innerText(),/Bilddeckkraft/);
+ assert.equal(await p.locator('[data-export-format="docx"]').isDisabled(),true);
  await p.locator('[data-export-format="pdf"]').click();const partial=p.waitForEvent("download",{timeout:45000});await p.locator("#export-submit").click();await (await partial).saveAs(join(out,"partial-opacity.pdf"));await p.locator("#export-dialog").waitFor({state:"hidden"});
  await field("opacity",100);await waitForPersisted(p,v=>styles(v)[second].opacity===1);state=await savedDossier(p);
  await p.locator("#editor-menu").click();const dl=p.waitForEvent("download");await p.locator("#download").click();const file=await dl,bytes=[];for await(const c of await file.createReadStream())bytes.push(c);

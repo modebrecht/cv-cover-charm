@@ -98,13 +98,21 @@ export function mountFreeElementInspector(root,{scope,getState,getSelected,choos
     if(field.src){const img=node("img","free-image-thumb");img.src=field.src;img.alt="Bildvorschau";content.append(img);}
     const b=node("button","",field.src?"Bild ersetzen":"Bild auswählen");b.type="button";const picker=node("input");picker.type="file";picker.id=part+"image-file";picker.accept="image/jpeg,image/png,image/webp";picker.hidden=true;
     b.addEventListener("click",()=>picker.click());picker.addEventListener("change",async()=>{const f=picker.files?.[0];picker.value="";if(!f)return;try{const src=await readImage(f,block.id);if(src&&getState()?.fields.some(x=>x.id===block.id))action({type:"patch",id:block.id,field:{src}});}catch(e){announce(e.message+" Das bisherige Bild bleibt erhalten.");}});
-    content.append(b,picker);
+    content.append(b,picker);if(field.src){const clear=node("button","design-reset","Bild leeren");clear.type="button";clear.addEventListener("click",()=>patch({}, {src:null}));content.append(clear);}
    }
+  }
+  if(scope==="cover"&&!field&&Object.hasOwn(state.coverLabels??{},block.id)){
+   const content=group("Inhalt"),input=node("input");input.type="text";input.maxLength=120;input.value=state.coverLabels[block.id];
+   const firstLine=block.lines?.[0];input.placeholder=(typeof firstLine==="string"?firstLine:Array.isArray(firstLine)?firstLine.map(x=>x.t??x).join(""):"")||block.label;
+   label(content,"stock-label","Beschriftung",input);
+   input.addEventListener("change",()=>action({type:"cover-label",id:block.id,value:input.value}));
+   const reset=node("button","design-reset","Standard");reset.type="button";reset.disabled=!input.value;
+   reset.addEventListener("click",()=>action({type:"cover-label",id:block.id,value:""}));content.append(reset);
   }
   const geometry=group("Position und Grösse");
   const shape=block.shape,ratio=s.ratio??1,locked=s.lockRatio??(block.kind==="image"||shape==="circle");
   number(geometry,"x","Von links (mm)",s.x,0,210,.5);number(geometry,"y","Von oben (mm)",block.resolvedY??s.y,0,297,.5,v=>patch({y:v,follows:null,above:null,anchorBottom:false}));
-  number(geometry,"w","Breite (mm)",s.w,block.kind==="text"?10:1,210,.5,v=>patch({w:v,...(block.kind!=="text"&&!locked&&shape!=="line"?{ratio:s.w*ratio/v}:{})}));
+  number(geometry,"w","Breite (mm)",s.w,block.kind==="text"?(scope==="cover"?5:10):1,210,.5,v=>patch({w:v,...(block.kind!=="text"&&!locked&&shape!=="line"?{ratio:s.w*ratio/v}:{})}));
   if(shape!=="line"&&block.kind!=="text")number(geometry,"height","Höhe (mm)",s.w*ratio,1,297,.5,v=>patch(locked?{w:v/ratio}:{ratio:v/s.w}));
   if(block.kind==="text")number(geometry,"h","Mindesthöhe (mm)",s.h??0,0,297,.5);
   if(block.kind!=="text"&&shape!=="line")toggle(geometry,"lockRatio","Proportionen sperren",locked);
@@ -112,22 +120,22 @@ export function mountFreeElementInspector(root,{scope,getState,getSelected,choos
   if(block.kind==="text"){
    const text=group("Schrift und Text");
    select(text,"font","Schriftart",s.font,fontChoices);
-   number(text,"size","Schriftgrösse (pt)",s.size,5,60,.5);
+   number(text,"size","Schriftgrösse (pt)",s.size,5,scope==="cover"?72:60,.5);
    toggle(text,"bold","Fett",s.weight>=600,v=>patch({weight:v?700:400}));toggle(text,"italic","Kursiv",s.italic);toggle(text,"underline","Unterstrichen",s.underline);toggle(text,"uppercase","Grossbuchstaben",s.uppercase);
    select(text,"align","Ausrichtung",s.align,[["left","Linksbündig"],["center","Zentriert"],["right","Rechtsbündig"],["justify","Blocksatz"]]);
    select(text,"list","Aufzählung",s.list,[["none","Ohne"],["bullet","•"],["dash","–"],["number","1."]]);
-   number(text,"lineHeight","Zeilenhöhe",s.lineHeight,.8,2.5,.05);number(text,"tracking","Laufweite",s.tracking,-.08,.25,.01);
+   number(text,"lineHeight","Zeilenhöhe",s.lineHeight,.8,2.5,.05);number(text,"tracking","Laufweite",s.tracking,-.08,scope==="cover"?.6:.25,.01);
    color(text,"color","Textfarbe",s.color);color(text,"bg","Hervorhebung",s.bg,true);
    if(s.bg){number(text,"padX","Innenabstand horizontal",s.padX,0,15,.5);number(text,"padY","Innenabstand vertikal",s.padY,0,12,.5);number(text,"bgRadius","Eckenradius (999 = Pille)",s.bgRadius,0,999,1);}
   }
   if(block.kind==="shape"){
    const style=group("Form und Farbe");if(shape!=="line")color(style,"fill","Füllung",s.fill,true);
-   color(style,"color","Linienfarbe",s.color);number(style,"strokeWidth","Linienstärke (mm)",s.strokeWidth??.8,0,5,.1);
+   color(style,"color","Linienfarbe",s.color);number(style,"strokeWidth","Linienstärke (mm)",s.strokeWidth??.8,0,scope==="cover"?6:5,.1);
    if(shape==="rect")number(style,"bgRadius","Eckenradius",s.bgRadius??0,0,40,.5);
    if(shape!=="line"){color(style,"gradFrom","Verlauf Startfarbe",s.gradFrom,true);if(s.gradFrom){color(style,"gradTo","Endfarbe",s.gradTo??s.gradFrom);number(style,"gradStart","Startpunkt (%)",s.gradStart??0,0,100);number(style,"gradEnd","Endpunkt (%)",s.gradEnd??100,0,100);number(style,"gradAngle","Richtung (°)",s.gradAngle??135,0,360,5);const presets=node("div","free-gradient-presets");presets.setAttribute("role","group");presets.setAttribute("aria-label","Voreingestellte Verlaufsrichtung");for(const [angle,icon] of [[0,"↑"],[90,"→"],[135,"↘"],[180,"↓"],[225,"↙"]]){const b=node("button","free-toggle",icon);b.type="button";b.setAttribute("aria-label",angle+"°");b.setAttribute("aria-pressed",String((s.gradAngle??135)===angle));b.addEventListener("click",()=>patch({gradAngle:angle}));presets.append(b);}style.append(presets);}}
   }
   if(block.kind==="image"||block.kind==="photo"||block.kind==="text"){
-   const frame=group("Rahmen");number(frame,"borderWidth","Rahmenstärke (mm)",s.borderWidth??0,0,5,.1);color(frame,"borderColor","Rahmenfarbe",s.borderColor??s.color);
+   const frame=group("Rahmen");number(frame,"borderWidth","Rahmenstärke (mm)",s.borderWidth??0,0,scope==="cover"?6:5,.1);color(frame,"borderColor","Rahmenfarbe",s.borderColor??s.color);
    number(frame,["image","photo"].includes(block.kind)?"radius":"boxRadius","Eckenradius",["image","photo"].includes(block.kind)?s.radius??0:s.boxRadius??0,0,["image","photo"].includes(block.kind)?999:40,.5);
    if(["image","photo"].includes(block.kind)){number(frame,"imgZoom","Zoom",s.imgZoom??1,1,3,.05);number(frame,"imgX","Ausschnitt horizontal (%)",s.imgX??50,0,100,1);number(frame,"imgY","Ausschnitt vertikal (%)",s.imgY??50,0,100,1);}
   }
