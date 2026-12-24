@@ -57,6 +57,35 @@ export function paginateModernCv(page, pageHeight, pageLimit) {
     };
     for (const block of blocks) {
       if(block.dataset.cvStartPage==="2"&&index===0)moveToNext();
+      if(block.dataset.cvMasonry==="true"){
+        // Independent lanes retain ordered complete semantic sections and
+        // continue each lane across pages without pulling an orphan heading.
+        const lanes=[...block.children].map(lane=>({lane,groups:[...lane.children].map(group=>({group,
+          rows:[...group.children].filter(x=>x.classList.contains("paper-row")),
+          heading:group.querySelector(":scope > :is(.paper-label,[data-cv-rubric-row])"),offset:0})),index:0}));
+        while(lanes.some(l=>l.index<l.groups.length)){
+          const fragment=block.cloneNode(false);story.append(fragment);let moved=0;
+          for(const lane of lanes){
+            const column=lane.lane.cloneNode(false);fragment.append(column);
+            while(lane.index<lane.groups.length){
+              const entry=lane.groups[lane.index],group=entry.group.cloneNode(false);column.append(group);
+              if(entry.offset===0&&entry.heading)group.append(entry.heading);
+              let count=0;
+              while(entry.offset<entry.rows.length){
+                const row=entry.rows[entry.offset];group.append(row);
+                if(!fits(story)){row.remove();break;}
+                entry.offset++;count++;moved++;
+              }
+              if(!count)group.remove();
+              if(entry.offset<entry.rows.length)break;
+              lane.index++;
+            }
+          }
+          if(!moved){fragment.remove();if(!story.children.length)throw overflow();}
+          if(lanes.some(l=>l.index<l.groups.length))moveToNext();
+        }
+        continue;
+      }
       if(block.dataset.cvHalfRow==="true"){
         // The two semantic cells advance independently across real A4
         // sheets; do not split a row or leave a heading without its entry.
@@ -129,9 +158,34 @@ export function createA4MeasureFrame() {
   return frame;
 }
 
+// Main's measured packing rule (src/lib/cv-flow-columns.ts): preserve
+// source order within each column and prefer a better contiguous split.
+export function measuredCvColumns(items,height) {
+  const columns=[[],[]],weight=[0,0],sizes=items.map(item=>{
+    const h=height(item);if(!Number.isFinite(h)||h<0)throw Error("Ungültige Rubrikenhöhe");
+    return Math.max(1,h);
+  });
+  for(const [i,item] of items.entries()){
+    const target=weight[0]<=weight[1]?0:1;columns[target].push(item);weight[target]+=sizes[i];
+  }
+  const total=weight[0]+weight[1],greedy=Math.max(...weight);let left=0,best=greedy,split=0;
+  for(let i=1;i<items.length;i++){left+=sizes[i-1];const h=Math.max(left,total-left);if(h<best){best=h;split=i;}}
+  return greedy-best>=.5?[items.slice(0,split),items.slice(split)]:columns;
+}
+function balanceMasonry(frame){
+  for(const row of frame.querySelectorAll('[data-cv-masonry]:not([data-cv-masonry-balanced])')){
+    const lanes=[...row.children],page=row.closest('[data-document="cv"]'),scale=210/page.getBoundingClientRect().width;
+    if(lanes.length!==2||!Number.isFinite(scale))continue;
+    const groups=lanes.flatMap(l=>[...l.children]).sort((a,b)=>Number(a.dataset.cvMasonryOrder)-Number(b.dataset.cvMasonryOrder));
+    const columns=measuredCvColumns(groups,g=>g.getBoundingClientRect().height);
+    columns.forEach((groups,i)=>lanes[i].replaceChildren(...groups));
+    row.dataset.cvMasonryBalanced="true";
+  }
+}
 export async function settleA4Frame(frame) {
   await Promise.all([...frame.querySelectorAll("img")].map(image=>image.decode()));
   await document.fonts.ready;
+  balanceMasonry(frame);
   const width=Math.round(frame.getBoundingClientRect().width);
   return {width,a4Height:Math.ceil(width*297/210)};
 }
@@ -181,8 +235,9 @@ export async function paginateVisibleModernCv(cv) {
     positionStudioCvRail(clone,studioRail);
     positionStudioCvRail(cv,studioRail);
     if (Math.ceil(clone.getBoundingClientRect().height)<=a4Height && !hasExplicitCvPageBreak(clone)) {
-      cv.dataset.cvPagination="ready";
-      cv.dataset.cvPage="1";
+      const ready=clone.querySelector("[data-cv-masonry]")?clone:cv;
+      ready.dataset.cvPagination="ready";ready.dataset.cvPage="1";
+      if(ready!==cv)cv.replaceWith(ready);
       return;
     }
     const pages=paginateModernCv(clone,a4Height,CV_PAGE_LIMIT);

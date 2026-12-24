@@ -585,3 +585,9 @@ footer { color: #455569 }
 .cv-authored-half-row .paper-row {min-width:0;overflow-wrap:anywhere}
 
 .cv-authored-half-row .paper-label {max-width:100%;box-sizing:border-box}
+
+.cv-authored-masonry-lane {display:flex;flex-direction:column;min-width:0}
+.cv-authored-masonry-lane > .paper-rubric {min-width:0;max-width:100%;overflow-wrap:anywhere}
+/* The stock Kolumne rhythm uses a negative inter-rubric margin. Independent
+   measured masonry lanes must not overlap their actual section rectangles. */
+.paper-kolumne-stock .cv-authored-masonry-lane > .paper-rubric {margin-bottom:0}

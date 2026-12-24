@@ -1733,3 +1733,16 @@ werden vor dem Download angezeigt. Keine Konvertierung in ein Bild.
 Masonry, freie Rubrikpositionierung und die Sidebar-Rubrikbreiten gehören
 weiterhin zum offenen Layout-Auftrag #280. Prüfergebnisse und verbleibende
 individuelle Abweichungen: [Halbbreite Rubriken](qa/standalone-cv-half-rows-2026-12-24.md).
+
+### Kompakte unabhängige CV-Spalten (Masonry)
+
+Classic-Halbrubriken haben zusätzlich «Kompakte Spalten». Die normale
+Zweierzeile bleibt Standard. Aufeinanderfolgende kompakte Halbrubriken auf
+derselben zugewiesenen Seite werden anhand ihrer tatsächlichen A4-Höhen mit
+Main's Greedy-/Split-Regel auf zwei unabhängige Spalten verteilt. Beide Spalten
+werden unabhängig über echte Folgeseiten weitergeführt. Kein manueller
+Absolutpositionsmodus, keine Veränderung der gespeicherten Texte, Seitenwahl
+oder inaktiven Packungseinstellung. Word-Dateien enthalten native editierbare
+Zellen und die gemessene Rubrik-/Zeilenreihenfolge jeder Seite.
+
+[Abnahme kompakter Spalten](qa/standalone-cv-masonry-2026-12-24.md).

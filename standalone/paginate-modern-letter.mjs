@@ -288,7 +288,7 @@ export async function measureContactHeaders(preview) {
         if(!el)return null;
         const r=el.getBoundingClientRect(),c=getComputedStyle(el),left=(r.x-b.x)*k;
         return {left,right:210-left-r.width*k,top:(r.y-b.y+parseFloat(c.paddingTop))*k,bottom:parseFloat(c.paddingBottom)*k,
-          rubrics:[...el.querySelectorAll(":scope > [data-cv-section], :scope > [data-cv-half-row] > [data-cv-section]")].map(group=>{
+          rubrics:[...el.querySelectorAll(":scope > [data-cv-section], :scope > [data-cv-half-row] > [data-cv-section], :scope > [data-cv-half-row] > [data-cv-masonry-lane] > [data-cv-section]")].map(group=>{
             const box=group.getBoundingClientRect(),pair=group.closest("[data-cv-half-row]"),rows=[...group.querySelectorAll(":scope > .paper-row")];
             const fields=row=>[...row.querySelectorAll("[data-dossier-field-id]")].filter(e=>e.textContent.trim()).map(e=>{
               const c=getComputedStyle(e),f=e.getBoundingClientRect(),text=e.textContent;
@@ -306,7 +306,7 @@ export async function measureContactHeaders(preview) {
             });
             const heading=group.querySelector(":scope > :is(.paper-label,[data-cv-rubric-row])");
             const headingLead=heading?(heading.getBoundingClientRect().y-box.y)*k:undefined;
-            return {key:group.dataset.cvSection,headingLead,half:!!pair,lane:pair?Number(group.style.gridColumn):undefined,pair:pair?[...el.children].indexOf(pair):undefined,
+            return {key:group.dataset.cvSection,headingLead,half:!!pair,masonry:!!pair?.dataset.cvMasonry,lane:pair?Number(group.parentElement?.dataset.cvMasonryLane??group.style.gridColumn):undefined,pair:pair?[...el.children].indexOf(pair):undefined,
               x:(box.x-b.x)*k,y:(box.y-b.y)*k,w:box.width*k,h:box.height*k,
               rows:rows.map((row,i)=>{const v=row.getBoundingClientRect(),next=rows[i+1]?.getBoundingClientRect();
                 return {index:Number(row.dataset.cvRowIndex),title:row.querySelector('[data-cv-entry="title"]')?.textContent??row.textContent??"",

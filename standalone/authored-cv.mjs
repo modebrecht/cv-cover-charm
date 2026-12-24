@@ -634,7 +634,7 @@ export function paintClassicCv(page,data,cv) {
   }
   header.append(identity);
   story.append(header);
-  let pair=null,pairPage=1;
+  let pair=null,pairPage=1,pairMode="rows",sequence=0;
   for (const section of data.sections) {
     const group=cvGroup(section.label,section.rows,section.key,section.datedRows,cv,false,section.width!=="half"&&section.sideBySide,section.fieldIds);
     if(section.startPage===2)group.dataset.cvStartPage="2";
@@ -645,8 +645,13 @@ export function paintClassicCv(page,data,cv) {
     }
     for (const row of group.querySelectorAll(".paper-row")) row.style.marginLeft=mm(cv.rubric.contentIndentMm);
     if(section.width==="half"){
-      if(!pair||pair.children.length===2||pairPage!==section.startPage){
-        pair=node("div","cv-authored-half-row");pair.dataset.cvHalfRow="true";pairPage=section.startPage;
+      const mode=section.packing==="masonry"?"masonry":"rows";
+      if(!pair||pairMode!==mode||(mode==="rows"&&pair.children.length===2)||pairPage!==section.startPage){
+        pair=node("div","cv-authored-half-row");pair.dataset.cvHalfRow="true";pairPage=section.startPage;pairMode=mode;
+        if(mode==="masonry"){
+          pair.dataset.cvMasonry="true";
+          for(const i of [1,2]){const lane=node("div","cv-authored-masonry-lane");lane.dataset.cvMasonryLane=String(i);pair.append(lane);}
+        }
         if(pairPage===2)pair.dataset.cvStartPage="2";story.append(pair);
       }
       delete group.dataset.cvStartPage;group.dataset.cvSectionWidth="half";
@@ -655,7 +660,11 @@ export function paintClassicCv(page,data,cv) {
       // Main uses a 20 mm date/language rail for half-width rubrics.
       for(const row of group.querySelectorAll(".cv-authored-dated,.citrus-cv-language"))
         row.style.gridTemplateColumns=mm(20)+" minmax(0,1fr)";
-      group.style.gridColumn=String(pair.children.length+1);pair.append(group);
+      if(mode==="masonry"){
+        group.dataset.cvMasonryOrder=String(sequence++);
+        const lanes=[...pair.children],weight=lane=>lane.querySelectorAll(".paper-row").length+lane.children.length;
+        (weight(lanes[0])<=weight(lanes[1])?lanes[0]:lanes[1]).append(group);
+      }else{group.style.gridColumn=String(pair.children.length+1);pair.append(group);}
     }else{pair=null;story.append(group);}
   }
   page.append(story);

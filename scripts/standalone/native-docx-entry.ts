@@ -884,7 +884,7 @@ type LetterRoleWitness={region:{x:number;y:number;w:number;h:number;bottomMm?:nu
 type ContactHeaderBox={x:number;y:number;w:number;h:number;fontSizePt:number;lineHeightPt:number;text:string;rows:string[]};
 type CvHalfField={id:string;text:string;x:number;y:number;w:number;h:number;pt:number;lh:number;starts:number[];widths:number[]};
 type CvMeasuredRow={index:number;title:string;x:number;y:number;w:number;h:number;pitch:number;fields?:CvHalfField[]};
-type CvMeasuredRubric={key:string;headingLead?:number;half:boolean;lane?:number;pair?:number;x:number;y:number;w:number;h:number;rows:CvMeasuredRow[]};
+type CvMeasuredRubric={key:string;headingLead?:number;half:boolean;masonry?:boolean;lane?:number;pair?:number;x:number;y:number;w:number;h:number;rows:CvMeasuredRow[]};
 type CvMeasuredStory={left:number;right:number;top:number;bottom:number;rubrics:CvMeasuredRubric[]};
 type CvMeasuredFlow={main:CvMeasuredStory|null;side:CvMeasuredStory|null}[];
 type ScaledCitrusField={id:string;text:string;x:number;y:number;w:number;h:number;pt:number;lh:number;bold:boolean;italic:boolean;underline:boolean;color:string;caps:boolean;trackingPt:number;before:number;after:number;lines:number};
@@ -1268,7 +1268,7 @@ function projectMeasuredHalfRows(part:DocumentPart,flow:CvMeasuredFlow,keys:Set<
     const ends=[0,...starts,run.text.length];
     run.text=ends.slice(0,-1).map((v,j)=>run.text.slice(v,ends[j+1]).trim()).join("\n");
   };
-  const preserveMeasuredWrap=(p:Paragraph,f:CvHalfField)=>{
+  const preserveMeasuredWrap=(p:Paragraph,f:CvHalfField,available?:number)=>{
     if(p.runs.length!==1)return;
     const run=p.runs[0],style=run.style;
     const ctx=document.createElement("canvas").getContext("2d");
@@ -1280,7 +1280,7 @@ function projectMeasuredHalfRows(part:DocumentPart,flow:CvMeasuredFlow,keys:Set<
     // Keep the same point size, and only compensate a witnessed near-fit
     // within the existing native horizontal-scale safety bounds.
     const actual=Math.max(...lengths,...f.widths.map(v=>v*rounded/f.pt));
-    const scale=Math.floor(100*(f.w-.45)/actual);
+    const scale=Math.floor(100*((available??f.w)-.45)/actual);
     if(scale>=90&&scale<100&&run.text.split("\n").length===Math.max(1,f.starts.length))
       run.style={...style,horizontalScalePct:Math.min(style.horizontalScalePct??100,scale)};
   };
@@ -1301,9 +1301,12 @@ function projectMeasuredHalfRows(part:DocumentPart,flow:CvMeasuredFlow,keys:Set<
           p.exactLineHeightPt=f.lh;delete p.minimumLineHeightPt;
           p.beforeMm=0;p.afterMm=Math.max(0,r.pitch-f.h);
           p.listIndentMm=Math.max(0,f.x-r.x);delete p.tabStopsMm;
+          if(p.runs.length===1)p.runs[0].style={...p.runs[0].style,sizePt:f.pt};
           softWrap(p,f);
+          preserveMeasuredWrap(p,f);
         }
       }
+      const nativeAvailable=new Map<string,number>();
       if(child.kind==="entry"){
         for(const table of walkBlocks([child]))if(table.kind==="table"&&/\.(dateRail|languageRow)$/.test(table.id)&&table.rows.length===1){
           const isLanguage=table.id.endsWith(".languageRow");
@@ -1313,8 +1316,23 @@ function projectMeasuredHalfRows(part:DocumentPart,flow:CvMeasuredFlow,keys:Set<
             if(cols?.length===2){
               const bodyCell=table.rows[0].cells[1],first=walkBlocks(bodyCell).find((b):b is Paragraph=>b.kind==="paragraph");
               const pad=table.decoration?.paddingXMm??0,indent=first?.indentMm??0;
-              const left=body.x-date.x-indent-pad*2;
-              if(left>=10&&left<r.w-15)table.columnWidthsMm=[left,null];
+              let left=body.x-date.x-indent-pad*2;
+              if(left>=10&&left<r.w-15){
+                // The two native cells together own the authored rail+gap.
+                // When a witnessed one-line language label is close to its
+                // boundary, use up to 1.5 mm of the available gutter without
+                // moving the actual level column. No font-size reduction.
+                if(isLanguage&&date.starts.length===1&&date.text.length>=8&&first&&indent>.75){
+                  const grow=Math.min(1.5,indent-.75);
+                  left+=grow;first.indentMm=indent-grow;
+                }
+                table.columnWidthsMm=[left,null];
+                // The native label cell owns part of the actual inter-rail
+                // gap. Use its real available width when compensating font
+                // rounding, not the narrower CSS label element alone.
+                for(const p of walkBlocks(table.rows[0].cells[0]))if(isLanguage&&p.kind==="paragraph")
+                  nativeAvailable.set(p.id,left-2*pad-(p.indentMm??0)-(p.rightIndentMm??0));
+              }
             }
           }
         }
@@ -1325,7 +1343,7 @@ function projectMeasuredHalfRows(part:DocumentPart,flow:CvMeasuredFlow,keys:Set<
         p.exactLineHeightPt=f.lh;delete p.minimumLineHeightPt;
         const run=p.runs[0];run.style={...run.style,sizePt:f.pt};
         softWrap(p,f);
-        preserveMeasuredWrap(p,f);
+        preserveMeasuredWrap(p,f,nativeAvailable.get(p.id));
         // Native paragraph still owns original field text. Measured spacing
         // between role lines is represented as paragraph leading, not blank rows.
         const next=r.fields.find(v=>v.y>f.y+.2&&Math.abs(v.x-f.x)<2);
@@ -1358,7 +1376,7 @@ function projectMeasuredHalfRows(part:DocumentPart,flow:CvMeasuredFlow,keys:Set<
           // A real page break needs a native structural paragraph after the
           // table. Reserve at most 1.5 mm from existing inter-row whitespace
           // only where the measured fragment reaches the physical boundary.
-          if(template==="modern"&&i<n-1&&lane.y+lane.h>297-story.bottom-2){
+          if(["modern","edge","gallery","terracotta"].includes(template)&&i<n-1&&lane.y+lane.h>297-story.bottom-2){
             const paragraphs=walkBlocks(children as DocBlock[]).filter((b):b is Paragraph=>b.kind==="paragraph"&&b.afterMm>0);
             const sum=paragraphs.reduce((a,p)=>a+p.afterMm,0);
             const reserve=Math.min(1.5,sum);
@@ -1370,10 +1388,20 @@ function projectMeasuredHalfRows(part:DocumentPart,flow:CvMeasuredFlow,keys:Set<
             // Reuse the opening lane's reviewed lead when the DOM corroborates
             // the same heading start. Studio 2's narrow asymmetric track uses
             // its actual authored lead instead of the full-width optical lead.
-            const lead=r.key==="custom:familie"&&template==="studio2"?(firstLead??before):
+            const priorInLane=story.rubrics.some(v=>v!==lane&&v.pair===lane.pair&&v.lane===lane.lane&&v.y<lane.y-.1);
+            let lead=lane.masonry&&priorInLane?(["glow","neon"].includes(template)?lane.headingLead!:Math.min(before,lane.headingLead!)):r.key==="custom:familie"&&template==="studio2"?(firstLead??before):
               r.key==="custom:familie"&&template==="modern"?Math.max(0,(firstLead??before)-.95):
               template==="studio2"?lane.headingLead!:
               lane.key!==r.key&&firstLead!==undefined&&Math.abs((r.headingLead??0)-lane.headingLead!)<.1?firstLead:before;
+            if(lane.masonry&&priorInLane&&["glow","neon"].includes(template)){
+              // Native adjacent paragraphs collapse the preceding list's
+              // after-space into the next heading's before-space. These
+              // two authored layouts retain that spacing inside a lane.
+              const previous=story.rubrics.filter(v=>v.pair===lane.pair&&v.lane===lane.lane&&v.y<lane.y-.1).sort((a,b)=>b.y-a.y)[0];
+              const tailRow=previous?.rows.at(-1),tailBlock=tailRow&&rowMap.get(previous.key)?.get(tailRow.index);
+              const tail=tailBlock&&walkBlocks([tailBlock]).filter((b):b is Paragraph=>b.kind==="paragraph").at(-1);
+              if(tail?.list)lead+=Math.min(1.5,Math.max(0,tail.afterMm));
+            }
             src.heading.beforeMm=lead;
             if(src.heading.measuredInlineRule)src.heading.measuredInlineRule.yMm=Math.max(0,src.heading.measuredInlineRule.yMm+lead-before);
           }
@@ -1402,6 +1430,24 @@ function projectMeasuredHalfRows(part:DocumentPart,flow:CvMeasuredFlow,keys:Set<
     if(signature([src]))return fail();
   }
   if(pages.some(p=>!p.length)||original!==signature(pages.flat()))return fail();
+  // Native stock long-CV footer reserve may be larger than the actual
+  // A4 story bottom. When the first masonry fragment demonstrably occupies
+  // that reserved region, keep the real measured padding rather than let
+  // Word relocate the complete editable table to another sheet.
+  if(n>1&&flow[0].main!.rubrics.some(r=>r.masonry)){
+    const first=flow[0].main!,end=Math.max(...first.rubrics.map(r=>r.y+r.h));
+    if(Number.isFinite(first.bottom)&&first.bottom>=1&&end>297-part.page.margins.bottom+.1&&
+      end<=297-first.bottom+.5&&first.bottom<part.page.margins.bottom)
+      part.page.margins.bottom=first.bottom;
+    // Writer also reserves the footer distance even for an empty native
+    // footer story. An empty footer has no semantic/paint ownership to
+    // move, so keep its anchor inside the measured page padding.
+    const emptyFooter=[...part.footer,...(part.firstFooter??[])].every(p=>p.runs.every(r=>!r.text.trim()))&&
+      !part.footerFrames?.length&&!part.footerShapes?.length;
+    const measuredBottom=Math.min(...flow.map(p=>p.main!.bottom));
+    if(emptyFooter&&measuredBottom>=1&&part.page.footerDistanceMm>measuredBottom-1)
+      part.page.footerDistanceMm=Math.max(0,measuredBottom-1);
+  }
   part.blocks=pages.flatMap((b,i)=>i?[{kind:"page-break" as const,id:"cv.margin.page."+(i+1),pageBreakBefore:true,
     continuationMargin:{leftMm:flow[i].main!.left,rightMm:flow[i].main!.right,topMm:flow[i].main!.top,bottomMm:flow[i].main!.bottom}},...b]:b);
   delete part.layout.pagination;
@@ -1437,10 +1483,10 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   }
   // Keep the reviewed native stock body geometry for ordinary half-row
   // stories, then apply actual paired widths to semantic sections late.
-  const originalHalfLayouts=Object.entries((project.cv as any)?.data?.sectionLayouts??{}).filter(([key,v]:any)=>key!=="person"&&v?.width==="half"&&v.positioning!=="free"&&v.packing!=="masonry");
+  const originalHalfLayouts=Object.entries((project.cv as any)?.data?.sectionLayouts??{}).filter(([key,v]:any)=>key!=="person"&&v?.width==="half"&&v.positioning!=="free");
   if(originalHalfLayouts.length&&contactHeaderWitness?.cvRubricRules){
     const data={...(project.cv as any).data},sectionLayouts={...data.sectionLayouts};
-    for(const [key,v] of originalHalfLayouts)sectionLayouts[key]={...(v as any),width:"full"};
+    for(const [key,v] of originalHalfLayouts)sectionLayouts[key]={...(v as any),width:"full",packing:"rows"};
     data.sectionLayouts=sectionLayouts;
     // Main keeps reference cards stacked inside a half-width rubric.
     // Preserve the saved toggle for when the user returns to full width.
@@ -6224,7 +6270,7 @@ function classicFlowSupported(cv:SavedCv,state?:PortableCvState) {
   return (state?.layout ?? "classic")==="classic" &&
     cvSectionOrder(cv.data).every(key=>{
       const sec=cvSectionLayout(cv.data,key);
-      return (key!=="person"||sec.page===1) && sec.positioning==="flow" && (sec.width==="full"||key!=="person"&&sec.width==="half") && sec.packing==="rows";
+      return (key!=="person"||sec.page===1) && sec.positioning==="flow" && (sec.width==="full"||key!=="person"&&sec.width==="half");
     });
 }
 

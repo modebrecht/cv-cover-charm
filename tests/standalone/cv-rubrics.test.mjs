@@ -65,3 +65,17 @@ test("half-width rows survive serialization and page changes without touching ot
  const free=structuredClone(p);free.cv.data.sectionLayouts.hobbys={page:2,width:"half",positioning:"free"};
  assert.throws(()=>editCvRubric(free,"hobbys",{type:"width",value:"full"}),/individuelle Position/);
 });
+test("compact packing retains independent width, page and edits",()=>{
+ let p=createBlankModernProject();p.cv.data.hobbys=["Wandern"];
+ p=editCvRubric(p,"hobbys",{type:"width",value:"half"});
+ p=editCvRubric(p,"hobbys",{type:"packing",value:"masonry"});
+ p=editCvRubric(p,"hobbys",{type:"page",value:2});
+ p=parseProject(serializeProject(p));
+ assert.equal(p.cv.data.sectionLayouts.hobbys.packing,"masonry");assert.equal(p.cv.data.sectionLayouts.hobbys.page,2);
+ assert.deepEqual(p.cv.data.hobbys,["Wandern"]);
+ p=editCvRubric(p,"hobbys",{type:"width",value:"full"});
+ assert.equal(p.cv.data.sectionLayouts.hobbys.packing,"masonry");assert.equal(p.cv.data.sectionLayouts.hobbys.width,"full");
+ p=editCvRubric(p,"hobbys",{type:"width",value:"half"});
+ p=editCvRubric(p,"hobbys",{type:"packing",value:"rows"});
+ assert.equal(p.cv.data.sectionLayouts.hobbys.packing,"rows");
+});
