@@ -106,7 +106,11 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
       if(onFreeElementSelect)for(const box of copy.querySelectorAll("[data-free-element]")){
         box.classList.add("free-preview-element");box.tabIndex=0;box.setAttribute("role","button");box.setAttribute("aria-label",box.dataset.stockElement?"Vorlagenelement verschieben":"Eigenes Element verschieben");
         if(box.dataset.freeKind==="image"){
-          const clip=document.createElement("div");clip.className="free-preview-clip";clip.append(...box.childNodes);box.append(clip);box.style.overflow="visible";
+          const clip=document.createElement("div");clip.className="free-preview-clip";
+          // The renderer centres initials when a portrait is not supplied.
+          // Preserve that alignment inside the editor-only crop wrapper.
+          if(box.style.display==="grid"){clip.style.display="grid";clip.style.placeItems=box.style.placeItems||"center";}
+          clip.append(...box.childNodes);box.append(clip);box.style.overflow="visible";
         }
         if(box.dataset.freeElement===freeSelected[part]){box.dataset.freeSelected="true";
           const handle=document.createElement("button");handle.type="button";handle.className="free-element-resize";handle.setAttribute("aria-label","Element skalieren");box.append(handle);}
