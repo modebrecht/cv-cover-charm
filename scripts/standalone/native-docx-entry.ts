@@ -1509,7 +1509,7 @@ function prepareMeasuredSidebarPersonFree(part:DocumentPart,flow:CvMeasuredFlow)
 /** A custom sidebar can contain different semantic rubrics from the
  * default. Align actual measured plain rail paragraphs, not template-specific
  * guesses about headers, bullets and reference spacing. */
-function projectMeasuredCustomSidebar(part:DocumentPart,flow:CvMeasuredFlow,keepRule=false,portableMeasured=false,portableCard=false,portableReference=false,portableHalfPrefix=false,portableDateWidthCorrection=false,portableMainHalfInkOverhang=false){
+function projectMeasuredCustomSidebar(part:DocumentPart,flow:CvMeasuredFlow,keepRule=false,portableMeasured=false,portableCard=false,portableReference=false,portableHalfPrefix=false,portableDateWidthCorrection=false,portableMainHalfInkOverhang=false,portableNarrowDateTrack=false){
   if(part.layout.mode!=="sidebar"||!flow.length)return false;
   const tables=part.blocks.filter((b):b is Extract<DocBlock,{kind:"table"}>=>b.kind==="table"&&/^cv\.sidebar(?:\.continuation|\.margin\.\d+)?$/.test(b.id));
   const half=flow.some(p=>[p.main,p.side].some(story=>story?.rubrics.some(r=>r.half)));
@@ -1650,7 +1650,8 @@ function projectMeasuredCustomSidebar(part:DocumentPart,flow:CvMeasuredFlow,keep
               // source line width, allowing at most 4% glyph-width correction.
               const rounded=Math.round(run.style.sizePt*2)/2;
               const natural=Math.max(...f.widths)*rounded/f.pt;
-              const widthScale=Math.floor(100*(f.w-.15)/natural);
+              const cap=portableNarrowDateTrack&&story===flow[page].main&&a&&b&&c===row.rows[0].cells[1]&&f.widths.length===1?Math.min(f.w,r.w-(b.x-a.x))-.65:f.w-.15;
+              const widthScale=Math.floor(100*cap/natural);
               if(widthScale>=96&&widthScale<100)run.style={...run.style,horizontalScalePct:widthScale};
             }
           }
@@ -2645,7 +2646,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   let coverMetrics=await measureSupportedNativeCover(source.cover);
   const compactModernSidebar=sharedSidebar && letter?.design.template==="modern" && letter.geometry.effectiveHeaderMode==="compact" && !source.letter.design.freeElements?.items.length;
   const nativeOptions={
-    ...(sharedSidebar ? {cvSidebarComposition:"shared-body-stories" as const,...(authored?.portableStudio?{cvSidebarStandaloneGeometry:[authored.geometry,authored.continuationGeometry] as const}:{}),...(explicitSidebarPages?{cvExplicitPageStarts:true as const}:{})} : {}),
+    ...(sharedSidebar ? {cvSidebarComposition:"shared-body-stories" as const,...((authored?.portableStudio||authored?.portableLedger)?{cvSidebarStandaloneGeometry:[authored.geometry,authored.continuationGeometry] as const}:{}),...(explicitSidebarPages?{cvExplicitPageStarts:true as const}:{})} : {}),
     ...(alignNativeCv && authored?.photo.position==="sidebar" ? {cvPhotoComposition:"ordinary-picture" as const} : {}),
     ...(sharedLetter ? {letterFlowComposition:"source-lines-with-recipient-guard" as const} : {}),
   };
@@ -2958,7 +2959,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
           cvContentComposition:"reading-rows" as const,
           compactCvReadingBoundaries:true,
         } : {}),
-        ...(sharedSidebar ? {cvSidebarComposition:"shared-body-stories" as const,...(authored?.portableStudio?{cvSidebarStandaloneGeometry:[authored.geometry,authored.continuationGeometry] as const}:{}),...(explicitSidebarPages?{cvExplicitPageStarts:true as const}:{})} : {}),
+        ...(sharedSidebar ? {cvSidebarComposition:"shared-body-stories" as const,...((authored?.portableStudio||authored?.portableLedger)?{cvSidebarStandaloneGeometry:[authored.geometry,authored.continuationGeometry] as const}:{}),...(explicitSidebarPages?{cvExplicitPageStarts:true as const}:{})} : {}),
         ...(alignNativeCv && authored?.photo.position==="sidebar" ? {cvPhotoComposition:"ordinary-picture" as const} : {}),
       });
       const {exportPart: _selectedOnly,...base}=cover??nativeLetter;
@@ -6257,7 +6258,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   // by the first native body row, while the editable contact already has
   // the correct independent reserve. Anchor the picture to its actual A4
   // rectangle instead of incorrectly inheriting the main story's origin.
-  if(authored?.template&&["edge","glow","violetPulse","citrus","sonne","freundlich","edelDark","edel","welle","pastell","klassisch","monoLuxe","terracotta","colorful","studio3","cove","prism"].includes(authored.template)&&authored.photo.position==="sidebar"&&(!part||part==="cv")&&contactHeaderWitness?.cvPhoto){
+  if(authored?.template&&["edge","glow","violetPulse","citrus","sonne","freundlich","edelDark","edel","welle","pastell","klassisch","monoLuxe","terracotta","colorful","studio3","cove","prism","ledger"].includes(authored.template)&&authored.photo.position==="sidebar"&&(!part||part==="cv")&&contactHeaderWitness?.cvPhoto){
     const witness=contactHeaderWitness.cvPhoto;
     const image=walkBlocks(model.cv.blocks).find((b):b is ImageBlock=>b.kind==="image"&&b.id==="cv.person.photo"&&b.nativeOwner==="page-picture");
     const rail=authored.geometry.rail,border=image?.frame?.borderWidthMm??0;
@@ -6272,7 +6273,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     }
   }
   const customSidebar=hasCustomSidebarLayout(project)||measuredSidebarHalf||!!measuredSidebarFree||!!measuredPersonFree||!!(authored?.template&&model.cv.layout.mode==="sidebar");
-  if(customSidebar&&(explicitRule==null||measuredSidebarHalf)&&(!part||part==="cv")&&contactHeaderWitness?.cvFlow?.length)projectMeasuredCustomSidebar(model.cv,contactHeaderWitness.cvFlow,explicitRule!=null,["aurora","citrus","sonne","freundlich","edelDark","edel","welle","pastell","klassisch","monoLuxe","terracotta","colorful","studio3","cove","prism"].includes(authored?.template??""),!!authored?.portableCard,["klassisch","studio3"].includes(authored?.template??""),["freundlich","edelDark","edel","welle","pastell","klassisch","monoLuxe","terracotta","colorful","studio3","cove","prism"].includes(authored?.template??""),authored?.template==="monoLuxe",["cove","prism"].includes(authored?.template??""));
+  if(customSidebar&&(explicitRule==null||measuredSidebarHalf)&&(!part||part==="cv")&&contactHeaderWitness?.cvFlow?.length)projectMeasuredCustomSidebar(model.cv,contactHeaderWitness.cvFlow,explicitRule!=null,["aurora","citrus","sonne","freundlich","edelDark","edel","welle","pastell","klassisch","monoLuxe","terracotta","colorful","studio3","cove","prism","ledger"].includes(authored?.template??""),!!authored?.portableCard,["klassisch","studio3"].includes(authored?.template??""),["freundlich","edelDark","edel","welle","pastell","klassisch","monoLuxe","terracotta","colorful","studio3","cove","prism","ledger"].includes(authored?.template??""),authored?.template==="monoLuxe",["cove","prism","ledger"].includes(authored?.template??""),authored?.template==="ledger");
   if((authored?.portablePetrol||authored?.portableStudio)&&model.cv.layout.mode==="sidebar"&&(!part||part==="cv")&&contactHeaderWitness?.cvFlow?.[0]?.identity){
     const pg=contactHeaderWitness.cvFlow[0],box=pg.identity!,main=pg.main,colors=authored.portablePetrol;
     const i=model.cv.layout.side==="right"?0:2;
@@ -6680,7 +6681,7 @@ export function modernAuthoredCover(raw: unknown) {
 export function modernAuthoredCv(project: Parameters<typeof modernSidebarProbeSnapshot>[0] | null) {
   if (!project) return null;
   const cv = cvPdfDocumentFromSaved(project.cv);
-  if (!cv||!["modern","brief","aurora","citrus","human","serioes","edge","glow","violetPulse","sonne","freundlich","edelDark","edel","welle","pastell","klassisch","monoLuxe","terracotta","colorful","studio3","cove","prism"].includes(cv.design.template)) return null;
+  if (!cv||!["modern","brief","aurora","citrus","human","serioes","edge","glow","violetPulse","sonne","freundlich","edelDark","edel","welle","pastell","klassisch","monoLuxe","terracotta","colorful","studio3","cove","prism","ledger"].includes(cv.design.template)) return null;
   const template=cv.design.template;
   const state = (project.cv as {portableState?:PortableCvState}).portableState;
   const layout = state?.layout ?? defaultCvLayoutForTemplate(template);
@@ -6706,7 +6707,7 @@ export function modernAuthoredCv(project: Parameters<typeof modernSidebarProbeSn
   const shape = normalizeDossierPhotoStyle(state?.photoStyle);
   const sidebar = sidebarPlan(cv.data);
   const palette = resolveCvPalette(design);
-  const tint = ["cove","prism"].includes(template)&&design.bgOpacity===.25?0:cvVisualPolicy(template,"modern",design.bgOpacity).sidebarTint;
+  const tint = ["cove","prism","ledger"].includes(template)&&design.bgOpacity===.25?0:cvVisualPolicy(template,"modern",design.bgOpacity).sidebarTint;
   const area = template==="terracotta" ? (cv.design.colors.primary || cv.design.colors.accent || "#1b1b1b") : design.colors.primary || design.colors.accent || palette.accent;
   const railColors = frame.id === "column" ? onColorRoles(area,design.colors.accent) :
     {...palette,bg:palette.paper};
@@ -6779,6 +6780,14 @@ export function modernAuthoredCv(project: Parameters<typeof modernSidebarProbeSn
         result.mainText.topMm=25+h+(contactMode?8:0);
       }
     }
+    if(template==="ledger"&&!savedMargins.cv){
+      const next=46;
+      result.rail.widthMm=next;result.rail.leftMm=mirrored?210-next:0;
+      result.sideText.leftMm=mirrored?172:8;result.sideText.widthMm=30.5;result.rail.padding.left=8;result.rail.padding.right=7.5;
+      result.mainText.leftMm=mirrored?20:54;result.mainText.widthMm=136;
+      result.mainText.bottomMm=Math.max(8,result.mainText.bottomMm);Object.assign(result.mainText,{bottom:result.mainText.bottomMm});
+      if(!index){const contactMode=effectiveDossierHeaderModeForOptions(chrome,index)==="contact";result.sideText.topMm=sidebarPhoto?(contactMode?38:30):(contactMode?35:27.5);result.rail.padding.top=result.sideText.topMm-result.rail.topMm;}
+    }
     if(["cove","prism"].includes(template)){result.mainText.bottomMm=Math.max(8,result.mainText.bottomMm);Object.assign(result.mainText,{bottom:result.mainText.bottomMm});}
     if(portableCitrus){result.mainText.bottomMm=Math.max(15,result.mainText.bottomMm);Object.assign(result.mainText,{bottom:result.mainText.bottomMm});}
     if(["aurora","sonne","freundlich","klassisch","colorful"].includes(template)){
@@ -6801,7 +6810,7 @@ export function modernAuthoredCv(project: Parameters<typeof modernSidebarProbeSn
     return result;
   };
   return {
-    ...(template!=="modern"?{template,layout,mainDensity:density,typography,portableCard,portableStudio:template==="studio3",portablePetrol:template==="colorful"?{base:cv.design.colors.primary??"#111111",rail:cv.design.colors.secondary??"#111111",middle:cv.design.colors.tertiary??"#111111"}:undefined,sideHobbyGapMm:template==="terracotta"?0:2.6,portableGeneric:!["brief","aurora","citrus"].includes(template)}:{}),geometry:pageGeometry(0),continuationGeometry:pageGeometry(1),fieldStyles:standaloneFieldStyles(project,"cv"),...cvContactIdentity(bodyPerson,p,design),
+    ...(template!=="modern"?{template,layout,mainDensity:density,typography,portableCard,portableStudio:template==="studio3",portableLedger:template==="ledger",portablePetrol:template==="colorful"?{base:cv.design.colors.primary??"#111111",rail:cv.design.colors.secondary??"#111111",middle:cv.design.colors.tertiary??"#111111"}:undefined,sideHobbyGapMm:template==="terracotta"?0:template==="ledger"?.8:2.6,portableGeneric:!["brief","aurora","citrus"].includes(template)}:{}),geometry:pageGeometry(0),continuationGeometry:pageGeometry(1),fieldStyles:standaloneFieldStyles(project,"cv"),...cvContactIdentity(bodyPerson,p,design),
     chromePages:portableChrome??[chromePage(0),chromePage(1)],
     bodyContact:[bodyPerson.adresse,bodyPerson.plzOrt,bodyPerson.telefon,bodyPerson.email].map(value=>value.trim()).filter(Boolean),
     personFree:template==="modern"&&person.positioning==="free"?{...person,personalInfoAligned:design.personalInfoAligned!==false,
