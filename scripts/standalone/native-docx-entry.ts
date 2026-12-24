@@ -3900,9 +3900,9 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
           row.rows.some(r=>r.cells.length===2 && r.cells[0].some(b=>b.kind==="paragraph" &&
             b.runs.some(run=>run.text.startsWith("Geburtsdatum")))));
         if (grid?.kind==="table" && !grid.position && grid.rows.length===3 &&
-            plainCv.personalInfoAligned && plainCv.photo.src && plainCv.photo.position==="left") {
+            plainCv.personalInfoAligned && plainCv.photo.src && (plainCv.photo.position==="left"||mirroredClassicContact&&plainCv.photo.position==="right")) {
           grid.columnWidthsMm=[29.0,null];
-          grid.indentMm=plainCv.photo.width+plainCv.photo.gapMm;
+          grid.indentMm=plainCv.photo.position==="right"?0:plainCv.photo.width+plainCv.photo.gapMm;
           if (grid.decoration) grid.decoration.paddingXMm=0;
         }
         for (const section of cv.blocks) {
