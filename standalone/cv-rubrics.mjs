@@ -96,7 +96,7 @@ export function editCvRubric(project,key,action){
  }else if(type==="width"&&["half","full"].includes(value)){
   const prior=data.sectionLayouts?.[key]??{};
   if(r.custom)updateSections(rows=>rows);
-  next.sectionLayouts={...data.sectionLayouts,[key]:{...prior,page:prior.page===2?2:1,width:value,positioning:prior.positioning==="free"?"free":"flow",packing:value==="half"&&prior.packing==="masonry"?"masonry":"rows"}};
+  next.sectionLayouts={...data.sectionLayouts,[key]:{...prior,page:prior.page===2?2:1,width:value,positioning:prior.positioning==="free"?"free":"flow",packing:prior.packing==="masonry"?"masonry":"rows"}};
  }else if(type==="positioning"&&["flow","free","masonry"].includes(value)){
   const prior=data.sectionLayouts?.[key]??{},initial=action.box??{};
   const coords=value==="free"?Object.fromEntries(["x","y","widthMm","heightMm"].filter(k=>prior[k]==null&&typeof initial[k]==="number"&&Number.isFinite(initial[k])).map(k=>[k,initial[k]])):{};
