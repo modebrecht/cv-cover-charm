@@ -1776,3 +1776,12 @@ Diagonal, Horizon und Violet Pulse ergänzen die 19 vorherigen Vorlagen.
 Importierte Layout-IDs bleiben unverändert; die Original-Zeilendichte,
 Datums-/Sprachspalten und Magazin-Seitenumbrüche werden berücksichtigt.
 [Abnahme der drei neuen Vorlagen](qa/standalone-legacy-22-layouts-2026-12-24.md).
+
+### Ältere CV-Aufbauten: alle 38 sichtbaren Vorlagen (24.12.2026)
+
+Alle sichtbaren Vorlagen erhalten die explizit importierten Layouts
+`minimal`, `timeline` und `editorial` im vollbreiten Rubrikfluss.
+192 weitere Dossiers erreichen je Vergleich 9'792/9'792 Positionen innerhalb
+2 mm, ohne veränderte Standardmesswerte.
+[Abnahme der vollständigen Legacy-Abdeckung](qa/standalone-legacy-38-layouts-2026-12-24.md).
+Die gemischten Spezialplatzierungen und weiteren Layoutfamilien bleiben in #280 offen.

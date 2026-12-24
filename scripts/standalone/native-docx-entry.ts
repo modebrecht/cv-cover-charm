@@ -1545,11 +1545,27 @@ function projectMeasuredHalfRows(part:DocumentPart,flow:CvMeasuredFlow,keys:Set<
                 // only the remaining gap, measured from actual native exports.
                 const optical:Record<string,number>={edelDark:1.1,edge:1,forestFlow:1.7,monoLuxe:-1.6,neon:.3,
                   edel:1.4,pastell:1.4,welle:1.4,gallery:1,orbit:.25,serioes:1.4,studio2:13.1,
-                  sunrise:1,verlauf2:.58,verlauf3:.58,warm2:2.2,diagonal:.3,horizon:-.45,violetPulse:-.2};
+                  sunrise:1,verlauf2:.58,verlauf3:.58,warm2:2.2,diagonal:.3,horizon:-.45,violetPulse:-.2,
+                  aurora:1.89,blockig:1.89,brief:1.72,colorful:.72,cove:1.87,freundlich:1.47,glow:-.57,
+                  human:2.09,klassisch:.16,ledger:2.2,prism:.97,ribbon:1.87,sonne:1.43,studio:.55,verlauf:1.4};
                 if(Object.hasOwn(optical,template))lead+=Math.max(0,gap-optical[template]);
               }
               if(template==="edelDark"&&hasBodyAddress)lead=Math.max(0,lead-.6);
+              if(hasBodyAddress&&variantPhoto){
+                // Native compact photo/header advance differs from the
+                // actual legacy first-body origin; preserve all text metrics.
+                const compactLead:Record<string,number>={blockig:3.4,glow:3.2,aurora:.4,prism:.65,terracotta:.85,verlauf:.6};
+                lead=Math.max(0,lead-(compactLead[template]??0));
+              }
             }
+            if(i===0&&r!==story.rubrics[0]&&(variantPhoto||template==="terracotta")&&flow[0].mainFields?.some(f=>f.id==="cv.person.address")){
+              // Adjacent native row/heading whitespace is slightly larger in
+              // these measured compact flows; correct only the witnessed lead.
+              if(template==="terracotta")lead=Math.max(0,lead-.55);
+              if(template==="human"&&["erfahrung","sprachen"].includes(r.key))lead=Math.max(0,lead-.75);
+            }
+            if(i>0&&template==="terracotta"&&story.rubrics[0]?.key==="erfahrung"&&r!==story.rubrics[0])
+              lead=Math.max(0,lead-.55);
             // The Neon native heading's optical advance and table exit differ
             // from the exact Web line box. Keep its measured typography and
             // restore the actual inter-group gap, not additional content.
@@ -1686,6 +1702,26 @@ function projectMeasuredHalfRows(part:DocumentPart,flow:CvMeasuredFlow,keys:Set<
         }
       }
     }
+    if(variantPhoto&&flow[0].mainFields?.some(f=>f.id==="cv.person.address")){
+      const title=pages[0].find((b):b is Paragraph=>b.kind==="paragraph"&&b.id==="cv.documentTitle");
+      const name=pages[0].find((b):b is Paragraph=>b.kind==="paragraph"&&b.id==="cv.person.name");
+      if(title&&name&&["freundlich","klassisch","sonne","human"].includes(template)){
+        const move=Math.min(.65,Math.max(0,title.afterMm??0));title.afterMm-=move;name.afterMm+=move;
+      }
+      if(name&&template==="studio")name.afterMm+=.75;
+    }
+    if(template==="colorful"&&variant==="timeline"&&variantPhoto){
+      const fields=flow[0].mainFields??[],titleF=fields.find(f=>f.id==="cv.documentTitle"),a=fields.find(f=>f.id==="cv.person.address"),birth=fields.find(f=>f.id==="cv.person.geburtsdatum");
+      const photo=pages[0].find((b):b is ImageBlock=>b.kind==="image"&&b.id==="cv.person.photo");
+      if(photo?.placement==="left"&&titleF&&header?.kind==="table"){
+        const x=a?.x??titleF.x,gap=titleF.x-variantPhoto.x-variantPhoto.w,indent=x-part.page.margins.left;
+        if(gap>=0&&gap<=20&&indent>=0&&indent<65){
+          photo.gapMm=gap;photo.leftInsetMm=Math.max(0,variantPhoto.x-part.page.margins.left);header.indentMm=indent;
+          header.widthMm=Math.min(header.widthMm??210,part.page.widthMm-part.page.margins.left-part.page.margins.right-indent);
+          if(birth&&birth.x-x>10&&birth.x-x<50)header.columnWidthsMm=[birth.x-x,null];
+        }
+      }
+    }
     if(template!=="modern"&&!walkBlocks(pages[0]).some(b=>b.kind==="image"&&b.id==="cv.person.photo")&&header?.kind==="table"){
       // Without a portrait the old native template-specific wrap/grid seed
       // is not a reliable identity surface. Rebuild only the fully witnessed
@@ -1698,7 +1734,7 @@ function projectMeasuredHalfRows(part:DocumentPart,flow:CvMeasuredFlow,keys:Set<
         const old=walkBlocks(person.blocks).filter((p):p is Paragraph=>p.kind==="paragraph"),ids=[a.id,b.id,c.id,d.id,"cv.person.geburtsdatum.label",birth.id],p=ids.map(id=>old.find(x=>x.id===id));
         const track=b.x-a.x,available=part.page.widthMm-part.page.margins.left-part.page.margins.right;
         if(old.length===6&&p.every(x=>x?.runs.length===1)&&title.runs.length===1&&norm(name.runs.map(r=>r.text).join(""))===norm(nameF.text)&&
-          Math.abs(a.x-part.page.margins.left)<1&&Math.abs(a.y-b.y)<.1&&Math.abs(c.y-d.y)<.1&&Math.abs(d.x-b.x)<.1&&Math.abs(birth.x-b.x)<.1&&track>10&&track<available-20){
+          Math.abs(a.x-part.page.margins.left)<(template==="colorful"?12:1)&&Math.abs(a.y-b.y)<.1&&Math.abs(c.y-d.y)<.1&&Math.abs(d.x-b.x)<.1&&Math.abs(birth.x-b.x)<.1&&track>10&&track<available-20){
           const exact=(x:Paragraph,f:CvSidebarField)=>{
             x.beforeMm=0;x.afterMm=0;x.exactLineHeightPt=f.lh;delete x.minimumLineHeightPt;delete x.fontLineHeightFactor;
             for(const run of x.runs)run.style={...run.style,sizePt:f.pt,bold:f.bold,italic:f.italic,allCaps:f.caps,trackingPt:f.trackingPt};
@@ -1712,7 +1748,8 @@ function projectMeasuredHalfRows(part:DocumentPart,flow:CvMeasuredFlow,keys:Set<
           // for these two stock presentations; maintain all source sizes.
           if(template==="citrus"){title.afterMm=Math.max(0,title.afterMm-2.5);name.afterMm=Math.max(0,name.afterMm-.5);}
           if(template==="edelDark"){title.afterMm=Math.max(0,title.afterMm-1);name.afterMm=Math.max(0,name.afterMm-.55);}
-          if(["edel","pastell"].includes(template)){title.afterMm=Math.max(0,title.afterMm-1.5);name.afterMm=Math.max(0,name.afterMm-.8);}
+          if(["edel","pastell","klassisch"].includes(template)){title.afterMm=Math.max(0,title.afterMm-1.5);name.afterMm=Math.max(0,name.afterMm-.8);}
+          if(template==="brief"){title.afterMm=Math.max(0,title.afterMm-.7);name.afterMm=Math.max(0,name.afterMm-.8);}
           if(["verlauf2","verlauf3"].includes(template)){title.afterMm=Math.max(0,title.afterMm-2.7);name.afterMm=Math.max(0,name.afterMm-.8);}
           title.indentMm=titleF.x-part.page.margins.left;name.indentMm=nameF.x-part.page.margins.left;
           const browser=[a,b,c,d,birth,birth];
@@ -1723,7 +1760,7 @@ function projectMeasuredHalfRows(part:DocumentPart,flow:CvMeasuredFlow,keys:Set<
             para!.indentMm=0;
           }
           header.rows=[0,2,4].map(i=>({cells:[[p[i]!],[p[i+1]!]],keepTogether:true}));
-          header.indentMm=0;header.widthMm=available;header.widths=[1,1];header.columnWidthsMm=[track,null];header.afterMm=0;
+          header.indentMm=template==="colorful"?Math.max(0,a.x-part.page.margins.left):0;header.widthMm=available-header.indentMm;header.widths=[1,1];header.columnWidthsMm=[track,null];header.afterMm=0;
           if(header.decoration){header.decoration.paddingXMm=0;header.decoration.paddingYMm=0;}
           person.blocks=[header];
           const first=pages[0].find(x=>x.kind==="section"&&x.id!=="cv.section.person");
@@ -1789,7 +1826,12 @@ function projectMeasuredHalfRows(part:DocumentPart,flow:CvMeasuredFlow,keys:Set<
         add("dot",a.x+a.border,a.y+a.border,a.w-2*a.border,a.h-2*a.border,color,.43);
       }
     }
-    if(i===0&&shapes.length)part.headerShapes=[...(part.headerShapes??[]),...shapes.map(a=>({...a,repeat:"first" as const}))];
+    if(i===0&&shapes.length){
+      // Scoped first-page art requires an explicit first-page header. Preserve
+      // the existing default header text if it was shared by both pages.
+      if(!part.firstHeader)part.firstHeader=part.header.map(p=>({...p,id:p.id+".legacy-first",runs:p.runs.map(r=>({...r,id:r.id+".legacy-first"}))}));
+      part.headerShapes=[...(part.headerShapes??[]),...shapes.map(a=>({...a,repeat:"first" as const}))];
+    }
     else if(shapes.length)pages[i].unshift(...shapes);
   }
   // Native stock long-CV footer reserve may be larger than the actual
@@ -1808,15 +1850,16 @@ function projectMeasuredHalfRows(part:DocumentPart,flow:CvMeasuredFlow,keys:Set<
   }
   if(variant&&n>1){
     const story=flow[0].main!,last=story.rubrics.at(-1),tail=last?.rows.at(-1);
-    if(tail&&tail.y+tail.h>297-part.page.margins.bottom-.5&&tail.y+tail.h<=297-story.bottom+.2)
+    if(tail&&tail.y+tail.h>297-part.page.margins.bottom-(template==="terracotta"?3:.5)&&tail.y+tail.h<=297-story.bottom+.2)
       part.page.margins.bottom=Math.min(part.page.margins.bottom,story.bottom);
-    if(tail&&tail.y+tail.h>297-story.bottom-4){
+    const timelineSeam=variant==="timeline"&&["freundlich","human","terracotta"].includes(template)&&last?.key==="erfahrung";
+    if(tail&&tail.y+tail.h>297-story.bottom-(timelineSeam?6:4)){
       part.page.margins.bottom=Math.min(part.page.margins.bottom,story.bottom);
       const child=last&&rowMap.get(last.key)?.get(tail.index);
       const paragraphs=child?walkBlocks([child]).filter((b):b is Paragraph=>b.kind==="paragraph"&&b.afterMm>0):[];
       // Only the witnessed trailing whitespace on the explicit final
       // row may become the structural page-break reserve.
-      if(paragraphs.length)paragraphs.at(-1)!.afterMm=Math.max(0,paragraphs.at(-1)!.afterMm-1.1);
+      if(paragraphs.length)paragraphs.at(-1)!.afterMm=Math.max(0,paragraphs.at(-1)!.afterMm-(timelineSeam?2.7:1.1));
     }
   }
   if(n>1&&flow[0].main!.rubrics.some(r=>r.masonry)){
@@ -6680,9 +6723,9 @@ export function modernAuthoredLetter(project: Parameters<typeof modernSidebarPro
 type SavedCv = NonNullable<ReturnType<typeof cvPdfDocumentFromSaved>>;
 
 function legacyClassicFlowSupported(cv:SavedCv,state?:PortableCvState) {
-  // Verified legacy single-track flows in these twenty-two templates. Keep other raw
+  // Verified legacy single-track flows in all 38 visible CV templates. Keep other raw
   // IDs/placements unchanged; do not pass off an unsupported layout as Classic.
-  return ["modern","citrus","edge","studio3","forestFlow","edelDark","neon","monoLuxe","diagonal","edel","gallery","horizon","orbit","pastell","serioes","studio2","sunrise","verlauf2","verlauf3","violetPulse","warm2","welle"].includes(cv.design.template) &&
+  return templateSupported("cv",cv.design.template) &&
     ["minimal","timeline","editorial"].includes(state?.layout??"") &&
     cvSectionOrder(cv.data)[0]==="person" && cvSectionOrder(cv.data).every(key=>{
       const sec=cvSectionLayout(cv.data,key);

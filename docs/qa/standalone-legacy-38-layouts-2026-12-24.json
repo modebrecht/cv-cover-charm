@@ -1,0 +1,8463 @@
+{
+  "templates": [
+    "aurora",
+    "blockig",
+    "brief",
+    "colorful",
+    "cove",
+    "freundlich",
+    "glow",
+    "human",
+    "klassisch",
+    "ledger",
+    "prism",
+    "ribbon",
+    "sonne",
+    "studio",
+    "terracotta",
+    "verlauf"
+  ],
+  "scenarios": [
+    "compact",
+    "contact",
+    "long",
+    "no-photo"
+  ],
+  "variants": [
+    "minimal",
+    "timeline",
+    "editorial"
+  ],
+  "comparison": "Web anchor / downloaded PDF raster / native editable DOCX rendered in LibreOffice, 2mm",
+  "totalCases": 192,
+  "totalAnchorsPerPair": 9792,
+  "passed": {
+    "web_pdf": 9792,
+    "web_docx": 9792,
+    "pdf_docx": 9792
+  },
+  "maxMm": {
+    "web_pdf": 0.447,
+    "web_docx": 1.91,
+    "pdf_docx": 2.0
+  },
+  "additionalLongEntriesPresent": 432,
+  "cases": [
+    {
+      "scenario": "compact",
+      "variant": "minimal",
+      "template": "aurora",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.458
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.614
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "minimal",
+      "template": "blockig",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.321
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.321
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "minimal",
+      "template": "brief",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.79
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.79
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "minimal",
+      "template": "colorful",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.447
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.321
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.321
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "minimal",
+      "template": "cove",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.314
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.514
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "minimal",
+      "template": "freundlich",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.87
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.862
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "minimal",
+      "template": "glow",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.337
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.514
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "minimal",
+      "template": "human",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.443
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.443
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "minimal",
+      "template": "klassisch",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.532
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.703
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "minimal",
+      "template": "ledger",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.82
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 2.0
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "minimal",
+      "template": "prism",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.62
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.602
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "minimal",
+      "template": "ribbon",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.314
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.514
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "minimal",
+      "template": "sonne",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.443
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.443
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "minimal",
+      "template": "studio",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.491
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.379
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "minimal",
+      "template": "terracotta",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.343
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.537
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "minimal",
+      "template": "verlauf",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.559
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.717
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "timeline",
+      "template": "aurora",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.38
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.363
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "timeline",
+      "template": "blockig",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.321
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.321
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "timeline",
+      "template": "brief",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.79
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.79
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "timeline",
+      "template": "colorful",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.447
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.321
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.321
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "timeline",
+      "template": "cove",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.314
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.514
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "timeline",
+      "template": "freundlich",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.853
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.853
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "timeline",
+      "template": "glow",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.314
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.514
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "timeline",
+      "template": "human",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.321
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.427
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "timeline",
+      "template": "klassisch",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.335
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.485
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "timeline",
+      "template": "ledger",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.728
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.803
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "timeline",
+      "template": "prism",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.545
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.542
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "timeline",
+      "template": "ribbon",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.314
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.514
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "timeline",
+      "template": "sonne",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.321
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.321
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "timeline",
+      "template": "studio",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.321
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.321
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "timeline",
+      "template": "terracotta",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.34
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.565
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "timeline",
+      "template": "verlauf",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.488
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.562
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "editorial",
+      "template": "aurora",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.606
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.598
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "editorial",
+      "template": "blockig",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.321
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.321
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "editorial",
+      "template": "brief",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.79
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.79
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "editorial",
+      "template": "colorful",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.447
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.321
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.321
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "editorial",
+      "template": "cove",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.314
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.514
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "editorial",
+      "template": "freundlich",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.867
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.98
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "editorial",
+      "template": "glow",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.753
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.625
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "editorial",
+      "template": "human",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.743
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.743
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "editorial",
+      "template": "klassisch",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.817
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.963
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "editorial",
+      "template": "ledger",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.855
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.87
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "editorial",
+      "template": "prism",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.772
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.774
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "editorial",
+      "template": "ribbon",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.314
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.514
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "editorial",
+      "template": "sonne",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.743
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.743
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "editorial",
+      "template": "studio",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.799
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.772
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "editorial",
+      "template": "terracotta",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.46
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.584
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "editorial",
+      "template": "verlauf",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.534
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.534
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "minimal",
+      "template": "aurora",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.571
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.752
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "minimal",
+      "template": "blockig",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.571
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.752
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "minimal",
+      "template": "brief",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.79
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.79
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "minimal",
+      "template": "colorful",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.571
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.752
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "minimal",
+      "template": "cove",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.571
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.752
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "minimal",
+      "template": "freundlich",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.571
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.752
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "minimal",
+      "template": "glow",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.571
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.752
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "minimal",
+      "template": "human",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.626
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.752
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "minimal",
+      "template": "klassisch",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.2
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.525
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.717
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "minimal",
+      "template": "ledger",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.626
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.752
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "minimal",
+      "template": "prism",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.353
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.353
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "minimal",
+      "template": "ribbon",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.571
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.752
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "minimal",
+      "template": "sonne",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.571
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.752
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "minimal",
+      "template": "studio",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.618
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.418
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "minimal",
+      "template": "terracotta",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.353
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.353
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "minimal",
+      "template": "verlauf",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.353
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.353
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "timeline",
+      "template": "aurora",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.571
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.752
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "timeline",
+      "template": "blockig",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.571
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.752
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "timeline",
+      "template": "brief",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.79
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.79
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "timeline",
+      "template": "colorful",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.563
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.746
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "timeline",
+      "template": "cove",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.571
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.752
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "timeline",
+      "template": "freundlich",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.571
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.752
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "timeline",
+      "template": "glow",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.563
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.746
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "timeline",
+      "template": "human",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.571
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.752
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "timeline",
+      "template": "klassisch",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.2
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.525
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.717
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "timeline",
+      "template": "ledger",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.571
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.752
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "timeline",
+      "template": "prism",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.353
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.353
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "timeline",
+      "template": "ribbon",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.571
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.752
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "timeline",
+      "template": "sonne",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.571
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.752
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "timeline",
+      "template": "studio",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.619
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.419
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "timeline",
+      "template": "terracotta",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.353
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.353
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "timeline",
+      "template": "verlauf",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.353
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.353
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "editorial",
+      "template": "aurora",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.703
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.752
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "editorial",
+      "template": "blockig",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.571
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.752
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "editorial",
+      "template": "brief",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.2
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.79
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.79
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "editorial",
+      "template": "colorful",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.571
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.752
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "editorial",
+      "template": "cove",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.571
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.752
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "editorial",
+      "template": "freundlich",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.601
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.752
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "editorial",
+      "template": "glow",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.722
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.752
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "editorial",
+      "template": "human",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.91
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.775
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "editorial",
+      "template": "klassisch",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.2
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.689
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.717
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "editorial",
+      "template": "ledger",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.91
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.775
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "editorial",
+      "template": "prism",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.353
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.353
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "editorial",
+      "template": "ribbon",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.571
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.752
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "editorial",
+      "template": "sonne",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.601
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.752
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "editorial",
+      "template": "studio",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.618
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.418
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "editorial",
+      "template": "terracotta",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.478
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.676
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "editorial",
+      "template": "verlauf",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.353
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.353
+      }
+    },
+    {
+      "scenario": "long",
+      "variant": "minimal",
+      "template": "aurora",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.321
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.321
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "minimal",
+      "template": "blockig",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.321
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.355
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "minimal",
+      "template": "brief",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.79
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.79
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "minimal",
+      "template": "colorful",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.447
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.321
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.321
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "minimal",
+      "template": "cove",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.314
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.514
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "minimal",
+      "template": "freundlich",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.853
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.862
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "minimal",
+      "template": "glow",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.337
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.514
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "minimal",
+      "template": "human",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.443
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.443
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "minimal",
+      "template": "klassisch",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.532
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.703
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "minimal",
+      "template": "ledger",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.613
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.635
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "minimal",
+      "template": "prism",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.461
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.524
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "minimal",
+      "template": "ribbon",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.314
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.514
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "minimal",
+      "template": "sonne",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.443
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.443
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "minimal",
+      "template": "studio",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.491
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.379
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "minimal",
+      "template": "terracotta",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.343
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.537
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "minimal",
+      "template": "verlauf",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.355
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.555
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "timeline",
+      "template": "aurora",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.321
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.358
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "timeline",
+      "template": "blockig",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.387
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.57
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "timeline",
+      "template": "brief",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.79
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.79
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "timeline",
+      "template": "colorful",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.447
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.331
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.331
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "timeline",
+      "template": "cove",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.314
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.514
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "timeline",
+      "template": "freundlich",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.853
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.853
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "timeline",
+      "template": "glow",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.341
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.541
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "timeline",
+      "template": "human",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.321
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.427
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "timeline",
+      "template": "klassisch",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.335
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.485
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "timeline",
+      "template": "ledger",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.603
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.803
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "timeline",
+      "template": "prism",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.314
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.514
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "timeline",
+      "template": "ribbon",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.314
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.514
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "timeline",
+      "template": "sonne",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.321
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.321
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "timeline",
+      "template": "studio",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.321
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.321
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "timeline",
+      "template": "terracotta",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.34
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.565
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "timeline",
+      "template": "verlauf",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.362
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.562
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "editorial",
+      "template": "aurora",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.606
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.598
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "editorial",
+      "template": "blockig",
+      "pages": [
+        5,
+        5,
+        5
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.321
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.321
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "editorial",
+      "template": "brief",
+      "pages": [
+        5,
+        5,
+        5
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.79
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.79
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "editorial",
+      "template": "colorful",
+      "pages": [
+        5,
+        5,
+        5
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.447
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.321
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.321
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "editorial",
+      "template": "cove",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.314
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.514
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "editorial",
+      "template": "freundlich",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.867
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.853
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "editorial",
+      "template": "glow",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.753
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.625
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "editorial",
+      "template": "human",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.743
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.743
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "editorial",
+      "template": "klassisch",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.817
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.963
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "editorial",
+      "template": "ledger",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.855
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.87
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "editorial",
+      "template": "prism",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.772
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.774
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "editorial",
+      "template": "ribbon",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.314
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.514
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "editorial",
+      "template": "sonne",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.743
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.743
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "editorial",
+      "template": "studio",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.799
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.772
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "editorial",
+      "template": "terracotta",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.46
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.584
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "editorial",
+      "template": "verlauf",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.357
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.357
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "minimal",
+      "template": "aurora",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.405
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.561
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "minimal",
+      "template": "blockig",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.536
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.536
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "minimal",
+      "template": "brief",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.79
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.79
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "minimal",
+      "template": "colorful",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.447
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.553
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.353
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "minimal",
+      "template": "cove",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.398
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.514
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "minimal",
+      "template": "freundlich",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.853
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.853
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "minimal",
+      "template": "glow",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.458
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.658
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "minimal",
+      "template": "human",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.414
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.408
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "minimal",
+      "template": "klassisch",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.2
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.335
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.335
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "minimal",
+      "template": "ledger",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.415
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.595
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "minimal",
+      "template": "prism",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.373
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.514
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "minimal",
+      "template": "ribbon",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.398
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.514
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "minimal",
+      "template": "sonne",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.323
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.516
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "minimal",
+      "template": "studio",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.323
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.515
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "minimal",
+      "template": "terracotta",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.321
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.391
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "minimal",
+      "template": "verlauf",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.401
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.558
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "timeline",
+      "template": "aurora",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.327
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.402
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "timeline",
+      "template": "blockig",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.459
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.619
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "timeline",
+      "template": "brief",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.79
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.79
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "timeline",
+      "template": "colorful",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.447
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.553
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.353
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "timeline",
+      "template": "cove",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.321
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.514
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "timeline",
+      "template": "freundlich",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.853
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.853
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "timeline",
+      "template": "glow",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.328
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.528
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "timeline",
+      "template": "human",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.336
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.394
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "timeline",
+      "template": "klassisch",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.335
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.335
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "timeline",
+      "template": "ledger",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.322
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.514
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "timeline",
+      "template": "prism",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.314
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.514
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "timeline",
+      "template": "ribbon",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.321
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.514
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "timeline",
+      "template": "sonne",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.321
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.38
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "timeline",
+      "template": "studio",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.321
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.395
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "timeline",
+      "template": "terracotta",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.321
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.402
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "timeline",
+      "template": "verlauf",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.329
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.403
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "editorial",
+      "template": "aurora",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.411
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.411
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "editorial",
+      "template": "blockig",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.489
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.63
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "editorial",
+      "template": "brief",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.79
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.79
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "editorial",
+      "template": "colorful",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.447
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.553
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.353
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "editorial",
+      "template": "cove",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.405
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.514
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "editorial",
+      "template": "freundlich",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.853
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.853
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "editorial",
+      "template": "glow",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.314
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.514
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "editorial",
+      "template": "human",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.42
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.427
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "editorial",
+      "template": "klassisch",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.2
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.335
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.335
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "editorial",
+      "template": "ledger",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.421
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.514
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "editorial",
+      "template": "prism",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.38
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.514
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "editorial",
+      "template": "ribbon",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.405
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.514
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "editorial",
+      "template": "sonne",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.321
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.399
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "editorial",
+      "template": "studio",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.321
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.399
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "editorial",
+      "template": "terracotta",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.321
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.432
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "editorial",
+      "template": "verlauf",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.376
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.376
+      }
+    }
+  ],
+  "mainReference": [
+    {
+      "template": "aurora",
+      "variant": "minimal",
+      "mainPages": 1,
+      "standalonePages": 1,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.182
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.393
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.517
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.646
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 5.27
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 6.225
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 7.18
+        }
+      ]
+    },
+    {
+      "template": "blockig",
+      "variant": "minimal",
+      "mainPages": 2,
+      "standalonePages": 2,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.248
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.355
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.917
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.549
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.322
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.933
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.034
+        }
+      ]
+    },
+    {
+      "template": "brief",
+      "variant": "minimal",
+      "mainPages": 2,
+      "standalonePages": 2,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.521
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.38
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.446
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.582
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.417
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.573
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.034
+        }
+      ]
+    },
+    {
+      "template": "colorful",
+      "variant": "minimal",
+      "mainPages": 2,
+      "standalonePages": 2,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.624
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.83
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.491
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.222
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.9
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.578
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.034
+        }
+      ]
+    },
+    {
+      "template": "cove",
+      "variant": "minimal",
+      "mainPages": 1,
+      "standalonePages": 1,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.153
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.364
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.488
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.617
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 5.241
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 6.196
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 7.151
+        }
+      ]
+    },
+    {
+      "template": "freundlich",
+      "variant": "minimal",
+      "mainPages": 1,
+      "standalonePages": 1,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.095
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.736
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.381
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.059
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 4.154
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 4.58
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 5.006
+        }
+      ]
+    },
+    {
+      "template": "glow",
+      "variant": "minimal",
+      "mainPages": 1,
+      "standalonePages": 1,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.946
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.83
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.921
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 4.082
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.942
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 4.123
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 4.305
+        }
+      ]
+    },
+    {
+      "template": "human",
+      "variant": "minimal",
+      "mainPages": 1,
+      "standalonePages": 1,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.537
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.703
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.856
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.013
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 4.667
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 5.65
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 6.634
+        }
+      ]
+    },
+    {
+      "template": "klassisch",
+      "variant": "minimal",
+      "mainPages": 1,
+      "standalonePages": 1,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.124
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.649
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.088
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.53
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 4.468
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 4.737
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 5.006
+        }
+      ]
+    },
+    {
+      "template": "ledger",
+      "variant": "minimal",
+      "mainPages": 1,
+      "standalonePages": 1,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.128
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.083
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.207
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.336
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 4.96
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 5.915
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 6.87
+        }
+      ]
+    },
+    {
+      "template": "prism",
+      "variant": "minimal",
+      "mainPages": 1,
+      "standalonePages": 1,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.128
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.914
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.869
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.827
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 4.282
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 5.068
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 5.853
+        }
+      ]
+    },
+    {
+      "template": "ribbon",
+      "variant": "minimal",
+      "mainPages": 1,
+      "standalonePages": 1,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.153
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.364
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.488
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.617
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 5.241
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 6.196
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 7.151
+        }
+      ]
+    },
+    {
+      "template": "sonne",
+      "variant": "minimal",
+      "mainPages": 1,
+      "standalonePages": 1,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.021
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.645
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.183
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.724
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 4.762
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 5.13
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 5.498
+        }
+      ]
+    },
+    {
+      "template": "studio",
+      "variant": "minimal",
+      "mainPages": 1,
+      "standalonePages": 1,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.021
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.645
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.183
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.724
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 4.762
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 5.13
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 5.498
+        }
+      ]
+    },
+    {
+      "template": "terracotta",
+      "variant": "minimal",
+      "mainPages": 1,
+      "standalonePages": 1,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.402
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.931
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.365
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.803
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.737
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.002
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.266
+        }
+      ]
+    },
+    {
+      "template": "verlauf",
+      "variant": "minimal",
+      "mainPages": 2,
+      "standalonePages": 2,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.07
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.554
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.092
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.633
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.671
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.039
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.529
+        }
+      ]
+    },
+    {
+      "template": "aurora",
+      "variant": "timeline",
+      "mainPages": 1,
+      "standalonePages": 1,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.578
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.711
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.072
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.856
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.137
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.749
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.361
+        }
+      ]
+    },
+    {
+      "template": "blockig",
+      "variant": "timeline",
+      "mainPages": 1,
+      "standalonePages": 1,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.351
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.475
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.714
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.4
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.264
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.966
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.668
+        }
+      ]
+    },
+    {
+      "template": "brief",
+      "variant": "timeline",
+      "mainPages": 1,
+      "standalonePages": 1,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.493
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.175
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.059
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.014
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.664
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.635
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.606
+        }
+      ]
+    },
+    {
+      "template": "colorful",
+      "variant": "timeline",
+      "mainPages": 1,
+      "standalonePages": 1,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.673
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.946
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.334
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.169
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.987
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.805
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 4.623
+        }
+      ]
+    },
+    {
+      "template": "cove",
+      "variant": "timeline",
+      "mainPages": 1,
+      "standalonePages": 1,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.607
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.739
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.044
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.827
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.108
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.72
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.332
+        }
+      ]
+    },
+    {
+      "template": "freundlich",
+      "variant": "timeline",
+      "mainPages": 1,
+      "standalonePages": 1,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.067
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.13
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.233
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.374
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.937
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.834
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.731
+        }
+      ]
+    },
+    {
+      "template": "glow",
+      "variant": "timeline",
+      "mainPages": 1,
+      "standalonePages": 1,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.031
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.151
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.069
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.916
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.069
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.9
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.731
+        }
+      ]
+    },
+    {
+      "template": "human",
+      "variant": "timeline",
+      "mainPages": 1,
+      "standalonePages": 1,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.297
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.401
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.591
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.224
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.534
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.175
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.815
+        }
+      ]
+    },
+    {
+      "template": "klassisch",
+      "variant": "timeline",
+      "mainPages": 1,
+      "standalonePages": 1,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.083
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.087
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.005
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.926
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.344
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.092
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.84
+        }
+      ]
+    },
+    {
+      "template": "ledger",
+      "variant": "timeline",
+      "mainPages": 1,
+      "standalonePages": 1,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.992
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.124
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.658
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.443
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.724
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.336
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.948
+        }
+      ]
+    },
+    {
+      "template": "prism",
+      "variant": "timeline",
+      "mainPages": 1,
+      "standalonePages": 1,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.992
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.293
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.319
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.935
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.047
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.489
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.931
+        }
+      ]
+    },
+    {
+      "template": "ribbon",
+      "variant": "timeline",
+      "mainPages": 1,
+      "standalonePages": 1,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.607
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.739
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.044
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.827
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.108
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.72
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.332
+        }
+      ]
+    },
+    {
+      "template": "sonne",
+      "variant": "timeline",
+      "mainPages": 1,
+      "standalonePages": 1,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.228
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.377
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.439
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.505
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.067
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.96
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.853
+        }
+      ]
+    },
+    {
+      "template": "studio",
+      "variant": "timeline",
+      "mainPages": 1,
+      "standalonePages": 1,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.228
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.377
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.439
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.505
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.067
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.96
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.853
+        }
+      ]
+    },
+    {
+      "template": "terracotta",
+      "variant": "timeline",
+      "mainPages": 1,
+      "standalonePages": 1,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.385
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.571
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.662
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.757
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 4.349
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 4.27
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 4.192
+        }
+      ]
+    },
+    {
+      "template": "verlauf",
+      "variant": "timeline",
+      "mainPages": 1,
+      "standalonePages": 1,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.43
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.148
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.154
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.352
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.047
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.072
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.096
+        }
+      ]
+    },
+    {
+      "template": "aurora",
+      "variant": "editorial",
+      "mainPages": 2,
+      "standalonePages": 2,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.471
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.538
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.955
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.377
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 5.324
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 5.894
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.653
+        }
+      ]
+    },
+    {
+      "template": "blockig",
+      "variant": "editorial",
+      "mainPages": 2,
+      "standalonePages": 2,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.769
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.525
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.909
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 4.739
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 4.743
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.038
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.207
+        }
+      ]
+    },
+    {
+      "template": "brief",
+      "variant": "editorial",
+      "mainPages": 2,
+      "standalonePages": 2,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.479
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.235
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.376
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.586
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.491
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.038
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.096
+        }
+      ]
+    },
+    {
+      "template": "colorful",
+      "variant": "editorial",
+      "mainPages": 2,
+      "standalonePages": 2,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.153
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.909
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.293
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.123
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.933
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.038
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.096
+        }
+      ]
+    },
+    {
+      "template": "cove",
+      "variant": "editorial",
+      "mainPages": 2,
+      "standalonePages": 2,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.5
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.178
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.596
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 4.018
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 5.964
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 6.535
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.653
+        }
+      ]
+    },
+    {
+      "template": "freundlich",
+      "variant": "editorial",
+      "mainPages": 2,
+      "standalonePages": 2,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.748
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.963
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.017
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 4.105
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 5.638
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 6.44
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.686
+        }
+      ]
+    },
+    {
+      "template": "glow",
+      "variant": "editorial",
+      "mainPages": 2,
+      "standalonePages": 2,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 4.174
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.959
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 4.128
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 4.367
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 4.301
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 4.272
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.009
+        }
+      ]
+    },
+    {
+      "template": "human",
+      "variant": "editorial",
+      "mainPages": 2,
+      "standalonePages": 2,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.925
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.782
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.228
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.679
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 5.654
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 6.254
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.653
+        }
+      ]
+    },
+    {
+      "template": "klassisch",
+      "variant": "editorial",
+      "mainPages": 2,
+      "standalonePages": 2,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.736
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.827
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.658
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 4.493
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 5.853
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 6.506
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.653
+        }
+      ]
+    },
+    {
+      "template": "ledger",
+      "variant": "editorial",
+      "mainPages": 2,
+      "standalonePages": 2,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.781
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.897
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.315
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.737
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 5.683
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 6.254
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.653
+        }
+      ]
+    },
+    {
+      "template": "prism",
+      "variant": "editorial",
+      "mainPages": 2,
+      "standalonePages": 2,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.781
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.728
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.976
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.228
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 5.006
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 5.407
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.653
+        }
+      ]
+    },
+    {
+      "template": "ribbon",
+      "variant": "editorial",
+      "mainPages": 2,
+      "standalonePages": 2,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.5
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.178
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.596
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 4.018
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 5.964
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 6.535
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.653
+        }
+      ]
+    },
+    {
+      "template": "sonne",
+      "variant": "editorial",
+      "mainPages": 2,
+      "standalonePages": 2,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.368
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.459
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.29
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 4.125
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 5.485
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 6.138
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.653
+        }
+      ]
+    },
+    {
+      "template": "studio",
+      "variant": "editorial",
+      "mainPages": 2,
+      "standalonePages": 2,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.368
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.459
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.29
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 4.125
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 5.485
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 6.138
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.653
+        }
+      ]
+    },
+    {
+      "template": "terracotta",
+      "variant": "editorial",
+      "mainPages": 2,
+      "standalonePages": 2,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.253
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.745
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.472
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.204
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.46
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.34
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.205
+        }
+      ]
+    },
+    {
+      "template": "verlauf",
+      "variant": "editorial",
+      "mainPages": 2,
+      "standalonePages": 2,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.723
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.368
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.307
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 3.142
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 4.502
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 4.485
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 5.215
+        }
+      ]
+    }
+  ],
+  "issues": [],
+  "sourceMain": "edd62e18933c26670f22901b2b19057d7240ae53",
+  "toleranceMm": 2,
+  "canonicalRegression": {
+    "equalPageCounts": 76,
+    "samePerTemplateAsPrior": true,
+    "sets": {
+      "compact": {
+        "web_pdf": {
+          "pass": 1938,
+          "total": 1938
+        },
+        "web_docx": {
+          "pass": 1938,
+          "total": 1938
+        },
+        "pdf_docx": {
+          "pass": 1938,
+          "total": 1938
+        },
+        "perTemplate": {
+          "aurora": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "blockig": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "brief": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "citrus": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "colorful": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "cove": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "diagonal": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "edel": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "edelDark": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "edge": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "forestFlow": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "freundlich": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "gallery": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "glow": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "horizon": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "human": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "klassisch": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "ledger": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "modern": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "monoLuxe": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "neon": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "orbit": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "pastell": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "prism": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "ribbon": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "serioes": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "sonne": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "studio": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "studio2": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "studio3": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "sunrise": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "terracotta": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "verlauf": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "verlauf2": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "verlauf3": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "violetPulse": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "warm2": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "welle": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ]
+        }
+      },
+      "contact": {
+        "web_pdf": {
+          "pass": 1938,
+          "total": 1938
+        },
+        "web_docx": {
+          "pass": 1937,
+          "total": 1938
+        },
+        "pdf_docx": {
+          "pass": 1937,
+          "total": 1938
+        },
+        "perTemplate": {
+          "aurora": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "blockig": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "brief": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "citrus": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "colorful": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "cove": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "diagonal": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "edel": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "edelDark": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "edge": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "forestFlow": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "freundlich": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "gallery": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "glow": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "horizon": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "human": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "klassisch": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "ledger": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "modern": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "monoLuxe": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              50,
+              50
+            ]
+          ],
+          "neon": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "orbit": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "pastell": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "prism": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "ribbon": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "serioes": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "sonne": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "studio": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "studio2": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "studio3": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "sunrise": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "terracotta": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "verlauf": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "verlauf2": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "verlauf3": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "violetPulse": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "warm2": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "welle": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "newResponsiveImportRoundtrips": 48,
+  "unitTests": 51,
+  "guardDecisions": 114,
+  "writer": "LibreOffice; Microsoft Word Desktop and iPad pending",
+  "priorVerifiedTemplates": 22,
+  "priorVerifiedCases": 264,
+  "priorVerifiedAnchorsPerPair": 13464,
+  "priorEditorialRegression": {
+    "cases": 22,
+    "samePerTemplate": true,
+    "pixelIdenticalWebPages": 86
+  },
+  "provenance": {
+    "runCounts": {
+      "legacy-final38-tests": 189,
+      "legacy-final38-v7-tests": 3
+    },
+    "caseSources": {
+      "compact/minimal/aurora": "legacy-final38-tests/compact/minimal",
+      "compact/minimal/blockig": "legacy-final38-tests/compact/minimal",
+      "compact/minimal/brief": "legacy-final38-tests/compact/minimal",
+      "compact/minimal/colorful": "legacy-final38-tests/compact/minimal",
+      "compact/minimal/cove": "legacy-final38-tests/compact/minimal",
+      "compact/minimal/freundlich": "legacy-final38-tests/compact/minimal",
+      "compact/minimal/glow": "legacy-final38-tests/compact/minimal",
+      "compact/minimal/human": "legacy-final38-tests/compact/minimal",
+      "compact/minimal/klassisch": "legacy-final38-tests/compact/minimal",
+      "compact/minimal/ledger": "legacy-final38-tests/compact/minimal",
+      "compact/minimal/prism": "legacy-final38-tests/compact/minimal",
+      "compact/minimal/ribbon": "legacy-final38-tests/compact/minimal",
+      "compact/minimal/sonne": "legacy-final38-tests/compact/minimal",
+      "compact/minimal/studio": "legacy-final38-tests/compact/minimal",
+      "compact/minimal/terracotta": "legacy-final38-tests/compact/minimal",
+      "compact/minimal/verlauf": "legacy-final38-tests/compact/minimal",
+      "compact/timeline/aurora": "legacy-final38-tests/compact/timeline",
+      "compact/timeline/blockig": "legacy-final38-tests/compact/timeline",
+      "compact/timeline/brief": "legacy-final38-tests/compact/timeline",
+      "compact/timeline/colorful": "legacy-final38-tests/compact/timeline",
+      "compact/timeline/cove": "legacy-final38-tests/compact/timeline",
+      "compact/timeline/freundlich": "legacy-final38-tests/compact/timeline",
+      "compact/timeline/glow": "legacy-final38-tests/compact/timeline",
+      "compact/timeline/human": "legacy-final38-tests/compact/timeline",
+      "compact/timeline/klassisch": "legacy-final38-tests/compact/timeline",
+      "compact/timeline/ledger": "legacy-final38-tests/compact/timeline",
+      "compact/timeline/prism": "legacy-final38-tests/compact/timeline",
+      "compact/timeline/ribbon": "legacy-final38-tests/compact/timeline",
+      "compact/timeline/sonne": "legacy-final38-tests/compact/timeline",
+      "compact/timeline/studio": "legacy-final38-tests/compact/timeline",
+      "compact/timeline/terracotta": "legacy-final38-tests/compact/timeline",
+      "compact/timeline/verlauf": "legacy-final38-tests/compact/timeline",
+      "compact/editorial/aurora": "legacy-final38-tests/compact/editorial",
+      "compact/editorial/blockig": "legacy-final38-tests/compact/editorial",
+      "compact/editorial/brief": "legacy-final38-tests/compact/editorial",
+      "compact/editorial/colorful": "legacy-final38-tests/compact/editorial",
+      "compact/editorial/cove": "legacy-final38-tests/compact/editorial",
+      "compact/editorial/freundlich": "legacy-final38-tests/compact/editorial",
+      "compact/editorial/glow": "legacy-final38-tests/compact/editorial",
+      "compact/editorial/human": "legacy-final38-tests/compact/editorial",
+      "compact/editorial/klassisch": "legacy-final38-tests/compact/editorial",
+      "compact/editorial/ledger": "legacy-final38-tests/compact/editorial",
+      "compact/editorial/prism": "legacy-final38-tests/compact/editorial",
+      "compact/editorial/ribbon": "legacy-final38-tests/compact/editorial",
+      "compact/editorial/sonne": "legacy-final38-tests/compact/editorial",
+      "compact/editorial/studio": "legacy-final38-tests/compact/editorial",
+      "compact/editorial/terracotta": "legacy-final38-tests/compact/editorial",
+      "compact/editorial/verlauf": "legacy-final38-tests/compact/editorial",
+      "contact/minimal/aurora": "legacy-final38-tests/contact/minimal",
+      "contact/minimal/blockig": "legacy-final38-tests/contact/minimal",
+      "contact/minimal/brief": "legacy-final38-tests/contact/minimal",
+      "contact/minimal/colorful": "legacy-final38-tests/contact/minimal",
+      "contact/minimal/cove": "legacy-final38-tests/contact/minimal",
+      "contact/minimal/freundlich": "legacy-final38-tests/contact/minimal",
+      "contact/minimal/glow": "legacy-final38-tests/contact/minimal",
+      "contact/minimal/human": "legacy-final38-tests/contact/minimal",
+      "contact/minimal/klassisch": "legacy-final38-tests/contact/minimal",
+      "contact/minimal/ledger": "legacy-final38-tests/contact/minimal",
+      "contact/minimal/prism": "legacy-final38-tests/contact/minimal",
+      "contact/minimal/ribbon": "legacy-final38-tests/contact/minimal",
+      "contact/minimal/sonne": "legacy-final38-tests/contact/minimal",
+      "contact/minimal/studio": "legacy-final38-tests/contact/minimal",
+      "contact/minimal/terracotta": "legacy-final38-tests/contact/minimal",
+      "contact/minimal/verlauf": "legacy-final38-tests/contact/minimal",
+      "contact/timeline/aurora": "legacy-final38-tests/contact/timeline",
+      "contact/timeline/blockig": "legacy-final38-tests/contact/timeline",
+      "contact/timeline/brief": "legacy-final38-tests/contact/timeline",
+      "contact/timeline/colorful": "legacy-final38-tests/contact/timeline",
+      "contact/timeline/cove": "legacy-final38-tests/contact/timeline",
+      "contact/timeline/freundlich": "legacy-final38-tests/contact/timeline",
+      "contact/timeline/glow": "legacy-final38-tests/contact/timeline",
+      "contact/timeline/human": "legacy-final38-tests/contact/timeline",
+      "contact/timeline/klassisch": "legacy-final38-tests/contact/timeline",
+      "contact/timeline/ledger": "legacy-final38-tests/contact/timeline",
+      "contact/timeline/prism": "legacy-final38-tests/contact/timeline",
+      "contact/timeline/ribbon": "legacy-final38-tests/contact/timeline",
+      "contact/timeline/sonne": "legacy-final38-tests/contact/timeline",
+      "contact/timeline/studio": "legacy-final38-tests/contact/timeline",
+      "contact/timeline/terracotta": "legacy-final38-tests/contact/timeline",
+      "contact/timeline/verlauf": "legacy-final38-tests/contact/timeline",
+      "contact/editorial/aurora": "legacy-final38-tests/contact/editorial",
+      "contact/editorial/blockig": "legacy-final38-tests/contact/editorial",
+      "contact/editorial/brief": "legacy-final38-tests/contact/editorial",
+      "contact/editorial/colorful": "legacy-final38-tests/contact/editorial",
+      "contact/editorial/cove": "legacy-final38-tests/contact/editorial",
+      "contact/editorial/freundlich": "legacy-final38-tests/contact/editorial",
+      "contact/editorial/glow": "legacy-final38-tests/contact/editorial",
+      "contact/editorial/human": "legacy-final38-tests/contact/editorial",
+      "contact/editorial/klassisch": "legacy-final38-tests/contact/editorial",
+      "contact/editorial/ledger": "legacy-final38-tests/contact/editorial",
+      "contact/editorial/prism": "legacy-final38-tests/contact/editorial",
+      "contact/editorial/ribbon": "legacy-final38-tests/contact/editorial",
+      "contact/editorial/sonne": "legacy-final38-tests/contact/editorial",
+      "contact/editorial/studio": "legacy-final38-tests/contact/editorial",
+      "contact/editorial/terracotta": "legacy-final38-tests/contact/editorial",
+      "contact/editorial/verlauf": "legacy-final38-tests/contact/editorial",
+      "long/minimal/aurora": "legacy-final38-tests/long/minimal",
+      "long/minimal/blockig": "legacy-final38-tests/long/minimal",
+      "long/minimal/brief": "legacy-final38-tests/long/minimal",
+      "long/minimal/colorful": "legacy-final38-tests/long/minimal",
+      "long/minimal/cove": "legacy-final38-tests/long/minimal",
+      "long/minimal/freundlich": "legacy-final38-tests/long/minimal",
+      "long/minimal/glow": "legacy-final38-tests/long/minimal",
+      "long/minimal/human": "legacy-final38-tests/long/minimal",
+      "long/minimal/klassisch": "legacy-final38-tests/long/minimal",
+      "long/minimal/ledger": "legacy-final38-tests/long/minimal",
+      "long/minimal/prism": "legacy-final38-tests/long/minimal",
+      "long/minimal/ribbon": "legacy-final38-tests/long/minimal",
+      "long/minimal/sonne": "legacy-final38-tests/long/minimal",
+      "long/minimal/studio": "legacy-final38-tests/long/minimal",
+      "long/minimal/terracotta": "legacy-final38-tests/long/minimal",
+      "long/minimal/verlauf": "legacy-final38-tests/long/minimal",
+      "long/timeline/aurora": "legacy-final38-tests/long/timeline",
+      "long/timeline/blockig": "legacy-final38-tests/long/timeline",
+      "long/timeline/brief": "legacy-final38-tests/long/timeline",
+      "long/timeline/colorful": "legacy-final38-tests/long/timeline",
+      "long/timeline/cove": "legacy-final38-tests/long/timeline",
+      "long/timeline/freundlich": "legacy-final38-tests/long/timeline",
+      "long/timeline/glow": "legacy-final38-tests/long/timeline",
+      "long/timeline/human": "legacy-final38-tests/long/timeline",
+      "long/timeline/klassisch": "legacy-final38-tests/long/timeline",
+      "long/timeline/ledger": "legacy-final38-tests/long/timeline",
+      "long/timeline/prism": "legacy-final38-tests/long/timeline",
+      "long/timeline/ribbon": "legacy-final38-tests/long/timeline",
+      "long/timeline/sonne": "legacy-final38-tests/long/timeline",
+      "long/timeline/studio": "legacy-final38-tests/long/timeline",
+      "long/timeline/terracotta": "legacy-final38-tests/long/timeline",
+      "long/timeline/verlauf": "legacy-final38-tests/long/timeline",
+      "long/editorial/aurora": "legacy-final38-tests/long/editorial",
+      "long/editorial/blockig": "legacy-final38-tests/long/editorial",
+      "long/editorial/brief": "legacy-final38-tests/long/editorial",
+      "long/editorial/colorful": "legacy-final38-tests/long/editorial",
+      "long/editorial/cove": "legacy-final38-tests/long/editorial",
+      "long/editorial/freundlich": "legacy-final38-tests/long/editorial",
+      "long/editorial/glow": "legacy-final38-tests/long/editorial",
+      "long/editorial/human": "legacy-final38-tests/long/editorial",
+      "long/editorial/klassisch": "legacy-final38-tests/long/editorial",
+      "long/editorial/ledger": "legacy-final38-tests/long/editorial",
+      "long/editorial/prism": "legacy-final38-tests/long/editorial",
+      "long/editorial/ribbon": "legacy-final38-tests/long/editorial",
+      "long/editorial/sonne": "legacy-final38-tests/long/editorial",
+      "long/editorial/studio": "legacy-final38-tests/long/editorial",
+      "long/editorial/terracotta": "legacy-final38-tests/long/editorial",
+      "long/editorial/verlauf": "legacy-final38-tests/long/editorial",
+      "no-photo/minimal/aurora": "legacy-final38-tests/no-photo/minimal",
+      "no-photo/minimal/blockig": "legacy-final38-tests/no-photo/minimal",
+      "no-photo/minimal/brief": "legacy-final38-tests/no-photo/minimal",
+      "no-photo/minimal/colorful": "legacy-final38-v7-tests/no-photo/minimal",
+      "no-photo/minimal/cove": "legacy-final38-tests/no-photo/minimal",
+      "no-photo/minimal/freundlich": "legacy-final38-tests/no-photo/minimal",
+      "no-photo/minimal/glow": "legacy-final38-tests/no-photo/minimal",
+      "no-photo/minimal/human": "legacy-final38-tests/no-photo/minimal",
+      "no-photo/minimal/klassisch": "legacy-final38-tests/no-photo/minimal",
+      "no-photo/minimal/ledger": "legacy-final38-tests/no-photo/minimal",
+      "no-photo/minimal/prism": "legacy-final38-tests/no-photo/minimal",
+      "no-photo/minimal/ribbon": "legacy-final38-tests/no-photo/minimal",
+      "no-photo/minimal/sonne": "legacy-final38-tests/no-photo/minimal",
+      "no-photo/minimal/studio": "legacy-final38-tests/no-photo/minimal",
+      "no-photo/minimal/terracotta": "legacy-final38-tests/no-photo/minimal",
+      "no-photo/minimal/verlauf": "legacy-final38-tests/no-photo/minimal",
+      "no-photo/timeline/aurora": "legacy-final38-tests/no-photo/timeline",
+      "no-photo/timeline/blockig": "legacy-final38-tests/no-photo/timeline",
+      "no-photo/timeline/brief": "legacy-final38-tests/no-photo/timeline",
+      "no-photo/timeline/colorful": "legacy-final38-v7-tests/no-photo/timeline",
+      "no-photo/timeline/cove": "legacy-final38-tests/no-photo/timeline",
+      "no-photo/timeline/freundlich": "legacy-final38-tests/no-photo/timeline",
+      "no-photo/timeline/glow": "legacy-final38-tests/no-photo/timeline",
+      "no-photo/timeline/human": "legacy-final38-tests/no-photo/timeline",
+      "no-photo/timeline/klassisch": "legacy-final38-tests/no-photo/timeline",
+      "no-photo/timeline/ledger": "legacy-final38-tests/no-photo/timeline",
+      "no-photo/timeline/prism": "legacy-final38-tests/no-photo/timeline",
+      "no-photo/timeline/ribbon": "legacy-final38-tests/no-photo/timeline",
+      "no-photo/timeline/sonne": "legacy-final38-tests/no-photo/timeline",
+      "no-photo/timeline/studio": "legacy-final38-tests/no-photo/timeline",
+      "no-photo/timeline/terracotta": "legacy-final38-tests/no-photo/timeline",
+      "no-photo/timeline/verlauf": "legacy-final38-tests/no-photo/timeline",
+      "no-photo/editorial/aurora": "legacy-final38-tests/no-photo/editorial",
+      "no-photo/editorial/blockig": "legacy-final38-tests/no-photo/editorial",
+      "no-photo/editorial/brief": "legacy-final38-tests/no-photo/editorial",
+      "no-photo/editorial/colorful": "legacy-final38-v7-tests/no-photo/editorial",
+      "no-photo/editorial/cove": "legacy-final38-tests/no-photo/editorial",
+      "no-photo/editorial/freundlich": "legacy-final38-tests/no-photo/editorial",
+      "no-photo/editorial/glow": "legacy-final38-tests/no-photo/editorial",
+      "no-photo/editorial/human": "legacy-final38-tests/no-photo/editorial",
+      "no-photo/editorial/klassisch": "legacy-final38-tests/no-photo/editorial",
+      "no-photo/editorial/ledger": "legacy-final38-tests/no-photo/editorial",
+      "no-photo/editorial/prism": "legacy-final38-tests/no-photo/editorial",
+      "no-photo/editorial/ribbon": "legacy-final38-tests/no-photo/editorial",
+      "no-photo/editorial/sonne": "legacy-final38-tests/no-photo/editorial",
+      "no-photo/editorial/studio": "legacy-final38-tests/no-photo/editorial",
+      "no-photo/editorial/terracotta": "legacy-final38-tests/no-photo/editorial",
+      "no-photo/editorial/verlauf": "legacy-final38-tests/no-photo/editorial"
+    },
+    "note": "v7 changes only Colorful no-photo native inset guard compared to final38; the three Colorful no-photo cases use v7 directly."
+  }
+}

@@ -37,7 +37,7 @@ function applyCitrusRail(group,rail) {
 function cvGroup(title,lines,key,dated,cv,sidebar=false,sideBySide=false,fieldIds=[]) {
   const gallery=["gallery","edge","colorful"].includes(cv.template);
   const legacy=cv.variant&&cv.variant!=="classic";
-  const density=cv.template==="edelDark" || legacy&&["studio3","diagonal"].includes(cv.template) ? 1 : legacy&&["forestFlow","monoLuxe","horizon","violetPulse"].includes(cv.template) ? .995 : gallery || cv.template==="blockig" || ["verlauf2","verlauf3"].includes(cv.template) ? .995 : mainDensity;
+  const density=cv.template==="edelDark" || legacy&&["studio3","diagonal"].includes(cv.template) ? 1 : legacy&&["forestFlow","monoLuxe","horizon","violetPulse","brief","glow"].includes(cv.template) ? .995 : gallery || cv.template==="blockig" || ["verlauf2","verlauf3"].includes(cv.template) ? .995 : mainDensity;
   const block = node("div","paper-rubric");
   block.dataset.cvSection = key;
   if (title) {
@@ -99,10 +99,10 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false,sideBySide=false,fieldId
       fontFamily:"Helvetica Neue, Helvetica, Arial, ui-sans-serif, system-ui, sans-serif",
       letterSpacing:".025em",textTransform:"none",paddingLeft:"0",
     });
-    if(legacy&&["diagonal","horizon","violetPulse"].includes(cv.template)&&!Number.isFinite(custom.sizePx)){
+    if(legacy&&["diagonal","horizon","violetPulse","brief","glow"].includes(cv.template)&&!Number.isFinite(custom.sizePx)){
       // The Main 100% / 99.5% templates use this rubric font, independently
       // of their larger body text. The user override still wins.
-      heading.style.fontSize=pt(10.5*cv.headingScale*(cv.template==="diagonal"?1:.995));heading.style.lineHeight="1.07";
+      heading.style.fontSize=pt(10.5*cv.headingScale*(cv.template==="diagonal"?1:.995));heading.style.lineHeight=cv.template==="brief"?"1.12":"1.07";
     }
     if(cv.sectionGap!=null)heading.style.marginTop=mm(cv.sectionGap);
     applyExplicitTypography(heading,{sizePx:custom.sizePx,color:custom.color??(cv.documentColors?.heading||cv.explicitPaper?cv.palette.accent:undefined),bold:custom.bold,italic:custom.italic,underline:custom.underline,gapPx:custom.gapPx},cv.fonts);
