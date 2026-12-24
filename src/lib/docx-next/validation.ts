@@ -938,7 +938,12 @@ export function validateDossierDocModel(model: DossierDocModel): void {
           part.id !== "cv" ||
           part.layout.mode !== "classic" ||
           block.position ||
-          !/^cv\.entry\..+\.(dateRail|languageRow)$/.test(block.id))
+          (!/^cv\.entry\..+\.(dateRail|languageRow)$/.test(block.id) &&
+            !(block.compactReadingBoundaries==="one-twip" && /^cv\.section\..+\.half-page-table\.\d+$/.test(block.id) &&
+              block.widths.length===3 && block.columnWidthsMm?.length===3 &&
+              block.columnWidthsMm[0]===null && block.columnWidthsMm[1]===6 && block.columnWidthsMm[2]===null &&
+              block.rows.length===1 && block.rows[0].cells[1].length===0 &&
+              [0,2].every(i=>block.rows[0].cells[i].every(c=>c.kind==="section"&&c.width==="full")))))
       )
         throw Error("DOCX Next invalid compact CV table boundaries");
       if (

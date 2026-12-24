@@ -1714,3 +1714,22 @@ Die drei Main-Aktionen im CV-Menü sind messbare Layoutänderungen, keine gespei
 ### Rubriktitel: explizite horizontale Linie (24.12.2026)
 
 Die Karte Rubriktitel bietet Vorlage, Keine und Ganze Breite; der Reset entfernt die individuelle Auswahl. Kein Standard-Pillendesign, kein führender Strich. 266/266 tatsächlich gerenderte Classic-Linien in 38 Vorlagen, 21/21 weitere Linien in drei individuell gestalteten Fällen inklusive Sidebar. PDF und editierbares DOCX haben dieselbe Seitenzahl, horizontale und relative Linienposition innerhalb 2 mm, kein überlappender Text. Die native Typografie bleibt beim Wechsel Voll/Keine unverändert; die Standardmessung (76 Dossiers) bleibt 100 / 99,97 / 99,97 % bei 2 mm. Individuelle absolute Abstandsabweichungen und Main-Rubriklayout bleiben getrennte offene Punkte. [Abnahme und Messdaten](qa/standalone-cv-rubric-rule-2026-12-24.md).
+
+### Halbbreite CV-Rubriken (24.12.2026)
+
+Im Classic-Aufbau kann jede Rubrik (ausser der persönlichen Kopfzeile) auf
+«Halbe Breite» oder «Ganze Breite» gestellt werden. Aufeinanderfolgende halbe
+Rubriken derselben Seite bilden einen Zweierblock mit 6 mm Abstand; eine einzelne
+halbe Rubrik bleibt links. Seite 1/2 und die Auswahl der Breite bleiben unabhängig
+gespeichert. Datums- und Sprachrails haben wie im Hauptprojekt in halben Rubriken
+eine 20-mm-Spalte. Referenzkarten sind dann untereinander; nach Wechsel auf volle
+Breite gilt wieder die gespeicherte Referenzdarstellung. Die Dokumentdaten,
+Fotos und übrigen Dossierteile bleiben unverändert.
+
+Die echten A4-Seiten und geteilten Zeilen werden vor dem Export gemessen. Word
+erhält native, editierbare Tabellen mit 6-mm-Zwischenraum und den gleichen
+semantischen Zeilen je Seite. Gründe für einen nicht sicher abbildbaren Export
+werden vor dem Download angezeigt. Keine Konvertierung in ein Bild.
+Masonry, freie Rubrikpositionierung und die Sidebar-Rubrikbreiten gehören
+weiterhin zum offenen Layout-Auftrag #280. Prüfergebnisse und verbleibende
+individuelle Abweichungen: [Halbbreite Rubriken](qa/standalone-cv-half-rows-2026-12-24.md).

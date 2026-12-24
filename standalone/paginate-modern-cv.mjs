@@ -57,6 +57,33 @@ export function paginateModernCv(page, pageHeight, pageLimit) {
     };
     for (const block of blocks) {
       if(block.dataset.cvStartPage==="2"&&index===0)moveToNext();
+      if(block.dataset.cvHalfRow==="true"){
+        // The two semantic cells advance independently across real A4
+        // sheets; do not split a row or leave a heading without its entry.
+        const lanes=[...block.children].map(group=>({group,rows:[...group.children].filter(x=>x.classList.contains("paper-row")),
+          heading:group.querySelector(":scope > :is(.paper-label,[data-cv-rubric-row])"),offset:0}));
+        while(lanes.some(l=>l.offset<l.rows.length)){
+          const fragment=block.cloneNode(false);story.append(fragment);let moved=0;
+          for(const lane of lanes){
+            if(lane.offset>=lane.rows.length)continue;
+            const group=lane.group.cloneNode(false);fragment.append(group);
+            if(lane.offset===0&&lane.heading)group.append(lane.heading);
+            let count=0;
+            while(lane.offset<lane.rows.length){
+              const row=lane.rows[lane.offset];group.append(row);
+              if(!fits(story)){row.remove();break;}
+              lane.offset++;count++;moved++;
+            }
+            if(!count)group.remove();
+          }
+          if(!moved){
+            fragment.remove();
+            if(!story.children.length)throw overflow();
+          }
+          if(lanes.some(l=>l.offset<l.rows.length))moveToNext();
+        }
+        continue;
+      }
       const rows = [...block.children].filter(node => node.classList.contains("paper-row"));
       if (!rows.length) {
         // The name, subtitle and in-flow portrait belong on the first page.

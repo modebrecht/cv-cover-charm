@@ -244,12 +244,13 @@ export async function measureContactHeaders(preview) {
     // A Classic CV may naturally continue inside a dated rubric. Carry its
     // exact first row identity, not OCR, screenshots, or a guessed page count.
     const cvPages=[...frame.children].filter(page=>page.dataset.document==="cv");
+    const hasHalf=cvPages.some(p=>p.querySelector("[data-cv-half-row]"));
     // Explicit rubric rules are measured in the actual A4 DOM. The semantic
     // heading stays editable; only the non-text stroke becomes a native shape.
     result.cvRubricRules=cvPages.flatMap(page=>{
       const b=page.getBoundingClientRect(),k=210/b.width;
-      return [...page.querySelectorAll('[data-cv-explicit-heading]')].flatMap(heading=>{
-        const group=heading.closest('[data-cv-section]'),line=heading.closest('[data-cv-explicit-rule]')?.querySelector('[data-cv-accent="section"]');
+      return [...page.querySelectorAll(hasHalf?'[data-cv-section] .paper-label':'[data-cv-explicit-heading]')].flatMap(heading=>{
+        const group=heading.closest('[data-cv-section]'),line=heading.closest('[data-cv-rubric-row]')?.querySelector('[data-cv-accent="section"]');
         if(!group)return [];
         const h=heading.getBoundingClientRect(),r=line?.getBoundingClientRect(),c=line&&getComputedStyle(line),t=getComputedStyle(heading);
         const range=document.createRange();range.selectNodeContents(heading);
@@ -287,8 +288,30 @@ export async function measureContactHeaders(preview) {
         if(!el)return null;
         const r=el.getBoundingClientRect(),c=getComputedStyle(el),left=(r.x-b.x)*k;
         return {left,right:210-left-r.width*k,top:(r.y-b.y+parseFloat(c.paddingTop))*k,bottom:parseFloat(c.paddingBottom)*k,
-          rubrics:[...el.querySelectorAll(":scope > [data-cv-section]")].map(group=>({key:group.dataset.cvSection,
-            rows:[...group.querySelectorAll(":scope > .paper-row")].map(row=>({index:Number(row.dataset.cvRowIndex),title:row.querySelector('[data-cv-entry="title"]')?.textContent??row.textContent??""}))}))};
+          rubrics:[...el.querySelectorAll(":scope > [data-cv-section], :scope > [data-cv-half-row] > [data-cv-section]")].map(group=>{
+            const box=group.getBoundingClientRect(),pair=group.closest("[data-cv-half-row]"),rows=[...group.querySelectorAll(":scope > .paper-row")];
+            const fields=row=>[...row.querySelectorAll("[data-dossier-field-id]")].filter(e=>e.textContent.trim()).map(e=>{
+              const c=getComputedStyle(e),f=e.getBoundingClientRect(),text=e.textContent;
+              // Capture line starts at real text-node offsets, without altering source data.
+              const starts=[],widths=[];let previousY=null,offset=0;const walker=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);
+              while(walker.nextNode()){
+                const node=walker.currentNode;
+                for(let i=0;i<node.length;i++){
+                  const range=document.createRange();range.setStart(node,i);range.setEnd(node,i+1);const a=range.getBoundingClientRect();
+                  if(a.width>0){if(previousY===null||Math.abs(a.y-previousY)>1){starts.push(offset+i);widths.push(a.width*k);previousY=a.y;}else widths[widths.length-1]+=a.width*k;}
+                }offset+=node.length;
+              }
+              return {id:e.dataset.dossierFieldId,text,x:(f.x-b.x)*k,y:(f.y-b.y)*k,w:f.width*k,h:f.height*k,pt:parseFloat(c.fontSize)*k*72/25.4,
+                lh:parseFloat(c.lineHeight)*k*72/25.4,starts,widths};
+            });
+            const heading=group.querySelector(":scope > :is(.paper-label,[data-cv-rubric-row])");
+            const headingLead=heading?(heading.getBoundingClientRect().y-box.y)*k:undefined;
+            return {key:group.dataset.cvSection,headingLead,half:!!pair,lane:pair?Number(group.style.gridColumn):undefined,pair:pair?[...el.children].indexOf(pair):undefined,
+              x:(box.x-b.x)*k,y:(box.y-b.y)*k,w:box.width*k,h:box.height*k,
+              rows:rows.map((row,i)=>{const v=row.getBoundingClientRect(),next=rows[i+1]?.getBoundingClientRect();
+                return {index:Number(row.dataset.cvRowIndex),title:row.querySelector('[data-cv-entry="title"]')?.textContent??row.textContent??"",
+                  x:(v.x-b.x)*k,y:(v.y-b.y)*k,w:v.width*k,h:v.height*k,pitch:next?(next.y-v.y)*k:(v.height+(parseFloat(getComputedStyle(row).marginBottom)||0))*k,fields:hasHalf?fields(row):undefined};})};
+          })};
       };
       return {main:read(page.querySelector('[data-cv-story="main"]')),side:read(page.querySelector('[data-cv-story="side"]'))};
     });

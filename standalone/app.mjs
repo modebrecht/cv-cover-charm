@@ -474,11 +474,18 @@ function renderCvList(key, label, fields, refreshRubrics) {
     options.append(btn("Standardtitel",{type:"resetTitle"}),check("Im Lebenslauf anzeigen",!r.hidden,v=>{if(apply({type:"visibility",value:v})){details.dataset.cvHidden=String(!v);syncSummary();}}));
     details.dataset.cvHidden=String(r.hidden);
     const pageLayout=project.cv.data.sectionLayouts?.[key]??{};
-    if(pageLayout.positioning!=="free"&&pageLayout.width!=="half"&&pageLayout.packing!=="masonry"){
+    if(pageLayout.positioning!=="free"&&pageLayout.packing!=="masonry"){
       const l=document.createElement("label"),select=document.createElement("select");l.textContent="Rubrik beginnt auf";select.dataset.rubricPage="true";select.setAttribute("aria-label",r.title+" Seite");
       for(const [v,t] of [[1,"Seite 1 (fortlaufend)"],[2,"Seite 2"]]){const o=document.createElement("option");o.value=String(v);o.textContent=t;select.append(o);}
       select.value=String(pageLayout.page??1);select.addEventListener("change",()=>{if(apply({type:"page",value:Number(select.value)})){refreshRubrics(key);const card=[...documents.querySelectorAll("[data-cv-rubric]")].find(n=>n.dataset.cvRubric===key);card?.querySelector("[data-rubric-page]")?.focus({preventScroll:true});}});
       l.append(select);options.append(l);
+      if(standaloneClassicCv(project.cv.design.template,project.cv.portableState?.layout)){
+        const label=document.createElement("label"),width=document.createElement("select");
+        label.textContent="Rubrikbreite";width.dataset.rubricWidth="true";width.setAttribute("aria-label",r.title+" Breite");
+        for(const [v,t] of [["full","Ganze Breite"],["half","Halbe Breite"]]){const o=document.createElement("option");o.value=v;o.textContent=t;width.append(o);}
+        width.value=pageLayout.width??"full";width.addEventListener("change",()=>{if(apply({type:"width",value:width.value}))drawOptions();});
+        label.append(width);options.append(label);
+      }
     }
 
     const order=cvRubrics(project),i=order.findIndex(x=>x.key===key);
@@ -507,7 +514,7 @@ function renderCvList(key, label, fields, refreshRubrics) {
       }
       layout.append(btn("Standard wiederherstellen",{type:"resetLayout"}));options.append(layout);
     }
-    if(key==="referenzen")options.append(check("Referenzen nebeneinander",project.cv.data.referencesSideBySide!==false,v=>apply({type:"references",value:v})));
+    if(key==="referenzen"&&pageLayout.width!=="half")options.append(check("Referenzen nebeneinander",project.cv.data.referencesSideBySide!==false,v=>apply({type:"references",value:v})));
   }
   details.addEventListener("dragover",ev=>{if(ev.dataTransfer?.types.includes("application/x-cv-rubric"))ev.preventDefault();});
   // Drop state is verified against the current list, never trusted from an external drag.

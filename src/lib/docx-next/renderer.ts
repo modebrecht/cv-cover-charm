@@ -856,10 +856,17 @@ export async function renderDossierDocx(
       }
       if (block.dateBackdrop) surface = cvDateBackdropRun(block, ++drawingId);
       if (block.measuredInlineRule) {
-        const rule=block.measuredInlineRule;
-        if(rule.standaloneExplicit && (rule.xMm+rule.widthMm+(block.indentMm??0)+(block.rightIndentMm??0)+indentMm>widthMm+.15))
-          throw Error("DOCX Next explicit rubric rule outside native text track");
-        const drawing=measuredInlineRuleRun(block, indentMm, ++drawingId);
+        let rule=block.measuredInlineRule;
+        const end=widthMm-(block.indentMm??0)-(block.rightIndentMm??0)-indentMm;
+        const overflow=rule.xMm+rule.widthMm-end;
+        if(rule.standaloneExplicit && overflow>.15){
+          // A paired native table rounds the gutter/track independently of the
+          // browser. Clip only a bounded sub-mm discrepancy to the real cell.
+          if(rule.standaloneHalfTrack&&widthMm<120&&overflow<=.75&&end-rule.xMm>=.5)
+            rule={...rule,widthMm:end-rule.xMm};
+          else throw Error("DOCX Next explicit rubric rule outside native text track");
+        }
+        const drawing=measuredInlineRuleRun({...block,measuredInlineRule:rule}, indentMm, ++drawingId);
         surface=rule.standaloneExplicit ? surface+drawing : drawing;
       }
       return renderParagraph(block, surface, indentMm);

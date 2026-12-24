@@ -52,3 +52,16 @@ test("explicit rubric page changes preserve contents, siblings and custom layout
  const free=structuredClone(reset);free.cv.data.sectionLayouts["custom:familie"]={page:1,width:"half",positioning:"free"};
  assert.throws(()=>editCvRubric(free,"custom:familie",{type:"page",value:2}),/individuelle Position/);
 });
+test("half-width rows survive serialization and page changes without touching other dossier parts",()=>{
+ let p=createBlankModernProject();p.cv.data.hobbys=["Wandern","Programmieren"];
+ const source=structuredClone(p);
+ p=editCvRubric(p,"hobbys",{type:"width",value:"half"});
+ p=editCvRubric(p,"hobbys",{type:"page",value:2});
+ p=parseProject(serializeProject(p));
+ assert.deepEqual(p.cv.data.sectionLayouts.hobbys,{page:2,width:"half",positioning:"flow",packing:"rows"});
+ assert.deepEqual(p.cv.data.hobbys,source.cv.data.hobbys);assert.deepEqual(p.cover,source.cover);assert.deepEqual(p.letter,source.letter);
+ p=editCvRubric(p,"hobbys",{type:"width",value:"full"});
+ assert.equal(p.cv.data.sectionLayouts.hobbys.page,2);assert.equal(p.cv.data.sectionLayouts.hobbys.width,"full");
+ const free=structuredClone(p);free.cv.data.sectionLayouts.hobbys={page:2,width:"half",positioning:"free"};
+ assert.throws(()=>editCvRubric(free,"hobbys",{type:"width",value:"full"}),/individuelle Position/);
+});

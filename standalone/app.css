@@ -577,3 +577,11 @@ footer { color: #455569 }
 /* An explicitly chosen line never compresses a long editable rubric title. */
 [data-cv-explicit-rule] [data-cv-section-title] { flex:0 1 auto; }
 [data-cv-explicit-rule] [data-cv-accent="section"] { flex:1 1 0; min-width:0; }
+
+/* Main's paired flow rows keep two independent semantic rubrics, with a
+   six-millimetre gutter. A single half rubric owns the left cell only. */
+.cv-authored-half-row {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:calc(6 * 100cqw / 210);align-items:start}
+.cv-authored-half-row > .paper-rubric {min-width:0;overflow-wrap:anywhere}
+.cv-authored-half-row .paper-row {min-width:0;overflow-wrap:anywhere}
+
+.cv-authored-half-row .paper-label {max-width:100%;box-sizing:border-box}

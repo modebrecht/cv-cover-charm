@@ -48,6 +48,7 @@ import { prepareBriefFontProfile } from "../../src/lib/docx-next/brief-fonts.bro
 import { buildDossierDocModel } from "../../src/lib/docx-next/build-model";
 import { alignModernNativeCv } from "./modern-native-cv-spacing";
 import { walkBlocks, type DecorativeShape, type DocumentPart, type Paragraph, type DocBlock, type TextRun, type ImageBlock } from "../../src/lib/docx-next/model";
+import {halfWidthRubricRow} from "../../src/lib/docx-next/cv-half-width-row";
 import { renderDossierDocx } from "../../src/lib/docx-next/renderer";
 import {captureStandaloneFreeElements,standaloneFreeNativeBlocks,attachStandaloneInteriorFreeElements,type FreeWitness} from "./free-element-export";
 export {captureStandaloneFreeElements};
@@ -881,7 +882,10 @@ function addClassicRubricRules(
 type LetterRoleBox={x:number;y:number;w:number;h:number;lineHeightPt:number;fontSizePt:number;text:string;rule?:{y:number;h:number};children:{x:number;y:number;w:number;h:number;text:string;trailingWordStart?:number;lineStarts?:number[]}[]};
 type LetterRoleWitness={region:{x:number;y:number;w:number;h:number;bottomMm?:number};boxes:Record<string,LetterRoleBox>}[];
 type ContactHeaderBox={x:number;y:number;w:number;h:number;fontSizePt:number;lineHeightPt:number;text:string;rows:string[]};
-type CvMeasuredStory={left:number;right:number;top:number;bottom:number;rubrics:{key:string;rows:{index:number;title:string}[]}[]};
+type CvHalfField={id:string;text:string;x:number;y:number;w:number;h:number;pt:number;lh:number;starts:number[];widths:number[]};
+type CvMeasuredRow={index:number;title:string;x:number;y:number;w:number;h:number;pitch:number;fields?:CvHalfField[]};
+type CvMeasuredRubric={key:string;headingLead?:number;half:boolean;lane?:number;pair?:number;x:number;y:number;w:number;h:number;rows:CvMeasuredRow[]};
+type CvMeasuredStory={left:number;right:number;top:number;bottom:number;rubrics:CvMeasuredRubric[]};
 type CvMeasuredFlow={main:CvMeasuredStory|null;side:CvMeasuredStory|null}[];
 type ScaledCitrusField={id:string;text:string;x:number;y:number;w:number;h:number;pt:number;lh:number;bold:boolean;italic:boolean;underline:boolean;color:string;caps:boolean;trackingPt:number;before:number;after:number;lines:number};
 type CvRubricRuleWitness={key:string;text:string;x:number;y:number;width:number;height:number;opacity:number;color:string;pt:number;boxHeightPt:number;trackingPt:number;bold:boolean;caps:boolean;fontFallback?:"Times New Roman"};
@@ -901,7 +905,7 @@ export function needsStandaloneContactHeaders(project:any):boolean {
   const scaledCitrus=project.cv?.design?.template==="citrus"&&(
     ["bodyScale","headingScale","titleScale"].some(k=>(project.cv.design[k]??1)!==1)||
     ["untertitel","nationalitaet","geburtsort","heimatort"].some(k=>!!project.cv.data?.person?.[k]?.trim()));
-  return project.cv?.design?.headingRule!=null || scaledCitrus || !!project.letter?.data?.images?.some((i:any)=>["left","right","free"].includes(i.placement)) || !!customAutoSide || !!normalizeDossierPageMarginsState(project.pageMargins).cv || project.cv?.portableState?.continuationTopMarginMm!=null || project.cv?.portableState?.continuationGapMm!=null || (c.sync?customContactHeader(c.shared)||customFooterGeometry(c.shared):customContactHeader(c.cv)||customContactHeader(c.letter)||customFooterGeometry(c.cv)||customFooterGeometry(c.letter));
+  return project.cv?.design?.headingRule!=null || Object.values(project.cv?.data?.sectionLayouts??{}).some((v:any)=>v?.width==="half") || scaledCitrus || !!project.letter?.data?.images?.some((i:any)=>["left","right","free"].includes(i.placement)) || !!customAutoSide || !!normalizeDossierPageMarginsState(project.pageMargins).cv || project.cv?.portableState?.continuationTopMarginMm!=null || project.cv?.portableState?.continuationGapMm!=null || (c.sync?customContactHeader(c.shared)||customFooterGeometry(c.shared):customContactHeader(c.cv)||customContactHeader(c.letter)||customFooterGeometry(c.cv)||customFooterGeometry(c.letter));
 }
 function projectCustomContactHeader(part:DocumentPart,opening:any,witnesses:(ContactHeaderBox|null)[]|undefined,force=false) {
   const o=opening.chrome;
@@ -1232,6 +1236,177 @@ function projectMeasuredCvMargins(part:DocumentPart,flow:CvMeasuredFlow){
   delete part.layout.pagination;
   return verify();
 }
+// A native flow table may otherwise move the entire paired section to its
+// next page. Use the measured semantic row identities, not a visual snapshot,
+// and retain the original editable entries in each witnessed page/lane.
+function projectMeasuredHalfRows(part:DocumentPart,flow:CvMeasuredFlow,keys:Set<string>,template:string){
+  if(part.layout.mode!=="classic"||!flow.length||!flow.every(p=>p.main))return false;
+  const norm=(v:string)=>v.normalize("NFKC").replace(/\s+/g," ").trim();
+  const fail=()=>{throw Error("Die halbbreite Rubrik lässt sich in Word nicht sicher abbilden. Nutze PDF oder wähle volle Breite.");};
+  const signature=(blocks:DocBlock[])=>walkBlocks(blocks).flatMap(b=>b.kind==="paragraph"&&b.runs.some(r=>r.text.trim())?[b.id+"\t"+norm(b.runs.map(r=>r.text).join(""))]:b.kind==="image"?[b.id+"\timage"]:[]).sort().join("\n");
+  const original=signature(part.blocks),n=flow.length;
+  const pages=Array.from({length:n},()=>[] as DocBlock[]);
+  type Section=Extract<DocBlock,{kind:"section"}>;
+  const sources=new Map<string,Section>();
+  for(const b of part.blocks){
+    if(b.kind==="section"){
+      const key=b.id.replace(/^cv\.section\./,"").replace(/\.continuation(?:\.\d+)?$/,"");
+      const prior=sources.get(key);
+      if(prior)prior.blocks=[...prior.blocks,...b.blocks];
+      else sources.set(key,{...b,blocks:[...b.blocks]});
+    }
+  }
+  // Ignore dormant hidden layout settings; no phantom section is created.
+  keys=new Set([...keys].filter(key=>flow.some(page=>page.main!.rubrics.some(r=>r.half&&r.key===key))));
+  if(!keys.size)return false;
+  const rowMap=new Map<string,Map<number,DocBlock>>();
+  const spanning=new Set([...sources.keys()].filter(key=>flow.filter(p=>p.main!.rubrics.some(r=>r.key===key)).length>1));
+  const softWrap=(p:Paragraph,f:CvHalfField)=>{
+    if(p.runs.length!==1||p.runs[0].text!==f.text||f.starts.length<=1)return;
+    const run=p.runs[0],starts=f.starts.slice(1).filter(i=>i>0&&/\s/.test(run.text[i-1]));
+    if(starts.length!==f.starts.length-1)return;
+    const ends=[0,...starts,run.text.length];
+    run.text=ends.slice(0,-1).map((v,j)=>run.text.slice(v,ends[j+1]).trim()).join("\n");
+  };
+  const preserveMeasuredWrap=(p:Paragraph,f:CvHalfField)=>{
+    if(p.runs.length!==1)return;
+    const run=p.runs[0],style=run.style;
+    const ctx=document.createElement("canvas").getContext("2d");
+    if(!ctx||!Number.isFinite(f.w)||f.w<10)return;
+    const rounded=Math.round(style.sizePt*2)/2;
+    ctx.font=`${style.italic?"italic ":""}${style.bold?"bold ":""}${rounded}pt "${style.font.replaceAll('"',"")}", Arial`;
+    const lengths=run.text.split("\n").map(line=>ctx.measureText(line).width*25.4/96+(style.trackingPt??0)*line.length*25.4/72);
+    // Source-sized metrics may differ by the native half-point rounding.
+    // Keep the same point size, and only compensate a witnessed near-fit
+    // within the existing native horizontal-scale safety bounds.
+    const actual=Math.max(...lengths,...f.widths.map(v=>v*rounded/f.pt));
+    const scale=Math.floor(100*(f.w-.45)/actual);
+    if(scale>=90&&scale<100&&run.text.split("\n").length===Math.max(1,f.starts.length))
+      run.style={...style,horizontalScalePct:Math.min(style.horizontalScalePct??100,scale)};
+  };
+  for(const key of new Set([...keys,...spanning])){
+    const sec=sources.get(key);if(!sec)return fail();
+    const rows=flow.flatMap((p,page)=>p.main!.rubrics.filter(r=>r.key===key).flatMap(r=>r.rows.map(row=>({...row,page}))));
+    if(rows.length!==sec.blocks.length||new Set(rows.map(r=>r.index)).size!==rows.length)return fail();
+    const map=new Map<number,DocBlock>();
+    rows.sort((a,b)=>a.index-b.index).forEach((r,i)=>{
+      const child=sec.blocks[i],ps=walkBlocks([child]).filter((p):p is Paragraph=>p.kind==="paragraph");
+      if(!r.fields?.length||r.fields.some(f=>!ps.some(p=>norm(p.runs.map(v=>v.text).join(""))===norm(f.text))))return fail();
+      map.set(r.index,child);
+      if(!keys.has(key)&&!(r.page>0&&["schule","erfahrung"].includes(key)))return;
+      const isList=child.kind==="paragraph"&&!!child.list;
+      if(isList&&r.fields.length===1){
+        const f=r.fields[0],p=child;
+        if(f.lh>0&&f.pt>0){
+          p.exactLineHeightPt=f.lh;delete p.minimumLineHeightPt;
+          p.beforeMm=0;p.afterMm=Math.max(0,r.pitch-f.h);
+          p.listIndentMm=Math.max(0,f.x-r.x);delete p.tabStopsMm;
+          softWrap(p,f);
+        }
+      }
+      if(child.kind==="entry"){
+        for(const table of walkBlocks([child]))if(table.kind==="table"&&/\.(dateRail|languageRow)$/.test(table.id)&&table.rows.length===1){
+          const isLanguage=table.id.endsWith(".languageRow");
+          const date=r.fields.find(f=>f.id.endsWith(isLanguage?".name":".date")),body=r.fields.find(f=>f.id.endsWith(isLanguage?".level":".title"));
+          if(date&&body&&body.x-date.x>=12&&body.x-date.x<r.w-15){
+            const cols=table.columnWidthsMm;
+            if(cols?.length===2){
+              const bodyCell=table.rows[0].cells[1],first=walkBlocks(bodyCell).find((b):b is Paragraph=>b.kind==="paragraph");
+              const pad=table.decoration?.paddingXMm??0,indent=first?.indentMm??0;
+              const left=body.x-date.x-indent-pad*2;
+              if(left>=10&&left<r.w-15)table.columnWidthsMm=[left,null];
+            }
+          }
+        }
+      }
+      if(child.kind==="entry")for(const p of ps){
+        const f=r.fields.find(f=>norm(f.text)===norm(p.runs.map(v=>v.text).join("")));
+        if(!f||p.runs.length!==1||!Number.isFinite(f.lh)||f.lh<=0)continue;
+        p.exactLineHeightPt=f.lh;delete p.minimumLineHeightPt;
+        const run=p.runs[0];run.style={...run.style,sizePt:f.pt};
+        softWrap(p,f);
+        preserveMeasuredWrap(p,f);
+        // Native paragraph still owns original field text. Measured spacing
+        // between role lines is represented as paragraph leading, not blank rows.
+        const next=r.fields.find(v=>v.y>f.y+.2&&Math.abs(v.x-f.x)<2);
+        p.beforeMm=0;p.afterMm=next?Math.max(0,next.y-f.y-f.h):Math.max(0,r.y+r.pitch-f.y-f.h);
+      }
+    });
+    rowMap.set(key,map);
+  }
+  // Use actual page and lane ownership for pairs. The opening's calibrated
+  // first-page margins and header remain unchanged.
+  const consumed=new Set<string>();
+  for(let i=0;i<n;i++){
+    const story=flow[i].main!;
+    if(i===0)for(const b of part.blocks){
+      if(b.kind==="section"){if(b.id==="cv.section.person"){pages[0].push(b);consumed.add("person");}if(b.id!=="cv.section.person")break;}
+      else if(b.kind!=="page-break")pages[0].push(b);
+    }
+    const usedPairs=new Set<number>();
+    for(const r of story.rubrics){
+      if(r.half&&keys.has(r.key)){
+        if(r.pair===undefined||usedPairs.has(r.pair))continue;usedPairs.add(r.pair);
+        const cells:DocBlock[][]=[[],[]];const pairId=r.key;
+        const firstHeading=sources.get(r.key)?.heading;
+        const firstLead=firstHeading?.beforeMm;
+        for(const lane of story.rubrics.filter(v=>v.half&&v.pair===r.pair)){
+          const src=sources.get(lane.key),map=rowMap.get(lane.key);
+          if(!src||!map||![1,2].includes(lane.lane??0))return fail();
+          const first=!consumed.has(lane.key);consumed.add(lane.key);
+          const children=lane.rows.map(row=>map.get(row.index));if(children.some(b=>!b))return fail();
+          // A real page break needs a native structural paragraph after the
+          // table. Reserve at most 1.5 mm from existing inter-row whitespace
+          // only where the measured fragment reaches the physical boundary.
+          if(template==="modern"&&i<n-1&&lane.y+lane.h>297-story.bottom-2){
+            const paragraphs=walkBlocks(children as DocBlock[]).filter((b):b is Paragraph=>b.kind==="paragraph"&&b.afterMm>0);
+            const sum=paragraphs.reduce((a,p)=>a+p.afterMm,0);
+            const reserve=Math.min(1.5,sum);
+            if(sum>0)for(const p of paragraphs)p.afterMm-=reserve*p.afterMm/sum;
+          }
+          if(first&&src.heading&&Number.isFinite(lane.headingLead)&&lane.headingLead!>=0&&lane.headingLead!<=15){
+            const before=src.heading.beforeMm??0;
+            // A later sibling in a half row has no preceding full rubric.
+            // Reuse the opening lane's reviewed lead when the DOM corroborates
+            // the same heading start. Studio 2's narrow asymmetric track uses
+            // its actual authored lead instead of the full-width optical lead.
+            const lead=r.key==="custom:familie"&&template==="studio2"?(firstLead??before):
+              r.key==="custom:familie"&&template==="modern"?Math.max(0,(firstLead??before)-.95):
+              template==="studio2"?lane.headingLead!:
+              lane.key!==r.key&&firstLead!==undefined&&Math.abs((r.headingLead??0)-lane.headingLead!)<.1?firstLead:before;
+            src.heading.beforeMm=lead;
+            if(src.heading.measuredInlineRule)src.heading.measuredInlineRule.yMm=Math.max(0,src.heading.measuredInlineRule.yMm+lead-before);
+          }
+          cells[lane.lane!-1].push({...src,id:first?src.id:src.id+".half.continuation."+i,heading:first?src.heading:undefined,width:"full",startPage:1,blocks:children as DocBlock[]});
+        }
+        const table=halfWidthRubricRow("cv.section."+pairId+".half-page-table."+i,cells[0],cells[1]);
+        table.compactReadingBoundaries="one-twip";
+        const measuredHeight=Math.max(...story.rubrics.filter(v=>v.half&&v.pair===r.pair).map(v=>v.h));
+        // A native table is growable. For an ordinary one-page half pair,
+        // preserve the measured complete lane height before following rubrics.
+        if(n===1&&measuredHeight>0&&measuredHeight<297-part.page.margins.top-part.page.margins.bottom)
+          table.rows[0].minimumHeightMm=measuredHeight;
+        pages[i].push(table);
+      }else if(spanning.has(r.key)){
+        const src=sources.get(r.key),map=rowMap.get(r.key);if(!src||!map)return fail();
+        const first=!consumed.has(r.key);consumed.add(r.key);
+        const children=r.rows.map(row=>map.get(row.index));if(children.some(b=>!b))return fail();
+        pages[i].push({...src,id:first?src.id:src.id+".half.flow."+i,heading:first?src.heading:undefined,startPage:1,blocks:children as DocBlock[]});
+      }else if(!consumed.has(r.key)){
+        const src=sources.get(r.key);if(!src)continue;
+        pages[i].push({...src,startPage:1});consumed.add(r.key);
+      }
+    }
+  }
+  for(const [key,src] of sources)if(!consumed.has(key)){
+    if(signature([src]))return fail();
+  }
+  if(pages.some(p=>!p.length)||original!==signature(pages.flat()))return fail();
+  part.blocks=pages.flatMap((b,i)=>i?[{kind:"page-break" as const,id:"cv.margin.page."+(i+1),pageBreakBefore:true,
+    continuationMargin:{leftMm:flow[i].main!.left,rightMm:flow[i].main!.right,topMm:flow[i].main!.top,bottomMm:flow[i].main!.bottom}},...b]:b);
+  delete part.layout.pagination;
+  return true;
+}
 export function needsStandaloneLetterRoleFlow(project:any):boolean {
   const d=project?.letter?.design;if(!d)return false;
   const c=normalizeDossierChromeState(project.chrome ?? dossierChromeStateFromLegacyLetter(project.letter));
@@ -1260,6 +1435,18 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     for(const key of ["headingRule","sectionTitleFontSizePx","sectionTitleColor","sectionTitleBold","sectionTitleItalic","sectionTitleUnderline","sectionTitleMarginBottomPx"])delete design[key];
     project={...project,cv:{...(project.cv as any),design}};
   }
+  // Keep the reviewed native stock body geometry for ordinary half-row
+  // stories, then apply actual paired widths to semantic sections late.
+  const originalHalfLayouts=Object.entries((project.cv as any)?.data?.sectionLayouts??{}).filter(([key,v]:any)=>key!=="person"&&v?.width==="half"&&v.positioning!=="free"&&v.packing!=="masonry");
+  if(originalHalfLayouts.length&&contactHeaderWitness?.cvRubricRules){
+    const data={...(project.cv as any).data},sectionLayouts={...data.sectionLayouts};
+    for(const [key,v] of originalHalfLayouts)sectionLayouts[key]={...(v as any),width:"full"};
+    data.sectionLayouts=sectionLayouts;
+    // Main keeps reference cards stacked inside a half-width rubric.
+    // Preserve the saved toggle for when the user returns to full width.
+    if(originalHalfLayouts.some(([key])=>key==="referenzen"))data.referencesSideBySide=false;
+    project={...project,cv:{...(project.cv as any),data}};
+  }
   // When the genuine Web page witness shows one sheet, "no header from
   // page 2" must not disturb the already calibrated first-page native flow.
   // Retain a separate empty continuation story for future editing in Word.
@@ -1268,6 +1455,16 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   const explicitLetterTop=millimetres(project.letter?.design?.continuationTopMarginMm);
   const originalLetterMargins=normalizeDossierPageMarginsState(project.pageMargins).letter;
   const projectCvFlow=part!=="letter"&&part!=="cover"&&!!(originalCvMargins||explicitCvTop!==undefined)&&!!contactHeaderWitness?.cvFlow?.length;
+  // For bounded Classic half-row margin edits, keep the template's
+  // calibrated editable body as a private seed and then use the actual A4
+  // witness to change only the physical insets. The imported/saved margin
+  // values are never modified.
+  const halfMarginSeed=originalHalfLayouts.length>0&&originalCvMargins&&projectCvFlow&&
+    contactHeaderWitness?.cvFlow?.[0]?.main;
+  if(halfMarginSeed){
+    project={...project,pageMargins:{...(project.pageMargins as Record<string,unknown>),cv:null}};
+  }
+  const seedCv=halfMarginSeed?supportedAuthoredCv(project):null;
   if(projectCvFlow&&explicitCvTop!==undefined){
     const portableState={...project.cv.portableState,continuationTopMarginMm:null};delete portableState.continuationGapMm;
     project={...project,cv:{...project.cv,portableState}};
@@ -4780,7 +4977,14 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       model.cv.page.margins.bottom=Math.max(model.cv.page.margins.bottom,Math.min(model.cv.page.margins.bottom+12,desired));
     }
   }
-  if(projectCvFlow&&contactHeaderWitness?.cvFlow)footerMeasured=projectMeasuredCvMargins(model.cv,contactHeaderWitness.cvFlow)||footerMeasured;
+  if(projectCvFlow&&contactHeaderWitness?.cvFlow){
+    const seedTop=model.cv.page.margins.top;
+    footerMeasured=projectMeasuredCvMargins(model.cv,originalHalfLayouts.length?[contactHeaderWitness.cvFlow[0]]:contactHeaderWitness.cvFlow)||footerMeasured;
+    if(halfMarginSeed&&seedCv&&"mainText" in seedCv&&model.cv.layout.mode==="classic"){
+      const delta=halfMarginSeed.top-seedCv.mainText.topMm;
+      if(Number.isFinite(delta))model.cv.page.margins.top=Math.max(0,seedTop+delta);
+    }
+  }
   if(!freeCvPhoto&&(!part||part==="cv")&&model.cv.layout.mode==="classic"&&contactHeaderWitness?.cvPhoto&&
       (source.settings.sidebarSide==="right"||source.settings.cvPhotoPlacement?.mode==="right"||source.settings.cvPhotoPlacement?.mode==="left")){
     const photo=model.cv.blocks.find(b=>b.kind==="image"&&b.id==="cv.person.photo");
@@ -4851,12 +5055,46 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   if(freeLetter)attachStandaloneInteriorFreeElements(model.letter,freeLetter.blocks as any,freeWitness??[],freeLetter.colors.bg);
   // The explicit choice is independent of template default painting. Do this
   // after native calibration so a stock profile cannot restore an old border.
-  if((!part||part==="cv")&&(explicitRule==="none"||measuredRuleChoice)){
+  const halfKeys=new Set(originalHalfLayouts.map(([key])=>"cv.section."+key+".heading"));
+  if(halfKeys.size&&contactHeaderWitness?.cvRubricRules){
+    for(const section of walkBlocks(model.cv.blocks))if(section.kind==="section"&&section.heading&&halfKeys.has(section.heading.id)){
+      section.width="half";
+      if(section.heading.flowSurface){
+        const lane=(model.cv.page.widthMm-model.cv.page.margins.left-model.cv.page.margins.right-6)/2;
+        section.heading.flowSurface.rowWidthMm=lane;
+        section.heading.flowSurface.widthMm=Math.min(section.heading.flowSurface.widthMm,lane);
+      }
+    }
+  }
+  const halfMeasured=halfKeys.size>0&&!!contactHeaderWitness?.cvRubricRules;
+  if(halfMarginSeed){
+    // The seed's default full-width decoration must never overrun the
+    // user's revised text track. The real authored stroke is the authority.
+    for(const h of walkBlocks(model.cv.blocks)){
+      if(h.kind!=="paragraph"||h.role!=="heading"||halfKeys.has(h.id)||!/^cv[.]section[.].+[.]heading$/.test(h.id))continue;
+      const w=contactHeaderWitness?.cvRubricRules?.find(w=>h.id==="cv.section."+w.key+".heading");
+      if(!w)continue;
+      if(h.measuredInlineRule){
+        const prior=h.measuredInlineRule;delete h.measuredInlineRule;
+        if(w.width>=.5&&!h.leadingRule&&!h.ruleColor&&!h.bottomRule){
+          const color=w.color.match(/\d+(?:\.\d+)?/g)?.slice(0,3).map(x=>Math.round(Number(x)).toString(16).padStart(2,"0")).join("").toUpperCase();
+          if(color?.length===6)h.measuredInlineRule={xMm:w.x,yMm:w.y+(h.beforeMm??0),widthMm:w.width,heightMm:w.height,color,opacity:w.opacity,standaloneExplicit:true};
+        }
+      }
+      if(h.flowSurface){
+        const width=210-model.cv.page.margins.left-model.cv.page.margins.right;
+        h.flowSurface.rowWidthMm=Math.min(h.flowSurface.rowWidthMm??width,width);
+        h.flowSurface.widthMm=Math.min(h.flowSurface.widthMm,width);
+      }
+    }
+  }
+  if((!part||part==="cv")&&(explicitRule==="none"||measuredRuleChoice||halfMeasured)){
     const witnesses=contactHeaderWitness?.cvRubricRules??[];
     const normalized=(v:string)=>v.trim().toLocaleLowerCase("de-CH");
     const rgb=(v:string)=>{const a=v.match(/\d+(?:\.\d+)?/g);return a&&a.length>=3?a.slice(0,3).map(x=>Math.round(Number(x)).toString(16).padStart(2,"0")).join("").toUpperCase():null;};
     for(const h of walkBlocks(model.cv.blocks)){
       if(h.kind!=="paragraph"||h.role!=="heading"||!/^cv[.]section[.].+[.]heading$/.test(h.id))continue;
+      if(!measuredRuleChoice&&explicitRule!=="none"&&!halfKeys.has(h.id))continue;
       // Removing a visible paragraph border must not remove its previously
       // calibrated line/paragraph advance as well. Transfer only its actual
       // physical spacing; the replacement is non-wrapping paint.
@@ -4900,9 +5138,11 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
         }
         r.style={...s,sizePt:w.pt,trackingPt:w.trackingPt,bold:source.settings.fieldStyles?.[h.id]?.bold??w.bold,allCaps:w.caps,...(s.font==="Georgia"&&w.fontFallback==="Times New Roman"?{font:w.fontFallback}:{})};
       }
-      if(explicitRule!=="none"&&w.width>=.5)h.measuredInlineRule={xMm:w.x,yMm:Math.max(0,w.y+(h.beforeMm??0)),widthMm:w.width,heightMm:w.height,color,opacity:w.opacity,standaloneExplicit:true};
+      if(explicitRule!=="none"&&w.width>=.5)h.measuredInlineRule={xMm:w.x,yMm:Math.max(0,w.y+(h.beforeMm??0)),widthMm:w.width,heightMm:w.height,color,opacity:w.opacity,standaloneExplicit:true,...(halfKeys.has(h.id)?{standaloneHalfTrack:true as const}:{})};
     }
   }
+  if(halfMeasured&&contactHeaderWitness?.cvFlow?.length)
+    footerMeasured=projectMeasuredHalfRows(model.cv,contactHeaderWitness.cvFlow,new Set(originalHalfLayouts.map(([key])=>key)),String((project.cv as any)?.design?.template))||footerMeasured;
   // Template-specific calibration must never overwrite an explicit field toggle.
   const fieldStyles=explicitFieldStyles;
   if(Object.keys(fieldStyles).length)for(const target of [model.cv,model.letter]){
@@ -5984,7 +6224,7 @@ function classicFlowSupported(cv:SavedCv,state?:PortableCvState) {
   return (state?.layout ?? "classic")==="classic" &&
     cvSectionOrder(cv.data).every(key=>{
       const sec=cvSectionLayout(cv.data,key);
-      return (key!=="person"||sec.page===1) && sec.positioning==="flow" && sec.width==="full" && sec.packing==="rows";
+      return (key!=="person"||sec.page===1) && sec.positioning==="flow" && (sec.width==="full"||key!=="person"&&sec.width==="half") && sec.packing==="rows";
     });
 }
 

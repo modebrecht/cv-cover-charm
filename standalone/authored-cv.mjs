@@ -634,8 +634,9 @@ export function paintClassicCv(page,data,cv) {
   }
   header.append(identity);
   story.append(header);
+  let pair=null,pairPage=1;
   for (const section of data.sections) {
-    const group=cvGroup(section.label,section.rows,section.key,section.datedRows,cv,false,section.sideBySide,section.fieldIds);
+    const group=cvGroup(section.label,section.rows,section.key,section.datedRows,cv,false,section.width!=="half"&&section.sideBySide,section.fieldIds);
     if(section.startPage===2)group.dataset.cvStartPage="2";
     const label=group.querySelector(".paper-label");
     if (label) {
@@ -643,7 +644,19 @@ export function paintClassicCv(page,data,cv) {
       (label.closest("[data-cv-rubric-row]") ?? label).style.marginLeft=mm(cv.rubric.horizontalMm);
     }
     for (const row of group.querySelectorAll(".paper-row")) row.style.marginLeft=mm(cv.rubric.contentIndentMm);
-    story.append(group);
+    if(section.width==="half"){
+      if(!pair||pair.children.length===2||pairPage!==section.startPage){
+        pair=node("div","cv-authored-half-row");pair.dataset.cvHalfRow="true";pairPage=section.startPage;
+        if(pairPage===2)pair.dataset.cvStartPage="2";story.append(pair);
+      }
+      delete group.dataset.cvStartPage;group.dataset.cvSectionWidth="half";
+      const heading=group.querySelector(".paper-label"),lineRow=heading?.closest("[data-cv-rubric-row]");
+      if(heading)heading.dataset.cvExplicitHeading="true";if(lineRow)lineRow.dataset.cvExplicitRule="";
+      // Main uses a 20 mm date/language rail for half-width rubrics.
+      for(const row of group.querySelectorAll(".cv-authored-dated,.citrus-cv-language"))
+        row.style.gridTemplateColumns=mm(20)+" minmax(0,1fr)";
+      group.style.gridColumn=String(pair.children.length+1);pair.append(group);
+    }else{pair=null;story.append(group);}
   }
   page.append(story);
 }
