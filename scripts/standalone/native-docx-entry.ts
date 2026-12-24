@@ -605,9 +605,10 @@ function matchCitrusNativeLabels(
 function matchBriefNativeBody(
   part:DocumentPart,
   surface:Extract<NonNullable<ReturnType<typeof supportedAuthoredCv>>,{template:"brief"|"modern"}>,
+  mirroredBrief=false,
 ) {
   const context=document.createElement("canvas").getContext("2d");
-  if (!context || part.layout.pagination || (surface.photo.src && surface.photo.position!=="right")) return;
+  if (!context || part.layout.pagination || (surface.photo.src && surface.photo.position!=="right"&&!mirroredBrief)) return;
   const width=part.page.widthMm-part.page.margins.left-part.page.margins.right;
   const measure=(text:string,font:string)=>{
     context.font=font;
@@ -628,7 +629,7 @@ function matchBriefNativeBody(
       }
     } else if (block.kind==="table" && block.id==="cv.person.contact" &&
                surface.personalInfoAligned && surface.contactVisible && !block.position &&
-               !block.indentMm && block.decoration?.paddingXMm===1.25 &&
+               (!block.indentMm||mirroredBrief) && block.decoration?.paddingXMm===1.25 &&
                block.rows.length===[...surface.briefContactRows,...surface.briefPersonalRows].length &&
                block.rows.every(row=>row.cells.length===2 && row.cells.every(cell=>
                  cell.length===1 && cell[0].kind==="paragraph" && cell[0].runs.length===1 &&
@@ -643,6 +644,7 @@ function matchBriefNativeBody(
       block.columnWidthsMm=[offset,null];
       block.widthMm=available;
       block.decoration.paddingXMm=0;
+      if(mirroredBrief)block.indentMm=surface.photo.width+surface.photo.gapMm;
     } else if (block.kind==="table" && /^cv\.entry\.(schule|erfahrung):.+\.dateRail$/.test(block.id) &&
                !block.position && !block.indentMm && block.decoration?.paddingXMm===0 &&
                block.columnWidthsMm?.[1]===null && block.rows.length===1) {
@@ -668,9 +670,10 @@ function matchBriefNativeBody(
 function matchBriefNativePortraitRhythm(
   part:DocumentPart,
   surface:Extract<NonNullable<ReturnType<typeof supportedAuthoredCv>>,{template:"brief"|"modern"}>,
+  mirroredBrief=false,
 ) {
-  if (!surface.photo.src || surface.photo.position!=="right" || surface.photo.shape!=="portrait" ||
-      surface.photo.borderWidth || surface.headingScale!==1 || surface.bodyScale!==1 ||
+  if (!surface.photo.src || surface.photo.position!==(mirroredBrief?"left":"right") || surface.photo.shape!=="portrait" ||
+      (!mirroredBrief&&surface.photo.borderWidth) || surface.headingScale!==1 || surface.bodyScale!==1 ||
       surface.sectionGap!=null || surface.rubric.pill || surface.sectionTitle.sizePx ||
       surface.sectionTitle.gapPx!=null || !surface.titleVisible || part.layout.pagination ||
       surface.titleSizePx!==CV_DOC_TITLE_DEFAULTS.fontSizePx ||
@@ -687,9 +690,10 @@ function matchBriefNativePortraitRhythm(
   if (image?.kind!=="image" || image.widthMm!==34 || title?.kind!=="paragraph" || name?.kind!=="paragraph" ||
       title.runs.map(r=>r.text).join("").length>32 || name.runs.map(r=>r.text).join("").length>26 ||
       table?.kind!=="table" || table.id!=="cv.person.contact" || table.rows.length!==1 ||
-      table.position || table.decoration?.paddingXMm!==0 || surface.briefPersonalRows[0][0]!=="Geburtsdatum:") return;
+      table.position || (!mirroredBrief&&table.decoration?.paddingXMm!==0) || surface.briefPersonalRows[0][0]!=="Geburtsdatum:") return;
 
   image.widthMm=surface.photo.width;
+  if(mirroredBrief){table.indentMm=surface.photo.width+surface.photo.gapMm;image.verticalWrapGapMm=1;}
   // The contact line remains fixed; only the transition to the actual CV
   // sections is lengthened, so the first heading starts beneath the portrait.
   table.afterMm=11;
@@ -714,9 +718,10 @@ function matchBriefNativePortraitRhythm(
 function matchClassicNativePortrait(
   part:DocumentPart,
   surface:Extract<NonNullable<ReturnType<typeof supportedAuthoredCv>>,{template:"serioes"|"human"|"warm2"|"horizon"|"orbit"|"diagonal"|"violetPulse"|"ribbon"|"cove"|"sunrise"|"ledger"|"prism"|"gallery"|"edge"|"colorful"|"studio3"|"studio2"|"forestFlow"|"aurora"|"monoLuxe"|"glow"|"terracotta"|"neon"|"verlauf"|"verlauf2"|"verlauf3"|"klassisch"|"freundlich"|"edel"|"edelDark"|"blockig"|"welle"|"pastell"|"sonne"|"studio"}>,
+  mirroredMeasured=false,
 ) {
-  if (!surface.photo.src || surface.photo.position!=="left" || surface.photo.shape!=="portrait" ||
-      surface.photo.borderWidth || surface.bodyScale!==1 || surface.sectionGap!=null ||
+  if (!surface.photo.src || surface.photo.position!==(mirroredMeasured?"right":"left") || surface.photo.shape!=="portrait" ||
+      (!mirroredMeasured&&surface.photo.borderWidth) || surface.bodyScale!==1 || surface.sectionGap!=null ||
       !surface.titleVisible || !surface.personalInfoAligned || !surface.contactVisible ||
       surface.briefContactRows.length || surface.briefPersonalRows.length!==1 ||
       surface.briefPersonalRows[0][0]!=="Geburtsdatum:" ||
@@ -742,7 +747,7 @@ function matchClassicNativePortrait(
   if (offset<14 || offset+20>=table.widthMm) return;
   table.columnWidthsMm=[offset,null];
   table.decoration.paddingXMm=0;
-  table.indentMm=surface.photo.width+surface.photo.gapMm+(surface.template==="colorful" ? 9.2 : 0);
+  table.indentMm=(mirroredMeasured?0:surface.photo.width+surface.photo.gapMm)+(surface.template==="colorful" ? 9.2 : 0);
   photo.gapMm=surface.photo.gapMm;
   photo.verticalWrapGapMm=1;
   // Human's native profile already supplies the portrait/name leading.
@@ -750,6 +755,7 @@ function matchClassicNativePortrait(
   const human=surface.template!=="serioes";
   for (const row of rows) if (row.kind==="paragraph") row.beforeMm=surface.template==="sunrise" ? 1.65 : human ? 0 : 4.6;
   table.afterMm=surface.template==="sunrise" ? 8.4 : surface.template==="diagonal" ? 9.85 : surface.template==="horizon" ? 10.0 : surface.template==="violetPulse" ? 8.8 : ["ribbon","cove"].includes(surface.template) ? 6.0 : human ? 8.15 : 7.8;
+  if(mirroredMeasured&&["ledger","prism"].includes(surface.template))table.afterMm=Math.max(0,(table.afterMm??0)-1);
   const run=title.runs[0];
   run.style={...run.style,allCaps:true,trackingPt:run.style.sizePt*.16};
 }
@@ -3508,6 +3514,10 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   }
   const cv = model.cv;
   const plainCv=source.cv.design.template==="brief"&&source.settings.cvLayout==="classic" ? supportedAuthoredCv(project) : profiledClassicSurface;
+  const mirroredClassicContact=!!plainCv&&source.settings.sidebarSide==="right"&&contactHeaderWitness?.cvFlow?.length===1&&
+    plainCv.chromePages[0].geometry.effectiveHeaderMode==="contact"&&normalizeCvPhotoPlacement(source.settings.cvPhotoPlacement).mode==="auto"&&
+    !Object.keys(source.settings.fieldStyles??{}).some(id=>id.startsWith("cv."))&&!source.cv.design.useElements;
+
   let briefRubricRules=false;
   if (plainCv?.template==="brief" || plainCv?.template==="modern" || plainCv?.template==="serioes" || plainCv?.template==="human" || plainCv?.template==="warm2" || plainCv?.template==="horizon" || plainCv?.template==="orbit" || plainCv?.template==="diagonal" || plainCv?.template==="violetPulse" || plainCv?.template==="ribbon" || plainCv?.template==="cove" || plainCv?.template==="sunrise" || plainCv?.template==="ledger" || plainCv?.template==="prism" || plainCv?.template==="gallery" || plainCv?.template==="edge" || plainCv?.template==="colorful" || plainCv?.template==="studio3" || plainCv?.template==="studio2" || plainCv?.template==="forestFlow" || plainCv?.template==="aurora" || plainCv?.template==="monoLuxe" || plainCv?.template==="glow" || plainCv?.template==="terracotta" || plainCv?.template==="neon" || plainCv?.template==="verlauf" || plainCv?.template==="verlauf2" || plainCv?.template==="verlauf3" || plainCv?.template==="klassisch" || plainCv?.template==="freundlich" || plainCv?.template==="edel" || plainCv?.template==="edelDark" || plainCv?.template==="blockig" || plainCv?.template==="welle" || plainCv?.template==="pastell" || plainCv?.template==="sonne" || plainCv?.template==="studio") {
     const opening=plainCv.chromePages[0];
@@ -3761,9 +3771,9 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
           row.rows.some(r=>r.cells.length===2 && r.cells[0].some(b=>b.kind==="paragraph" &&
             b.runs.some(run=>run.text.startsWith("Geburtsdatum")))));
         if (grid?.kind==="table" && !grid.position && plainCv.personalInfoAligned &&
-            plainCv.photo.src && plainCv.photo.position==="left") {
+            plainCv.photo.src && (plainCv.photo.position==="left"||mirroredClassicContact&&plainCv.photo.position==="right")) {
           grid.columnWidthsMm=[26.0,null];
-          grid.indentMm=plainCv.photo.width+plainCv.photo.gapMm;
+          grid.indentMm=plainCv.photo.position==="right"?0:plainCv.photo.width+plainCv.photo.gapMm;
           if (grid.decoration) grid.decoration.paddingXMm=0;
           if (compact && grid.rows.length===3) for (const row of walkBlocks([grid]))
             if (row.kind==="paragraph") {
@@ -3820,7 +3830,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
           cv.page.footerDistanceMm=0;
         }
         const portrait=cv.blocks.find(b=>b.id==="cv.person.photo");
-        if (portrait?.kind==="image" && portrait.placement==="left") portrait.verticalWrapGapMm=1;
+        if (portrait?.kind==="image" && (portrait.placement==="left"||mirroredClassicContact&&portrait.placement==="right")) portrait.verticalWrapGapMm=1;
         const title=cv.blocks.find(b=>b.id==="cv.documentTitle");
         if (title?.kind==="paragraph" && source.cv.design.docTitleColor==null && !source.settings.fieldStyles?.["cv.documentTitle"])
           for (const run of title.runs) run.style={...run.style,color:NEON_INTERIOR.violet.slice(1),
@@ -3829,9 +3839,9 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
           row.rows.some(r=>r.cells.length===2 && r.cells[0].some(b=>b.kind==="paragraph" &&
             b.runs.some(run=>run.text.startsWith("Geburtsdatum")))));
         if (grid?.kind==="table" && !grid.position && plainCv.personalInfoAligned &&
-            plainCv.photo.src && plainCv.photo.position==="left") {
+            plainCv.photo.src && (plainCv.photo.position==="left"||mirroredClassicContact&&plainCv.photo.position==="right")) {
           grid.columnWidthsMm=[26.75,null];
-          grid.indentMm=plainCv.photo.width+plainCv.photo.gapMm;
+          grid.indentMm=plainCv.photo.position==="right"?0:plainCv.photo.width+plainCv.photo.gapMm;
           if (grid.decoration) grid.decoration.paddingXMm=0;
           if (compact && grid.rows.length===3) {
             for (const row of walkBlocks([grid])) if (row.kind==="paragraph") {
@@ -3933,19 +3943,19 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       cv.page.margins.bottom=source.settings.margins?.cv?.bottom ?? 8;
     }
     if (plainCv.template==="brief" || plainCv.template==="modern") {
-      matchBriefNativeBody(cv,plainCv);
-      matchBriefNativePortraitRhythm(cv,plainCv);
-    } else if (!["neon","verlauf"].includes(plainCv.template)) matchClassicNativePortrait(cv,plainCv);
+      matchBriefNativeBody(cv,plainCv,mirroredClassicContact&&plainCv.template==="brief"&&plainCv.photo.position==="left");
+      matchBriefNativePortraitRhythm(cv,plainCv,mirroredClassicContact&&plainCv.template==="brief"&&plainCv.photo.position==="left");
+    } else if (!["neon","verlauf"].includes(plainCv.template)) matchClassicNativePortrait(cv,plainCv,mirroredClassicContact&&plainCv.photo.position==="right");
     if (plainCv.template==="glow" && plainCv.bodyScale===1 && plainCv.headingScale===1 &&
         plainCv.sectionGap==null && source.settings.cvContinuationTopMarginMm===undefined) {
       const compact=opening.geometry.effectiveHeaderMode==="compact";
       const portrait=cv.blocks.find(b=>b.id==="cv.person.photo");
-      if (portrait?.kind==="image" && portrait.placement==="left") portrait.verticalWrapGapMm=1;
+      if (portrait?.kind==="image" && (portrait.placement==="left"||portrait.placement==="right"&&!compact&&source.settings.sidebarSide==="right"&&contactHeaderWitness?.cvFlow?.length===1)) portrait.verticalWrapGapMm=1;
       const grid=Array.from(walkBlocks(cv.blocks)).find(row=>row.kind==="table" && row.widthMm &&
         row.rows.some(r=>r.cells.length===2 && r.cells[0].some(b=>b.kind==="paragraph" &&
           b.runs.some(run=>run.text.startsWith("Geburtsdatum")))));
       if (grid?.kind==="table" && grid.widthMm && !grid.position &&
-          plainCv.personalInfoAligned && plainCv.photo.src && plainCv.photo.position==="left") {
+          plainCv.personalInfoAligned && plainCv.photo.src && (plainCv.photo.position==="left"||plainCv.photo.position==="right"&&!compact&&source.settings.sidebarSide==="right"&&contactHeaderWitness?.cvFlow?.length===1)) {
         grid.columnWidthsMm=[compact ? 27.95 : 29.75,null];
         if (grid.decoration) grid.decoration.paddingXMm=0;
         if (compact) grid.indentMm=plainCv.photo.width+plainCv.photo.gapMm;
@@ -3985,7 +3995,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       const person=cv.blocks.find(b=>b.id==="cv.section.person");
       const grid=person?.kind==="section" && person.blocks.find(b=>b.id==="cv.person.contact");
       if (grid?.kind==="table" && grid.decoration && grid.widthMm && !grid.position &&
-          plainCv.personalInfoAligned && plainCv.photo.src && plainCv.photo.position==="left") {
+          plainCv.personalInfoAligned && plainCv.photo.src && (plainCv.photo.position==="left"||plainCv.photo.position==="right"&&!compact&&source.settings.sidebarSide==="right"&&contactHeaderWitness?.cvFlow?.length===1)) {
         grid.columnWidthsMm=[stockContact&&source.cv.design.font==="times"&&!source.settings.margins?.cv?27:29.5,null];
         grid.decoration.paddingXMm=0;
         // Keep the next heading below the floating portrait in both modes.
@@ -4253,12 +4263,12 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
         plainCv.bodyScale===1 && plainCv.headingScale===1 && !source.settings.margins?.cv) {
       const compact=opening.geometry.effectiveHeaderMode==="compact";
       const portrait=cv.blocks.find(b=>b.id==="cv.person.photo");
-      if (portrait?.kind==="image" && portrait.placement==="left") portrait.verticalWrapGapMm=0;
+      if (portrait?.kind==="image" && (portrait.placement==="left"||mirroredClassicContact&&portrait.placement==="right")) portrait.verticalWrapGapMm=0;
       const person=cv.blocks.find(b=>b.id==="cv.section.person");
       const grid=person?.kind==="section" && person.blocks.find(b=>b.id==="cv.person.contact");
       if (grid?.kind==="table" && grid.decoration && grid.widthMm && !grid.position &&
-          plainCv.personalInfoAligned && plainCv.photo.src && plainCv.photo.position==="left") {
-        grid.indentMm=plainCv.photo.width+plainCv.photo.gapMm;
+          plainCv.personalInfoAligned && plainCv.photo.src && (plainCv.photo.position==="left"||mirroredClassicContact&&plainCv.photo.position==="right")) {
+        grid.indentMm=plainCv.photo.position==="right"?0:plainCv.photo.width+plainCv.photo.gapMm;
         grid.columnWidthsMm=[compact ? 29.4 : 28.3,null];
         grid.decoration.paddingXMm=0;
         if (compact) for (const row of walkBlocks([grid])) if (row.kind==="paragraph") {
@@ -5199,8 +5209,8 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       cv.page.footerDistanceMm=0;
       applyFlowPageTops(cv,{firstMm:plainCv.mainText.topMm,continuationMm:plainCv.continuationGeometry.mainText.topMm});
       if (plainCv.bodyScale===1 && plainCv.headingScale===1 && plainCv.sectionGap==null &&
-          plainCv.photo.src && plainCv.photo.shape==="portrait" && plainCv.photo.position==="left" &&
-          !plainCv.photo.borderWidth && plainCv.personalInfoAligned && plainCv.contactVisible &&
+          plainCv.photo.src && plainCv.photo.shape==="portrait" && (plainCv.photo.position==="left"||mirroredClassicContact&&plainCv.photo.position==="right") &&
+          (!plainCv.photo.borderWidth||mirroredClassicContact) && plainCv.personalInfoAligned && plainCv.contactVisible &&
           ["contact","compact"].includes(opening.geometry.effectiveHeaderMode)) {
         const compact=opening.geometry.effectiveHeaderMode==="compact";
         const person=cv.blocks.find(b=>b.id==="cv.section.person");
@@ -5213,7 +5223,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
           const left=Math.max(...pairs.map(([label])=>ctx.measureText(label).width))*25.4/96+5.13;
           if (left+25<grid.widthMm) {
             grid.columnWidthsMm=[left,null]; grid.decoration.paddingXMm=0;
-            grid.indentMm=plainCv.photo.width+plainCv.photo.gapMm;
+            grid.indentMm=plainCv.photo.position==="right"?0:plainCv.photo.width+plainCv.photo.gapMm;
             for (const row of walkBlocks([grid])) if (row.kind==="paragraph") {
               row.beforeMm=0;
               row.lineHeight=compact ? 1.18 : 1.12;
@@ -5286,13 +5296,13 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       cv.footer=[]; cv.firstFooter=[];
     }
     if (!compact && plainCv.bodyScale===1 && plainCv.sectionGap==null &&
-        plainCv.photo.src && plainCv.photo.position==="left" && plainCv.briefContactRows.length===0 &&
+        plainCv.photo.src && (plainCv.photo.position==="left"||mirroredClassicContact&&plainCv.photo.position==="right") && plainCv.briefContactRows.length===0 &&
         plainCv.briefPersonalRows.length===1 && plainCv.personalInfoAligned) {
       const person=cv.blocks.find(b=>b.id==="cv.section.person");
       const grid=person?.kind==="section" && person.blocks.find(b=>b.id==="cv.person.contact");
       if (grid?.kind==="table" && grid.rows.length===1 && !grid.position) {
         for (const row of walkBlocks([grid])) if (row.kind==="paragraph") row.beforeMm+=1.75;
-        grid.afterMm+=4.4;
+        grid.afterMm+=mirroredClassicContact?3.4:4.4;
       }
     }
   }
@@ -5542,7 +5552,8 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     const person=cv.blocks.find(b=>b.id==="cv.section.person");
     const grid=person?.kind==="section" && person.blocks.find(b=>b.id==="cv.person.contact");
     const pairs=[...plainCv.briefContactRows,...plainCv.briefPersonalRows];
-    const shortGrid=photo?.kind==="image" && photo.placement==="left" && plainCv.photo.shape==="portrait" && !plainCv.photo.borderWidth &&
+    const mirroredShortGrid=mirroredClassicContact&&["cove","ribbon","sunrise","horizon","human","orbit","warm2","violetPulse","serioes"].includes(t)&&photo?.kind==="image"&&photo.placement==="right";
+    const shortGrid=photo?.kind==="image" && (photo.placement==="left"||mirroredShortGrid) && plainCv.photo.shape==="portrait" && (!plainCv.photo.borderWidth||mirroredShortGrid) &&
       grid?.kind==="table" && grid.decoration && !grid.position && pairs.length===grid.rows.length &&
       pairs.every(([l,r])=>l && r && l.length<40 && r.length<60 && !/[\r\n\t]/.test(l+r));
     if(shortGrid && (compact||contact)) {
