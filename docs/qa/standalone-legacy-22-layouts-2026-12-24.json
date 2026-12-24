@@ -1,0 +1,2360 @@
+{
+  "templates": [
+    "diagonal",
+    "horizon",
+    "violetPulse"
+  ],
+  "scenarios": [
+    "compact",
+    "contact",
+    "long",
+    "no-photo"
+  ],
+  "variants": [
+    "minimal",
+    "timeline",
+    "editorial"
+  ],
+  "comparison": "Web anchor / downloaded PDF raster / native editable DOCX rendered in LibreOffice, 2mm",
+  "totalCases": 36,
+  "totalAnchorsPerPair": 1836,
+  "passed": {
+    "web_pdf": 1836,
+    "web_docx": 1836,
+    "pdf_docx": 1836
+  },
+  "maxMm": {
+    "web_pdf": 0.4,
+    "web_docx": 1.957,
+    "pdf_docx": 1.957
+  },
+  "additionalLongEntriesPresent": 81,
+  "cases": [
+    {
+      "scenario": "compact",
+      "variant": "minimal",
+      "template": "diagonal",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.321
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.321
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "minimal",
+      "template": "horizon",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.614
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.614
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "minimal",
+      "template": "violetPulse",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.614
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.614
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "timeline",
+      "template": "diagonal",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.321
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.321
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "timeline",
+      "template": "horizon",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.314
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.514
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "timeline",
+      "template": "violetPulse",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.314
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.514
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "editorial",
+      "template": "diagonal",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.581
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.581
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "editorial",
+      "template": "horizon",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.957
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.957
+      }
+    },
+    {
+      "scenario": "compact",
+      "variant": "editorial",
+      "template": "violetPulse",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.957
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.957
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "minimal",
+      "template": "diagonal",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.571
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.841
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "minimal",
+      "template": "horizon",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.708
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.429
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "minimal",
+      "template": "violetPulse",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.486
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.355
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "timeline",
+      "template": "diagonal",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.563
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.832
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "timeline",
+      "template": "horizon",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.367
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.353
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "timeline",
+      "template": "violetPulse",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.353
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.353
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "editorial",
+      "template": "diagonal",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.64
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.841
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "editorial",
+      "template": "horizon",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.367
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.353
+      }
+    },
+    {
+      "scenario": "contact",
+      "variant": "editorial",
+      "template": "violetPulse",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.869
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.708
+      }
+    },
+    {
+      "scenario": "long",
+      "variant": "minimal",
+      "template": "diagonal",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.321
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.321
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "minimal",
+      "template": "horizon",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.614
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.614
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "minimal",
+      "template": "violetPulse",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.614
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.614
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "timeline",
+      "template": "diagonal",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.321
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.321
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "timeline",
+      "template": "horizon",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.318
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.514
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "timeline",
+      "template": "violetPulse",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.318
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.514
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "editorial",
+      "template": "diagonal",
+      "pages": [
+        5,
+        5,
+        5
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.581
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.581
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "editorial",
+      "template": "horizon",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.957
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.957
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "long",
+      "variant": "editorial",
+      "template": "violetPulse",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.957
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.957
+      },
+      "longEntriesPresentInBothPdfsAndEditableDocx": 9
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "minimal",
+      "template": "diagonal",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.363
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.435
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "minimal",
+      "template": "horizon",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.45
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.514
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "minimal",
+      "template": "violetPulse",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.4
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.446
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.514
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "timeline",
+      "template": "diagonal",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.326
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.4
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "timeline",
+      "template": "horizon",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.346
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.546
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "timeline",
+      "template": "violetPulse",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.357
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.557
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "editorial",
+      "template": "diagonal",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.321
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.321
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "editorial",
+      "template": "horizon",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.38
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.514
+      }
+    },
+    {
+      "scenario": "no-photo",
+      "variant": "editorial",
+      "template": "violetPulse",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "web_pdf": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 0.283
+      },
+      "web_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.376
+      },
+      "pdf_docx": {
+        "passed": 51,
+        "total": 51,
+        "maxMm": 1.514
+      }
+    }
+  ],
+  "mainReference": [
+    {
+      "template": "diagonal",
+      "variant": "minimal",
+      "mainPages": 2,
+      "standalonePages": 2,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.235
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.128
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.252
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.45
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.082
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.371
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.009
+        }
+      ]
+    },
+    {
+      "template": "horizon",
+      "variant": "minimal",
+      "mainPages": 2,
+      "standalonePages": 2,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.318
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.177
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.243
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.379
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.879
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.036
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.033
+        }
+      ]
+    },
+    {
+      "template": "violetPulse",
+      "variant": "minimal",
+      "mainPages": 2,
+      "standalonePages": 2,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.868
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.727
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.793
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.929
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.429
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.586
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.033
+        }
+      ]
+    },
+    {
+      "template": "diagonal",
+      "variant": "timeline",
+      "mainPages": 1,
+      "standalonePages": 1,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.843
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.541
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.471
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.475
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.088
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.011
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.102
+        }
+      ]
+    },
+    {
+      "template": "horizon",
+      "variant": "timeline",
+      "mainPages": 1,
+      "standalonePages": 1,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.067
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.749
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.633
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.587
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.902
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.873
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.844
+        }
+      ]
+    },
+    {
+      "template": "violetPulse",
+      "variant": "timeline",
+      "mainPages": 1,
+      "standalonePages": 1,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.09
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.26
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.374
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.419
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.102
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.131
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.16
+        }
+      ]
+    },
+    {
+      "template": "diagonal",
+      "variant": "editorial",
+      "mainPages": 2,
+      "standalonePages": 2,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.508
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.31
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.533
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.83
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.557
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.006
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.5
+        }
+      ]
+    },
+    {
+      "template": "horizon",
+      "variant": "editorial",
+      "mainPages": 2,
+      "standalonePages": 2,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.541
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.297
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.438
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.648
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 2.218
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.038
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 1.149
+        }
+      ]
+    },
+    {
+      "template": "violetPulse",
+      "variant": "editorial",
+      "mainPages": 2,
+      "standalonePages": 2,
+      "headings": [
+        {
+          "label": "Familie",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.091
+        },
+        {
+          "label": "Schulbildung",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.847
+        },
+        {
+          "label": "Praktika",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.987
+        },
+        {
+          "label": "Sprachen",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 1.197
+        },
+        {
+          "label": "Hobbys",
+          "mainPage": 0,
+          "standalonePage": 0,
+          "distanceMm": 0.768
+        },
+        {
+          "label": "Stärken",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.038
+        },
+        {
+          "label": "Referenzen",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 1.124
+        }
+      ]
+    }
+  ],
+  "issues": [],
+  "sourceMain": "edd62e18933c26670f22901b2b19057d7240ae53",
+  "toleranceMm": 2,
+  "canonicalRegression": {
+    "equalPageCounts": 76,
+    "samePerTemplateAsPrior": true,
+    "sets": {
+      "compact": {
+        "web_pdf": {
+          "pass": 1938,
+          "total": 1938
+        },
+        "web_docx": {
+          "pass": 1938,
+          "total": 1938
+        },
+        "pdf_docx": {
+          "pass": 1938,
+          "total": 1938
+        },
+        "perTemplate": {
+          "aurora": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "blockig": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "brief": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "citrus": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "colorful": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "cove": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "diagonal": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "edel": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "edelDark": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "edge": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "forestFlow": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "freundlich": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "gallery": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "glow": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "horizon": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "human": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "klassisch": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "ledger": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "modern": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "monoLuxe": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "neon": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "orbit": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "pastell": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "prism": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "ribbon": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "serioes": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "sonne": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "studio": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "studio2": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "studio3": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "sunrise": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "terracotta": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "verlauf": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "verlauf2": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "verlauf3": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "violetPulse": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "warm2": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "welle": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ]
+        }
+      },
+      "contact": {
+        "web_pdf": {
+          "pass": 1938,
+          "total": 1938
+        },
+        "web_docx": {
+          "pass": 1937,
+          "total": 1938
+        },
+        "pdf_docx": {
+          "pass": 1937,
+          "total": 1938
+        },
+        "perTemplate": {
+          "aurora": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "blockig": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "brief": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "citrus": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "colorful": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "cove": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "diagonal": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "edel": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "edelDark": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "edge": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "forestFlow": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "freundlich": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "gallery": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "glow": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "horizon": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "human": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "klassisch": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "ledger": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "modern": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "monoLuxe": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              50,
+              50
+            ]
+          ],
+          "neon": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "orbit": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "pastell": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "prism": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "ribbon": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "serioes": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "sonne": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "studio": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "studio2": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "studio3": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "sunrise": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "terracotta": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "verlauf": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "verlauf2": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "verlauf3": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "violetPulse": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "warm2": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ],
+          "welle": [
+            [
+              3,
+              3,
+              3
+            ],
+            [
+              51,
+              51,
+              51
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "newResponsiveImportRoundtrips": 9,
+  "unitTests": 51,
+  "guardDecisions": 114,
+  "writer": "LibreOffice; Microsoft Word Desktop and iPad pending",
+  "priorVerifiedTemplates": 19,
+  "priorVerifiedCases": 228,
+  "priorVerifiedAnchorsPerPair": 11628,
+  "priorEditorialRegression": {
+    "cases": 19,
+    "samePerTemplate": true,
+    "pixelIdenticalWebPages": 74
+  }
+}

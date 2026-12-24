@@ -1545,7 +1545,7 @@ function projectMeasuredHalfRows(part:DocumentPart,flow:CvMeasuredFlow,keys:Set<
                 // only the remaining gap, measured from actual native exports.
                 const optical:Record<string,number>={edelDark:1.1,edge:1,forestFlow:1.7,monoLuxe:-1.6,neon:.3,
                   edel:1.4,pastell:1.4,welle:1.4,gallery:1,orbit:.25,serioes:1.4,studio2:13.1,
-                  sunrise:1,verlauf2:.58,verlauf3:.58,warm2:2.2};
+                  sunrise:1,verlauf2:.58,verlauf3:.58,warm2:2.2,diagonal:.3,horizon:-.45,violetPulse:-.2};
                 if(Object.hasOwn(optical,template))lead+=Math.max(0,gap-optical[template]);
               }
               if(template==="edelDark"&&hasBodyAddress)lead=Math.max(0,lead-.6);
@@ -1652,6 +1652,17 @@ function projectMeasuredHalfRows(part:DocumentPart,flow:CvMeasuredFlow,keys:Set<
             }
           }
         }
+      }
+    }
+    if(template==="horizon"&&variant==="editorial"&&variantPhoto&&!flow[0].mainFields?.some(f=>f.id==="cv.person.address")){
+      const birth=flow[0].mainFields?.find(f=>f.id==="cv.person.geburtsdatum");
+      const details=walkBlocks(pages[0]).find(b=>b.kind==="table"&&["cv.person.details","cv.person.contact"].includes(b.id)&&walkBlocks([b]).some(p=>p.kind==="paragraph"&&p.id==="cv.person.geburtsdatum"));
+      if(birth&&details?.kind==="table"&&details.rows.length===1&&details.rows[0].cells.length===2){
+        // The widened Magazin portrait gap changes the measured start of
+        // the existing paired birth row. Keep its native editable cells.
+        const track=birth.x-part.page.margins.left-(details.indentMm??0);
+        const available=details.widthMm??part.page.widthMm-part.page.margins.left-part.page.margins.right-(details.indentMm??0);
+        if(track>10&&track<available-15)details.columnWidthsMm=[track,null];
       }
     }
     // A compact physical footer with no authored text must not insert a
@@ -6669,9 +6680,9 @@ export function modernAuthoredLetter(project: Parameters<typeof modernSidebarPro
 type SavedCv = NonNullable<ReturnType<typeof cvPdfDocumentFromSaved>>;
 
 function legacyClassicFlowSupported(cv:SavedCv,state?:PortableCvState) {
-  // Verified legacy single-track flows in these nineteen templates. Keep other raw
+  // Verified legacy single-track flows in these twenty-two templates. Keep other raw
   // IDs/placements unchanged; do not pass off an unsupported layout as Classic.
-  return ["modern","citrus","edge","studio3","forestFlow","edelDark","neon","monoLuxe","edel","gallery","orbit","pastell","serioes","studio2","sunrise","verlauf2","verlauf3","warm2","welle"].includes(cv.design.template) &&
+  return ["modern","citrus","edge","studio3","forestFlow","edelDark","neon","monoLuxe","diagonal","edel","gallery","horizon","orbit","pastell","serioes","studio2","sunrise","verlauf2","verlauf3","violetPulse","warm2","welle"].includes(cv.design.template) &&
     ["minimal","timeline","editorial"].includes(state?.layout??"") &&
     cvSectionOrder(cv.data)[0]==="person" && cvSectionOrder(cv.data).every(key=>{
       const sec=cvSectionLayout(cv.data,key);
