@@ -494,3 +494,4 @@
 /* Keep rubric layout inputs aligned with the form's other selection fields. */
 .cv-rubric-options label:has(>select){display:grid;gap:.3rem;min-width:0}
 #documents .cv-rubric-options select{width:100%;min-width:0;box-sizing:border-box;min-height:2.25rem;border:1px solid var(--color-border);border-radius:.5rem;background:var(--color-background);color:var(--home-fg);padding:.4rem .55rem;font:inherit}
+#documents [data-editor-part="cv"] .cv-design-toggle[hidden] { display:none }

@@ -1580,6 +1580,17 @@ function drawCvDesign(panel,restoreTemplateFocus=false) {
       refreshPreview();
     });
   }
+  const freeVisibility=document.createElement("label"),freeCheck=document.createElement("input");
+  freeVisibility.className="cv-design-toggle";
+  freeCheck.id="cv-free-visibility";freeCheck.type="checkbox";
+  freeVisibility.append(freeCheck,"Freie Elemente anzeigen");layout.append(freeVisibility);
+  syncCvFreeVisibility();
+  freeCheck.addEventListener("change",()=>{
+    const cv=project.cv;
+    saveLocal({...project,cv:{...cv,design:{...cv.design,useElements:freeCheck.checked}}},"Änderung im Browser gespeichert.",{historyReason:"Vor Änderung der Elementsichtbarkeit"});
+    if(!freeCheck.checked)chooseFreeElement("cv",null);
+    refreshPreview();
+  });
   const design=project.cv.design;
   const set=(bucket,key,value)=>{
     const cv=project.cv,next={...cv[bucket]};
@@ -2051,6 +2062,13 @@ function drawLetterDesign(panel) {
 // Selection and Undo are transient editor state, never part of the portable dossier.
 const freeSelections={cover:null,cv:null,letter:null},freeUndo={};
 function clearFreeSelections(){for(const scope of ["cover","cv","letter"]){freeSelections[scope]=null;delete freeUndo[scope];}}
+function syncCvFreeVisibility(){
+  const check=document.querySelector("#cv-free-visibility");
+  if(!check)return;
+  check.parentElement.hidden=!project.cv?.elements?.length;
+  check.checked=!!project.cv?.design?.useElements;
+  check.disabled=!project.cv?.elements?.length;
+}
 function chooseFreeElement(scope,id){
   freeSelections[scope]=id;editorView.selectFreeElement?.(scope,id);
   const tools=document.querySelector("#"+scope+"-element-tools");
@@ -2077,7 +2095,7 @@ async function editFreeElement(scope,action){
     }
     const result=module.editStandaloneElement(project,scope,action);
     saveLocal(result.project,"Element im Browser gespeichert.",{historyReason:"Vor Elementänderung"});
-    refreshPreview();chooseFreeElement(scope,result.id??null);
+    refreshPreview();chooseFreeElement(scope,result.id??null);if(scope==="cv")syncCvFreeVisibility();
   }catch(error){announce(error.message);}
 }
 function renderFillCopyButton(scope){
