@@ -43,7 +43,7 @@ try{
   await p.locator("#editor-download").click();await p.locator("#export-part").click();
   await p.evaluate(()=>window.print=()=>document.body.dataset.printRequested="yes");
   await p.locator(".export-check summary").click();await p.locator("#export-print").click();
-  assert.equal(await p.locator("body").getAttribute("data-print-requested"),"yes");
+  await p.waitForFunction(()=>document.body.dataset.printRequested==="yes");
   await p.pdf({path:join(out,width+"-cv-print.pdf"),printBackground:true,preferCSSPageSize:true});
   assert.ok(await p.locator('#preview [data-document="cover"]').count()===1);
   await p.locator("#editor-download").click();const interim=p.waitForEvent("download");await p.locator("#export-save-draft").click();assert.equal((await interim).suggestedFilename(),"cvcc-dossier.json");
@@ -52,7 +52,8 @@ try{
   const partial={kind:f.kind,version:f.version,savedAt:f.savedAt,cv:f.cv,chrome:f.chrome,pageMargins:f.pageMargins};
   await p.locator("#load").setInputFiles({name:"cv-only.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(partial))});
   await p.waitForFunction(()=>document.querySelectorAll("#documents section").length===1&&!document.querySelector("#editor-download").disabled);
-  await p.locator("#editor-download").click();assert.equal(await p.locator("#export-part").getAttribute("aria-pressed"),"true");assert.equal(await p.locator("#export-all").isDisabled(),true);
+  await p.locator("#editor-download").click();assert.equal(await p.locator("#export-part").getAttribute("aria-pressed"),"true");await p.locator("#export-all").click();assert.equal(await p.locator("#export-submit").isDisabled(),true);
+  await p.locator("#export-check-items").getByText(/Titelblatt: noch nicht ausgefüllt/).waitFor();await p.locator("#export-part").click();
   await dl("pdf","partial-cv");
   await p.locator("#editor-download").click();await dl("docx","partial-cv");
   assert.deepEqual(errors,[]);assert.deepEqual(outside,[]);

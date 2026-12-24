@@ -57,7 +57,7 @@ try{
    await p.locator("#editor-download").click();await p.locator('[data-export-format="docx"]').click();await p.locator("#export-close").click();
   },{setup:false});
   await check("print",p.locator("#editor-menu"),async()=>{
-   await p.evaluate(()=>window.print=()=>document.body.dataset.printed="yes");await p.locator("#editor-menu").click();await p.locator("#print").click();assert.equal(await p.locator("body").getAttribute("data-printed"),"yes");
+   await p.evaluate(()=>window.print=()=>document.body.dataset.printed="yes");await p.locator("#editor-menu").click();await p.locator("#print").click();await p.waitForFunction(()=>document.body.dataset.printed==="yes");
   },{setup:false});
   const fill=cv.getByRole("tab",{name:"Ausfüllen"}),design=cv.getByRole("tab",{name:"Gestalten"});
   await check("active tab",fill,()=>fill.click(),{setup:false});

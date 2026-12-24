@@ -18,7 +18,7 @@ import {coverTemplateSlots,resolveCoverPalette, ADDITIONAL_TEMPLATE_DEFINITIONS}
 import {citrusDateRailMm,citrusLanguageRailMm} from "../../standalone/citrus-cv-rails.mjs";
 import {CITRUS_COVER_CARD,CITRUS_LETTER_HEAD,citrusCvHeadStops} from "../../src/lib/citrus-cv-head";
 import {templateSupported,standaloneClassicCv} from "../../standalone/template-support.mjs";
-import {letterReadiness} from "../../src/components/letter/preflight";
+import {letterReadiness,printableTextClips} from "../../src/components/letter/preflight";
 import {letterDossierSourceFromParts,mergeNonEmptyLetterData} from "../../src/components/letter/dossier-transfer";
 /** Isolated native export, with no dependency on React or editor browser state. */
 import {captureCoverAnchorFlow,captureCoverTextMetrics,resolveLayout} from "../../src/components/cover/resolve";
@@ -56,6 +56,7 @@ import {
   coverPdfDocumentFromSaved,
   cvPdfDocumentFromSaved,
   letterPdfDocumentFromSaved,
+  coverPdfHasContent, cvPdfHasContent,
 } from "../../src/lib/dossier-pdf-document";
 import { toDossierSource } from "../../src/lib/docx-next/source-adapter";
 import { normalizeDossierPageMarginsState,clampDossierPageMarginsToMinimums } from "../../src/lib/dossier-page-margins";
@@ -5418,6 +5419,23 @@ export function standaloneLetterReadiness(project:any) {
   const data={...EMPTY_LETTER,...project?.letter?.data};
   if(data.bodyMode==="imported-unified-v1"&&typeof data.importedBody?.text==="string")data.text=data.importedBody.text;
   return letterReadiness(data);
+}
+/** Content readiness is separate from a renderer's technical availability.
+ * Reuse Main's normalized content predicates and exact letter requirements. */
+// Only inspect real overflowing story boxes. Main's ink-based check
+// distinguishes clipping from internal scrollHeight and font descent.
+export function standaloneCvStoryTextClips(story:HTMLElement) {
+  return printableTextClips(story);
+}
+export function standaloneDossierReadiness(project:any) {
+  const cover=coverPdfDocumentFromSaved(project?.cover),cv=cvPdfDocumentFromSaved(project?.cv);
+  const letter=standaloneLetterReadiness(project);
+  const content={cover:!!cover&&coverPdfHasContent(cover.data,project?.cover?.customs??[]),
+    cv:!!cv&&cvPdfHasContent(cv.data),letter:!!project?.letter?.data&&letter.started};
+  const fingerprint=project?.cv?.coverFingerprint;
+  const current=typeof fingerprint==="string"&&cover?coverDraftFingerprint(coverDraftFromSaved(project.cover)):null;
+  return {content,letter,complete:content.cover&&content.cv&&content.letter&&letter.readyToSend,
+    coverChanged:!!current&&current!==fingerprint};
 }
 export function standaloneLetterTransferSource(project:any) {
   return letterDossierSourceFromParts(project.cover,project.cv,

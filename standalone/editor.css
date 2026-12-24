@@ -466,3 +466,21 @@
 .free-selection-bar{position:fixed;z-index:31;bottom:max(.75rem,env(safe-area-inset-bottom));right:1rem;display:flex;gap:.3rem;align-items:center;background:var(--color-background,#fff);color:var(--home-fg,#111827);border:1px solid var(--color-border,#cbd5e1);border-radius:.65rem;padding:.3rem;box-shadow:0 4px 16px #0002}
 .free-selection-bar[hidden]{display:none!important}
 .free-selection-bar button{margin:0;min-height:36px;font-size:.83rem}
+
+/* Main's desktop divider: the hit area is wider than the visual grip.
+   It never appears on the mobile form overlay or in print. */
+[data-editor-panel-resize-handle]{display:none}
+@media screen and (min-width:768px){
+  body[data-editor-active] #editor-panel{box-sizing:border-box;width:var(--editor-panel-width,321px);flex:none;overflow:visible}
+  body[data-editor-active] #editor-panel > [data-editor-form-scroll]{height:100%;overflow:auto}
+  body[data-editor-active] .editor-panel-closed #editor-panel{display:none}
+  body[data-editor-active] [data-editor-panel-resize-handle]{position:absolute;right:-16px;inset-block:0;width:32px;display:flex;align-items:center;justify-content:center;z-index:30;cursor:col-resize;touch-action:none;outline:none}
+  [data-editor-panel-resize-handle]::before{content:"";position:absolute;inset-block:0;left:15.5px;width:1px;background:var(--color-border)}
+  [data-editor-panel-resize-handle] span{position:relative;display:flex;align-items:center;justify-content:center;width:12px;height:64px;border:1px solid var(--color-border);background:var(--color-background);border-radius:999px;color:var(--home-muted-fg);font-size:1.1rem;box-shadow:0 1px 3px rgb(0 0 0 / .08)}
+  [data-editor-panel-resize-handle]:is(:hover,:focus-visible,[data-resizing="true"]) span{border-color:var(--home-primary);box-shadow:0 2px 5px rgb(0 0 0 / .15)}
+  [data-editor-panel-resize-handle]:is(:hover,:focus-visible,[data-resizing="true"])::before{background:var(--home-primary)}
+  #work-area[data-panel-resizing]{cursor:col-resize;user-select:none}
+}
+@media screen and (min-width:1024px){body[data-editor-active] #editor-panel{width:var(--editor-panel-width,381px)}}
+@media screen and (min-width:1280px){body[data-editor-active] #editor-panel{width:var(--editor-panel-width,421px)}}
+@media screen and (min-width:1536px){body[data-editor-active] #editor-panel{width:var(--editor-panel-width,461px)}}

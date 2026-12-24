@@ -47,8 +47,9 @@
   <nav class="home-nav" aria-label="Dossierteile">
     <button type="button" data-open-part="cover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8m-8 4h8"/></svg>Titelblatt</button>
     <button type="button" data-open-part="cv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><circle cx="12" cy="9" r="2"/><path d="M8 17a4 4 0 0 1 8 0"/></svg>Lebenslauf</button>
-    <button type="button" data-open-part="letter" aria-label="Motivationsschreiben"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-8.97 5.7a2 2 0 0 1-2.06 0L2 6"/></svg><span class="home-short-title">Anschreiben</span><span class="home-long-title">Motivationsschreiben</span></button>
+    <button type="button" data-open-part="letter" aria-label="Motivationsschreiben"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-8.97 5.7a2 2 0 0 1-2.06 0L2 6"/></svg><span class="home-letter-label"><span class="home-short-title">Anschreiben</span><span class="home-long-title">Motivationsschreiben</span><small id="home-letter-missing" hidden></small></span></button>
   </nav>
+  <p id="home-dossier-readiness" class="home-dossier-readiness" hidden role="status"></p>
   <p id="status" role="status"></p>
 </div>
 <main aria-label="Dossier bearbeiten und exportieren" id="work-area" hidden>
@@ -145,12 +146,14 @@
       <details class="export-check">
         <summary><span id="export-check-label">Export prüfen</span><span aria-hidden="true">▾</span></summary>
         <div>
+          <ul id="export-check-items" aria-live="polite"></ul>
           <p>Prüfe vor dem Versenden Inhalt, Rechtschreibung, Kontaktdaten und die Darstellung.</p>
           <p>Der PDF-Download erhält die sichtbare Gestaltung und enthält eine durchsuchbare Textebene. Alternativ im Druckdialog «Als PDF speichern» wählen: A4, 100 %, ohne Kopf- und Fusszeilen.</p>
           <p>Word-Dateien bleiben bearbeitbar.</p>
           <button type="button" id="export-print">Drucken</button>
         </div>
       </details>
+      <label id="export-advisory-confirmation" hidden><input id="export-advisory-consent" type="checkbox"> <span id="export-advisory-text"></span></label>
       <div class="export-actions">
         <button type="button" id="export-save-draft">Zwischenstand speichern</button>
         <button type="button" id="export-submit">PDF herunterladen</button>
@@ -164,6 +167,7 @@
     <aside data-editor-form-scroll aria-label="Formular">
       <div id="documents"></div>
     </aside>
+    <div role="separator" data-editor-panel-resize-handle aria-label="Formularbreite ändern" aria-orientation="vertical" aria-valuemin="220" aria-valuemax="1100" aria-valuenow="380" tabindex="0" title="Ziehen zum Anpassen · Doppelklick: Standard · Pfeiltasten: fein · Shift + Pfeiltasten: grob"><span aria-hidden="true">⋮</span></div>
   </div>
   <div class="editor-backdrop" hidden></div>
   <div class="editor-preview" data-editor-preview-viewport aria-label="Dokumentvorschau" hidden>

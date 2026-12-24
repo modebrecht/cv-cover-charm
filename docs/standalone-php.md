@@ -1702,3 +1702,7 @@ Alle drei Gestalten-Ansichten unterstützen die acht Main-Elementtypen inklusive
 ### Main-kompatibler freier Elementinspektor (#285)
 
 Originale Titelblattelemente und unabhängige freie Elemente lassen sich auswählen und bearbeiten; Import vom Titelblatt verwendet Main's Kopiermodell. CV-/Brief-Feldtoolbar speichert stabile semantische Feldidentitäten in der bisherigen Dossier-Sidecar und im lokalen Verlauf. Unterstützte Stile werden in native Word-Runs übernommen; bekannte nicht unterstützte Word-Grenzen werden explizit angezeigt. [Abnahmeprotokoll](qa/standalone-element-inspector-2026-12-23.md).
+
+### Navigation und sicherer Export (#277/#286, 24.12.2026)
+
+Konkrete fehlende Pflichtfelder, Teilstatus und gespeicherter Zwischenstand; überprüfter Download je Einzel-/Gesamtdossier. Der aufklappbare Exportcheck misst die wirkliche A4-Ausgabe, bereitet Word bei Auswahl vor und blockiert sichtbaren Überlauf vor dem Download. Ein einzelner nicht versandbereiter Brief erfordert ausdrückliche Entwurfsbestätigung. Desktop-Formularbreite unabhängig vom Dossier per Ziehen/Tastatur veränderbar; mobiler Editor unverändert. Native Word-Desktop-/iPad-Abnahme bleibt separat. [QA](qa/standalone-navigation-export-preflight-2026-12-24.md).

@@ -66,8 +66,10 @@ try {
       tooLong.letter.data.text=Array.from({length:250},(_,index)=>`Absatz ${index+1}: Das ist eine Testzeile.`).join("\n\n");
       await upload(tooLong);
       await open.click();
-      await dialog.getByRole("button",{name:"PDF herunterladen",exact:true}).click();
-      await dialog.getByRole("alert").filter({hasText:"Limit von fünf Seiten"}).waitFor();
+      await dialog.locator(".export-check summary").click();
+      await dialog.locator("#export-check-items").getByText(/Limit von fünf Seiten/).first().waitFor();
+      assert.equal(await dialog.getByRole("button",{name:"PDF herunterladen",exact:true}).isEnabled(),false);
+      assert.equal(await dialog.locator("#export-save-draft").isEnabled(),true);
       assert.equal(await close.isEnabled(),true);
       await close.click();
     }

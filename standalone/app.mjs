@@ -99,12 +99,64 @@ let engine;
 const originalRenderer = () => engine ??= import("./native-docx.mjs");
 let coverLayout, cvLayout, letterLayout, interiorElements, lastCoverModel;
 let freePreviewReady=Promise.resolve();const missingFreeElements={cv:[],letter:[]};
+let cvLayoutWarnings=[],cvStoryTextClips;
+function syncCvLayoutWarnings(selected){
+  if(selected!==project)return;
+  const pages=[...preview.querySelectorAll(':scope > [data-document="cv"]')],warnings=[];
+  if(pages.length>2)warnings.push(`Dein Lebenslauf belegt aktuell ${pages.length} Seiten. Inhalte nach Seite 2 bitte kürzen oder neu verteilen.`);
+  for(const [index,page] of pages.entries()){
+    const box=page.getBoundingClientRect(),tol=2*box.width/794;
+    if(!box.width)continue;
+    for(const story of page.querySelectorAll("[data-cv-story]")){
+      const candidate=story.getBoundingClientRect();
+      if(cvStoryTextClips&&(story.scrollHeight>story.clientHeight+3||story.scrollWidth>story.clientWidth+3)&&cvStoryTextClips(story))
+        warnings.push(story.dataset.cvStory==="side"
+          ?`Auf Seite ${index+1} wird Text in der seitlichen Spalte abgeschnitten. Kürze die betroffene Rubrik oder verschiebe sie in die Hauptspalte.`
+          :`Auf Seite ${index+1} ragt Inhalt aus dem druckbaren Bereich und könnte im PDF abgeschnitten werden.`);
+      // A clipped page cannot safely use a main story laid out beyond paper.
+      if(candidate.width&&candidate.bottom>box.bottom+tol&&[...story.querySelectorAll("[data-cv-section]")].some(group=>group.getBoundingClientRect().bottom>box.bottom+tol))
+        warnings.push(`Auf Seite ${index+1} ragt Inhalt aus dem druckbaren Bereich und könnte im PDF abgeschnitten werden.`);
+    }
+    for(const element of page.querySelectorAll("[data-free-element]")){
+      const kind=element.dataset.freeKind;if(kind!=="text"&&kind!=="image")continue;
+      const r=element.getBoundingClientRect();if(r.width>0&&r.height>0&&(r.left<box.left-tol||r.top<box.top-tol||r.right>box.right+tol||r.bottom>box.bottom+tol))
+        warnings.push("Ein freies Element ragt über den Seitenrand und könnte abgeschnitten werden.");
+    }
+  }
+  cvLayoutWarnings=[...new Set(warnings)];
+  const target=document.querySelector("#cv-form-layout-warnings");
+  if(target){target.hidden=!cvLayoutWarnings.length;target.textContent=cvLayoutWarnings.join(" ");}
+  if(exportDialog.open)syncExportDialog();
+}
 let coverLoadPending = false;
 const browserPdf = document.querySelector("#browser-pdf");
 const hasBrowserPdf = document.documentElement.dataset.browserPdf === "enabled";
 browserPdf.hidden = !hasBrowserPdf;
 let pdfBusy = false;
 const exportAvailability={cover:{},cv:{},letter:{},dossier:{}};
+let readinessProvider,dossierReadiness=null;
+const partLabels={cover:"Titelblatt",cv:"Lebenslauf",letter:"Motivationsschreiben"};
+const joinMissing=items=>new Intl.ListFormat("de-CH").format(items);
+function syncDossierReadiness(selected){
+  dossierReadiness=selected&&readinessProvider?readinessProvider(selected):null;
+  const missing=document.querySelector("#home-letter-missing"),homeNote=document.querySelector("#home-dossier-readiness");
+  const letterButton=document.querySelector('[data-open-part="letter"]');
+  const letter=dossierReadiness?.letter;
+  const missingFields=letter?.started&&!letter.readyToSend?letter.missing:[];
+  missing.textContent=missingFields.length?joinMissing(missingFields)+(missingFields.length===1?" fehlt noch.":" fehlen noch."):"";
+  missing.hidden=!missingFields.length;
+  if(missingFields.length)letterButton.setAttribute("aria-describedby",missing.id);else letterButton.removeAttribute("aria-describedby");
+  const content=dossierReadiness?.content;
+  const started=content&&Object.values(content).some(Boolean);
+  const missingParts=content?Object.keys(partLabels).filter(k=>!content[k]).map(k=>partLabels[k]):[];
+  homeNote.hidden=!started||!missingParts.length;
+  homeNote.textContent=homeNote.hidden?"":"Noch nicht ausgefüllt: "+joinMissing(missingParts)+".";
+  homeDownload.title=dossierReadiness?.complete?"Gesamtdossier als PDF oder Word herunterladen":"Dossier prüfen oder Zwischenstand speichern";
+}
+function contentAllows(scope){
+  if(!dossierReadiness)return false;
+  return scope==="dossier"?dossierReadiness.complete:!!dossierReadiness.content[scope];
+}
 function updateEditorDownload(){
   const available=exportAvailability[workArea.dataset.editorPart]??{};
   const full=exportAvailability.dossier;
@@ -112,11 +164,13 @@ function updateEditorDownload(){
 }
 function refreshPreview() {
   const selected = project;
-  if (hasNativePackage && (templateSupported("cover",selected?.cover?.template) || templateSupported("cv",selected?.cv?.design?.template) || templateSupported("letter",selected?.letter?.design?.template)) && !coverLayout && !coverLoadPending) {
+  if (selected && hasNativePackage && !coverLayout && !coverLoadPending) {
     coverLoadPending = true;
-    originalRenderer().then(module=>{ coverLayout = module.modernAuthoredCover; cvLayout = module.supportedAuthoredCv; letterLayout = module.modernAuthoredLetter; interiorElements=module.standaloneInteriorFreeElements; refreshPreview(); })
+    originalRenderer().then(module=>{ coverLayout = module.modernAuthoredCover; cvLayout = module.supportedAuthoredCv; letterLayout = module.modernAuthoredLetter; interiorElements=module.standaloneInteriorFreeElements; readinessProvider=module.standaloneDossierReadiness; cvStoryTextClips=module.standaloneCvStoryTextClips; refreshPreview(); })
       .catch(()=>{ announce("Das ursprüngliche Titelblattlayout konnte nicht geladen werden."); });
   }
+  syncDossierReadiness(selected);
+  invalidateExportChecks();
   let coverModel;
   try { coverModel = coverLayout?.(selected?.cover); }
   catch { announce("Das gespeicherte Titelblattlayout konnte nicht übernommen werden."); }
@@ -158,11 +212,14 @@ function refreshPreview() {
   for(const card of document.querySelectorAll("[data-standalone-page-margins]"))card.syncMarginValues?.();
   for(const card of document.querySelectorAll("[data-photo-picker]"))card.syncPhotoStyle?.();
   cvPagesNote.hidden=true;
+  const cvWarning=document.querySelector("#cv-form-page-error");if(cvWarning){cvWarning.hidden=true;cvWarning.textContent="";}
+  const cvAdvice=document.querySelector("#cv-form-layout-warnings");if(cvAdvice){cvAdvice.hidden=true;cvAdvice.textContent="";}cvLayoutWarnings=[];
   const cvSheet=preview.querySelector('[data-document="cv"][data-cv-continuation]');
   if (cvSheet) pendingFree.push(paginateVisibleModernCv(cvSheet).catch(() => {
     if (cvSheet.parentElement!==preview) return;
     cvPagesNote.textContent="Der Lebenslauf passt nicht in die automatische A4-Einteilung. Alle Einträge bleiben unten sichtbar.";
     cvPagesNote.hidden=false;
+    const warning=document.querySelector("#cv-form-page-error");if(warning){warning.textContent=cvPagesNote.textContent;warning.hidden=false;}
   }).then(()=>paintElements("cv")));else paintElements("cv");
   const letterPagesNote = document.querySelector("#letter-pages-note");
   letterPagesNote.hidden = true;
@@ -176,8 +233,8 @@ function refreshPreview() {
     const warning=document.querySelector("#letter-form-page-error");
     if(warning){warning.textContent=letterPagesNote.textContent;warning.hidden=false;}
   }).then(()=>paintElements("letter")));else paintElements("letter");
-  freePreviewReady=Promise.all(pendingFree);
-  print.disabled = count === 0;
+  freePreviewReady=Promise.all(pendingFree).then(()=>syncCvLayoutWarnings(selected));
+  print.disabled = count===0||!(contentAllows("dossier")||contentAllows(workArea.dataset.editorPart));
   docx.disabled = count === 0;
   const availableParts={
     cover:templateSupported("cover",selected?.cover?.template)&&!!coverModel,
@@ -191,14 +248,16 @@ function refreshPreview() {
   exportAvailability.dossier={pdf:!!(hasBrowserPdf&&allSupported&&count===3&&coverModel),
     docx:!!(hasNativePackage&&allSupported&&count===3)};
   const full=exportAvailability.dossier;
-  nativeDocx.disabled=!full.docx||nativeBusy||pdfBusy;
-  browserPdf.disabled=!full.pdf||nativeBusy||pdfBusy;
+  nativeDocx.disabled=!full.docx||!contentAllows("dossier")||nativeBusy||pdfBusy;
+  browserPdf.disabled=!full.pdf||!contentAllows("dossier")||nativeBusy||pdfBusy;
   previewNote.hidden=count===0;
-  homeDownload.disabled=nativeBusy||pdfBusy||(!full.pdf&&!full.docx);
+  homeDownload.disabled=nativeBusy||pdfBusy||!selected;
   updateEditorDownload();
   syncExportDialog();
+  if(exportDialog.open)queueMicrotask(()=>{if(exportDialog.open)prepareExportChecks();});
 }
-print.addEventListener("click",()=>{ if(!print.disabled) requestPrint(); });
+print.addEventListener("click",()=>{if(!print.disabled){const scope=contentAllows("dossier")?"dossier":workArea.dataset.editorPart;
+  if(needsDraftConsent(scope)){openExport(document.querySelector("#editor-download"));return;}void printChecked(scope);}});
 let project = null;
 let loadRevision = 0;
 let dossierStore=null,activeId=null,activeSession=null,legacyMode=false;
@@ -291,11 +350,11 @@ function syncLetterFormHints() {
   if(notice)originalRenderer().then(module=>{
     if(!notice.isConnected||selected!==project)return;
     const readiness=module.standaloneLetterReadiness(project);
-    notice.hidden=readiness.readyToSend;
-    notice.textContent=readiness.readyToSend?"":"Noch nicht versandbereit: "+readiness.missing.join(", ")+". Du kannst den Entwurf weiterhin bearbeiten und speichern.";
+    notice.hidden=!readiness.started||readiness.readyToSend;
+    notice.textContent=notice.hidden?"":"Noch nicht versandbereit: "+readiness.missing.join(", ")+". Du kannst den Entwurf weiterhin bearbeiten und speichern.";
   }).catch(()=>{});
   const filled=keys=>keys.filter(key=>typeof d[key]==="string"&&d[key].trim()).length;
-  const hints={person:`${filled(["absenderName","absenderAdresse","absenderPlzOrt","absenderTelefon","absenderEmail"])} / 5`,employer:`${filled(["empfaengerFirma","empfaengerName","empfaengerAdresse","empfaengerPlzOrt"])} / 4`,images:(d.images?.length??0)+" Bilder",attachments:d.showBeilagen!==false?"angezeigt":"ausgeblendet"};
+  const hints={brief:`${filled(["betreff","datum","text"])} / 3`,person:`${filled(["absenderName","absenderAdresse","absenderPlzOrt","absenderTelefon","absenderEmail"])} / 5`,employer:`${filled(["empfaengerFirma","empfaengerName","empfaengerAdresse","empfaengerPlzOrt"])} / 4`,images:(d.images?.length??0)+" Bilder",attachments:d.showBeilagen!==false?"angezeigt":"ausgeblendet"};
   for(const [key,value] of Object.entries(hints)){
     const hint=documents.querySelector('[data-letter-form-hint="'+key+'"]');
     if(hint)hint.textContent=value;
@@ -310,10 +369,17 @@ function syncCoverFormHints() {
     if(hint)hint.textContent=text;
   }
 }
+function syncCvFormHints(){
+  const d=project?.cv?.data?.person;if(!d)return;
+  const keys=["vorname","nachname","adresse","plzOrt","telefon","email","geburtsdatum","geburtsort","heimatort","nationalitaet"];
+  const filled=keys.filter(k=>typeof d[k]==="string"&&d[k].trim()).length;
+  const hints={person:`${filled} / ${keys.length} · ${d.vorname?.trim()||d.nachname?.trim()?"gesetzt":"leer"}`,photo:d.foto?"gesetzt":"optional"};
+  for(const [key,value] of Object.entries(hints)){const hint=documents.querySelector('[data-cv-form-hint="'+key+'"]');if(hint)hint.textContent=value;}
+}
 function saveLocal(next, message, historyOptions={}) {
   project = next;
   for(const button of documents.querySelectorAll("[data-cover-copy-fill]"))button.hidden=!project.cover?.customs?.length;
-  syncCoverFormHints();syncLetterFormHints();
+  syncCoverFormHints();syncLetterFormHints();syncCvFormHints();
   const sequence=++saveSequence,notice=announcementVersion;
   if(!dossierStore) {
     try {
@@ -380,6 +446,13 @@ function renderCvList(key, label, fields, refreshRubrics) {
   options.className="cv-rubric-options";
   details.append(summary,options,list);
   const rubric=()=>cvRubrics(project).find(r=>r.key===key);
+  function syncSummary(){
+    const r=rubric();if(!r)return;
+    const caption=document.createElement("span"),hint=document.createElement("small");
+    caption.className="cover-form-caption";caption.textContent=r.title;
+    hint.className="cover-form-hint";hint.textContent=Array.isArray(r.rows)?String(r.rows.length)+(r.hidden?" · ausgeblendet":""):(r.hidden?"ausgeblendet":"");
+    summary.replaceChildren(caption,hint);
+  }
   const apply=(action,el)=>{try{const next=editCvRubric(project,key,action);saveLocal(el?updateTypographyValue(next,"cv",el):next,"Änderung im Browser gespeichert.");refreshPreview();return true;}catch(error){announce(error.message);return false;}};
   const btn=(caption,action,rerender=false)=>{
     const b=document.createElement("button");b.type="button";b.textContent=caption;
@@ -395,8 +468,8 @@ function renderCvList(key, label, fields, refreshRubrics) {
     const r=rubric();if(!r)return;
     options.replaceChildren();
     const title=document.createElement("input"),label=document.createElement("label");title.value=r.title;title.dataset.dossierFieldId="cv.section."+key+".heading";title.setAttribute("aria-label","Rubriktitel "+r.title);label.textContent="Rubriktitel";label.append(title);options.append(label);
-    title.addEventListener("input",()=>{if(apply({type:"title",value:title.value},title))summary.textContent=(title.value||label.textContent)+` (${rubric().rows.length})`;});
-    options.append(btn("Standardtitel",{type:"resetTitle"}),check("Im Lebenslauf anzeigen",!r.hidden,v=>{if(apply({type:"visibility",value:v}))details.dataset.cvHidden=String(!v);}));
+    title.addEventListener("input",()=>{if(apply({type:"title",value:title.value},title))syncSummary();});
+    options.append(btn("Standardtitel",{type:"resetTitle"}),check("Im Lebenslauf anzeigen",!r.hidden,v=>{if(apply({type:"visibility",value:v})){details.dataset.cvHidden=String(!v);syncSummary();}}));
     details.dataset.cvHidden=String(r.hidden);
     const pageLayout=project.cv.data.sectionLayouts?.[key]??{};
     if(pageLayout.positioning!=="free"&&pageLayout.width!=="half"&&pageLayout.packing!=="masonry"){
@@ -464,7 +537,7 @@ function renderCvList(key, label, fields, refreshRubrics) {
   function draw() {
     const r=rubric();const rows=r.rows;
     list.replaceChildren();
-    summary.textContent = Array.isArray(rows) ? `${r.title} (${rows.length})` : r.title;
+    syncSummary();
     if (!Array.isArray(rows)) {
       list.textContent = "Importierte Daten bleiben unverändert.";
       return;
@@ -1043,9 +1116,11 @@ function designCard(panel,title,key) {
   box.className="editor-form-card";
   box.open=true;
   const summary=document.createElement("summary");
-  summary.textContent=title;
+  const caption=document.createElement("span"),hint=document.createElement("small");
+  caption.className="cover-form-caption";caption.textContent=title;hint.className="cover-form-hint";hint.hidden=true;
+  summary.append(caption,hint);
   const body=document.createElement("div");
-  body.id=key;
+  body.id=key;body.setHint=value=>{hint.hidden=!value;hint.textContent=value??"";};
   box.append(summary,body);
   panel.append(box);
   return body;
@@ -1053,6 +1128,7 @@ function designCard(panel,title,key) {
 
 function drawTemplateChoices(panel,part,templates,active,choose) {
   const choices=designCard(panel,"Vorlage",part+"-template-options");
+  choices.setHint(templates.find(t=>t.id===active)?.name??active);
   const grid=document.createElement("div");
   grid.dataset.coverTemplateGrid="";
   choices.append(grid);
@@ -1093,7 +1169,7 @@ function drawTypography(panel,part,module,redraw) {
   const patch=values=>{
     const current=project[part];
     saveLocal({...project,[part]:part==="cover"?{...current,...values}:{...current,design:{...current.design,...values}}},"Änderung im Browser gespeichert.");
-    refreshPreview();
+    refreshPreview();syncHint();
   };
   const select=document.createElement("select");select.id=part+"-design-font";
   const fontValue=part==="letter"?(obj.template==="brief"?obj.font:obj.fontOverride):obj.font;
@@ -1101,11 +1177,13 @@ function drawTypography(panel,part,module,redraw) {
     const option=document.createElement("option");option.value=value;option.textContent=text;select.append(option);
   }
   select.value=fontValue??"";
+  const syncHint=()=>{const value=part==="cover"?coverScalePercent(project.cover.fontScale):part==="cv"?Math.round((project.cv.design.bodyScale??1)*100):null;
+    card.setHint(value===null?select.selectedOptions[0]?.textContent:value+" %");};syncHint();
   const label=document.createElement("label");label.htmlFor=select.id;label.textContent="Schriftart gesamtes Dossier";
   card.append(label,select);
   const fontHelp=document.createElement("p");fontHelp.className="muted";fontHelp.textContent=part==="cover"?"Wird beim Übernehmen auch im Lebenslauf verwendet. Einzelne Textfelder dürfen abweichen.":"Eine konkrete Schriftwahl gilt für Lebenslauf und Motivationsschreiben. Einzelne Textfelder dürfen abweichen.";card.append(fontHelp);
   select.addEventListener("change",()=>{
-    saveLocal(applyDossierFont(project,part,select.value||null),"Änderung im Browser gespeichert.");refreshPreview();
+    saveLocal(applyDossierFont(project,part,select.value||null),"Änderung im Browser gespeichert.");refreshPreview();syncHint();
   });
   if(part==="cover"){
     const caption=document.createElement("label"),range=document.createElement("input"),resetScale=document.createElement("button");
@@ -1145,6 +1223,7 @@ function drawPalette(panel,part,module) {
   const template=part==="cover"?current.template:current.design.template;
   const colors=designCard(panel,"Farben",part+"-palette");
   const {slots,colors:resolved,palettes,isActive}=module.standalonePaletteModel(project,part);
+  colors.setHint(String(slots.length));
   const swatches=new Map(),presetButtons=[];
   const hex=value=>typeof value==="string"&&/^#[0-9a-f]{6}$/i.test(value);
   const liveSaved=()=>part==="cover"?(project.cover.colors?.[template]??{}):(project[part].design.colors??{});
@@ -1870,13 +1949,13 @@ function drawLetterDesign(panel) {
       drawLetterDesign(panel);
     });
     drawLetterMotif(panel);
+    drawDossierChrome(panel,"letter",module);
+    drawLetterLayout(panel,module);
+    drawPageMargins(panel,"letter",module);
     drawPalette(panel,"letter",module);
     drawLetterDocumentColors(panel,module);
     drawTypography(panel,"letter",module,drawLetterDesign);
-    drawLetterLayout(panel,module);
     drawFreeElementTools(panel,"letter",module);
-    drawDossierChrome(panel,"letter",module);
-    drawPageMargins(panel,"letter",module);
     refreshLetterTypeControls();
     restoreScroll();
   }).catch(()=>{pending.textContent="Gestaltung konnte nicht geladen werden.";});
@@ -2007,6 +2086,7 @@ function render() {
     const cvGrouped=part==="cv",letterGrouped=part==="letter";
     section.classList.toggle("editor-grouped-form",grouped||cvGrouped||letterGrouped);
     const groups={};
+    if(cvGrouped){const warning=document.createElement("p");warning.id="cv-form-page-error";warning.className="letter-form-warning";warning.setAttribute("role","alert");warning.hidden=true;section.append(warning);const advice=document.createElement("p");advice.id="cv-form-layout-warnings";advice.className="letter-form-warning";advice.setAttribute("role","status");advice.hidden=true;section.append(advice);}
     if(letterGrouped){const warning=document.createElement("p");warning.id="letter-form-page-error";warning.className="letter-form-warning";warning.setAttribute("role","alert");warning.hidden=true;section.append(warning);}
     const cards=grouped ? [["application","Bewerbung"],["employer","Firma / Lehrbetrieb"],
       ["person","Persönliche Angaben"],["photo","Foto"],["attachments","Beilagen"]]
@@ -2018,7 +2098,7 @@ function render() {
       card.open=key==="application" || (cvGrouped && key==="person") || (letterGrouped&&key==="brief");
       const summary=document.createElement("summary");
       if(grouped){const caption=document.createElement("span"),hint=document.createElement("small");caption.textContent=title;caption.className="cover-form-caption";hint.dataset.coverFormHint=key;hint.className="cover-form-hint";summary.append(caption,hint);}
-      else if(letterGrouped&&key!=="brief"){const caption=document.createElement("span"),hint=document.createElement("small");caption.textContent=title;caption.className="cover-form-caption";hint.dataset.letterFormHint=key;hint.className="cover-form-hint";summary.append(caption,hint);}
+      else if(letterGrouped||cvGrouped){const caption=document.createElement("span"),hint=document.createElement("small");caption.textContent=title;caption.className="cover-form-caption";if(cvGrouped)hint.dataset.cvFormHint=key;else hint.dataset.letterFormHint=key;hint.className="cover-form-hint";summary.append(caption,hint);}
       else summary.textContent=title;
       const body=document.createElement("div");
       body.dataset.editorSectionBody="";
@@ -2122,7 +2202,7 @@ function render() {
     if (part==="letter") {wrapDesignEditor(section,heading,part,drawLetterDesign);mountLetterContextTypography(groups,section);}
     documents.append(section);
   }
-  refreshCoverTransfer();syncCoverFormHints();syncLetterFormHints();
+  refreshCoverTransfer();syncCoverFormHints();syncLetterFormHints();syncCvFormHints();
 }
 function importFailure(error,bulk,fileName){
   const friendly=error.message
@@ -2492,42 +2572,176 @@ let exportFormat="pdf",exportScope="dossier",editorExportPart;
 const scopePanel=exportDialog.querySelector("#export-scope");
 const scopePart=exportDialog.querySelector("#export-part"),scopeAll=exportDialog.querySelector("#export-all");
 const exportSaveDraft=exportDialog.querySelector("#export-save-draft");
-const docLabels={cover:"Titelblatt",cv:"Lebenslauf",letter:"Motivationsschreiben"};
+const docLabels=partLabels;
 const busy=()=>pdfBusy||nativeBusy;
-function canExport(format,scope=exportScope) {
-  return !!exportAvailability[scope]?.[format];
+const exportItems=document.querySelector("#export-check-items"),exportConsent=document.querySelector("#export-advisory-consent");
+const consentRow=document.querySelector("#export-advisory-confirmation"),consentText=document.querySelector("#export-advisory-text");
+let exportGeneration=0,exportChecks=new Map();
+function invalidateExportChecks(){
+  exportGeneration++;exportChecks.clear();exportConsent.checked=false;
+}
+function technicalReady(format,scope=exportScope){return !!exportAvailability[scope]?.[format];}
+function canExport(format,scope=exportScope){return technicalReady(format,scope)&&contentAllows(scope);}
+function checkKey(scope,format){return scope+":"+format;}
+function checkFor(scope,format){return exportChecks.get(checkKey(scope,format));}
+function needsDraftConsent(scope){return scope==="letter"&&!!dossierReadiness?.letter.started&&!dossierReadiness.letter.readyToSend;}
+function basicExportIssue(scope){
+  if(!dossierReadiness)return "Die Vollständigkeit wird noch geprüft.";
+  if(scope==="dossier"){
+    const absent=Object.keys(docLabels).filter(k=>!dossierReadiness.content[k]).map(k=>docLabels[k]);
+    if(absent.length)return "Noch ausfüllen: "+joinMissing(absent)+".";
+    if(!dossierReadiness.letter.readyToSend)return "Motivationsschreiben: "+joinMissing(dossierReadiness.letter.missing)+" ergänzen.";
+  }else if(!dossierReadiness.content[scope])return docLabels[scope]+" ist noch leer.";
+  return "";
+}
+function currentLayoutIssue(scope){
+  const includes=k=>scope==="dossier"||scope===k;
+  if(includes("cv")&&!cvPagesNote.hidden)return cvPagesNote.textContent;
+  const letterPagesNote=document.querySelector("#letter-pages-note");
+  if(includes("letter")&&!letterPagesNote.hidden)return letterPagesNote.textContent;
+  if(["cv","letter"].some(k=>includes(k)&&missingFreeElements[k]?.length))
+    return "Ein eigenes Element ist einer nicht vorhandenen Seite zugeordnet. Korrigiere die Seitenzuordnung.";
+  return "";
+}
+async function nativeExportBlob(selected,part){
+  const module=await originalRenderer();await document.fonts.ready;
+  let source=selected;
+  if(part){
+    const blank=createBlankModernProject();
+    source={...selected};
+    for(const sibling of ["cover","cv","letter"])if(sibling!==part&&!technicalReady("docx",sibling))source[sibling]=blank[sibling];
+  }
+  return module.renderModernSidebarProbe(source,measureStudioCvRail(preview.querySelector('[data-document="cv"][data-template="studio"]')),part,measureExplicitCvContinuation(preview),part==="cover"||part==="cv"?undefined:await measureLetterColumns(preview),part==="cover"||part==="cv"||!module.needsStandaloneLetterRoleFlow(source)?undefined:await measureLetterRoleFlow(preview),part==="cover"||!module.needsStandaloneContactHeaders(source)?undefined:await measureContactHeaders(preview),part==="cover"||!module.needsStandaloneFooters(source)?undefined:await measureDossierFooters(preview),module.captureStandaloneFreeElements(preview));
+}
+// For the selected snapshot and scope, measure the actual PDF page jobs or
+// prepare the actual editable Word document. No file is downloaded by a
+// check. Stale results can never re-enable the download or be reused.
+function ensureExportCheck(scope,format){
+  const existing=checkFor(scope,format);if(existing)return existing.promise??Promise.resolve(existing);
+  if(!canExport(format,scope))return Promise.resolve({state:"blocked",message:basicExportIssue(scope)||"Diese Vorlage ist für das gewählte Format nicht verfügbar."});
+  const generation=exportGeneration,selected=project,part=scope==="dossier"?undefined:scope;
+  const entry={state:"pending",message:"Layout wird geprüft…"};
+  exportChecks.set(checkKey(scope,format),entry);
+  const current=()=>generation===exportGeneration&&selected===project;
+  entry.promise=(async()=>{
+    try{
+      await freePreviewReady;
+      if(!current())return {state:"stale"};
+      const issue=currentLayoutIssue(scope);
+      if(issue)throw Error(issue);
+      let result;
+      if(format==="pdf"){
+        const {inspectBrowserPdf}=await import("./browser-pdf.mjs");
+        if(!current())return {state:"stale"};
+        result=await inspectBrowserPdf(preview,part);
+      }else{
+        // A proven physical overflow of the shared authored page is unsafe
+        // in both formats. PDF-only implementation limitations are not.
+        if(technicalReady("pdf",scope)){
+          const pdfCheck=await ensureExportCheck(scope,"pdf");
+          if(!current())return {state:"stale"};
+          if(pdfCheck.code==="physical-overflow")throw Object.assign(Error(pdfCheck.message),{code:pdfCheck.code});
+        }
+        result=await nativeExportBlob(selected,part);
+      }
+      if(!current())return {state:"stale"};
+      Object.assign(entry,{state:"ready",...(format==="pdf"?{counts:result.counts}:{blob:result}),
+        message:format==="pdf"?"A4-Seiten geprüft.":"Bearbeitbare Word-Datei vorbereitet."});
+    }catch(error){
+      if(!current())return {state:"stale"};
+      Object.assign(entry,{state:"blocked",message:error instanceof Error?error.message:String(error),code:error?.code});
+    }finally{if(current())syncExportDialog();}
+    return entry;
+  })();
+  syncExportDialog();return entry.promise;
+}
+function prepareExportChecks(){
+  if(!exportDialog.open||busy())return;
+  if(canExport("pdf"))void ensureExportCheck(exportScope,"pdf");
+  // Word preparation does real native model validation. Start it when the
+  // user selects Word, not on every PDF dialog / phone edit.
+  if(exportFormat==="docx"&&canExport("docx"))void ensureExportCheck(exportScope,"docx");
+}
+function checked(scope,format){return checkFor(scope,format)?.state==="ready";}
+function canSubmit(format,scope=exportScope){
+  return canExport(format,scope)&&checked(scope,format)&&(!needsDraftConsent(scope)||exportConsent.checked);
+}
+function optionStatus(format){
+  if(!canExport(format))return basicExportIssue(exportScope)||"Diese Vorlage ist für dieses Format nicht verfügbar.";
+  const c=checkFor(exportScope,format);
+  if(c?.state==="blocked")return c.message;
+  if(c?.state==="pending")return "Layout wird geprüft…";
+  if(c?.state==="ready"){
+    if(format!=="pdf")return "Bearbeitbare Word-Datei vorbereitet";
+    const n=Object.values(c.counts).reduce((a,b)=>a+b,0);return "Bereit · "+n+" "+(n===1?"Seite":"Seiten");
+  }
+  return "Bei Auswahl prüfen";
+}
+function renderExportCheck(){
+  const rows=[];
+  const add=(severity,text)=>rows.push({severity,text});
+  const d=dossierReadiness;
+  if(d){
+    if(exportScope==="dossier")for(const k of Object.keys(docLabels))if(!d.content[k])add("blocked",docLabels[k]+": noch nicht ausgefüllt.");
+    if((exportScope==="dossier"||exportScope==="letter")&&d.letter.started&&!d.letter.readyToSend)
+      add(exportScope==="dossier"?"blocked":"advisory","Motivationsschreiben noch nicht versandbereit: "+joinMissing(d.letter.missing)+" ergänzen.");
+    if(exportScope!=="dossier"&&!d.content[exportScope])add("blocked",docLabels[exportScope]+": noch leer.");
+    if((exportScope==="dossier"||exportScope==="cv")&&d.coverChanged)add("advisory","Titelblatt seit der letzten Übernahme in den Lebenslauf verändert.");
+  }else add("pending","Vollständigkeit wird geprüft.");
+  if(exportScope==="dossier"||exportScope==="cv")for(const message of cvLayoutWarnings)add("advisory",message);
+  const layout=currentLayoutIssue(exportScope);if(layout)add("blocked",layout);
+  for(const [format,label] of [["pdf","PDF"],["docx","Word (DOCX)"]]){
+    if(!contentAllows(exportScope))continue;
+    if(!technicalReady(format,exportScope)){add("blocked",label+": Diese Vorlage ist für dieses Format nicht verfügbar.");continue;}
+    const c=checkFor(exportScope,format);
+    if(c?.state==="blocked")add("blocked",label+": "+c.message);
+    else if(c?.state==="ready"){
+      const counts=format==="pdf"?Object.entries(c.counts).filter(([,count])=>count).map(([part,count])=>docLabels[part]+": "+count+" "+(count===1?"Seite":"Seiten")):[];
+      add("ready",label+": "+c.message+(counts.length?" "+counts.join(" · "):""));
+    }else add(c?.state==="pending"?"pending":"note",label+": "+(c?.state==="pending"?"Layout wird geprüft.":"Wird bei Auswahl geprüft."));
+  }
+  const fingerprint=JSON.stringify(rows);
+  if(exportItems.dataset.rows!==fingerprint){
+    exportItems.dataset.rows=fingerprint;
+    exportItems.replaceChildren(...rows.map(({severity,text})=>{const li=document.createElement("li");li.dataset.severity=severity;li.textContent=text;return li;}));
+  }
+  const blocked=rows.filter(r=>r.severity==="blocked").length,advisory=rows.filter(r=>r.severity==="advisory").length;
+  exportCheck.textContent=busy()?"Datei wird erstellt…":blocked?`Export prüfen · ${blocked} ${blocked===1?"Punkt":"Punkte"}`:advisory?`Export prüfen · ${advisory} Hinweis(e)`:rows.some(r=>r.severity==="pending")?"Export prüfen · läuft":rows.some(r=>r.severity==="note")?"Export prüfen":"Export geprüft";
 }
 function syncExportDialog() {
   if (!exportDialog.open) return;
-  if (!busy() && !canExport(exportFormat)) {
-    const next=exportOptions.find(el=>canExport(el.dataset.exportFormat));
-    if (next) exportFormat=next.dataset.exportFormat;
-  }
-  scopePart.disabled=busy()||!editorExportPart||!preview.querySelector(`[data-document="${editorExportPart}"]`);
-  scopeAll.disabled=busy()||(!canExport("pdf","dossier")&&!canExport("docx","dossier"));
+  scopePart.disabled=busy()||!editorExportPart||!project?.[editorExportPart];
+  scopeAll.disabled=busy()||!project;
   scopePart.setAttribute("aria-pressed",String(exportScope!=="dossier"));
   scopeAll.setAttribute("aria-pressed",String(exportScope==="dossier"));
+  const focusedOption=exportOptions.find(option=>document.activeElement===option);
   exportOptions.forEach(option=>{
     const format=option.dataset.exportFormat;
     option.querySelector("strong").textContent=exportScope==="dossier"
       ?format==="pdf"?"Fertiges Dossier (PDF)":"Bearbeitbares Dossier (DOCX)"
       :format==="pdf"?"PDF-Dokument":"Word-Dokument (DOCX)";
-    option.disabled=busy()||!canExport(format);
+    option.disabled=busy()||!canExport(format)||checkFor(exportScope,format)?.state==="blocked";
     option.setAttribute("aria-checked",String(format===exportFormat));
-    option.tabIndex=format===exportFormat?0:-1;
+    option.tabIndex=format===exportFormat&&!option.disabled?0:-1;
     option.querySelector("[data-export-note]").textContent=
-      (format==="pdf"?pdfBusy:nativeBusy) ? "Wird erstellt…" : canExport(format)
-        ? format==="pdf" ? "Bereit" : "Bearbeitbare Word-Datei"
-        : "Für dieses Dossier nicht verfügbar";
+      (format==="pdf"?pdfBusy:nativeBusy)?"Wird erstellt…":optionStatus(format);
   });
-  exportSubmit.disabled=busy()||!canExport(exportFormat);
+  if(!exportOptions.some(option=>option.tabIndex===0)){
+    const first=exportOptions.find(option=>!option.disabled);if(first)first.tabIndex=0;
+  }
+  if(focusedOption?.disabled)(exportOptions.find(option=>!option.disabled)??exportClose).focus({preventScroll:true});
+  const needsConsent=needsDraftConsent(exportScope);
+  consentRow.hidden=!needsConsent;
+  if(needsConsent)consentText.textContent="Ich möchte das unvollständige Motivationsschreiben als Entwurf herunterladen.";
+  exportConsent.disabled=busy()||!needsConsent;
+  exportSubmit.disabled=busy()||!canSubmit(exportFormat);
   exportSubmit.textContent=labels[exportFormat][(exportFormat==="pdf"?pdfBusy:nativeBusy)?1:0];
   exportClose.disabled=busy();
-  exportPrint.disabled=busy()||print.disabled||
-    (exportScope!=="dossier"&&!preview.querySelector(`[data-document="${exportScope}"]`));
+  exportPrint.disabled=busy()||!canSubmit("pdf");
   exportSaveDraft.disabled=busy()||!project;
-  exportCheck.textContent=busy() ? "Datei wird erstellt…" : "Hinweise zum Export";
+  renderExportCheck();
 }
+exportConsent.addEventListener("change",syncExportDialog);
 let exportTrigger=homeDownload;
 function openExport(trigger) {
   if(trigger.disabled||exportDialog.open)return;
@@ -2537,25 +2751,29 @@ function openExport(trigger) {
   scopePart.textContent=docLabels[editorExportPart]??"Dieses Dokument";
   // Keep the existing full-dossier default for a complete project. For an
   // imported single document, open directly on that document instead.
-  exportScope=editorExportPart&&!canExport("pdf","dossier")&&!canExport("docx","dossier")?editorExportPart:"dossier";
-  exportFormat=canExport("pdf")?"pdf":"docx";
+  exportScope=editorExportPart&&!contentAllows("dossier")?editorExportPart:"dossier";
+  exportFormat=canExport("pdf")||!canExport("docx")?"pdf":"docx";
+  exportConsent.checked=false;
+  exportDialog.querySelector(".export-check").open=!!dossierReadiness&&!contentAllows(exportScope);
   exportError.hidden=true;
   exportError.textContent="";
   exportDialog.showModal();
-  syncExportDialog();
+  syncExportDialog();prepareExportChecks();
 }
 homeDownload.addEventListener("click",()=>openExport(homeDownload));
 function changeExportScope(scope){
   if(busy())return;
-  exportScope=scope;exportFormat=canExport("pdf")?"pdf":"docx";
-  exportError.hidden=true;exportError.textContent="";syncExportDialog();
+  if(!scope)return;
+  exportScope=scope;exportFormat=canExport("pdf")||!canExport("docx")?"pdf":"docx";
+  exportConsent.checked=false;exportDialog.querySelector(".export-check").open=!!dossierReadiness&&!contentAllows(exportScope);
+  exportError.hidden=true;exportError.textContent="";syncExportDialog();prepareExportChecks();
 }
 scopePart.addEventListener("click",()=>changeExportScope(editorExportPart));
 scopeAll.addEventListener("click",()=>changeExportScope("dossier"));
 exportSaveDraft.addEventListener("click",()=>{if(!busy()&&project){saveProjectJson();exportDialog.close();}});
 for (const option of exportOptions) option.addEventListener("click",()=>{
   exportFormat=option.dataset.exportFormat;
-  syncExportDialog();
+  syncExportDialog();prepareExportChecks();
 });
 exportDialog.querySelector(".export-formats").addEventListener("keydown",event=>{
   if (!["ArrowDown","ArrowRight","ArrowUp","ArrowLeft","Home","End"].includes(event.key)) return;
@@ -2567,28 +2785,32 @@ exportDialog.querySelector(".export-formats").addEventListener("keydown",event=>
   const next=event.key==="Home"?available[0]:event.key==="End"?available.at(-1)
     :available[(index+direction+available.length)%available.length];
   exportFormat=next.dataset.exportFormat;
-  syncExportDialog();
+  syncExportDialog();prepareExportChecks();
   next.focus({preventScroll:true});
 });
 exportClose.addEventListener("click",()=>{ if (!busy()) exportDialog.close(); });
 exportDialog.addEventListener("cancel",event=>{ if (busy()) event.preventDefault(); });
-exportDialog.addEventListener("close",()=>exportTrigger.focus({preventScroll:true}));
+exportDialog.addEventListener("close",()=>{invalidateExportChecks();exportTrigger.focus({preventScroll:true});});
 let backdropPress=false;
 exportDialog.addEventListener("pointerdown",event=>{ backdropPress=event.target===exportDialog; });
 exportDialog.addEventListener("click",event=>{
   if (event.target===exportDialog&&backdropPress&&!busy()) exportDialog.close();
   backdropPress=false;
 });
-exportPrint.addEventListener("click",()=>{
-  if (exportPrint.disabled) return;
-  exportDialog.close();
-  requestPrint(exportScope==="dossier"?undefined:exportScope);
-});
+async function printChecked(scope){
+  const selected=project,result=await ensureExportCheck(scope,"pdf");
+  if(selected!==project||result.state!=="ready"){if(result.message)announce(result.message);return;}
+  if(needsDraftConsent(scope)&&!exportConsent.checked)return;
+  if(exportDialog.open)exportDialog.close();
+  requestPrint(scope==="dossier"?undefined:scope);
+}
+exportPrint.addEventListener("click",()=>{if(!exportPrint.disabled)void printChecked(exportScope);});
 exportSubmit.addEventListener("click",()=>void runExport(exportFormat,true,exportScope));
 browserPdf.addEventListener("click",()=>void runExport("pdf",false,"dossier"));
 nativeDocx.addEventListener("click",()=>void runExport("docx",false,"dossier"));
 async function runExport(format,fromDialog,scope="dossier") {
-  if (busy()||!canExport(format,scope)) return;
+  if (busy()||!canExport(format,scope)||(fromDialog&&!canSubmit(format,scope))) return;
+  if(needsDraftConsent(scope)&&(!fromDialog||!exportConsent.checked))return;
   const part=scope==="dossier"?undefined:scope;
   const selected=project;
   const revision=loadRevision;
@@ -2603,33 +2825,15 @@ async function runExport(format,fromDialog,scope="dossier") {
   syncExportDialog();
   let success=false;
   try {
-    if(selected.cv?.design?.useElements||selected.letter?.design?.freeElements?.items?.length){
-      await freePreviewReady;
-      if(selected!==project||revision!==loadRevision)return;
-      const scopes=part?[part]:["cv","letter"];
-      if(scopes.some(scope=>missingFreeElements[scope]?.length))throw Error("Ein eigenes Element ist einer nicht vorhandenen Seite zugeordnet. Korrigiere die Seitenzuordnung.");
-    }
+    const check=await ensureExportCheck(scope,format);
+    if(selected!==project||revision!==loadRevision)return;
+    if(check.state!=="ready")throw Error(check.message??"Die Exportansicht wurde geändert. Bitte erneut prüfen.");
     let blob;
-    if (pdf) {
+    if(pdf){
       const {renderBrowserPdf}=await import("./browser-pdf.mjs");
-      if (selected!==project||revision!==loadRevision) return;
+      if(selected!==project||revision!==loadRevision)return;
       blob=await renderBrowserPdf(preview,part,dossierPdfMeta(selected,part));
-    } else {
-      const module=await originalRenderer();
-      if (selected!==project||revision!==loadRevision) return;
-      await document.fonts.ready;
-      if (selected!==project||revision!==loadRevision) return;
-      let source=selected;
-      if(part){
-        // An imported individual document need not have valid siblings.
-        // Supply private empty siblings only for native model preparation;
-        // the renderer's explicit part scope excludes them from the file.
-        const blank=createBlankModernProject();
-        source={...selected};
-        for(const sibling of ["cover","cv","letter"])if(sibling!==part&&!exportAvailability[sibling].docx)source[sibling]=blank[sibling];
-      }
-      blob=await module.renderModernSidebarProbe(source,measureStudioCvRail(preview.querySelector('[data-document="cv"][data-template="studio"]')),part,measureExplicitCvContinuation(preview),part==="cover"||part==="cv"?undefined:await measureLetterColumns(preview),part==="cover"||part==="cv"||!module.needsStandaloneLetterRoleFlow(source)?undefined:await measureLetterRoleFlow(preview),part==="cover"||!module.needsStandaloneContactHeaders(source)?undefined:await measureContactHeaders(preview),part==="cover"||!module.needsStandaloneFooters(source)?undefined:await measureDossierFooters(preview),module.captureStandaloneFreeElements(preview));
-    }
+    }else blob=check.blob;
     if (selected!==project||revision!==loadRevision) return;
     const modern=selected.cover?.template==="modern"&&selected.letter?.design?.template==="modern"&&selected.cv?.design?.template==="modern";
     saveDownload(blob,(part?docLabels[part].toLowerCase():modern?"cvcc-modern-dossier-beta":"cvcc-dossier-beta")+"."+format);
@@ -2660,7 +2864,7 @@ function focusPart(part) {
   }
   if (part==="cover") refreshCoverTransfer();
   if (part==="letter") refreshLetterTransfer();
-  editorView.show(part);updateEditorDownload();
+  editorView.show(part);updateEditorDownload();print.disabled=!(contentAllows("dossier")||contentAllows(part));
 }
 async function openPart(part) {
   await ready;

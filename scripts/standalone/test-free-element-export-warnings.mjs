@@ -11,8 +11,10 @@ try{
   if(scope==="cover"){f.cover.customs=[field];f.cover.layout={modern:{[field.id]:style}};}else f.letter.design.freeElements={items:[field],styles:{[field.id]:style}};
   await p.goto(url);await p.locator("#load").setInputFiles({name:"qa.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(f))});await p.waitForFunction(()=>!document.querySelector("#native-docx").disabled);
   await p.locator('[data-open-part="'+scope+'"]').click();
-  await p.locator("#editor-download").click();await p.locator("#export-all").click();await p.locator('[data-export-format="docx"]').click();await p.locator("#export-submit").click();
-  const err=p.locator("#export-dialog [role=alert]");await err.waitFor({state:"visible"});assert.match(await err.innerText(),scope==="cover"?/Hintergrundebene/:/mehrzeilige freie Textpillen/);
+  await p.locator("#editor-download").click();await p.locator("#export-all").click();await p.locator('[data-export-format="docx"]').click();
+  await p.locator("#export-dialog .export-check summary").click();
+  const err=p.locator("#export-check-items [data-severity=blocked]").filter({hasText:scope==="cover"?/Hintergrundebene/:/mehrzeilige freie Textpillen/});await err.waitFor({state:"visible"});
+  assert.equal(await p.locator("#export-submit").isEnabled(),false);
   await p.locator('[data-export-format="pdf"]').click();const dl=p.waitForEvent("download");await p.locator("#export-submit").click();await dl;await p.locator("#export-dialog").waitFor({state:"hidden"});
   assert.deepEqual(errors,[]);console.log("PASS",scope,"explicit Word limitation, PDF still available");await p.close();
  }

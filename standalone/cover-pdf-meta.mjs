@@ -9,10 +9,10 @@ export function automaticCoverPdfMeta(data={},part="cover"){
 export function dossierPdfMeta(project,part){
   if(part==="letter"||part==="cv"){
     const data=project?.[part]?.data??{};
-    const p=part==="cv"?data.person??{}:data;
-    const name=[p.vorname,p.nachname].filter(Boolean).join(" ");
-    const title=part==="cv"?"Lebenslauf":"Motivationsschreiben";
-    return {title:[title,name].filter(Boolean).join(" – "),author:name,subject:title,keywords:title,creator: "Bewerbungsdossier"};
+    if(part==="letter")return {title:data.betreff?.trim()||"Motivationsschreiben",author:data.absenderName?.trim()||"",
+      subject:"Motivationsschreiben",keywords:"Bewerbung, Motivationsschreiben, Lehrstelle",creator:"Bewerbungsdossier"};
+    const p=data.person??{},name=[p.vorname,p.nachname].filter(Boolean).join(" ");
+    return {title:["Lebenslauf",name].filter(Boolean).join(" – "),author:name,subject:"Lebenslauf",keywords:"Lebenslauf",creator:"Bewerbungsdossier"};
   }
   const data=project?.cover?.data??{};
   const auto=automaticCoverPdfMeta(data,part??"dossier");

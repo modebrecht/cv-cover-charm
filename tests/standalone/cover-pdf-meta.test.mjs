@@ -15,3 +15,9 @@ test("custom PDF metadata overrides all automatic fields for the cover and dossi
  for(const part of [undefined,"cover"])assert.deepEqual(dossierPdfMeta(p,part),{...p.cover.data.meta,creator:"Bewerbungsdossier"});
  assert.equal(dossierPdfMeta(p,"cv").title,"Lebenslauf");
 });
+test("individual letter metadata uses its actual author and subject, independently of the cover",()=>{
+ const p={cover:{data:{meta:{title:"Dossier",author:"Andere Person"}}},letter:{data:{betreff:"Bewerbung Informatik",absenderName:" Lea Müller "}},cv:{data:{person:{vorname:"Mira",nachname:"Testperson"}}}};
+ assert.deepEqual(dossierPdfMeta(p,"letter"),{title:"Bewerbung Informatik",author:"Lea Müller",subject:"Motivationsschreiben",keywords:"Bewerbung, Motivationsschreiben, Lehrstelle",creator:"Bewerbungsdossier"});
+ assert.equal(dossierPdfMeta(p,"cv").author,"Mira Testperson");
+ assert.equal(dossierPdfMeta(p).author,"Andere Person");
+});

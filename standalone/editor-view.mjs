@@ -272,12 +272,54 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
   function setPanel(open) {
     toggle.setAttribute("aria-expanded",String(open));
     workArea.classList.toggle("editor-panel-closed",!open);
+    if(!open)stopResize();
     formScroll.inert=!open;
     viewport.inert=open&&matchMedia("(max-width:767px)").matches;
     updateSelectionBar();requestAnimationFrame(scale);
   }
   const mobile=matchMedia("(max-width:767px)");
-  mobile.addEventListener("change",()=>setPanel(toggle.getAttribute("aria-expanded")==="true"));
+  // Same bounds, persistence key, reset and keyboard increments as Main.
+  // A desktop resize never modifies the project, page or form scroll.
+  const panel=workArea.querySelector("#editor-panel"),resizeHandle=panel.querySelector("[data-editor-panel-resize-handle]");
+  const WIDTH_KEY="bewerbungsdossier:editor-panel-width",MIN_PANEL=220,MAX_PANEL=1100,PREVIEW_MIN=220;
+  const maxWidth=()=>Math.max(MIN_PANEL,Math.min(MAX_PANEL,window.innerWidth-PREVIEW_MIN));
+  const clampWidth=n=>Math.round(Math.min(maxWidth(),Math.max(MIN_PANEL,n)));
+  let customWidth=null,resizeDrag=null;
+  try{const value=Number(localStorage.getItem(WIDTH_KEY));if(Number.isFinite(value)&&value>=MIN_PANEL)customWidth=Math.min(MAX_PANEL,value);}catch{}
+  const writeWidth=()=>{try{if(customWidth===null)localStorage.removeItem(WIDTH_KEY);else localStorage.setItem(WIDTH_KEY,String(customWidth));}catch{}};
+  function syncPanelWidth(){
+    if(customWidth!==null&&!mobile.matches)panel.style.setProperty("--editor-panel-width",clampWidth(customWidth)+"px");
+    else panel.style.removeProperty("--editor-panel-width");
+    const current=Math.round(panel.getBoundingClientRect().width)||380;
+    resizeHandle.setAttribute("aria-valuemax",String(maxWidth()));
+    resizeHandle.setAttribute("aria-valuenow",String(clampWidth(current)));
+    resizeHandle.setAttribute("aria-valuetext","Formularbreite "+clampWidth(current)+" Pixel");
+    requestAnimationFrame(scale);
+  }
+  function applyPanelWidth(n,persist=false){customWidth=clampWidth(n);syncPanelWidth();if(persist)writeWidth();}
+  function stopResize(persist=true){if(!resizeDrag)return;const drag=resizeDrag;resizeDrag=null;delete workArea.dataset.panelResizing;resizeHandle.dataset.resizing="false";
+    if(resizeHandle.hasPointerCapture(drag.id))resizeHandle.releasePointerCapture(drag.id);
+    if(persist)writeWidth();
+  }
+  const resetPanelWidth=()=>{stopResize(false);customWidth=null;writeWidth();syncPanelWidth();};
+  resizeHandle.addEventListener("pointerdown",e=>{
+    if(mobile.matches||!e.isPrimary||e.button!==0)return;
+    resizeDrag={id:e.pointerId,x:e.clientX,width:panel.getBoundingClientRect().width};resizeHandle.setPointerCapture(e.pointerId);
+    resizeHandle.focus({preventScroll:true});resizeHandle.dataset.resizing="true";workArea.dataset.panelResizing="true";e.preventDefault();
+  });
+  resizeHandle.addEventListener("pointermove",e=>{if(resizeDrag?.id===e.pointerId)applyPanelWidth(resizeDrag.width+e.clientX-resizeDrag.x);});
+  resizeHandle.addEventListener("pointerup",e=>{if(resizeDrag?.id===e.pointerId)stopResize();});
+  resizeHandle.addEventListener("pointercancel",()=>stopResize());resizeHandle.addEventListener("lostpointercapture",()=>stopResize());
+  resizeHandle.addEventListener("dblclick",resetPanelWidth);
+  resizeHandle.addEventListener("keydown",e=>{
+    if(mobile.matches)return;
+    if(e.key==="Home"){e.preventDefault();resetPanelWidth();return;}
+    if(!["ArrowRight","ArrowLeft"].includes(e.key))return;
+    e.preventDefault();applyPanelWidth(panel.getBoundingClientRect().width+(e.key==="ArrowRight"?1:-1)*(e.shiftKey?50:20),true);
+  });
+  window.addEventListener("resize",syncPanelWidth);
+  mobile.addEventListener("change",()=>{if(mobile.matches&&document.activeElement===resizeHandle)toggle.focus({preventScroll:true});stopResize();syncPanelWidth();setPanel(toggle.getAttribute("aria-expanded")==="true");});
+  syncPanelWidth();
   toggle.addEventListener("click",()=>setPanel(toggle.getAttribute("aria-expanded")!=="true"));
   backdrop.addEventListener("click",()=>{setPanel(false);toggle.focus({preventScroll:true})});
   menu.addEventListener("click",()=>setMenu(!menuOpen));
@@ -327,6 +369,7 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
       button.setAttribute("aria-current",button.dataset.editorOpen===part?"page":"false");
     viewport.scrollTop=formScroll.scrollTop=0;
     setPanel(true);
+    syncPanelWidth();
     sync();
   }
   function show(next) {

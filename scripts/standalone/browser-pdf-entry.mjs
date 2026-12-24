@@ -81,7 +81,55 @@ function materializePhotoFrames(page){
     frame.style.boxShadow="none";
   }
 }
-export async function renderBrowserPdf(preview,part,metadata) {
+/** Check actual ink against the physical sheet, independent of preview
+ * zoom. Decorative shapes and cropped image internals are not text. The
+ * same guard runs before the button is enabled and in the real PDF export.
+ * The metric follows Main's glyph-bearing box calculation; outer artwork
+ * and intended photo crops are allowed to leave their internal frame. */
+function physicalOverflow(message) {const error=Error(message);error.code="physical-overflow";return error;}
+function assertPrintableBounds(page) {
+  const border=page.getBoundingClientRect(),tolerance=2; // CSS px at A4, ~0.53mm
+  const ctx=document.createElement("canvas").getContext("2d");
+  if(!ctx)throw Error("Die Textgeometrie konnte nicht vermessen werden.");
+  const walker=document.createTreeWalker(page,NodeFilter.SHOW_TEXT);
+  const range=document.createRange(),outside=(inner,outer)=>inner.left<outer.left-tolerance||inner.right>outer.right+tolerance||inner.top<outer.top-tolerance||inner.bottom>outer.bottom+tolerance;
+  const name={cover:"Titelblatt",letter:"Motivationsschreiben",cv:"Lebenslauf"}[page.dataset.document]??"Dokument";
+  for(const el of page.querySelectorAll('[data-free-element][data-free-kind="image"]')){
+    const r=el.getBoundingClientRect();if(r.width&&r.height&&outside(r,border))
+      throw physicalOverflow(name+": Ein freies Bild ragt über den Seitenrand. Verschiebe oder verkleinere es.");
+  }
+  while(walker.nextNode()){
+    const n=walker.currentNode,el=n.parentElement,value=n.textContent??"";
+    if(!el||!value.trim()||el.closest("button,template,style,script"))continue;
+    const ancestors=[];let visible=true;
+    for(let p=el;p&&p!==page;p=p.parentElement){
+      const style=getComputedStyle(p);if(style.display==="none"||style.visibility==="hidden"||Number(style.opacity)===0){visible=false;break;}
+      ancestors.push({p,style});
+    }
+    if(!visible)continue;
+    const style=getComputedStyle(el);
+    ctx.font=style.font||`${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    const metrics=ctx.measureText(value.trim());
+    const begin=value.search(/\S/),end=value.trimEnd().length;
+    range.setStart(n,begin);range.setEnd(n,end);
+    for(const r of range.getClientRects()){
+      if(!r.width||!r.height)continue;
+      const height=metrics.fontBoundingBoxAscent+metrics.fontBoundingBoxDescent,scale=height?r.height/height:0;
+      const ink={left:r.left,right:r.right,top:r.top+(metrics.fontBoundingBoxAscent-metrics.actualBoundingBoxAscent)*scale,
+        bottom:r.bottom-(metrics.fontBoundingBoxDescent-metrics.actualBoundingBoxDescent)*scale};
+      if(outside(ink,border))throw physicalOverflow(name+": Sichtbarer Text liegt ausserhalb der A4-Seite. Verschiebe oder verkleinere das betroffene Element.");
+      // Only a genuine clipping ancestor, not an ordinary text box, owns
+      // horizontal or vertical clipping. Intentional decor is not inspected.
+      for(const {p,style:s} of ancestors){
+        const b=p.getBoundingClientRect();
+        if(/hidden|clip|scroll|auto/.test(s.overflowX)&&(ink.left<b.left-tolerance||ink.right>b.right+tolerance)||
+           /hidden|clip|scroll|auto/.test(s.overflowY)&&(ink.top<b.top-tolerance||ink.bottom>b.bottom+tolerance))
+          throw physicalOverflow(name+": Sichtbarer Text wird in einem Element abgeschnitten. Prüfe dessen Grösse und Position.");
+      }
+    }
+  }
+}
+async function preparePdfJobs(preview,part) {
   const frame=createA4MeasureFrame();
   // Preserve document order, including Web CV continuation sheets. A single
   // document uses exactly the same painter and pagination as the full dossier.
@@ -129,6 +177,8 @@ export async function renderBrowserPdf(preview,part,metadata) {
     for(const page of exportPages)materializePhotoFrames(page);
     const jobs = exportPages.map(page=>{
       const height = Math.ceil(page.getBoundingClientRect().height);
+      if(page.dataset.document==="cover"&&height>a4Height)throw physicalOverflow("Das Titelblatt passt nicht auf eine A4-Seite.");
+      assertPrintableBounds(page);
       if (page.dataset.cvPage && height>a4Height)
         throw new Error("Die Web-Seiteneinteilung des Lebenslaufs passt nicht in den A4-Export.");
       if (page.matches(".paper-letter-authored") && height>a4Height)
@@ -138,6 +188,23 @@ export async function renderBrowserPdf(preview,part,metadata) {
       return {page,height,slices:height <= a4Height ? [{from:0,to:height,inset:0}]
         : verticalSlices(page,height,a4Height,margin)};
     });
+    return {frame,jobs,width,a4Height};
+  }catch(error){frame.remove();throw error;}
+}
+
+/** Measure exactly the same isolated page preparation as the real PDF.
+ * This step does not generate a download, rasterize pages or mutate the draft. */
+export async function inspectBrowserPdf(preview,part){
+  const prepared=await preparePdfJobs(preview,part);
+  try{
+    const counts={cover:0,cv:0,letter:0};
+    for(const job of prepared.jobs)counts[job.page.dataset.document]+=job.slices.length;
+    return {counts};
+  }finally{prepared.frame.remove();}
+}
+export async function renderBrowserPdf(preview,part,metadata){
+  const {frame,jobs,width,a4Height}=await preparePdfJobs(preview,part);
+  try{
     const pdf = new jsPDF({unit:"mm", format:"a4", compress:true, putOnlyUsedFonts:true});
     // Reuse Main's invisible text-layer writer, with fonts embedded at
     // build time so strict CSP and offline operation remain intact.

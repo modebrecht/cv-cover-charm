@@ -1,0 +1,2259 @@
+{
+  "thresholdMm": 2,
+  "comparisons": [
+    "web_pdf",
+    "web_docx",
+    "pdf_docx"
+  ],
+  "stock": {
+    "compact": {
+      "exactPerTemplateVsBase": true,
+      "total": 1938,
+      "pass": [
+        1938,
+        1938,
+        1938
+      ],
+      "samePages": 38,
+      "noFalseAdvisory": 38,
+      "byTemplate": {
+        "aurora": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "blockig": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "brief": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "citrus": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "colorful": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "cove": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "diagonal": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "edel": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "edelDark": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "edge": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "forestFlow": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "freundlich": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "gallery": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "glow": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "horizon": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "human": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "klassisch": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "ledger": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "modern": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "monoLuxe": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "neon": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "orbit": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "pastell": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "prism": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "ribbon": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "serioes": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "sonne": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "studio": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "studio2": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "studio3": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "sunrise": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "terracotta": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "verlauf": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "verlauf2": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "verlauf3": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "violetPulse": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "warm2": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "welle": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "contact": {
+      "exactPerTemplateVsBase": true,
+      "total": 1938,
+      "pass": [
+        1938,
+        1937,
+        1937
+      ],
+      "samePages": 38,
+      "noFalseAdvisory": 38,
+      "byTemplate": {
+        "aurora": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "blockig": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "brief": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "citrus": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "colorful": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "cove": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "diagonal": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "edel": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "edelDark": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "edge": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "forestFlow": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "freundlich": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "gallery": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "glow": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "horizon": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "human": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "klassisch": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "ledger": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "modern": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "monoLuxe": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            50,
+            50
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "neon": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "orbit": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "pastell": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "prism": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "ribbon": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "serioes": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "sonne": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "studio": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "studio2": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "studio3": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "sunrise": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "terracotta": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "verlauf": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "verlauf2": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "verlauf3": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "violetPulse": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "warm2": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        },
+        "welle": {
+          "pages": [
+            3,
+            3,
+            3
+          ],
+          "total": 51,
+          "pass": [
+            51,
+            51,
+            51
+          ],
+          "unresolved": [
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    }
+  },
+  "ui": {
+    "readiness-panel": [
+      {
+        "width": 390,
+        "blankDraft": true,
+        "missingFields": true,
+        "independentCover": true,
+        "letterConsent": true,
+        "completion": true,
+        "resize": "hidden",
+        "noExternalRequests": true
+      },
+      {
+        "width": 768,
+        "blankDraft": true,
+        "missingFields": true,
+        "independentCover": true,
+        "letterConsent": true,
+        "completion": true,
+        "resize": "drag/keyboard/bounds/reset/reload/responsive",
+        "noExternalRequests": true
+      },
+      {
+        "width": 1280,
+        "blankDraft": true,
+        "missingFields": true,
+        "independentCover": true,
+        "letterConsent": true,
+        "completion": true,
+        "resize": "drag/keyboard/bounds/reset/reload/responsive",
+        "noExternalRequests": true
+      }
+    ],
+    "editor-form-status": [
+      {
+        "width": 390,
+        "blankQuiet": true,
+        "fieldCounts": true,
+        "hiddenStatus": true,
+        "coverChanged": true,
+        "groups": true,
+        "warning": "Dein Lebenslauf belegt aktuell 4 Seiten. Inhalte nach Seite 2 bitte kürzen oder neu verteilen.",
+        "noExternalRequests": true
+      },
+      {
+        "width": 768,
+        "blankQuiet": true,
+        "fieldCounts": true,
+        "hiddenStatus": true,
+        "coverChanged": true,
+        "groups": true,
+        "warning": "Dein Lebenslauf belegt aktuell 4 Seiten. Inhalte nach Seite 2 bitte kürzen oder neu verteilen.",
+        "noExternalRequests": true
+      },
+      {
+        "width": 1280,
+        "blankQuiet": true,
+        "fieldCounts": true,
+        "hiddenStatus": true,
+        "coverChanged": true,
+        "groups": true,
+        "warning": "Dein Lebenslauf belegt aktuell 4 Seiten. Inhalte nach Seite 2 bitte kürzen oder neu verteilen.",
+        "noExternalRequests": true
+      }
+    ],
+    "single-document-export": [
+      {
+        "width": 390,
+        "counts": {
+          "cover": 1,
+          "cv": 2,
+          "letter": 1
+        },
+        "individualPdf": true,
+        "individualDocx": true,
+        "partial": true,
+        "print": true,
+        "draft": true,
+        "noExternalRequests": true
+      },
+      {
+        "width": 1280,
+        "counts": {
+          "cover": 1,
+          "cv": 2,
+          "letter": 1
+        },
+        "individualPdf": true,
+        "individualDocx": true,
+        "partial": true,
+        "print": true,
+        "draft": true,
+        "noExternalRequests": true
+      }
+    ],
+    "scrollControls": {
+      "passed": 90,
+      "total": 90
+    },
+    "templateScroll": {
+      "passed": 18,
+      "total": 18
+    },
+    "units": {
+      "passed": 45,
+      "total": 45
+    },
+    "unsafeLayout": "PASS: physical off-paper text blocks PDF, Word and printing before download, JSON can be saved",
+    "nativeSeparateErrors": [
+      "PASS cover explicit Word limitation, PDF still available",
+      "PASS letter explicit Word limitation, PDF still available"
+    ]
+  },
+  "metadata": {
+    "1280-cover.pdf": {
+      "pages": 1,
+      "writerPages": 1,
+      "title": "Titelblatt – Lea Müller – QA Einzel Titelblatt",
+      "author": "Lea Müller"
+    },
+    "1280-dossier.pdf": {
+      "title": "Testtitel 1280",
+      "author": "Lea Müller",
+      "subject": "Bewerbung Test",
+      "keywords": "CVCC, Abnahme"
+    },
+    "390-cover.pdf": {
+      "pages": 1,
+      "writerPages": 1,
+      "title": "Titelblatt – Lea Müller – QA Einzel Titelblatt",
+      "author": "Lea Müller"
+    },
+    "390-dossier.pdf": {
+      "title": "Testtitel 390",
+      "author": "Lea Müller",
+      "subject": "Bewerbung Test",
+      "keywords": "CVCC, Abnahme"
+    },
+    "768-cover.pdf": {
+      "title": "Testtitel 768",
+      "author": "Lea Müller",
+      "subject": "Bewerbung Test",
+      "keywords": "CVCC, Abnahme"
+    },
+    "768-dossier.pdf": {
+      "title": "Testtitel 768",
+      "author": "Lea Müller",
+      "subject": "Bewerbung Test",
+      "keywords": "CVCC, Abnahme"
+    },
+    "1280-cv-print.pdf": {
+      "pages": 2,
+      "writerPages": null,
+      "title": "CV Cover Charm Standalone",
+      "author": ""
+    },
+    "1280-cv.pdf": {
+      "pages": 2,
+      "writerPages": 2,
+      "title": "Lebenslauf – Lea Müller",
+      "author": "Lea Müller"
+    },
+    "1280-full.pdf": {
+      "pages": 4,
+      "writerPages": 4,
+      "title": "Bewerbungsdossier – Lea Müller – QA Einzel Titelblatt",
+      "author": "Lea Müller"
+    },
+    "1280-letter.pdf": {
+      "pages": 1,
+      "writerPages": 1,
+      "title": "QA Einzel Motivationsschreiben",
+      "author": "Lea Müller"
+    },
+    "1280-partial-cv.pdf": {
+      "pages": 2,
+      "writerPages": 2,
+      "title": "Lebenslauf – Lea Müller",
+      "author": "Lea Müller"
+    },
+    "390-cv-print.pdf": {
+      "pages": 2,
+      "writerPages": null,
+      "title": "CV Cover Charm Standalone",
+      "author": ""
+    },
+    "390-cv.pdf": {
+      "pages": 2,
+      "writerPages": 2,
+      "title": "Lebenslauf – Lea Müller",
+      "author": "Lea Müller"
+    },
+    "390-letter.pdf": {
+      "pages": 1,
+      "writerPages": 1,
+      "title": "QA Einzel Motivationsschreiben",
+      "author": "Lea Müller"
+    },
+    "390-partial-cv.pdf": {
+      "pages": 2,
+      "writerPages": 2,
+      "title": "Lebenslauf – Lea Müller",
+      "author": "Lea Müller"
+    }
+  },
+  "regressions": {
+    "combined": {
+      "case": "v8-test-combined-long-images",
+      "pages": 5,
+      "nativePictureCount": 8,
+      "paragraphs": [
+        {
+          "label": "Abschnitt 1.",
+          "page": 2,
+          "webPdf": 1.565,
+          "webDocx": 0.724,
+          "pdfDocx": 0.843
+        },
+        {
+          "label": "Abschnitt 2.",
+          "page": 2,
+          "webPdf": 1.58,
+          "webDocx": 0.652,
+          "pdfDocx": 0.93
+        },
+        {
+          "label": "Abschnitt 3.",
+          "page": 2,
+          "webPdf": 1.59,
+          "webDocx": 0.604,
+          "pdfDocx": 0.988
+        },
+        {
+          "label": "Abschnitt 4.",
+          "page": 2,
+          "webPdf": 1.598,
+          "webDocx": 0.568,
+          "pdfDocx": 1.032
+        },
+        {
+          "label": "Abschnitt 5.",
+          "page": 2,
+          "webPdf": 1.606,
+          "webDocx": 0.532,
+          "pdfDocx": 1.076
+        },
+        {
+          "label": "Abschnitt 6.",
+          "page": 2,
+          "webPdf": 1.613,
+          "webDocx": 0.496,
+          "pdfDocx": 1.119
+        },
+        {
+          "label": "Abschnitt 7.",
+          "page": 2,
+          "webPdf": 1.621,
+          "webDocx": 0.46,
+          "pdfDocx": 1.163
+        },
+        {
+          "label": "Abschnitt 8.",
+          "page": 2,
+          "webPdf": 1.629,
+          "webDocx": 0.424,
+          "pdfDocx": 1.207
+        },
+        {
+          "label": "Abschnitt 9.",
+          "page": 3,
+          "webPdf": 1.544,
+          "webDocx": 1.066,
+          "pdfDocx": 0.479
+        },
+        {
+          "label": "Abschnitt 10.",
+          "page": 3,
+          "webPdf": 1.551,
+          "webDocx": 1.03,
+          "pdfDocx": 0.523
+        },
+        {
+          "label": "Abschnitt 11.",
+          "page": 3,
+          "webPdf": 1.559,
+          "webDocx": 0.994,
+          "pdfDocx": 0.567
+        },
+        {
+          "label": "Abschnitt 12.",
+          "page": 3,
+          "webPdf": 1.567,
+          "webDocx": 0.958,
+          "pdfDocx": 0.61
+        },
+        {
+          "label": "Abschnitt 13.",
+          "page": 3,
+          "webPdf": 1.574,
+          "webDocx": 0.922,
+          "pdfDocx": 0.654
+        },
+        {
+          "label": "Abschnitt 14.",
+          "page": 3,
+          "webPdf": 1.582,
+          "webDocx": 0.886,
+          "pdfDocx": 0.698
+        },
+        {
+          "label": "Abschnitt 15.",
+          "page": 3,
+          "webPdf": 1.59,
+          "webDocx": 0.85,
+          "pdfDocx": 0.741
+        },
+        {
+          "label": "Abschnitt 16.",
+          "page": 3,
+          "webPdf": 1.597,
+          "webDocx": 0.814,
+          "pdfDocx": 0.785
+        },
+        {
+          "label": "Abschnitt 17.",
+          "page": 3,
+          "webPdf": 1.605,
+          "webDocx": 0.778,
+          "pdfDocx": 0.829
+        }
+      ],
+      "images": [
+        {
+          "page": 1,
+          "id": "custom-1798065967951-2",
+          "pdfBoxMm": [
+            149.049,
+            114.653,
+            173.038,
+            138.642
+          ],
+          "writerBoxMm": [
+            149.401,
+            115.006,
+            172.685,
+            138.289
+          ],
+          "maxEdgeDeltaMm": 0.353
+        },
+        {
+          "page": 1,
+          "id": "custom-1798065975183-8",
+          "pdfBoxMm": [
+            128.058,
+            192.969,
+            152.753,
+            212.725
+          ],
+          "writerBoxMm": [
+            128.411,
+            193.322,
+            152.4,
+            212.372
+          ],
+          "maxEdgeDeltaMm": 0.353
+        },
+        {
+          "page": 2,
+          "id": "qa-flow-0",
+          "pdfBoxMm": [
+            31.926,
+            129.646,
+            62.794,
+            160.337
+          ],
+          "writerBoxMm": [
+            31.926,
+            129.293,
+            62.794,
+            160.161
+          ],
+          "maxEdgeDeltaMm": 0.353
+        },
+        {
+          "page": 2,
+          "id": "qa-flow-1",
+          "pdfBoxMm": [
+            146.05,
+            133.526,
+            180.799,
+            156.633
+          ],
+          "writerBoxMm": [
+            145.874,
+            133.174,
+            180.799,
+            156.457
+          ],
+          "maxEdgeDeltaMm": 0.352
+        },
+        {
+          "page": 4,
+          "id": "custom-1798065968178-2",
+          "pdfBoxMm": [
+            138.112,
+            204.964,
+            161.749,
+            228.776
+          ],
+          "writerBoxMm": [
+            138.289,
+            205.317,
+            161.396,
+            228.424
+          ],
+          "maxEdgeDeltaMm": 0.353
+        },
+        {
+          "page": 5,
+          "id": "custom-1798065975379-8",
+          "pdfBoxMm": [
+            52.035,
+            230.011,
+            76.729,
+            249.59
+          ],
+          "writerBoxMm": [
+            52.387,
+            230.364,
+            76.376,
+            249.414
+          ],
+          "maxEdgeDeltaMm": 0.353
+        }
+      ],
+      "stationery": [
+        {
+          "page": 2,
+          "role": "header",
+          "maxRgbDelta": 1
+        },
+        {
+          "page": 2,
+          "role": "footer",
+          "maxRgbDelta": 0
+        },
+        {
+          "page": 3,
+          "role": "header",
+          "maxRgbDelta": 1
+        },
+        {
+          "page": 3,
+          "role": "footer",
+          "maxRgbDelta": 0
+        }
+      ]
+    },
+    "citrus": {
+      "case": "v8-test-citrus-transfer-scaled",
+      "pages": 3,
+      "rows": [
+        {
+          "id": "cv.person.name",
+          "text": "Mira Müller",
+          "webPdf": 0.001,
+          "webDocx": 0.504,
+          "pdfDocx": 0.503
+        },
+        {
+          "id": "cv.person.address",
+          "text": "Neue Strasse 7",
+          "webPdf": 0.003,
+          "webDocx": 0.51,
+          "pdfDocx": 0.507
+        },
+        {
+          "id": "cv.person.place",
+          "text": "4535 Hubersdorf",
+          "webPdf": 0.006,
+          "webDocx": 0.516,
+          "pdfDocx": 0.511
+        },
+        {
+          "id": "cv.person.phone",
+          "text": "079 123 45 67",
+          "webPdf": 0.008,
+          "webDocx": 0.522,
+          "pdfDocx": 0.514
+        },
+        {
+          "id": "cv.person.email",
+          "text": "lea.mueller@example.ch",
+          "webPdf": 0.01,
+          "webDocx": 0.529,
+          "pdfDocx": 0.518
+        },
+        {
+          "id": "cv.documentTitle",
+          "text": "Lebenslauf",
+          "webPdf": 0.022,
+          "webDocx": 0.293,
+          "pdfDocx": 0.272
+        },
+        {
+          "id": "cv.person.name",
+          "text": "Mira Müller",
+          "webPdf": 0.026,
+          "webDocx": 1.533,
+          "pdfDocx": 1.508
+        },
+        {
+          "id": "cv.person.subtitle",
+          "text": "3. Sek",
+          "webPdf": 0.033,
+          "webDocx": 0.219,
+          "pdfDocx": 0.187
+        },
+        {
+          "id": "cv.person.geburtsdatum",
+          "text": "Geburtsdatum: 14.03.2010",
+          "webPdf": 0.038,
+          "webDocx": 0.206,
+          "pdfDocx": 0.243
+        },
+        {
+          "id": "cv.person.nationalitaet",
+          "text": "Nationalität: Schweiz",
+          "webPdf": 0.04,
+          "webDocx": 0.204,
+          "pdfDocx": 0.244
+        },
+        {
+          "id": "cv.section.custom:familie.heading",
+          "text": "Familie",
+          "webPdf": 0.045,
+          "webDocx": 1.068,
+          "pdfDocx": 1.024
+        },
+        {
+          "id": "cv.entry.custom:familie:demo-familie.place",
+          "text": "Sohn von Monika Müller, Detailhandelsfachfrau und Peter Müller, Maurer",
+          "webPdf": 0.047,
+          "webDocx": 0.702,
+          "pdfDocx": 0.655
+        },
+        {
+          "id": "cv.entry.custom:familie:demo-familie.description",
+          "text": "Bruder von Aline, 2004, Medizinische Praxisassistentin und Jaro, 2015, Schüler",
+          "webPdf": 0.049,
+          "webDocx": 0.533,
+          "pdfDocx": 0.484
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "text": "Schulbildung",
+          "webPdf": 0.052,
+          "webDocx": 1.03,
+          "pdfDocx": 0.979
+        },
+        {
+          "id": "cv.entry.schule:demo-s1.date",
+          "text": "2023 – heute",
+          "webPdf": 0.054,
+          "webDocx": 0.705,
+          "pdfDocx": 0.651
+        },
+        {
+          "id": "cv.entry.schule:demo-s1.title",
+          "text": "Sekundarschule, Niveau A",
+          "webPdf": 0.054,
+          "webDocx": 0.877,
+          "pdfDocx": 0.823
+        },
+        {
+          "id": "cv.entry.schule:demo-s1.place",
+          "text": "Schulhaus Zentrum, Hubersdorf",
+          "webPdf": 0.056,
+          "webDocx": 0.563,
+          "pdfDocx": 0.507
+        },
+        {
+          "id": "cv.entry.schule:demo-s1.description",
+          "text": "Schwerpunkt Mathematik und Informatik",
+          "webPdf": 0.059,
+          "webDocx": 0.807,
+          "pdfDocx": 0.748
+        },
+        {
+          "id": "cv.entry.schule:demo-s2.date",
+          "text": "2017 – 2023",
+          "webPdf": 0.061,
+          "webDocx": 0.673,
+          "pdfDocx": 0.611
+        },
+        {
+          "id": "cv.entry.schule:demo-s2.title",
+          "text": "Primarschule",
+          "webPdf": 0.061,
+          "webDocx": 0.844,
+          "pdfDocx": 0.783
+        },
+        {
+          "id": "cv.entry.schule:demo-s2.place",
+          "text": "Primarschule Hubersdorf",
+          "webPdf": 0.064,
+          "webDocx": 0.53,
+          "pdfDocx": 0.467
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "text": "Praktika & Schnuppertage",
+          "webPdf": 0.066,
+          "webDocx": 0.613,
+          "pdfDocx": 0.547
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p1.date",
+          "text": "Sept. 2026",
+          "webPdf": 0.069,
+          "webDocx": 0.289,
+          "pdfDocx": 0.221
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p1.title",
+          "text": "Schnupperlehre Informatik",
+          "webPdf": 0.068,
+          "webDocx": 0.46,
+          "pdfDocx": 0.392
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p1.place",
+          "text": "Beispiel AG, Hubersdorf",
+          "webPdf": 0.071,
+          "webDocx": 0.151,
+          "pdfDocx": 0.088
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p1.description",
+          "text": "Support, kleine Automatisierungen mit Python",
+          "webPdf": 0.073,
+          "webDocx": 0.391,
+          "pdfDocx": 0.318
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p2.date",
+          "text": "März 2026",
+          "webPdf": 0.076,
+          "webDocx": 0.257,
+          "pdfDocx": 0.182
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p2.title",
+          "text": "Schnupperlehre Mediamatik",
+          "webPdf": 0.076,
+          "webDocx": 0.428,
+          "pdfDocx": 0.353
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p2.place",
+          "text": "Muster GmbH, Hubersdorf",
+          "webPdf": 0.078,
+          "webDocx": 0.121,
+          "pdfDocx": 0.06
+        },
+        {
+          "id": "cv.entry.erfahrung:demo-p2.description",
+          "text": "Website-Pflege, Bildbearbeitung",
+          "webPdf": 0.081,
+          "webDocx": 0.358,
+          "pdfDocx": 0.279
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "text": "Sprachen",
+          "webPdf": 0.083,
+          "webDocx": 0.205,
+          "pdfDocx": 0.125
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l1.name",
+          "text": "Deutsch",
+          "webPdf": 0.085,
+          "webDocx": 0.12,
+          "pdfDocx": 0.202
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l1.level",
+          "text": "Muttersprache",
+          "webPdf": 0.085,
+          "webDocx": 0.118,
+          "pdfDocx": 0.201
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l2.name",
+          "text": "Englisch",
+          "webPdf": 0.087,
+          "webDocx": 0.16,
+          "pdfDocx": 0.246
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l2.level",
+          "text": "Gute Schulkenntnisse (B1)",
+          "webPdf": 0.087,
+          "webDocx": 0.159,
+          "pdfDocx": 0.245
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l3.name",
+          "text": "Französisch",
+          "webPdf": 0.09,
+          "webDocx": 0.201,
+          "pdfDocx": 0.29
+        },
+        {
+          "id": "cv.entry.sprachen:demo-l3.level",
+          "text": "Grundkenntnisse (A2)",
+          "webPdf": 0.09,
+          "webDocx": 0.2,
+          "pdfDocx": 0.289
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "text": "Hobbys & Interessen",
+          "webPdf": 0.092,
+          "webDocx": 0.273,
+          "pdfDocx": 0.365
+        },
+        {
+          "id": "cv.entry.hobbys:0",
+          "text": "Volleyball im Verein",
+          "webPdf": 0.094,
+          "webDocx": 0.62,
+          "pdfDocx": 0.715
+        },
+        {
+          "id": "cv.entry.hobbys:1",
+          "text": "Programmieren kleiner Spiele",
+          "webPdf": 0.097,
+          "webDocx": 0.617,
+          "pdfDocx": 0.713
+        },
+        {
+          "id": "cv.entry.hobbys:2",
+          "text": "Fotografieren",
+          "webPdf": 0.099,
+          "webDocx": 0.614,
+          "pdfDocx": 0.712
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "text": "Stärken",
+          "webPdf": 0.101,
+          "webDocx": 0.29,
+          "pdfDocx": 0.391
+        },
+        {
+          "id": "cv.entry.staerken:0",
+          "text": "Zuverlässig und pünktlich",
+          "webPdf": 0.103,
+          "webDocx": 0.638,
+          "pdfDocx": 0.741
+        },
+        {
+          "id": "cv.entry.staerken:1",
+          "text": "Arbeitet gern im Team",
+          "webPdf": 0.106,
+          "webDocx": 0.634,
+          "pdfDocx": 0.74
+        },
+        {
+          "id": "cv.entry.staerken:2",
+          "text": "Lernt schnell Neues",
+          "webPdf": 0.108,
+          "webDocx": 0.631,
+          "pdfDocx": 0.739
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "text": "Referenzen",
+          "webPdf": 0.111,
+          "webDocx": 0.308,
+          "pdfDocx": 0.417
+        },
+        {
+          "id": "cv.entry.referenzen:demo-r1.name",
+          "text": "Herr Thomas Weber",
+          "webPdf": 0.113,
+          "webDocx": 0.438,
+          "pdfDocx": 0.55
+        },
+        {
+          "id": "cv.entry.referenzen:demo-r1.role",
+          "text": "Klassenlehrer, Schulhaus Zentrum",
+          "webPdf": 0.115,
+          "webDocx": 0.77,
+          "pdfDocx": 0.885
+        },
+        {
+          "id": "cv.entry.referenzen:demo-r1.contact",
+          "text": "079 555 12 34",
+          "webPdf": 0.117,
+          "webDocx": 0.897,
+          "pdfDocx": 1.014
+        }
+      ],
+      "photoEdgesMm": [
+        [
+          20.108,
+          51.976,
+          46.802,
+          78.787
+        ],
+        [
+          20.579,
+          52.446,
+          46.331,
+          78.434
+        ]
+      ],
+      "maxPhotoEdgeDeltaMm": 0.471,
+      "stationery": {
+        "header": {
+          "pdf": [
+            32,
+            95,
+            88
+          ],
+          "writer": [
+            32,
+            95,
+            87
+          ],
+          "maxRgbDelta": 1
+        },
+        "footer": {
+          "pdf": [
+            135,
+            86,
+            51
+          ],
+          "writer": [
+            135,
+            87,
+            51
+          ],
+          "maxRgbDelta": 1
+        }
+      }
+    }
+  },
+  "limitations": [
+    "LibreOffice rendering only, real Microsoft Word Desktop and iPadOS Safari pending",
+    "Custom CV section layouts / page-fit #280 separate"
+  ]
+}
