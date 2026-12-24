@@ -7,7 +7,7 @@ type ModernRoles = {
   sectionGap:number|null; namePt:number; nameStyle?:{fontSizePt?:number};
   docTitle:{sizePx:number;gapPx:number};
   familyLayouts:Record<string,unknown>;
-  mainDensity?:number; typography?:{nameWeight:number;nameTrackingEm:number;nameLineHeight:number}; sideHobbyGapMm?:number;
+  mainDensity?:number; typography?:{nameWeight:number;nameTrackingEm:number;nameLineHeight:number}; portableCard?:unknown; portableNameInk?:string; sideHobbyGapMm?:number;
 };
 
 // Main’s Modern CV zooms its primary row wrappers to 90%, leaving the rail and
@@ -57,14 +57,14 @@ export function alignModernNativeCv(part:DocumentPart,roles:ModernRoles) {
       const size=(roles.headingStyle.uppercase?10.2:11.4)*1.2*roles.headingScale*density;
       role(field,size,roles.headingStyle.lineHeight,(roles.sectionGap??1.4)*density,.6*density);
     } else if (field.id==="cv.documentTitle") {
-      role(field,roles.docTitle.sizePx*.75*density,1.5,0,roles.docTitle.gapPx*25.4/96*density);
+      role(field,roles.docTitle.sizePx*.75*density*(roles.portableCard?1.22:1),1.5,0,roles.portableCard?2.8*1.22*density:roles.docTitle.gapPx*25.4/96*density);
     } else if (field.id==="cv.person.name" && !roles.nameStyle?.fontSizePt) {
-      role(field,roles.namePt*density,roles.typography?.nameLineHeight??1,0,3.3*density);
-      if(roles.typography)for(const run of field.runs)run.style={...run.style,bold:roles.typography.nameWeight>=600,trackingPt:run.style.sizePt*roles.typography.nameTrackingEm};
+      role(field,roles.namePt*density,roles.typography?.nameLineHeight??1,0,(roles.portableCard?8:3.3)*density);
+      if(roles.typography)for(const run of field.runs)run.style={...run.style,bold:roles.typography.nameWeight>=600,trackingPt:run.style.sizePt*roles.typography.nameTrackingEm,...(roles.portableNameInk?{color:roles.portableNameInk.replace("#","").toUpperCase()}:{})};
     } else if (familyField(field.id) && field.id.endsWith(".place")) {
       role(field,pt(9.9),1.35,0,.3*density);
     } else if (familyField(field.id) && field.id.endsWith(".description")) {
-      role(field,pt(9.4),1.19,0,.8*density);
+      role(field,pt(9.4),1.19,0,(roles.portableCard?2.9:.8)*density);
     } else if (field.id.startsWith("cv.entry.referenzen:")) {
       const name=field.id.endsWith(".name"), job=field.id.endsWith(".role");
       role(field,pt(name?10.8:9.7),name?1.13:job?1.19:1.23,0,name ? .27 : job ? .315 : 0);
@@ -76,7 +76,7 @@ export function alignModernNativeCv(part:DocumentPart,roles:ModernRoles) {
     const heights={date:[9.3,1.35],title:[11.4,1.13],place:[9.7,1.19],description:[9.9,1.23]};
     track.columnWidthsMm=[27*density,null];
     track.decoration={borderWidthMm:0,borderColor:"000000",paddingXMm:0,paddingYMm:0};
-    track.afterMm=Math.max(0,.8*density-2*NATIVE_BOUNDARY_HEIGHT_MM);
+    track.afterMm=Math.max(0,(roles.portableCard?2.9:.8)*density-2*NATIVE_BOUNDARY_HEIGHT_MM);
     for (const [i,field] of [...date,...body].entries()) {
       const key=field.id.split(".").at(-1) as keyof typeof heights;
       if (!Object.hasOwn(heights,key)) continue;

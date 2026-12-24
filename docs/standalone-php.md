@@ -1829,3 +1829,11 @@ gemessenen physischen A4-Fotorahmen statt des Haupttext-Ankers.
 [Abnahme](qa/standalone-imported-sidebar-photo-2026-12-24.md): 15 Dossiers,
 765/765 Positionen je Exportpaar, Fotoabweichung maximal 0,472 mm.
 Die 76 Standarddossiers sind pro Vorlage unverändert.
+
+### Citrus: importierter Modern-/Executive-Sidebar (24.12.2026)
+
+Citrus übernimmt die expliziten Sidebar-Layout-IDs mit eigenem
+Farbverlauf, gerundeter Papierfläche, unabhängiger Fotoverankerung und
+editierbaren Datumszeilen. [Abnahme](qa/standalone-citrus-sidebar-import-2026-12-24.md):
+12 Dossiers, je 612/612 Positionen innerhalb 2 mm, 10 echte Foto-Prüfungen
+(maximal 0,334 mm), 76 Standarddossiers unverändert.

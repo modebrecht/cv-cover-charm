@@ -21,8 +21,10 @@ export function paginateModernCv(page, pageHeight, pageLimit) {
     left:mm(geometry.rail.leftMm), top:mm(geometry.rail.topMm),
     width:mm(geometry.rail.widthMm), bottom:mm(geometry.rail.bottomMm),
   });
+  const ground=page.querySelector(":scope > [data-cv-portable-ground]");
+  if(ground)continuation.append(ground.cloneNode(false));
   if (rail) continuation.append(rail);
-  if (page.dataset.template === "citrus") {
+  if (page.dataset.template === "citrus" && classic) {
     continuation.classList.add("paper-citrus-cv-next");
     continuation.append(page.querySelector(":scope > .citrus-cv-surface").cloneNode(false));
   }

@@ -46,7 +46,7 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false,sideBySide=false,fieldId
     const d=sidebar ? 1 : density;
     const custom=cv.sectionTitle;
     const style=cv.headingStyle;
-    const citrus=cv.template==="citrus";
+    const citrus=cv.template==="citrus"&&!cv.portableCard;
     Object.assign(heading.style,{
       fontSize:Number.isFinite(custom.sizePx)
         ? px(Math.max(10,Math.min(32,custom.sizePx))*d)
@@ -250,6 +250,7 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false,sideBySide=false,fieldId
       if(sidebar && key==="kontakt") group.style.marginBottom=mm(.8);
       for (const text of row) group.append(node("p","paper-line",text));
     }
+    if(cv.portableCard)group.style.marginBottom=mm(2.9*(sidebar?1:density));
     const ids=fieldIds[i]??[];
     // Only actual text-bearing fields, not separators, bullets or decorative nodes.
     const textNodes=[...group.querySelectorAll(".paper-line")].filter(el=>el.textContent.trim());
@@ -303,6 +304,16 @@ export function paintAuthoredCv(page,data,cv) {
   if(cv.layout)page.dataset.cvLayout=cv.layout;
   const density=cv.mainDensity??mainDensity;
   const groupCv=cv.portableGeneric?{...cv,template:"modern"}:cv;
+  if(cv.portableCard){
+    const {start,end,opacity,paper}=cv.portableCard;
+    const ground=node("div","");ground.setAttribute("aria-hidden","true");
+    Object.assign(ground.style,{position:"absolute",inset:"0",backgroundImage:`linear-gradient(160deg,${start},${end})`,opacity,pointerEvents:"none"});
+    ground.dataset.cvPortableGround="";page.append(ground);
+    const plane=node("div","");plane.setAttribute("aria-hidden","true");
+    Object.assign(plane.style,{position:"absolute",inset:`${mm(46)} 0 0`,borderTopLeftRadius:mm(16),backgroundColor:paper,pointerEvents:"none",
+      backgroundImage:`radial-gradient(circle at 94% 8%,rgba(251,113,133,${.16*opacity}),transparent ${mm(31)}),radial-gradient(circle at 9% 98%,rgba(251,191,36,${.13*opacity}),transparent ${mm(38)})`});
+    plane.dataset.cvPortableReading="";page.append(plane);
+  }
   page.dataset.cvSide = cv.geometry.side;
   page.dataset.cvContinuation = JSON.stringify(cv.continuationGeometry);
   // Keep the alternate chrome in inert markup until a PDF page actually needs it.
@@ -347,20 +358,20 @@ export function paintAuthoredCv(page,data,cv) {
   }
   if (data.title && cv.docTitle.visible) {
     const title = node("h2","paper-title",data.title);
-    Object.assign(title.style,{fontSize:px(cv.docTitle.sizePx*density),lineHeight:1.5,
-      letterSpacing:".16em",textTransform:"uppercase",fontWeight:cv.docTitle.bold?"700":"400",
+    Object.assign(title.style,{fontSize:px(cv.docTitle.sizePx*density*(cv.portableCard?1.22:1)),lineHeight:1.5,
+      letterSpacing:cv.portableCard?".12em":".16em",textTransform:"uppercase",fontWeight:cv.docTitle.bold?"700":"400",
       fontStyle:cv.docTitle.italic?"italic":"normal",textDecoration:cv.docTitle.underline?"underline":"none",
-      color:cv.docTitle.color ?? cv.palette.muted,marginBottom:px(cv.docTitle.gapPx*density)});
+      color:cv.docTitle.color ?? cv.palette.muted,marginBottom:cv.portableCard?mm(2.8*1.22*density):px(cv.docTitle.gapPx*density)});
     if(!cv.explicitDocTitle?.color&&(cv.documentColors?.muted||cv.explicitPaper))title.style.setProperty("color",cv.palette.muted,"important");
     applyExplicitTypography(title,cv.explicitDocTitle,cv.fonts);
     styleField(title,"cv.documentTitle",cv.fieldStyles);main.append(title);
   }
   if (data.name) {
     const name = node("p","paper-name",data.name);
-    Object.assign(name.style,{fontSize:pt(cv.namePt*density),lineHeight:cv.typography?.nameLineHeight??1,letterSpacing:cv.typography?`${cv.typography.nameTrackingEm}em`:"-.025em",
+    Object.assign(name.style,{fontSize:pt(cv.namePt*density),lineHeight:cv.typography?.nameLineHeight??1,letterSpacing:cv.typography?`${cv.typography.nameTrackingEm}em`:"-.025em",color:cv.portableNameInk??"",
       fontWeight:cv.nameStyle?.bold===undefined?String(cv.typography?.nameWeight??760):cv.nameStyle.bold?"700":"400",
       fontStyle:cv.nameStyle?.italic?"italic":"normal",
-      textDecoration:cv.nameStyle?.underline?"underline":"none",marginBottom:mm(data.subtitle?0:3.3*density)});
+      textDecoration:cv.nameStyle?.underline?"underline":"none",marginBottom:mm(data.subtitle?0:(cv.portableCard?8:3.3)*density)});
     if(!cv.nameStyle?.color&&(cv.documentColors?.ink||cv.explicitPaper))name.style.setProperty("color",cv.palette.ink,"important");
     applyExplicitTypography(name,{...cv.nameStyle,sizePt:cv.nameStyle?.fontSizePt},cv.fonts);
     styleField(name,"cv.person.name",cv.fieldStyles);styleFieldRuns(name,data.nameFields??[],cv.fieldStyles);main.append(name);
