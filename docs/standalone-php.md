@@ -1857,3 +1857,15 @@ editierbaren Spalten sowie ausdrücklichen und natürlichen Seitenumbrüchen.
 26/26 Dossiers, 1'326/1'326 Textpositionen bei 2 mm je Paar, 24 Foto-Prüfungen,
 18 echte Regressionsexporte der erweiterten Sidebar-Typen und 76/76
 Standarddossiers per Vorlage exakt unverändert.
+
+### Modern Sidebar: frei positionierbare normale Rubriken (24.12.2026)
+
+In Modern (gespeicherte Modern-/Executive-Layouts) können alle normalen
+CV-Rubriken frei platziert, verschoben, in der Grösse verändert und
+zurück in den automatischen Fluss gebracht werden. Die Ausgabe bleibt
+in Word nativ editierbar, bei Bedarf in verankerten Textspalten; tatsächliche
+Überlappungen werden sicher erkannt. [Abnahme](qa/standalone-modern-sidebar-free-rubrics-2026-12-24.md):
+16/16 Dossiers, 816/816 Positionen pro Formatpaar bei 2 mm, 94 freie
+Textfelder editierbar auf der vorgesehenen Seite, 16 Foto-Prüfungen,
+76/76 Standarddossiers unverändert. Freier Personenblock und andere
+Sidebar-Vorlagen separat offen.

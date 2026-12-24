@@ -1,0 +1,1411 @@
+{
+  "cases": 16,
+  "anchorsPerPair": 816,
+  "freeFields": 94,
+  "mainEqualCvPages": 16,
+  "mainHeadingPositionsWithin2mm": 116,
+  "mainHeadingsTotal": 128,
+  "stock": {
+    "compact": {
+      "dossiers": 38,
+      "equalPerTemplate": true,
+      "anchors": {
+        "web_pdf": 1938,
+        "web_docx": 1938,
+        "pdf_docx": 1938
+      }
+    },
+    "contact": {
+      "dossiers": 38,
+      "equalPerTemplate": true,
+      "anchors": {
+        "web_pdf": 1938,
+        "web_docx": 1937,
+        "pdf_docx": 1937
+      }
+    }
+  },
+  "reports": [
+    {
+      "case": "executive",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "metrics": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.727
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.532
+        }
+      },
+      "free": [
+        {
+          "key": "referenzen",
+          "cvPage": 2,
+          "fields": 4
+        }
+      ],
+      "nativePositionedTables": 1,
+      "nativeFrames": 9,
+      "mainCvPages": 2,
+      "standaloneCvPages": 2,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.134
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.156
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.737
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 1.279
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 2,
+          "standalonePage": 2,
+          "distanceMm": 0.114
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.144
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.751
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.337
+        }
+      ]
+    },
+    {
+      "case": "family",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "metrics": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.727
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.532
+        }
+      },
+      "free": [
+        {
+          "key": "custom:familie",
+          "cvPage": 1,
+          "fields": 3
+        }
+      ],
+      "nativePositionedTables": 1,
+      "nativeFrames": 9,
+      "mainCvPages": 1,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.067
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.146
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.737
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 1.279
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.161
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.134
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.751
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.337
+        }
+      ]
+    },
+    {
+      "case": "hobby",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "metrics": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.727
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.532
+        }
+      },
+      "free": [
+        {
+          "key": "hobbys",
+          "cvPage": 1,
+          "fields": 4
+        }
+      ],
+      "nativePositionedTables": 1,
+      "nativeFrames": 9,
+      "mainCvPages": 1,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.134
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.156
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.065
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 1.279
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.171
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.144
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.751
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.737
+        }
+      ]
+    },
+    {
+      "case": "hobby-half",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "metrics": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.727
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.532
+        }
+      },
+      "free": [
+        {
+          "key": "hobbys",
+          "cvPage": 2,
+          "fields": 4
+        }
+      ],
+      "nativePositionedTables": 1,
+      "nativeFrames": 9,
+      "mainCvPages": 2,
+      "standaloneCvPages": 2,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.134
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.156
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 2,
+          "standalonePage": 2,
+          "distanceMm": 0.114
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 1.279
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.171
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.144
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.751
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.737
+        }
+      ]
+    },
+    {
+      "case": "lang-half",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "metrics": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.727
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.532
+        }
+      },
+      "free": [
+        {
+          "key": "sprachen",
+          "cvPage": 1,
+          "fields": 7
+        }
+      ],
+      "nativePositionedTables": 1,
+      "nativeFrames": 9,
+      "mainCvPages": 1,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.134
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.156
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.751
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 1.279
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.171
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.144
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.07
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.351
+        }
+      ]
+    },
+    {
+      "case": "language",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "metrics": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.727
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.532
+        }
+      },
+      "free": [
+        {
+          "key": "sprachen",
+          "cvPage": 1,
+          "fields": 7
+        }
+      ],
+      "nativePositionedTables": 1,
+      "nativeFrames": 9,
+      "mainCvPages": 1,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.134
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.156
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.751
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 1.279
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.171
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.144
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.07
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.351
+        }
+      ]
+    },
+    {
+      "case": "masonry",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "metrics": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.727
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.532
+        }
+      },
+      "free": [
+        {
+          "key": "referenzen",
+          "cvPage": 2,
+          "fields": 4
+        }
+      ],
+      "nativePositionedTables": 1,
+      "nativeFrames": 9,
+      "mainCvPages": 2,
+      "standaloneCvPages": 2,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.134
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.142
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.737
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 1.279
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 2,
+          "standalonePage": 2,
+          "distanceMm": 0.113
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.144
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.751
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.337
+        }
+      ]
+    },
+    {
+      "case": "mirror",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "metrics": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.727
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.532
+        }
+      },
+      "free": [
+        {
+          "key": "erfahrung",
+          "cvPage": 1,
+          "fields": 9
+        }
+      ],
+      "nativePositionedTables": 0,
+      "nativeFrames": 18,
+      "mainCvPages": 1,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.132
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 61.967
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.738
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 1.279
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.154
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.142
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.752
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.729
+        }
+      ]
+    },
+    {
+      "case": "page2",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "metrics": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.727
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.532
+        }
+      },
+      "free": [
+        {
+          "key": "referenzen",
+          "cvPage": 2,
+          "fields": 4
+        }
+      ],
+      "nativePositionedTables": 1,
+      "nativeFrames": 9,
+      "mainCvPages": 2,
+      "standaloneCvPages": 2,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.134
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.156
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.737
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 1.279
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 2,
+          "standalonePage": 2,
+          "distanceMm": 0.114
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.144
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.751
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.337
+        }
+      ]
+    },
+    {
+      "case": "practice",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "metrics": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.727
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.532
+        }
+      },
+      "free": [
+        {
+          "key": "erfahrung",
+          "cvPage": 1,
+          "fields": 9
+        }
+      ],
+      "nativePositionedTables": 0,
+      "nativeFrames": 18,
+      "mainCvPages": 1,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.134
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.077
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.737
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 1.279
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.156
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.144
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.751
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.337
+        }
+      ]
+    },
+    {
+      "case": "ref",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "metrics": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.727
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.532
+        }
+      },
+      "free": [
+        {
+          "key": "referenzen",
+          "cvPage": 1,
+          "fields": 4
+        }
+      ],
+      "nativePositionedTables": 1,
+      "nativeFrames": 9,
+      "mainCvPages": 1,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.134
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.156
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.737
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 1.279
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.068
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.144
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.751
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.337
+        }
+      ]
+    },
+    {
+      "case": "school",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "metrics": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.727
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.532
+        }
+      },
+      "free": [
+        {
+          "key": "schule",
+          "cvPage": 1,
+          "fields": 8
+        }
+      ],
+      "nativePositionedTables": 1,
+      "nativeFrames": 9,
+      "mainCvPages": 1,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.134
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.144
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.737
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 1.279
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.158
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.068
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.751
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.337
+        }
+      ]
+    },
+    {
+      "case": "school-half",
+      "pages": [
+        4,
+        4,
+        4
+      ],
+      "metrics": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.727
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.532
+        }
+      },
+      "free": [
+        {
+          "key": "schule",
+          "cvPage": 2,
+          "fields": 8
+        }
+      ],
+      "nativePositionedTables": 1,
+      "nativeFrames": 9,
+      "mainCvPages": 2,
+      "standaloneCvPages": 2,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.134
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.144
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.737
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 1.279
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.158
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 2,
+          "standalonePage": 2,
+          "distanceMm": 0.117
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.751
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.337
+        }
+      ]
+    },
+    {
+      "case": "strength",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "metrics": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.727
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.532
+        }
+      },
+      "free": [
+        {
+          "key": "staerken",
+          "cvPage": 1,
+          "fields": 4
+        }
+      ],
+      "nativePositionedTables": 1,
+      "nativeFrames": 9,
+      "mainCvPages": 1,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.134
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.156
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.737
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 1.279
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.171
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.144
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.751
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.065
+        }
+      ]
+    },
+    {
+      "case": "two",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "metrics": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.727
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.532
+        }
+      },
+      "free": [
+        {
+          "key": "referenzen",
+          "cvPage": 1,
+          "fields": 4
+        },
+        {
+          "key": "hobbys",
+          "cvPage": 1,
+          "fields": 4
+        }
+      ],
+      "nativePositionedTables": 2,
+      "nativeFrames": 9,
+      "mainCvPages": 1,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.134
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.156
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.057
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 1.279
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.069
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.144
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.751
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.737
+        }
+      ]
+    },
+    {
+      "case": "two-refs",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "metrics": {
+        "web_pdf": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.727
+        },
+        "pdf_docx": {
+          "pass": 51,
+          "total": 51,
+          "maxMm": 1.532
+        }
+      },
+      "free": [
+        {
+          "key": "referenzen",
+          "cvPage": 1,
+          "fields": 7
+        }
+      ],
+      "nativePositionedTables": 0,
+      "nativeFrames": 16,
+      "mainCvPages": 1,
+      "standaloneCvPages": 1,
+      "mainHeadings": [
+        {
+          "id": "cv.section.custom:familie.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.134
+        },
+        {
+          "id": "cv.section.erfahrung.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.156
+        },
+        {
+          "id": "cv.section.hobbys.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.737
+        },
+        {
+          "id": "cv.section.kontakt.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 1.279
+        },
+        {
+          "id": "cv.section.referenzen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.062
+        },
+        {
+          "id": "cv.section.schule.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.144
+        },
+        {
+          "id": "cv.section.sprachen.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 0.751
+        },
+        {
+          "id": "cv.section.staerken.heading",
+          "mainPage": 1,
+          "standalonePage": 1,
+          "distanceMm": 3.337
+        }
+      ]
+    }
+  ]
+}

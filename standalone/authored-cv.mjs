@@ -388,10 +388,26 @@ export function paintAuthoredCv(page,data,cv) {
   if (contact.length) owner("kontakt").append(cvGroup(data.contactLabel,[contact],"kontakt",undefined,groupCv,owner("kontakt")===side,false,[[...(cv.bodyContactIds??[]),...(cv.personalInfoIds??[])]]));
   const halves=new Map();let masonrySequence=0;
   for (const section of data.sections) {
-    const story=owner(section.key);
+    const story=section.free&&!cv.template?main:owner(section.key);
     const group=cvGroup(section.label,section.rows,section.key,
       story===main||section.width==="half" ? section.datedRows : undefined,groupCv,story===side,section.width!=="half"&&section.sideBySide,section.fieldIds,section.width==="half");
     if(section.startPage===2)group.dataset.cvStartPage="2";
+    if(section.free&&!cv.template){
+      halves.delete(story);
+      const overlay=node("div","cv-authored-free-rubric cv-authored-story");
+      overlay.dataset.cvFreeSection=section.key;overlay.dataset.cvSectionLabel=section.label;
+      overlay.dataset.cvFreePage=String(section.startPage);
+      overlay.dataset.cvFreeRequested=JSON.stringify({...section.free,width:section.width??"full"});
+      delete group.dataset.cvStartPage;
+      const heading=group.querySelector(".paper-label"),lineRow=heading?.closest("[data-cv-rubric-row]");
+      if(heading)heading.dataset.cvExplicitHeading="true";if(lineRow)lineRow.dataset.cvExplicitRule="";
+      if(section.width==="half")for(const row of group.querySelectorAll(".cv-authored-dated,.citrus-cv-language"))
+        row.style.gridTemplateColumns=mm(20*density)+" minmax(0,1fr)";
+      Object.assign(overlay.style,{position:"absolute",left:mm(mainText.leftMm),top:mm(mainText.topMm),width:mm(mainText.widthMm),zIndex:8,
+        fontSize:main.style.fontSize,lineHeight:main.style.lineHeight,textAlign:main.style.textAlign});
+      for(const key of ["--cv-heading","--cv-heading-size"])overlay.style.setProperty(key,main.style.getPropertyValue(key));
+      overlay.append(group);page.append(overlay);continue;
+    }
     if(section.width==="half"&&(section.packing!=="masonry"||!cv.template)){
       const masonry=section.packing==="masonry";
       let pair=halves.get(story);

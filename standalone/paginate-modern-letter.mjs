@@ -323,7 +323,7 @@ export async function measureContactHeaders(preview) {
         return {id:e.dataset.dossierFieldId,text:e.textContent,x:(r.x-b.x)*k,y:(r.y-b.y)*k,w:r.width*k,h:r.height*k,
           pt:parseFloat(c.fontSize)*k*72/25.4,lh:parseFloat(c.lineHeight)*k*72/25.4,
           bold:Number(c.fontWeight)>=600,italic:c.fontStyle==="italic"||c.fontStyle==="oblique",color:c.color,caps:c.textTransform==="uppercase",
-          trackingPt:(parseFloat(c.letterSpacing)||0)*k*72/25.4,starts,widths,inkX:ink?(ink.x-b.x)*k:undefined};
+          trackingPt:(parseFloat(c.letterSpacing)||0)*k*72/25.4,starts,widths,inkX:ink?(ink.x-b.x)*k:undefined,bullet:!!e.closest(".cv-authored-bullet"),align:c.textAlign};
       }):[];
       const header=page.querySelector('[data-cv-story="main"] > header');
       const id=header?.getBoundingClientRect();
@@ -347,7 +347,7 @@ export async function measureContactHeaders(preview) {
         art.push({kind:"header",x:(v.x-b.x)*k,y:(v.bottom-b.y)*k-h,w:v.width*k,h,color:headerStyle.color,border:0});
       }
       const trailing=headerStyle?(parseFloat(headerStyle.paddingBottom)+parseFloat(headerStyle.borderBottomWidth))*k:0;
-      return {footerText:page.querySelector(".letter-authored-footer")?.textContent?.trim()??"",art:art.length?art:undefined,sidebarFields:page.dataset.cvSide?measureSidebar(page.querySelector('[data-cv-story="side"]')):undefined,mainFields:page.dataset.cvSide||page.dataset.cvVariant?measureSidebar(page.querySelector('[data-cv-story="main"]')):undefined,identity:id?{x:(id.x-b.x)*k,y:(id.y-b.y)*k,w:id.width*k,h:id.height*k,trailing}:undefined,main:read(page.querySelector('[data-cv-story="main"]')),side:read(page.querySelector('[data-cv-story="side"]')),free:[...page.querySelectorAll(':scope > [data-cv-free-section] > [data-cv-section]')].map(group=>measureRubric(group,page))};
+      return {footerText:page.querySelector(".letter-authored-footer")?.textContent?.trim()??"",art:art.length?art:undefined,sidebarFields:page.dataset.cvSide?measureSidebar(page.querySelector('[data-cv-story="side"]')):undefined,mainFields:page.dataset.cvSide||page.dataset.cvVariant?measureSidebar(page.querySelector('[data-cv-story="main"]')):undefined,identity:id?{x:(id.x-b.x)*k,y:(id.y-b.y)*k,w:id.width*k,h:id.height*k,trailing}:undefined,main:read(page.querySelector('[data-cv-story="main"]')),side:read(page.querySelector('[data-cv-story="side"]')),free:[...page.querySelectorAll(':scope > [data-cv-free-section] > [data-cv-section]')].map(group=>({...measureRubric(group,page),fields:measureSidebar(group)}))};
     });
     if(cvPages.length===1&&cvPages[0].dataset.template==="citrus"&&cvPages[0].dataset.cvLayout==="classic"){
       const page=cvPages[0],bounds=page.getBoundingClientRect(),k=210/bounds.width;

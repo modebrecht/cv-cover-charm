@@ -1052,9 +1052,12 @@ export function validateDossierDocModel(model: DossierDocModel): void {
             part.blocks.find(
               (candidate) =>
                 candidate.kind !== "decorative-shape" &&
+                // Page-anchored standalone CV rubrics own a separate
+                // paragraph boundary, not the opening flowing body.
+                !(part.layout.mode==="sidebar"&&candidate.kind==="table"&&candidate.id.startsWith("cv.positioned.")&&candidate.position?.leadingBoundary==="paragraph") &&
                 !(candidate.kind === "image" && (candidate.nativeOwner !== undefined||
                   candidate.id.startsWith("cv.element:custom-")&&candidate.placement==="free"&&candidate.coordinateOrigin==="page"&&candidate.wrapMode==="none")) &&
-                !(candidate.kind==="paragraph-frame"&&candidate.id.startsWith("cv.element:custom-")&&candidate.wrapMode==="none"),
+                !(candidate.kind==="paragraph-frame"&&(candidate.id.startsWith("cv.element:custom-")||part.layout.mode==="sidebar"&&candidate.id.startsWith("cv.positioned."))&&candidate.wrapMode==="none"),
             ) !== block)
         )
           throw new Error(`DOCX Next section-start table must open the CV ${block.id}`);
