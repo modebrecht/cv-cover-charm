@@ -1176,8 +1176,9 @@ function projectMeasuredCvMargins(part:DocumentPart,flow:CvMeasuredFlow){
       }
       if(appearances.length===1){out[appearances[0].i].push({...block,startPage:1});continue;}
       const observed=appearances.flatMap(({i,r})=>r!.rows.map(row=>({...row,page:i})));
-      if(!["schule","erfahrung"].includes(key)||block.blocks.length!==observed.length||
-        observed.some((row,i)=>row.index!==i||!walkBlocks([block.blocks[i]]).some(p=>p.kind==="paragraph"&&p.id.endsWith(".title")&&normalized(p.runs.map(r=>r.text).join(""))===normalized(row.title))))return fail();
+      const masonryLists=appearances.every(x=>x.r?.masonry)&&["hobbys","staerken","sprachen","referenzen"].includes(key);
+      if((!["schule","erfahrung"].includes(key)&&!masonryLists)||block.blocks.length!==observed.length||
+        observed.some((row,i)=>row.index!==i||!walkBlocks([block.blocks[i]]).some(p=>p.kind==="paragraph"&&(masonryLists?normalized(row.title).includes(normalized(p.runs.map(r=>r.text).join(""))):p.id.endsWith(".title")&&normalized(p.runs.map(r=>r.text).join(""))===normalized(row.title)))))return fail();
       for(const {i} of appearances){
         const children=block.blocks.filter((_,j)=>observed[j].page===i);
         if(children.length)out[i].push({...block,id:i===appearances[0].i?block.id:block.id+".margin."+i,heading:i===appearances[0].i?block.heading:undefined,startPage:1,blocks:children});
@@ -1280,8 +1281,9 @@ function projectMeasuredCustomSidebar(part:DocumentPart,flow:CvMeasuredFlow,keep
       // in-flow gap stored as native paragraph after-space.
       p.exactLineHeightPt=f.lh;delete p.minimumLineHeightPt;
       if(r.text===f.text&&f.starts&&f.starts.length>1){
-        const points=half?f.starts.slice(1).filter(v=>v>0&&/\s/.test(r.text[v-1])):f.starts.slice(1);
-        if(points.length&&points.every(v=>v>0&&/\s/.test(r.text[v-1]))){
+        const masonryHeading=p.role==="heading"&&flow.some(pg=>[pg.main,pg.side].some(st=>st?.rubrics.some(q=>q.masonry&&p.id==="cv.section."+q.key+".heading")));
+        const points=half&&!masonryHeading?f.starts.slice(1).filter(v=>v>0&&/\s/.test(r.text[v-1])):f.starts.slice(1);
+        if(points.length&&points.every(v=>v>0&&(masonryHeading||/\s/.test(r.text[v-1])))){
           const bounds=[0,...points,r.text.length];
           r.text=bounds.slice(0,-1).map((v,j)=>r.text.slice(v,bounds[j+1]).trim()).join("\n");
         }
@@ -1309,7 +1311,7 @@ function projectMeasuredCustomSidebar(part:DocumentPart,flow:CvMeasuredFlow,keep
     };
     const sideFields=flow[page].sidebarFields??[];
     modified=apply(side,sideFields,lead(sideFields,flow[page].side))||modified;
-    if((portableCard||portableHalfPrefix)&&half&&flow[page].side){
+    if((portableCard||portableHalfPrefix||flow[page].side?.rubrics.some(r=>r.masonry))&&half&&flow[page].side){
       // The contact and language rubrics form one ordered full-width prefix.
       // Its measured inter-rubric gaps must survive the later two-lane pair.
       const prefix=flow[page].side!.rubrics.filter(r=>!r.half&&["kontakt","sprachen"].includes(r.key));
@@ -1325,7 +1327,7 @@ function projectMeasuredCustomSidebar(part:DocumentPart,flow:CvMeasuredFlow,keep
     for(const [story,cell,fields] of [[flow[page].side,table.rows[0].cells[index],sideFields],[flow[page].main,table.rows[0].cells[2-index],flow[page].mainFields??[]]] as const){
       if(!story?.rubrics.some(r=>r.half))continue;
       for(const r of story.rubrics.filter(r=>r.half)){
-        const section=walkBlocks(cell).find(b=>b.kind==="section"&&b.id==="cv.section."+r.key);
+        const section=walkBlocks(cell).find(b=>b.kind==="section"&&(b.id==="cv.section."+r.key||r.masonry&&b.id.replace(/\.margin\.\d+$/,"")==="cv.section."+r.key));
         if(section?.kind!=="section")continue;
         const found=fields.filter(f=>f.id==="cv.section."+r.key+".heading"||f.id.startsWith("cv.entry."+r.key+":"));
         const allFound=oneFlowingTable&&story===flow[page].main?
@@ -1370,7 +1372,7 @@ function projectMeasuredCustomSidebar(part:DocumentPart,flow:CvMeasuredFlow,keep
           const body=row.rows[0].cells[1].find(b=>b.kind==="paragraph");
           const a=allFound.find(f=>f.id===date?.id),b=allFound.find(f=>f.id===body?.id);
           if(a&&b&&b.x-a.x>5&&b.x-a.x<r.w-10)row.columnWidthsMm=[b.x-a.x,null];
-          if((page>0||portableCard||portableHalfPrefix)&&!oneFlowingTable){
+          if((page>0||portableCard||portableHalfPrefix||r.masonry)&&!oneFlowingTable){
             row.indentMm=0;row.afterMm=0;row.decoration={...(row.decoration??{borderColor:"FFFFFF",borderWidthMm:0,paddingYMm:0}),paddingXMm:0};
             for(const c of row.rows[0].cells){
               const paragraphs=c.filter((p):p is Paragraph=>p.kind==="paragraph"&&p.runs.some(t=>t.text.trim()));
@@ -1378,7 +1380,7 @@ function projectMeasuredCustomSidebar(part:DocumentPart,flow:CvMeasuredFlow,keep
             }
             const measured=r.rows.find(v=>v.fields?.some(f=>f.id===date?.id));
             if(measured)row.rows[0].minimumHeightMm=Math.max(0,measured.pitch-.35);
-            if((portableCard||portableHalfPrefix)&&measured)for(const c of row.rows[0].cells)for(const p of c){
+            if((portableCard||portableHalfPrefix||r.masonry)&&measured)for(const c of row.rows[0].cells)for(const p of c){
               if(p.kind!=="paragraph"||p.runs.length!==1)continue;
               const f=measured.fields?.find(f=>f.id===p.id),run=p.runs[0];
               if(!f||!f.widths.length||!f.w)continue;
@@ -1392,10 +1394,17 @@ function projectMeasuredCustomSidebar(part:DocumentPart,flow:CvMeasuredFlow,keep
             }
           }
         }
-        if((page>0||portableCard||portableHalfPrefix)&&!oneFlowingTable&&section.heading){
+        if((page>0||portableCard||portableHalfPrefix||r.masonry)&&!oneFlowingTable&&section.heading){
           const h=found.find(f=>f.id===section.heading!.id),first=found.find(f=>f.id!==section.heading!.id);
           if(h){
-            apply([section.heading],[h],Math.max(0,h.y-r.y));
+            // A witnessed narrow heading may already have an intra-word
+            // line break from apply(). Its text remains the same even when
+            // normalized whitespace differs. Restore exact measured lead
+            // rather than retaining the inherited continuation heading gap.
+            const lead=Math.max(0,h.y-r.y);
+            const applied=apply([section.heading],[h],lead);
+            if(!applied&&r.masonry&&section.heading.runs.length===1&&
+              norm(section.heading.runs[0].text).replace(/\s/g,"")===norm(h.text).replace(/\s/g,""))section.heading.beforeMm=lead;
             if(first)section.heading.afterMm=Math.max(0,first.y-h.y-h.h);
             if(portableHalfPrefix&&section.heading.runs.length===1&&h.widths?.length===1){
               const run=section.heading.runs[0],rounded=Math.round(run.style.sizePt*2)/2;
@@ -1414,7 +1423,7 @@ function projectMeasuredCustomSidebar(part:DocumentPart,flow:CvMeasuredFlow,keep
       // An almost-full single text line may need a fraction of the empty
       // inter-column gap for Word's half-point font rounding, with the next
       // lane's x retained and no change to the actual font.
-      if((story===flow[page].side||flow.length===1)&&(!oneFlowingTable||page===0)){
+      if((story===flow[page].side||flow.length===1||(!oneFlowingTable&&story.rubrics.some(r=>r.masonry)))&&(!oneFlowingTable||page===0)){
         const packing=(items:DocBlock[])=>{
           for(let j=0;j<items.length;j++){
             const block=items[j];
@@ -1423,8 +1432,59 @@ function projectMeasuredCustomSidebar(part:DocumentPart,flow:CvMeasuredFlow,keep
               continue;
             }
             if(block.kind!=="section"||block.width!=="half")continue;
-            const r=story.rubrics.find(r=>r.key===block.id.replace(/^cv\.section\./,""));
-            if(!r||r.lane!==1||r.pair===undefined)continue;
+            const sectionKey=block.id.replace(/^cv\.section\./,"");
+            const r=story.rubrics.find(r=>r.key===sectionKey||r.masonry&&r.key===sectionKey.replace(/\.margin\.\d+$/,""));
+            if(!r||r.pair===undefined)continue;
+            if(r.masonry){
+              const lanes=story.rubrics.filter(v=>v.masonry&&v.pair===r.pair);
+              const selected=items.slice(j,j+lanes.length);
+              const keys=new Set(lanes.map(v=>"cv.section."+v.key));
+              if(selected.length!==lanes.length||selected.some(v=>v.kind!=="section"||!keys.has(v.id.replace(/\.margin\.\d+$/,""))))
+                throw Error("Die gemessenen Sidebar-Spalten enthalten keine zusammenhängenden Rubriken.");
+              const cells=[[],[]] as DocBlock[][];
+              for(const lane of [...lanes].sort((a,b)=>a.y-b.y)){
+                const section=selected.find(v=>v.kind==="section"&&v.id.replace(/\.margin\.\d+$/,"")==="cv.section."+lane.key);
+                if(section?.kind!=="section"||!lane.lane||lane.lane>2)throw Error("Die gemessene Sidebar-Rubrik fehlt.");
+                const cell=cells[lane.lane-1],previous=cell.at(-1);
+                if(previous?.kind==="section"&&section.heading){
+                  const tail=walkBlocks([previous]).filter((b):b is Paragraph=>b.kind==="paragraph").at(-1);
+                  // Adjacent Word paragraphs collapse their spaces; the
+                  // measured Masonry boxes retain both inter-rubric gaps.
+                  // Transfer the previous native tail gap to the next heading.
+                  if(tail&&tail.afterMm>0){section.heading.beforeMm+=tail.afterMm;tail.afterMm=0;}
+                }
+                cell.push({...section,width:"full",startPage:1});
+              }
+              const l=lanes.find(v=>v.lane===1),right=lanes.find(v=>v.lane===2);
+              const temp=halfWidthRubricRow(block.id+".masonry-half-row",cells[0],cells[1],{sidebar:story===flow[page].side});
+              if(l&&right){
+                const gap=right.x-l.x-l.w;
+                // Preserve the same one-glyph overhang into the unoccupied
+                // side gap as the ordinary half-row renderer, without
+                // shifting the adjoining lane or reducing any point size.
+                const ink=(lane:number)=>Math.max(0,...lanes.filter(v=>v.lane===lane).flatMap(v=>v.rows.flatMap(row=>(row.fields??[]).filter(f=>f.widths?.length===1).map(f=>f.widths[0]))));
+                const overhang=(lane:number)=>Math.max(0,...lanes.filter(v=>v.lane===lane).flatMap(v=>v.rows.flatMap(row=>(row.fields??[]).flatMap(f=>f.widths.map(w=>w*Math.round(f.pt*2)/2/f.pt-f.w+.2)))));
+                const spare=story===flow[page].side&&ink(1)>l.w-.65?Math.min(Math.max(.65,ink(1)-l.w+.55),Math.max(0,gap-.9)):Math.min(overhang(1),Math.max(0,gap-1.5));
+                const spareRight=story===flow[page].side&&ink(2)>right.w-.65?Math.min(Math.max(.65,ink(2)-right.w+.55),Math.max(0,gap-spare-.9)):Math.min(overhang(2),Math.max(0,gap-spare-1.5));
+                temp.columnWidthsMm=[l.w+spare,gap-spare-spareRight,null];
+                for(const section of cells[0])if(section.kind==="section"&&section.heading)section.heading.rightIndentMm=(section.heading.rightIndentMm??0)+spare;
+                for(const section of cells[1])if(section.kind==="section"&&section.heading)section.heading.rightIndentMm=(section.heading.rightIndentMm??0)+spareRight;
+              }else if(l||right){
+                const lane=(l??right)!;const width=210-story.left-story.right,gap=width-2*lane.w;
+                if(gap>0){
+                  // A single left lane does not lose its browser ink
+                  // overhang just because its neighboring lane is empty.
+                  const overhang=Math.max(0,...lanes.flatMap(v=>v.rows.flatMap(row=>(row.fields??[]).flatMap(f=>f.widths.map(w=>w*Math.round(f.pt*2)/2/f.pt-f.w+.2)))));
+                  const spare=l?Math.min(overhang,Math.max(0,gap-1.5)):0;
+                  temp.columnWidthsMm=[lane.w+spare,gap-spare,null];
+                  if(l)for(const section of cells[0])if(section.kind==="section"&&section.heading)section.heading.rightIndentMm=(section.heading.rightIndentMm??0)+spare;
+                }
+              }
+              const top=Math.min(...lanes.map(v=>v.y)),bottom=Math.max(...lanes.map(v=>v.y+v.h));
+              if(story.rubrics.some(v=>v.y>=bottom-.1&&!lanes.includes(v)))temp.rows[0].minimumHeightMm=bottom-top;
+              items.splice(j,selected.length,temp);continue;
+            }
+            if(r.lane!==1)continue;
             const lanes=story.rubrics.filter(v=>v.half&&v.pair===r.pair),right=items[j+1];
             const other=lanes.find(v=>v.lane===2);
             if(other&&(right?.kind!=="section"||right.id!=="cv.section."+other.key||right.width!=="half"))continue;
@@ -2153,7 +2213,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   // stories, then apply actual paired widths to semantic sections late.
   const originalHalfLayouts=Object.entries((project.cv as any)?.data?.sectionLayouts??{}).filter(([key,v]:any)=>key!=="person"&&v?.width==="half"&&v.positioning!=="free");
   const originalFreeLayouts=Object.entries((project.cv as any)?.data?.sectionLayouts??{}).filter(([key,v]:any)=>key!=="person"&&v?.positioning==="free");
-  if((!part||part==="cv")&&!standaloneClassicCv((project.cv as any)?.design?.template,(project.cv as any)?.portableState?.layout)&&originalHalfLayouts.some(([,v]:any)=>v?.packing==="masonry"))
+  if((!part||part==="cv")&&(project.cv as any)?.design?.template!=="modern"&&!standaloneClassicCv((project.cv as any)?.design?.template,(project.cv as any)?.portableState?.layout)&&originalHalfLayouts.some(([,v]:any)=>v?.packing==="masonry"))
     throw Error("Die kompakte Spaltenanordnung wird im Sidebar-Aufbau noch nicht unterstützt. Wähle Nebeneinander in Zeilen.");
   if((!part||part==="cv")&&originalFreeLayouts.length&&!contactHeaderWitness?.cvFlow?.length)
     throw Error("Die freie Rubrikposition konnte für Word nicht vermessen werden.");
@@ -5893,6 +5953,11 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     footerMeasured=projectMeasuredHalfRows(model.cv,contactHeaderWitness.cvFlow,new Set(originalHalfLayouts.map(([key])=>key)),String((project.cv as any)?.design?.template),new Set(originalFreeLayouts.map(([key])=>key)))||footerMeasured;
   const measuredSidebarHalf=model.cv.layout.mode==="sidebar"&&originalHalfLayouts.length>0;
   const measuredSidebarFlow=contactHeaderWitness?.cvFlow;
+  const measuredMasonry=measuredSidebarHalf&&measuredSidebarFlow?.some(p=>[p.main,p.side].some(s=>s?.rubrics.some(r=>r.masonry)));
+  if(measuredMasonry&&(!part||part==="cv")&&measuredSidebarFlow&&measuredSidebarFlow.length>1&&
+    !model.cv.blocks.some(b=>b.kind==="page-break"&&b.continuationMargin)){
+    footerMeasured=projectMeasuredCvMargins(model.cv,measuredSidebarFlow)||footerMeasured;
+  }
   if(measuredSidebarHalf&&(!part||part==="cv")&&measuredSidebarFlow&&measuredSidebarFlow.length>1&&
     model.cv.blocks.filter(b=>b.kind==="table"&&/^cv\.sidebar(?:\.continuation|\.margin\.\d+)?$/.test(b.id)).length===1&&
     measuredSidebarFlow.slice(1).some(p=>p.side?.rubrics.length)&&

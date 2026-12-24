@@ -386,27 +386,36 @@ export function paintAuthoredCv(page,data,cv) {
   const contact = [...cv.bodyContact,...cv.personalInfo];
   const owner = key => cv.placements[key] === "side" ? side : main;
   if (contact.length) owner("kontakt").append(cvGroup(data.contactLabel,[contact],"kontakt",undefined,groupCv,owner("kontakt")===side,false,[[...(cv.bodyContactIds??[]),...(cv.personalInfoIds??[])]]));
-  const halves=new Map();
+  const halves=new Map();let masonrySequence=0;
   for (const section of data.sections) {
     const story=owner(section.key);
     const group=cvGroup(section.label,section.rows,section.key,
       story===main||section.width==="half" ? section.datedRows : undefined,groupCv,story===side,section.width!=="half"&&section.sideBySide,section.fieldIds,section.width==="half");
     if(section.startPage===2)group.dataset.cvStartPage="2";
-    if(section.width==="half"&&section.packing!=="masonry"){
+    if(section.width==="half"&&(section.packing!=="masonry"||!cv.template)){
+      const masonry=section.packing==="masonry";
       let pair=halves.get(story);
-      if(!pair||pair.children.length===2||Number(pair.dataset.cvStartPage??1)!==section.startPage){
+      if(!pair||!!pair.dataset.cvMasonry!==masonry||(!masonry&&pair.children.length===2)||Number(pair.dataset.cvStartPage??1)!==section.startPage){
         pair=node("div","cv-authored-half-row");pair.dataset.cvHalfRow="true";
         pair.style.columnGap=mm(story===side?2.2:5.4);
+        if(masonry){
+          pair.dataset.cvMasonry="true";
+          for(const i of [1,2]){const lane=node("div","cv-authored-masonry-lane");lane.dataset.cvMasonryLane=String(i);pair.append(lane);}
+        }
         if(section.startPage===2)pair.dataset.cvStartPage="2";story.append(pair);halves.set(story,pair);
       }
       delete group.dataset.cvStartPage;group.dataset.cvSectionWidth="half";
-      group.style.gridColumn=String(pair.children.length+1);
+      if(!masonry)group.style.gridColumn=String(pair.children.length+1);
       if(story===main)for(const row of group.querySelectorAll(".cv-authored-dated,.citrus-cv-language"))row.style.gridTemplateColumns=mm(20*density)+" minmax(0,1fr)";
       // Main allows a one-glyph optical overhang into the empty side-lane gap.
       // Preserve readable language names/levels rather than break a nearly
       // fitting word into two lines; the adjoining lane still has 1.3 mm gap.
       if(story===side&&section.key==="sprachen")for(const line of group.querySelectorAll(".paper-line"))line.style.width=`calc(100% + ${mm(.9)})`;
-      pair.append(group);
+      if(masonry){
+        group.dataset.cvMasonryOrder=String(masonrySequence++);
+        const lanes=[...pair.children],weight=lane=>lane.querySelectorAll(".paper-row").length+lane.children.length;
+        (weight(lanes[0])<=weight(lanes[1])?lanes[0]:lanes[1]).append(group);
+      }else pair.append(group);
     }else{halves.delete(story);story.append(group);}
   }
   page.append(railPaint,side,main);

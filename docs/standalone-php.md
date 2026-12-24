@@ -1847,3 +1847,13 @@ Fotogeometrie, nativen Datumszeilen und halben Rubriken.
 96/96 Dossiers, 4'896/4'896 Textpositionen je Paar bei 2 mm,
 96/96 gleiche Seitenzahlen, 80 echte Foto-Prüfungen und
 76/76 Standarddossiers pro Vorlage unverändert.
+
+### Modern Sidebar: kompakte Rubrikspalten (24.12.2026)
+
+In der Modern-Vorlage sind unabhängig gemessene Masonry-Rubriken für die
+gespeicherten Modern- und Executive-Layouts verfügbar, mit nativen
+editierbaren Spalten sowie ausdrücklichen und natürlichen Seitenumbrüchen.
+[Abnahme](qa/standalone-modern-sidebar-masonry-2026-12-24.md):
+26/26 Dossiers, 1'326/1'326 Textpositionen bei 2 mm je Paar, 24 Foto-Prüfungen,
+18 echte Regressionsexporte der erweiterten Sidebar-Typen und 76/76
+Standarddossiers per Vorlage exakt unverändert.

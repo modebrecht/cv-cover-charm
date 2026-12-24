@@ -204,7 +204,7 @@ function refreshPreview() {
   }
   catch { announce("Das gespeicherte Brieflayout konnte nicht übernommen werden."); }
   const unsupportedFree=!!selected?.cv&&Object.entries(selected.cv.data?.sectionLayouts??{}).some(([key,v])=>v?.positioning==="free"&&(key==="person"||!standaloneClassicCv(selected.cv.design?.template,selected.cv.portableState?.layout)));
-  const unsupportedSidebarMasonry=!!selected?.cv&&!standaloneClassicCv(selected.cv.design?.template,selected.cv.portableState?.layout)&&
+  const unsupportedSidebarMasonry=!!selected?.cv&&selected.cv.design?.template!=="modern"&&!standaloneClassicCv(selected.cv.design?.template,selected.cv.portableState?.layout)&&
     Object.values(selected.cv.data?.sectionLayouts??{}).some(v=>v?.width==="half"&&v?.packing==="masonry");
   const unsupportedLayout=unsupportedFree||unsupportedSidebarMasonry;
   const allSupported = !unsupportedLayout && templateSupported("cover",selected?.cover?.template) &&
@@ -497,7 +497,7 @@ function renderCvList(key, label, fields, refreshRubrics) {
     options.append(btn("Standardtitel",{type:"resetTitle"}),check("Im Lebenslauf anzeigen",!r.hidden,v=>{if(apply({type:"visibility",value:v})){details.dataset.cvHidden=String(!v);syncSummary();}}));
     details.dataset.cvHidden=String(r.hidden);
     const pageLayout=project.cv.data.sectionLayouts?.[key]??{};
-    if((pageLayout.positioning!=="free"&&pageLayout.packing!=="masonry")||standaloneClassicCv(project.cv.design.template,project.cv.portableState?.layout)){
+    if((pageLayout.positioning!=="free"&&(pageLayout.packing!=="masonry"||project.cv.design.template==="modern"))||standaloneClassicCv(project.cv.design.template,project.cv.portableState?.layout)){
       const l=document.createElement("label"),select=document.createElement("select");l.textContent="Rubrik beginnt auf";select.dataset.rubricPage="true";select.setAttribute("aria-label",r.title+" Seite");
       for(const [v,t] of [[1,"Seite 1 (fortlaufend)"],[2,"Seite 2"]]){const o=document.createElement("option");o.value=String(v);o.textContent=t;select.append(o);}
       select.value=String(pageLayout.page??1);select.addEventListener("change",()=>{if(apply({type:"page",value:Number(select.value)})){refreshRubrics(key);const card=[...documents.querySelectorAll("[data-cv-rubric]")].find(n=>n.dataset.cvRubric===key);card?.querySelector("[data-rubric-page]")?.focus({preventScroll:true});}});
@@ -538,14 +538,20 @@ function renderCvList(key, label, fields, refreshRubrics) {
       }
     }
 
-    if(["modern","brief","aurora","citrus","human","serioes","edge","glow","violetPulse","sonne","freundlich","edelDark","edel","welle","pastell","klassisch","monoLuxe"].includes(project.cv.design.template)&&!standaloneClassicCv(project.cv.design.template,project.cv.portableState?.layout)&&pageLayout.positioning!=="free"&&pageLayout.packing!=="masonry"){
+    if(["modern","brief","aurora","citrus","human","serioes","edge","glow","violetPulse","sonne","freundlich","edelDark","edel","welle","pastell","klassisch","monoLuxe"].includes(project.cv.design.template)&&!standaloneClassicCv(project.cv.design.template,project.cv.portableState?.layout)&&pageLayout.positioning!=="free"&&(pageLayout.packing!=="masonry"||project.cv.design.template==="modern")){
       const label=document.createElement("label"),width=document.createElement("select");
       label.textContent="Rubrikbreite";width.dataset.rubricWidth="true";width.setAttribute("aria-label",r.title+" Breite");
       for(const [v,t] of [["full","Ganze Breite"],["half","Halbe Breite"]]){const o=document.createElement("option");o.value=v;o.textContent=t;width.append(o);}
       width.value=pageLayout.width??"full";width.addEventListener("change",()=>{if(apply({type:"width",value:width.value}))drawOptions();});
       label.append(width);options.append(label);
+      if(project.cv.design.template==="modern"&&pageLayout.width==="half"){
+        const grouping=document.createElement("label"),packing=document.createElement("select");
+        grouping.textContent="Anordnung";packing.dataset.rubricPacking="true";packing.setAttribute("aria-label",r.title+" Anordnung");
+        for(const [v,t] of [["rows","Nebeneinander in Zeilen"],["masonry","Kompakte Spalten"]]){const o=document.createElement("option");o.value=v;o.textContent=t;packing.append(o);}
+        packing.value=pageLayout.packing??"rows";packing.addEventListener("change",()=>{if(apply({type:"packing",value:packing.value}))drawOptions();});grouping.append(packing);options.append(grouping);
+      }
     }
-    if(pageLayout.width==="half"&&pageLayout.packing==="masonry"&&!standaloneClassicCv(project.cv.design.template,project.cv.portableState?.layout)){
+    if(pageLayout.width==="half"&&pageLayout.packing==="masonry"&&project.cv.design.template!=="modern"&&!standaloneClassicCv(project.cv.design.template,project.cv.portableState?.layout)){
       const msg=document.createElement("small");msg.textContent="Die kompakte Spaltenanordnung ist gespeichert. Dieser Sidebar-Aufbau unterstützt sie noch nicht.";
       options.append(msg,btn("Nebeneinander in Zeilen",{type:"packing",value:"rows"}));
     }
