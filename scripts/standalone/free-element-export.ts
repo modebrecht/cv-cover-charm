@@ -15,14 +15,21 @@ export function captureStandaloneFreeElements(preview:HTMLElement):FreeWitness[]
   const rect=(node:Element)=>{const r=node.getBoundingClientRect();return {x:(r.x-b.x)*scale,y:(r.y-b.y)*scale,w:r.width*scale,h:r.height*scale};};
   return [...page.querySelectorAll<HTMLElement>("[data-free-element]")].map(el=>{
    const box=rect(el);
-   const overlappingText=part==="cover"&&el.dataset.freeKind==="text"&&!!el.querySelector("img")&&
-     [...page.querySelectorAll<HTMLElement>('[data-cover-kind="text"]')].filter(other=>other!==el).some(other=>{
-       const range=document.createRange();range.selectNodeContents(other);
-       return [...range.getClientRects()].some(b=>{
-        const r={x:(b.x-page.getBoundingClientRect().x)*scale,y:(b.y-page.getBoundingClientRect().y)*scale,w:b.width*scale,h:b.height*scale};
-        return r.w>0&&r.h>0&&Math.min(box.x+box.w,r.x+r.w)-Math.max(box.x,r.x)>.2&&Math.min(box.y+box.h,r.y+r.h)-Math.max(box.y,r.y)>.2;
-       });
-     });
+   const overlappingText=el.dataset.freeKind==="text"&&!!el.querySelector("img")&&(part==="cover"?[...page.querySelectorAll<HTMLElement>('[data-cover-kind="text"]')].filter(other=>other!==el).some(other=>{
+     const range=document.createRange();range.selectNodeContents(other);return [...range.getClientRects()].some(r=>{const q={x:(r.x-b.x)*scale,y:(r.y-b.y)*scale,w:r.width*scale,h:r.height*scale};return q.w>0&&q.h>0&&Math.min(box.x+box.w,q.x+q.w)-Math.max(box.x,q.x)>.2&&Math.min(box.y+box.h,q.y+q.h)-Math.max(box.y,q.y)>.2;});
+   }):part==="cv"&&(()=>{
+     const intersects=(r:Rect)=>r.w>0&&r.h>0&&Math.min(box.x+box.w,r.x+r.w)-Math.max(box.x,r.x)>.2&&Math.min(box.y+box.h,r.y+r.h)-Math.max(box.y,r.y)>.2;
+     const walker=document.createTreeWalker(page,NodeFilter.SHOW_TEXT);
+     while(walker.nextNode()){
+       const t=walker.currentNode,parent=t.parentElement;
+       if(!parent||el.contains(parent)||!t.textContent?.trim())continue;
+       const decorative=parent.closest("svg,script,style,[aria-hidden=true]");if(decorative&&decorative!==page&&page.contains(decorative))continue;
+       const css=getComputedStyle(parent);if(css.visibility==="hidden"||css.display==="none")continue;
+       const range=document.createRange();range.selectNodeContents(t);
+       if([...range.getClientRects()].some(r=>intersects({x:(r.x-b.x)*scale,y:(r.y-b.y)*scale,w:r.width*scale,h:r.height*scale})))return true;
+     }
+     return false;
+   })());
    return {id:el.dataset.freeElement!,part,page:index,...box,badges:[...el.querySelectorAll("[data-free-badge]")].map(rect),...(overlappingText?{overlappingText:true}:{})};
   });
  });
@@ -59,7 +66,7 @@ export function standaloneFreeNativeBlocks(part:DocumentPart,blocks:ResolvedBloc
   }
   if(b.kind!=="text")continue;
   if(b.src){
-   if(part.id!=="cover")throw Error("Word unterstützt das Bild hinter diesem Textfeld noch nicht. PDF bleibt verfügbar.");
+   if(part.id==="letter")throw Error("Word unterstützt das Bild hinter diesem Textfeld noch nicht. PDF bleibt verfügbar.");
    if(raw.overlappingText&&s.layer!=="back")throw Error("Das Hintergrundbild des Textfelds überdeckt anderen Text. Word kann diese Ebenen nicht sicher übernehmen. Verschiebe das Element oder verwende PDF.");
    if(s.opacity!==1)throw Error("Word unterstützt die Bilddeckkraft dieses Elements noch nicht. Wähle 100 % oder PDF.");
    // The native picture is separate from the text frame; do not flatten or
