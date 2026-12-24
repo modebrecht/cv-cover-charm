@@ -886,7 +886,8 @@ type CvHalfField={id:string;text:string;x:number;y:number;w:number;h:number;pt:n
 type CvMeasuredRow={index:number;title:string;x:number;y:number;w:number;h:number;pitch:number;fields?:CvHalfField[]};
 type CvMeasuredRubric={key:string;headingLead?:number;half:boolean;masonry?:boolean;lane?:number;pair?:number;x:number;y:number;w:number;h:number;rows:CvMeasuredRow[]};
 type CvMeasuredStory={left:number;right:number;top:number;bottom:number;rubrics:CvMeasuredRubric[]};
-type CvMeasuredFlow={main:CvMeasuredStory|null;side:CvMeasuredStory|null;free?:CvMeasuredRubric[];identity?:{x:number;y:number;w:number;h:number}}[];
+type CvSidebarField={id:string;text:string;x:number;y:number;w:number;h:number;pt:number;lh:number;bold:boolean;italic:boolean;color:string;caps:boolean;trackingPt:number;starts?:number[];inkX?:number};
+type CvMeasuredFlow={main:CvMeasuredStory|null;side:CvMeasuredStory|null;free?:CvMeasuredRubric[];sidebarFields?:CvSidebarField[];mainFields?:CvSidebarField[];identity?:{x:number;y:number;w:number;h:number}}[];
 type ScaledCitrusField={id:string;text:string;x:number;y:number;w:number;h:number;pt:number;lh:number;bold:boolean;italic:boolean;underline:boolean;color:string;caps:boolean;trackingPt:number;before:number;after:number;lines:number};
 type CvRubricRuleWitness={key:string;text:string;x:number;y:number;width:number;height:number;opacity:number;color:string;pt:number;boxHeightPt:number;trackingPt:number;bold:boolean;caps:boolean;fontFallback?:"Times New Roman"};
 type ContactHeaderWitness=Partial<Record<"cv"|"letter",(ContactHeaderBox|null)[]>> & {cvRubricRules?:CvRubricRuleWitness[];cvCitrusFields?:ScaledCitrusField[];cvSeam?:{key:string;index:number;titles:string[];whole?:boolean;heading?:string};sidebarSeam?:{key:string;lastRow:number;lastEnd:number;nextEnd:number};cvFlow?:CvMeasuredFlow;cvPhoto?:{x:number;y:number;w:number;h:number};letterImages?:{id:string;x:number;y:number;w:number;h:number}[]};
@@ -898,10 +899,17 @@ function customContactHeader(o:ReturnType<typeof normalizeDossierChromeState>["s
     !o.headerShowName||!o.headerShowAddress||!o.headerShowPhone||!o.headerShowEmail||
     !["dot","icons",undefined].includes(o.headerInlineSeparator)||!!o.headerBackgroundColor||!!o.headerTextColor||(o.headerFontSizePt!=null&&o.headerFontSizePt!==14));
 }
+function hasCustomSidebarLayout(project:any):boolean{
+  const state=project.cv?.portableState,pct=project.cv?.design?.sidebarPct;
+  if(project.cv?.design?.template!=="modern"||standaloneClassicCv("modern",state?.layout))return false;
+  return state?.infoPosition==="mirrored"||(state?.infoPosition==null&&state?.mirrored===true)||
+    typeof pct==="number"&&Math.abs(pct-.3)>.0001||
+    Object.entries(state?.placements??{}).some(([key,value])=>Object.hasOwn(DEFAULT_CV_PLACEMENTS,key)?value!==(DEFAULT_CV_PLACEMENTS as Record<string,unknown>)[key]:value==="side");
+}
 export function needsStandaloneContactHeaders(project:any):boolean {
   const c=standaloneChromeState(project);
   const raw=project.cv?.portableState;
-  const customAutoSide=raw?.photoPlacement?.mode==="right"||raw?.photoPlacement?.mode==="left"||raw?.infoPosition==="mirrored"||raw?.mirrored===true;
+  const customAutoSide=hasCustomSidebarLayout(project)||raw?.photoPlacement?.mode==="right"||raw?.photoPlacement?.mode==="left"||raw?.infoPosition==="mirrored"||raw?.mirrored===true;
   const scaledCitrus=project.cv?.design?.template==="citrus"&&(
     ["bodyScale","headingScale","titleScale"].some(k=>(project.cv.design[k]??1)!==1)||
     ["untertitel","nationalitaet","geburtsort","heimatort"].some(k=>!!project.cv.data?.person?.[k]?.trim()));
@@ -1235,6 +1243,66 @@ function projectMeasuredCvMargins(part:DocumentPart,flow:CvMeasuredFlow){
     ...part.blocks.slice(index+1).filter(b=>b.kind!=="page-break"&&!(b.kind==="table"&&b.id.startsWith("cv.sidebar.continuation")))];
   delete part.layout.pagination;
   return verify();
+}
+/** A custom sidebar can contain different semantic rubrics from the
+ * default. Align actual measured plain rail paragraphs, not template-specific
+ * guesses about headers, bullets and reference spacing. */
+function projectMeasuredCustomSidebar(part:DocumentPart,flow:CvMeasuredFlow){
+  if(part.layout.mode!=="sidebar"||!flow.length)return false;
+  const tables=part.blocks.filter((b):b is Extract<DocBlock,{kind:"table"}>=>b.kind==="table"&&/^cv\.sidebar(?:\.continuation|\.margin\.\d+)?$/.test(b.id));
+  if(tables.length!==flow.length||tables.some(t=>t.rows.length!==1))return false;
+  const index=part.layout.side==="right"?2:0;
+  const norm=(s:string)=>s.normalize("NFKC").replace(/\s+/g," ").trim().toLocaleLowerCase("de-CH");
+  function apply(side:Paragraph[],fields:CvSidebarField[],initialLead?:number){
+    if(!fields.length||side.length!==fields.length)return false;
+    const pairs=side.map(p=>({p,f:fields.find(f=>f.id===p.id||p.id==="cv.section.person.heading"&&f.id==="cv.section.kontakt.heading")}));
+    if(pairs.some(({p,f})=>!f||p.runs.length!==1||norm(p.runs[0].text)!==norm(f.text)||![f.pt,f.lh,f.y,f.h].every(Number.isFinite)))return false;
+    if(pairs.some(({f},i)=>i>0&&f!.y<pairs[i-1].f!.y-.1))return false;
+    for(const [i,{p,f:maybe}] of pairs.entries()){
+      const f=maybe!,r=p.runs[0],next=pairs[i+1]?.f;
+      const color=cssFooterRgb(f.color);
+      r.style={...r.style,sizePt:f.pt,bold:f.bold,italic:f.italic,allCaps:f.caps,trackingPt:f.trackingPt,...(color?{color}:{})};
+      // Exact line box height comes from the browser role, with remaining
+      // in-flow gap stored as native paragraph after-space.
+      p.exactLineHeightPt=f.lh;delete p.minimumLineHeightPt;
+      if(r.text===f.text&&f.starts&&f.starts.length>1){
+        const points=f.starts.slice(1);
+        if(points.every(v=>v>0&&/\s/.test(r.text[v-1]))){
+          const bounds=[0,...points,r.text.length];
+          r.text=bounds.slice(0,-1).map((v,j)=>r.text.slice(v,bounds[j+1]).trim()).join("\n");
+        }
+      }
+      if(i>0)p.beforeMm=0;else if(initialLead!==undefined)p.beforeMm=initialLead;
+      if(next)p.afterMm=Math.max(0,next.y-f.y-f.h);
+      delete p.bottomRule;delete p.ruleColor;delete p.leadingRule;
+    }
+    return true;
+  }
+  let modified=false;
+  for(const [page,table] of tables.entries()){
+    const side=walkBlocks(table.rows[0].cells[index]).filter((b):b is Paragraph=>b.kind==="paragraph"&&b.runs.some(r=>r.text.trim()));
+    const lead=(fields:CvSidebarField[],story:CvMeasuredStory|null)=>{
+      const f=fields[0];
+      return page>0&&f?.id.includes(".heading")&&story&&Math.abs(story.top-part.page.margins.top)<.1?Math.max(0,f.y-story.top):undefined;
+    };
+    const sideFields=flow[page].sidebarFields??[];
+    modified=apply(side,sideFields,lead(sideFields,flow[page].side))||modified;
+    // In the main track languages are actually two stacked semantic lines.
+    // Keep their own measured gaps if the user moves them out of the rail.
+    const language=walkBlocks(table.rows[0].cells[2-index]).find(b=>b.kind==="section"&&b.id==="cv.section.sprachen");
+    if(language?.kind==="section"){
+      const rows=walkBlocks([language]).filter((b):b is Paragraph=>b.kind==="paragraph"&&b.runs.some(r=>r.text.trim()));
+      const fields=(flow[page].mainFields??[]).filter(f=>f.id==="cv.section.sprachen.heading"||f.id.startsWith("cv.entry.sprachen:"));
+      apply(rows,fields,fields[0]===flow[page].mainFields?.[0]?lead(fields,flow[page].main):undefined);
+    }
+    const family=walkBlocks(table.rows[0].cells[2-index]).find(b=>b.kind==="section"&&b.id==="cv.section.custom:familie");
+    if(family?.kind==="section"){
+      const rows=walkBlocks([family]).filter((b):b is Paragraph=>b.kind==="paragraph"&&b.runs.some(r=>r.text.trim()));
+      const fields=(flow[page].mainFields??[]).filter(f=>f.id==="cv.section.custom:familie.heading"||f.id.startsWith("cv.entry.custom:familie:"));
+      if(fields.every(f=>Math.abs(f.x-fields[0].x)<2))apply(rows,fields,fields[0]===flow[page].mainFields?.[0]?lead(fields,flow[page].main):undefined);
+    }
+  }
+  return modified;
 }
 // A native flow table may otherwise move the entire paired section to its
 // next page. Use the measured semantic row identities, not a visual snapshot,
@@ -3666,8 +3734,11 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       const lines = entry.blocks.filter(b=>b.kind==="paragraph");
       const content = lines.flatMap(line=>line.runs.map(run=>run.text)).join(" ");
       if (lines.length < 2 || lines.length !== entry.blocks.length || content.length > 300 ||
-        /[\r\n]/.test(content) || lines.some(line=>line.align!==lines[0].align)) continue;
+        /[\r\n]/.test(content) || (source.settings.cvAlignment!=="justify"&&lines.some(line=>line.align!==lines[0].align))) continue;
       const [date, ...body] = lines;
+      // The date remains left-aligned when the description is justified.
+      // Mixed paragraph alignment is safe inside independent native cells;
+      // it must not force the date above the body and add a whole extra line.
       if (!date.id.endsWith(".date") || !body[0].id.endsWith(".title")) continue;
       entry.blocks = [{
         kind:"table", id:entry.id+".dateTrack", widths:[1,1], columnWidthsMm:[27,null],
@@ -5219,6 +5290,8 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   }
   if(halfMeasured&&contactHeaderWitness?.cvFlow?.length)
     footerMeasured=projectMeasuredHalfRows(model.cv,contactHeaderWitness.cvFlow,new Set(originalHalfLayouts.map(([key])=>key)),String((project.cv as any)?.design?.template),new Set(originalFreeLayouts.map(([key])=>key)))||footerMeasured;
+  const customSidebar=hasCustomSidebarLayout(project);
+  if(customSidebar&&explicitRule==null&&(!part||part==="cv")&&contactHeaderWitness?.cvFlow?.length)projectMeasuredCustomSidebar(model.cv,contactHeaderWitness.cvFlow);
   // Template-specific calibration must never overwrite an explicit field toggle.
   const fieldStyles=explicitFieldStyles;
   if(Object.keys(fieldStyles).length)for(const target of [model.cv,model.letter]){

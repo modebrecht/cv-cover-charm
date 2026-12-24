@@ -314,8 +314,19 @@ export async function measureContactHeaders(preview) {
         return {left,right:210-left-r.width*k,top:(r.y-b.y+parseFloat(c.paddingTop))*k,bottom:parseFloat(c.paddingBottom)*k,
           rubrics:[...el.querySelectorAll(":scope > [data-cv-section], :scope > [data-cv-half-row] > [data-cv-section], :scope > [data-cv-half-row] > [data-cv-masonry-lane] > [data-cv-section]")].map(group=>measureRubric(group,el))};
       };
+      const measureSidebar=story=>story?[...story.querySelectorAll("[data-dossier-field-id]")].filter(e=>e.textContent.trim()).map(e=>{
+        const r=e.getBoundingClientRect(),c=getComputedStyle(e);
+        const range=document.createRange();range.selectNodeContents(e);
+        const ink=range.getClientRects()[0];
+        const starts=[];let offset=0,previous=null;const walker=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);
+        while(walker.nextNode()){const n=walker.currentNode;for(let i=0;i<n.length;i++){range.setStart(n,i);range.setEnd(n,i+1);const a=range.getBoundingClientRect();if(a.width>0&&(previous===null||Math.abs(a.y-previous)>1)){starts.push(offset+i);previous=a.y;}}offset+=n.length;}
+        return {id:e.dataset.dossierFieldId,text:e.textContent,x:(r.x-b.x)*k,y:(r.y-b.y)*k,w:r.width*k,h:r.height*k,
+          pt:parseFloat(c.fontSize)*k*72/25.4,lh:parseFloat(c.lineHeight)*k*72/25.4,
+          bold:Number(c.fontWeight)>=600,italic:c.fontStyle==="italic"||c.fontStyle==="oblique",color:c.color,caps:c.textTransform==="uppercase",
+          trackingPt:(parseFloat(c.letterSpacing)||0)*k*72/25.4,starts,inkX:ink?(ink.x-b.x)*k:undefined};
+      }):[];
       const id=page.querySelector('[data-cv-story="main"] > header')?.getBoundingClientRect();
-      return {identity:id?{x:(id.x-b.x)*k,y:(id.y-b.y)*k,w:id.width*k,h:id.height*k}:undefined,main:read(page.querySelector('[data-cv-story="main"]')),side:read(page.querySelector('[data-cv-story="side"]')),free:[...page.querySelectorAll(':scope > [data-cv-free-section] > [data-cv-section]')].map(group=>measureRubric(group,page))};
+      return {sidebarFields:page.dataset.cvSide?measureSidebar(page.querySelector('[data-cv-story="side"]')):undefined,mainFields:page.dataset.cvSide?measureSidebar(page.querySelector('[data-cv-story="main"]')):undefined,identity:id?{x:(id.x-b.x)*k,y:(id.y-b.y)*k,w:id.width*k,h:id.height*k}:undefined,main:read(page.querySelector('[data-cv-story="main"]')),side:read(page.querySelector('[data-cv-story="side"]')),free:[...page.querySelectorAll(':scope > [data-cv-free-section] > [data-cv-section]')].map(group=>measureRubric(group,page))};
     });
     if(cvPages.length===1&&cvPages[0].dataset.template==="citrus"&&cvPages[0].dataset.cvLayout==="classic"){
       const page=cvPages[0],bounds=page.getBoundingClientRect(),k=210/bounds.width;
