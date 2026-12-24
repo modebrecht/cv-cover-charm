@@ -221,7 +221,7 @@ function refreshPreview() {
     if(!model?.blocks.length)return;
     const pages=[...preview.querySelectorAll(':scope > [data-document="'+scope+'"]')];
     for(const block of model.blocks){
-      if(block.style.hidden||block.kind==="image"&&!block.src||block.kind==="text"&&!(scope==="cv"&&block.src)&&!block.lines.some(line=>line.some(s=>s.t.trim())))continue;
+      if(block.style.hidden||block.kind==="image"&&!block.src||block.kind==="text"&&!block.src&&!block.lines.some(line=>line.some(s=>s.t.trim())))continue;
       const page=pages[block.page-1];
       if(!page){missingFreeElements[scope].push(block.label);continue;}
       if(block.style.layer==="back")for(const story of page.querySelectorAll(":scope > .cv-authored-story, :scope > .letter-authored-text"))if((Number(getComputedStyle(story).zIndex)||0)<2)story.style.zIndex="2";

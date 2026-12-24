@@ -28,6 +28,23 @@ try{
  const state=await waitForPersisted(p,v=>fields(v)[0].page===2);await writeFile(join(out,"fixture.json"),JSON.stringify(state));
  const id=fields(state)[0].id,selector='#preview [data-document="'+scope+'"]';
  await p.locator(selector).nth(1).locator('[data-free-element="'+id+'"]').waitFor({state:"attached"});assert.equal(await p.locator(selector).first().locator('[data-free-element="'+id+'"]').count(),0);
+ if(scope==="letter"){
+  // Main inherits the selected element's existing page for subsequent additions.
+  await el("add").click();await p.locator('[data-free-add="rect"]').click();
+  const added=await waitForPersisted(p,v=>fields(v).length===2&&fields(v)[1].page===2),shape=fields(added)[1].id;
+  for(const [key,value] of [["w",15],["x",160],["y",255]]){await el(key).fill(String(value));await el(key).press("Enter");}
+  await p.locator(selector).nth(1).locator('[data-free-element="'+shape+'"]').waitFor({state:"attached"});
+  assert.equal(await p.locator(selector).first().locator('[data-free-element="'+shape+'"]').count(),0);
+  await el("add").click();await p.locator('[data-free-add="path"]').click();
+  const overlay=p.locator("#editor-sheets .free-drawing-overlay").nth(1);
+  await overlay.scrollIntoViewIfNeeded();await overlay.waitFor({state:"visible"});
+  const b=await overlay.boundingBox(),k=b.width/210;
+  const start=[b.x+140*k,b.y+265*k],end=[b.x+155*k,b.y+270*k];
+  await p.mouse.move(...start);await p.mouse.down();await p.mouse.move(...end,{steps:6});await p.mouse.up();
+  const drawn=await waitForPersisted(p,v=>fields(v).length===3&&fields(v)[2].page===2),path=fields(drawn)[2].id;
+  await p.locator(selector).nth(1).locator('[data-free-element="'+path+'"]').waitFor({state:"attached"});
+  await writeFile(join(out,"fixture.json"),JSON.stringify(drawn));
+ }
  for(const fmt of ["pdf","docx"]){
   await p.locator("#editor-download").click();await p.locator("#export-all").click();await p.locator('[data-export-format="'+fmt+'"]').click();
   const dl=p.waitForEvent("download",{timeout:30000});await p.locator("#export-submit").click();

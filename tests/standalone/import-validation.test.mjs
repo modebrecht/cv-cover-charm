@@ -97,3 +97,23 @@ test("explicit Modern frame intent and independent chrome text survive a round t
  const corrupt=structuredClone(f);corrupt.chrome.shared.borderOverride="false";
  assert.throws(()=>parseProject(JSON.stringify(corrupt)),/ungültige|ungültig|beschädigt/);
 });
+
+test("letter free-element data survives JSON and ZIP, malformed nested records are rejected", async()=>{
+ const f=createBlankModernProject(new Date(0));
+ const id="custom-letter-test";
+ f.letter.design.freeElements={items:[{id,kind:"text",label:"Bildtext",text:"Text",src:"data:image/png;base64,AAAA",page:2}],styles:{[id]:{x:30,y:60,w:50,ratio:.7,font:"times",size:14,tracking:.5,layer:"front",bold:true,italic:false,list:"bullet",borderWidth:6}}};
+ const before=f.letter.design.freeElements;
+ assert.deepEqual(parseProject(serializeProject(f,new Date(0))).letter.design.freeElements,before);
+ const zip=await exportDossierZip([{title:"Brief",project:f}]);
+ const imported=await importDossierFiles([new File([zip],"brief.zip")]);
+ assert.deepEqual(imported[0].project.letter.design.freeElements,before);
+ for(const change of [
+  s=>s.items="invalid",s=>s.items.push({...s.items[0]}),s=>s.items[0].page=0,
+  s=>s.items[0].kind="unknown",s=>s.items[0].src="https://example.org/image",
+  s=>s.styles[id].size="invalid",s=>s.styles[id].x=[],s=>s.styles[id].font="invalid"
+ ]){
+  const bad=structuredClone(f);change(bad.letter.design.freeElements);
+  assert.throws(()=>parseProject(JSON.stringify(bad)),/ungültig|beschädigt/);
+  assert.deepEqual(parseStoredProject(JSON.stringify(bad)),bad);
+ }
+});

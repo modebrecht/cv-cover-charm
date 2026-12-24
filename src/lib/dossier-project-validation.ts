@@ -319,12 +319,38 @@ function cvAppearance(value: Record<string, unknown>): boolean {
   );
 }
 
+/** Check the letter's nested free-element records before its historical
+ * normalizer can silently discard a malformed item or move it to page one. */
+function letterFreeElements(value: unknown): boolean {
+  if (!record(value) || !Array.isArray(value.items) || !elements(value.items)) return false;
+  const ids = new Set<string>();
+  for (const item of value.items) {
+    if (!record(item) || typeof item.id !== "string" || !/^custom-[\w-]+$/.test(item.id) ||
+        ids.has(item.id) || !choice("text", "image", "shape")(item.kind) ||
+        !optional(item.page, (page) => typeof page === "number" && Number.isSafeInteger(page) && page >= 1 && page <= 100) ||
+        !optional(item.shape, choice("circle", "rect", "line", "path")) ||
+        !optional(item.src, (src) => src === null || typeof src === "string" && /^data:image\//i.test(src))) return false;
+    ids.add(item.id);
+  }
+  return optional(value.styles, nullable((styles) => elementOverrides(styles) &&
+    record(styles) && Object.values(styles).every(nullable((style) =>
+      record(style) && Object.values(style).every((setting) =>
+        setting === null || text(setting) || finiteNumber(setting) || bool(setting)) &&
+      fields(style, ["size", "weight", "tracking", "lineHeight", "opacity", "padX", "padY", "bgRadius", "boxRadius", "borderWidth", "strokeWidth", "radius", "gradStart", "gradEnd", "gradAngle"], finiteNumber) &&
+      fields(style, ["italic", "underline", "uppercase", "hidden"], bool) &&
+      optional(style.font, fontChoice) &&
+      optional(style.align, choice("left", "center", "right", "justify")) &&
+      optional(style.list, choice("none", "bullet", "dash", "number"))
+    ))));
+}
+
 function letterAppearance(value: Record<string, unknown>): boolean {
   return (
     optional(
       value.design,
       (design) =>
         record(design) &&
+        optional(design.freeElements, nullable(letterFreeElements)) &&
         optional(design.chromeContent, nullable(chromeDocumentContent)) &&
         fields(
           design,
