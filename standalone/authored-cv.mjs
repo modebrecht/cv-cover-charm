@@ -34,6 +34,42 @@ function applyCitrusRail(group,rail) {
   group.style.gridTemplateColumns=`${mm(rail.label)} minmax(0,1fr)`;
   group.style.columnGap=mm(rail.gap);
 }
+// Use a shared, growable label track for personal detail rows, not for
+// the street/phone lines. Keep the existing one-field stock composition
+// because a single value has no other value to align with.
+function alignSharedPersonal(container,cv,sidebar=false){
+  if(!cv.sharedPersonalTrack&&!cv.explicitPersonalInlineTrack)return;
+  const parts=cv.personalInfoParts??[];
+  const rows=parts.map(info=>({info,row:[...container.querySelectorAll(".paper-line")].find(el=>el.dataset.dossierFieldId===info.id||el.querySelector('[data-dossier-field-id="'+info.id+'"]'))})).filter(r=>r.row);
+  if(!rows.length)return;
+  const width=sidebar?cv.geometry?.sideText?.widthMm:undefined;
+  const context=document.createElement("canvas").getContext("2d");
+  if(context)context.font=String(cv.sideBody??10.44)+"pt "+(cv.font??"Arial");
+  const measure=text=>context?context.measureText(text).width*25.4/96:text.length*1.85;
+  const required=Math.max(...parts.map(r=>measure(r.prefix.trim())))+Math.max(...parts.flatMap(r=>r.value.split(/\s+/).map(measure)))+2.7;
+  // A narrow rail cannot fit a readable label and date side by side. Keep
+  // a common indent on the value line instead of breaking words into
+  // meaningless fragments. The source and physical rail stay unchanged.
+  const stacked=cv.sharedPersonalTrack&&Number.isFinite(width)&&width+.1<required;
+  const grid=node("div","cv-shared-personal-grid");grid.dataset.cvSharedPersonalGrid="";
+  Object.assign(grid.style,{display:"grid",gridTemplateColumns:stacked?"minmax(0,1fr)":"fit-content(55%) minmax(0,1fr)",columnGap:stacked?"0":mm(2.5),minWidth:"0"});
+  if(cv.sharedPersonalTrack)rows[0].row.before(grid);
+  for(const {info,row} of rows){
+    const label=node("span","",info.prefix),value=node("span","",info.value);
+    label.dataset.cvSharedPersonalLabel="";value.dataset.cvSharedPersonalValue="";
+    styleField(value,info.id,cv.fieldStyles);delete value.dataset.dossierFieldId;
+    Object.assign(label.style,{minWidth:0,overflowWrap:"anywhere"});
+    Object.assign(value.style,{minWidth:0,overflowWrap:"anywhere"});
+    row.replaceChildren(label,value);row.dataset.dossierFieldId=info.id;row.dataset.cvPersonalTrackRow=info.id;
+    row.dataset.cvPersonalTrackMode=stacked?"stacked":cv.sharedPersonalTrack?"shared":"inline";
+    if(cv.sharedPersonalTrack){
+      row.dataset.cvSharedPersonalRow=info.id;
+      Object.assign(row.style,{display:"grid",gridTemplateColumns:"subgrid",gridColumn:"1 / -1",minWidth:"0",alignItems:"start"});
+      if(stacked)value.style.paddingLeft=mm(2.5);
+      grid.append(row);
+    }
+  }
+}
 function cvGroup(title,lines,key,dated,cv,sidebar=false,sideBySide=false,fieldIds=[],sidebarHalf=false) {
   const gallery=["gallery","edge","colorful"].includes(cv.template);
   const legacy=cv.variant&&cv.variant!=="classic";
@@ -273,6 +309,7 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false,sideBySide=false,fieldId
       group.style.minWidth="0";group.classList.remove("paper-row");group.classList.add("cv-reference-card");pair.append(group);
     } else block.append(group);
   }
+  if(key==="kontakt")alignSharedPersonal(block,cv,sidebar);
   styleField(block.querySelector(".paper-label"),"cv.section."+key+".heading",cv.fieldStyles);
   if(cv.documentColors?.ink||cv.documentColors?.muted||cv.explicitPaper){
     for(const field of block.querySelectorAll(".paper-line")){
@@ -835,6 +872,7 @@ export function paintClassicCv(page,data,cv) {
         const id=[...(cv.bodyContactIds??[]),...(cv.personalInfoIds??[])][i],line=node("p","paper-line",value),info=cv.personalInfoParts?.find(row=>row.id===id);
         if(info&&cv.fieldStyles?.[id])styleFieldRuns(line,[{text:info.prefix},{id,text:info.value}],cv.fieldStyles,"");else styleField(line,id,cv.fieldStyles);contact.append(line);
       }
+      alignSharedPersonal(contact,cv);
     } else {
       contact.className="brief-cv-contact";
       const fields=[...cv.briefContactRows,...cv.briefPersonalRows];
@@ -845,9 +883,12 @@ export function paintClassicCv(page,data,cv) {
           const ids=cv.contactPairIds?.[i]??[],l=styleField(node("span",fieldClass,left),ids[0],cv.fieldStyles),r=styleField(node("span",fieldClass,right),ids[1],cv.fieldStyles);if(customPersonal&&!ids[0]&&ids[1]&&left.trim().endsWith(":"))l.dataset.cvPersonalLabel=ids[1];contact.append(l,r);
         } else {
           const line=node("div",fieldClass+" brief-cv-contact-line",[left,right].filter(Boolean).join("   "));
-          const ids=cv.contactPairIds?.[i]??[];styleFieldRuns(line,[{id:ids[0],text:left},{id:ids[1],text:right}],cv.fieldStyles,"   ");contact.append(line);
+          const ids=cv.contactPairIds?.[i]??[];styleFieldRuns(line,[{id:ids[0],text:left},{id:ids[1],text:right}],cv.fieldStyles,"   ");
+          if(cv.explicitPersonalInlineTrack&&cv.personalInfoParts?.some(v=>v.id===ids[1]))line.dataset.dossierFieldId=ids[1];
+          contact.append(line);
         }
       }
+      if(cv.explicitPersonalInlineTrack)alignSharedPersonal(contact,cv);
     }
     if(cv.documentColors?.ink||cv.explicitPaper)for(const field of contact.querySelectorAll(".paper-line"))field.style.setProperty("color",cv.palette.ink,"important");
     identity.append(contact);

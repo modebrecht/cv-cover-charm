@@ -39,8 +39,9 @@ try{
   await p.locator("#cv-person-display summary").click();
   const heading=p.locator("#cv-contact-heading");await heading.fill("Meine Kontaktdaten");
   await p.locator("#cv-person-personalInfoColons").uncheck();
-  assert.equal(await p.locator("#cv-person-personalInfoAligned").isVisible(),false);
-  const state=await waitForPersisted(p,v=>v.cv.data.labels.kontakt==="Meine Kontaktdaten"&&v.cv.design.personalInfoColons===false);
+  assert.equal(await p.locator("#cv-person-personalInfoAligned").isVisible(),true);
+  await p.locator("#cv-person-personalInfoAligned").uncheck();
+  const state=await waitForPersisted(p,v=>v.cv.data.labels.kontakt==="Meine Kontaktdaten"&&v.cv.design.personalInfoColons===false&&v.cv.design.personalInfoAligned===false);
   await p.locator("#editor-sheets").getByText("Meine Kontaktdaten",{exact:true}).waitFor();
   assert.match(await p.locator("#editor-sheets").innerText(),/Geburtsort Bern/);
   assert.doesNotMatch(await p.locator("#editor-sheets").innerText(),/Geburtsort:/);

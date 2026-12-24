@@ -95,6 +95,7 @@ function cvContactIdentity(body:any,p:any,design:any){
  const personal=cvPersonalInfoRows(p).map(({key})=>CV_PERSON_FIELD_IDS[key]);
  const pairs=[["adresse","plzOrt"],["telefon","email"]] as const;
  return {bodyContactIds:keys.filter(k=>body[k]?.trim()).map(k=>CV_PERSON_FIELD_IDS[k]),personalInfoIds:personal,
+  sharedPersonalTrack:design.personalInfoAligned!==false&&personal.length>1,explicitPersonalInlineTrack:design.personalInfoAligned===false,
   personalInfoParts:cvPersonalInfoRows(p).map(({key,label,value})=>({id:CV_PERSON_FIELD_IDS[key],prefix:label+(design.personalInfoColons===false?" ":": "),value})),
   contactPairIds:[...pairs.filter(row=>row.some(k=>body[k]?.trim())).map(row=>row.map(k=>CV_PERSON_FIELD_IDS[k])),...personal.map(id=>[undefined,id])]};
 }
@@ -892,7 +893,8 @@ type CvVariantArt={kind:"axis"|"heading"|"entry"|"header";x:number;y:number;w:nu
 type CvMeasuredFlow={footerText?:string;art?:CvVariantArt[];main:CvMeasuredStory|null;side:CvMeasuredStory|null;free?:CvMeasuredRubric[];sidebarFields?:CvSidebarField[];mainFields?:CvSidebarField[];identity?:{x:number;y:number;w:number;h:number;trailing?:number}}[];
 type ScaledCitrusField={id:string;text:string;x:number;y:number;w:number;h:number;pt:number;lh:number;bold:boolean;italic:boolean;underline:boolean;color:string;caps:boolean;trackingPt:number;before:number;after:number;lines:number};
 type CvRubricRuleWitness={key:string;text:string;x:number;y:number;width:number;height:number;opacity:number;color:string;pt:number;boxHeightPt:number;trackingPt:number;bold:boolean;caps:boolean;fontFallback?:"Times New Roman"};
-type ContactHeaderWitness=Partial<Record<"cv"|"letter",(ContactHeaderBox|null)[]>> & {cvRubricRules?:CvRubricRuleWitness[];cvCitrusFields?:ScaledCitrusField[];cvSeam?:{key:string;index:number;titles:string[];whole?:boolean;heading?:string};sidebarSeam?:{key:string;lastRow:number;lastEnd:number;nextEnd:number};cvFlow?:CvMeasuredFlow;cvPhoto?:{x:number;y:number;w:number;h:number};letterImages?:{id:string;x:number;y:number;w:number;h:number}[]};
+type SharedPersonalRow={id:string;aligned:boolean;stacked:boolean;label:string;value:string;x:number;y:number;w:number;h:number;track:number;labelX:number;valueX:number;labelY:number;valueY:number;labelH:number;valueH:number;labelPt:number;valuePt:number;labelLh:number;valueLh:number;labelBold:boolean;valueBold:boolean;labelItalic:boolean;valueItalic:boolean;labelColor:string;valueColor:string;pitch:number};
+type ContactHeaderWitness=Partial<Record<"cv"|"letter",(ContactHeaderBox|null)[]>> & {cvSharedPersonalRows?:SharedPersonalRow[];cvRubricRules?:CvRubricRuleWitness[];cvCitrusFields?:ScaledCitrusField[];cvSeam?:{key:string;index:number;titles:string[];whole?:boolean;heading?:string};sidebarSeam?:{key:string;lastRow:number;lastEnd:number;nextEnd:number};cvFlow?:CvMeasuredFlow;cvPhoto?:{x:number;y:number;w:number;h:number};letterImages?:{id:string;x:number;y:number;w:number;h:number}[]};
 function customHeaderGeometry(o:ReturnType<typeof normalizeDossierChromeState>["shared"]){
   return !!o.headerDifferentFirstPage||!!o.headerContentOffsetYMm||(o.headerMode==="compact"?![4,12].includes(o.headerGapMm??12):(o.headerGapMm??12)!==12)||(o.headerHeightMm!=null&&o.headerHeightMm!==(o.headerMode==="compact"?4:o.headerTextLayout==="inline"?26:32));
 }
@@ -916,7 +918,7 @@ export function needsStandaloneContactHeaders(project:any):boolean {
   const scaledCitrus=project.cv?.design?.template==="citrus"&&(
     ["bodyScale","headingScale","titleScale"].some(k=>(project.cv.design[k]??1)!==1)||
     ["untertitel","nationalitaet","geburtsort","heimatort"].some(k=>!!project.cv.data?.person?.[k]?.trim()));
-  return ((project.cv?.data?.sectionOrder?.[0]??"person")!=="person"&&(project.cv?.data?.sectionLayouts?.person?.positioning??"flow")==="flow")||project.cv?.data?.sectionLayouts?.person?.page===2||["minimal","timeline","editorial"].includes(raw?.layout)||project.cv?.design?.headingRule!=null || Object.values(project.cv?.data?.sectionLayouts??{}).some((v:any)=>v?.width==="half"||v?.positioning==="free") || scaledCitrus || !!project.letter?.data?.images?.some((i:any)=>["left","right","free"].includes(i.placement)) || !!customAutoSide || !!normalizeDossierPageMarginsState(project.pageMargins).cv || project.cv?.portableState?.continuationTopMarginMm!=null || project.cv?.portableState?.continuationGapMm!=null || (c.sync?customContactHeader(c.shared)||customFooterGeometry(c.shared):customContactHeader(c.cv)||customContactHeader(c.letter)||customFooterGeometry(c.cv)||customFooterGeometry(c.letter));
+  return project.cv?.design?.personalInfoAligned===false||!!(project.cv?.design?.personalInfoAligned!==false&&["geburtsdatum","geburtsort","heimatort","nationalitaet"].filter(k=>String(project.cv?.data?.person?.[k]??"").trim()).length>1)||((project.cv?.data?.sectionOrder?.[0]??"person")!=="person"&&(project.cv?.data?.sectionLayouts?.person?.positioning??"flow")==="flow")||project.cv?.data?.sectionLayouts?.person?.page===2||["minimal","timeline","editorial"].includes(raw?.layout)||project.cv?.design?.headingRule!=null || Object.values(project.cv?.data?.sectionLayouts??{}).some((v:any)=>v?.width==="half"||v?.positioning==="free") || scaledCitrus || !!project.letter?.data?.images?.some((i:any)=>["left","right","free"].includes(i.placement)) || !!customAutoSide || !!normalizeDossierPageMarginsState(project.pageMargins).cv || project.cv?.portableState?.continuationTopMarginMm!=null || project.cv?.portableState?.continuationGapMm!=null || (c.sync?customContactHeader(c.shared)||customFooterGeometry(c.shared):customContactHeader(c.cv)||customContactHeader(c.letter)||customFooterGeometry(c.cv)||customFooterGeometry(c.letter));
 }
 function projectCustomContactHeader(part:DocumentPart,opening:any,witnesses:(ContactHeaderBox|null)[]|undefined,force=false) {
   const o=opening.chrome;
@@ -1010,6 +1012,80 @@ function cssFooterRgb(value:string){
   const m=/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*([\d.]+))?\s*\)/i.exec(value);
   if(!m||m[4]!==undefined&&+m[4]===0)return undefined;
   return m.slice(1,4).map(v=>Math.max(0,Math.min(255,+v)).toString(16).padStart(2,"0")).join("").toUpperCase();
+}
+// Transfer only the measured personal-detail grid to normal editable Word
+// cells. The existing semantic body/contact fields remain owned by their
+// original story. Never split unrecognised paragraphs, or discard text.
+function applySharedPersonalTrack(part:DocumentPart,rows:SharedPersonalRow[]){
+  if(!rows.length)return;
+  const fail=()=>{throw Error("Der gemeinsame Abstand der persönlichen Angaben konnte für Word nicht sicher übernommen werden.");};
+  const norm=(v:string)=>v.normalize("NFKC").replace(/\s+/g,"");
+  const first=rows[0],aligned=first.aligned,stacked=first.stacked,ids=new Set(rows.map(r=>r.id));
+  if(ids.size!==rows.length||rows.some(r=>!/^cv\.person\.(geburtsdatum|geburtsort|heimatort|nationalitaet)$/.test(r.id)||
+    ![r.x,r.y,r.w,r.h,r.track,r.pitch,r.labelPt,r.valuePt,r.labelLh,r.valueLh].every(Number.isFinite)||
+    r.aligned!==aligned||r.stacked!==stacked||aligned&&!stacked&&(r.track<5||r.w-r.track<5||Math.abs(r.track-first.track)>.5)||stacked&&(r.track<0||r.w-r.track<5)||r.h<=0||r.labelPt<=0||r.valuePt<=0||r.labelLh<=0||r.valueLh<=0||Math.abs(r.w-first.w)>.5))return fail();
+  const paragraphs=walkBlocks(part.blocks).filter((b):b is Paragraph=>b.kind==="paragraph"&&b.runs.some(t=>t.text.trim()));
+  const pairs=rows.map(r=>{
+    const p=paragraphs.filter(p=>p.id===r.id),l=paragraphs.filter(p=>p.id===r.id+".label");
+    if(p.length!==1||l.length>1)return fail();
+    const value=p[0],label=l[0],old=value.runs.map(t=>t.text).join("");
+    if(label?norm(old)!==norm(r.value)||norm(label.runs.map(t=>t.text).join(""))!==norm(r.label):norm(old)!==norm(r.label+r.value))return fail();
+    return {r,value,label};
+  });
+  function paragraph(source:Paragraph,id:string,text:string,r:SharedPersonalRow,kind:"label"|"value"):Paragraph{
+    const style={...source.runs[kind==="value"?source.runs.length-1:0].style,
+      sizePt:kind==="label"?r.labelPt:r.valuePt,bold:kind==="label"?r.labelBold:r.valueBold,italic:kind==="label"?r.labelItalic:r.valueItalic,
+      color:cssFooterRgb(kind==="label"?r.labelColor:r.valueColor)??source.runs[0].style.color};
+    if(kind==="label"){style.underline=false;}
+    return {kind:"paragraph",id,role:"body",runs:[{id:id+".shared",text,style,...(kind==="value"?{fieldId:id}:{})}],
+      align:"left",beforeMm:0,afterMm:0,lineHeight:1,exactLineHeightPt:Math.max(kind==="label"?r.labelPt:r.valuePt,(kind==="label"?r.labelLh:r.valueLh)-1),
+      keepNext:false,keepLines:false};
+  }
+  const nativeRows=pairs.map(({r,value,label})=>{
+    const l=paragraph(label??value,r.id+".label",r.label,r,"label"),v=paragraph(value,r.id,r.value,r,"value");
+    // Reserve the actual growable row pitch, including wrapping. Word's
+    // mandatory cell-end paragraph adds one point of native reading space.
+    const pitch=Math.max(r.h,r.pitch);
+    if(stacked){
+      l.exactLineHeightPt=r.labelLh;l.afterMm=Math.max(0,r.valueY-r.labelY-r.labelH);v.indentMm=r.track;
+      return {cells:[[l,v]],keepTogether:true,minimumHeightMm:Math.max(.3,pitch-25.4/72)};
+    }
+    if(!aligned){
+      const combined={...v,runs:[{...l.runs[0],text:r.label+" "},...v.runs]};
+      return {cells:[[combined]],keepTogether:true,minimumHeightMm:Math.max(.3,pitch-25.4/72)};
+    }
+    return {cells:[[l],[v]],keepTogether:true,minimumHeightMm:Math.max(.3,pitch-25.4/72)};
+  });
+  const makeTable=(base?:Extract<DocBlock,{kind:"table"}>):Extract<DocBlock,{kind:"table"}>=>({
+    kind:"table",id:base?.id??"cv.person.shared-contact-track",widths:aligned&&!stacked?[1,1]:[1],...(aligned&&!stacked?{columnWidthsMm:[first.track,null]}:{}),
+    ...(part.layout.mode==="classic"?{widthMm:first.w,indentMm:base?.indentMm??Math.max(0,first.x-part.page.margins.left)}:{}),
+    ...(base?.afterMm!==undefined?{afterMm:base.afterMm}:{}),
+    rows:nativeRows,decoration:{borderColor:base?.decoration?.borderColor??"FFFFFF",borderWidthMm:0,paddingXMm:0,paddingYMm:0}
+  });
+  let done=false;
+  const visit=(items:DocBlock[])=>{
+    if(done)return;
+    for(let i=0;i<items.length;i++){
+      const b=items[i];
+      if(b.kind==="paragraph"&&b.id===rows[0].id&&pairs.every(p=>!p.label)){
+        const sequence=items.slice(i,i+pairs.length);
+        if(sequence.length!==pairs.length||!sequence.every((p,j)=>p===pairs[j].value))return fail();
+        items.splice(i,sequence.length,makeTable());done=true;return;
+      }
+      if(b.kind==="table"){
+        // Classic Citrus already has a distinct native label/value grid.
+        // Reuse it only when ALL its cells are the exact semantic rows.
+        const fields=walkBlocks([b]).filter((t):t is Paragraph=>t.kind==="paragraph"&&t.runs.some(x=>x.text.trim()));
+        if(fields.length===pairs.length*2&&pairs.every(p=>p.label&&fields.includes(p.label)&&fields.includes(p.value))){
+          const strict=b.rows.length===pairs.length&&b.rows.every((r,j)=>r.cells.length===2&&r.cells[0].length===1&&r.cells[1].length===1&&r.cells[0][0]===pairs[j].label&&r.cells[1][0]===pairs[j].value);
+          if(strict){items.splice(i,1,makeTable(b));done=true;return;}
+        }
+        for(const row of b.rows)for(const cell of row.cells)visit(cell);
+      }else if(b.kind==="section"||b.kind==="entry"||b.kind==="group")visit(b.blocks);
+      if(done)return;
+    }
+  };
+  visit(part.blocks);if(!done)return fail();
 }
 function footerFont(css:string){
   const first=css.split(",")[0].replace(/["']/g,"").trim().toLowerCase();
@@ -6975,6 +7051,18 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
         const lead=measured?.y??first.y+(first.headingLead??0);
         h.beforeMm=Math.max(0,lead-model.cv.page.margins.top+.25);
       }
+    }
+  }
+  if((!part||part==="cv")&&contactHeaderWitness?.cvSharedPersonalRows?.length){
+    applySharedPersonalTrack(model.cv,contactHeaderWitness.cvSharedPersonalRows);
+    // Citrus's original title/name profile reserves additional vertical
+    // space before a wrapping portrait contact paragraph. The measured
+    // native contact table owns its own boundary; recover a bounded part
+    // of the redundant gap only for this explicit contact composition.
+    if(model.cv.layout.mode==="classic"&&(project.cv as any)?.design?.template==="citrus"&&
+      !legacyVariant&&model.cv.blocks.some(b=>b.kind==="image"&&b.id==="cv.person.photo"&&b.placement==="left")){
+      const name=model.cv.blocks.find((b):b is Paragraph=>b.kind==="paragraph"&&b.id==="cv.person.name");
+      if(name)name.afterMm=Math.max(0,name.afterMm-.9);
     }
   }
   // Template-specific calibration must never overwrite an explicit field toggle.

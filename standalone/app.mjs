@@ -402,12 +402,7 @@ function syncCvFormHints(){
   const hints={person:`${filled} / ${keys.length} · ${d.vorname?.trim()||d.nachname?.trim()?"gesetzt":"leer"}`,photo:d.foto?"gesetzt":"optional"};
   for(const [key,value] of Object.entries(hints)){const hint=documents.querySelector('[data-cv-form-hint="'+key+'"]');if(hint)hint.textContent=value;}
 }
-function cvPersonalAlignmentSupported(cv){
-  const person=cv?.data?.sectionLayouts?.person??{};
-  const classic=standaloneClassicCv(cv?.design?.template,cv?.portableState?.layout);
-  const custom=person.positioning==="free"||person.width==="half"||person.page===2;
-  return custom||(classic&&(cv?.design?.template!=="citrus"||["minimal","timeline","editorial"].includes(cv?.portableState?.layout)));
-}
+function cvPersonalAlignmentSupported(cv){return !!cv?.design;}
 function saveLocal(next, message, historyOptions={}) {
   project = next;
   const aligned=documents.querySelector("#cv-person-personalInfoAligned");

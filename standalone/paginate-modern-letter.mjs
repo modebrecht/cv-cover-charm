@@ -282,6 +282,17 @@ export async function measureContactHeaders(preview) {
       result.letterImages=[...opening.querySelectorAll('[data-letter-flow-image]')].map(img=>{
         const r=img.getBoundingClientRect();return {id:img.dataset.letterFlowImage,x:(r.x-page.x)*k,y:(r.y-page.y)*k,w:r.width*k,h:r.height*k};
       });}
+    result.cvSharedPersonalRows=cvPages.flatMap(page=>{
+      const b=page.getBoundingClientRect(),k=210/b.width;
+      return [...page.querySelectorAll("[data-cv-personal-track-row]")].map((row,i,rows)=>{
+        const label=row.querySelector("[data-cv-shared-personal-label]"),value=row.querySelector("[data-cv-shared-personal-value]");
+        const r=row.getBoundingClientRect(),l=label.getBoundingClientRect(),v=value.getBoundingClientRect(),lc=getComputedStyle(label),vc=getComputedStyle(value),next=rows[i+1]?.getBoundingClientRect();
+        const valueInset=(parseFloat(vc.paddingLeft)||0)*k;
+        return {id:row.dataset.cvPersonalTrackRow,aligned:row.dataset.cvPersonalTrackMode!=="inline",stacked:row.dataset.cvPersonalTrackMode==="stacked",label:label.textContent.trim(),value:value.textContent,x:(r.x-b.x)*k,y:(r.y-b.y)*k,w:r.width*k,h:r.height*k,track:(v.x-r.x)*k+valueInset,labelX:(l.x-b.x)*k,valueX:(v.x-b.x)*k+valueInset,labelY:(l.y-b.y)*k,valueY:(v.y-b.y)*k,labelH:l.height*k,valueH:v.height*k,
+          labelPt:parseFloat(lc.fontSize)*k*72/25.4,valuePt:parseFloat(vc.fontSize)*k*72/25.4,labelLh:parseFloat(lc.lineHeight)*k*72/25.4,valueLh:parseFloat(vc.lineHeight)*k*72/25.4,
+          labelBold:Number(lc.fontWeight)>=600,valueBold:Number(vc.fontWeight)>=600,labelItalic:lc.fontStyle!=="normal",valueItalic:vc.fontStyle!=="normal",labelColor:lc.color,valueColor:vc.color,pitch:next?(next.y-r.y)*k:r.height*k};
+      });
+    });
     result.cvFlow=cvPages.map(page=>{
       const b=page.getBoundingClientRect(),k=210/b.width;
       const measureRubric=(group,el)=>{

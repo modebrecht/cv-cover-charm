@@ -1,0 +1,16 @@
+# Main-Nachabnahme: gemeinsamer Abstand der persönlichen Angaben
+
+Basis c95fdf4, Main edd62e1. Nur Standalone.
+
+«Gemeinsamer Abstand» in allen CV-Layouts: tatsächliche gemeinsame Werteachse für mehrere persönliche Angaben; bei schmalen Sidebars eingerückte Werte unter den Labels statt Ziffern-/Wortumbrüchen. Ein einzelner Wert erhält keinen künstlichen zusätzlichen Abstand. Ausgeschaltet normale Label-/Wert-Zeilen. Feld-IDs, Typografie und Personendaten bleiben erhalten. Native editierbare Word-Zeilen übernehmen die gemessenen Werteachsen und erfordern eindeutige semantische Zuordnung.
+
+## Nachweis
+
+- 38 sichtbare Vorlagen im Sidebar-Aufbau, je mit vier persönlichen Angaben, Abstand an und aus: 76 tatsächliche PDF/DOCX-Paare, 76/76 gleiche Web/PDF/Writer-Seitenzahl, 304/304 vollständige Werte pro Format. Aktiv: alle Werte jeder Vorlage auf derselben x-Achse im direkten PDF und Writer, maximale PDF↔Writer-Abweichung der vier Werte 0,86 mm. Inaktiv: max. 1,64 mm. Diese Messung betrifft die vier zusätzlichen persönlichen Werte, nicht das ganze individuelle Dossier.
+- Tatsächliche UI 390/768/1280 px: Checkbox, Reload, JSON-Roundtrip, unveränderte Personendaten. Classic/Citrus, Modern, Executive, Editorial, Minimal, Timeline separat geprüft. Editorial und Minimal je 4/4 Seiten (PDF/Writer), Timeline 3/3; vollständige vier Werte in den extrahierten Texten. Einzelne Geburtsdatumszeile nach einem gefundenen Ziffernumbruch nochmals gezielt korrigiert: Modern an/aus 3/3 Seiten, vollständiges Geburtsdatum im direkten PDF und Writer. Reale UI erneut für Modern/Classic-Citrus erfolgreich.
+- Schmale Ledger-/Studio-3-Sidebars: vollständige Labels/Werte, PDF/Writer visuell geprüft. Acht repräsentative DOCX-Dateien in LibreOffice erneut als DOCX gespeichert und geöffnet, alle weiterhin drei Seiten (Classic, Citrus, normale und schmale Sidebar je beide Zustände).
+- 90/90 Bedien-Scrollregressionen; Praktika-Sortier-/Kontaktüberschrift-/Doppelpunkt-Tests bei 390/1280 px bestanden.
+- Autozoom: dieselbe Formel wie Main (verfügbare Breite und Höhe, A4, Abrundung), ResizeObserver reagiert auf Fenster-/Formularänderungen. 30/30 tatsächliche Browserprüfungen (alle drei Editoren × 320/390/768/1024/1440 × Formular ein/aus), Seitengrösse stimmt, keine horizontale Seitenüberbreite. Bei 768×1024: 84 % ohne Formular, 50 % mit Formular.
+- 76 kanonische Standards im Vorläufer desselben Kontakt-Patches vollständig gemessen: kompakt 1938/1938 bei allen drei Paaren, Kontakt 1938/1938 Web↔PDF, 1937/1938 Web↔DOCX und PDF↔DOCX. Alle 76 Seitenzahlen gleich. Der nachfolgende Patch ändert ausschliesslich explizit umgeschaltete oder mehrfach ausgefüllte persönliche Angaben, zuletzt nur den explizit aktivierten Einzelwert. Alle 76 Standarddateien wurden anschliessend erneut erfolgreich exportiert; der letzte Positions-Scorer wurde durch die unterbrochene Cloud-Verbindung nicht abschliessend eingelesen, daher hier kein neuer exakter Score behauptet.
+
+Reproduktion: `scripts/standalone/test-main-audit-contact-track.mjs`, `check-contact-track.py`, `test-main-audit-sorting-contact.mjs`, `test-autozoom-responsive.mjs`, `measure-internal-triads.mjs` und `score-internal-triads.py`. Synthetische Daten. Kein echter iPad-, Microsoft-Word-Desktop- oder Schulhosting-Test.
