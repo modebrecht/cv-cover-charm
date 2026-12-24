@@ -204,7 +204,10 @@ function refreshPreview() {
   }
   catch { announce("Das gespeicherte Brieflayout konnte nicht übernommen werden."); }
   const unsupportedFree=!!selected?.cv&&Object.entries(selected.cv.data?.sectionLayouts??{}).some(([key,v])=>v?.positioning==="free"&&(key==="person"||!standaloneClassicCv(selected.cv.design?.template,selected.cv.portableState?.layout)));
-  const allSupported = !unsupportedFree && templateSupported("cover",selected?.cover?.template) &&
+  const unsupportedSidebarMasonry=!!selected?.cv&&!standaloneClassicCv(selected.cv.design?.template,selected.cv.portableState?.layout)&&
+    Object.values(selected.cv.data?.sectionLayouts??{}).some(v=>v?.width==="half"&&v?.packing==="masonry");
+  const unsupportedLayout=unsupportedFree||unsupportedSidebarMasonry;
+  const allSupported = !unsupportedLayout && templateSupported("cover",selected?.cover?.template) &&
     templateSupported("cv",selected?.cv?.design?.template) &&
     (!standaloneClassicCv(selected?.cv?.design?.template,selected?.cv?.portableState?.layout) || !!cvModel) &&
     templateSupported("letter",selected?.letter?.design?.template);
@@ -232,8 +235,8 @@ function refreshPreview() {
   cvPagesNote.hidden=true;
   const cvWarning=document.querySelector("#cv-form-page-error");if(cvWarning){cvWarning.hidden=true;cvWarning.textContent="";}
   const cvAdvice=document.querySelector("#cv-form-layout-warnings");if(cvAdvice){cvAdvice.hidden=true;cvAdvice.textContent="";}cvLayoutWarnings=[];
-  if(unsupportedFree){
-    cvPagesNote.textContent="Dieses importierte freie Rubriklayout wird in dieser Vorlage noch nicht vollständig unterstützt. Die Daten bleiben erhalten; wähle vor dem Export automatische Positionierung oder ein unterstütztes Layout.";
+  if(unsupportedLayout){
+    cvPagesNote.textContent=unsupportedFree?"Dieses importierte freie Rubriklayout wird in dieser Vorlage noch nicht vollständig unterstützt. Die Daten bleiben erhalten; wähle vor dem Export automatische Positionierung oder ein unterstütztes Layout.":"Die importierte kompakte Spaltenanordnung wird in diesem Sidebar-Aufbau noch nicht vollständig unterstützt. Die Daten bleiben erhalten; wähle «Nebeneinander in Zeilen» für den Export.";
     cvPagesNote.hidden=false;if(cvWarning){cvWarning.textContent=cvPagesNote.textContent;cvWarning.hidden=false;}
   }
   const cvSheet=preview.querySelector('[data-document="cv"][data-cv-continuation]');
@@ -260,7 +263,7 @@ function refreshPreview() {
   docx.disabled = count === 0;
   const availableParts={
     cover:templateSupported("cover",selected?.cover?.template)&&!!coverModel,
-    cv:!unsupportedFree&&templateSupported("cv",selected?.cv?.design?.template)&&(!standaloneClassicCv(selected?.cv?.design?.template,selected?.cv?.portableState?.layout)||!!cvModel),
+    cv:!unsupportedLayout&&templateSupported("cv",selected?.cv?.design?.template)&&(!standaloneClassicCv(selected?.cv?.design?.template,selected?.cv?.portableState?.layout)||!!cvModel),
     letter:templateSupported("letter",selected?.letter?.design?.template),
   };
   for(const [part,supported] of Object.entries(availableParts)){
@@ -535,6 +538,17 @@ function renderCvList(key, label, fields, refreshRubrics) {
       }
     }
 
+    if(project.cv.design.template==="modern"&&!standaloneClassicCv(project.cv.design.template,project.cv.portableState?.layout)&&pageLayout.positioning!=="free"&&pageLayout.packing!=="masonry"){
+      const label=document.createElement("label"),width=document.createElement("select");
+      label.textContent="Rubrikbreite";width.dataset.rubricWidth="true";width.setAttribute("aria-label",r.title+" Breite");
+      for(const [v,t] of [["full","Ganze Breite"],["half","Halbe Breite"]]){const o=document.createElement("option");o.value=v;o.textContent=t;width.append(o);}
+      width.value=pageLayout.width??"full";width.addEventListener("change",()=>{if(apply({type:"width",value:width.value}))drawOptions();});
+      label.append(width);options.append(label);
+    }
+    if(pageLayout.width==="half"&&pageLayout.packing==="masonry"&&!standaloneClassicCv(project.cv.design.template,project.cv.portableState?.layout)){
+      const msg=document.createElement("small");msg.textContent="Die kompakte Spaltenanordnung ist gespeichert. Dieser Sidebar-Aufbau unterstützt sie noch nicht.";
+      options.append(msg,btn("Nebeneinander in Zeilen",{type:"packing",value:"rows"}));
+    }
     if(pageLayout.positioning==="free"&&!standaloneClassicCv(project.cv.design.template,project.cv.portableState?.layout)){
       const msg=document.createElement("small");msg.textContent="Die freie Position ist gespeichert. Dieser Aufbau unterstützt sie noch nicht.";
       options.append(msg,btn("Automatische Positionierung",{type:"positioning",value:"flow"}));

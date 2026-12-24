@@ -34,7 +34,7 @@ function applyCitrusRail(group,rail) {
   group.style.gridTemplateColumns=`${mm(rail.label)} minmax(0,1fr)`;
   group.style.columnGap=mm(rail.gap);
 }
-function cvGroup(title,lines,key,dated,cv,sidebar=false,sideBySide=false,fieldIds=[]) {
+function cvGroup(title,lines,key,dated,cv,sidebar=false,sideBySide=false,fieldIds=[],sidebarHalf=false) {
   const gallery=["gallery","edge","colorful"].includes(cv.template);
   const legacy=cv.variant&&cv.variant!=="classic";
   const density=cv.template==="edelDark" || legacy&&["studio3","diagonal"].includes(cv.template) ? 1 : legacy&&["forestFlow","monoLuxe","horizon","violetPulse","brief","glow"].includes(cv.template) ? .995 : gallery || cv.template==="blockig" || ["verlauf2","verlauf3"].includes(cv.template) ? .995 : mainDensity;
@@ -130,7 +130,28 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false,sideBySide=false,fieldId
     group.dataset.cvRowIndex=String(i);
     const fields=dated?.[i];
     const family=cv.familyLayouts[key];
-    if (fields && family && !fields.date) {
+    if(sidebar&&sidebarHalf&&fields&&["schule","erfahrung"].includes(key)){
+      group.style.marginBottom=mm(cv.sideCompact?1.7:2.2);
+      for(const [role,value,top,lh] of [["date",fields.date,0,1.25],["title",fields.title,.25,1.28],["place",fields.place,.2,1.28],["description",fields.description,.35,1.3]]){
+        if(!value)continue;
+        const line=node("p","paper-line",value);line.dataset.cvEntry=role;
+        Object.assign(line.style,{fontSize:pt(role==="title"?cv.sideBody:cv.sideSmall),fontWeight:role==="title"?"700":"400",
+          color:role==="date"||role==="place"?cv.railColors.muted:cv.railColors.ink,lineHeight:lh,marginTop:mm(top)});
+        group.append(line);
+      }
+    } else if(!sidebar&&sidebarHalf&&key==="sprachen"){
+      const language=cv.languages?.[i];
+      group.classList.add("citrus-cv-language");
+      Object.assign(group.style,{gridTemplateColumns:mm(18)+" minmax(0,1fr)",columnGap:mm(4.5),marginBottom:mm(1.35)});
+      const label=node("p","paper-line",language?.name),level=node("p","paper-line",language?.level);
+      Object.assign(label.style,{fontSize:pt(10.2*1.2*mainDensity*cv.bodyScale),fontWeight:"650",lineHeight:1.3});
+      Object.assign(level.style,{fontSize:pt(9.8*1.2*mainDensity*cv.bodyScale),color:cv.palette.muted,lineHeight:1.3});level.dataset.cvQuiet="true";
+      group.append(label,level);
+    } else if(!sidebar&&sidebarHalf&&["hobbys","staerken"].includes(key)){
+      group.classList.add("cv-authored-bullet");
+      Object.assign(group.style,{columnGap:mm(2.6*mainDensity),marginBottom:mm(1.35*mainDensity),lineHeight:1.35,fontSize:pt(9.9*1.2*mainDensity*cv.bodyScale)});
+      const bullet=node("span","","•");bullet.setAttribute("aria-hidden","true");bullet.style.color=cv.palette.accent;group.append(bullet,node("p","paper-line",row[0]));
+    } else if (fields && family && !fields.date) {
       // The Familie preset keeps the relation and its value together,
       // without inserting an empty date rail when the relation is blank.
       group.classList.add("cv-authored-family");
@@ -342,11 +363,28 @@ export function paintAuthoredCv(page,data,cv) {
   const contact = [...cv.bodyContact,...cv.personalInfo];
   const owner = key => cv.placements[key] === "side" ? side : main;
   if (contact.length) owner("kontakt").append(cvGroup(data.contactLabel,[contact],"kontakt",undefined,cv,owner("kontakt")===side,false,[[...(cv.bodyContactIds??[]),...(cv.personalInfoIds??[])]]));
+  const halves=new Map();
   for (const section of data.sections) {
     const story=owner(section.key);
     const group=cvGroup(section.label,section.rows,section.key,
-      story===main ? section.datedRows : undefined,cv,story===side,section.sideBySide,section.fieldIds);
-    if(section.startPage===2)group.dataset.cvStartPage="2";story.append(group);
+      story===main||section.width==="half" ? section.datedRows : undefined,cv,story===side,section.width!=="half"&&section.sideBySide,section.fieldIds,section.width==="half");
+    if(section.startPage===2)group.dataset.cvStartPage="2";
+    if(section.width==="half"&&section.packing!=="masonry"){
+      let pair=halves.get(story);
+      if(!pair||pair.children.length===2||Number(pair.dataset.cvStartPage??1)!==section.startPage){
+        pair=node("div","cv-authored-half-row");pair.dataset.cvHalfRow="true";
+        pair.style.columnGap=mm(story===side?2.2:5.4);
+        if(section.startPage===2)pair.dataset.cvStartPage="2";story.append(pair);halves.set(story,pair);
+      }
+      delete group.dataset.cvStartPage;group.dataset.cvSectionWidth="half";
+      group.style.gridColumn=String(pair.children.length+1);
+      if(story===main)for(const row of group.querySelectorAll(".cv-authored-dated,.citrus-cv-language"))row.style.gridTemplateColumns=mm(20*mainDensity)+" minmax(0,1fr)";
+      // Main allows a one-glyph optical overhang into the empty side-lane gap.
+      // Preserve readable language names/levels rather than break a nearly
+      // fitting word into two lines; the adjoining lane still has 1.3 mm gap.
+      if(story===side&&section.key==="sprachen")for(const line of group.querySelectorAll(".paper-line"))line.style.width=`calc(100% + ${mm(.9)})`;
+      pair.append(group);
+    }else{halves.delete(story);story.append(group);}
   }
   page.append(railPaint,side,main);
 }

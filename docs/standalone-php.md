@@ -1785,3 +1785,12 @@ Alle sichtbaren Vorlagen erhalten die explizit importierten Layouts
 2 mm, ohne veränderte Standardmesswerte.
 [Abnahme der vollständigen Legacy-Abdeckung](qa/standalone-legacy-38-layouts-2026-12-24.md).
 Die gemischten Spezialplatzierungen und weiteren Layoutfamilien bleiben in #280 offen.
+
+### Modern Sidebar: Halbbreiten im Rubrikfluss (24.12.2026)
+
+Die normale Reihen-Anordnung halbbreiter Rubriken wirkt in Haupt- und
+Seitenspalte, inklusive gespiegelter Breiten und tatsächlicher Seitenübergänge.
+[Abnahme](qa/standalone-sidebar-half-rows-2026-12-24.md): 23 Dossiers,
+je 1'173/1'173 Textpositionen bei 2 mm. Nicht unterstütztes Sidebar-Masonry bleibt
+gespeichert und wird nicht stillschweigend als Reihen-Layout exportiert.
+Freie und kompakte Sidebar-Spezialplatzierungen bleiben in #280 offen.
