@@ -12,7 +12,7 @@ import {coverTransferSource,transferToCover} from "./cover-transfer.mjs";
 import {cvRubrics,editCvRubric} from "./cv-rubrics.mjs";
 import {connectEditorView} from "./editor-view.mjs";
 import {connectHomeStack} from "./home-stack.mjs";
-import {templateSupported,standaloneClassicCv,standaloneSidebarMasonry} from "./template-support.mjs";
+import {templateSupported,standaloneClassicCv,standaloneSidebarMasonry,standaloneSidebarFree} from "./template-support.mjs";
 import {paginateVisibleModernLetter,measureLetterColumns,measureLetterRoleFlow,measureContactHeaders,measureDossierFooters} from "./paginate-modern-letter.mjs";
 import {createModernTextDocx,DOCX_MIME} from "./docx.mjs";
 import {paginateVisibleModernCv,measureStudioCvRail,measureExplicitCvContinuation,createA4MeasureFrame,settleA4Frame,paginateModernCv,hasExplicitCvPageBreak} from "./paginate-modern-cv.mjs";
@@ -146,8 +146,7 @@ function syncCvLayoutWarnings(selected){
   if(exportDialog.open)syncExportDialog();
 }
 let coverLoadPending = false;
-const rawModernFreeSupported=(cv,key)=>cv?.design?.template==="modern"&&!standaloneClassicCv(cv.design.template,cv.portableState?.layout)&&
-  (["person","schule","erfahrung","sprachen","hobbys","staerken","referenzen"].includes(key)||key.startsWith("custom:"));
+const rawModernFreeSupported=(cv,key)=>!!cv?.design?.template&&!standaloneClassicCv(cv.design.template,cv.portableState?.layout)&&standaloneSidebarFree(cv.design.template,key);
 const browserPdf = document.querySelector("#browser-pdf");
 const hasBrowserPdf = document.documentElement.dataset.browserPdf === "enabled";
 browserPdf.hidden = !hasBrowserPdf;

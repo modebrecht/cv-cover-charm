@@ -13,3 +13,18 @@ test("free page-two owner forces a real continuation even without flow",()=>{
  assert.ok(hasExplicitCvPageBreak({querySelector(s){selector=s;return {};}}));
  assert.ok(selector.includes('[data-cv-free-page="2"]'));
 });
+
+import {standaloneClassicCv,standaloneSidebarFree,templateSupported} from "../../standalone/template-support.mjs";
+test("all visible templates retain their own Classic mode and support known free Sidebar roles",()=>{
+ const templates=["edelDark","modern","citrus","brief","serioes","human","warm2","horizon","orbit","diagonal","violetPulse","ribbon","cove","sunrise","ledger","prism","gallery","edge","colorful","studio3","studio2","forestFlow","aurora","monoLuxe","glow","terracotta","neon","verlauf","verlauf2","verlauf3","klassisch","freundlich","edel","blockig","welle","pastell","sonne","studio"];
+ for(const id of templates){
+  assert.ok(templateSupported("cv",id));
+  assert.equal(standaloneClassicCv(id,"classic"),true);
+  for(const mode of ["modern","executive"]){
+   assert.equal(standaloneClassicCv(id,mode),false);
+   for(const key of ["person","schule","erfahrung","sprachen","hobbys","staerken","referenzen","custom:familie"])assert.ok(standaloneSidebarFree(id,key),id+"/"+key);
+   assert.equal(standaloneSidebarFree(id,"unknown"),false);
+  }
+ }
+ assert.equal(standaloneSidebarFree("unknown","person"),false);
+});

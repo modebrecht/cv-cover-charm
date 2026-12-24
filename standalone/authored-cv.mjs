@@ -1,5 +1,5 @@
 import {styleField,styleFieldRuns} from "./field-typography.mjs";
-import {standaloneClassicCv,standaloneSidebarMasonry} from "./template-support.mjs";
+import {standaloneClassicCv,standaloneSidebarMasonry,standaloneSidebarFree} from "./template-support.mjs";
 import {paintChrome,paintDiagonalArt,paintGalleryArt} from "./authored-letter.mjs";
 
 import {citrusDateRailMm,citrusLanguageRailMm} from "./citrus-cv-rails.mjs";
@@ -377,10 +377,10 @@ export function paintAuthoredCv(page,data,cv) {
     page.append(photo);
   }
   let identity=main;
-  if(cv.portableStudio){identity=node("header","");Object.assign(identity.style,{display:"flow-root",minHeight:mm(47),marginBottom:mm(4)});main.append(identity);}
-  if(cv.portableStudio2){identity=node("header","");Object.assign(identity.style,{display:"flow-root",minHeight:mm(33),marginBottom:mm(2)});main.append(identity);}
-  if(cv.portableCardIdentity){identity=node("header","");Object.assign(identity.style,{display:"flow-root",marginBottom:0});main.append(identity);}
-  if(cv.portablePetrol){
+  if(cv.portableStudio&&!cv.personFree){identity=node("header","");Object.assign(identity.style,{display:"flow-root",minHeight:mm(47),marginBottom:mm(4)});main.append(identity);}
+  if(cv.portableStudio2&&!cv.personFree){identity=node("header","");Object.assign(identity.style,{display:"flow-root",minHeight:mm(33),marginBottom:mm(2)});main.append(identity);}
+  if(cv.portableCardIdentity&&!cv.personFree){identity=node("header","");Object.assign(identity.style,{display:"flow-root",marginBottom:0});main.append(identity);}
+  if(cv.portablePetrol&&!cv.personFree){
     identity=node("header","");const {base,rail,middle}=cv.portablePetrol;
     const tint=(hex,f)=>"#"+hex.slice(1).match(/../g).map(c=>Math.round(parseInt(c,16)*f+255*(1-f)).toString(16).padStart(2,"0")).join("");
     Object.assign(identity.style,{display:"flow-root",position:"relative",marginBottom:mm(2),padding:[2,6,2,7].map(mm).join(" "),borderLeft:mm(2.2)+" solid "+rail,backgroundImage:"linear-gradient(100deg,"+tint(base,.1)+","+tint(middle,.07)+" 72%,transparent)",fontFamily:'"Helvetica Neue",Helvetica,Arial,ui-sans-serif,system-ui,sans-serif'});
@@ -477,11 +477,11 @@ export function paintAuthoredCv(page,data,cv) {
   }
   const halves=new Map();let masonrySequence=0;
   for (const section of data.sections) {
-    const story=section.free&&!cv.template?main:owner(section.key);
+    const story=section.free&&standaloneSidebarFree(cv.template??"modern",section.key)?main:owner(section.key);
     const group=cvGroup(section.label,section.rows,section.key,
       story===main||section.width==="half" ? section.datedRows : undefined,groupCv,story===side,section.width!=="half"&&section.sideBySide,section.fieldIds,section.width==="half");
     if(section.startPage===2)group.dataset.cvStartPage="2";
-    if(section.free&&!cv.template){
+    if(section.free&&standaloneSidebarFree(cv.template??"modern",section.key)){
       halves.delete(story);
       const overlay=node("div","cv-authored-free-rubric cv-authored-story");
       overlay.dataset.cvFreeSection=section.key;overlay.dataset.cvSectionLabel=section.label;
