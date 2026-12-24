@@ -164,3 +164,32 @@ export function sortExperienceNewestFirst(project){
  if(next.every((entry,index)=>entry===rows[index]))return project;
  return {...project,cv:{...project.cv,data:{...data,erfahrung:next}}};
 }
+
+/** Main compact arrangement: move whole semantic rubrics, including person,
+ * without touching entry IDs or individual position/size overrides. */
+export function arrangeCvRubric(project,key,{page,before=null,direction=null}={}){
+ const data=project?.cv?.data;if(!data)throw Error("Der Lebenslauf fehlt.");
+ const order=rubricOrder(data,{virtualFamily:true});
+ if(!order.includes(key))throw Error("Diese Rubrik fehlt.");
+ const oldPage=data.sectionLayouts?.[key]?.page===2?2:1;
+ const pageOf=k=>data.sectionLayouts?.[k]?.page===2?2:1;
+ if(direction===-1||direction===1){
+  const peers=order.filter(k=>pageOf(k)===oldPage),i=peers.indexOf(key),swap=peers[i+direction];
+  if(!swap)return project;
+  const a=order.indexOf(key),b=order.indexOf(swap);[order[a],order[b]]=[order[b],order[a]];
+ }else{
+  if(page!==1&&page!==2)throw Error("Ungültige Seite.");
+  if(before===key)return project;
+  if(before&&(!order.includes(before)||pageOf(before)!==page))throw Error("Ungültige Zielrubrik.");
+  order.splice(order.indexOf(key),1);
+  const index=before?order.indexOf(before):order.findLastIndex(k=>pageOf(k)===page)+1;
+  order.splice(before?index:index===0?order.length:index,0,key);
+ }
+ const next={...data,sectionOrder:order};
+ if(key===familyKey)next.customSections=normalizedSections(data);
+ if(page===1||page===2){const prev=data.sectionLayouts?.[key]??{};next.sectionLayouts={...data.sectionLayouts,[key]:{...prev,page,width:prev.width??"full",positioning:prev.positioning??"flow",packing:prev.packing??"rows"}};}
+ // Moved personal details must be a measured in-flow group rather than a
+ // hardwired masthead; preserve an explicit free placement as-is.
+ if(order[0]!=="person"){const prior=next.sectionLayouts?.person??{};next.sectionLayouts={...next.sectionLayouts,person:{...prior,page:prior.page??1,width:prior.width??"full",positioning:prior.positioning??"flow",packing:prior.packing??"rows"}};}
+ return {...project,cv:{...project.cv,data:next}};
+}

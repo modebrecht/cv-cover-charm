@@ -489,7 +489,7 @@ export function paintAuthoredCv(page,data,cv) {
   };
   for (const section of data.sections) {
     const story=section.free&&standaloneSidebarFree(cv.template??"modern",section.key)?main:owner(section.key);
-    if(personGroup&&!personInserted&&story===main&&!section.free&&section.startPage>=cv.personFlow.page)appendPersonFlow();
+    if(personGroup&&!personInserted&&story===main&&!section.free&&section.startPage>=cv.personFlow.page&&!(cv.personFlow.precedingKeys??[]).includes(section.key))appendPersonFlow();
     const group=cvGroup(section.label,section.rows,section.key,
       story===main||section.width==="half" ? section.datedRows : undefined,groupCv,story===side,section.width!=="half"&&section.sideBySide,section.fieldIds,section.width==="half");
     if(section.startPage===2)group.dataset.cvStartPage="2";
@@ -880,7 +880,7 @@ export function paintClassicCv(page,data,cv) {
     }else{pair=null;if(personFlow.page===2)group.dataset.cvStartPage="2";story.append(group);}
   };
   for (const section of data.sections) {
-    if(personFlow&&!personInserted&&!section.free&&section.startPage>=personFlow.page)insertPerson();
+    if(personFlow&&!personInserted&&!section.free&&section.startPage>=personFlow.page&&!(personFlow.precedingKeys??[]).includes(section.key))insertPerson();
     const group=cvGroup(section.label,section.rows,section.key,section.datedRows,cv,false,section.width!=="half"&&section.sideBySide,section.fieldIds);
     if(section.startPage===2)group.dataset.cvStartPage="2";
     const label=group.querySelector(".paper-label");

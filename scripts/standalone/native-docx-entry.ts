@@ -916,7 +916,7 @@ export function needsStandaloneContactHeaders(project:any):boolean {
   const scaledCitrus=project.cv?.design?.template==="citrus"&&(
     ["bodyScale","headingScale","titleScale"].some(k=>(project.cv.design[k]??1)!==1)||
     ["untertitel","nationalitaet","geburtsort","heimatort"].some(k=>!!project.cv.data?.person?.[k]?.trim()));
-  return project.cv?.data?.sectionLayouts?.person?.page===2||["minimal","timeline","editorial"].includes(raw?.layout)||project.cv?.design?.headingRule!=null || Object.values(project.cv?.data?.sectionLayouts??{}).some((v:any)=>v?.width==="half"||v?.positioning==="free") || scaledCitrus || !!project.letter?.data?.images?.some((i:any)=>["left","right","free"].includes(i.placement)) || !!customAutoSide || !!normalizeDossierPageMarginsState(project.pageMargins).cv || project.cv?.portableState?.continuationTopMarginMm!=null || project.cv?.portableState?.continuationGapMm!=null || (c.sync?customContactHeader(c.shared)||customFooterGeometry(c.shared):customContactHeader(c.cv)||customContactHeader(c.letter)||customFooterGeometry(c.cv)||customFooterGeometry(c.letter));
+  return ((project.cv?.data?.sectionOrder?.[0]??"person")!=="person"&&(project.cv?.data?.sectionLayouts?.person?.positioning??"flow")==="flow")||project.cv?.data?.sectionLayouts?.person?.page===2||["minimal","timeline","editorial"].includes(raw?.layout)||project.cv?.design?.headingRule!=null || Object.values(project.cv?.data?.sectionLayouts??{}).some((v:any)=>v?.width==="half"||v?.positioning==="free") || scaledCitrus || !!project.letter?.data?.images?.some((i:any)=>["left","right","free"].includes(i.placement)) || !!customAutoSide || !!normalizeDossierPageMarginsState(project.pageMargins).cv || project.cv?.portableState?.continuationTopMarginMm!=null || project.cv?.portableState?.continuationGapMm!=null || (c.sync?customContactHeader(c.shared)||customFooterGeometry(c.shared):customContactHeader(c.cv)||customContactHeader(c.letter)||customFooterGeometry(c.cv)||customFooterGeometry(c.letter));
 }
 function projectCustomContactHeader(part:DocumentPart,opening:any,witnesses:(ContactHeaderBox|null)[]|undefined,force=false) {
   const o=opening.chrome;
@@ -1146,7 +1146,7 @@ function projectMeasuredChromeDetails(native:DocumentPart,opening:any,headers:(F
 }
 /** Create editable Word sections only at the observed whole-rubric/row
  * boundaries. The saved data is not rewritten, and no screenshot owns text. */
-function projectMeasuredCvMargins(part:DocumentPart,flow:CvMeasuredFlow,preserveSidebarContinuationBase=false){
+function projectMeasuredCvMargins(part:DocumentPart,flow:CvMeasuredFlow,preserveSidebarContinuationBase=false,reorderMeasuredRubrics=false){
   if(!flow.length||!flow.every(p=>p.main))return false;
   const fail=()=>{throw Error("Die gewählten Folgeseitenränder lassen sich bei dieser Rubrik nicht sicher in Word abbilden. Nutze PDF oder wähle einen kleineren Abstand.");};
   const n=flow.length,normalized=(s:string)=>s.replace(/\s+/g," ").trim();
@@ -1187,6 +1187,13 @@ function projectMeasuredCvMargins(part:DocumentPart,flow:CvMeasuredFlow,preserve
         const children=block.blocks.filter((_,j)=>observed[j].page===i);
         if(children.length)out[i].push({...block,id:i===appearances[0].i?block.id:block.id+".margin."+i,heading:i===appearances[0].i?block.heading:undefined,startPage:1,blocks:children});
       }
+    }
+    if(reorderMeasuredRubrics)for(const [i,blocks] of out.entries()){
+      const order=flow[i][story]?.rubrics.map(r=>r.key)??[];
+      const rank=(b:DocBlock)=>b.kind==="section"?order.indexOf(b.id.replace(/^cv\.section\./,"").replace(/\.margin\.\d+$/,"")):-1;
+      const positions=blocks.map((b,index)=>({b,index})).filter(({b})=>rank(b)>=0);
+      const sorted=positions.map(({b})=>b).sort((a,b)=>rank(a)-rank(b));
+      positions.forEach(({index},j)=>blocks[index]=sorted[j]);
     }
     return out;
   };
@@ -1640,8 +1647,11 @@ function prepareMeasuredPersonFlow(part:DocumentPart,flow:CvMeasuredFlow,private
     story=wrapped?.rows[0]?.cells[0]??cell;
     if(table.bodyBoundaryLeadByCellMm){table.bodyBoundaryLeadByCellMm[side]=0;table.bodyBoundaryLeadByCellMm[2-side]=0;}
   }
+  const witnessOrder=flow[i].main?.rubrics.map(r=>r.key)??[],personIndex=witnessOrder.indexOf("person");
+  const after=personIndex>=0?witnessOrder.slice(personIndex+1).map(key=>story.findIndex(b=>b.kind==="section"&&b.id==="cv.section."+key)).find(index=>index>=0):undefined;
+  const before=personIndex>0?[...witnessOrder.slice(0,personIndex)].reverse().map(key=>story.findIndex(b=>b.kind==="section"&&b.id==="cv.section."+key)).find(index=>index>=0):undefined;
   const first=story.findIndex(b=>b.kind==="section");
-  story.splice(first<0?story.length:first,0,section);
+  story.splice(personIndex>0?(after??(before===undefined?story.length:before+1)):(first<0?story.length:first),0,section);
   return true;
 }
 
@@ -2687,8 +2697,9 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   const originalHalfLayouts=Object.entries((project.cv as any)?.data?.sectionLayouts??{}).filter(([key,v]:any)=>key!=="person"&&v?.width==="half"&&v.positioning!=="free");
   const originalFreeLayouts=Object.entries((project.cv as any)?.data?.sectionLayouts??{}).filter(([key,v]:any)=>key!=="person"&&v?.positioning==="free");
   const originalPersonFree=(project.cv as any)?.data?.sectionLayouts?.person?.positioning==="free"&&standaloneSidebarFree((project.cv as any)?.design?.template,"person");
-  const originalPersonLayout=(project.cv as any)?.data?.sectionLayouts?.person;
-  const originalPersonFlow=originalPersonLayout?.positioning==="flow"&&(originalPersonLayout.page===2||originalPersonLayout.width==="half");
+  const originalPersonLayout={page:1,width:"full",positioning:"flow",packing:"rows",...(project.cv as any)?.data?.sectionLayouts?.person};
+  const originalPersonReordered=((project.cv as any)?.data?.sectionOrder?.[0]??"person")!=="person";
+  const originalPersonFlow=originalPersonLayout?.positioning==="flow"&&(originalPersonLayout.page===2||originalPersonLayout.width==="half"||originalPersonReordered);
 
   // A relocated Classic personal composite leaves exactly the same reading
   // story whether or not it has a portrait. The older no-photo native
@@ -6479,7 +6490,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   if(personFlowPrepared&&model.cv.layout.mode==="classic"&&contactHeaderWitness?.cvFlow?.length&&(legacyVariant||contactHeaderWitness.cvFlow.some(p=>p.main?.rubrics.some(r=>r.key==="person"&&r.half)))){
     footerMeasured=projectMeasuredHalfRows(model.cv,contactHeaderWitness.cvFlow,new Set(["person",...originalHalfLayouts.map(([key])=>key)]),String((project.cv as any).design?.template),new Set(originalFreeLayouts.map(([key])=>key)),legacyVariant,contactHeaderWitness.cvRubricRules,contactHeaderWitness.cvPhoto)||footerMeasured;
   }else if(personFlowPrepared&&contactHeaderWitness?.cvFlow?.length){
-    footerMeasured=projectMeasuredCvMargins(model.cv,contactHeaderWitness.cvFlow)||footerMeasured;
+    footerMeasured=projectMeasuredCvMargins(model.cv,contactHeaderWitness.cvFlow,false,originalPersonReordered)||footerMeasured;
   }else if(legacyVariant&&["minimal","timeline","editorial"].includes(legacyVariant)&&(!part||part==="cv")&&contactHeaderWitness?.cvFlow?.length){
     footerMeasured=projectMeasuredHalfRows(model.cv,contactHeaderWitness.cvFlow,new Set(originalHalfLayouts.map(([key])=>key)),String((project.cv as any).design?.template),new Set(originalFreeLayouts.map(([key])=>key)),legacyVariant,contactHeaderWitness.cvRubricRules,contactHeaderWitness.cvPhoto)||footerMeasured;
   }else if(halfMeasured&&contactHeaderWitness?.cvFlow?.length)
@@ -6546,7 +6557,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     }
   }
   const customSidebar=hasCustomSidebarLayout(project)||!!personFlowPrepared||measuredSidebarHalf||!!measuredSidebarFree||!!measuredPersonFree||!!(authored?.template&&model.cv.layout.mode==="sidebar");
-  if(customSidebar&&(explicitRule==null||measuredSidebarHalf)&&(!part||part==="cv")&&contactHeaderWitness?.cvFlow?.length)projectMeasuredCustomSidebar(model.cv,contactHeaderWitness.cvFlow,explicitRule!=null,["aurora","citrus","sonne","freundlich","edelDark","edel","welle","pastell","klassisch","monoLuxe","terracotta","colorful","studio3","cove","prism","ledger","horizon","orbit","diagonal","sunrise","gallery","forestFlow","warm2","verlauf2","verlauf3","ribbon","studio2","neon","verlauf","blockig","studio"].includes(authored?.template??"")||authored?.template==="brief"&&originalHalfLayouts.some(([,v]:any)=>v?.packing==="masonry")||["brief","edge","glow","violetPulse"].includes(authored?.template??"")&&((project.cv as any)?.design?.sidebarPct??.3)>=.45,!!authored?.portableCard,["klassisch","studio3","gallery","studio2","ribbon"].includes(authored?.template??""),["freundlich","edelDark","edel","welle","pastell","klassisch","monoLuxe","terracotta","colorful","studio3","cove","prism","ledger","horizon","orbit","diagonal","sunrise","gallery","forestFlow","warm2","verlauf2","verlauf3","ribbon","studio2","neon","verlauf","blockig","studio"].includes(authored?.template??""),authored?.template==="monoLuxe",["cove","prism","ledger","horizon","orbit","diagonal","sunrise","gallery","forestFlow","warm2","verlauf2","verlauf3","ribbon","studio2","neon","verlauf","blockig","studio"].includes(authored?.template??""),authored?.template==="ledger",authored?.template==="ribbon",authored?.template==="studio2",["cove","ledger"].includes(authored?.template??"")?.8:["blockig", "colorful", "diagonal", "forestFlow", "freundlich", "gallery", "horizon", "klassisch", "monoLuxe", "neon", "orbit", "prism", "studio", "studio2", "sunrise", "verlauf", "verlauf2", "verlauf3", "warm2"].includes(authored?.template??"")?.6:0,["neon","studio2"].includes(authored?.template??""),!!authored?.template&&Math.abs(((project.cv as any)?.design?.sidebarPct??.3)-.3)>.0001);
+  if(customSidebar&&(explicitRule==null||measuredSidebarHalf)&&(!part||part==="cv")&&contactHeaderWitness?.cvFlow?.length)projectMeasuredCustomSidebar(model.cv,contactHeaderWitness.cvFlow,explicitRule!=null,originalPersonReordered&&personFlowPrepared&&(project.cv as any).design?.template==="modern"||["aurora","citrus","sonne","freundlich","edelDark","edel","welle","pastell","klassisch","monoLuxe","terracotta","colorful","studio3","cove","prism","ledger","horizon","orbit","diagonal","sunrise","gallery","forestFlow","warm2","verlauf2","verlauf3","ribbon","studio2","neon","verlauf","blockig","studio"].includes(authored?.template??"")||authored?.template==="brief"&&originalHalfLayouts.some(([,v]:any)=>v?.packing==="masonry")||["brief","edge","glow","violetPulse"].includes(authored?.template??"")&&((project.cv as any)?.design?.sidebarPct??.3)>=.45,!!authored?.portableCard,["klassisch","studio3","gallery","studio2","ribbon"].includes(authored?.template??""),["freundlich","edelDark","edel","welle","pastell","klassisch","monoLuxe","terracotta","colorful","studio3","cove","prism","ledger","horizon","orbit","diagonal","sunrise","gallery","forestFlow","warm2","verlauf2","verlauf3","ribbon","studio2","neon","verlauf","blockig","studio"].includes(authored?.template??""),authored?.template==="monoLuxe",["cove","prism","ledger","horizon","orbit","diagonal","sunrise","gallery","forestFlow","warm2","verlauf2","verlauf3","ribbon","studio2","neon","verlauf","blockig","studio"].includes(authored?.template??""),authored?.template==="ledger",authored?.template==="ribbon",authored?.template==="studio2",["cove","ledger"].includes(authored?.template??"")?.8:["blockig", "colorful", "diagonal", "forestFlow", "freundlich", "gallery", "horizon", "klassisch", "monoLuxe", "neon", "orbit", "prism", "studio", "studio2", "sunrise", "verlauf", "verlauf2", "verlauf3", "warm2"].includes(authored?.template??"")?.6:0,["neon","studio2"].includes(authored?.template??""),!!authored?.template&&Math.abs(((project.cv as any)?.design?.sidebarPct??.3)-.3)>.0001);
   // A separated, page-owned free rubric leaves the first story with native
   // date-row boundary paragraphs. The browser story retains its full lead
   // and pitch; restore those on the editable native flow, not the free frame.
@@ -6926,6 +6937,45 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     // The native personal table already owns the opening row clearance.
     // The stock full-width name/contact profile must not add it again.
     if(following?.kind==="section"&&following.heading)following.heading.beforeMm=0;
+  }
+  if(personFlowPrepared&&originalPersonReordered&&model.cv.layout.mode==="sidebar"&&(project.cv as any).design?.template==="modern"&&contactHeaderWitness?.cvFlow?.length){
+    const flow=contactHeaderWitness.cvFlow;
+    for(const [i,page] of flow.entries()){
+      if(i===0||!page.main?.rubrics.some(r=>r.key==="person"))continue;
+      const first=page.main.rubrics[0];
+      if(!first||first.key==="person")continue;
+      const table=model.cv.blocks.find(b=>b.kind==="table"&&b.id==="cv.sidebar.margin."+i);
+      if(table?.kind!=="table")continue;
+      const lane=model.cv.layout.side==="right"?0:2;
+      const heading=walkBlocks(table.rows[0].cells[lane]).find((b):b is Paragraph=>b.kind==="paragraph"&&b.id==="cv.section."+first.key+".heading");
+      const measured=page.mainFields?.find(f=>f.id===heading?.id);
+      if(heading&&measured)heading.beforeMm=Math.max(0,measured.y-page.main.top);
+    }
+  }
+  // Relocating the complete masthead removes its opening
+  // portrait clearance. The measured legacy rubric lead already represents
+  // the new first rubric; retaining the old 7 mm spacer double-counts it
+  // and can move the last editable section to a spurious third CV page.
+  if(personFlowPrepared&&originalPersonReordered&&String((project.cv as any)?.design?.template)==="modern"&&model.cv.layout.mode==="classic"&&
+    contactHeaderWitness?.cvFlow?.[0]?.main?.rubrics[0]?.key!=="person"&&!contactHeaderWitness?.cvFlow?.[0]?.identity){
+    model.cv.blocks=model.cv.blocks.filter(b=>b.id!=="cv.modern.contact.portrait-clearance");
+  }
+  // The original masthead reserve is obsolete when an ordinary Classic
+  // personal block is deliberately placed below another rubric. The first
+  // heading's actual A4 witness now owns the clearance, not the old portrait.
+  if(personFlowPrepared&&originalPersonReordered&&!legacyVariant&&model.cv.layout.mode==="classic"&&contactHeaderWitness?.cvFlow?.[0]&&!contactHeaderWitness.cvFlow[0].identity){
+    const opening=contactHeaderWitness.cvFlow[0],first=opening.main?.rubrics[0];
+    if(first&&first.key!=="person"){
+      const h=walkBlocks(model.cv.blocks).find((b):b is Paragraph=>b.kind==="paragraph"&&b.id==="cv.section."+first.key+".heading");
+      const measured=opening.mainFields?.find(f=>f.id===h?.id);
+      // Classic witness exposes section box/heading offset even when the
+      // plain first-page field list is not required by another operation.
+      if(h){
+        model.cv.blocks=model.cv.blocks.filter(b=>b.kind!=="spacer"||!["cv.firstPageLead","cv.modern.contact.portrait-clearance"].includes(b.id)&&!b.id.endsWith(".opening-clearance"));
+        const lead=measured?.y??first.y+(first.headingLead??0);
+        h.beforeMm=Math.max(0,lead-model.cv.page.margins.top+.25);
+      }
+    }
   }
   // Template-specific calibration must never overwrite an explicit field toggle.
   const fieldStyles=explicitFieldStyles;
@@ -7458,7 +7508,7 @@ export function modernAuthoredCv(project: Parameters<typeof modernSidebarProbeSn
     personFree:standaloneSidebarFree(template,"person")&&person.positioning==="free"?{...person,personalInfoAligned:design.personalInfoAligned!==false,
       photoSide:position,contactPairs:[[bodyPerson.adresse,bodyPerson.plzOrt],[bodyPerson.telefon,bodyPerson.email]],
       birthWithContact:true}:undefined,
-    personFlow:custom&&person.positioning==="flow"?{...person,personalInfoAligned:design.personalInfoAligned!==false,photoSide:position,contactPairs:[[bodyPerson.adresse,bodyPerson.plzOrt],[bodyPerson.telefon,bodyPerson.email]],birthWithContact:true}:undefined,
+    personFlow:custom&&person.positioning==="flow"?{...person,precedingKeys:cvSectionOrder(cv.data).slice(0,cvSectionOrder(cv.data).indexOf("person")),personalInfoAligned:design.personalInfoAligned!==false,photoSide:position,contactPairs:[[bodyPerson.adresse,bodyPerson.plzOrt],[bodyPerson.telefon,bodyPerson.email]],birthWithContact:true}:undefined,
     placements, palette, explicitPaper:design.paperColor, documentColors:{ink:design.colors.cvInk,muted:design.colors.cvMuted,heading:design.colors.cvHeading},railColors, tint, fullRail:frame.id === "column",
     headingStyle:template==="terracotta"?{...dossierThemeFor(template).headingStyle,uppercase:false,trackingEm:.015,weight:700,lineHeight:1.1}:template==="gallery"?{...dossierThemeFor(template).headingStyle,uppercase:false,trackingEm:.035}:dossierThemeFor(template).headingStyle,
     explicitHeadingRule:design.headingRule, headingRule:design.headingRule==="short"?"full":design.headingRule,
@@ -8111,7 +8161,7 @@ function legacyClassicFlowSupported(cv:SavedCv,state?:PortableCvState) {
   // IDs/placements unchanged; do not pass off an unsupported layout as Classic.
   return templateSupported("cv",cv.design.template) &&
     ["minimal","timeline","editorial"].includes(state?.layout??"") &&
-    cvSectionOrder(cv.data)[0]==="person" && cvSectionOrder(cv.data).every(key=>{
+    cvSectionOrder(cv.data).every(key=>{
       const sec=cvSectionLayout(cv.data,key);
       if(key==="person")return (sec.positioning==="free"||sec.positioning==="flow")&&[1,2].includes(sec.page)&&["full","half"].includes(sec.width);
       return (sec.positioning==="flow"||sec.positioning==="free"&&standaloneSidebarFree(cv.design.template,key))&&["full","half"].includes(sec.width)&&["rows","masonry"].includes(sec.packing);
@@ -8562,7 +8612,7 @@ export function supportedAuthoredCv(project: Parameters<typeof modernSidebarProb
     mainText:cvBox(0),continuationGeometry:{mainText:cvBox(1)},personFree:cvSectionLayout(cv.data,"person").positioning==="free"?cvSectionLayout(cv.data,"person"):undefined,
     // Main’s free identity uses its physical page content bounds rather than the decorative Classic story inset.
     personFreeBounds:cvSectionLayout(cv.data,"person").positioning==="free"?[0,1].map(i=>cvContentBox(cvFrameFor(template),i,"classic",cv.design.sidebarPct,chrome,margins)):undefined,
-    personFlow:cvSectionLayout(cv.data,"person").positioning==="flow"&&(cvSectionLayout(cv.data,"person").page!==1||cvSectionLayout(cv.data,"person").width!=="full")?cvSectionLayout(cv.data,"person"):undefined,
+    personFlow:cvSectionLayout(cv.data,"person").positioning==="flow"&&(cvSectionLayout(cv.data,"person").page!==1||cvSectionLayout(cv.data,"person").width!=="full"||cvSectionOrder(cv.data)[0]!=="person")?{...cvSectionLayout(cv.data,"person"),precedingKeys:cvSectionOrder(cv.data).slice(0,cvSectionOrder(cv.data).indexOf("person"))}:undefined,
     chromePages:[chromePage(0),chromePage(1)],
     bodyContact:[body.adresse,body.plzOrt,body.telefon,body.email].map(v=>v.trim()).filter(Boolean),
     personalInfo:cvPersonalInfoLines(p,design),contactVisible:!cv.data.hidden?.kontakt,

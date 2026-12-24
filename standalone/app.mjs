@@ -9,7 +9,7 @@ import {openDossierStore,newDossierId,photoForNewDossier} from "./local-dossiers
 import {createLetterEditor} from "./letter-editor.mjs";
 import {letterAttachments,editLetterAttachments,attachmentDisplay,attachmentListStyle,letterAttachmentIds} from "./letter-attachments.mjs";
 import {coverTransferSource,transferToCover} from "./cover-transfer.mjs";
-import {cvRubrics,editCvRubric,sortExperienceNewestFirst} from "./cv-rubrics.mjs";
+import {cvRubrics,editCvRubric,sortExperienceNewestFirst,rubricOrder,arrangeCvRubric} from "./cv-rubrics.mjs";
 import {connectEditorView} from "./editor-view.mjs";
 import {connectHomeStack} from "./home-stack.mjs";
 import {templateSupported,standaloneClassicCv,standaloneSidebarMasonry,standaloneSidebarFree} from "./template-support.mjs";
@@ -1598,6 +1598,59 @@ function drawCvLayoutPicker(host,module){
     });
   }
 }
+function drawCvRubricOverview(panel,module){
+  const card=designCard(panel,"Rubriken anordnen","cv-rubric-overview");
+  card.parentElement.open=false;
+  const help=document.createElement("p");help.textContent="Ziehe ganze Rubriken in die gewünschte Reihenfolge oder verschiebe sie auf die andere Seite.";card.append(help);
+  const error=document.createElement("p");error.hidden=true;error.setAttribute("role","alert");card.append(error);
+  const lists=document.createElement("div");lists.className="cv-rubric-overview-lists";card.append(lists);
+  async function commit(key,action,focus){
+    try{
+      const next=key==="create"?editCvRubric(project,"",action):arrangeCvRubric(project,key,action);
+      if(next===project)return;
+      if(!module.supportedAuthoredCv(next))throw Error("Die gewählte Rubrikanordnung wird von diesem Aufbau noch nicht unterstützt. Dein Lebenslauf bleibt unverändert.");
+      const old=currentFormState("cv");
+      saveLocal(next,"Rubrikenanordnung im Browser gespeichert.",{historyReason:"Vor Rubrikenanordnung"});
+      await restoreFormAfterReplacement("cv",old);
+      const target=document.querySelector("[data-cv-overview-key="+CSS.escape(key)+"]");
+      (target?.querySelector(focus??"button")??target?.querySelector("[data-overview-drag]")??document.querySelector("#cv-overview-add"))?.focus({preventScroll:true});
+    }catch(e){error.hidden=false;error.textContent=e.message;}
+  }
+  const order=rubricOrder(project.cv.data,{virtualFamily:true});
+  const names=Object.fromEntries(cvRubrics(project).map(r=>[r.key,r.title]));names.person="Persönliche Angaben";
+  card.setHint(String(order.length));
+  const pageOf=key=>project.cv.data.sectionLayouts?.[key]?.page===2?2:1;
+  const drop=(key,target)=>{if(!order.includes(key))return;const page=Number(target.closest("[data-cv-overview-page]").dataset.cvOverviewPage),before=target.dataset.cvOverviewKey??null;void commit(key,{page,before},"[data-overview-drag]");};
+  for(const page of [1,2]){
+    const list=document.createElement("div");list.className="cv-overview-page";list.dataset.cvOverviewPage=String(page);
+    const title=document.createElement("strong");title.textContent="Seite "+page;list.append(title);
+    const keys=order.filter(k=>pageOf(k)===page);
+    list.addEventListener("dragover",event=>{if(event.dataTransfer.types.includes("application/x-cv-overview"))event.preventDefault();});
+    list.addEventListener("drop",event=>{const key=event.dataTransfer.getData("application/x-cv-overview");if(!order.includes(key))return;event.preventDefault();drop(key,list);});
+    for(const [index,key] of keys.entries()){
+      const row=document.createElement("div");row.className="cv-overview-row";row.dataset.cvOverviewKey=key;
+      const grip=document.createElement("button");grip.type="button";grip.textContent="⋮⋮";grip.draggable=true;grip.dataset.overviewDrag="";grip.setAttribute("aria-label",names[key]+" ziehen");
+      grip.addEventListener("dragstart",e=>{e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("application/x-cv-overview",key);});
+      touchReorder(grip,"[data-cv-overview-key],[data-cv-overview-page]",target=>drop(key,target));
+      row.addEventListener("dragover",e=>{if(e.dataTransfer.types.includes("application/x-cv-overview"))e.preventDefault();});
+      row.addEventListener("drop",e=>{const from=e.dataTransfer.getData("application/x-cv-overview");if(!order.includes(from))return;e.preventDefault();e.stopPropagation();drop(from,row);});
+      const name=document.createElement("span");name.className="cv-overview-name";name.textContent=names[key]??key;name.title=name.textContent;
+      row.append(grip,name);
+      for(const [direction,caption,label,disabled] of [[-1,"↑","nach oben",index===0],[1,"↓","nach unten",index===keys.length-1]]){
+        const b=document.createElement("button");b.type="button";b.textContent=caption;b.setAttribute("aria-label",names[key]+" "+label);b.disabled=disabled;b.dataset.overviewDirection=String(direction);
+        b.addEventListener("click",()=>void commit(key,{direction},'[data-overview-direction="'+direction+'"]:not(:disabled)'));row.append(b);
+      }
+      const select=document.createElement("select");select.setAttribute("aria-label",names[key]+" Seite");select.dataset.overviewPageSelect="";
+      for(const n of [1,2]){const opt=document.createElement("option");opt.value=String(n);opt.textContent=String(n);select.append(opt);}select.value=String(page);
+      select.addEventListener("change",()=>void commit(key,{page:Number(select.value)},"[data-overview-page-select]"));row.append(select);list.append(row);
+    }
+    if(!keys.length){const empty=document.createElement("small");empty.className="cv-overview-empty";empty.textContent="Rubrik hier ablegen";list.append(empty);}
+    lists.append(list);
+  }
+  const add=document.createElement("select");add.id="cv-overview-add";add.setAttribute("aria-label","Rubrik hinzufügen");
+  for(const [key,label] of [["","+ Rubrik hinzufügen …"],["digitale-kenntnisse","Digitale Kenntnisse"],["eigene-rubrik","Eigene Rubrik"]]){const opt=document.createElement("option");opt.value=key;opt.textContent=label;if(!key)opt.disabled=true;add.append(opt);}add.value="";
+  add.addEventListener("change",()=>void commit("create",{type:"create",value:add.value}));card.append(add);
+}
 function drawCvDesign(panel,restoreTemplateFocus=false) {
   const restoreScroll=captureDesignScroll(panel);
   panel.replaceChildren();
@@ -1639,6 +1692,7 @@ function drawCvDesign(panel,restoreTemplateFocus=false) {
     drawCvDetailedTypography(panel,module,drawCvDesign);
     drawDossierChrome(panel,"cv",module);
     drawPageMargins(panel,"cv",module);
+    drawCvRubricOverview(panel,module);
     restoreScroll();
   }).catch(()=>{templates.textContent="Vorlagen konnten nicht geladen werden.";});
   const layout=designCard(panel,"Layout","cv-layout-options");
