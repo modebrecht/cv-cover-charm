@@ -1326,7 +1326,7 @@ function drawTypography(panel,part,module,redraw) {
   const patch=values=>{
     const current=project[part];
     saveLocal({...project,[part]:part==="cover"?{...current,...values}:{...current,design:{...current.design,...values}}},"Änderung im Browser gespeichert.");
-    refreshPreview();syncHint();
+    refreshPreview();syncHint();if(part==="cover"&&freeSelections.cover)document.querySelector("#cover-element-tools")?.refresh?.();
   };
   const select=document.createElement("select");select.id=part+"-design-font";
   const fontValue=part==="letter"?(obj.template==="brief"?obj.font:obj.fontOverride):obj.font;
@@ -2272,7 +2272,8 @@ function renderFillCopyButton(scope){
 function drawFreeElementTools(panel,scope,module){
   const root=designCard(panel,"Eigene Elemente",scope+"-element-tools");
   root.parentElement.open=!!freeSelections[scope];
-  mountFreeElementInspector(root,{scope,getState:()=>{const state=module.standaloneElementSettings(project,scope);return state?{...state,pageCount:preview.querySelectorAll('[data-document="'+scope+'"]').length}:null;},
+  mountFreeElementInspector(root,{scope,getState:()=>{const state=module.standaloneElementSettings(project,scope);return state?{...state,pageCount:preview.querySelectorAll('[data-document="'+scope+'"]').length,
+      ...(scope==="cover"?{renderedTextSizes:Object.fromEntries((lastCoverModel?.blocks??[]).filter(b=>b.kind==="text").map(b=>[b.id,b.size]))}:{})}:null;},
     getSelected:()=>freeSelections[scope],choose:id=>chooseFreeElement(scope,id),action:a=>void editFreeElement(scope,a),
     draw:()=>{chooseFreeElement(scope,null);editorView.beginFreeDrawing?.(scope);},
     readImage:async(file,id)=>{const revision=loadRevision,task=readLocalPhoto(file);pendingPhotoReads.add(task);try{const value=await task;return revision===loadRevision&&project?.[scope]?value:null;}finally{pendingPhotoReads.delete(task);}},

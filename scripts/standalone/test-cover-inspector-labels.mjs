@@ -27,7 +27,7 @@ try{
  await choose("kontaktTitel");await set("tracking",.6);await waitForPersisted(p,v=>v.cover.layout.modern.kontaktTitel.tracking===.6);
  await set("tracking",.15);await waitForPersisted(p,v=>v.cover.layout.modern.kontaktTitel.tracking===.15);
  await p.reload();await p.locator("#cover-tab-design").click();await choose("kontaktTitel");assert.equal(await el("stock-label").inputValue(),"Direktkontakt");
- assert.equal(await el("tracking").getAttribute("max"),"0.6");assert.equal(await el("size").getAttribute("max"),"72");
+ assert.equal(await el("tracking").getAttribute("max"),"0.6");assert.ok(Math.abs(Number(await el("size").getAttribute("max"))/Number(await el("size").getAttribute("data-size-factor"))-72)<.01);
  await mkdir(out,{recursive:true});
  for(const fmt of ["pdf","docx"]){
   await p.locator("#editor-download").click();await p.locator("#export-part").click();await p.locator('[data-export-format="'+fmt+'"]').click();

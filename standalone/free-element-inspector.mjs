@@ -94,11 +94,16 @@ export function mountFreeElementInspector(root,{scope,getState,getSelected,choos
    if(block.kind==="text"){
     const text=node("textarea");text.rows=3;text.value=field.text;label(content,"text","Text",text);text.addEventListener("change",()=>patch({}, {text:text.value}));
    }
-   if(block.kind==="image"){
+   if(block.kind==="image"||scope==="cover"&&block.kind==="text"){
     if(field.src){const img=node("img","free-image-thumb");img.src=field.src;img.alt="Bildvorschau";content.append(img);}
     const b=node("button","",field.src?"Bild ersetzen":"Bild auswählen");b.type="button";const picker=node("input");picker.type="file";picker.id=part+"image-file";picker.accept="image/jpeg,image/png,image/webp";picker.hidden=true;
     b.addEventListener("click",()=>picker.click());picker.addEventListener("change",async()=>{const f=picker.files?.[0];picker.value="";if(!f)return;try{const src=await readImage(f,block.id);if(src&&getState()?.fields.some(x=>x.id===block.id))action({type:"patch",id:block.id,field:{src}});}catch(e){announce(e.message+" Das bisherige Bild bleibt erhalten.");}});
-    content.append(b,picker);if(field.src){const clear=node("button","design-reset","Bild leeren");clear.type="button";clear.addEventListener("click",()=>patch({}, {src:null}));content.append(clear);}
+    content.append(b,picker);if(scope==="cover"&&block.kind==="text"){
+     content.append(node("small","muted","Das Bild liegt hinter dem Text. Ohne Text bleibt nur das Bild sichtbar."));
+     if(field.src){number(content,"ratio","Bildhöhe (Verhältnis zur Breite)",s.ratio??.6,.1,2,.05);
+     number(content,"imgZoom","Bildzoom",s.imgZoom??1,1,3,.05);number(content,"imgX","Ausschnitt horizontal (%)",s.imgX??50,0,100,1);number(content,"imgY","Ausschnitt vertikal (%)",s.imgY??50,0,100,1);}
+    }
+    if(field.src){const clear=node("button","design-reset","Bild leeren");clear.type="button";clear.addEventListener("click",()=>patch({}, {src:null}));content.append(clear);}
    }
   }
   if(scope==="cover"&&!field&&Object.hasOwn(state.coverLabels??{},block.id)){
@@ -110,17 +115,29 @@ export function mountFreeElementInspector(root,{scope,getState,getSelected,choos
    reset.addEventListener("click",()=>action({type:"cover-label",id:block.id,value:""}));content.append(reset);
   }
   const geometry=group("Position und Grösse");
-  const shape=block.shape,ratio=s.ratio??1,locked=s.lockRatio??(block.kind==="image"||shape==="circle");
+  const shape=block.shape,hasTextImage=scope==="cover"&&block.kind==="text"&&!!field?.src,ratio=s.ratio??(hasTextImage?.6:1),locked=s.lockRatio??(block.kind==="image"||shape==="circle");
   number(geometry,"x","Von links (mm)",s.x,0,210,.5);number(geometry,"y","Von oben (mm)",block.resolvedY??s.y,0,297,.5,v=>patch({y:v,follows:null,above:null,anchorBottom:false}));
-  number(geometry,"w","Breite (mm)",s.w,block.kind==="text"?(scope==="cover"?5:10):1,210,.5,v=>patch({w:v,...(block.kind!=="text"&&!locked&&shape!=="line"?{ratio:s.w*ratio/v}:{})}));
-  if(shape!=="line"&&block.kind!=="text")number(geometry,"height","Höhe (mm)",s.w*ratio,1,297,.5,v=>patch(locked?{w:v/ratio}:{ratio:v/s.w}));
+  number(geometry,"w","Breite (mm)",s.w,block.kind==="text"?(scope==="cover"?5:10):1,210,.5,v=>patch({w:v,...((block.kind!=="text"||hasTextImage)&&!locked&&shape!=="line"?{ratio:s.w*ratio/v}:{})}));
+  if(shape!=="line"&&(block.kind!=="text"||hasTextImage))number(geometry,"height","Höhe (mm)",s.w*ratio,1,297,.5,v=>patch(locked?{w:v/ratio}:{ratio:v/s.w}));
   if(block.kind==="text")number(geometry,"h","Mindesthöhe (mm)",s.h??0,0,297,.5);
-  if(block.kind!=="text"&&shape!=="line")toggle(geometry,"lockRatio","Proportionen sperren",locked);
+  if((block.kind!=="text"||hasTextImage)&&shape!=="line")toggle(geometry,"lockRatio","Proportionen sperren",locked);
   if(scope!=="cover")number(geometry,"page","Seite",block.page,1,Math.max(block.page,state.pageCount??1),1,v=>patch({}, {page:Math.round(v)}));
   if(block.kind==="text"){
    const text=group("Schrift und Text");
    select(text,"font","Schriftart",s.font,fontChoices);
-   number(text,"size","Schriftgrösse (pt)",s.size,5,scope==="cover"?72:60,.5);
+   if(scope==="cover"){
+    const actual=state.renderedTextSizes?.[block.id],standard=block.standardTextSize;
+    const factor=Number.isFinite(actual)&&Number.isFinite(standard)&&standard>0?actual/standard:1;
+    const effective=s.size*factor,change=v=>patch({size:v/factor});
+    const control=number(text,"size","Schriftgrösse (pt)",effective,5*factor,72*factor,.5,change);
+    control.dataset.baseSize=String(s.size);control.dataset.sizeFactor=String(factor);
+    const buttons=node("div","free-gradient-presets");buttons.setAttribute("role","group");buttons.setAttribute("aria-label","Schriftgrösse anpassen");
+    for(const [delta,caption,aria] of [[-1,"A−","Kleiner"],[1,"A+","Grösser"]]){
+     const b=node("button","free-toggle",caption);b.type="button";b.setAttribute("aria-label",aria);b.addEventListener("click",()=>change(Math.max(5*factor,Math.min(72*factor,Math.round((effective+delta)*2)/2))));buttons.append(b);
+    }
+    text.append(buttons);
+    if(Number.isFinite(actual)){const hint=node("small","muted","Auf dem Blatt: "+(Math.round(actual*10)/10)+" pt");hint.id=part+"actual-size";text.append(hint);}
+   }else number(text,"size","Schriftgrösse (pt)",s.size,5,60,.5);
    toggle(text,"bold","Fett",s.weight>=600,v=>patch({weight:v?700:400}));toggle(text,"italic","Kursiv",s.italic);toggle(text,"underline","Unterstrichen",s.underline);toggle(text,"uppercase","Grossbuchstaben",s.uppercase);
    select(text,"align","Ausrichtung",s.align,[["left","Linksbündig"],["center","Zentriert"],["right","Rechtsbündig"],["justify","Blocksatz"]]);
    select(text,"list","Aufzählung",s.list,[["none","Ohne"],["bullet","•"],["dash","–"],["number","1."]]);
@@ -135,9 +152,18 @@ export function mountFreeElementInspector(root,{scope,getState,getSelected,choos
    if(shape!=="line"){color(style,"gradFrom","Verlauf Startfarbe",s.gradFrom,true);if(s.gradFrom){color(style,"gradTo","Endfarbe",s.gradTo??s.gradFrom);number(style,"gradStart","Startpunkt (%)",s.gradStart??0,0,100);number(style,"gradEnd","Endpunkt (%)",s.gradEnd??100,0,100);number(style,"gradAngle","Richtung (°)",s.gradAngle??135,0,360,5);const presets=node("div","free-gradient-presets");presets.setAttribute("role","group");presets.setAttribute("aria-label","Voreingestellte Verlaufsrichtung");for(const [angle,icon] of [[0,"↑"],[90,"→"],[135,"↘"],[180,"↓"],[225,"↙"]]){const b=node("button","free-toggle",icon);b.type="button";b.setAttribute("aria-label",angle+"°");b.setAttribute("aria-pressed",String((s.gradAngle??135)===angle));b.addEventListener("click",()=>patch({gradAngle:angle}));presets.append(b);}style.append(presets);}}
   }
   if(block.kind==="image"||block.kind==="photo"||block.kind==="text"){
-   const frame=group("Rahmen");number(frame,"borderWidth","Rahmenstärke (mm)",s.borderWidth??0,0,scope==="cover"?6:5,.1);color(frame,"borderColor","Rahmenfarbe",s.borderColor??s.color);
+   const frame=group("Rahmen");
+   if(scope==="cover"&&["photo","image"].includes(block.kind)){
+    const form=node("div","photo-style-options");form.setAttribute("role","group");form.setAttribute("aria-label","Fotoform");
+    for(const {id,label} of state.photoShapes??[]){const b=node("button","free-toggle",label);b.type="button";b.id=part+"photo-shape-"+id;b.setAttribute("aria-pressed",String(block.photoShape===id));b.addEventListener("click",()=>action({type:"photo-shape",id:block.id,shape:id}));form.append(b);}frame.append(form);
+    const borderOptions=node("div","photo-style-options");borderOptions.setAttribute("role","group");borderOptions.setAttribute("aria-label","Fotorahmen");
+    for(const [value,label] of [[0,"Ohne"],[.3,"Mit"]]){const b=node("button","free-toggle",label);b.type="button";b.setAttribute("aria-pressed",String(value===0?!(s.borderWidth??0):!!s.borderWidth));b.addEventListener("click",()=>patch({borderWidth:value===0?0:s.borderWidth||.3}));borderOptions.append(b);}frame.append(borderOptions);
+   }
+   number(frame,"borderWidth","Rahmenstärke (mm)",s.borderWidth??0,0,scope==="cover"?6:5,.1);color(frame,"borderColor","Rahmenfarbe",s.borderColor??s.color);
    number(frame,["image","photo"].includes(block.kind)?"radius":"boxRadius","Eckenradius",["image","photo"].includes(block.kind)?s.radius??0:s.boxRadius??0,0,["image","photo"].includes(block.kind)?999:40,.5);
-   if(["image","photo"].includes(block.kind)){number(frame,"imgZoom","Zoom",s.imgZoom??1,1,3,.05);number(frame,"imgX","Ausschnitt horizontal (%)",s.imgX??50,0,100,1);number(frame,"imgY","Ausschnitt vertikal (%)",s.imgY??50,0,100,1);}
+   if(["image","photo"].includes(block.kind)){number(frame,"imgZoom","Zoom",s.imgZoom??1,1,3,.05);number(frame,"imgX","Ausschnitt horizontal (%)",s.imgX??50,0,100,1);number(frame,"imgY","Ausschnitt vertikal (%)",s.imgY??50,0,100,1);if(scope==="cover"){
+     const reset=node("button","design-reset","Ausschnitt zurücksetzen");reset.type="button";reset.addEventListener("click",()=>patch({imgZoom:1,imgX:50,imgY:50}));frame.append(reset);
+    }}
   }
   const layer=group("Ebene");if(block.custom)select(layer,"layer","Position zur Schrift",s.layer??"front",[["front","Vor Text"],["back","Hinter Text"]]);
   number(layer,"opacity","Deckkraft (%)",100*(s.opacity??1),0,100,1,v=>patch({opacity:v/100}));

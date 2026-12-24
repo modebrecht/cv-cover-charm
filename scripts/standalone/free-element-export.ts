@@ -5,7 +5,7 @@ import type {Block} from "../../src/components/cover/types";
 import type {DocBlock,DocumentPart,TextStyle} from "../../src/lib/docx-next/model";
 
 type Rect={x:number;y:number;w:number;h:number};
-export type FreeWitness=Rect & {id:string;part:"cover"|"cv"|"letter";page:number;badges:Rect[]};
+export type FreeWitness=Rect & {id:string;part:"cover"|"cv"|"letter";page:number;badges:Rect[];overlappingText?:boolean};
 export function captureStandaloneFreeElements(preview:HTMLElement):FreeWitness[]{
  const counts:Record<string,number>={};
  return [...preview.querySelectorAll<HTMLElement>(':scope > [data-document]')].flatMap(page=>{
@@ -13,7 +13,18 @@ export function captureStandaloneFreeElements(preview:HTMLElement):FreeWitness[]
   const b=page.getBoundingClientRect(),scale=210/b.width;
   if(!Number.isFinite(scale))return [];
   const rect=(node:Element)=>{const r=node.getBoundingClientRect();return {x:(r.x-b.x)*scale,y:(r.y-b.y)*scale,w:r.width*scale,h:r.height*scale};};
-  return [...page.querySelectorAll<HTMLElement>("[data-free-element]")].map(el=>({id:el.dataset.freeElement!,part,page:index,...rect(el),badges:[...el.querySelectorAll("[data-free-badge]")].map(rect)}));
+  return [...page.querySelectorAll<HTMLElement>("[data-free-element]")].map(el=>{
+   const box=rect(el);
+   const overlappingText=part==="cover"&&el.dataset.freeKind==="text"&&!!el.querySelector("img")&&
+     [...page.querySelectorAll<HTMLElement>('[data-cover-kind="text"]')].filter(other=>other!==el).some(other=>{
+       const range=document.createRange();range.selectNodeContents(other);
+       return [...range.getClientRects()].some(b=>{
+        const r={x:(b.x-page.getBoundingClientRect().x)*scale,y:(b.y-page.getBoundingClientRect().y)*scale,w:b.width*scale,h:b.height*scale};
+        return r.w>0&&r.h>0&&Math.min(box.x+box.w,r.x+r.w)-Math.max(box.x,r.x)>.2&&Math.min(box.y+box.h,r.y+r.h)-Math.max(box.y,r.y)>.2;
+       });
+     });
+   return {id:el.dataset.freeElement!,part,page:index,...box,badges:[...el.querySelectorAll("[data-free-badge]")].map(rect),...(overlappingText?{overlappingText:true}:{})};
+  });
  });
 }
 type ResolvedBlock=Omit<Block,"lines"> & {size:number;y:number;lines:{t:string;color?:string;weight?:number}[][];style:Block["style"]&{layer?:"front"|"back"}};
@@ -27,7 +38,7 @@ export function standaloneFreeNativeBlocks(part:DocumentPart,blocks:ResolvedBloc
  const result:DocBlock[]=[];
  for(const b of blocks){
   const s=b.style;
-  if(s.hidden||b.kind==="image"&&!b.src||b.kind==="text"&&!b.lines.some(line=>line.some(seg=>seg.t.trim())))continue;
+  if(s.hidden||b.kind==="image"&&!b.src||b.kind==="text"&&!b.src&&!b.lines.some(line=>line.some(seg=>seg.t.trim())))continue;
   const id=part.id+".element:"+b.id;
   const raw=witnesses.find(w=>w.id===b.id&&w.part===part.id);
   if(!raw||!valid(raw))throw Error("Das Element «"+b.label+"» liegt ausserhalb des A4-Blatts. Verschiebe oder verkleinere es.");
@@ -47,6 +58,19 @@ export function standaloneFreeNativeBlocks(part:DocumentPart,blocks:ResolvedBloc
    continue;
   }
   if(b.kind!=="text")continue;
+  if(b.src){
+   if(part.id!=="cover")throw Error("Word unterstützt das Bild hinter diesem Textfeld noch nicht. PDF bleibt verfügbar.");
+   if(raw.overlappingText&&s.layer!=="back")throw Error("Das Hintergrundbild des Textfelds überdeckt anderen Text. Word kann diese Ebenen nicht sicher übernehmen. Verschiebe das Element oder verwende PDF.");
+   if(s.opacity!==1)throw Error("Word unterstützt die Bilddeckkraft dieses Elements noch nicht. Wähle 100 % oder PDF.");
+   // The native picture is separate from the text frame; do not flatten or
+   // discard an uploaded background. The measured box owns both.
+   const border=s.borderWidth??0,w=r.w-2*border,h=r.h-2*border;
+   if(w<=0||h<=0)throw Error("Das Hintergrundbild des Textfelds ist für Word zu klein.");
+   result.push({kind:"image",id:id+".background-image",source:b.src,alt:b.label,widthMm:w,maxHeightMm:h,placement:"free",coordinateOrigin:"page",wrapMode:"none",
+    xMm:r.x+border,yMm:r.y+border,gapMm:0,standaloneBehindText:true,
+    frame:{heightRatio:h/w,radiusMm:s.boxRadius??0,zoom:s.imgZoom??1,xPct:s.imgX??50,yPct:s.imgY??50,borderWidthMm:0,borderColor:hex(s.borderColor??s.color,"111111")}});
+   if(!b.lines.some(line=>line.some(seg=>seg.t.trim())))continue;
+  }
   if(s.layer==="back")throw Error("Word unterstützt die Hintergrundebene für freien Text noch nicht. Wähle «Vor Text» oder PDF.");
   const context={fontScale:1,font:"Arial",colors:{},ink:"111111",paper:hex(paper,"FFFFFF"),color:hex,
    style:(_id:string,patch:Partial<TextStyle>={})=>({font:wordFont(s.font,"Arial"),sizePt:b.size,color:hex(s.color,"111111"),bold:false,italic:false,underline:false,...patch})};
@@ -66,7 +90,7 @@ export function standaloneFreeNativeBlocks(part:DocumentPart,blocks:ResolvedBloc
    const available=Math.min(210-q.x-s.padX,Math.max(10,q.w-2*s.padX+2));
    result.push({kind:"paragraph-frame",id:id+".frame",xMm:q.x+s.padX,yMm:q.y+s.padY,widthMm:available,wrapMode:"none",paragraphs:native.map(p=>({...p,align:"left"}))});
   }else{
-   const border=s.borderWidth??0,px=border>0?s.padX+border:0,py=border>0?s.padY+border:0;
+   const border=s.borderWidth??0,px=border>0||b.src?s.padX+border:0,py=border>0||b.src?s.padY+border:0;
    if(border>0)result.push({kind:"decorative-shape",id:id+".border",semanticText:false,shape:"rect",xMm:r.x,yMm:r.y,widthMm:r.w,heightMm:r.h,radiusMm:s.boxRadius??0,opacity:s.opacity,
     stroke:{color:hex(s.borderColor??s.color,"111111"),widthMm:border}});
    const width=r.w-2*px;
@@ -83,7 +107,7 @@ export function standaloneFreeNativeBlocks(part:DocumentPart,blocks:ResolvedBloc
 export function attachStandaloneInteriorFreeElements(part:DocumentPart,blocks:ResolvedBlock[],witnesses:FreeWitness[],paper:string){
  const pages=new Map<number,ResolvedBlock[]>();
  for(const b of blocks){
-   if(b.style.hidden||b.kind==="image"&&!b.src||b.kind==="text"&&!b.lines.some(l=>l.some(seg=>seg.t.trim())))continue;
+   if(b.style.hidden||b.kind==="image"&&!b.src||b.kind==="text"&&!b.src&&!b.lines.some(l=>l.some(seg=>seg.t.trim())))continue;
    const w=witnesses.find(w=>w.id===b.id&&w.part===part.id);
    const page=w?.page??1;
    pages.set(page,[...(pages.get(page)??[]),b]);

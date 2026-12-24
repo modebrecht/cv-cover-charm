@@ -10,6 +10,7 @@ import {FONT_STACKS} from "../../src/components/cover/types";
 import {dossierInteriorColors} from "../../src/components/cover/fresh-template-registry";
 import {defaultLetterColors} from "../../src/components/letter/types";
 import {onColorRoles} from "../../src/components/cv/palette";
+import {DOSSIER_PHOTO_SHAPES,dossierPhotoStyleFromBlockStyle,dossierPhotoPatchToBlockStyle,type DossierPhotoShape} from "../../src/lib/dossier-photo";
 import {coverPdfDocumentFromSaved,cvPdfDocumentFromSaved,letterPdfDocumentFromSaved} from "../../src/lib/dossier-pdf-document";
 
 type Scope="cover"|"cv"|"letter";
@@ -40,7 +41,7 @@ export function standaloneElementSettings(project:any,scope:Scope){
  const blocks=scope==="cover"?(parsed as any).blocks:buildCustomBlocks(v.template,v.fields.map(({page:_page,...field})=>field),v.styles,v.slots);
  const font=scope==="cv"?(parsed as any).design?.font:null;
  const metrics=resolveLayout(blocks,scope==="cover"?(parsed as any).fontScale??1:1);
- return {scope,template:v.template,fields:v.fields,coverLabels:scope==="cover"?{kontaktTitel:v.document.data?.labelKontakt??"",anTitel:v.document.data?.labelEmpfaenger??""}:undefined,enabled:scope!=="cv"||v.document.design?.useElements===true,slots:v.slots,colors,blocks:blocks.map((b:any)=>({...b,resolvedY:metrics[b.id]?.y??b.style.y,page:v.fields.find(f=>f.id===b.id)?.page??1,custom:v.fields.some(f=>f.id===b.id),style:font&&!v.styles[b.id]?.font?{...b.style,font}:b.style}))};
+ return {scope,template:v.template,fields:v.fields,photoShapes:scope==="cover"?DOSSIER_PHOTO_SHAPES:undefined,coverLabels:scope==="cover"?{kontaktTitel:v.document.data?.labelKontakt??"",anTitel:v.document.data?.labelEmpfaenger??""}:undefined,enabled:scope!=="cv"||v.document.design?.useElements===true,slots:v.slots,colors,blocks:blocks.map((b:any)=>({...b,...(scope==="cover"&&["photo","image"].includes(b.kind)?{photoShape:dossierPhotoStyleFromBlockStyle(b.style).shape}:{}),...(scope==="cover"&&b.kind==="text"?{standardTextSize:resolveLayout([b],1.2)[b.id]?.size??b.style.size}:{}),resolvedY:metrics[b.id]?.y??b.style.y,page:v.fields.find(f=>f.id===b.id)?.page??1,custom:v.fields.some(f=>f.id===b.id),style:font&&!v.styles[b.id]?.font?{...b.style,font}:b.style}))};
 }
 function stylePatch(raw:any,base:BlockStyle,kind:string,shape?:string,slots:string[]=[],scope:Scope="cv"){
  const target:any={};
@@ -64,7 +65,7 @@ function stylePatch(raw:any,base:BlockStyle,kind:string,shape?:string,slots:stri
  number("gradStart",0,100);number("gradEnd",0,100);number("gradAngle",0,360);
  number("gap",0,60);number("imgZoom",1,3);number("imgX",0,100);number("imgY",0,100);
  number("w",kind==="text"?(scope==="cover"?5:10):1,210);
- if(kind==="text")number("h",0,297);else if(shape!=="line")number("ratio",.05,10);
+ if(kind==="text"){number("h",0,297);if(scope==="cover")number("ratio",.1,2);}else if(shape!=="line")number("ratio",.05,10);
  if(kind!=="text"&&shape!=="line"){
    const ratio=target.ratio??base.ratio??1;
    if((target.w!==undefined||target.ratio!==undefined)&&(target.w??base.w)*ratio>297)target.w=Math.max(1,Math.floor(297/ratio*100)/100);
@@ -98,6 +99,9 @@ export function editStandaloneElement(project:any,scope:Scope,action:any){
    fields=[...fields,...copies.map(({field})=>({...field,page:1}))];
    for(const copy of copies)styles[copy.field.id]=copy.style;
    id=copies[0].field.id;
+ }else if(action.type==="photo-shape"&&scope==="cover"&&block&&["photo","image"].includes(block.kind)&&DOSSIER_PHOTO_SHAPES.some(item=>item.id===action.shape)){
+   const p=dossierPhotoPatchToBlockStyle({shape:action.shape as DossierPhotoShape},dossierPhotoStyleFromBlockStyle(block.style));
+   styles[id]={...styles[id],...stylePatch(p,block.style,block.kind,block.shape,v.slots.map(s=>s.key),scope)};
  }else if(action.type==="cover-label"&&coverLabel&&block&&!field&&typeof action.value==="string"){
    return {project:{...project,cover:{...project.cover,data:{...project.cover.data,[coverLabel]:action.value.slice(0,120)}}},id};
  }else if(action.type==="restore-stock"&&scope==="cover"&&block&&!field){
@@ -156,7 +160,7 @@ export function editStandaloneElement(project:any,scope:Scope,action:any){
    const p=action.field??{},next:any={...field};
    if(typeof p.label==="string")next.label=p.label.slice(0,120);
    if(typeof p.text==="string"&&customKind(field as CustomField)==="text")next.text=p.text;
-   if(Object.hasOwn(p,"src")&&customKind(field as CustomField)==="image"){
+   if(Object.hasOwn(p,"src")&&(customKind(field as CustomField)==="image"||scope==="cover"&&customKind(field as CustomField)==="text")){
     if(!safeImage(p.src))throw Error("Dieses Bild konnte nicht gelesen werden.");next.src=p.src;
    }
    if(scope!=="cover"&&Number.isInteger(p.page)&&p.page>=1&&p.page<=(scope==="cv"?2:100))next.page=p.page;

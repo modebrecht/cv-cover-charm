@@ -23,7 +23,7 @@ try{
  const add=async(kind,n)=>{await p.locator(el("add")).click();await p.locator('[data-free-add="'+kind+'"]').click();return await waitForPersisted(p,v=>fields(v)?.length===n);};
  const field=async(key,value)=>{const input=p.locator(el(key));await input.fill(String(value));await input.press("Enter");};
  const change=async(key,value)=>{const input=p.locator(el(key));await input.fill(String(value));await input.dispatchEvent("change");};
- const style=async(id,patch)=>{for(const [key,value] of Object.entries(patch)){await field(key,value);await waitForPersisted(p,v=>styles(v)[id][key]===value);}};
+ const style=async(id,patch)=>{for(const [key,value] of Object.entries(patch)){const factor=scope==="cover"&&key==="size"?Number(await p.locator(el("size")).getAttribute("data-size-factor"))||1:1;await field(key,value*factor);await waitForPersisted(p,v=>key==="size"?Math.abs(styles(v)[id][key]-value)<.011:styles(v)[id][key]===value);}};
  let state=await add("text",1),textId=fields(state)[0].id;
  await change("text","Eigener Testtext");await waitForPersisted(p,v=>fields(v)[0].text==="Eigener Testtext");
  await style(textId,{x:18,y:113,w:55,size:13});
