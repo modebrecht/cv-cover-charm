@@ -1540,7 +1540,12 @@ function projectMeasuredHalfRows(part:DocumentPart,flow:CvMeasuredFlow,keys:Set<
                 const clearance=pages[0].filter(b=>b.kind==="spacer"&&b.id.endsWith(".opening-clearance")).reduce((sum,b)=>sum+(b.kind==="spacer"?b.heightMm:0),0);
                 lead+=Math.max(0,gap-clearance-1.8);
               }else if(!hasBodyAddress&&contact.some(f=>f.id==="cv.person.geburtsdatum")&&gap>3){
-                const optical:Record<string,number>={edelDark:1.1,edge:1,forestFlow:1.7,monoLuxe:-1.6,neon:.3};
+                // The native contact header already accounts for a template-specific
+                // portion of the witnessed image-to-last-field clearance. Add
+                // only the remaining gap, measured from actual native exports.
+                const optical:Record<string,number>={edelDark:1.1,edge:1,forestFlow:1.7,monoLuxe:-1.6,neon:.3,
+                  edel:1.4,pastell:1.4,welle:1.4,gallery:1,orbit:.25,serioes:1.4,studio2:13.1,
+                  sunrise:1,verlauf2:.58,verlauf3:.58,warm2:2.2};
                 if(Object.hasOwn(optical,template))lead+=Math.max(0,gap-optical[template]);
               }
               if(template==="edelDark"&&hasBodyAddress)lead=Math.max(0,lead-.6);
@@ -1696,6 +1701,8 @@ function projectMeasuredHalfRows(part:DocumentPart,flow:CvMeasuredFlow,keys:Set<
           // for these two stock presentations; maintain all source sizes.
           if(template==="citrus"){title.afterMm=Math.max(0,title.afterMm-2.5);name.afterMm=Math.max(0,name.afterMm-.5);}
           if(template==="edelDark"){title.afterMm=Math.max(0,title.afterMm-1);name.afterMm=Math.max(0,name.afterMm-.55);}
+          if(["edel","pastell"].includes(template)){title.afterMm=Math.max(0,title.afterMm-1.5);name.afterMm=Math.max(0,name.afterMm-.8);}
+          if(["verlauf2","verlauf3"].includes(template)){title.afterMm=Math.max(0,title.afterMm-2.7);name.afterMm=Math.max(0,name.afterMm-.8);}
           title.indentMm=titleF.x-part.page.margins.left;name.indentMm=nameF.x-part.page.margins.left;
           const browser=[a,b,c,d,birth,birth];
           for(const [i,para] of p.entries()){
@@ -1716,7 +1723,15 @@ function projectMeasuredHalfRows(part:DocumentPart,flow:CvMeasuredFlow,keys:Set<
               const physicalGap=hf.y-birth.y-birth.h;
               const spacer=pages[0].filter(x=>x.kind==="spacer"&&x.id.startsWith("cv.legacy.lead.")).reduce((sum,x)=>sum+(x.kind==="spacer"?x.heightMm:0),0);
               first.heading.beforeMm=Math.max(0,physicalGap-spacer-.7);
-              if(first.heading.measuredInlineRule)first.heading.measuredInlineRule.yMm=Math.max(0,first.heading.measuredInlineRule.yMm+first.heading.beforeMm-before);
+              if(first.heading.measuredInlineRule){
+                const rule=first.heading.measuredInlineRule;
+                rule.yMm=Math.max(0,rule.yMm+first.heading.beforeMm-before);
+                if(rule.yMm+rule.heightMm>19.9&&first.heading.beforeMm>12){
+                  const extra=first.heading.beforeMm-12;
+                  pages[0].splice(pages[0].indexOf(first),0,{kind:"spacer",id:"cv.legacy.no-photo.lead."+firstGroup.key,heightMm:extra});
+                  first.heading.beforeMm-=extra;rule.yMm-=extra;
+                }
+              }
             }
           }
         }
@@ -1772,6 +1787,8 @@ function projectMeasuredHalfRows(part:DocumentPart,flow:CvMeasuredFlow,keys:Set<
   // Word relocate the complete editable table to another sheet.
   if(variant){
     const lastStory=flow.at(-1)!.main!,last=lastStory.rubrics.at(-1),tail=last?.rows.at(-1),child=tail&&last&&rowMap.get(last.key)?.get(tail.index);
+    if(n===1&&tail&&tail.y+tail.h>297-part.page.margins.bottom-.5&&tail.y+tail.h<=297-lastStory.bottom+.2)
+      part.page.margins.bottom=Math.min(part.page.margins.bottom,lastStory.bottom);
     if(tail&&tail.y+tail.h>297-lastStory.bottom-5){
       const trailing=child&&walkBlocks([child]).filter((b):b is Paragraph=>b.kind==="paragraph").at(-1);
       if(trailing)trailing.afterMm=0;
@@ -6652,9 +6669,9 @@ export function modernAuthoredLetter(project: Parameters<typeof modernSidebarPro
 type SavedCv = NonNullable<ReturnType<typeof cvPdfDocumentFromSaved>>;
 
 function legacyClassicFlowSupported(cv:SavedCv,state?:PortableCvState) {
-  // Verified legacy single-track flows in these eight templates. Keep other raw
+  // Verified legacy single-track flows in these nineteen templates. Keep other raw
   // IDs/placements unchanged; do not pass off an unsupported layout as Classic.
-  return ["modern","citrus","edge","studio3","forestFlow","edelDark","neon","monoLuxe"].includes(cv.design.template) &&
+  return ["modern","citrus","edge","studio3","forestFlow","edelDark","neon","monoLuxe","edel","gallery","orbit","pastell","serioes","studio2","sunrise","verlauf2","verlauf3","warm2","welle"].includes(cv.design.template) &&
     ["minimal","timeline","editorial"].includes(state?.layout??"") &&
     cvSectionOrder(cv.data)[0]==="person" && cvSectionOrder(cv.data).every(key=>{
       const sec=cvSectionLayout(cv.data,key);

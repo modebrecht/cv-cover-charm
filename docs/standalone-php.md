@@ -1760,3 +1760,12 @@ Rubrikabstände, Kontaktanordnung und Seitenumbrüche werden exportiert.
 Die anderen alten Vorlagen und gemischten Spezialplatzierungen bleiben
 offen und werden nicht als regulärer Classic-Aufbau ausgegeben.
 [Abnahme der Legacy-Matrix](qa/standalone-expanded-legacy-layouts-2026-12-24.md).
+
+### Ältere CV-Aufbauten: 19 Vorlagen (24.12.2026)
+
+Zusätzlich zu den acht ersten Vorlagen unterstützen Edel, Gallery, Orbit,
+Pastell, Seriös, Studio 2, Sunrise, Verlauf 2 und 3, Warm 2 und Welle die
+drei gespeicherten Legacy-Aufbauten im vollbreiten Fluss. 228 geprüfte
+Dossiers, 11'628 bekannte Positionen je Exportpaar innerhalb 2 mm, alle
+Standarddossiers unverändert. [Abnahme der 19 Vorlagen](qa/standalone-legacy-19-layouts-2026-12-24.md).
+Weitere Varianten und kombinierte Spezialpositionierungen bleiben offen.
