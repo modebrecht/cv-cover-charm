@@ -5827,6 +5827,25 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   if(portableSidebarFlow&&portableSidebarFlow.length>1&&!model.cv.blocks.some(b=>b.kind==="page-break"&&b.continuationMargin)){
     footerMeasured=projectMeasuredCvMargins(model.cv,portableSidebarFlow)||footerMeasured;
   }
+  // For a restored Sidebar the physical rail can start below the main
+  // story (e.g. Edge or Citrus). Its measured automatic picture is owned
+  // by the first native body row, while the editable contact already has
+  // the correct independent reserve. Anchor the picture to its actual A4
+  // rectangle instead of incorrectly inheriting the main story's origin.
+  if(authored?.template&&["edge","glow","violetPulse"].includes(authored.template)&&authored.photo.position==="sidebar"&&(!part||part==="cv")&&contactHeaderWitness?.cvPhoto){
+    const witness=contactHeaderWitness.cvPhoto;
+    const image=walkBlocks(model.cv.blocks).find((b):b is ImageBlock=>b.kind==="image"&&b.id==="cv.person.photo"&&b.nativeOwner==="page-picture");
+    const rail=authored.geometry.rail,border=image?.frame?.borderWidthMm??0;
+    if(image&&[witness.x,witness.y,witness.w,witness.h].every(Number.isFinite)&&
+       witness.x>=rail.leftMm&&witness.x+witness.w+border<=rail.leftMm+rail.widthMm+.1&&
+       witness.y>=model.cv.page.margins.top&&witness.y+witness.h+border<=297&&
+       Math.abs(witness.w-image.widthMm)<1&&Math.abs(witness.h-image.widthMm*(image.frame?.heightRatio??1))<1){
+      image.xMm=witness.x;image.yMm=witness.y;image.widthMm=witness.w;
+      image.verticalOrigin="margin";image.measuredPageAnchor=true;image.wrapMode="none";
+      if(model.cv.layout.side==="left")image.standalonePageAnchor=true;
+      image.sourceLayout={xMm:witness.x,yMm:witness.y,widthMm:witness.w,minimumHeightMm:witness.h};
+    }
+  }
   const customSidebar=hasCustomSidebarLayout(project)||measuredSidebarHalf||!!(authored?.template&&model.cv.layout.mode==="sidebar");
   if(customSidebar&&(explicitRule==null||measuredSidebarHalf)&&(!part||part==="cv")&&contactHeaderWitness?.cvFlow?.length)projectMeasuredCustomSidebar(model.cv,contactHeaderWitness.cvFlow,explicitRule!=null,authored?.template==="aurora");
   // Template-specific calibration must never overwrite an explicit field toggle.
