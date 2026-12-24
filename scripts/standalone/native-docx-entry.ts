@@ -5704,6 +5704,11 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
         heading.afterMm=Math.max(0,heading.afterMm-.32);
       // Match the remaining stock contact-mode rhythm without moving
       // the header itself or changing custom section styles.
+      // The native serif contact-mode practice heading starts slightly
+      // below its authored rhythm. Trim only its stock leading gap;
+      // custom headings, compact stationery and other templates are untouched.
+      if(contact && t==="monoLuxe" && source.cv.design.font==="times" && section.id==="cv.section.erfahrung")
+        heading.beforeMm=Math.max(0,heading.beforeMm-.45);
       if(contact && t==="monoLuxe" && section.id==="cv.section.schule") {
         const prior=cv.blocks[cv.blocks.indexOf(section)-1];
         if(heading.beforeMm>=.42)heading.beforeMm-=.42;
