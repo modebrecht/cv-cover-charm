@@ -320,6 +320,7 @@ export function paintAuthoredCv(page,data,cv) {
   const continuationChrome=document.createElement("template");
   continuationChrome.dataset.cvContinuationChrome="";
   if(cv.template==="monoLuxe")paintGalleryArt(continuationChrome.content,cv.chromePages[1].monoLuxeArt);
+  if(cv.portablePetrol)paintGalleryArt(continuationChrome.content,cv.chromePages[1].petrolChrome?.art);
   const sidebarChrome=(target,model)=>{
     if(model.portableWarmHead){paintChrome(target,{...model,warmCvHead:undefined});paintGalleryArt(target,model.warmCvHead);if(target.lastElementChild)target.lastElementChild.style.zIndex="2";}
     else paintChrome(target,model);
@@ -327,6 +328,7 @@ export function paintAuthoredCv(page,data,cv) {
   sidebarChrome(continuationChrome.content,cv.chromePages[1]);
   page.append(continuationChrome);
   if(cv.template==="monoLuxe")paintGalleryArt(page,cv.chromePages[0].monoLuxeArt);
+  if(cv.portablePetrol)paintGalleryArt(page,cv.chromePages[0].petrolChrome?.art);
   sidebarChrome(page,cv.chromePages[0]);
   page.style.backgroundColor = cv.palette.paper;
   page.style.color = cv.palette.ink;
@@ -363,6 +365,13 @@ export function paintAuthoredCv(page,data,cv) {
     Object.assign(photo.style,{position:"absolute",left:mm(cv.photo.x),top:mm(cv.photo.y),zIndex:6});photo.dataset.cvPhotoFree="true";
     page.append(photo);
   }
+  let identity=main;
+  if(cv.portablePetrol){
+    identity=node("header","");const {base,rail,middle}=cv.portablePetrol;
+    const tint=(hex,f)=>"#"+hex.slice(1).match(/../g).map(c=>Math.round(parseInt(c,16)*f+255*(1-f)).toString(16).padStart(2,"0")).join("");
+    Object.assign(identity.style,{display:"flow-root",position:"relative",marginBottom:mm(2),padding:[2,6,2,7].map(mm).join(" "),borderLeft:mm(2.2)+" solid "+rail,backgroundImage:"linear-gradient(100deg,"+tint(base,.1)+","+tint(middle,.07)+" 72%,transparent)",fontFamily:'"Helvetica Neue",Helvetica,Arial,ui-sans-serif,system-ui,sans-serif'});
+    main.append(identity);
+  }
   if (!cv.personFree&&data.title && cv.docTitle.visible) {
     const title = node("h2","paper-title",data.title);
     Object.assign(title.style,{fontSize:px(cv.docTitle.sizePx*density*(cv.portableCard?1.22:1)),lineHeight:1.5,
@@ -370,8 +379,9 @@ export function paintAuthoredCv(page,data,cv) {
       fontStyle:cv.docTitle.italic?"italic":"normal",textDecoration:cv.docTitle.underline?"underline":"none",
       color:cv.docTitle.color ?? cv.palette.muted,marginBottom:cv.portableCard?mm(2.8*1.22*density):px(cv.docTitle.gapPx*density)});
     if(!cv.explicitDocTitle?.color&&(cv.documentColors?.muted||cv.explicitPaper))title.style.setProperty("color",cv.palette.muted,"important");
+    if(cv.portablePetrol)Object.assign(title.style,{fontWeight:"800",letterSpacing:".14em",color:cv.portablePetrol.base});
     applyExplicitTypography(title,cv.explicitDocTitle,cv.fonts);
-    styleField(title,"cv.documentTitle",cv.fieldStyles);main.append(title);
+    styleField(title,"cv.documentTitle",cv.fieldStyles);identity.append(title);
   }
   if (!cv.personFree&&data.name) {
     const name = node("p","paper-name",data.name);
@@ -380,10 +390,11 @@ export function paintAuthoredCv(page,data,cv) {
       fontStyle:cv.nameStyle?.italic?"italic":"normal",
       textDecoration:cv.nameStyle?.underline?"underline":"none",marginBottom:mm(data.subtitle?0:(cv.portableCard?8:3.3)*density)});
     if(!cv.nameStyle?.color&&(cv.documentColors?.ink||cv.explicitPaper))name.style.setProperty("color",cv.palette.ink,"important");
+    if(cv.portablePetrol)Object.assign(name.style,{fontWeight:"820",letterSpacing:"-.03em",marginBottom:0});
     applyExplicitTypography(name,{...cv.nameStyle,sizePt:cv.nameStyle?.fontSizePt},cv.fonts);
-    styleField(name,"cv.person.name",cv.fieldStyles);styleFieldRuns(name,data.nameFields??[],cv.fieldStyles);main.append(name);
+    styleField(name,"cv.person.name",cv.fieldStyles);styleFieldRuns(name,data.nameFields??[],cv.fieldStyles);identity.append(name);
   }
-  if (!cv.personFree&&data.subtitle) main.append(styleField(node("p","paper-line",data.subtitle),"cv.person.subtitle",cv.fieldStyles));
+  if (!cv.personFree&&data.subtitle) identity.append(styleField(node("p","paper-line",data.subtitle),"cv.person.subtitle",cv.fieldStyles));
   const contact = [...cv.bodyContact,...cv.personalInfo];
   const owner = key => cv.placements[key] === "side" ? side : main;
   if (!cv.personFree&&contact.length) owner("kontakt").append(cvGroup(data.contactLabel,[contact],"kontakt",undefined,groupCv,owner("kontakt")===side,false,[[...(cv.bodyContactIds??[]),...(cv.personalInfoIds??[])]]));
