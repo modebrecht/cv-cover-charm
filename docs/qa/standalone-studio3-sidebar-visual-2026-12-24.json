@@ -1,0 +1,571 @@
+{
+  "cases": 12,
+  "photos": 10,
+  "motifs": 10,
+  "identityFields": 24,
+  "maxIdentityMm": {
+    "web_pdf": 0.282842712474623,
+    "web_docx": 1.3052298168305556,
+    "pdf_docx": 1.5238777504487895
+  },
+  "maxPhotoMm": {
+    "web_pdf": 0.25,
+    "web_docx": 0.0,
+    "pdf_docx": 0.25
+  },
+  "maxMotifMm": {
+    "web_pdf": 0.25,
+    "web_docx": 0.25,
+    "pdf_docx": 0.0
+  },
+  "reports": [
+    {
+      "case": "compact",
+      "layout": "executive",
+      "photo": {
+        "web_pdf": {
+          "positionMm": 0.0,
+          "sizeMm": 0.25
+        },
+        "web_docx": {
+          "positionMm": 0.0,
+          "sizeMm": 0.25
+        },
+        "pdf_docx": {
+          "positionMm": 0.0,
+          "sizeMm": 0.0
+        }
+      },
+      "motif": {
+        "web_pdf": {
+          "positionMm": 0.25,
+          "sizeMm": 0.25
+        },
+        "web_docx": {
+          "positionMm": 0.25,
+          "sizeMm": 0.0
+        },
+        "pdf_docx": {
+          "positionMm": 0.0,
+          "sizeMm": 0.25
+        }
+      },
+      "identity": [
+        {
+          "id": "cv.documentTitle",
+          "pairs": {
+            "web_pdf": 0.2828427124746205,
+            "web_docx": 1.3047346344300221,
+            "pdf_docx": 1.523388596113473
+          }
+        },
+        {
+          "id": "cv.person.name",
+          "pairs": {
+            "web_pdf": 0.282842712474623,
+            "web_docx": 0.9298394873041705,
+            "pdf_docx": 0.7679836051775732
+          }
+        }
+      ]
+    },
+    {
+      "case": "compact",
+      "layout": "modern",
+      "photo": {
+        "web_pdf": {
+          "positionMm": 0.0,
+          "sizeMm": 0.25
+        },
+        "web_docx": {
+          "positionMm": 0.0,
+          "sizeMm": 0.25
+        },
+        "pdf_docx": {
+          "positionMm": 0.0,
+          "sizeMm": 0.0
+        }
+      },
+      "motif": {
+        "web_pdf": {
+          "positionMm": 0.25,
+          "sizeMm": 0.25
+        },
+        "web_docx": {
+          "positionMm": 0.25,
+          "sizeMm": 0.0
+        },
+        "pdf_docx": {
+          "positionMm": 0.0,
+          "sizeMm": 0.25
+        }
+      },
+      "identity": [
+        {
+          "id": "cv.documentTitle",
+          "pairs": {
+            "web_pdf": 0.2828427124746205,
+            "web_docx": 1.3047346344300221,
+            "pdf_docx": 1.523388596113473
+          }
+        },
+        {
+          "id": "cv.person.name",
+          "pairs": {
+            "web_pdf": 0.282842712474623,
+            "web_docx": 0.9298394873041705,
+            "pdf_docx": 0.7679836051775732
+          }
+        }
+      ]
+    },
+    {
+      "case": "contact",
+      "layout": "executive",
+      "photo": {
+        "web_pdf": {
+          "positionMm": 0.0,
+          "sizeMm": 0.25
+        },
+        "web_docx": {
+          "positionMm": 0.0,
+          "sizeMm": 0.25
+        },
+        "pdf_docx": {
+          "positionMm": 0.0,
+          "sizeMm": 0.0
+        }
+      },
+      "motif": {},
+      "identity": [
+        {
+          "id": "cv.documentTitle",
+          "pairs": {
+            "web_pdf": 0.282842712474623,
+            "web_docx": 1.3052298168305556,
+            "pdf_docx": 1.5238777504487895
+          }
+        },
+        {
+          "id": "cv.person.name",
+          "pairs": {
+            "web_pdf": 0.20000000000000284,
+            "web_docx": 0.9303344222859041,
+            "pdf_docx": 0.9603528891453024
+          }
+        }
+      ]
+    },
+    {
+      "case": "contact",
+      "layout": "modern",
+      "photo": {
+        "web_pdf": {
+          "positionMm": 0.0,
+          "sizeMm": 0.25
+        },
+        "web_docx": {
+          "positionMm": 0.0,
+          "sizeMm": 0.25
+        },
+        "pdf_docx": {
+          "positionMm": 0.0,
+          "sizeMm": 0.0
+        }
+      },
+      "motif": {},
+      "identity": [
+        {
+          "id": "cv.documentTitle",
+          "pairs": {
+            "web_pdf": 0.282842712474623,
+            "web_docx": 1.3052298168305556,
+            "pdf_docx": 1.5238777504487895
+          }
+        },
+        {
+          "id": "cv.person.name",
+          "pairs": {
+            "web_pdf": 0.20000000000000284,
+            "web_docx": 0.9303344222859041,
+            "pdf_docx": 0.9603528891453024
+          }
+        }
+      ]
+    },
+    {
+      "case": "half",
+      "layout": "executive",
+      "photo": {
+        "web_pdf": {
+          "positionMm": 0.0,
+          "sizeMm": 0.25
+        },
+        "web_docx": {
+          "positionMm": 0.0,
+          "sizeMm": 0.25
+        },
+        "pdf_docx": {
+          "positionMm": 0.0,
+          "sizeMm": 0.0
+        }
+      },
+      "motif": {
+        "web_pdf": {
+          "positionMm": 0.25,
+          "sizeMm": 0.25
+        },
+        "web_docx": {
+          "positionMm": 0.25,
+          "sizeMm": 0.0
+        },
+        "pdf_docx": {
+          "positionMm": 0.0,
+          "sizeMm": 0.25
+        }
+      },
+      "identity": [
+        {
+          "id": "cv.documentTitle",
+          "pairs": {
+            "web_pdf": 0.2828427124746205,
+            "web_docx": 0.11268412872760514,
+            "pdf_docx": 0.38896894282342387
+          }
+        },
+        {
+          "id": "cv.person.name",
+          "pairs": {
+            "web_pdf": 0.282842712474623,
+            "web_docx": 0.27378108331039624,
+            "pdf_docx": 0.5290885087802826
+          }
+        }
+      ]
+    },
+    {
+      "case": "half",
+      "layout": "modern",
+      "photo": {
+        "web_pdf": {
+          "positionMm": 0.0,
+          "sizeMm": 0.25
+        },
+        "web_docx": {
+          "positionMm": 0.0,
+          "sizeMm": 0.25
+        },
+        "pdf_docx": {
+          "positionMm": 0.0,
+          "sizeMm": 0.0
+        }
+      },
+      "motif": {
+        "web_pdf": {
+          "positionMm": 0.25,
+          "sizeMm": 0.25
+        },
+        "web_docx": {
+          "positionMm": 0.25,
+          "sizeMm": 0.0
+        },
+        "pdf_docx": {
+          "positionMm": 0.0,
+          "sizeMm": 0.25
+        }
+      },
+      "identity": [
+        {
+          "id": "cv.documentTitle",
+          "pairs": {
+            "web_pdf": 0.2828427124746205,
+            "web_docx": 0.11268412872760514,
+            "pdf_docx": 0.38896894282342387
+          }
+        },
+        {
+          "id": "cv.person.name",
+          "pairs": {
+            "web_pdf": 0.282842712474623,
+            "web_docx": 0.27378108331039624,
+            "pdf_docx": 0.5290885087802826
+          }
+        }
+      ]
+    },
+    {
+      "case": "long",
+      "layout": "executive",
+      "photo": {
+        "web_pdf": {
+          "positionMm": 0.0,
+          "sizeMm": 0.25
+        },
+        "web_docx": {
+          "positionMm": 0.0,
+          "sizeMm": 0.25
+        },
+        "pdf_docx": {
+          "positionMm": 0.0,
+          "sizeMm": 0.0
+        }
+      },
+      "motif": {
+        "web_pdf": {
+          "positionMm": 0.25,
+          "sizeMm": 0.25
+        },
+        "web_docx": {
+          "positionMm": 0.25,
+          "sizeMm": 0.0
+        },
+        "pdf_docx": {
+          "positionMm": 0.0,
+          "sizeMm": 0.25
+        }
+      },
+      "identity": [
+        {
+          "id": "cv.documentTitle",
+          "pairs": {
+            "web_pdf": 0.2828427124746205,
+            "web_docx": 1.3047346344300221,
+            "pdf_docx": 1.523388596113473
+          }
+        },
+        {
+          "id": "cv.person.name",
+          "pairs": {
+            "web_pdf": 0.282842712474623,
+            "web_docx": 0.9298394873041705,
+            "pdf_docx": 0.7679836051775732
+          }
+        }
+      ]
+    },
+    {
+      "case": "long",
+      "layout": "modern",
+      "photo": {
+        "web_pdf": {
+          "positionMm": 0.0,
+          "sizeMm": 0.25
+        },
+        "web_docx": {
+          "positionMm": 0.0,
+          "sizeMm": 0.25
+        },
+        "pdf_docx": {
+          "positionMm": 0.0,
+          "sizeMm": 0.0
+        }
+      },
+      "motif": {
+        "web_pdf": {
+          "positionMm": 0.25,
+          "sizeMm": 0.25
+        },
+        "web_docx": {
+          "positionMm": 0.25,
+          "sizeMm": 0.0
+        },
+        "pdf_docx": {
+          "positionMm": 0.0,
+          "sizeMm": 0.25
+        }
+      },
+      "identity": [
+        {
+          "id": "cv.documentTitle",
+          "pairs": {
+            "web_pdf": 0.2828427124746205,
+            "web_docx": 1.3047346344300221,
+            "pdf_docx": 1.523388596113473
+          }
+        },
+        {
+          "id": "cv.person.name",
+          "pairs": {
+            "web_pdf": 0.282842712474623,
+            "web_docx": 0.9298394873041705,
+            "pdf_docx": 0.7679836051775732
+          }
+        }
+      ]
+    },
+    {
+      "case": "mirror",
+      "layout": "executive",
+      "photo": {
+        "web_pdf": {
+          "positionMm": 0.25,
+          "sizeMm": 0.25
+        },
+        "web_docx": {
+          "positionMm": 0.0,
+          "sizeMm": 0.25
+        },
+        "pdf_docx": {
+          "positionMm": 0.25,
+          "sizeMm": 0.25
+        }
+      },
+      "motif": {
+        "web_pdf": {
+          "positionMm": 0.25,
+          "sizeMm": 0.25
+        },
+        "web_docx": {
+          "positionMm": 0.25,
+          "sizeMm": 0.0
+        },
+        "pdf_docx": {
+          "positionMm": 0.0,
+          "sizeMm": 0.25
+        }
+      },
+      "identity": [
+        {
+          "id": "cv.documentTitle",
+          "pairs": {
+            "web_pdf": 0.1999999999999993,
+            "web_docx": 1.2870720898416883,
+            "pdf_docx": 1.4869853884720219
+          }
+        },
+        {
+          "id": "cv.person.name",
+          "pairs": {
+            "web_pdf": 0.20000000000000284,
+            "web_docx": 0.9121491873393621,
+            "pdf_docx": 0.712404658169894
+          }
+        }
+      ]
+    },
+    {
+      "case": "mirror",
+      "layout": "modern",
+      "photo": {
+        "web_pdf": {
+          "positionMm": 0.25,
+          "sizeMm": 0.25
+        },
+        "web_docx": {
+          "positionMm": 0.0,
+          "sizeMm": 0.25
+        },
+        "pdf_docx": {
+          "positionMm": 0.25,
+          "sizeMm": 0.25
+        }
+      },
+      "motif": {
+        "web_pdf": {
+          "positionMm": 0.25,
+          "sizeMm": 0.25
+        },
+        "web_docx": {
+          "positionMm": 0.25,
+          "sizeMm": 0.0
+        },
+        "pdf_docx": {
+          "positionMm": 0.0,
+          "sizeMm": 0.25
+        }
+      },
+      "identity": [
+        {
+          "id": "cv.documentTitle",
+          "pairs": {
+            "web_pdf": 0.1999999999999993,
+            "web_docx": 1.2870720898416883,
+            "pdf_docx": 1.4869853884720219
+          }
+        },
+        {
+          "id": "cv.person.name",
+          "pairs": {
+            "web_pdf": 0.20000000000000284,
+            "web_docx": 0.9121491873393621,
+            "pdf_docx": 0.712404658169894
+          }
+        }
+      ]
+    },
+    {
+      "case": "no-photo",
+      "layout": "executive",
+      "photo": {},
+      "motif": {
+        "web_pdf": {
+          "positionMm": 0.25,
+          "sizeMm": 0.25
+        },
+        "web_docx": {
+          "positionMm": 0.25,
+          "sizeMm": 0.0
+        },
+        "pdf_docx": {
+          "positionMm": 0.0,
+          "sizeMm": 0.25
+        }
+      },
+      "identity": [
+        {
+          "id": "cv.documentTitle",
+          "pairs": {
+            "web_pdf": 0.2828427124746205,
+            "web_docx": 1.2871092671721989,
+            "pdf_docx": 1.5059803388889497
+          }
+        },
+        {
+          "id": "cv.person.name",
+          "pairs": {
+            "web_pdf": 0.282842712474623,
+            "web_docx": 0.9122016450078144,
+            "pdf_docx": 0.7512467188433835
+          }
+        }
+      ]
+    },
+    {
+      "case": "no-photo",
+      "layout": "modern",
+      "photo": {},
+      "motif": {
+        "web_pdf": {
+          "positionMm": 0.25,
+          "sizeMm": 0.25
+        },
+        "web_docx": {
+          "positionMm": 0.25,
+          "sizeMm": 0.0
+        },
+        "pdf_docx": {
+          "positionMm": 0.0,
+          "sizeMm": 0.25
+        }
+      },
+      "identity": [
+        {
+          "id": "cv.documentTitle",
+          "pairs": {
+            "web_pdf": 0.2828427124746205,
+            "web_docx": 1.2871092671721989,
+            "pdf_docx": 1.5059803388889497
+          }
+        },
+        {
+          "id": "cv.person.name",
+          "pairs": {
+            "web_pdf": 0.282842712474623,
+            "web_docx": 0.9122016450078144,
+            "pdf_docx": 0.7512467188433835
+          }
+        }
+      ]
+    }
+  ]
+}

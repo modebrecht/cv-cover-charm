@@ -158,7 +158,7 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false,sideBySide=false,fieldId
       group.classList.add("cv-authored-family");
       Object.assign(group.style,{
         gridTemplateColumns:family.aligned ? `${mm(20*density)} minmax(0,1fr)` : "max-content minmax(0,1fr)",
-        columnGap:mm(family.columnGapMm*density),fontSize:pt(9.9*1.2*cv.bodyScale*density),
+        columnGap:mm(family.columnGapMm*density),fontSize:pt(cv.portableStudio?11.3*cv.bodyScale/.91:9.9*1.2*cv.bodyScale*density),
         lineHeight:1.35,marginBottom:mm(cv.template==="citrus" ? .315 :
           cv.template==="aurora" && cv.sectionGap==null ? .05 : .8*density),
       });
@@ -176,7 +176,7 @@ function cvGroup(title,lines,key,dated,cv,sidebar=false,sideBySide=false,fieldId
       if (fields.description) {
         const note=node("p","paper-line",fields.description);note.dataset.cvQuiet="true";
         Object.assign(note.style,{gridColumn:"1 / -1",color:cv.palette.muted,
-          marginTop:mm(.3*density),fontSize:pt(9.4*1.2*cv.bodyScale*density),lineHeight:1.19});
+          marginTop:mm(.3*density),fontSize:pt(cv.portableStudio?9.36*cv.bodyScale/.91:9.4*1.2*cv.bodyScale*density),lineHeight:1.19});
         group.append(note);
       }
     } else if (fields) {
@@ -303,7 +303,7 @@ export function paintAuthoredCv(page,data,cv) {
   page.classList.add("paper-cv-authored");
   if(cv.layout)page.dataset.cvLayout=cv.layout;
   const density=cv.mainDensity??mainDensity;
-  const groupCv=cv.portableGeneric?{...cv,template:"modern"}:cv;
+  const groupCv=cv.portableStudio?{...cv,bodyScale:cv.bodyScale*.91,sideSmall:cv.sideSmall*.96}:cv.portableGeneric?{...cv,template:"modern"}:cv;
   if(cv.portableCard){
     const {start,end,opacity,paper}=cv.portableCard;
     const ground=node("div","");ground.setAttribute("aria-hidden","true");
@@ -321,6 +321,7 @@ export function paintAuthoredCv(page,data,cv) {
   continuationChrome.dataset.cvContinuationChrome="";
   if(cv.template==="monoLuxe")paintGalleryArt(continuationChrome.content,cv.chromePages[1].monoLuxeArt);
   if(cv.portablePetrol)paintGalleryArt(continuationChrome.content,cv.chromePages[1].petrolChrome?.art);
+  if(cv.portableStudio)paintGalleryArt(continuationChrome.content,cv.chromePages[1].studioArt);
   const sidebarChrome=(target,model)=>{
     if(model.portableWarmHead){paintChrome(target,{...model,warmCvHead:undefined});paintGalleryArt(target,model.warmCvHead);if(target.lastElementChild)target.lastElementChild.style.zIndex="2";}
     else paintChrome(target,model);
@@ -329,6 +330,7 @@ export function paintAuthoredCv(page,data,cv) {
   page.append(continuationChrome);
   if(cv.template==="monoLuxe")paintGalleryArt(page,cv.chromePages[0].monoLuxeArt);
   if(cv.portablePetrol)paintGalleryArt(page,cv.chromePages[0].petrolChrome?.art);
+  if(cv.portableStudio)paintGalleryArt(page,cv.chromePages[0].studioArt);
   sidebarChrome(page,cv.chromePages[0]);
   page.style.backgroundColor = cv.palette.paper;
   page.style.color = cv.palette.ink;
@@ -366,6 +368,7 @@ export function paintAuthoredCv(page,data,cv) {
     page.append(photo);
   }
   let identity=main;
+  if(cv.portableStudio){identity=node("header","");Object.assign(identity.style,{display:"flow-root",minHeight:mm(47),marginBottom:mm(4)});main.append(identity);}
   if(cv.portablePetrol){
     identity=node("header","");const {base,rail,middle}=cv.portablePetrol;
     const tint=(hex,f)=>"#"+hex.slice(1).match(/../g).map(c=>Math.round(parseInt(c,16)*f+255*(1-f)).toString(16).padStart(2,"0")).join("");
@@ -379,6 +382,7 @@ export function paintAuthoredCv(page,data,cv) {
       fontStyle:cv.docTitle.italic?"italic":"normal",textDecoration:cv.docTitle.underline?"underline":"none",
       color:cv.docTitle.color ?? cv.palette.muted,marginBottom:cv.portableCard?mm(2.8*1.22*density):px(cv.docTitle.gapPx*density)});
     if(!cv.explicitDocTitle?.color&&(cv.documentColors?.muted||cv.explicitPaper))title.style.setProperty("color",cv.palette.muted,"important");
+    if(cv.portableStudio)Object.assign(title.style,{fontSize:pt(11.6),letterSpacing:".10em"});
     if(cv.portablePetrol)Object.assign(title.style,{fontWeight:"800",letterSpacing:".14em",color:cv.portablePetrol.base});
     applyExplicitTypography(title,cv.explicitDocTitle,cv.fonts);
     styleField(title,"cv.documentTitle",cv.fieldStyles);identity.append(title);
@@ -390,6 +394,7 @@ export function paintAuthoredCv(page,data,cv) {
       fontStyle:cv.nameStyle?.italic?"italic":"normal",
       textDecoration:cv.nameStyle?.underline?"underline":"none",marginBottom:mm(data.subtitle?0:(cv.portableCard?8:3.3)*density)});
     if(!cv.nameStyle?.color&&(cv.documentColors?.ink||cv.explicitPaper))name.style.setProperty("color",cv.palette.ink,"important");
+    if(cv.portableStudio)Object.assign(name.style,{fontSize:pt(cv.namePt*.72)});
     if(cv.portablePetrol)Object.assign(name.style,{fontWeight:"820",letterSpacing:"-.03em",marginBottom:0});
     applyExplicitTypography(name,{...cv.nameStyle,sizePt:cv.nameStyle?.fontSizePt},cv.fonts);
     styleField(name,"cv.person.name",cv.fieldStyles);styleFieldRuns(name,data.nameFields??[],cv.fieldStyles);identity.append(name);

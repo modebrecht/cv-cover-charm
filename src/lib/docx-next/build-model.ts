@@ -174,6 +174,8 @@ export type BuildModelOptions = {
   coverTextMetrics?: CoverTextMetrics;
   /** Unaccepted shared native Sidebar body composition; renderer opt-in is also required. */
   cvSidebarComposition?: "body-stories" | "shared-body-stories";
+  /** Explicit physical A4 grid from the standalone authored Sidebar. */
+  cvSidebarStandaloneGeometry?: readonly [ReturnType<typeof cvSidebarGeometry>, ReturnType<typeof cvSidebarGeometry>];
   /** Ordinary body-anchored picture, outside table cells and content controls. */
   cvPhotoComposition?: "ordinary-picture";
   /** Fresh source-bound Web typography; internal shared Sidebar candidate only. */
@@ -2803,8 +2805,8 @@ export function buildDossierDocModel(
         );
       composeSharedCvSidebar(
         cvPart,
-        capturedSidebarMetrics?.physical?.geometry ?? geometry(0),
-        capturedSidebarMetrics?.physical?.geometry ?? geometry(1),
+        options.cvSidebarStandaloneGeometry?.[0] ?? capturedSidebarMetrics?.physical?.geometry ?? geometry(0),
+        options.cvSidebarStandaloneGeometry?.[1] ?? capturedSidebarMetrics?.physical?.geometry ?? geometry(1),
         cvAccent,
         color(cv.design.paperColor, color(cvPalette?.paper, theme.paper)),
         cv.design.bgOpacity,
