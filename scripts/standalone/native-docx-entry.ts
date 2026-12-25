@@ -3432,6 +3432,20 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     const heading=walkBlocks(model.letter.blocks).find(b=>b.id==="letter.attachments-heading");
     if(heading?.kind==="paragraph")heading.afterMm=Math.max(0,heading.afterMm-.55);
   }
+  // Body attachment rows follow their heading directly in the authored
+  // Web block. The old source composition added a 1.5 mm paragraph gap
+  // on top of that physical line pitch. Match that gap for ordinary flows
+  // only; measured/custom lists and footer attachments keep their geometry.
+  if(letter&&letter.design.template!=="modern"&&!letter.chrome.headerDifferentFirstPage&&
+      ["compact","contact"].includes(letter.geometry.effectiveHeaderMode)&&
+      letter.geometry.requestedFooterMode!=="attachments"&&!letter.images.length&&!freeLetter&&
+      !source.settings.margins?.letter&&!source.letter.design.attachmentsFontSizePt&&
+      !source.letter.design.attachmentsFont&&!source.letter.data.richTextHtml?.trim()&&
+      !Object.keys(source.settings.fieldStyles??{}).some(id=>id.startsWith("letter."))) {
+    const heading=walkBlocks(model.letter.blocks).find(b=>b.id==="letter.attachments-heading");
+    if(heading?.kind==="paragraph"&&Math.abs(heading.afterMm-1.5)<.02)
+      heading.afterMm=.4;
+  }
   const unexpected=model.issues.filter(issue=>!sharedLetter || issue.code!=="letter-source-flow-unaccepted");
   if ((sharedLetter || sharedSidebar || coverMetrics) && unexpected.length)
     throw new Error("DOCX Next: " + unexpected.map(issue=>issue.message).join(" "));
