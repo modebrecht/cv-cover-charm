@@ -299,3 +299,76 @@ dialog button.dossier-close:disabled {opacity:.6;cursor:not-allowed}
 .pdf-attachment-confirm span {flex-basis:100%;font-size:.75rem;color:var(--home-muted-fg)}
 #pdf-attachments .pdf-attachment-confirm button {min-height:2rem;margin:0;padding:.25rem .45rem;border:1px solid var(--color-border);border-radius:.35rem;background:var(--color-background);color:var(--home-fg);font-size:.75rem}
 #pdf-attachments .pdf-attachment-confirm button:first-of-type {color:#b4232d}
+
+/* Premium polish for the two library surfaces: larger touch targets,
+   predictable alignment, and a quiet, readable selected state. */
+#dossier-library-dialog header {padding:1rem 1.05rem}
+#dossier-library-dialog h2 {font-size:1.18rem;letter-spacing:-.015em}
+#library-list {gap:.65rem;padding:.85rem}
+.library-row {border-radius:.7rem;padding:.8rem;gap:.6rem}
+.library-row[data-active] {border-color:color-mix(in srgb,#4298ca 65%,var(--color-border));background:color-mix(in srgb,#4298ca 7%,var(--color-background))}
+.library-row strong {font-size:.94rem;line-height:1.3}
+.library-row small {font-size:.78rem;line-height:1.35}
+.library-row[data-active] .library-open small::before {content:"";display:inline-block;width:.45rem;height:.45rem;margin-right:.32rem;border-radius:50%;background:#10a879;vertical-align:.08em}
+.library-open > span:first-child {gap:.35rem}
+.library-open > span:last-child {font-size:1.35rem}
+#dossier-library-dialog .library-pencil {border-radius:.6rem}
+#dossier-library-dialog .library-pencil[aria-expanded="true"] {background:var(--home-primary);color:var(--home-primary-ink);border-color:var(--home-primary)}
+.library-status-readonly {border-radius:999px;padding:.25rem .58rem;line-height:1.2}
+.library-edit-panel {gap:.65rem;padding-top:.7rem}
+.library-status-label {gap:.6rem;font-size:.82rem}
+.library-status-label select {flex:1;min-height:2.75rem;font-size:.85rem;max-width:100%;text-overflow:ellipsis}
+#dossier-library-dialog .library-actions button,#dossier-library-dialog .library-rename-actions button {min-height:2.75rem;border-radius:.55rem}
+#dossier-library-dialog .dossier-library-footer {padding:.85rem;gap:.5rem}
+#library-status:empty {display:none}
+#pdf-attachments {margin-top:.75rem;border-radius:.7rem;background:color-mix(in srgb,var(--color-accent) 35%,var(--color-background))}
+#pdf-attachments summary {min-height:2.75rem;padding:.65rem .8rem;box-sizing:border-box;gap:.6rem;font-size:.875rem}
+#pdf-attachments summary:focus-visible {outline:2px solid var(--home-muted-fg);outline-offset:2px}
+.pdf-attachments-heading {display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .6rem;min-width:0}
+#pdf-attachments-summary {font-size:.75rem;font-weight:500;color:var(--home-muted-fg)}
+.pdf-attachments-chevron {width:1.1rem;height:1.1rem;flex:none;color:var(--home-muted-fg)}
+#pdf-attachments[open] .pdf-attachments-chevron {transform:rotate(180deg)}
+#pdf-attachments-controls {padding:.75rem .8rem}
+#pdf-attachments #pdf-attachments-add {display:flex;align-items:center;justify-content:center;gap:.45rem;min-height:2.75rem;font-weight:600;border-radius:.55rem;font-size:.85rem;border-style:dashed}
+#pdf-attachments-add svg {width:1.1rem;height:1.1rem;flex:none}
+#pdf-attachments #pdf-attachments-add:hover {background:var(--color-accent)}
+#pdf-attachments-list {gap:.5rem;margin:.65rem 0}
+#pdf-attachments-list li {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.45rem;padding:.5rem;border-radius:.6rem;background:var(--color-background)}
+#pdf-attachments-list li[data-selected] {border-color:color-mix(in srgb,var(--home-primary) 23%,var(--color-border))}
+#pdf-attachments-list li:not([data-selected]) .pdf-attachment-file {color:var(--home-muted-fg)}
+.pdf-attachment-detail {min-height:2.75rem;gap:.5rem}
+.pdf-attachment-detail input[type="checkbox"] {width:1.15rem;height:1.15rem}
+.pdf-attachment-detail strong {font-size:.84rem;line-height:1.3}
+.pdf-attachment-detail small {margin-top:.15rem;font-size:.73rem;font-weight:400}
+.pdf-attachment-actions {gap:.2rem}
+#pdf-attachments .pdf-attachment-actions button {display:grid;place-items:center;width:2.75rem;height:2.75rem;min-width:2.75rem;border-radius:.5rem}
+.pdf-attachment-actions svg {width:1.05rem;height:1.05rem;pointer-events:none}
+#pdf-attachments .pdf-attachment-actions button:not(:disabled):hover {background:var(--color-accent)}
+#pdf-attachments .pdf-attachment-remove {color:#b32626!important}
+:root[data-home-theme="dark"] #pdf-attachments .pdf-attachment-remove {color:#ffb2b2!important}
+.pdf-attachment-confirm {grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem;padding:.5rem 0 0}
+.pdf-attachment-confirm span {grid-column:1/-1}
+#pdf-attachments .pdf-attachment-confirm button {min-height:2.75rem;font-weight:550}
+#pdf-attachments .pdf-attachment-confirm button:first-of-type {background:#b32626;color:white;border-color:#b32626}
+#pdf-attachments .pdf-attachment-privacy {margin:0;font-size:.75rem;line-height:1.45}
+@media (max-width:359px) {
+  #pdf-attachments-list li {grid-template-columns:minmax(0,1fr)}
+  .pdf-attachment-actions {justify-content:flex-end}
+  .library-row {padding:.6rem}
+  #library-list {padding:.65rem}
+  .library-status-label {align-items:flex-start;flex-direction:column;gap:.3rem}
+  .library-status-label select {width:100%}
+  #dossier-library-dialog .dossier-library-footer {padding:.65rem;gap:.3rem}
+}
+@media (min-width:360px) and (max-width:639px) {
+  #pdf-attachments .pdf-attachment-actions button {width:2.25rem;min-width:2.25rem;height:2.75rem}
+  #dossier-library-dialog .dossier-library-footer button {padding-inline:.15rem}
+}
+/* Keep the primary action in view, even with many attachments on small phones. */
+.export-footer {flex:none;border-top:1px solid var(--color-border);padding:.75rem 1rem;background:var(--color-background)}
+.export-footer .export-actions {margin:0}
+.export-footer #export-error {margin:0 0 .6rem;max-height:25dvh;overflow:auto;overflow-wrap:anywhere}
+.export-scroll {padding-bottom:.85rem}
+@media(min-width:640px) {.export-footer {padding-inline:1.25rem}}
+:root[data-home-theme="dark"] #export-dialog::backdrop {background:#0008}
+:root[data-home-theme="dark"] .home-bar .home-download:not(:disabled) {color:var(--home-primary-ink)}

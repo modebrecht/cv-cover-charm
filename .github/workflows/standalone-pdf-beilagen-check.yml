@@ -31,6 +31,7 @@ jobs:
           sleep 2
           node scripts/standalone/test-pdf-attachments.mjs http://127.0.0.1:8000/ "$RUNNER_TEMP/cvcc-beilagen-proof"
           node scripts/standalone/test-application-status.mjs http://127.0.0.1:8000/ "$RUNNER_TEMP/cvcc-status-proof"
+          node scripts/standalone/test-library-premium.mjs http://127.0.0.1:8000/ "$RUNNER_TEMP/cvcc-library-premium"
       - uses: actions/upload-artifact@v4
         with:
           name: standalone-pdf-beilagen

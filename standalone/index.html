@@ -152,13 +152,13 @@
         </button>
       </div>
       <details id="pdf-attachments" class="export-pdf-attachments" hidden>
-        <summary><span id="pdf-attachments-summary">Meine PDF-Beilagen (optional)</span><span aria-hidden="true">▾</span></summary>
+        <summary><span class="pdf-attachments-heading"><span>Meine PDF-Beilagen</span><span id="pdf-attachments-summary">Optional</span></span><svg class="pdf-attachments-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
         <div id="pdf-attachments-controls">
-          <p>Wähle die Beilagen für dieses Dossier. Angekreuzte PDFs werden in der angezeigten Reihenfolge angehängt.</p>
+          <p>Wähle die Beilagen, die ans Dossier angehängt werden sollen.</p>
           <input type="file" id="pdf-attachments-input" accept="application/pdf,.pdf" multiple hidden>
-          <button type="button" id="pdf-attachments-add">+ PDF-Beilagen hinzufügen</button>
+          <button type="button" id="pdf-attachments-add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>PDF-Beilagen hinzufügen</button>
           <ol id="pdf-attachments-list" aria-label="Reihenfolge der PDF-Beilagen"></ol>
-          <p class="pdf-attachment-privacy">Einmal hinzufügen, für alle Dossiers in diesem Browser verwenden. Nur angehakte Dateien werden exportiert.</p>
+          <p class="pdf-attachment-privacy">Einmal hinzufügen, in allen Dossiers dieses Browsers verwenden.</p>
           <div id="pdf-attachments-status" role="status" aria-live="polite" hidden></div>
         </div>
         <p id="pdf-attachments-other-format" hidden>Die gewählten Beilagen werden nur beim PDF-Download des Gesamtdossiers angehängt.</p>
@@ -174,12 +174,14 @@
         </div>
       </details>
       <p id="export-advisory-text" role="status" hidden></p>
+    </div>
+    <footer class="export-footer">
+      <p id="export-error" role="alert" hidden></p>
       <div class="export-actions">
         <button type="button" id="export-save-draft" title="Dossier-Datei zum Weiterbearbeiten speichern">Dossier-Datei speichern</button>
         <button type="button" id="export-submit">PDF herunterladen</button>
       </div>
-      <p id="export-error" role="alert" hidden></p>
-    </div>
+    </footer>
   </div>
 </dialog>
 <div class="editor-workspace">
@@ -201,7 +203,7 @@
 <footer>PDF- und Word-Downloads mit Gestaltung unterstützen Modern für alle drei Dokumente und Citrus für das Motivationsschreiben.</footer>
 </main>
 <dialog id="dossier-library-dialog" aria-labelledby="dossier-library-title">
-  <header><div><h2 id="dossier-library-title">Meine Dossiers</h2><p>Deine Dossiers und Bewerbungsstatus sind in diesem Browser gespeichert.</p></div><button type="button" class="dossier-close" id="library-close" aria-label="Meine Dossiers schliessen" title="Schliessen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button></header>
+  <header><div><h2 id="dossier-library-title">Meine Dossiers</h2><p>Deine Bewerbungen auf einen Blick.</p></div><button type="button" class="dossier-close" id="library-close" aria-label="Meine Dossiers schliessen" title="Schliessen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button></header>
   <div id="library-list" aria-live="polite"></div>
   <p id="library-status" role="status"></p>
   <footer class="dossier-library-footer"><button type="button" id="library-new" data-primary>+ Neues Dossier</button><button type="button" id="library-import">Dossier öffnen</button><button type="button" id="library-backup" aria-label="Alle Dossiers sichern" title="Alle Dossiers sichern">Alle sichern</button></footer>
