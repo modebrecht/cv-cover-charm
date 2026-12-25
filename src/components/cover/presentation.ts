@@ -116,6 +116,9 @@ export function coverTextPresentation(
   const neonStart = stockNeon && block.id === "lehrbeginn" && !!style.bg;
   const stockVerlauf = template === "verlauf" && colors.primary?.toLowerCase() === "#7f5af0" && colors.secondary?.toLowerCase() === "#2cb67d";
   const verlaufFooter = stockVerlauf && ["kontaktTitel","kontakt","beilagenTitel","beilagen"].includes(block.id);
+  const darkGold = template === "edelDark" && colors.bg?.toLowerCase() === "#171716" &&
+    colors.accent?.toLowerCase() === "#c7a35a" && ["eyebrow","kicker","lehrbeginn","kontaktTitel","beilagenTitel"].includes(block.id);
+  if (darkGold) set("opacity",1);
   if (neonHeading) { set("color", "#ff89d4"); set("opacity", 1); }
   if (neonStart) { set("color", "#ffffff"); set("bg", "#a4126d"); set("opacity", 1); }
   if (verlaufFooter) { set("color", "#14273b"); set("opacity", 1); }
@@ -127,7 +130,7 @@ export function coverTextPresentation(
   return {
     style,
     paintOpacity:
-      !frameFooter && !neonAttachments && !gradientDetail && !neonHeading && !neonStart && !verlaufFooter && (role === "heading" || role === "badge") && !hasUserStyle(block, "opacity")
+      !frameFooter && !neonAttachments && !gradientDetail && !neonHeading && !neonStart && !verlaufFooter && !darkGold && (role === "heading" || role === "badge") && !hasUserStyle(block, "opacity")
         ? theme.accentTreatment.opacity
         : 1,
   };

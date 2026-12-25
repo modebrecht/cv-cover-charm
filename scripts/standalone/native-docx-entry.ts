@@ -503,7 +503,7 @@ function matchNativePlainStationeryPaint(part:DocumentPart,letter:PlainStationer
     ...(letter.neonCvArt ?? []),
     ...(letter.verlaufCvArt ?? []),
     ...(letter.kolumneArt && geometry.effectiveHeaderMode==="contact" ? [{
-      ...masthead,id:"letter.kolumne.contact",xMm:28,widthMm:widthMm-51,
+      ...masthead,id:"letter.kolumne.contact",xMm:chrome.headerBackgroundColor||chrome.headerGradientColor?28:0,widthMm:chrome.headerBackgroundColor||chrome.headerGradientColor?widthMm-51:widthMm,
     }] : []),
     ...(letter.glowCvArt ?? []),
     ...(letter.warmCvHead ?? []),
@@ -8005,7 +8005,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       ctx.globalAlpha=image.opacity;ctx.drawImage(decoded,0,0);image.source=canvas.toDataURL("image/png");delete image.opacity;canvas.width=canvas.height=0;
     }
   }
-  if ((!part || part==="cover") && source.cover.template==="edel") {
+  if ((!part || part==="cover") && ["edel","edelDark"].includes(source.cover.template)) {
     // The title page has no configurable document header; carry exactly the
     // same decorative signature as the other two parts, behind editable text.
     model.cover.headerShapes=[...(model.cover.headerShapes??[]),
@@ -8218,7 +8218,7 @@ export function modernAuthoredCover(raw: unknown) {
   const metrics = resolveLayout(blocks,cover.fontScale);
   return {
     template:cover.template, colors, photo:cover.data.foto, fontScale:cover.fontScale,
-    edelSignatureArt:cover.template==="edel" ? edelSignatureBand(colors.accent) : undefined,
+    edelSignatureArt:["edel","edelDark"].includes(cover.template) ? edelSignatureBand(colors.accent) : undefined,
     photoFrameExplicit:["borderWidth","borderColor"].some(k=>Object.hasOwn((raw as any)?.layout?.[cover.template]?.foto??{},k)),
     designControls:{slots:coverTemplateSlots(cover.template),templates:standaloneTemplateChoices.filter(({id})=>templateSupported("cover",id))},
     citrusCard:cover.template==="citrus" ? CITRUS_COVER_CARD : null,
@@ -9694,7 +9694,7 @@ export function supportedAuthoredCv(project: Parameters<typeof modernSidebarProb
       fill:{color:nativeHex(fill,"111111")},stroke:{color:"000000",widthMm:0},
     });
     return [make("rail",0,297,primary,1),...(index===0 ? [
-      {...make("accent",36,25,compositeTextColor(nativeHex(accent,"111111"),nativeHex(primary,"111111"),humanMotifOpacity),2),repeat:"first" as const}
+      {...make("accent",24,24,compositeTextColor(nativeHex(accent,"111111"),nativeHex(primary,"111111"),humanMotifOpacity),2),repeat:"first" as const}
     ] : [])];
   };
   const blockigCvArt:DecorativeShape[]|undefined=template==="blockig" ? (registeredAppCvProfile(template)?.baseMotifs ?? []).map((motif,i)=>({kind:"decorative-shape",semanticText:false,id:"cv.blockig.rail."+i,shape:"rect",xMm:210*motif.xFraction,yMm:motif.topMm,widthMm:210*motif.widthFraction,heightMm:motif.heightMm??297,paintLayer:1,radiusMm:0,opacity:1,fill:{color:nativeHex(artColors.primary,"1F2937")},stroke:{color:"000000",widthMm:0}})) : undefined;
@@ -9724,12 +9724,14 @@ export function supportedAuthoredCv(project: Parameters<typeof modernSidebarProb
       radiusMm:0,opacity:1,paintLayer:2,repeat:"first",
     })) : undefined,
     kolumneCvArt:template==="terracotta" ? [
+      // A wide column is characteristic of Kolumne. Keep it as a light
+      // tinted reading margin instead of a large ink-heavy empty block.
       {kind:"decorative-shape",id:"cv.kolumne.rail",semanticText:false,shape:"rect",
-        xMm:0,yMm:0,widthMm:70,heightMm:297,fill:{color:nativeHex(artColors.primary,"8C3F28")},
+        xMm:0,yMm:0,widthMm:70,heightMm:297,fill:{color:compositeTextColor(nativeHex(artColors.primary,"8C3F28"),nativeHex(palette.paper,"FFFFFF"),.12)},
         stroke:{color:"000000",widthMm:0},opacity:1,radiusMm:0,paintLayer:1},
-      {kind:"decorative-shape",id:"cv.kolumne.rule",semanticText:false,shape:"rect",
-        xMm:6,yMm:20,widthMm:.265,heightMm:38,fill:{color:nativeHex(artColors.secondary,"E0BFA3")},
-        stroke:{color:"000000",widthMm:0},opacity:.75,radiusMm:0,paintLayer:2},
+      {kind:"decorative-shape",id:"cv.kolumne.edge",semanticText:false,shape:"rect",
+        xMm:0,yMm:0,widthMm:17,heightMm:297,fill:{color:nativeHex(artColors.primary,"8C3F28")},
+        stroke:{color:"000000",widthMm:0},opacity:1,radiusMm:0,paintLayer:2},
     ] satisfies DecorativeShape[] : undefined,
     header:edelSlots && !chrome.headerBackgroundColor && !chrome.headerGradientColor ? edelSlots.paper : verlauf2Slots && !chrome.headerBackgroundColor ? verlauf2Slots.primary : verlaufChrome && !chrome.headerBackgroundColor ? verlaufChrome.primary : neonStock && effectiveDossierHeaderModeForOptions(chrome,index)==="compact" ? NEON_INTERIOR.band : template==="horizon" && effectiveDossierHeaderModeForOptions(chrome,index)==="compact" ? sharedCompactHeader : coveChrome && !chrome.headerBackgroundColor && !chrome.headerGradientColor
       ? coveChrome.primary : petrolSlots && !chrome.headerBackgroundColor ? petrolSlots.primary : header,

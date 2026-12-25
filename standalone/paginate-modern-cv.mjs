@@ -240,27 +240,10 @@ export async function settleA4Frame(frame) {
   return {width,a4Height:Math.ceil(width*297/210)};
 }
 
-// Match Main's measured name-to-last-contact rail. Use A4 coordinates so
-// the decorative block is independent of phone/desktop preview scaling.
+// The Studio accent is stationery, not a text block. Match the same
+// paper coordinates on CV and letter, independently of photo/name height.
 export function measureStudioCvRail(page) {
-  if (page?.dataset.template!=="studio") return;
-  const box=page.getBoundingClientRect();
-  if (!(box.width>0)) return page.dataset.studioCvRail ? JSON.parse(page.dataset.studioCvRail) : undefined;
-  const bound=node=>{
-    if (!node?.textContent?.trim()) return;
-    const range=document.createRange();
-    range.selectNodeContents(node);
-    const rect=range.getBoundingClientRect();
-    if(rect.height>0) return rect;
-  };
-  const name=bound(page.querySelector(".citrus-cv-name"));
-  if (!name) return;
-  const contact=[...page.querySelectorAll(".brief-cv-contact .paper-line")].map(bound).filter(Boolean);
-  const bottom=Math.max(name.bottom,...contact.map(rect=>rect.bottom));
-  const snap=y=>Math.round((y-box.top)*210/box.width*2)/2;
-  const topMm=snap(name.top),heightMm=snap(bottom)-topMm;
-  if (topMm<0 || heightMm<=0 || topMm+heightMm>180) return;
-  return {topMm,heightMm};
+  return page?.dataset.template==="studio" ? {topMm:24,heightMm:24} : undefined;
 }
 function positionStudioCvRail(page,rail) {
   const accent=page.querySelector("[data-studio-cv-accent]");

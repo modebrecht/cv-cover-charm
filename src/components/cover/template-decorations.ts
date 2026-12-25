@@ -218,7 +218,7 @@ const DECORATIONS: Partial<Record<string, DecorSpec[]>> = {
 
   sonne: [
     rect("decor-top-field", "Kopffläche", 0, 0, 210, 148.5, "primary"),
-    circle("decor-photo-circle", "Helle Kreisfläche", 114, 16, 78, 78, "bg"),
+    circle("decor-photo-circle", "Helle Kreisfläche", 119, 21, 68, 68, "bg"),
   ],
 
   studio: [

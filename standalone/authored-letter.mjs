@@ -100,7 +100,7 @@ export function paintChrome(page,letter) {
     if (letter.kolumneArt && geometry.effectiveHeaderMode==="contact") {
       const panel=element("div");
       panel.setAttribute("aria-hidden","true");
-      Object.assign(panel.style,{position:"absolute",inset:`0 ${mm(23)} 0 ${mm(28)}`,pointerEvents:"none"});
+      Object.assign(panel.style,{position:"absolute",inset:chrome.headerBackgroundColor||chrome.headerGradientColor?`0 ${mm(23)} 0 ${mm(28)}`:"0",pointerEvents:"none"});
       surface(panel,letter.header,chrome.headerGradientColor);
       header.append(panel);
     }

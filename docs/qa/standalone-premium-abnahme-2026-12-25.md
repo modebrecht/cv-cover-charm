@@ -107,3 +107,16 @@ Edge: bewusst ruhige CV-Gestaltung auf Brief und Kontaktmodus übertragen; dunkl
 | Mono Luxe | 9,3 | 9,6 | 2,0 / 1,9 / 1,9 / 1,8 / 2,0 | 0,984 |
 
 6/6 Dossiers je 3 Seiten, 306/306 Anker pro Vergleich bei 1 mm, gerenderte PDF- und Writer-Ansichten kontrolliert. Damit vorläufig **34/38 ≥9,5**; noch edelDark, terracotta (Kolumne), sonne und studio. Anschliessend Endmatrix und PDF-Abnahme.
+
+## Runde 5 – letzte vier Designfälle
+
+Edel Dark: das Titelblatt trägt nun das gleiche goldene Familienmotiv mit weissem Diamanten; Goldtypografie auf dunklem Papier besser lesbar. Heller Lebenslauf bewusst als druckfreundlicher, gut lesbarer Gegenpol zum dunklen Titelblatt und Brief beibehalten. Sonne: dicker dunkler Porträtring auf elegantere Breite reduziert; die kontraststarke gelb-dunkle Zweiteilung ist bewusstes Vorlagenmerkmal. Studio: goldene Railmarkierung in beiden Innenblättern am gleichen A4-Ort (24–48 mm), unabhängig von Text- oder Fotohöhe. Kolumne: stock Kontaktband im Brief bis zum Rand wie im CV, breite CV-Schiene in hellem Terracotta statt einer grossen ungenutzten dunklen Vollfläche; schmale dunkle Randspalte wiederholt Brief und Cover. Der CV zeigt Kontaktangaben absichtlich im Personenblock und den Namen im Kopf. Experimentelle Umleitung aller Angaben in den Kopf erzeugte 20 Abweichungen >1 mm in LibreOffice und wurde verworfen; die bestehende, belegbar stabile Kontaktdatenplatzierung bleibt erhalten.
+
+| Vorlage | Vorher | Nachher | Einzelkriterien Lesbarkeit/Hierarchie/Konsistenz/Charakter/Technik | Max. mm |
+|---|---:|---:|---|---:|
+| Edel Dark | 9,1 | 9,5 | 1,9 / 1,9 / 1,8 / 1,9 / 2,0 | 0,999 |
+| Kolumne | 8,9 | 9,5 | 1,9 / 1,8 / 1,9 / 1,9 / 2,0 | 0,929 |
+| Sonne | 9,4 | 9,5 | 1,9 / 1,9 / 1,9 / 1,8 / 2,0 | 0,944 |
+| Studio | 9,3 | 9,6 | 1,9 / 1,9 / 1,9 / 1,9 / 2,0 | 0,972 |
+
+8/8 Dossiers je 3 Seiten, 408/408 Anker pro Vergleich bei 1 mm, Web/PDF/Writer-Sichtprüfung. **38/38 gestalterisch mindestens 9,5/10** (vorläufig bis Endmatrix). Finaler Volltest 76 Dossiers neu gestartet; alle 15 heute nachgeschärften Vorlagen jeweils separat bestandene 1-mm-Messung. Keine Live-Veröffentlichung. Das finale Vorher-Nachher-PDF und die vollständige Endabnahme sind noch offen.
