@@ -6315,6 +6315,78 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
         if(h&&!h.position&&!h.exactLineHeightPt&&!h.minimumLineHeightPt)
           h.lineHeight=Math.max(.85,h.lineHeight+delta);
       };
+      // Match the stock heading-to-entry separation without changing the
+      // editable text or any authored paragraph/field styles.
+      const birthGap=(mm:number)=>{
+        if(grid?.kind==="table")for(const p of walkBlocks([grid]))if(p.kind==="paragraph"&&
+          /cv\.person\.geburtsdatum(?:\.label)?$/.test(p.id)&&!p.position)p.beforeMm=Math.max(0,p.beforeMm+mm);
+      };
+      const datedLinePitch=(key:string,delta:number)=>{
+        const rubric=section(key);
+        if(rubric)for(const p of walkBlocks(rubric.blocks))if(p.kind==="paragraph"&&!p.position&&!p.exactLineHeightPt&&!p.minimumLineHeightPt)
+          p.lineHeight=Math.max(1,p.lineHeight+delta);
+      };
+      if(plainCv.template==="edge"&&source.cv.design.font==="sans"&&(compact||contact)){
+        if(compact&&title?.kind==="paragraph"&&name?.kind==="paragraph"){
+          title.afterMm+=1.0;name.afterMm=Math.max(0,name.afterMm-.9);
+        }
+        for(const k of ["schule","erfahrung"]){
+          lead(k,-.35);headingPitch(k,-.13);datePitch(k,.65);
+        }
+        lead("sprachen",.65);headingPitch("hobbys",-.1);lead("staerken",.35);
+        lead("referenzen",-.85);
+      }
+      if(plainCv.template==="neon"&&source.cv.design.font==="sans"&&(compact||contact)){
+        if(compact){
+          if(title?.kind==="paragraph"&&name?.kind==="paragraph"){
+            title.afterMm=Math.max(0,title.afterMm-.75);name.afterMm+=1.35;
+          }
+          birthGap(-.85);
+          if(grid?.kind==="table")grid.afterMm=(grid.afterMm??0)+.3;
+          lead("schule",.6);datedLinePitch("schule",-.05);
+          lead("erfahrung",.7);datedLinePitch("erfahrung",-.05);
+          lead("sprachen",1.45);lead("hobbys",.85);lead("staerken",-.6);after("referenzen",-.25);
+        }else{
+          datedLinePitch("erfahrung",-.06);
+          lead("sprachen",.1);lead("hobbys",.8);lead("staerken",-.55);
+        }
+      }
+      if(plainCv.template==="studio2"&&source.cv.design.font==="sans"&&(compact||contact)){
+        if(compact){
+          if(title?.kind==="paragraph"&&name?.kind==="paragraph"){
+            title.lineHeight+=.16;name.afterMm=Math.max(0,name.afterMm-.8);
+          }
+          lead("schule",.55);
+          lead("hobbys",.75);lead("staerken",.25);
+        }else{
+          lead("schule",.7);
+          datedLinePitch("schule",-.04);datedLinePitch("erfahrung",-.05);
+          lead("sprachen",.2);
+          lead("hobbys",.65);
+        }
+      }
+      if(plainCv.template==="studio3"&&source.cv.design.font==="sans"&&(compact||contact)){
+        if(compact){
+          if(name?.kind==="paragraph")name.afterMm=Math.max(0,name.afterMm-.45);
+          lead("custom:familie",1.7);lead("schule",-.45);lead("erfahrung",-.4);
+          lead("sprachen",-.3);lead("hobbys",.85);lead("staerken",-.65);lead("referenzen",-.85);after("referenzen",-.25);
+        }else{
+          lead("schule",-1.35);after("schule",-.2);lead("erfahrung",.55);lead("sprachen",.75);
+          lead("hobbys",.7);lead("staerken",-.75);after("staerken",-.25);lead("referenzen",-.95);after("referenzen",-.3);
+        }
+      }
+      if(plainCv.template==="verlauf"&&source.cv.design.font==="sans"&&(compact||contact)){
+        if(compact){
+          if(title?.kind==="paragraph"&&name?.kind==="paragraph"){
+            title.afterMm=Math.max(0,title.afterMm-.75);name.afterMm+=1.2;
+          }
+          birthGap(-.85);
+          if(grid?.kind==="table")grid.afterMm=(grid.afterMm??0)+.25;
+          lead("schule",-.55);lead("referenzen",.45);
+        }else{
+          lead("erfahrung",-.45);lead("sprachen",-.35);
+        }
+      }
       if(plainCv.template==="blockig"&&source.cv.design.font==="sans"&&(compact||contact)){
         if(compact){
           lead("custom:familie",-1);lead("schule",-.35);
