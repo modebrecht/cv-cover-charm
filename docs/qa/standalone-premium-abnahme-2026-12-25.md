@@ -1,0 +1,70 @@
+# CVCC Standalone – Premium-Abnahme (laufend)
+
+**Ausgangsversion Vorher:** `93863b39d9a383970c9dcd820d5a2de12d82a981`, ausschliesslich `standalone-pdf-beilagen`. Main, Dev, Render und produktives Standalone bleiben unverändert.
+
+## Bewertungsmethode
+
+Gestalterische Fachbewertung (keine objektive Prozentmessung): je 0–2 Punkte für **Lesbarkeit**, **visuelle Hierarchie/Raumaufteilung**, **Konsistenz über Titelblatt/CV/Brief**, **professioneller Charakter der Vorlage**, **technische Qualität / Export**. Die Vorher-Wertung unten ist die vorläufige Gesamtwertung anhand der tatsächlich gerenderten 76 Standarddossiers (38 Vorlagen × kompakt/Kontakt, insgesamt 228 Web-Seiten) und der bisherigen Exportabnahme. Jede Endwertung erfordert erneute Sichtprüfung und aktuelle technische Regression. Dunkle Vorlagen, kräftige Gestaltung, ruhige papierweisse CVs und bewusst unterschiedliche Seitenaufteilung sind zulässige Designentscheidungen; keine Änderung nur um eine Zahl zu erhöhen. Synthetischer Testfoto-Farbblock ist absichtlich kein Designfehler.
+
+**Stand erster Durchgang:** 76/76 Dossiers gerendert, keine JavaScript-Fehler; 38/38 visuell gesichtet. Priorität sichtbare Kontrast-/Kontaktfehler, dann Details. Die Werte sind bewusst noch keine abgeschlossene Abnahme.
+
+| Vorlage (ID) | Vorher /10 | Beobachtung / offen |
+|---|---:|---|
+| edelDark | 9,1 | Dunkler Brief und helles CV sind auffallend unterschiedlich; Kontakt/Schrift gut, aber Goldrahmen und Oberflächen auf gemeinsame, druckfreundliche Rollen prüfen. |
+| modern | 9,4 | Klar und sehr funktional; Kontaktbänder CV/Brief unterscheiden sich leicht im Navy-Ton. |
+| citrus | 9,5 | Kohärente Verlaufsränder, sauberer Kontaktheader, gute Hierarchie. |
+| brief | 9,6 | Reduktion bewusst, lesbar, korrekt abgestimmte Innenblätter. |
+| serioes | 9,6 | Klarer Navy-Rhythmus, konservativ und stimmig. |
+| human | 9,3 | Kontaktband CV besitzt sichtbare weiche Motive, Brief nicht; gleiche ruhige Formensprache erwägen. |
+| warm2 | 9,5 | Farbe und Geometrie konsistent, dezentes Sonnenmotiv auf Titelblatt. |
+| horizon | 9,5 | Ruhige Innenblätter und gleiches blaues Kontaktband, überzeugender Titel. |
+| orbit | 9,3 | CV-Kontaktband hat dezente Ringform, Brief nur Vollton; gemeinsame Kopfgestaltung prüfen. |
+| diagonal | 9,6 | Erkennbare Diagonal-Ecken, lesbarer Innenbereich, passende Kontaktflächen. |
+| violetPulse | 9,5 | Kräftig aber stimmig, beide Kontaktverläufe stimmen. |
+| ribbon | 9,0 | E-Mail auf Deckblatt durch schmale linke Spalte unschön mitten im Wort umgebrochen; Platz für Kontaktdaten verbessern. |
+| cove | 9,6 | Farben, Header-Ecke und Fussbänder wirken aus einem Guss. |
+| sunrise | 9,5 | Warme, gut getrennte Akzente und stimmige Deckblatt-Hierarchie; Innen-CV bleibt bewusst papierweiss. |
+| ledger | 9,5 | Ruhiges Layout, konsistente dunkle Bänder, Platz für Kontaktdaten. |
+| prism | 9,6 | Klare kantige Formensprache, abgestimmter Header mit Verlauf. |
+| gallery | 9,5 | Feine Randgestaltung, genug Weissraum, Kontakt dunkel auf Papier. |
+| edge | 9,1 | CV bewusst ohne alte Striche; Brief besitzt dominanten dunklen Seitenstreifen, Kontaktversion CV nur graue Spur. Gestalterisch synchronisieren, ohne unerwünschte Striche zurückzubringen. |
+| colorful (Petrol) | 9,1 | CV-Namensblock hat einen schwarzen Strich und graue Fläche, die unpassend zur Petrol-Palette wirken. |
+| studio3 | 8,4 | Kompakter Brief-Sender liegt teilweise auf dunklem Masthead; CV/Brief-Kopf grundsätzlich ungleich. Klare Priorität. |
+| studio2 | 9,5 | Masthead und goldener Signalblock stimmen, lesbarer Sender; breite CV-Spalte ist bewusst Teil der Vorlage. |
+| forestFlow | 9,5 | Papiergeschützter Kontaktheader, ruhige grüne Rail; passende Formelemente. |
+| aurora | 9,6 | Einheitliche Verläufe, klarer Kontrast, starke Deckblatthierarchie. |
+| monoLuxe | 9,3 | Kompakt-Brief hat mehrere sehr feine Linien nahe dem Absender; CV klarer, Design ruhig halten. |
+| glow | 9,3 | Kontaktband im CV besitzt Verlauf/Spur, Brief flach violett; gleiche subtile Behandlung. |
+| terracotta (Kolumne) | 8,9 | Kontaktband CV nur voller Name und Brief mit seitlichen Aussparungen; Adressdaten im CV-Körper bleiben sichtbar, aber Struktur inkonsistent. Breite CV-Rail ist zudem leer. |
+| neon | 9,3 | Deckblatt magentafarbener Kleindruck auf dunklem Grund und Lehrbeginn-Pill eher schwach lesbar; Farben gezielt kontrastieren. |
+| verlauf | 9,2 | Weisser kleiner Kontakttext auf hellem grünem Verlauf; Rubrikpillen bewusst dezent, aber Lesbarkeit des Titels optimieren. |
+| verlauf2 | 9,5 | Klarer Blau-Türkis-Akzent über alle Dokumente; dunkler Text unten lesbar. |
+| verlauf3 | 9,5 | Warmer Verlauf mit zusammenhängendem Header und ruhigen Innenblättern. |
+| klassisch | 9,5 | Serifen, feine Rahmen und Bronze geben stimmige klassische Wirkung. |
+| freundlich (Warm) | 9,6 | Gemeinsam ausgeführte Sonnenheader, leuchtende aber klare Gestaltung. |
+| edel | 9,5 | Goldband und weisser Diamant in allen drei Teilen; Briefrahmen leicht tiefer, nicht im Text. |
+| blockig | 9,5 | Blockgestaltung klar gehalten, gleichfarbige Rails und Akzente. |
+| welle | 9,5 | Elegante horizontale Bänder, harmonische Serifentypografie. |
+| pastell | 9,5 | Unaufgeregter Rahmen, klare dunkle Typo. |
+| sonne | 9,4 | Kontraststarker, jedoch sehr grosser dunkler Dekobereich im Titelblatt; Balance und Foto-Ring prüfen. |
+| studio | 9,3 | Kontaktmodus: goldene Markierung der Seitenrail sitzt an unterschiedlicher vertikaler Stelle in CV und Brief; synchronisieren. |
+
+Vorläufig ≥9,5: 23 von 38; 15 offen (Wertung erst nach erneuter Sichtprüfung und Regression verbindlich).
+
+## Funktionsprüfung, erste Runde
+
+- 70/70 Unit-Tests bestanden (Ausgangsversion).
+- 8/8 mobile/tablet/desktop × hell/dunkel: Beilagen-/Dossier-Menüs, aktive Markierung, langer Dateiname, langer Status, sichtbarer Download-Knopf, kein horizontaler Überlauf.
+- Beilagen: zwei tatsächliche PDF-Downloads je 390/1280 px, Original 3 Seiten → Gesamtdossier 6 Seiten; Sortieren, Abwählen, Speicherung, zweites Dossier, fehlerhafte PDF abgewiesen, keine externen Requests.
+- Bewerbungsstatus: 390/1280 px, geschlossene Karten, Bleistift, eigener Status, JSON/ZIP-Reimport, Kopie Entwurf, Dokumentverlauf unverändert.
+- Schliessbares X und konkreter Verlauf aller drei Dokumente: mobile Praxistests bestanden.
+- Zwei ältere Testskripte erwarten noch die frühere generische Historienbezeichnung bzw. die inzwischen ausdrücklich abgeschaffte Word-Sperre bei Überlagerung. Beide Tests aktualisiert: konkrete Löschbezeichnung, tatsächlicher DOCX-Download auch bei absichtlicher Überlagerung, PDF-Download und Wiederherstellung, Reload, ZIP/JSON-Import. Beide vollständigen 390px-Tests bestehen im R1-Build; keine Produkt-Sperre wieder eingebaut.
+- Noch offen: gesamte finale Regression inkl. 76 Dossiers / 1 mm; tatsächliche Word-Desktop-Prüfung nicht möglich; LibreOffice als Vergleich.
+- R1: gemeinsames Studio-3-Kopfmotiv (kompakt kein dunkler Balken über Absender, Kontakt einheitlich mit ruhigem türkisfarbenem Signal). Beide Varianten real gerendert und überprüft: 2/2 gleiche Seitenzahlen (je 3 Seiten), 102/102 Textanker pro Paar bei 1 mm, maximal 0,965 mm. Nachher-Bewertung Studio 3: **9,6/10** (Lesbarkeit 2,0; Hierarchie 1,8; Konsistenz 1,9; Charakter 1,9; Export 2,0). Somit vorläufig 24/38 erreicht, 14 offen. Endmatrix bleibt abzuwarten.
+
+## Nächste Iteration
+
+1. Studio 3 und freie Element-/Word-Regression: erledigt. In der Endmatrix nochmals prüfen.
+2. Terracotta, Ribbon und Edge priorisieren; danach markierte kleinere Konsistenzfälle. Je Änderung die identischen kompakt/Kontakt-Fixtures aus `legacy-stock-final38/{compact,contact}/standalone/<id>/fixture.json` verwenden, bei Bedarf aus früheren QA-Projekten rekonstruieren.
+3. Die Vorher-Grafiken im endgültigen PDF ausschliesslich vom oben fixierten Baseline-Commit neu rendern, wenn lokale Dateien nicht mehr vorhanden sind. Endversion genauso; Vergleich pro Vorlage pro Dokument (Cover, CV, Letter) in echter A4-Ansicht, zusätzlich Kontakt-Header und Einzelbewertung.
+4. Endabnahme erst bei 38/38 ≥9,5 **und** unverändertem 1-mm-Standardtest (Web/PDF, Web/DOCX, PDF/DOCX und Seitenzahlen). Keine neue Live-Veröffentlichung.

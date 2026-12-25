@@ -8996,6 +8996,26 @@ function edelStationeryArt(slots:ReturnType<typeof dossierChromePaintSlots>,
   return marks;
 }
 
+// The Studio 3 signal is shared across CV and letter. Its compact variant
+// never paints over sender text, and contact mode always reserves its dark
+// band for the contact information rather than a competing decorative shape.
+function studio3StationeryArt(scope:"cv"|"letter",mode:string,height:number,index:number,slots:ReturnType<typeof dossierChromePaintSlots>):DecorativeShape[] {
+  if(mode!=="compact"&&mode!=="contact")return [];
+  const primary=nativeHex(slots.primary,"173D3A"),signal=nativeHex(slots.secondary,"5EC6B6");
+  const rect=(id:string,xMm:number,yMm:number,widthMm:number,heightMm:number,color:string,paintLayer:number):DecorativeShape=>({
+    kind:"decorative-shape",semanticText:false,id:scope+".studio3."+id,shape:"rect",
+    xMm,yMm,widthMm,heightMm,paintLayer,radiusMm:0,opacity:1,
+    fill:{color},stroke:{color:"000000",widthMm:0},
+  });
+  const band=mode==="contact"?[rect("contact-band",0,0,210,height,primary,5)]:[];
+  if(index!==0)return band;
+  const y=mode==="contact"?height:0,h=mode==="contact"?18:35;
+  const fill=mode==="contact"?compositeTextColor(signal,"FFFFFF",.27):signal;
+  return [...band,{...rect("signal",140,y,70,h,fill,6),cornerRadiiMm:[0,0,0,Math.min(20,h)],
+    fill:{color:fill,angleDeg:130,stops:[{offsetPct:0,color:compositeTextColor("FFFFFF",fill,.2)},
+      {offsetPct:70,color:fill},{offsetPct:100,color:fill}]}}];
+}
+
 export function modernAuthoredLetter(project: Parameters<typeof modernSidebarProbeSnapshot>[0] | null, pageIndex=0, finalPage=true) {
   if (!project) return null;
   const letter=letterPdfDocumentFromSaved(project.letter);
@@ -9143,7 +9163,9 @@ export function modernAuthoredLetter(project: Parameters<typeof modernSidebarPro
   const studioContact=geometry.effectiveHeaderMode==="contact";
   const studioPrimary=resolveColor("primary",design.colors).slice(1);
   const paper=template==="edel" && !normalizeLetterPaperColor(design.paperColor) ? "#fffdfa" : resolveLetterPaperColor(design);
-  const studioArt=studioLetterProfile ? [
+  const studioArt=template==="studio3" && hasStockHeaderSurface(template,design.colors,chrome) && ["compact","contact"].includes(geometry.effectiveHeaderMode)
+    ? studio3StationeryArt("letter",geometry.effectiveHeaderMode,headerHeight,pageIndex,chromeSlots)
+    : studioLetterProfile ? [
     ...(studioLetterProfile.baseMotifs ?? []).map(motif=>({
       x:motif.xFraction*210,y:motif.topMm,w:motif.widthFraction*210,
       h:studioContact ? headerHeight : motif.heightMm ?? 0,fill:studioPrimary,
@@ -9503,6 +9525,10 @@ export function supportedAuthoredCv(project: Parameters<typeof modernSidebarProb
   const studioCvArt=(index:number):DecorativeShape[]|undefined=>{
     if(!studio3CvArt)return undefined;
     const mode=effectiveDossierHeaderModeForOptions(chrome,index);
+    if(template==="studio3" && hasStockHeaderSurface(template,colors,chrome) && ["compact","contact"].includes(mode)) {
+      const slots=dossierChromePaintSlots("studio3",chrome.resolvedPalette?.colors ?? {...defaultLetterColors("studio3"),...colors});
+      return studio3StationeryArt("cv",mode,dossierHeaderVisualHeightMmForOptions(chrome,index),index,slots);
+    }
     if(mode==="compact" && hasStockHeaderSurface(template,colors,chrome)) {
       const paper=nativeHex(palette.paper,"FFFFFF");
       const space={kind:"decorative-shape" as const,semanticText:false as const,radiusMm:0,opacity:1,

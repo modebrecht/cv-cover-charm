@@ -76,7 +76,15 @@ try{
   if(part==="letter"){
    for(const [k,v] of [["x",30],["y",117]]){await num(k,v);await waitForPersisted(p,s=>styles(s,part)[id][k]===v);}
    await p.locator("#editor-download").click();await p.locator("#export-part").click();await p.locator('[data-export-format="docx"]').click();
-   await p.waitForFunction(()=>document.querySelector("#export-check-items")?.textContent.includes("überdeckt anderen Text")&&document.querySelector('[data-export-format="docx"]').disabled);
+   // Word-specific overlap no longer forbids a normal editable download.
+   // When native placement is unsafe, an advisory explains the flow fallback.
+   await p.waitForFunction(()=>!document.querySelector("#export-submit").disabled);
+   assert.equal(await p.locator('[data-export-format="docx"]').isDisabled(),false);
+   const advisory=await p.locator("#export-check-items").innerText();
+   assert.match(advisory,/Word.*Bearbeitbare Word-Datei vorbereitet/);
+   const wordDownload=p.waitForEvent("download",{timeout:45000});await p.locator("#export-submit").click();await (await wordDownload).saveAs(join(out,"letter-overlap.docx"));await p.locator("#export-dialog").waitFor({state:"hidden"});
+   assert.equal((await readFile(join(out,"letter-overlap.docx"))).subarray(0,2).toString(),"PK");
+   await p.locator("#editor-download").click();await p.locator("#export-part").click();
    await p.locator('[data-export-format="pdf"]').click();await p.waitForFunction(()=>!document.querySelector("#export-submit").disabled);
    const dl=p.waitForEvent("download",{timeout:45000});await p.locator("#export-submit").click();await (await dl).saveAs(join(out,"letter-overlap.pdf"));await p.locator("#export-dialog").waitFor({state:"hidden"});
    for(const [k,v] of [["x",145],["y",246]]){await num(k,v);await waitForPersisted(p,s=>styles(s,part)[id][k]===v);}
@@ -98,7 +106,7 @@ try{
   const prior=await savedDossier(p);
   await el("remove").click();await waitForPersisted(p,s=>!fields(s,part).some(x=>x.id===id));await savedDossier(p);
   const history=p.locator("#editor-history");if(!await history.evaluate(e=>e.open))await history.locator("summary").click();
-  const version=history.locator("[data-history-version]").first();await version.waitFor({state:"visible"});assert.match(await version.innerText(),/Vor Elementänderung/);
+  const version=history.locator("[data-history-version]").first();await version.waitFor({state:"visible"});assert.match(await version.innerText(),/Eigenes Feld 1 gelöscht/);
   await version.click();await waitForPersisted(p,s=>fields(s,part).some(x=>x.id===id));
   assert.deepEqual(snapshots(await savedDossier(p)),snapshots(prior));
   if(await history.evaluate(e=>e.open))await history.locator("summary").click();
