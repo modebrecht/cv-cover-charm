@@ -1,3 +1,4 @@
+import { projectStockClassicBulletTrack } from "../../src/lib/docx-next/cv-measured-hobby-numbering";
 import {NATIVE_BOUNDARY_HEIGHT_MM} from "../../src/lib/docx-next/flow-boundaries";
 import {normalizeDossierFieldTypographyState} from "../../src/lib/dossier-field-typography";
 import {bindSavedTypography} from "../../src/lib/docx-next/typography-bindings";
@@ -3574,6 +3575,13 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
        frame.paragraphs[0].runs.length===1&&frame.yMm>=1)
       frame.yMm-=.75;
   }
+  if(source.cover.template==="forestFlow"&&coverMetrics?.blocks.lehrbeginn?.lines===1){
+    const field=source.cover.blocks.find(b=>b.id==="lehrbeginn");
+    const frame=model.cover.blocks.find(b=>b.id==="cover.lehrbeginn.frame");
+    if(field?.kind==="text"&&frame?.kind==="paragraph-frame"&&frame.paragraphs.length===1&&
+      !["y","size","lineHeight","font","weight","tracking","follows","gap"].some(k=>hasUserStyle(field,k as "y")))
+      frame.yMm-=.25;
+  }
   if (source.cover.template==="studio" && coverMetrics) {
     // Studio's native default attachment widths are narrower than Main's
     // saved right-aligned fields. Keep the measured browser bottom anchors,
@@ -6009,6 +6017,103 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       r.xMm=Math.max(r.masonryTrackWidthMm!==undefined?14:20,r.xMm);
       r.widthMm=oldEnd+reserved-r.xMm;
       if (r.masonryTrackWidthMm!==undefined) r.masonryTrackWidthMm+=reserved;
+    }
+  }
+  // The browser's default Classic bullet group uses a 3.66-mm text
+  // inset rather than the native numbering fallback of 4.23 mm. Keep
+  // the marker at the rubric origin and align wrapped editable lines.
+  if (plainCv && ordinaryFlow && !source.settings.margins?.cv &&
+      !Object.keys(source.settings.fieldStyles??{}).some(id=>id.startsWith("cv.")) &&
+      !Object.keys(source.cv.elementStyles??{}).length && !source.cv.design.useElements &&
+      plainCv.bodyScale===1 && plainCv.headingScale===1 && plainCv.sectionGap==null &&
+      !plainCv.rubric.pill && !plainCv.rubric.horizontalOverride && !plainCv.rubric.contentIndentOverride &&
+      !Object.values(plainCv.sectionTitle).some(v=>v!=null) &&
+      plainCv.template!=="modern") {
+    const lists=new Map<string,Paragraph[]>();
+    for(const p of walkBlocks(cv.blocks))if(p.kind==="paragraph"&&p.list&&p.listGroupId){
+      const group=lists.get(p.listGroupId)??[];group.push(p);lists.set(p.listGroupId,group);
+    }
+    const mm=plainCv.template==="blockig"?4.0:plainCv.template==="edelDark"?4.05:
+      ["edge","gallery","colorful","verlauf2","verlauf3"].includes(plainCv.template)?3.8:3.66;
+    for(const group of lists.values())projectStockClassicBulletTrack(group,mm);
+    // The stock Classic header has independent name/contact and rubric
+    // leading gaps. Redistribute the space locally instead of shifting
+    // the entire story, which would also move already-correct contact text.
+    if((!contactHeaderWitness?.cvFlow||contactHeaderWitness.cvFlow.length===1) &&
+        cvSectionOrder(data).every(key=>cvSectionLayout(data,key).page===1) &&
+        !plainCv.chromePages[0].chrome.headerDifferentFirstPage &&
+        !plainCv.chromePages[0].chrome.headerContentOffsetYMm &&
+        !plainCv.chromePages[0].chromeContent.headerTitle && !plainCv.chromePages[0].chromeContent.headerText &&
+        !plainCv.chromePages[0].chromeContent.footerTitle && !plainCv.chromePages[0].chromeContent.footerText &&
+        normalizeCvPhotoPlacement(source.settings.cvPhotoPlacement).mode==="auto" &&
+        source.settings.cvContinuationTopMarginMm===undefined && plainCv.personalInfoAligned && plainCv.contactVisible &&
+        !Object.values(plainCv.docTitleStyle??{}).some(v=>v!=null) && !Object.keys(plainCv.nameStyle??{}).length &&
+        plainCv.photo.shape==="portrait" && plainCv.photo.position==="left") {
+      const compact=plainCv.chromePages[0].geometry.effectiveHeaderMode==="compact";
+      const contact=plainCv.chromePages[0].geometry.effectiveHeaderMode==="contact";
+      const section=(key:string)=>cv.blocks.find((b):b is Section=>b.kind==="section"&&b.id==="cv.section."+key);
+      const heading=(key:string)=>section(key)?.heading;
+      const lead=(key:string,mm:number)=>{const h=heading(key);if(h&&!h.position)h.beforeMm=Math.max(0,h.beforeMm+mm);};
+      const after=(key:string,mm:number)=>{const h=heading(key);if(h&&!h.position)h.afterMm=Math.max(0,h.afterMm+mm);};
+      const title=cv.blocks.find(b=>b.id==="cv.documentTitle");
+      const name=cv.blocks.find(b=>b.id==="cv.person.name");
+      const alignName=(mm:number)=>{
+        if(title?.kind==="paragraph"&&name?.kind==="paragraph"&&title.afterMm>=mm&&
+          !Object.values(plainCv.docTitleStyle??{}).some(v=>v!=null)&&!Object.keys(plainCv.nameStyle??{}).length){
+          title.afterMm-=mm;name.afterMm+=mm;
+        }
+      };
+      if(compact&&["sonne","human","forestFlow"].includes(plainCv.template))alignName(plainCv.template==="forestFlow"?.85:1.2);
+      const person=section("person"),grid=person?.blocks.find(b=>b.id==="cv.person.contact");
+      if(compact&&plainCv.template==="sonne"){
+        lead("custom:familie",-.65);
+        if(grid?.kind==="table")grid.afterMm=Math.max(0,(grid.afterMm??0)-.65);
+        lead("schule",.6);
+      }
+      if(contact&&["aurora","human","forestFlow"].includes(plainCv.template)&&name?.kind==="paragraph"){
+        name.afterMm=Math.max(0,name.afterMm-(plainCv.template==="human"||plainCv.template==="forestFlow"?.65:.5));
+      }
+      if(contact&&plainCv.template==="sonne")lead("sprachen",-.25);
+      if(compact&&plainCv.template==="aurora"){
+        lead("custom:familie",-.95);
+        const person=section("person"),grid=person?.blocks.find(b=>b.id==="cv.person.contact");
+        if(grid?.kind==="table"&&grid.afterMm>=.35)grid.afterMm-=.35;
+      }
+      if(compact&&plainCv.template==="human"){
+        lead("custom:familie",-.55);lead("schule",.25);lead("erfahrung",-.65);lead("sprachen",-.4);
+      }
+      if(contact&&plainCv.template==="human"){
+        lead("custom:familie",-.45);lead("schule",.5);
+        lead("erfahrung",.55);lead("sprachen",.30);
+        const practice=section("erfahrung");
+        if(practice)for(const entry of practice.blocks.slice(0,-1)){
+          if(entry.kind!=="entry")continue;
+          const rail=entry.blocks.find(b=>b.kind==="table"&&b.id.endsWith(".dateRail"));
+          if(rail?.kind==="table"&&!rail.position)rail.afterMm=(rail.afterMm??0)+.5;
+        }
+        after("hobbys",-.45);
+        lead("hobbys",-.75);lead("staerken",.45);
+      }
+      if(plainCv.template==="forestFlow"&&(compact||contact)){
+        // Forest's browser inserts a distinct lead before the list rubrics.
+        // Keep the dated entries' tighter text lead independent of that gap.
+        if(compact){
+          lead("custom:familie",1.35);
+          if(name?.kind==="paragraph")name.afterMm=Math.max(0,name.afterMm-.25);
+          if(grid?.kind==="table")for(const p of walkBlocks([grid]))if(p.kind==="paragraph"){
+            if(/cv\.person\.geburtsdatum(?:\.label)?$/.test(p.id))p.beforeMm=Math.max(0,p.beforeMm-.4);
+            if(/^cv\.person\.(address|place)$/.test(p.id))p.lineHeight=Math.max(1,p.lineHeight-.06);
+          }
+        }
+        lead("erfahrung",compact?-.75:0);
+        if(compact)lead("sprachen",.2);
+        after("schule",contact?-.18:-.4);
+        after("erfahrung",-.35);
+        after("sprachen",-.35);
+        lead("hobbys",compact?1.5:2.3);
+        lead("staerken",.25);
+        lead("referenzen",compact?.4:.25);
+      }
     }
   }
   // The family editor uses the actual Main-compatible rowLayout fields.

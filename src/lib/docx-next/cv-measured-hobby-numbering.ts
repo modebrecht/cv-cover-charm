@@ -39,3 +39,22 @@ export function projectMeasuredHobbyNumbering(part:DocumentPart,flow:Flow){
  const offset=Math.min(80,Math.max(45,Math.round(median*.62)));
  for(const p of rows)proven.set(p,{name:p.listGroupId!,text:p.runs[0].text,track:240+offset});
 }
+
+
+// Standard Classic CV lists use a compact native tab, with the marker
+// anchored at the same left edge as the rubric. The caller owns the
+// standalone stock-layout guard; never rewrite a custom list geometry.
+const stockClassicTracks=new WeakMap<Paragraph,{group:string;tab:number}>();
+const stockClassicBullet=(p:Paragraph)=>/^cv\.entry\.(hobbys|staerken):[^.]+$/.test(p.id)&&
+  p.role==="body"&&p.list==="bullet"&&p.align==="left"&&!!p.listGroupId&&
+  !p.flowSurface&&!p.controlPlacement&&!p.fieldControls&&!p.tabStopsMm?.length&&
+  !p.authoredListTabMm&&!p.listIndentMm&&!p.indentMm&&!p.rightIndentMm&&!p.position;
+export function projectStockClassicBulletTrack(rows:Paragraph[],mm:number){
+  if(!rows.length||!Number.isFinite(mm)||mm<3||mm>4.25||
+     !rows.every(p=>stockClassicBullet(p)&&p.listGroupId===rows[0].listGroupId))return;
+  for(const p of rows)stockClassicTracks.set(p,{group:p.listGroupId!,tab:twips(mm)});
+}
+export function stockClassicBulletNumberingTrack(p:Paragraph){
+  const m=stockClassicTracks.get(p);
+  return m&&stockClassicBullet(p)&&m.group===p.listGroupId?{tab:m.tab,hanging:m.tab}:undefined;
+}

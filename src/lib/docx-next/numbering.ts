@@ -1,4 +1,4 @@
-import {measuredHobbyNumberingTrack} from "./cv-measured-hobby-numbering";
+import {measuredHobbyNumberingTrack,stockClassicBulletNumberingTrack} from "./cv-measured-hobby-numbering";
 import { measuredStockContinuationNumberingTrack } from "./cv-continuation-list-indent";
 import { continuationNumberingTrack } from "./cv-continuation-body-origin";
 import { walkBlocks, type DossierDocModel, type Paragraph } from "./model";
@@ -29,7 +29,7 @@ export function planNumbering(model: DossierDocModel) {
       if (!block.listGroupId?.trim())
         throw new Error(`DOCX Next missing semantic list group ${block.id}`);
       const key = `${part.id}:${block.listGroupId}`;
-      const nativeTrack = part.id==="cv" ? (continuationNumberingTrack(block) ?? measuredStockContinuationNumberingTrack(block) ?? measuredHobbyNumberingTrack(block)) : undefined;
+      const nativeTrack = part.id==="cv" ? (continuationNumberingTrack(block) ?? measuredStockContinuationNumberingTrack(block) ?? measuredHobbyNumberingTrack(block) ?? stockClassicBulletNumberingTrack(block)) : undefined;
       const tab = nativeTrack?.tab ?? (block.authoredListTabMm === undefined ? 240 : twips(block.authoredListTabMm));
       if (!groups.has(key)) groups.set(key, { id: groups.size + 1, kind: block.list, tab, hanging:nativeTrack?.hanging });
       const group = groups.get(key)!;
