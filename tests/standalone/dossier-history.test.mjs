@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {createBlankModernProject} from "../../standalone/project.mjs";
-import {updateDocumentHistory,restoreDocumentHistory} from "../../standalone/dossier-history.mjs";
+import {updateDocumentHistory,restoreDocumentHistory,describeFreeElementHistory,historyDisplayEntries} from "../../standalone/dossier-history.mjs";
 test("history groups typing, but records other edits and document parts independently",()=>{
  const a=createBlankModernProject(),b=structuredClone(a),c=structuredClone(a);
  b.cover.data.vorname="L";c.cover.data.vorname="Le";
@@ -74,4 +74,47 @@ test("CV and letter page-margin history restores only the owning document and co
  const letter=restoreDocumentHistory(c,"letter",h.history.letter[0].state);
  assert.deepEqual(letter.pageMargins.letter,restored.pageMargins.letter);assert.equal(letter.letter.design.continuationTopMarginMm,67);
  assert.deepEqual(letter.cv,restored.cv);
+});
+
+test("free element labels use actual resolved size, direction, identity and content changes",()=>{
+ const rect={id:"r",label:"Rechteck 1",kind:"shape",shape:"rect"};
+ const state=(field=rect,style={x:30,y:50,w:20,ratio:.5})=>({fields:field?[field]:[],blocks:field?[{...field,style,custom:true}]:[]});
+ const start=state(),empty=state(null),reason=(next,action={type:"patch",id:"r"})=>describeFreeElementHistory(start,next,action,action.type==="remove"?null:"r");
+ assert.equal(describeFreeElementHistory(empty,start,{type:"add",kind:"rect"},"r"),"Rechteck 1 hinzugefügt");
+ assert.equal(reason(state(rect,{x:31,y:51,w:20,ratio:.5})),"Rechteck 1 verschoben");
+ // The requested size need not match the actual (clamped) page geometry.
+ assert.equal(reason(state(rect,{x:29,y:50,w:25,ratio:.5}),{type:"patch",id:"r",style:{w:100}}),"Rechteck 1 vergrössert");
+ assert.equal(reason(state(rect,{x:30,y:50,w:20,ratio:.4})),"Rechteck 1 verkleinert");
+ assert.equal(reason(state(rect,{x:30,y:50,w:30,ratio:.2})),"Rechteck 1 Grösse geändert");
+ assert.equal(reason(state(rect,{x:30,y:50,w:20,ratio:.5,fill:"#123456"})),"Rechteck 1: Füllfarbe geändert");
+ assert.equal(reason(state({...rect,label:"Dekoration"})),"Rechteck 1 umbenannt in «Dekoration»");
+ assert.equal(reason(state({...rect,page:2})),"Rechteck 1 auf Seite 2 verschoben");
+ assert.equal(reason(empty,{type:"remove",id:"r"}),"Rechteck 1 gelöscht");
+ assert.equal(describeFreeElementHistory(empty,start,{type:"restore",field:rect},"r"),"Rechteck 1 wiederhergestellt");
+ assert.equal(reason(state(rect),{type:"reset",id:"r"}),"Rechteck 1 zurückgesetzt");
+ const text={id:"t",label:"Eigenes Feld 1",kind:"text",text:"Alt"};
+ assert.equal(describeFreeElementHistory(state(text),state({...text,text:"Neu"}),{type:"patch",id:"t"},"t"),"Eigenes Feld 1: Text geändert");
+ const photo={id:"foto",label:"Foto",kind:"photo",style:{hidden:false}};
+ assert.equal(describeFreeElementHistory({fields:[],blocks:[photo]},{fields:[],blocks:[{...photo,style:{hidden:true}}]},{id:"foto",type:"remove"},null),"Foto ausgeblendet");
+});
+test("legacy per-document history labels are derived conservatively and stored snapshots stay unchanged",()=>{
+ for(const part of ["cover","cv","letter"]){
+  const project=createBlankModernProject();
+  const place=(p,fields,styles)=>{const d=p[part];if(part==="cover"){d.customs=fields;d.layout.modern=styles;}
+   else if(part==="cv"){d.elements=fields;d.elementStyles=styles;}
+   else d.design.freeElements={items:fields,styles};};
+  const field={id:"r",kind:"shape",shape:"rect",label:"Rechteck 1"};
+  let a=project,b=structuredClone(a),history={},burst={};place(b,[field],{});
+  const save=(after,rev)=>{const next=updateDocumentHistory(a,after,history,burst,rev,rev*1000,"Vor Elementänderung");history=next.history;burst=next.burst;a=after;};
+  save(b,2);b=structuredClone(a);place(b,[field],{r:{x:35,w:40,ratio:.5}});save(b,3);
+  b=structuredClone(a);place(b,[field],{r:{x:35,w:50,ratio:.5}});save(b,4);
+  b=structuredClone(a);place(b,[],{});save(b,5);
+  const stored=structuredClone(history[part]);const entries=historyDisplayEntries(a,part,history[part]);
+  assert.deepEqual(entries.map(e=>e.label),["Rechteck 1 gelöscht","Rechteck 1 vergrössert","Rechteck 1 Grösse geändert","Rechteck 1 hinzugefügt"]);
+  assert.deepEqual(history[part],stored);
+  assert.deepEqual(entries.map(e=>e.id),stored.map(e=>e.id));
+  const restore=restoreDocumentHistory(a,part,stored[0].state);
+  const restoredElements=part==="cover"?restore.cover.customs:part==="cv"?restore.cv.elements:restore.letter.design.freeElements.items;
+  assert.deepEqual(restoredElements,[field]);
+ }
 });

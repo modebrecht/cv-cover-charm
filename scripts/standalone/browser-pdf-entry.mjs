@@ -150,13 +150,15 @@ async function preparePdfJobs(preview,part) {
     const {width,a4Height}=await settleA4Frame(frame);
     // Use Chromium's own SVG rendering for the local gradient artwork.
     // The PDF screenshotter does not implement the filter/clip combination.
-    for (const art of frame.querySelectorAll('img[data-cover-surface="horizon"], img[data-cover-surface="violetPulse"], img[data-cover-surface="sunrise"], img[data-cover-surface="prism"], img.prism-authored-masthead, img[data-diagonal-art]')) {
+    for (const art of frame.querySelectorAll('img[data-cover-surface="horizon"], img[data-cover-surface="violetPulse"], img[data-cover-surface="sunrise"], img[data-cover-surface="prism"], img.prism-authored-masthead, img[data-diagonal-art], img[data-edel-art]')) {
       if (!art.src.startsWith("data:image/svg+xml,") &&
           !art.src.startsWith("data:image/svg+xml;charset=utf-8,")) continue;
       await art.decode();
       const height=art.getBoundingClientRect().height;
       const canvas=document.createElement("canvas");
-      canvas.width=2*width;
+      // Edel's small white signature belongs to a tiny independent SVG,
+      // not a full-page background. Preserve its aspect and rasterize once.
+      canvas.width=Math.ceil(2*(art.hasAttribute("data-edel-art") ? art.getBoundingClientRect().width : width));
       canvas.height=Math.ceil(2*height);
       const ctx=canvas.getContext("2d");
       if (!ctx || !canvas.height) throw Error("Die Vorlagengrafik konnte nicht für PDF gerendert werden.");

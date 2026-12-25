@@ -4,7 +4,7 @@ import {paintAuthoredBlock} from "./authored-cover.mjs";
 import {mountFreeElementInspector,openCoverCopyDialog} from "./free-element-inspector.mjs";
 import {applyDossierFont,coverScalePercent,coverScaleFromPercent} from "./dossier-font.mjs";
 import {PDF_META_FIELDS,automaticCoverPdfMeta,dossierPdfMeta} from "./cover-pdf-meta.mjs";
-import {restoreDocumentHistory} from "./dossier-history.mjs";
+import {restoreDocumentHistory,describeFreeElementHistory} from "./dossier-history.mjs";
 import {importDossierFiles,exportDossierZip} from "./dossier-archive.mjs";
 import {openDossierStore,newDossierId,photoForNewDossier} from "./local-dossiers.mjs";
 import {createLetterEditor} from "./letter-editor.mjs";
@@ -27,6 +27,7 @@ const homeDownload = document.querySelector("#home-download");
 
 const download = document.querySelector("#download");
 const status = document.querySelector("#status");
+const statusNotice = document.querySelector("#status-notice");
 const workArea = document.querySelector("#work-area");
 const theme = document.querySelector("#home-theme");
 const themeNames={light:"Hell",grey:"Grau",dark:"Dunkel"};
@@ -374,8 +375,11 @@ const announce = message => {
   ++announcementVersion;
   if (message) workArea.hidden=false;
   status.textContent=message;
-  status.classList.toggle("editor-status-quiet",/^(Änderung im Browser gespeichert|Foto im Browser gespeichert|Gespeichertes Dossier geladen|Dossier geöffnet|Leeres Modern-Dossier angelegt)/.test(message));
+  const quiet=/^(Änderung im Browser gespeichert|Foto im Browser gespeichert|Gespeichertes Dossier geladen|Dossier geöffnet|Leeres Modern-Dossier angelegt)/.test(message);
+  status.classList.toggle("editor-status-quiet",quiet);
+  statusNotice.hidden=!message||quiet;
 };
+document.querySelector("#status-dismiss").addEventListener("click",()=>announce(""));
 function syncLetterFormHints() {
   const d=project?.letter?.data;if(!d)return;
   const notice=document.querySelector("#letter-form-readiness"),selected=project;
@@ -2266,7 +2270,8 @@ async function editFreeElement(scope,action){
       }
     }
     const result=module.editStandaloneElement(project,scope,action);
-    saveLocal(result.project,"Element im Browser gespeichert.",{historyReason:"Vor Elementänderung"});
+    const historyReason=describeFreeElementHistory(state,module.standaloneElementSettings(result.project,scope),action,result.id);
+    saveLocal(result.project,"Element im Browser gespeichert.",{historyReason});
     refreshPreview();chooseFreeElement(scope,result.id??null);if(scope==="cv")syncCvFreeVisibility();
   }catch(error){announce(error.message);}
 }
@@ -2620,12 +2625,12 @@ async function drawHistory(){
     const versions=await dossierStore.listHistory(id,part);
     if(request!==historyRequest||!historyPanel.open||activeId!==id||workArea.dataset.editorPart!==part)return;
     const heading=document.createElement("h2");heading.textContent="Verlauf ("+versions.length+"/30)";
-    historyEntries.replaceChildren(heading,historyNote(versions.length?"Wähle einen früheren Stand. Dein Foto bleibt erhalten.":"Es gibt noch keine früheren Stände."));
+    historyEntries.replaceChildren(heading,historyNote(versions.length?"Wähle eine Änderung, um den Stand direkt davor wiederherzustellen. Dein Foto bleibt erhalten.":"Es gibt noch keine früheren Stände."));
     for(const entry of versions){
       const button=document.createElement("button");button.type="button";button.dataset.historyVersion=entry.id;
       const label=document.createElement("span");label.textContent=entry.label;
       const time=document.createElement("small");time.textContent=new Date(entry.at).toLocaleString("de-CH",{dateStyle:"short",timeStyle:"medium"});
-      button.setAttribute("aria-label",entry.label+" – "+time.textContent+" wiederherstellen");
+      button.setAttribute("aria-label",entry.label+" – "+time.textContent+": Stand vor dieser Änderung wiederherstellen");
       button.append(label,time);button.addEventListener("click",()=>restoreHistory(id,part,entry.id));
       historyEntries.append(button);
     }

@@ -39,6 +39,121 @@ function category(part,paths){
   if(part==="cv"&&/document\.data\./.test(first))return "Lebenslaufangaben";
   return part==="cover"?"Titelblatt":part==="letter"?"Motivationsschreiben":"Lebenslauf";
 }
+// Labels describe the action that was taken, while the saved version is
+// still the state immediately BEFORE that action. Use the actual resolved
+// result, not the requested number (which can be clamped to the page).
+const elementName=(field,block)=>{
+  const names={text:"Textfeld",pill:"Pille",image:"Bild",photo:"Foto",rule:"Trennlinie",circle:"Kreis",rect:"Rechteck",line:"Linie",path:"Freihand"};
+  const label=String(field?.label||block?.label||names[field?.shape||block?.shape||field?.kind||block?.kind]||"Element").trim();
+  return label.length>80?label.slice(0,77)+"…":label||"Element";
+};
+const changedKeys=(a={},b={})=>[...new Set([...Object.keys(a??{}),...Object.keys(b??{})])].filter(k=>JSON.stringify(a?.[k])!==JSON.stringify(b?.[k]));
+const byId=(values,id)=>values?.find(v=>v.id===id);
+const direction=(before,after)=>Number.isFinite(before)&&Number.isFinite(after)?Math.abs(after-before)<.005?0:Math.sign(after-before):null;
+function dimensions(style,kind,shape){
+  const w=style?.w;
+  const h=kind==="text"?(style?.h??0):shape==="line"?undefined:Number.isFinite(w)&&Number.isFinite(style?.ratio)?w*style.ratio:undefined;
+  return {w,h};
+}
+function patchLabel(name,field,afterField,block,afterBlock){
+  const oldStyle=block?.style??{},newStyle=afterBlock?.style??{},keys=changedKeys(oldStyle,newStyle);
+  if(field&&afterField){
+    if(field.label!==afterField.label)return name+" umbenannt in «"+elementName(afterField,afterBlock)+"»";
+    if(field.page!==afterField.page&&Number.isInteger(afterField.page))return name+" auf Seite "+afterField.page+" verschoben";
+    if(field.text!==afterField.text)return name+": Text "+(afterField.text?.trim()?field.text?.trim()?"geändert":"hinzugefügt":"gelöscht");
+    if(field.src!==afterField.src)return name+": Bild "+(afterField.src?field.src?"ersetzt":"hinzugefügt":"entfernt");
+  }
+  if(oldStyle.hidden!==newStyle.hidden)return name+(newStyle.hidden?" ausgeblendet":" eingeblendet");
+  const kind=afterBlock?.kind??block?.kind??field?.kind,shape=afterBlock?.shape??block?.shape??field?.shape;
+  if(keys.some(k=>["w","h","ratio"].includes(k))){
+    const before=dimensions(oldStyle,kind,shape),after=dimensions(newStyle,kind,shape);
+    const widthMove=direction(before.w,after.w);
+    // Shape height is stored as a ratio rounded to two decimals. A width
+    // change that deliberately keeps height may introduce a tiny height
+    // drift; do not mislabel an otherwise clear resize as a mixed change.
+    const heightMove=widthMove&&Number.isFinite(before.h)&&Number.isFinite(after.h)&&
+      Math.abs(after.h-before.h)<=Math.max(.05,Math.max(before.w,after.w)*.006)
+      ? 0:direction(before.h,after.h);
+    const moves=[widthMove,heightMove].filter(d=>d!==null);
+    const resize=keys.includes("w")&&!Number.isFinite(before.w)||keys.includes("ratio")&&!Number.isFinite(before.h)||keys.includes("h")&&!Number.isFinite(before.h)
+      ? "Grösse geändert":moves.some(d=>d>0)&&!moves.some(d=>d<0)?"vergrössert":moves.some(d=>d<0)&&!moves.some(d=>d>0)?"verkleinert":"Grösse geändert";
+    return name+" "+resize;
+  }
+  if(keys.some(k=>["x","y"].includes(k))||direction(block?.resolvedY,afterBlock?.resolvedY))return name+" verschoben";
+  if(keys.some(k=>["follows","above","anchorBottom"].includes(k)))return name+": Positionsbindung geändert";
+  if(keys.includes("size")){
+    const d=direction(oldStyle.size,newStyle.size);
+    return name+": Schrift "+(d>0?"vergrössert":d<0?"verkleinert":"geändert");
+  }
+  if(keys.includes("lockRatio"))return name+": Proportionen "+(newStyle.lockRatio?"gesperrt":"freigegeben");
+  if(keys.includes("layer"))return name+(newStyle.layer==="back"?" hinter den Text verschoben":" vor den Text verschoben");
+  const groups=[
+    ["Füllfarbe",["fill"]],["Linienfarbe",kind==="shape"?["color"]:[]],["Textfarbe",kind!=="shape"?["color"]:[]],
+    ["Hervorhebung",["bg"]],["Farbverlauf",["gradFrom","gradTo","gradStart","gradEnd","gradAngle"]],
+    ["Deckkraft",["opacity"]],["Rahmen",["borderColor","borderWidth"]],["Linienstärke",["strokeWidth"]],
+    ["Eckenradius",["bgRadius","boxRadius","radius"]],["Bildausschnitt",["imgZoom","imgX","imgY"]],
+    ["Schriftart",["font"]],["Schriftstil",["weight","italic","underline","uppercase"]],
+    ["Ausrichtung",["align"]],["Aufzählung",["list"]],["Zeilenhöhe",["lineHeight"]],
+    ["Laufweite",["tracking"]],["Innenabstand",["padX","padY"]],["Abstand",["gap"]]
+  ];
+  const styles=groups.filter(([,props])=>props.some(k=>keys.includes(k))).map(([label])=>label);
+  if(styles.length===1)return name+": "+styles[0]+" geändert";
+  return name+": Gestaltung geändert";
+}
+function copiedLabel(fields,blocks){
+  if(fields.length===1)return elementName(fields[0],byId(blocks,fields[0].id))+" vom Titelblatt kopiert";
+  if(fields.length===2)return fields.map(f=>elementName(f,byId(blocks,f.id))).join(", ")+" vom Titelblatt kopiert";
+  return fields.length+" Elemente vom Titelblatt kopiert";
+}
+// Free-element settings are the same model read by the inspector: actual
+// element names/geometry, not UI IDs, independent of the current document.
+export function describeFreeElementHistory(before,after,action,resultId){
+  const field=byId(before?.fields,action.id),block=byId(before?.blocks,action.id),
+    nextField=byId(after?.fields,resultId??action.id),nextBlock=byId(after?.blocks,resultId??action.id);
+  const name=elementName(field??nextField,block??nextBlock);
+  switch(action.type){
+    case "add":return elementName(nextField,nextBlock)+" hinzugefügt";
+    case "remove":return name+(field?" gelöscht":" ausgeblendet");
+    case "restore":return elementName(nextField??action.field,nextBlock)+" wiederhergestellt";
+    case "restore-stock":return name+" wiederhergestellt";
+    case "reset":return name+" zurückgesetzt";
+    case "photo-shape":return name+": Fotoform geändert";
+    case "cover-label":return name+": Beschriftung geändert";
+    case "import-cover":return copiedLabel((after?.fields??[]).filter(f=>!byId(before?.fields,f.id)),after?.blocks);
+    case "patch":return patchLabel(name,field,nextField,block,nextBlock);
+    default:return name+" geändert";
+  }
+}
+function legacyElementSettings(doc,part){
+  const fields=(part==="cover"?doc?.customs:part==="cv"?doc?.elements:doc?.design?.freeElements?.items)??[];
+  const raw=(part==="cover"?doc?.layout?.[doc.template]:part==="cv"?doc?.elementStyles:doc?.design?.freeElements?.styles)??{};
+  const stockNames={foto:"Foto",name:"Name",beruf:"Berufsbezeichnung",lehrbeginn:"Lehrbeginn",kicker:"Einleitung",eyebrow:"Kopfzeile",kontakt:"Kontakt",kontaktTitel:"Kontakttitel",beilagen:"Beilagen",beilagenTitel:"Beilagentitel",empfaenger:"Empfänger",anTitel:"Empfängertitel",trenner:"Trennlinie",ortDatum:"Ort und Datum"};
+  const blocks=[...new Set([...fields.map(f=>f.id),...Object.keys(raw)])].map(id=>{
+    const field=byId(fields,id);
+    return {id,label:field?.label??stockNames[id],kind:field?.kind,shape:field?.shape,style:raw[id]??{}};
+  });
+  return {fields,blocks,raw};
+}
+// Improve already stored generic labels on read, without changing, deleting
+// or guessing missing history snapshots. A legacy resize with no stored
+// previous width says "Grösse geändert", never invents a direction.
+export function historyDisplayEntries(model,part,entries=[]){
+  return entries.map((entry,index)=>{
+    const basic={id:entry.id,at:entry.at,label:entry.label};
+    if(entry.label!=="Vor Elementänderung")return basic;
+    const prev=entry.state?.document,next=index?entries[index-1]?.state?.document:model?.[part];
+    if(!prev||!next||prev.template!==next.template||prev.design?.template!==next.design?.template)return basic;
+    const before=legacyElementSettings(prev,part),after=legacyElementSettings(next,part);
+    const added=after.fields.filter(f=>!byId(before.fields,f.id)),removed=before.fields.filter(f=>!byId(after.fields,f.id));
+    const changed=before.fields.filter(f=>byId(after.fields,f.id)&&JSON.stringify(f)!==JSON.stringify(byId(after.fields,f.id))).map(f=>f.id);
+    const ids=new Set([...changed,...changedKeys(before.raw,after.raw),...added.map(f=>f.id),...removed.map(f=>f.id)]);
+    if(ids.size>1&&added.length===ids.size)return {...basic,label:copiedLabel(added,after.blocks)};
+    if(ids.size!==1)return basic;
+    const id=[...ids][0];
+    const action=added.length?"add":removed.length?"remove":own(before.raw,id)&&!own(after.raw,id)?"reset":"patch";
+    return {...basic,label:describeFreeElementHistory(before,after,{id,type:action},id)};
+  });
+}
 const bytes=value=>new TextEncoder().encode(JSON.stringify(value)).length;
 export function updateDocumentHistory(oldModel,newModel,previous={},previousBurst={},revision=1,now=Date.now(),reason){
   const history={...previous},burst={...previousBurst};

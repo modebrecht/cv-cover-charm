@@ -65,10 +65,11 @@ function prismMastheadImage(shapes,height,width=210) {
   Object.assign(art.style,{position:"absolute",inset:"0",width:"100%",height:"100%",pointerEvents:"none"});
   return art;
 }
-function paintEdelArt(page,marks) {
+export function paintEdelArt(page,marks) {
     for (const mark of marks ?? []) {
       if (mark.shape==="path") {
         const art=element("img");art.alt="";
+        art.dataset.edelArt="";
         art.setAttribute("aria-hidden","true");
         const stroke=mark.stroke.widthMm*100/mark.widthMm;
         const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="${mark.path}" fill="#${mark.fill.color}" stroke="#${mark.stroke.color}" stroke-width="${stroke}" stroke-linejoin="miter"/></svg>`;
@@ -187,7 +188,7 @@ export function paintChrome(page,letter) {
     const citrusHeader=citrusChrome && !chrome.headerBackgroundColor && !chrome.headerGradientColor;
     if (citrusHeader) {
       header.style.backgroundColor=citrusChrome.primary;
-      if (citrusChrome.scope==="cv" || geometry.effectiveHeaderMode!=="contact") {
+      {
         const {primary,secondary,paper}=citrusChrome;
         header.classList.add("citrus-original-masthead");
         header.style.backgroundImage=`linear-gradient(112deg,${primary} 0%,${primary} 48%,${secondary} 100%)`;
@@ -207,7 +208,7 @@ export function paintChrome(page,letter) {
       header.style.setProperty("--human-paper",paper);
       header.style.setProperty("--human-opacity",opacity);
     }
-    if (letter.coveChrome && (geometry.effectiveHeaderMode==="compact" || letter.scope==="cv") &&
+    if (letter.coveChrome && ["compact","contact"].includes(geometry.effectiveHeaderMode) &&
         !chrome.headerBackgroundColor && !chrome.headerGradientColor) {
       const compact=geometry.effectiveHeaderMode==="compact";
       const cap=element("span","cove-authored-cap");

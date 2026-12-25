@@ -1,3 +1,4 @@
+import {paintEdelArt} from "./authored-letter.mjs";
 // Paper coordinates and text styles are resolved by the original module.
 // CSS container units preserve A4 proportions as the available width changes.
 const mm = value => `${value*100/210}cqw`;
@@ -44,6 +45,7 @@ export function paintAuthoredCover(page, model) {
       frame.append(rail);
     }
     page.append(frame);
+    paintEdelArt(page,model.edelSignatureArt);
   }
   if (model.verlaufGradient!==undefined) {
     const field=document.createElement("div");

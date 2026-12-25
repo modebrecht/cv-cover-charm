@@ -33,7 +33,7 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
   const themeHome=document.createComment("theme home");
   theme.after(themeHome);
   const notice=workArea.querySelector("#editor-notice");
-  const status=document.querySelector("#status");
+  const status=document.querySelector("#status-notice");
   const statusHome=document.createComment("status home");
   status.after(statusHome);
   let part=null, frame=0;

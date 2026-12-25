@@ -1,4 +1,4 @@
-import {updateDocumentHistory} from "./dossier-history.mjs";
+import {updateDocumentHistory,historyDisplayEntries} from "./dossier-history.mjs";
 /* Browser-only dossier repository. The public v1 model is unchanged. Only
  * internal records omit embedded portraits; binary data lives in photos. */
 import {parseProject,parseStoredProject,serializeProject} from "./project.mjs";
@@ -234,7 +234,7 @@ export async function openDossierStore(storageKey) {
   }
   async function listHistory(id,part){
     const record=await request(db.transaction("dossiers","readonly").objectStore("dossiers").get(id));
-    return (record?.history?.[part]??[]).map(({id,at,label})=>({id,at,label}));
+    return historyDisplayEntries(record?.model,part,record?.history?.[part]??[]);
   }
   async function readHistory(id,part,version){
     const record=await request(db.transaction("dossiers","readonly").objectStore("dossiers").get(id));

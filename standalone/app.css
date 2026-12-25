@@ -235,10 +235,10 @@ footer { color: #455569 }
 .paper-warm2-stock-rhythm .cv-authored-dated { margin-bottom:calc(.16 * 100cqw / 210) }
 .paper-warm2-stock-rhythm .citrus-cv-language { margin-bottom:calc(.22 * 100cqw / 210) }
 
-/* Main's quiet inset Horizon sheet and the classic text rhythm. */
+/* Horizon's quiet inset sheet, without a floating drop-shadow on paper. */
 .horizon-cv-paper {
   pointer-events:none; position:absolute; border-radius:0 0 calc(7 * 100cqw / 210) calc(7 * 100cqw / 210);
-  box-shadow:0 calc(3 * 100cqw / 210) calc(12 * 100cqw / 210) rgb(17 35 63 / .06);
+
 }
 .paper-horizon-cv::before {
   content:""; position:absolute; inset:calc(9.74 * 100cqw / 210);
@@ -325,7 +325,7 @@ footer { color: #455569 }
 /* Sunrise Classic: Main's rounded writing surface and muted, blurred motifs. */
 .paper-sunrise-cv .horizon-cv-paper {
   border-radius:calc(8 * 100cqw / 210);
-  box-shadow:0 calc(4 * 100cqw / 210) calc(16 * 100cqw / 210) rgb(110 63 42 / .055);
+
 }
 .sunrise-cv-ground { position:absolute; inset:0; overflow:hidden; pointer-events:none; opacity:var(--sunrise-cv-opacity,.25) }
 .sunrise-cv-ground > div { position:absolute }

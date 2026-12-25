@@ -1,0 +1,43 @@
+import assert from "node:assert/strict";
+import {pathToFileURL} from "node:url";
+import {resolve,join} from "node:path";
+import {mkdir} from "node:fs/promises";
+import {modernQaFixture} from "./modern-qa-fixture.mjs";
+import {savedDossier,waitForPersisted} from "./persisted-dossier.mjs";
+const [url,out]=process.argv.slice(2);
+const {chromium}=await import(pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href);
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_BIN});
+try {
+  await mkdir(out,{recursive:true});
+  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  const errors=[];page.on("pageerror",e=>errors.push(e.message));
+  await page.goto(url);
+  const fixture=modernQaFixture();fixture.cover.layout={};fixture.cover.customs=[];
+  await page.locator("#load").setInputFiles({name:"qa.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(fixture))});
+  await page.waitForFunction(()=>!document.querySelector("#native-docx").disabled);
+  await page.locator('[data-open-part="cover"]').click();
+  await page.locator("#cover-tab-design").click();
+  const tools=page.locator("#cover-element-tools");await tools.waitFor({state:"attached"});
+  if(await page.locator("#editor-form-toggle").getAttribute("aria-expanded")==="false") await page.locator("#editor-form-toggle").click();
+  const details=tools.locator("xpath=ancestor::details[1]");if(!await details.evaluate(el=>el.open))await details.locator(":scope > summary").click();
+  const add=async(n)=>{
+    await page.locator("#cover-element-add").click();
+    await page.locator('[data-free-add="rect"]').click();
+    await waitForPersisted(page,v=>v.cover.customs.length===n);
+    await page.locator("#status-dismiss").waitFor({state:"visible"});
+    assert.match(await page.locator("#status").innerText(),/Element/);
+  };
+  await add(1);
+  await page.screenshot({path:join(out,"notice-mobile.png")});
+  const before=await savedDossier(page);
+  await page.locator("#status-dismiss").tap();
+  await page.locator("#status-notice").waitFor({state:"hidden"});
+  assert.equal(await page.locator("#status").innerText(),"");
+  assert.deepEqual(await savedDossier(page),before);
+  await add(2);
+  await page.locator("#status-dismiss").tap();
+  await page.locator("#status-notice").waitFor({state:"hidden"});
+  assert.equal((await savedDossier(page)).cover.customs.length,2);
+  assert.deepEqual(errors,[]);
+  console.log("PASS: mobile dismiss and fresh notice; no project changes on dismiss.");
+}finally{await browser.close();}

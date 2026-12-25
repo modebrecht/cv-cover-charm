@@ -670,9 +670,10 @@ export function paintClassicCv(page,data,cv) {
       page.classList.add("paper-sunrise-stock");
     page.dataset.classicHeader=cv.chromePages[0].geometry.effectiveHeaderMode;
     page.style.setProperty("--sunrise-cv-opacity",cv.sunriseOpacity);
-    page.style.setProperty("--sunrise-cv-primary",cv.colors.primary || "#000");
-    page.style.setProperty("--sunrise-cv-secondary",cv.colors.secondary || cv.colors.accent || cv.colors.primary || "#000");
-    page.style.setProperty("--sunrise-cv-accent",cv.colors.accent || cv.colors.secondary || cv.colors.primary || "#000");
+    const artColors=cv.sunriseColors ?? cv.colors;
+    page.style.setProperty("--sunrise-cv-primary",artColors.primary || "#ff7a59");
+    page.style.setProperty("--sunrise-cv-secondary",artColors.secondary || artColors.accent || artColors.primary || "#ffb27a");
+    page.style.setProperty("--sunrise-cv-accent",artColors.accent || artColors.secondary || artColors.primary || "#f4c76a");
   }
   if (cv.template==="diagonal") page.classList.add("paper-diagonal-cv");
   if (cv.template==="orbit") {
