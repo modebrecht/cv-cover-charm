@@ -284,7 +284,8 @@ function groupNativeContactRows(part:DocumentPart,opening:{
     });
     rows.splice(0,rows.length,name,pair(address,place),pair(phone,email));
     rows.forEach((row,index)=>{
-      row.lineHeight=scope==="letter" && header.resolvedPalette?.template==="freundlich" &&
+      row.lineHeight=scope==="cv" && header.resolvedPalette?.template==="modern" ? .98 :
+        scope==="letter" && header.resolvedPalette?.template==="freundlich" &&
         row.runs[0].style.font==="Trebuchet MS" ? .92 : 1.08;
       row.afterMm=index===0 ? .2 : 0;
       row.indentMm=left-part.page.margins.left;
@@ -3026,6 +3027,25 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     source.settings.flowPageTops={letter:{firstMm:top,continuationMm:top}};
   }
   let coverMetrics=await measureSupportedNativeCover(source.cover);
+  // The plain-JS preview uses its resolved CSS font stack. The legacy
+  // Word badge advance used the shared template font instead; at 600 weight
+  // the painted pill was too narrow. Measure the actual preview text
+  // advance before validating the native authored frame.
+  if(source.cover.template==="modern"&&coverMetrics?.blocks.lehrbeginn?.badgeAdvanceMm){
+    const visual=modernAuthoredCover(project.cover)?.blocks.find(b=>b.id==="lehrbeginn");
+    const block=source.cover.blocks.find(b=>b.id==="lehrbeginn");
+    const ctx=document.createElement("canvas").getContext("2d");
+    if(ctx&&visual?.kind==="text"&&block?.kind==="text"&&visual.style.bg&&visual.lines.length===1&&
+       !["font","size","weight","tracking","align"].some(k=>hasUserStyle(block,k as "font"))){
+      const value=visual.lines[0].map(run=>run.t).join("");
+      const st=visual.style;
+      ctx.font=`${st.italic?"italic ":""}${st.weight} ${visual.size}pt ${st.fontFamily}`;
+      const width=ctx.measureText(st.uppercase?value.toUpperCase():value).width*25.4/96+
+        value.length*st.tracking*visual.size*25.4/72;
+      if(Number.isFinite(width)&&width>0&&width+2*st.padX<=st.w)
+        coverMetrics.blocks.lehrbeginn.badgeAdvanceMm=width;
+    }
+  }
   const compactModernSidebar=sharedSidebar && letter?.design.template==="modern" && letter.geometry.effectiveHeaderMode==="compact" && !source.letter.design.freeElements?.items.length;
   const nativeOptions={
     ...(sharedSidebar ? {cvSidebarComposition:"shared-body-stories" as const,...((authored?.portableStudio||authored?.portableLedger||authored?.portablePhysicalRail||(authored?.fullRail&&authored?.template&&Math.abs(((project.cv as any)?.design?.sidebarPct??.3)-.3)>.0001))?{cvSidebarStandaloneGeometry:[authored.geometry,authored.continuationGeometry] as const,...((authored?.portablePhysicalRail||(authored?.fullRail&&authored?.template&&Math.abs(((project.cv as any)?.design?.sidebarPct??.3)-.3)>.0001))?{cvSidebarStandalonePhotoWidth:authored.photo.width,cvSidebarStandaloneRailPicture:authored.template==="ribbon"}:{})}:{}),...(explicitSidebarPages?{cvExplicitPageStarts:true as const}:{})} : {}),
@@ -3403,6 +3423,15 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       } else if(p.id.startsWith("letter.attachment:")) {p.afterMm=0;p.beforeMm=0;p.lineHeight=1.45;p.minimumLineHeightPt=(source.letter.design.attachmentsFontSizePt??10)*1.45;}
     }
   }
+  // The compact Modern attachment list has a smaller source gap than
+  // the legacy generic Word list. Retain the actual text and font geometry.
+  if(letter?.design.template==="modern"&&letter.geometry.effectiveHeaderMode==="compact"&&
+      !letter.chrome.headerDifferentFirstPage&&!letter.images.length&&!freeLetter&&
+      !source.settings.margins?.letter&&!source.letter.design.attachmentsFontSizePt&&
+      !Object.keys(source.settings.fieldStyles??{}).some(id=>id.startsWith("letter."))) {
+    const heading=walkBlocks(model.letter.blocks).find(b=>b.id==="letter.attachments-heading");
+    if(heading?.kind==="paragraph")heading.afterMm=Math.max(0,heading.afterMm-.55);
+  }
   const unexpected=model.issues.filter(issue=>!sharedLetter || issue.code!=="letter-source-flow-unaccepted");
   if ((sharedLetter || sharedSidebar || coverMetrics) && unexpected.length)
     throw new Error("DOCX Next: " + unexpected.map(issue=>issue.message).join(" "));
@@ -3446,12 +3475,12 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     const professionFrame=model.cover.blocks.find(b=>b.id==="cover.profession.frame");
     if(profession?.kind==="text" && professionFrame?.kind==="paragraph-frame" &&
       !["y","size","lineHeight"].some(k=>hasUserStyle(profession,k as "y")))
-      professionFrame.yMm-=.8; // stock Word glyph box sits lower than the same Web line
+      professionFrame.yMm-=1.15; // stock Word glyph box sits lower than the same Web line
 
     // These authored headings have no CSS transformation in the Modern
     // standalone painter. Where the native frame is already one line, copy
     // its actual typography, including the lower-case Beilagen label.
-    for(const id of ["kicker","kontaktTitel","beilagenTitel"]) {
+    for(const id of ["kicker","kontaktTitel","beilagenTitel","lehrbeginn"]) {
       const authored=visual?.blocks.find(b=>b.id===id);
       const frame=model.cover.blocks.find(b=>b.id==="cover."+id+".frame");
       if(!authored || frame?.kind!=="paragraph-frame" || coverMetrics.blocks[id]?.lines!==1 ||
@@ -3593,7 +3622,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
         }
         if(name?.kind==="paragraph" && !Object.keys(plainCv.nameStyle??{}).length) {
           for(const run of name.runs)run.style={...run.style,sizePt:plainCv.namePt*(plainCv.template==="brief"?.995:.9),color:nativeHex(plainCv.palette.ink,"111111"),trackingPt:-.02*plainCv.namePt*.9};
-          name.lineHeight=1.02;name.afterMm=plainCv.template==="brief"?1.1:2.3;
+          name.lineHeight=1.02;name.afterMm=plainCv.template==="brief"?1.1:opening.geometry.effectiveHeaderMode==="compact"?2.1:2.3;
         }
         const ctx=document.createElement("canvas").getContext("2d");
         if(ctx && grid.decoration && grid.widthMm) {
@@ -3608,7 +3637,9 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
         for(const row of walkBlocks([grid])) if(row.kind==="paragraph") {
           row.beforeMm=0;row.afterMm=0;row.lineHeight=1.15;
         }
-        grid.afterMm=3.2;
+        // Align the opening of the ordinary Modern rubric flow to the
+        // authored rail. The contact card keeps its existing editable rows.
+        grid.afterMm=plainCv.template==="modern"?(opening.geometry.effectiveHeaderMode==="compact"?2.4:2.2):3.2;
         if(plainCv.template==="modern"&&stockContact&&plainCv.briefContactRows.length===0&&plainCv.briefPersonalRows.length===1){
           const first=cv.blocks.find(b=>b.kind==="section"&&b.id!=="cv.section.person");
           if(first)cv.blocks.splice(cv.blocks.indexOf(first),0,{kind:"spacer",id:"cv.modern.contact.portrait-clearance",heightMm:7});
@@ -3625,7 +3656,9 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
             if(row.kind!=="paragraph" || row.position || row.exactLineHeightPt || row.minimumLineHeightPt)continue;
             if(row.role==="heading" && !plainCv.sectionTitle.sizePx && !plainCv.sectionTitle.italic && !plainCv.sectionTitle.underline) {
               for(const run of row.runs)run.style={...run.style,sizePt:10.2,color:nativeHex(plainCv.palette.accent,"1F2937"),allCaps:true,trackingPt:1.12};
-              row.lineHeight=1.02;row.beforeMm=plainCv.template==="brief" ? (["cv.section.hobbys","cv.section.staerken","cv.section.referenzen"].includes(section.id) ? .75 : 1.55) : ["cv.section.hobbys","cv.section.staerken","cv.section.referenzen"].includes(section.id) ? .45 : 1.1;if(plainCv.template==="modern"&&stockContact&&["cv.section.staerken","cv.section.referenzen"].includes(section.id))row.beforeMm+=.65;row.afterMm=.45;delete row.bottomRule;delete row.ruleColor;
+              row.lineHeight=1.02;row.beforeMm=plainCv.template==="brief" ? (["cv.section.hobbys","cv.section.staerken","cv.section.referenzen"].includes(section.id) ? .75 : 1.55) : ["cv.section.hobbys","cv.section.staerken","cv.section.referenzen"].includes(section.id) ? .45 : 1.1;if(plainCv.template==="modern"&&stockContact&&["cv.section.staerken","cv.section.referenzen"].includes(section.id))row.beforeMm+=.65;
+              if(plainCv.template==="modern"&&opening.geometry.effectiveHeaderMode==="compact"&&section.id==="cv.section.referenzen")row.beforeMm+=1.25;
+              row.afterMm=.45;delete row.bottomRule;delete row.ruleColor;
             }else{
               row.lineHeight=plainCv.template==="brief" ? (["cv.section.sprachen","cv.section.hobbys","cv.section.staerken"].includes(section.id)?1.05:1.13) : ["cv.section.hobbys","cv.section.staerken"].includes(section.id) ? 1.0 : 1.08;
               row.afterMm=plainCv.template==="brief" ? Math.max(.315,Math.min(.55,row.afterMm)) : Math.min(.35,row.afterMm);
@@ -6109,7 +6142,12 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       const separated=(!!letter.chrome.headerDifferentFirstPage||footerScoped||marginScoped)&&exactBody&&letterRoleWitness.length>1;
       if(footerScoped)native.footerPageScoped=true;
       const initialTop=separated?origin:Math.min(origin,...letterRoleWitness.map(w=>w.region.y));
-      native.page.margins={...native.page.margins,top:Math.max(0,initialTop-2.5),left,right,bottom:first.region.bottomMm??letter.geometry.content.bottom};
+      const ordinaryModernOpening=letter.design.template==="modern"&&source.settings.cvLayout==="classic"&&
+        letter.geometry.effectiveHeaderMode==="contact"&&ordinaryContactLetter&&letterRoleWitness.length===1&&
+        exactBody&&!originalLetterMargins&&explicitLetterTop===undefined&&!customFooterGeometry(letter.chrome);
+      // The single-page stock Modern roles use the measured physical
+      // opening with a smaller native ascent reserve.
+      native.page.margins={...native.page.margins,top:Math.max(0,initialTop-(ordinaryModernOpening?1:2.5)),left,right,bottom:first.region.bottomMm??letter.geometry.content.bottom};
       delete native.layout.pagination;
       if([...native.header,...native.firstHeader??[]].every(p=>p.runs.every(r=>!r.text.trim())))native.page.headerDistanceMm=0;
       if(boxes.footer)native.page.footerDistanceMm=Math.max(0,297-boxes.footer.y-boxes.footer.h);

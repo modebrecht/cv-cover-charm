@@ -1,7 +1,8 @@
-"""Enforce 99.99% per template on the existing, unchanged 2-mm scorer output.
+"""Enforce per-template acceptance on the existing, unchanged scorer output.
 
-Usage: python check-per-template-triads.py compact/score.json contact/score.json
+Usage: python check-per-template-triads.py compact/score.json contact/score.json [--tolerance 1 --target 100]
 """
+import argparse
 import json
 import sys
 from collections import Counter
@@ -13,11 +14,15 @@ aurora monoLuxe glow terracotta neon verlauf verlauf2 verlauf3 klassisch freundl
 blockig welle pastell sonne studio""".split())
 KEYS = ("web_pdf", "web_docx", "pdf_docx")
 EXPECTED = {"cover": 13, "letter": 14, "cv": 24}
-TARGET = 99.99
-if len(sys.argv) != 3:
-    raise SystemExit(__doc__)
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("compact", type=Path)
+parser.add_argument("contact", type=Path)
+parser.add_argument("--tolerance", type=float, default=2.0, choices=(1.0, 2.0))
+parser.add_argument("--target", type=float, default=99.99, choices=(99.99, 100.0))
+args = parser.parse_args()
+TARGET = args.target
 sets = []
-for path in sys.argv[1:]:
+for path in (args.compact, args.contact):
     reports = [r for r in json.loads(Path(path).read_text()) if r["version"] == "standalone"]
     if len(reports) != len(TEMPLATES) or {r["id"] for r in reports} != TEMPLATES:
         raise SystemExit(f"Incomplete or duplicate template set: {path}")
@@ -37,7 +42,7 @@ for template in sorted(TEMPLATES):
             not report["webPages"] or report.get("error")):
             failures.append(f"{template}: incomplete anchors, page counts or export")
         for i, key in enumerate(KEYS):
-            counts[i] += sum(r[key] is not None and 0 <= r[key] <= 2 for r in rows)
+            counts[i] += sum(r[key] is not None and 0 <= r[key] <= args.tolerance for r in rows)
             max_mm = max(max_mm, *(r[key] for r in rows if r[key] is not None), 0)
     denominator = 2 * sum(EXPECTED.values())
     cells = [f"{n}/{denominator} ({100*n/denominator:.2f}%)" for n in counts]
@@ -47,4 +52,4 @@ for template in sorted(TEMPLATES):
 if failures:
     print("\nFAIL:", *failures, sep="\n", file=sys.stderr)
     raise SystemExit(1)
-print(f"\nPASS: {len(TEMPLATES)}/{len(TEMPLATES)} templates, both canonical fixtures, all three comparisons.")
+print(f"\nPASS at {args.tolerance:g} mm: {len(TEMPLATES)}/{len(TEMPLATES)} templates, both canonical fixtures, all three comparisons.")
