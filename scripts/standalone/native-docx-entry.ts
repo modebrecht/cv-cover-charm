@@ -3549,6 +3549,23 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
        frame?.kind==="paragraph-frame" && frame.paragraphs.length===1)
       frame.yMm-=1.1;
   }
+  if(source.cover.template==="brief"&&project.cover.font==="sans"&&coverMetrics){
+    const profession=source.cover.blocks.find(b=>b.id==="beruf");
+    const frame=model.cover.blocks.find(b=>b.id==="cover.profession.frame");
+    if(profession?.kind==="text"&&frame?.kind==="paragraph-frame"&&
+       !["y","size","lineHeight","font","weight","tracking"].some(k=>hasUserStyle(profession,k as "y"))){
+      if(frame.paragraphs.length===1)frame.yMm-=.7;
+      else if(frame.paragraphs.length===2)frame.paragraphs[0].afterMm=Math.max(0,frame.paragraphs[0].afterMm-.8);
+    }
+    const field=source.cover.blocks.find(b=>b.id==="lehrbeginn");
+    const date=model.cover.blocks.find(b=>b.id==="cover.lehrbeginn.frame");
+    if(field?.kind==="text"&&date?.kind==="paragraph-frame"&&date.paragraphs.length===1&&
+       !["x","y","w","align","size","font","weight","tracking","lineHeight"].some(k=>hasUserStyle(field,k as "y"))){
+      const runs=date.paragraphs[0].runs;
+      if(runs.length>=1)runs[0].style.trackingPt=(runs[0].style.trackingPt??0)+.4;
+      date.yMm-=.25;
+    }
+  }
   // The shared right-aligned cover attachment block uses a slightly
   // lower native text box origin than the Web renderer. Move the native
   // frame to its optical source baseline, without changing the text
@@ -3592,12 +3609,12 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       }
     }
   }
-  if(source.cover.template==="terracotta"&&coverMetrics){
+  if((source.cover.template==="terracotta"||source.cover.template==="brief"&&project.cover.font==="sans")&&coverMetrics){
     const field=source.cover.blocks.find(b=>b.id==="kontakt");
     const frame=model.cover.blocks.find(b=>b.id==="cover.kontakt.frame");
     if(field?.kind==="text"&&frame?.kind==="paragraph-frame"&&
       !["x","y","w","align","size","font","weight","tracking","lineHeight","follows","gap"].some(k=>hasUserStyle(field,k as "y")))
-      frame.yMm-=.3;
+      frame.yMm-=source.cover.template==="brief"?.45:.3;
   }
   if(source.cover.template==="forestFlow"&&coverMetrics?.blocks.lehrbeginn?.lines===1){
     const field=source.cover.blocks.find(b=>b.id==="lehrbeginn");
@@ -6072,7 +6089,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
         normalizeCvPhotoPlacement(source.settings.cvPhotoPlacement).mode==="auto" &&
         source.settings.cvContinuationTopMarginMm===undefined && plainCv.personalInfoAligned && plainCv.contactVisible &&
         !Object.values(plainCv.docTitleStyle??{}).some(v=>v!=null) && !Object.keys(plainCv.nameStyle??{}).length &&
-        plainCv.photo.shape==="portrait" && plainCv.photo.position==="left") {
+        plainCv.photo.shape==="portrait" && plainCv.photo.position===(plainCv.template==="brief"?"right":"left")) {
       const compact=plainCv.chromePages[0].geometry.effectiveHeaderMode==="compact";
       const contact=plainCv.chromePages[0].geometry.effectiveHeaderMode==="contact";
       const section=(key:string)=>cv.blocks.find((b):b is Section=>b.kind==="section"&&b.id==="cv.section."+key);
@@ -6220,6 +6237,134 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
         lead("sprachen",-1.4);
         if(compact)lead("referenzen",-.85);
         else {lead("staerken",.75);lead("referenzen",.45);}
+      }
+      // Match stock Classic optical headings and the flowing native
+      // date/list tracks independently; never reposition editable text.
+      const datePitch=(key:string,mm:number)=>{
+        const dated=section(key);
+        if(dated)for(const entry of dated.blocks.slice(0,-1)){
+          if(entry.kind!=="entry")continue;
+          const rail=entry.blocks.find(b=>b.kind==="table"&&b.id.endsWith(".dateRail"));
+          if(rail?.kind==="table"&&!rail.position)rail.afterMm=Math.max(0,(rail.afterMm??0)+mm);
+        }
+      };
+      const birthLead=(mm:number)=>{
+        if(name?.kind==="paragraph")name.afterMm+=mm;
+        if(grid?.kind==="table")grid.afterMm=Math.max(0,(grid.afterMm??0)-mm);
+      };
+      if(plainCv.template==="glow"&&source.cv.design.font==="sans"&&(compact||contact)){
+        if(compact){
+          if(grid?.kind==="table")grid.afterMm=(grid.afterMm??0)+.55;
+          lead("custom:familie",.65);lead("schule",-1.2);
+          lead("erfahrung",1.05);lead("sprachen",.6);lead("hobbys",-.9);
+        }else{
+          birthLead(1.0);
+          lead("sprachen",1.05);lead("hobbys",-.35);lead("staerken",.65);
+        }
+      }
+      if(plainCv.template==="horizon"&&source.cv.design.font==="sans"&&(compact||contact)){
+        if(compact){
+          alignName(1.0);
+          if(grid?.kind==="table")grid.afterMm=Math.max(0,(grid.afterMm??0)-.55);
+          lead("schule",-.85);lead("hobbys",.65);
+          const family=section("custom:familie");
+          const tail=family&&[...walkBlocks(family.blocks)].reverse().find(p=>p.kind==="paragraph");
+          if(tail?.kind==="paragraph"&&!tail.position)tail.afterMm=Math.max(0,tail.afterMm-.4);
+        }else{
+          birthLead(1.0);
+          if(grid?.kind==="table")grid.afterMm=Math.max(0,(grid.afterMm??0)-.5);
+          lead("schule",-.35);lead("erfahrung",-.65);lead("hobbys",.75);
+        }
+      }
+      if(plainCv.template==="klassisch"&&source.cv.design.font==="times"&&(compact||contact)){
+        if(compact){
+          if(title?.kind==="paragraph"&&name?.kind==="paragraph"){
+            const lift=Math.min(.3,title.afterMm);
+            title.afterMm-=lift;title.lineHeight=Math.max(.9,title.lineHeight-.23);
+            name.afterMm+=lift+1.8;
+          }
+          lead("custom:familie",-.45);lead("schule",-.7);
+          datePitch("schule",.7);lead("erfahrung",-.3);
+          datePitch("erfahrung",.65);
+          lead("hobbys",.25);lead("referenzen",-.15);
+        }else{
+          birthLead(.45);
+          if(grid?.kind==="table")grid.afterMm=Math.max(0,(grid.afterMm??0)-.35);
+          lead("custom:familie",-.25);
+          lead("schule",-.45);datePitch("schule",.4);
+          lead("erfahrung",-.4);datePitch("erfahrung",.4);
+          lead("hobbys",-.85);
+          // Longer stock serif list lines need their browser line pitch,
+          // not just the compact native numbering lead. Preserve natural
+          // wrapping; compensate additional lines only, measured in the
+          // actual available text width with the native run font.
+          const ctx=document.createElement("canvas").getContext("2d");
+          if(ctx)for(const key of ["hobbys","staerken"]){
+            const rubric=section(key);
+            if(!rubric)continue;
+            for(const p of walkBlocks(rubric.blocks)){
+              if(p.kind!=="paragraph"||!p.list||p.position||p.runs.length!==1||p.exactLineHeightPt||p.minimumLineHeightPt)continue;
+              const run=p.runs[0],width=plainCv.mainText.widthMm-3.66;
+              if(width<=30||/[\r\n\t]/.test(run.text))continue;
+              ctx.font=`${run.style.bold?"bold ":""}${run.style.sizePt}pt "${run.style.font}"`;
+              const words=run.text.trim().split(/\s+/);let line="",lines=1;
+              for(const word of words){
+                const proposed=line?line+" "+word:word;
+                if(line&&ctx.measureText(proposed).width*25.4/96>width){lines++;line=word;}
+                else line=proposed;
+              }
+              if(lines>1)p.afterMm+=(lines-1)*.5;
+            }
+          }
+        }
+      }
+      if(plainCv.template==="monoLuxe"&&source.cv.design.font==="times"&&(compact||contact)){
+        if(compact){
+          alignName(.65);lead("custom:familie",.65);
+          const family=section("custom:familie");
+          const tail=family&&[...walkBlocks(family.blocks)].reverse().find(p=>p.kind==="paragraph");
+          if(tail?.kind==="paragraph"&&!tail.position)tail.afterMm=Math.max(0,tail.afterMm-.15);
+          if(family)for(const p of walkBlocks(family.blocks))if(p.kind==="paragraph"&&!p.position&&!p.exactLineHeightPt&&!p.minimumLineHeightPt)
+            p.lineHeight=Math.max(1,p.lineHeight-.07);
+          lead("schule",.8);
+          const schoolHeading=heading("schule");
+          if(schoolHeading&&!schoolHeading.position&&!schoolHeading.exactLineHeightPt&&!schoolHeading.minimumLineHeightPt)
+            schoolHeading.lineHeight=Math.max(.9,schoolHeading.lineHeight-.1);
+          lead("erfahrung",.95);lead("sprachen",.25);
+          lead("hobbys",-.95);lead("staerken",.15);lead("referenzen",.25);
+        }else{
+          birthLead(1.15);
+          if(grid?.kind==="table")grid.afterMm=Math.max(0,(grid.afterMm??0)-.7);
+          const family=section("custom:familie");
+          const tail=family&&[...walkBlocks(family.blocks)].reverse().find(p=>p.kind==="paragraph");
+          if(tail?.kind==="paragraph"&&!tail.position)tail.afterMm=Math.max(0,tail.afterMm-.35);
+          const first=family&&[...walkBlocks(family.blocks)].find(p=>p.kind==="paragraph");
+          if(first?.kind==="paragraph"&&!first.position)first.afterMm=Math.max(0,first.afterMm-.15);
+          lead("custom:familie",-.35);lead("schule",-.75);
+          lead("erfahrung",.25);lead("sprachen",.15);lead("hobbys",.4);lead("staerken",.15);lead("referenzen",-.15);
+        }
+      }
+      if(plainCv.template==="studio"&&source.cv.design.font==="sans"&&(compact||contact)){
+        if(compact){
+          if(name?.kind==="paragraph")name.afterMm+=1.2;
+          lead("custom:familie",-.55);lead("schule",.3);
+        }else lead("schule",.6);
+      }
+      if(contact&&((plainCv.template==="monoLuxe"&&source.cv.design.font==="times")||(plainCv.template==="studio"&&source.cv.design.font==="sans"))){
+        const stories=[...new Set([cv.header,cv.firstHeader??cv.header])];
+        if(stories.every(rows=>rows.length===3&&rows.every(r=>r.runs.every(run=>run.style.sizePt===14)))){
+          cv.page.headerDistanceMm+=1.25;
+          for(const rows of stories)for(const row of rows)row.lineHeight=.98;
+        }
+      }
+      if(plainCv.template==="brief"&&source.cv.design.font==="sans"&&(compact||contact)){
+        if(compact){
+          if(name?.kind==="paragraph")name.afterMm+=.55;
+          lead("custom:familie",.45);lead("erfahrung",-.4);
+          lead("sprachen",-.55);lead("staerken",.75);lead("referenzen",.65);
+        }else{
+          lead("sprachen",-.35);lead("hobbys",-.7);
+        }
       }
       if(plainCv.template==="forestFlow"&&(compact||contact)){
         // Forest's browser inserts a distinct lead before the list rubrics.
