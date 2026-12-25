@@ -111,13 +111,6 @@ export function paintChrome(page,letter) {
         backgroundColor:letter.header});
       header.append(panel);
     }
-    if (letter.diagonalMotifs && letter.scope!=="cv" && geometry.effectiveHeaderMode==="contact" &&
-        !chrome.headerBackgroundColor && !chrome.headerGradientColor) {
-      const panel=element("div");
-      Object.assign(panel.style,{position:"absolute",top:"0",bottom:"0",
-        left:mm(34),right:mm(24),backgroundColor:letter.header});
-      header.append(panel);
-    }
     if (letter.neonCvContact) {
       const {primary,secondary,paper}=letter.neonCvContact;
       const rgb=c=>c.slice(1).match(/../g).map(n=>parseInt(n,16));
@@ -231,11 +224,11 @@ export function paintChrome(page,letter) {
     }
     // A deliberate custom colour replaces the template's header surface,
     // not the rest of its page decoration or any editable fields.
-    if(chrome.headerBackgroundColor){
+    if(chrome.headerBackgroundColor || (letter.forestArt || letter.monoLuxeArt) && geometry.effectiveHeaderMode==="contact" && chrome.headerGradientColor){
       header.replaceChildren();
       header.className="letter-authored-chrome letter-authored-header";
       header.style.backgroundImage="none";
-      surface(header,chrome.headerBackgroundColor,chrome.headerGradientColor);
+      surface(header,chrome.headerBackgroundColor??letter.header,chrome.headerGradientColor);
     }else if(letter.warmCvHead)paintGalleryArt(header,letter.warmCvHead);
     if (letter.warmCompactArt) {
       if(!chrome.headerBackgroundColor)paintGalleryArt(header,letter.warmCompactArt);
