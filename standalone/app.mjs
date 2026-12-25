@@ -932,38 +932,34 @@ function drawPhotoStyle(group,part,module){
   const reset=document.createElement("button");reset.type="button";reset.id=part+"-photo-style-reset";reset.className="design-reset";reset.textContent="Fotogestaltung zurücksetzen";reset.addEventListener("click",()=>save(module.resetStandalonePhotoStyle(project,part),"Vor Fotogestaltung-Reset"));root.append(reset);
   let syncPlacement=()=>{};
   if(part==="cv"){
-    const place=row("Foto auf dem Blatt"),modes=document.createElement("div");modes.className="photo-style-options";place.box.append(modes);
-    const control=(id,text,action,host=modes)=>{const b=document.createElement("button");b.type="button";b.id="cv-photo-position-"+id;b.textContent=text;b.addEventListener("click",action);host.append(b);return b};
-    const change=(patch,reason)=>save(module.patchStandaloneCvPhotoPlacement(project,patch),reason);
+    const place=row("Fotoposition");
+    const control=(id,text,action,host=place.box)=>{const b=document.createElement("button");b.type="button";b.id="cv-photo-position-"+id;b.textContent=text;b.addEventListener("click",action);host.append(b);return b};
     const getPhysical=()=>{
       const sheet=preview.querySelector('[data-document="cv"]'),frame=sheet?.querySelector('img[alt="Bewerbungsfoto"]')?.parentElement;
-      if(!sheet||!frame)return {};
+      if(!sheet||!frame)return null;
       const b=sheet.getBoundingClientRect(),r=frame.getBoundingClientRect(),k=210/b.width;
-      return {x:(r.x-b.x)*k,y:(r.y-b.y)*k,width:r.width*k};
+      return b.width>0?{x:(r.x-b.x)*k,y:(r.y-b.y)*k,width:r.width*k}:null;
     };
-    const auto=control("auto","Foto folgt Seitenaufbau",()=>change({mode:"auto"},"Vor Fotoposition"));
-    const free=control("free","Frei positionieren",()=>change({mode:"frei",...getPhysical()},"Vor Fotoposition"));
-    const mirrorLabel=document.createElement("span");mirrorLabel.className="photo-style-label";mirrorLabel.textContent="Seitenaufbau";place.box.append(mirrorLabel);
-    const sides=document.createElement("div");sides.className="photo-style-options";place.box.append(sides);
-    const standard=control("standard","Standard",()=>change({mirrored:false},"Vor Seitenaufbauänderung"),sides);
-    const mirrored=control("mirrored","Gespiegelt",()=>change({mirrored:true},"Vor Seitenaufbauänderung"),sides);
+    const change=(patch,reason)=>{const v=module.standaloneCvPhotoPlacementSettings(project),physical=getPhysical();if(!v||!physical)return;save(module.patchStandaloneCvPhotoPlacement(project,{mode:"frei",...physical,...patch}),reason);};
     const options=document.createElement("div");options.className="photo-position-grid";place.box.append(options);const fields={};
     for(const [key,label] of [["x","Von links"],["y","Von oben"],["width","Breite"]]){
       const lab=document.createElement("label"),cap=document.createElement("span"),input=document.createElement("input");lab.className="margin-control-field";cap.textContent=label+" (mm)";input.type="number";input.step=.5;input.id="cv-photo-position-"+key;input.setAttribute("aria-label",label+" in Millimetern");
       lab.append(cap,input);options.append(lab);fields[key]=input;
-      const commit=()=>{const n=Number(input.value);if(input.value.trim()&&Number.isFinite(n))change({[key]:n},"Vor Fotoposition");syncPlacement(true);};
+      const commit=()=>{const n=Number(input.value);const physical=getPhysical();if(input.value.trim()&&Number.isFinite(n)&&physical&&Math.abs(n-physical[key])>.25)change({[key]:n},"Vor Fotoposition");syncPlacement(true);};
       input.addEventListener("blur",commit);input.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();input.blur();}if(e.key==="Escape"){e.preventDefault();syncPlacement(true);input.blur();}});
     }
-    const hint=document.createElement("small");hint.className="muted";hint.textContent="Im Seitenbild kannst du das freie Foto ziehen oder am Griff vergrössern. Pfeiltasten bewegen es; Shift = 0,5 mm. Achte darauf, dass es keinen Text verdeckt.";place.box.append(hint);
-    const resetPos=control("reset","Position zurücksetzen",()=>save(module.resetStandaloneCvPhotoPlacement(project),"Vor Fotopositions-Reset"),place.box);
+    const hint=document.createElement("small");hint.className="muted";hint.textContent="Klicke das Foto im Seitenbild an. Ziehe es oder ändere die Grösse am Eckgriff. Pfeiltasten bewegen es; Shift = 0,5 mm.";place.box.append(hint);
+    const resetPos=control("reset","Position zurücksetzen",()=>save(module.patchStandaloneCvPhotoPlacement(module.resetStandaloneCvPhotoPlacement(project),{mode:"auto"}),"Vor Fotopositions-Reset"),place.box);
     resetPos.className="design-reset";
     syncPlacement=(force=false)=>{
       const v=module.standaloneCvPhotoPlacementSettings(project);if(!v)return;
-      const isFree=v.position==="free";auto.setAttribute("aria-pressed",String(!isFree));free.setAttribute("aria-pressed",String(isFree));standard.setAttribute("aria-pressed",String(!v.mirrored));mirrored.setAttribute("aria-pressed",String(v.mirrored));options.hidden=hint.hidden=!isFree;
+      const physical=getPhysical(),continuation=!physical&&!!preview.querySelector('[data-document="cv"] img[alt="Bewerbungsfoto"]');options.hidden=!physical;hint.hidden=!physical&&!continuation;
+      hint.textContent=continuation?"Das Foto auf der Folgeseite gehört zu den persönlichen Angaben. Verschiebe diese Rubrik oder füge ein eigenes freies Bild hinzu.":"Klicke das Foto im Seitenbild an. Ziehe es oder ändere die Grösse am Eckgriff. Pfeiltasten bewegen es; Shift = 0,5 mm.";
+      if(!physical)return;
       for(const [key,input] of Object.entries(fields)){
         input.min=key==="width"?v.min:Math.ceil(v.border*2)/2;
-        input.max=key==="width"?v.max:key==="x"?Math.floor((210-v.place.widthMm-v.border)*2)/2:Math.floor((297-v.place.widthMm*v.ratio-v.border)*2)/2;
-        if(force||document.activeElement!==input)input.value=key==="x"?v.physicalX:key==="y"?v.place.yMm:v.place.widthMm;
+        input.max=key==="width"?v.max:key==="x"?Math.floor((210-physical.width-v.border)*2)/2:Math.floor((297-physical.width*v.ratio-v.border)*2)/2;
+        if(force||document.activeElement!==input)input.value=Math.round(physical[key]*2)/2;
       }
     };
   }
@@ -3303,7 +3299,7 @@ const editorView=connectEditorView({preview,workArea,theme,onPart:openPart,
   onDownload:openExport,onImport:()=>input.click(),onCvPhotoPosition:async patch=>{
     const original=project,revision=loadRevision,module=await originalRenderer();
     if(original!==project||revision!==loadRevision||workArea.dataset.editorPart!=="cv")return;
-    const next=module.patchStandaloneCvPhotoPlacement(project,patch);if(next===project)return;
+    const next=module.patchStandaloneCvPhotoPlacement(project,{mode:"frei",...patch});if(next===project)return;
     saveLocal(next,"Fotoposition im Browser gespeichert.",{historyReason:"Vor Fotoposition"});refreshPreview();
   },onLetterImagePosition:async(id,patch)=>{
     const original=project,revision=loadRevision,module=await originalRenderer();

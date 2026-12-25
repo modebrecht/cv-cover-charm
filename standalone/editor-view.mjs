@@ -37,6 +37,7 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
   const statusHome=document.createComment("status home");
   status.after(statusHome);
   let part=null, frame=0;
+  let photoGesture=null,photoSelected=false;
   let freeDrawing=null,freeGesture=null;const freeSelected={cover:null,cv:null,letter:null};
   const selectionBar=document.createElement("div");selectionBar.className="free-selection-bar";selectionBar.hidden=true;
   const editSelection=document.createElement("button"),clearSelection=document.createElement("button");editSelection.type=clearSelection.type="button";editSelection.textContent="Element bearbeiten";editSelection.id="edit-selected-element";clearSelection.textContent="×";clearSelection.setAttribute("aria-label","Element abwählen");selectionBar.append(editSelection,clearSelection);workArea.append(selectionBar);
@@ -70,22 +71,27 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
   };
   const sync=()=>{
     frame=0;
-    if (!part||freeGesture||rubricGesture||freeDrawing?.pointer!=null) return;
+    if (!part||photoGesture||freeGesture||rubricGesture||freeDrawing?.pointer!=null) return;
     // A new authored CV begins as one unpaginated source. Retain the old
     // visible sheets until the actual async pagination is ready so preserving
     // scrollTop does not clamp page two to zero during a rubric move.
     if(part==="cv"&&sheets.children.length&&preview.querySelector('[data-document="cv"][data-cv-pagination="pending"]'))return;
     const previousTop=viewport.scrollTop,previousLeft=viewport.scrollLeft;
+    const photoFocus=document.activeElement?.closest("[data-cv-photo-interactive]"),restorePhotoFocus=sheets.contains(photoFocus),photoResizeFocus=!!document.activeElement?.closest(".photo-resize-handle");
     const rubricFocus=document.activeElement?.closest("[data-cv-free-section]"),rubricFocusId=sheets.contains(rubricFocus)?rubricFocus?.dataset.cvFreeSection:null,rubricResizeFocus=!!document.activeElement?.closest(".free-rubric-resize");
     const focused=document.activeElement?.closest("[data-free-element]"),focusId=sheets.contains(focused)?focused?.dataset.freeElement:null,resizeFocus=!!document.activeElement?.closest(".free-element-resize");
 
-    const copies=[...preview.children].filter(node=>node.dataset.document===part).map(source=>{
+    const copies=[...preview.children].filter(node=>node.dataset.document===part).map((source,pageIndex)=>{
       const wrapper=document.createElement("div");
       wrapper.className="editor-scaled-page";
       const area=document.createElement("div");
       area.className="editor-a4-source";
       const copy=cloneSheet(source);
-      if(part==="cv"&&onCvPhotoPosition)for(const photo of copy.querySelectorAll("[data-cv-photo-free]")){
+      if(part==="cv"&&onCvPhotoPosition)for(const photo of copy.querySelectorAll(".cv-authored-photo")){
+        // The existing native free-photo record is first-page relative.
+        // Keep a photo inside a continuation-page personal rubric there.
+        if(pageIndex>0){photo.dataset.cvPhotoContinuation="true";photo.title="Foto auf der Folgeseite gehört zu den persönlichen Angaben";continue;}
+        photo.dataset.cvPhotoInteractive="true";photo.toggleAttribute("data-photo-selected",photoSelected);
         photo.tabIndex=0;photo.setAttribute("role","button");photo.setAttribute("aria-label","Foto verschieben");
         // Keep the image itself clipped, but allow the resize handle to sit
         // outside a circular outline. This wrapper lives only in the clone.
@@ -133,6 +139,7 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
     sheets.replaceChildren(...copies);
     scale();
     viewport.scrollTop=previousTop;viewport.scrollLeft=previousLeft;
+    if(restorePhotoFocus){const next=sheets.querySelector("[data-cv-photo-interactive]");(photoResizeFocus?next?.querySelector(".photo-resize-handle")??next:next)?.focus({preventScroll:true});}
     if(rubricFocusId){const next=sheets.querySelector('[data-cv-free-section="'+CSS.escape(rubricFocusId)+'"]');(rubricResizeFocus?next?.querySelector(".free-rubric-resize")??next:next)?.focus({preventScroll:true});}
     if(focusId){const next=sheets.querySelector('[data-free-element="'+CSS.escape(focusId)+'"]');(resizeFocus?next?.querySelector(".free-element-resize")??next:next)?.focus({preventScroll:true});}
     updateSelectionBar();
@@ -156,39 +163,47 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
     const page=photo.closest('[data-document="cv"]'),b=page.getBoundingClientRect(),r=photo.getBoundingClientRect(),k=210/b.width;
     return {x:(r.x-b.x)*k,y:(r.y-b.y)*k,width:r.width*k,ratio:r.height/r.width,k};
   }
-  let photoGesture=null;
   sheets.addEventListener("pointerdown",e=>{
-    const photo=e.target.closest("[data-cv-photo-free]");if(!photo||part!=="cv"||!onCvPhotoPosition||e.button!==0)return;
-    e.preventDefault();e.stopPropagation();photo.focus({preventScroll:true});
+    const photo=e.target.closest("[data-cv-photo-interactive]");
+    if(!photo||part!=="cv"||!onCvPhotoPosition||e.button!==0){
+      if(part==="cv"&&!photo){photoSelected=false;sheets.querySelectorAll("[data-photo-selected]").forEach(el=>el.removeAttribute("data-photo-selected"));}
+      return;
+    }
+    e.preventDefault();e.stopPropagation();photoSelected=true;photo.setAttribute("data-photo-selected","");photo.focus({preventScroll:true});
     const start=physicalPhoto(photo),resize=!!e.target.closest(".photo-resize-handle");
-    photoGesture={photo,start,resize,id:e.pointerId,clientX:e.clientX,clientY:e.clientY,next:start};
+    photoGesture={photo,start,resize,id:e.pointerId,clientX:e.clientX,clientY:e.clientY,next:null};
     photo.setPointerCapture?.(e.pointerId);
   });
   sheets.addEventListener("pointermove",e=>{
     const g=photoGesture;if(!g||g.id!==e.pointerId)return;
+    if(!g.next&&Math.hypot(e.clientX-g.clientX,e.clientY-g.clientY)<2)return;
     const dx=(e.clientX-g.clientX)*g.start.k,dy=(e.clientY-g.clientY)*g.start.k;
-    const width=g.resize?Math.max(15,Math.min(90,g.start.width+dx)):g.start.width;
+    const width=g.resize?Math.max(15,Math.min(90,210-g.start.x,(297-g.start.y)/g.start.ratio,g.start.width+dx)):g.start.width;
     const x=Math.max(0,Math.min(210-width,g.start.x+(g.resize?0:dx))),y=Math.max(0,Math.min(297-width*g.start.ratio,g.start.y+(g.resize?0:dy)));
-    g.next={x,y,width};Object.assign(g.photo.style,{left:x*100/210+"cqw",top:y*100/210+"cqw",width:width*100/210+"cqw",height:width*g.start.ratio*100/210+"cqw"});
+    g.next={x,y,width};
+    // Translate the editor copy without changing the authored A4 flow.
+    // The default template pose remains untouched until the actual gesture ends.
+    Object.assign(g.photo.style,{transform:`translate(${(x-g.start.x)*100/210}cqw,${(y-g.start.y)*100/210}cqw)`,width:width*100/210+"cqw",height:width*g.start.ratio*100/210+"cqw",zIndex:6});
   });
   sheets.addEventListener("pointerup",e=>{
     const g=photoGesture;if(!g||g.id!==e.pointerId)return;photoGesture=null;
-    onCvPhotoPosition(g.next);
+    if(g.next)onCvPhotoPosition(g.next);
+    else if(frame===0)frame=requestAnimationFrame(sync);
   });
   sheets.addEventListener("pointercancel",e=>{if(photoGesture?.id===e.pointerId){photoGesture=null;sync();}});
   sheets.addEventListener("keydown",e=>{
-    const photo=e.target.closest("[data-cv-photo-free]");if(!photo||part!=="cv"||!onCvPhotoPosition)return;
+    const photo=e.target.closest("[data-cv-photo-interactive]");if(!photo||part!=="cv"||!onCvPhotoPosition)return;
     const step=e.shiftKey?.5:2,deltas={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]},d=deltas[e.key];if(!d)return;
-    e.preventDefault();const box=physicalPhoto(photo);
-    if(e.target.closest(".photo-resize-handle"))onCvPhotoPosition({width:box.width+(d[0]||d[1])});
-    else onCvPhotoPosition({x:box.x+d[0],y:box.y+d[1]});
+    e.preventDefault();const box=physicalPhoto(photo);photoSelected=true;
+    if(e.target.closest(".photo-resize-handle"))onCvPhotoPosition({x:box.x,y:box.y,width:box.width+(d[0]||d[1])});
+    else onCvPhotoPosition({x:box.x+d[0],y:box.y+d[1],width:box.width});
   });
   let rubricGesture=null;
   const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
   const round=v=>Math.round(v*100)/100;
   const rubricPatch=(start,dx,dy,resize)=>resize?{widthMm:round(clamp(start.widthMm+dx,20,start.pageRight-start.x)),heightMm:round(clamp(start.heightMm+dy,10,start.pageBottom-start.y))}:{x:round(clamp(start.x+dx,start.minX,start.maxX)),y:round(clamp(start.y+dy,start.minY,start.maxY))};
   sheets.addEventListener("pointerdown",e=>{
-    const el=e.target.closest("[data-cv-free-section]");if(!el||!onCvRubricGeometry||e.button!==0||part!=="cv"||!el.dataset.cvFreeBox)return;
+    const el=e.target.closest("[data-cv-free-section]");if(e.target.closest("[data-cv-photo-interactive],[data-cv-photo-continuation]")||!el||!onCvRubricGeometry||e.button!==0||part!=="cv"||!el.dataset.cvFreeBox)return;
     e.preventDefault();e.stopPropagation();el.focus({preventScroll:true});
     const start=JSON.parse(el.dataset.cvFreeBox),k=210/el.closest('[data-document="cv"]').getBoundingClientRect().width;
     rubricGesture={el,start,k,resize:!!e.target.closest(".free-rubric-resize"),id:e.pointerId,x:e.clientX,y:e.clientY};el.setPointerCapture?.(e.pointerId);
@@ -201,7 +216,7 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
   sheets.addEventListener("pointerup",e=>{const g=rubricGesture;if(!g||g.id!==e.pointerId)return;rubricGesture=null;if(g.patch)onCvRubricGeometry(g.el.dataset.cvFreeSection,g.patch);});
   sheets.addEventListener("pointercancel",e=>{if(rubricGesture?.id===e.pointerId){rubricGesture=null;sync();}});
   sheets.addEventListener("keydown",e=>{
-    const el=e.target.closest("[data-cv-free-section]");if(!el?.dataset.cvFreeBox||!onCvRubricGeometry)return;
+    const el=e.target.closest("[data-cv-free-section]");if(e.target.closest("[data-cv-photo-interactive],[data-cv-photo-continuation]")||!el?.dataset.cvFreeBox||!onCvRubricGeometry)return;
     const n=e.shiftKey?.5:2,d={ArrowLeft:[-n,0],ArrowRight:[n,0],ArrowUp:[0,-n],ArrowDown:[0,n]}[e.key];if(!d)return;
     e.preventDefault();onCvRubricGeometry(el.dataset.cvFreeSection,rubricPatch(JSON.parse(el.dataset.cvFreeBox),d[0],d[1],!!e.target.closest(".free-rubric-resize")));
   });
@@ -272,7 +287,7 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
       const ns="http://www.w3.org/2000/svg",path=document.createElementNS(ns,"path");path.setAttribute("fill","none");path.setAttribute("stroke","#2563eb");path.setAttribute("stroke-width",".8");path.setAttribute("stroke-linecap","round");overlay.append(path);freeDrawing.path=path;overlay.setPointerCapture?.(e.pointerId);return;
     }
     const box=e.target.closest("[data-free-element]");if(!box||e.button!==0||!onFreeElementSelect){
-      if(onFreeElementSelect&&freeSelected[part]&&e.target.closest(".paper")&&!e.target.closest("[data-cv-photo-free],[data-letter-image-editor]"))onFreeElementSelect(part,null);
+      if(onFreeElementSelect&&freeSelected[part]&&e.target.closest(".paper")&&!e.target.closest("[data-cv-photo-interactive],[data-letter-image-editor]"))onFreeElementSelect(part,null);
       return;
     }
     e.preventDefault();e.stopPropagation();onFreeElementSelect(part,box.dataset.freeElement);box.focus({preventScroll:true});

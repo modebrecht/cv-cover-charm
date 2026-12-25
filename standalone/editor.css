@@ -409,9 +409,11 @@
 .photo-style-color input[type=color]{width:48px!important;min-width:48px;height:34px;padding:3px;flex:0 0 auto}
 .photo-position-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .photo-position-grid input{min-width:0;width:100%}
-.editor-scaled-page [data-cv-photo-free]{cursor:grab;touch-action:none;outline-offset:3px}
-.editor-scaled-page [data-cv-photo-free]:active{cursor:grabbing}
-.editor-scaled-page [data-cv-photo-free] .photo-resize-handle{position:absolute;right:-4px;bottom:-4px;width:16px;height:16px;border:1px solid white;border-radius:4px;background:#2563eb;cursor:nwse-resize;touch-action:none;z-index:1}
+.editor-scaled-page [data-cv-photo-interactive]{cursor:grab;touch-action:none;outline-offset:3px}
+.editor-scaled-page [data-cv-photo-interactive]:active{cursor:grabbing}
+.editor-scaled-page [data-cv-photo-interactive] .photo-resize-handle{position:absolute;right:-4px;bottom:-4px;width:16px;height:16px;border:1px solid white;border-radius:4px;background:#2563eb;cursor:nwse-resize;touch-action:none;z-index:1;opacity:0;pointer-events:none}
+.editor-scaled-page [data-cv-photo-interactive]:is(:hover,:focus-within,[data-photo-selected]) .photo-resize-handle{opacity:1;pointer-events:auto}
+.editor-scaled-page [data-cv-photo-interactive][data-photo-selected]{outline:1px solid #2563eb}
 
 .editor-scaled-page .photo-editor-clip{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none}
 
