@@ -284,7 +284,12 @@ function groupNativeContactRows(part:DocumentPart,opening:{
     });
     rows.splice(0,rows.length,name,pair(address,place),pair(phone,email));
     rows.forEach((row,index)=>{
-      row.lineHeight=scope==="cv" && header.resolvedPalette?.template==="modern" ? .98 :
+      // The ordinary 32-mm CV contact band has three authored lines
+      // at the source pitch. Keep the special Mono Luxe, Studio and
+      // Terracotta mastheads' separate native geometry unchanged.
+      const ordinaryCvContact=scope==="cv"&&headerHeight===32&&!!header.resolvedPalette?.template&&
+        !["monoLuxe","studio","terracotta"].includes(header.resolvedPalette.template);
+      row.lineHeight=ordinaryCvContact ? .98 :
         scope==="letter" && header.resolvedPalette?.template==="freundlich" &&
         row.runs[0].style.font==="Trebuchet MS" ? .92 : 1.08;
       row.afterMm=index===0 ? .2 : 0;
@@ -3446,6 +3451,21 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     if(heading?.kind==="paragraph"&&Math.abs(heading.afterMm-1.5)<.02)
       heading.afterMm=.4;
   }
+  // The ordinary Freundlich contact letter has a slightly higher native
+  // bold subject baseline. Recover the physical offset from the date lead
+  // and return it to the next gap, keeping body and page seams unchanged.
+  if(letter?.design.template==="freundlich"&&letter.geometry.effectiveHeaderMode==="contact"&&
+      !letter.chrome.headerDifferentFirstPage&&!customContactHeader(letter.chrome)&&
+      !customFooterGeometry(letter.chrome)&&!source.settings.margins?.letter&&!letter.images.length&&!freeLetter&&
+      !source.letter.design.subjectTypography&&!source.letter.design.ruleAfterSubject&&
+      !source.letter.data.richTextHtml?.trim()&&
+      !Object.keys(source.settings.fieldStyles??{}).some(id=>id.startsWith("letter."))) {
+    const rows=walkBlocks(model.letter.blocks);
+    const date=rows.find(b=>b.id==="letter.date"), subject=rows.find(b=>b.id==="letter.subject");
+    if(date?.kind==="paragraph"&&subject?.kind==="paragraph"&&subject.afterMm>=.3){
+      date.afterMm+=.3;subject.afterMm-=.3;
+    }
+  }
   const unexpected=model.issues.filter(issue=>!sharedLetter || issue.code!=="letter-source-flow-unaccepted");
   if ((sharedLetter || sharedSidebar || coverMetrics) && unexpected.length)
     throw new Error("DOCX Next: " + unexpected.map(issue=>issue.message).join(" "));
@@ -3527,6 +3547,32 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     if(title?.kind==="text" && !hasUserStyle(title,"y") && !hasUserStyle(title,"size") &&
        frame?.kind==="paragraph-frame" && frame.paragraphs.length===1)
       frame.yMm-=1.1;
+  }
+  // The shared right-aligned cover attachment block uses a slightly
+  // lower native text box origin than the Web renderer. Move the native
+  // frame to its optical source baseline, without changing the text
+  // tracking, layout, or user-specified position. The other optical
+  // profiles already own a distinct vertical origin.
+  if (coverMetrics && !["modern","diagonal","edelDark","forestFlow","ribbon","studio"].includes(source.cover.template)) {
+    const list=source.cover.blocks.find(b=>b.id==="beilagen");
+    const frame=model.cover.blocks.find(b=>b.id==="cover.beilagen.frame");
+    if(list?.kind==="text"&&frame?.kind==="paragraph-frame"&&
+       !["x","y","w","align","size","font","weight","tracking","lineHeight","follows","gap"].some(k=>hasUserStyle(list,k as "y"))&&
+       frame.paragraphs.length>0&&frame.paragraphs.every(p=>p.align==="right"&&!p.list)&&
+       frame.yMm>=1)
+      frame.yMm-=.45;
+  }
+  // Preserve the physical title/name separation: the native bounding
+  // box ascent in the standard large cover name sits below CSS's origin.
+  // Respect the profiles with their own name anchor and all user edits.
+  if (coverMetrics && !["modern","brief","warm2"].includes(source.cover.template)) {
+    const name=source.cover.blocks.find(b=>b.id==="name");
+    const frame=model.cover.blocks.find(b=>b.id==="cover.fullName.frame");
+    if(name?.kind==="text"&&frame?.kind==="paragraph-frame"&&
+       !["x","y","w","align","size","font","weight","tracking","lineHeight","follows","gap"].some(k=>hasUserStyle(name,k as "y"))&&
+       coverMetrics.blocks.name?.lines===1&&frame.paragraphs.length===1&&
+       frame.paragraphs[0].runs.length===1&&frame.yMm>=1)
+      frame.yMm-=.75;
   }
   if (source.cover.template==="studio" && coverMetrics) {
     // Studio's native default attachment widths are narrower than Main's
