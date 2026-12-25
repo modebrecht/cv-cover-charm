@@ -5506,9 +5506,10 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     const chrome=plainCv.chromePages[0];
     const compact=chrome.geometry.effectiveHeaderMode==="compact";
     const {primary,secondary,tertiary,accent,ink}=plainCv.colors;
-    const base=primary ?? accent ?? ink ?? "#111111";
-    const rail=secondary ?? accent ?? base;
-    const middle=tertiary ?? accent ?? rail;
+    const palette=chrome.petrolChrome;
+    const base=primary ?? palette?.primary ?? accent ?? ink ?? "#152d49";
+    const rail=secondary ?? palette?.secondary ?? accent ?? base;
+    const middle=tertiary ?? palette?.tertiary ?? accent ?? rail;
     const hex=(v:string)=>v.replace(/^#/,"").toUpperCase();
     for (const shape of cv.headerShapes ?? []) {
       if (shape.id==="cv.artwork.measured-header.rail" && /^#[0-9a-f]{6}$/i.test(rail))
@@ -8996,6 +8997,15 @@ function edelStationeryArt(slots:ReturnType<typeof dossierChromePaintSlots>,
   return marks;
 }
 
+function monoCompactStationeryArt(scope:"cv"|"letter",slots:ReturnType<typeof dossierChromePaintSlots>):DecorativeShape[] {
+  const band=(id:string,xMm:number,yMm:number,widthMm:number,heightMm:number,color:string,paintLayer:number,opacity=1):DecorativeShape=>({
+    kind:"decorative-shape",semanticText:false,id:scope+".monoLuxe."+id,shape:"rect",
+    xMm,yMm,widthMm,heightMm,paintLayer,radiusMm:0,opacity,
+    fill:{color:nativeHex(color,"171717")},stroke:{color:"000000",widthMm:0},
+  });
+  return [band("masthead",0,0,210,8.73,slots.primary,1),band("brass",20,8.73,170,.55,slots.secondary ?? slots.accent,2,.82)];
+}
+
 // The Studio 3 signal is shared across CV and letter. Its compact variant
 // never paints over sender text, and contact mode always reserves its dark
 // band for the contact information rather than a competing decorative shape.
@@ -9096,7 +9106,7 @@ export function modernAuthoredLetter(project: Parameters<typeof modernSidebarPro
     quietFooter:!chrome.footerBackgroundColor && !chrome.footerGradientColor,
   } : undefined;
   const edgeProfile=template==="edge" ? registeredAppLetterProfile(template) : undefined;
-  const edgeArt=edgeProfile ? [...(edgeProfile.baseMotifs ?? []),...(edgeProfile.motifs ?? [])].map((motif,i):DecorativeShape=>({
+  const edgeArt=edgeProfile && hasStockHeaderSurface(template,design.colors,chrome) && ["compact","contact"].includes(geometry.effectiveHeaderMode) ? [] : edgeProfile ? [...(edgeProfile.baseMotifs ?? []),...(edgeProfile.motifs ?? [])].map((motif,i):DecorativeShape=>({
     kind:"decorative-shape",id:"letter.edge."+i,semanticText:false,shape:"rect",
     xMm:210*motif.xFraction,yMm:motif.topMm,widthMm:210*motif.widthFraction,heightMm:motif.heightMm ?? 0,
     paintLayer:1+i,opacity:i===0 ? 1 : normalizeLetterMotifOpacity(design.bgOpacity),
@@ -9143,7 +9153,8 @@ export function modernAuthoredLetter(project: Parameters<typeof modernSidebarPro
   // contact area as the CV when the user has not chosen a custom surface.
   const monoLuxeProfile=template==="monoLuxe" ? registeredAppLetterProfile(template) : undefined;
   const stockMonoContact=!!monoLuxeProfile && geometry.effectiveHeaderMode==="contact" && hasStockHeaderSurface(template,design.colors,chrome);
-  const monoLuxeArt=stockMonoContact ? monoContactArt("letter",design.colors.accent,letterPalette.paper,headerHeight) : monoLuxeProfile ? [
+  const monoLuxeArt=stockMonoContact ? monoContactArt("letter",design.colors.accent,letterPalette.paper,headerHeight) : monoLuxeProfile &&
+    geometry.effectiveHeaderMode==="compact" && hasStockHeaderSurface(template,design.colors,chrome) ? monoCompactStationeryArt("letter",chromeSlots) : monoLuxeProfile ? [
     ...[...(monoLuxeProfile.baseMotifs ?? []),...(monoLuxeProfile.motifs ?? [])]
       .map((motif,i):DecorativeShape=>({
         kind:"decorative-shape",id:"letter.monoLuxe."+i,semanticText:false,shape:"rect",
@@ -9483,10 +9494,9 @@ export function supportedAuthoredCv(project: Parameters<typeof modernSidebarProb
       fill:i===2 ? undefined : {color:(i===0 ? railColor : stripeColor).replace(/^#/,"").toUpperCase()},
       stroke:{color:frameColor.replace(/^#/,"").toUpperCase(),widthMm:m.stroke?.widthMm ?? 0},
     }));
-    if (effectiveDossierHeaderModeForOptions(chrome,index)==="compact" && edgeStock) {
-      // Matthias explicitly prefers a quiet compact CV head without
-      // the two short corner rails. Leave contact/custom surfaces and
-      // the other dossier parts untouched; Web/PDF/Word share this paint.
+    if (["compact","contact"].includes(effectiveDossierHeaderModeForOptions(chrome,index)) && edgeStock) {
+      // Keep the user-approved quiet CV in both contact modes; the letter
+      // now uses the same clean stationery. Explicit custom surfaces remain.
       return [];
     }
     return shapes;
@@ -9622,15 +9632,7 @@ export function supportedAuthoredCv(project: Parameters<typeof modernSidebarProb
     if (effectiveDossierHeaderModeForOptions(chrome,index)==="contact" && hasStockHeaderSurface(template,colors,chrome))
       return monoContactArt("cv",colors.accent,palette.paper,dossierHeaderVisualHeightMmForOptions(chrome,index));
     if (compact && hasStockHeaderSurface(template,colors,chrome)) {
-      const slots={...defaultLetterColors("monoLuxe"),
-        ...(chrome.resolvedPalette?.template==="monoLuxe" ? chrome.resolvedPalette.colors : {}),...colors};
-      const primary=slots.primary,accent=slots.accent ?? primary;
-      // Restrained brass pinstripe instead of the floating heavy square.
-      return [
-        {...line("masthead",0,0,210,primary),heightMm:8.73,paintLayer:1},
-        {...line("brass",20,8.73,170,slots.secondary ?? accent),heightMm:.55,opacity:.82},
-        {...line("top",26.73,16.73,156.55,accent),opacity:.75},
-      ];
+      return monoCompactStationeryArt("cv",dossierChromePaintSlots("monoLuxe",chrome.resolvedPalette?.colors ?? {...defaultLetterColors("monoLuxe"),...colors}));
     }
     return [
       {...line("frame",10,10,190,"#ffffff"),heightMm:277,fill:undefined,paintLayer:1,

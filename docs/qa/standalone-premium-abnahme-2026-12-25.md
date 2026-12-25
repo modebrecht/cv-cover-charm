@@ -95,3 +95,15 @@ Neon: helleres typisches Rosa für Kicker/Kontaktüberschrift, deckender tief-ma
 | Verlauf | 9,2 | 9,5 | 1,9 / 1,9 / 1,8 / 1,9 / 2,0 | 0,957 |
 
 6/6 Dossiers je 3 Seiten, **306/306 Anker pro Vergleich** bei 1 mm. Vorläufig **31/38 ≥9,5**. Noch offen: edelDark, edge, colorful (Petrol), monoLuxe, terracotta (Kolumne), sonne, studio. Danach vollständige Endmatrix, neue Features final prüfen und das Vorher-Nachher-PDF erzeugen.
+
+## Runde 4 – ruhige und konsistente Innenblätter
+
+Edge: bewusst ruhige CV-Gestaltung auf Brief und Kontaktmodus übertragen; dunkle Seitenrail und grauer Reststreifen entfallen, das unveränderte markante Titelblatt bleibt der visuelle Auftakt. Keine neuen auffälligen Striche. Petrol: der grauschwarze Personenblock ist jetzt leicht petrolfarben, aus der tatsächlich aufgelösten Vorlage statt schwarzem Fallback; Textgeometrie unverändert. Mono Luxe: gemeinsamer schmaler schwarzer Masthead mit Messinglinie, überflüssige Haarlinien nahe den Absenderdaten entfernt; Kontaktfläche und individuelle Header bleiben erhalten.
+
+| Vorlage | Vorher | Nachher | Einzelkriterien Lesbarkeit/Hierarchie/Konsistenz/Charakter/Technik | Max. mm |
+|---|---:|---:|---|---:|
+| Edge | 9,1 | 9,5 | 2,0 / 1,9 / 1,9 / 1,7 / 2,0 | 0,972 |
+| Petrol | 9,1 | 9,5 | 1,9 / 1,9 / 1,9 / 1,8 / 2,0 | 0,938 |
+| Mono Luxe | 9,3 | 9,6 | 2,0 / 1,9 / 1,9 / 1,8 / 2,0 | 0,984 |
+
+6/6 Dossiers je 3 Seiten, 306/306 Anker pro Vergleich bei 1 mm, gerenderte PDF- und Writer-Ansichten kontrolliert. Damit vorläufig **34/38 ≥9,5**; noch edelDark, terracotta (Kolumne), sonne und studio. Anschliessend Endmatrix und PDF-Abnahme.

@@ -601,9 +601,10 @@ export function paintClassicCv(page,data,cv) {
     page.classList.add("paper-petrol-cv");
     const mix=(hex,f)=>"#"+(/^#[\da-f]{6}$/i.test(hex ?? "") ? hex : "#111111").slice(1).match(/../g).map(c=>
       Math.round(parseInt(c,16)*f+255*(1-f)).toString(16).padStart(2,"0")).join("");
-    const primary=cv.colors.primary ?? cv.colors.accent ?? cv.colors.ink ?? "#111111";
-    const secondary=cv.colors.secondary ?? cv.colors.accent ?? primary;
-    const start=mix(primary,.10),mid=mix(cv.colors.tertiary ?? cv.colors.accent ?? secondary,.07);
+    const palette=cv.chromePages[0].petrolChrome;
+    const primary=cv.colors.primary ?? palette?.primary ?? cv.colors.accent ?? cv.colors.ink ?? "#152d49";
+    const secondary=cv.colors.secondary ?? palette?.secondary ?? cv.colors.accent ?? primary;
+    const start=mix(primary,.10),mid=mix(cv.colors.tertiary ?? palette?.tertiary ?? cv.colors.accent ?? secondary,.07);
     page.style.setProperty("--petrol-cv-rail",secondary);
     page.style.setProperty("--petrol-cv-primary",primary);
     page.style.setProperty("--petrol-cv-card",`linear-gradient(100deg,${start},${mid} 72%,${mid}00)`);
