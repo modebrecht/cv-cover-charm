@@ -304,9 +304,9 @@ export function paintAuthoredCover(page, model) {
     structural.dataset.coverSurface="ribbon";
     structural.setAttribute("aria-hidden","true");
     const gold=document.createElement("div");
-    Object.assign(structural.style,{position:"absolute",inset:"0 auto 0 0",width:mm(48),
+    Object.assign(structural.style,{position:"absolute",inset:"0 auto 0 0",width:mm(64),
       backgroundColor:model.colors.primary,pointerEvents:"none"});
-    Object.assign(gold.style,{position:"absolute",left:mm(48),top:mm(28),width:mm(146),height:mm(58),
+    Object.assign(gold.style,{position:"absolute",left:mm(64),top:mm(28),width:mm(130),height:mm(58),
       backgroundColor:model.colors.secondary,borderRadius:`0 ${mm(29)} ${mm(29)} 0`});
     structural.append(gold);
     page.append(structural);
@@ -369,7 +369,6 @@ export function paintAuthoredBlock(page,model,block){
     Object.assign(el.style,{
       position:"absolute",top:mm(block.y),left:mm(st.x),width:mm(st.w),
       zIndex:layer,opacity:st.opacity,boxSizing:"border-box",
-      ...(model.template==="ribbon" && block.id==="eyebrow" ? {backgroundColor:model.colors.ink} : {}),
     });
     if (block.kind === "shape") {
       const stroke = st.strokeWidth ?? 0.8;

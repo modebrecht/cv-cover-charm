@@ -81,3 +81,17 @@ Weitere vier Vorlagen wurden mit konkreten sichtbaren Abweichungen korrigiert. M
 | Glow | 9,3 | 9,5 | 1,9 / 1,8 / 1,9 / 1,9 / 2,0 | 0,967 |
 
 8/8 Dossiers gleiche 3 Seiten, **408/408 Anker je Vergleich** bei 1 mm, keine Browserfehler. Damit vorläufig 28/38 ≥9,5; noch 10 Fälle: edelDark, ribbon, edge, colorful, monoLuxe, terracotta, neon, verlauf, sonne, studio. Die komplette Regression kommt nach weiteren Korrekturen.
+
+## Runde 3 – Titelblätter und Kontrast
+
+Ribbon: die grüne Schiene auf 64 mm erweitert, Goldband angepasst, Standard-Kontaktfeld auf 50 mm verbreitert, Kontakt und Beilagen visuell ausgerichtet, unnötigen schwarzen Balken hinter «Bewerbung» entfernt. Beispiel-E-Mail jetzt vollständig auf einer Zeile lesbar. Individuell gesetzte Feldbreiten/Positionen bleiben erhalten. Die gemeinsame native Struktur und das Standalone-Artwork sind abgestimmt.
+
+Neon: helleres typisches Rosa für Kicker/Kontaktüberschrift, deckender tief-magenta Lehrbeginn-Pill mit weisser Schrift. Verlauf: dunkle, lesbare Kontakt-/Beilagen-Typografie auf dem helleren unteren Verlauf. Beide ausschliesslich bei der Standardpalette; explizite Elementfarben und andere Paletten bleiben erhalten. Web, PDF und Writer-Sichtprüfung bestanden.
+
+| Vorlage | Vorher | Nachher | Einzelkriterien Lesbarkeit/Hierarchie/Konsistenz/Charakter/Technik | Max. mm |
+|---|---:|---:|---|---:|
+| Ribbon | 9,0 | 9,5 | 1,9 / 1,9 / 1,9 / 1,8 / 2,0 | 0,992 |
+| Neon | 9,3 | 9,6 | 2,0 / 1,9 / 1,8 / 1,9 / 2,0 | 0,928 |
+| Verlauf | 9,2 | 9,5 | 1,9 / 1,9 / 1,8 / 1,9 / 2,0 | 0,957 |
+
+6/6 Dossiers je 3 Seiten, **306/306 Anker pro Vergleich** bei 1 mm. Vorläufig **31/38 ≥9,5**. Noch offen: edelDark, edge, colorful (Petrol), monoLuxe, terracotta (Kolumne), sonne, studio. Danach vollständige Endmatrix, neue Features final prüfen und das Vorher-Nachher-PDF erzeugen.
