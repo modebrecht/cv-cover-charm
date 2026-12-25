@@ -3575,6 +3575,30 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
        frame.paragraphs[0].runs.length===1&&frame.yMm>=1)
       frame.yMm-=.75;
   }
+  if(source.cover.template==="warm2"&&coverMetrics){
+    for(const [id,frameId] of [["name","fullName"],["lehrbeginn","lehrbeginn"]]){
+      const field=source.cover.blocks.find(b=>b.id===id);
+      const frame=model.cover.blocks.find(b=>b.id==="cover."+frameId+".frame");
+      if(field?.kind!=="text"||frame?.kind!=="paragraph-frame"||frame.paragraphs.length!==1||
+        frame.paragraphs[0].align!=="center"||coverMetrics.blocks[id]?.lines!==1||
+        ["x","y","w","align","size","font","weight","tracking","lineHeight","follows","gap"].some(k=>hasUserStyle(field,k as "y")))continue;
+      const runs=frame.paragraphs[0].runs;
+      // Native centered text is a little narrower than the browser's
+      // typeface. Restore advance width rather than translating the date.
+      if(id==="name"&&runs.length===1)runs[0].style.trackingPt=(runs[0].style.trackingPt??0)+.65;
+      if(id==="lehrbeginn"&&runs.length>=1){
+        for(const run of runs)run.style.trackingPt=(run.style.trackingPt??0)+.44;
+        frame.yMm-=.3;
+      }
+    }
+  }
+  if(source.cover.template==="terracotta"&&coverMetrics){
+    const field=source.cover.blocks.find(b=>b.id==="kontakt");
+    const frame=model.cover.blocks.find(b=>b.id==="cover.kontakt.frame");
+    if(field?.kind==="text"&&frame?.kind==="paragraph-frame"&&
+      !["x","y","w","align","size","font","weight","tracking","lineHeight","follows","gap"].some(k=>hasUserStyle(field,k as "y")))
+      frame.yMm-=.3;
+  }
   if(source.cover.template==="forestFlow"&&coverMetrics?.blocks.lehrbeginn?.lines===1){
     const field=source.cover.blocks.find(b=>b.id==="lehrbeginn");
     const frame=model.cover.blocks.find(b=>b.id==="cover.lehrbeginn.frame");
@@ -6093,6 +6117,109 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
         }
         after("hobbys",-.45);
         lead("hobbys",-.75);lead("staerken",.45);
+      }
+      // Ledger's tighter dated-entry pitch and Orbit's longer section
+      // rhythm need distinct stock contact/compact spacing.
+      if(plainCv.template==="ledger"&&(compact||contact)){
+        if(grid?.kind==="table")for(const p of walkBlocks([grid]))if(p.kind==="paragraph"&&
+            /cv\.person\.geburtsdatum(?:\.label)?$/.test(p.id)&&!p.position)
+          p.beforeMm=Math.max(0,p.beforeMm-(compact?1.05:1.15));
+        if(compact){
+          after("schule",-.25);
+          lead("erfahrung",.3);
+          lead("sprachen",.95);
+          lead("hobbys",-1.0);
+        }else{
+          if(name?.kind==="paragraph")name.afterMm=Math.max(0,name.afterMm-1.1);
+          // Restore the space between independent chronological entries,
+          // rather than inflating the lines of a wrapped description.
+          for(const key of ["schule","erfahrung"]){
+            const dated=section(key);
+            if(dated)for(const entry of dated.blocks.slice(0,-1)){
+              if(entry.kind!=="entry")continue;
+              const rail=entry.blocks.find(b=>b.kind==="table"&&b.id.endsWith(".dateRail"));
+              if(rail?.kind==="table"&&!rail.position)rail.afterMm=(rail.afterMm??0)+.85;
+            }
+          }
+          lead("sprachen",.75);
+          lead("hobbys",-.45);
+          lead("referenzen",.25);
+        }
+      }
+      if(plainCv.template==="orbit"&&(compact||contact)){
+        if(compact){
+          lead("erfahrung",-.45);
+          lead("sprachen",-.65);
+          lead("staerken",-.15);
+          lead("referenzen",-.15);
+        }else{
+          lead("custom:familie",-.55);
+          const family=section("custom:familie");
+          const tail=family&&[...walkBlocks(family.blocks)].reverse().find(p=>p.kind==="paragraph");
+          if(tail?.kind==="paragraph"&&!tail.position)tail.afterMm=Math.max(0,tail.afterMm-.25);
+          if(family)for(const p of walkBlocks(family.blocks))if(p.kind==="paragraph"&&!p.position&&!p.exactLineHeightPt&&!p.minimumLineHeightPt)
+            p.lineHeight=Math.max(1,p.lineHeight-.07);
+          lead("erfahrung",-.3);
+          lead("sprachen",.25);
+          lead("staerken",-.2);
+        }
+      }
+      if(plainCv.template==="warm2"&&(compact||contact)){
+        if(compact){
+          lead("custom:familie",-.25);
+          lead("erfahrung",-.15);
+          lead("sprachen",-.4);
+          lead("referenzen",-.15);
+        }else{
+          if(name?.kind==="paragraph")name.afterMm=Math.max(0,name.afterMm-.65);
+          lead("custom:familie",.65);
+          lead("erfahrung",.55);
+          lead("sprachen",.55);
+        }
+      }
+      if(plainCv.template==="terracotta"&&(compact||contact)){
+        if(grid?.kind==="table")for(const p of walkBlocks([grid]))if(p.kind==="paragraph"&&
+            /cv\.person\.geburtsdatum(?:\.label)?$/.test(p.id)&&!p.position)
+          p.beforeMm=Math.max(0,p.beforeMm-.95);
+        if(compact){
+          alignName(1.0);
+          lead("erfahrung",.65);
+          lead("sprachen",1.0);
+          lead("staerken",-1.25);
+          lead("referenzen",-.25);
+          after("staerken",-.6);
+        }else{
+          const stories=[cv.header,cv.firstHeader??cv.header];
+          if(stories.every(rows=>rows.length<=1&&rows.every(p=>p.runs.length===1&&p.runs[0].text===plainCv.chromePages[0].contact.name)))
+            cv.page.headerDistanceMm+=1.25;
+          lead("custom:familie",.7);
+          lead("erfahrung",.45);
+          lead("hobbys",-.65);
+          lead("staerken",-.5);
+        }
+      }
+      if(plainCv.template==="edelDark"&&(compact||contact)){
+        if(compact){
+          if(title?.kind==="paragraph")title.afterMm=Math.max(0,title.afterMm-1.2);
+          if(name?.kind==="paragraph")name.afterMm=Math.max(0,name.afterMm-.25);
+          lead("custom:familie",.75);
+        }else{
+          if(name?.kind==="paragraph")name.afterMm=Math.max(0,name.afterMm-.75);
+          if(grid?.kind==="table")grid.afterMm=(grid.afterMm??0)+.9;
+          lead("custom:familie",.85);
+        }
+        lead("schule",compact?.35:0);
+        for(const key of ["schule","erfahrung"]){
+          const dated=section(key);
+          if(dated)for(const entry of dated.blocks.slice(0,-1)){
+            if(entry.kind!=="entry")continue;
+            const rail=entry.blocks.find(b=>b.kind==="table"&&b.id.endsWith(".dateRail"));
+            if(rail?.kind==="table"&&!rail.position)rail.afterMm=(rail.afterMm??0)+.55;
+          }
+        }
+        lead("sprachen",-1.4);
+        if(compact)lead("referenzen",-.85);
+        else {lead("staerken",.75);lead("referenzen",.45);}
       }
       if(plainCv.template==="forestFlow"&&(compact||contact)){
         // Forest's browser inserts a distinct lead before the list rubrics.
