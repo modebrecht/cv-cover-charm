@@ -44,20 +44,47 @@ try{
   let s=await state(p);
   const a=s.list.find(x=>x.title.includes("Firma A")).id,b=s.list.find(x=>x.title.includes("Firma B")).id;
   const before=s.histories;
+  for(const id of [a,b]){
+   assert.equal(await row(p,id).locator(".library-pencil").getAttribute("aria-expanded"),"false");
+   assert.equal(await row(p,id).locator("select").isVisible(),false);
+   assert.equal(await row(p,id).getByRole("button",{name:"Kopie"}).count(),0);
+   assert.equal(await row(p,id).locator(".library-status-readonly").innerText(),"Entwurf");
+   assert.match(await row(p,id).locator("small").innerText(),/^(Aktiv|Zuletzt bearbeitet) · .*\d{1,2}:\d{2}/);
+  }
+  await row(p,a).locator(".library-pencil").click();
+  await row(p,a).getByRole("button",{name:"Kopie"}).waitFor();
+  assert.equal(await row(p,a).locator(".library-pencil").getAttribute("aria-expanded"),"true");
+  assert.equal(await row(p,a).locator(".library-status-readonly").isVisible(),false);
+  assert.equal(await row(p,b).locator("select").isVisible(),false);
+  assert.equal((await state(p)).active,s.active);
   await row(p,a).locator("select").selectOption("sent");await p.getByText("Bewerbungsstatus gespeichert.",{exact:true}).waitFor();
+  await row(p,a).locator(".library-pencil").click();
+  assert.equal(await row(p,a).locator("select").isVisible(),false);
+  assert.equal(await row(p,a).locator(".library-status-readonly").innerText(),"Versendet");
+  await row(p,b).locator(".library-pencil").click();
   await row(p,b).locator("select").selectOption("custom-edit");
   const custom=row(p,b).getByRole("textbox",{name:/Eigener Bewerbungsstatus/});
   await custom.fill("Schnuppertag vereinbart");
   await row(p,b).getByRole("button",{name:"Speichern",exact:true}).click();
   await row(p,b).locator("select[data-status=custom]").waitFor();
+  if(out){await mkdir(out,{recursive:true});await p.screenshot({path:out+"/application-status-edit-"+width+".png",animations:"disabled"});}
+  await row(p,b).locator(".library-pencil").click();
+  assert.equal(await row(p,b).locator(".library-status-readonly").innerText(),"Schnuppertag vereinbart");
+  assert.equal(await row(p,b).locator("select").isVisible(),false);
   s=await state(p);
   assert.equal(s.list.find(x=>x.id===a).applicationStatus.code,"sent");
   assert.equal(s.list.find(x=>x.id===b).applicationStatus.label,"Schnuppertag vereinbart");
   assert.deepEqual(s.histories,before);
   if(out){await mkdir(out,{recursive:true});await p.screenshot({path:out+"/application-status-"+width+".png",animations:"disabled"});}
   await p.reload();await flush(p);await openLibrary(p);
+  assert.equal(await row(p,a).locator(".library-status-readonly").innerText(),"Versendet");
+  assert.equal(await row(p,a).locator(".library-pencil").getAttribute("aria-expanded"),"false");
+  await row(p,a).locator(".library-pencil").click();
   assert.equal(await row(p,a).locator("select").inputValue(),"sent");
+  await row(p,a).locator(".library-pencil").click();
+  await row(p,b).locator(".library-pencil").click();
   assert.equal(await row(p,b).locator("select").inputValue(),"custom");
+  await row(p,b).locator(".library-pencil").click();
   const active=s.active===a?a:b;
   await row(p,active).getByRole("button",{name:/^Weiterbearbeiten:/}).click();
   await p.locator("#cover-vorname").waitFor({state:"attached"});
@@ -70,6 +97,7 @@ try{
   await p.keyboard.press("Escape");
   await openLibrary(p);
   const zip=await download(p,"#library-backup");
+  await row(p,b).locator(".library-pencil").click();
   await row(p,b).getByRole("button",{name:"Kopie"}).click();
   await p.getByText("Firma B (Kopie)",{exact:false}).waitFor();
   s=await state(p);assert.equal(s.list.find(x=>x.title.includes("(Kopie)")).applicationStatus.code,"draft");
@@ -81,7 +109,7 @@ try{
   assert.equal(restored.list.find(x=>x.title.includes("Firma A")).applicationStatus.code,"sent");
   assert.equal(restored.list.find(x=>x.title.includes("Firma B")).applicationStatus.label,"Schnuppertag vereinbart");
   assert.deepEqual(errors,[]);assert.deepEqual(outside,[]);
-  console.log(JSON.stringify({width,status:true,custom:true,reload:true,documentHistoryUnchanged:true,activeDocumentEdit:true,json:true,zipRestore:true,copyDraft:true,noExternalRequests:true}));
+  console.log(JSON.stringify({width,collapsedReadOnly:true,pencilToggle:true,status:true,custom:true,reload:true,documentHistoryUnchanged:true,activeDocumentEdit:true,json:true,zipRestore:true,copyDraft:true,noExternalRequests:true}));
   await other.close();await p.close();
  }
 }finally{await browser.close()}

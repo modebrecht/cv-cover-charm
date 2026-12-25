@@ -55,6 +55,7 @@ try{
   assert.doesNotMatch(await library.innerText(),/Unbenanntes Dossier|JSON|ZIP/);
   const footer=await equalRow(library.locator("footer button"),3);
   const closeLibrary=await checkClose(library);
+  await library.locator(".library-row").first().locator(".library-pencil").click();
   const actions=await equalRow(library.locator(".library-row").first().locator(".library-actions button"),3);
   assert.equal(await library.getByRole("button",{name:"Dossier öffnen",exact:true}).count(),1);
   assert.equal(await p.locator("#load").evaluate(e=>e.multiple&&e.accept.includes(".json")&&e.accept.includes(".zip")),true);
@@ -63,8 +64,10 @@ try{
   await row.getByRole("button",{name:"Name ändern"}).click();const rename=await equalRow(row.locator(".library-rename-actions button"),2);
   await row.getByRole("textbox",{name:"Dossiername"}).fill("Eigener Titel");await row.getByRole("button",{name:"Speichern",exact:true}).click();
   await row.getByText("Eigener Titel",{exact:true}).waitFor();
+  await row.locator(".library-pencil").click();
   await row.getByRole("button",{name:"Name ändern"}).click();await row.getByRole("textbox",{name:"Dossiername"}).fill("");await row.getByRole("button",{name:"Speichern",exact:true}).click();
   await row.locator("strong").getByText(/^Dossier \d+$/).waitFor();
+  await row.locator(".library-pencil").click();
   await row.getByRole("button",{name:"Löschen",exact:true}).click();const del=p.locator("#delete-dossier-dialog");
   await del.waitFor();const destructive=await equalRow(del.locator("footer button"),2);const closeDelete=await checkClose(del);
   await del.locator(".dossier-close").click();await del.waitFor({state:"hidden"});

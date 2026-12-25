@@ -39,11 +39,12 @@ try{
   await files.setInputFiles([z,broken,s]);
   await p.waitForFunction(()=>document.querySelectorAll("#pdf-attachments-list li").length===2&&!document.querySelector("#pdf-attachments-add").disabled);
   assert.match(await dialog.locator("#pdf-attachments-status").innerText(),/kaputt\.pdf.*nicht gelesen werden/);
-  assert.equal(await dialog.locator("#pdf-attachments-summary").innerText(),"2 Beilagen · 3 Seiten");
+  assert.equal(await dialog.locator("#pdf-attachments-summary").innerText(),"2 von 2 Beilagen · 3 Seiten");
   if(width===390)await dialog.getByRole("button",{name:"Schnupperbericht.pdf nach oben"}).click();
   else await dialog.locator("#pdf-attachments-list li").nth(1).dragTo(dialog.locator("#pdf-attachments-list li").first());
+  await p.waitForFunction(()=>document.querySelector(".pdf-attachment-detail strong")?.textContent==="Schnupperbericht.pdf"&&!document.querySelector("#pdf-attachments-add").disabled);
   assert.deepEqual(await dialog.locator(".pdf-attachment-detail strong").allTextContents(),["Schnupperbericht.pdf","Zeugnis.pdf"]);
-  await dialog.getByRole("button",{name:"Zeugnis.pdf entfernen"}).click();assert.equal(await dialog.locator("#pdf-attachments-list li").count(),1);
+  await dialog.getByRole("button",{name:"Zeugnis.pdf aus Sammlung entfernen",exact:true}).click();await dialog.getByRole("button",{name:"Zeugnis.pdf endgültig aus Sammlung entfernen",exact:true}).click();await p.waitForFunction(()=>document.querySelectorAll("#pdf-attachments-list li").length===1&&!document.querySelector("#pdf-attachments-add").disabled);
   await files.setInputFiles([z]);await p.waitForFunction(()=>document.querySelectorAll("#pdf-attachments-list li").length===2&&!document.querySelector("#pdf-attachments-add").disabled);
   assert.deepEqual(await dialog.locator(".pdf-attachment-detail strong").allTextContents(),["Schnupperbericht.pdf","Zeugnis.pdf"]);
   await dialog.locator('[data-export-format="docx"]').click();
@@ -60,10 +61,26 @@ try{
   assert.equal(result.getPageCount(),base.getPageCount()+3);
   assert.deepEqual(result.getPages().slice(0,base.getPageCount()).map(x=>x.getSize()),base.getPages().map(x=>x.getSize()));
   assert.deepEqual(result.getPages().slice(-3).map(p=>[p.getWidth(),p.getHeight(),p.getRotation().angle]),[[500,350,90],[300,400,0],[400,300,0]]);
-  await open.click();assert.match(await dialog.locator("#pdf-attachments-summary").innerText(),/optional/);
+  // Reopen/reload, select fewer attachments without deleting them, then
+  // open a different application dossier: the same collection is available.
+  await p.reload();await open.click();
+  await p.waitForFunction(()=>document.querySelectorAll("#pdf-attachments-list input:checked").length===2&&!document.querySelector("#export-submit").disabled);
+  assert.deepEqual(await dialog.locator(".pdf-attachment-detail strong").allTextContents(),["Schnupperbericht.pdf","Zeugnis.pdf"]);
+  await dialog.getByRole("checkbox",{name:"Zeugnis.pdf anhängen",exact:true}).uncheck();
+  assert.equal(await dialog.locator("#pdf-attachments-summary").innerText(),"1 von 2 Beilagen · 1 Seite");
+  const [chosenDownload]=await Promise.all([p.waitForEvent("download"),submit.click()]);
+  const chosenPath=join(out,"chosen-"+width+".pdf");await chosenDownload.saveAs(chosenPath);await dialog.waitFor({state:"hidden"});
+  const chosenResult=await PDFDocument.load(await readFile(chosenPath));assert.equal(chosenResult.getPageCount(),base.getPageCount()+1);
+  assert.equal(chosenResult.getPages().at(-1).getRotation().angle,90);
+  const second=structuredClone(f);second.cover.data.lehrbetrieb="Andere Lehrfirma";
+  await p.locator("#load").setInputFiles({name:"second.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(second))});
+  await open.click();
+  await p.waitForFunction(()=>document.querySelectorAll("#pdf-attachments-list input:checked").length===2&&!document.querySelector("#export-submit").disabled);
   if(width===390){
-    await dialog.locator("#pdf-attachments summary").click();await files.setInputFiles([filled]);
-    await p.waitForFunction(()=>document.querySelectorAll("#pdf-attachments-list li").length===1&&!document.querySelector("#export-submit").disabled);
+    await files.setInputFiles([filled]);
+    await p.waitForFunction(()=>document.querySelectorAll("#pdf-attachments-list input:checked").length===3&&!document.querySelector("#export-submit").disabled);
+    await dialog.getByRole("checkbox",{name:"Zeugnis.pdf anhängen",exact:true}).uncheck();
+    await dialog.getByRole("checkbox",{name:"Schnupperbericht.pdf anhängen",exact:true}).uncheck();
     const [filledDownload]=await Promise.all([p.waitForEvent("download"),submit.click()]);
     const filledPath=join(out,"merged-filled-form.pdf");await filledDownload.saveAs(filledPath);await dialog.waitFor({state:"hidden"});
     const filledResult=await PDFDocument.load(await readFile(filledPath));
@@ -72,13 +89,17 @@ try{
     if(annotations)for(let i=0;i<annotations.size();i++)assert.ok(filledResult.context.lookup(annotations.get(i)),"Dangling PDF annotation");
     assert.ok(page.node.Resources().lookup(require("pdf-lib").PDFName.of("XObject")),"Flattened form appearance missing");
     await open.click();
+    await p.waitForFunction(()=>document.querySelectorAll("#pdf-attachments-list input:checked").length===3);
+    await dialog.getByRole("button",{name:"Formular.pdf aus Sammlung entfernen",exact:true}).click();
+    await dialog.getByRole("button",{name:"Formular.pdf endgültig aus Sammlung entfernen",exact:true}).click();
+    await p.waitForFunction(()=>document.querySelectorAll("#pdf-attachments-list li").length===2&&!document.querySelector("#pdf-attachments-add").disabled);
   }
   await dialog.locator("#export-close").click();
   await p.locator('[data-open-part="cover"]').click();await p.locator("#editor-download").click();
   await dialog.locator("#export-part").click();assert.equal(await dialog.locator("#pdf-attachments").isVisible(),false);
   await dialog.locator("#export-close").click();
   assert.deepEqual(errors,[]);assert.deepEqual(outbound,[]);
-  console.log(JSON.stringify({width,basePages:base.getPageCount(),mergedPages:result.getPageCount(),orientation:true,invalidRejected:true,reorder:true,remove:true,temporary:true,externalRequests:0}));
+  console.log(JSON.stringify({width,basePages:base.getPageCount(),mergedPages:result.getPageCount(),orientation:true,invalidRejected:true,reorder:true,remove:true,persistent:true,defaultSelection:true,uncheckedExcluded:true,sharedCollection:true,externalRequests:0}));
   await p.close();
  }
 }finally{await browser.close();}

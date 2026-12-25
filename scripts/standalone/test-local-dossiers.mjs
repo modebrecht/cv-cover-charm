@@ -67,6 +67,7 @@ try{
   await oldRow.getByRole("button",{name:/^Öffnen:/}).click();
   await p.waitForFunction(()=>document.querySelector("#cover-vorname")?.value==="Alt");
   await openLibrary(p);const newRow=p.locator(`[data-dossier-id="${second}"]`);
+  await newRow.locator(".library-pencil").click();
   await newRow.getByRole("button",{name:"Name ändern"}).click();
   await newRow.getByRole("textbox",{name:"Dossiername"}).fill("Meine Bewerbung 2");
   await newRow.getByRole("button",{name:"Speichern",exact:true}).click();
@@ -99,7 +100,7 @@ try{
   state=await info(p);assert.equal(state.list.length,3);assert.equal(state.photos.length,2);
   const third=state.active;assert.notEqual(third,original);assert.notEqual(third,second);
   // Deleting the second releases only its now-unreferenced portrait.
-  await openLibrary(p);await p.locator(`[data-dossier-id="${second}"]`).getByRole("button",{name:"Löschen"}).click();
+  await openLibrary(p);await p.locator(`[data-dossier-id="${second}"]`).locator(".library-pencil").click();await p.locator(`[data-dossier-id="${second}"]`).getByRole("button",{name:"Löschen"}).click();
   await p.locator("#delete-dossier-confirm").click();
   await p.locator(`[data-dossier-id="${second}"]`).waitFor({state:"detached"});
   assert.equal((await info(p)).photos.length,1);

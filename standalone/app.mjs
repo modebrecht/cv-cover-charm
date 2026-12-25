@@ -2785,7 +2785,7 @@ function makeLibraryButton(label,action){
   const button=document.createElement("button");button.type="button";button.textContent=label;
   button.addEventListener("click",action);return button;
 }
-function drawApplicationStatus(item){
+function drawApplicationStatus(item,onChange){
   const row=document.createElement("div");row.className="library-application-status";
   const label=document.createElement("label");label.className="library-status-label";label.textContent="Status";
   const select=document.createElement("select");select.className="library-status-badge";
@@ -2808,7 +2808,7 @@ function drawApplicationStatus(item){
     const ok=await transition(async()=>{
       const session=activeSession?.id===item.id?activeSession:null;
       const result=await dossierStore.changeApplicationStatus(item.id,code,customLabel,session?.revision??item.revision);
-      item.revision=result.revision;item.applicationStatus=result.applicationStatus;
+      item.revision=result.revision;item.applicationStatus=result.applicationStatus;onChange();
       if(session&&activeSession===session){
         // The current editor remains untouched; subsequent saves/JSON export
         // use the same status and new revision as the durable record.
@@ -2817,7 +2817,7 @@ function drawApplicationStatus(item){
       delete libraryStatus.dataset.error;libraryStatus.textContent="Bewerbungsstatus gespeichert.";
     });
     select.disabled=false;
-    if(ok)closeForm(true);else sync();
+    if(ok)closeForm(!row.closest("[hidden]"));else sync();
     return ok;
   }
   select.addEventListener("change",async()=>{
@@ -2840,7 +2840,7 @@ function drawApplicationStatus(item){
     field.focus({preventScroll:true});
     field.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();save.click();}else if(event.key==="Escape"){event.stopPropagation();closeForm(true);}});
   });
-  sync();return row;
+  sync();return {element:row,cancel:()=>closeForm()};
 }
 async function drawLibrary(){
   const host=document.querySelector("#library-list");
@@ -2853,9 +2853,29 @@ async function drawLibrary(){
     const current=item.id===activeId;row.toggleAttribute("data-active",current);
     const title=document.createElement("strong");title.textContent=item.title;
     const info=document.createElement("small");
-    info.textContent=(current?"Aktiv · ":"")+new Date(item.updated).toLocaleString("de-CH",{dateStyle:"short",timeStyle:"short"});
+    info.textContent=(current?"Aktiv · ":"Zuletzt bearbeitet · ")+new Date(item.updated).toLocaleString("de-CH",{dateStyle:"short",timeStyle:"short"});
     const actions=document.createElement("div");actions.className="library-actions";
-    const applicationStatus=drawApplicationStatus(item);
+    const badge=document.createElement("span");badge.className="library-status-badge library-status-readonly";
+    const syncBadge=()=>{badge.textContent=item.applicationStatus.label;badge.dataset.status=item.applicationStatus.code;};
+    syncBadge();
+    const applicationStatus=drawApplicationStatus(item,syncBadge);
+    const editPanel=document.createElement("div");editPanel.className="library-edit-panel";editPanel.id="library-edit-"+item.id;editPanel.hidden=true;
+    const pencil=makeLibraryButton("",()=>toggleEdit(editPanel.hidden));
+    pencil.className="library-pencil";
+    pencil.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4a2.8 2.8 0 0 1 4 4L8 20l-5 1 1-5z"/><path d="m13 7 4 4"/></svg>';
+    pencil.setAttribute("aria-controls",editPanel.id);
+    function toggleEdit(show){
+      editPanel.hidden=!show;badge.hidden=show;
+      pencil.setAttribute("aria-expanded",String(show));
+      const description=(show?"Bearbeitung schliessen: ":"Dossier bearbeiten: ")+item.title;
+      pencil.setAttribute("aria-label",description);pencil.title=description;
+      if(!show){
+        editPanel.querySelector(".library-rename")?.remove();
+        actions.hidden=applicationStatus.element.hidden=false;
+        applicationStatus.cancel();
+      }
+    }
+    toggleEdit(false);
     const open=makeLibraryButton(current?"Weiterbearbeiten":"Öffnen",async()=>{
       if(current){libraryDialog.close();if(!editorView.matchHash())focusPart(["cover","cv","letter"].find(part=>Object.hasOwn(project,part)));return;}
       await transition(async()=>{
@@ -2866,7 +2886,7 @@ async function drawLibrary(){
       });
     });
     open.className="library-open";open.setAttribute("aria-label",(current?"Weiterbearbeiten: ":"Öffnen: ")+item.title);
-    const content=document.createElement("span");content.append(title,info);
+    const content=document.createElement("span");content.append(title,info,badge);
     const indicator=document.createElement("span");indicator.setAttribute("aria-hidden","true");indicator.textContent="›";
     open.replaceChildren(content,indicator);
     actions.append(makeLibraryButton("Name ändern",()=>{
@@ -2876,12 +2896,12 @@ async function drawLibrary(){
       field.maxLength=150;field.setAttribute("aria-label","Dossiername");
       const label=document.createElement("label");label.textContent="Dossiername";label.append(field);
       const buttons=document.createElement("div");buttons.className="library-rename-actions";
-      const cancel=makeLibraryButton("Abbrechen",()=>{form.remove();open.hidden=actions.hidden=applicationStatus.hidden=false;open.focus({preventScroll:true});});
+      const cancel=makeLibraryButton("Abbrechen",()=>{form.remove();actions.hidden=applicationStatus.element.hidden=false;pencil.focus({preventScroll:true});});
       const save=makeLibraryButton("Speichern",async()=>{
         await transition(async()=>{await dossierStore.rename(item.id,field.value);await drawLibrary();});
       });save.dataset.primary="";
       buttons.append(cancel,save);form.append(label,buttons);
-      open.hidden=actions.hidden=applicationStatus.hidden=true;row.append(form);field.focus({preventScroll:true});
+      actions.hidden=applicationStatus.element.hidden=true;editPanel.append(form);field.focus({preventScroll:true});
       field.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();save.click();}else if(event.key==="Escape"){event.stopPropagation();cancel.click();}});
     }),makeLibraryButton("Kopie",async()=>{
       await transition(async()=>{
@@ -2907,7 +2927,9 @@ async function drawLibrary(){
         await drawLibrary();await updateLibraryCount();
       }));
     }));
-    row.append(open,applicationStatus,actions);host.append(row);
+    const heading=document.createElement("div");heading.className="library-row-heading";heading.append(open,pencil);
+    editPanel.append(applicationStatus.element,actions);
+    row.append(heading,editPanel);host.append(row);
   }
   host.scrollTop=before;
   await updateLibraryCount();
@@ -2962,7 +2984,7 @@ const docLabels=partLabels;
 const busy=()=>pdfBusy||nativeBusy;
 const exportItems=document.querySelector("#export-check-items"),draftNotice=document.querySelector("#export-advisory-text");
 let exportGeneration=0,exportChecks=new Map();
-const pdfAttachments=connectPdfAttachments(exportDialog.querySelector("#pdf-attachments"),()=>syncExportDialog());
+const pdfAttachments=connectPdfAttachments(exportDialog.querySelector("#pdf-attachments"),()=>syncExportDialog(),storageKey);
 function invalidateExportChecks(){
   exportGeneration++;exportChecks.clear();
 }
@@ -3142,7 +3164,7 @@ function syncExportDialog() {
   draftNotice.hidden=!isDraftScope(exportScope)||!contentAllows(exportScope);
   draftNotice.textContent="Entwurf: Angaben fehlen noch. Fehlende Angaben verhindern den Download nicht.";
   const attachmentState=pdfAttachments.state(),includeAttachments=exportFormat==="pdf"&&exportScope==="dossier"&&canExport("pdf");
-  pdfAttachments.sync({available:includeAttachments,include:includeAttachments,busy:busy()});
+  pdfAttachments.sync({available:exportScope==="dossier"&&technicalReady("pdf","dossier"),include:includeAttachments,busy:busy()});
   exportSubmit.disabled=busy()||!canSubmit(exportFormat)||(includeAttachments&&attachmentState.loading);
   exportSubmit.textContent=includeAttachments&&attachmentState.count&&!pdfBusy?"PDF mit Beilagen herunterladen":labels[exportFormat][(exportFormat==="pdf"?pdfBusy:nativeBusy)?1:0];
   exportClose.disabled=busy();
@@ -3168,6 +3190,7 @@ function openExport(trigger) {
   pdfAttachments.reset();
   exportDialog.showModal();
   syncExportDialog();prepareExportChecks();
+  void pdfAttachments.begin();
 }
 homeDownload.addEventListener("click",()=>openExport(homeDownload));
 function changeExportScope(scope){
