@@ -17,6 +17,8 @@ export type CvPhotoPosition = "left" | "right" | "free";
 export type CvPhotoPlacement = {
   /** `auto`, `left` und `right` bleiben für bestehende Dossiers lesbar. */
   mode: "auto" | "left" | "right" | "frei";
+  /** Optional physical continuation page in the standalone editor. Legacy dossiers omit it. */
+  page?: number;
   /** Abstand von der linken oberen Blattecke in mm (nur bei "frei"). */
   xMm: number;
   yMm: number;

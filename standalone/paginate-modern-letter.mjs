@@ -1,4 +1,4 @@
-import {createA4MeasureFrame,settleA4Frame,CV_PAGE_LIMIT} from "./paginate-modern-cv.mjs";
+import {createA4MeasureFrame,settleA4Frame} from "./paginate-modern-cv.mjs";
 
 const fits = (page, limit) => Math.ceil(page.getBoundingClientRect().height) <= limit;
 const bodyOf = page => page.querySelector('[data-letter-block="body"]');
@@ -34,14 +34,14 @@ export function paginateModernLetter(page, limit) {
   const body = bodyOf(page);
   if (!original || !body ||
       [...body.childNodes].some(node => node.nodeType !== 1 && node.textContent.trim()))
-    throw new Error("Dieses Brieflayout lässt sich nicht automatisch aufteilen. Nutze «Drucken».");
+    throw new Error("Dieses Brieflayout lässt sich nicht automatisch aufteilen. Kürze den Text oder entferne verschachtelte Bilder.");
   // Images placed before the body are owned by the opening page. A
   // continuation contains only the remaining paragraphs and final tail.
   // Refuse arbitrary inline/nested images rather than duplicating or clipping.
   const pictures = [...original.querySelectorAll("img")];
   if (pictures.some(img => img.parentElement !== original ||
       !(["left","right"].includes(getComputedStyle(img).float)||img.dataset.letterImagePlacement==="free")))
-    throw new Error("Dieses Brieflayout lässt sich nicht automatisch aufteilen. Nutze «Drucken».");
+    throw new Error("Dieses Brieflayout lässt sich nicht automatisch aufteilen. Kürze den Text oder entferne verschachtelte Bilder.");
   const paragraphs = [...body.children];
   if (!paragraphs.length) throw new Error("Der Briefkopf ist zu hoch für eine A4-Seite.");
   const tail = [...original.children].slice([...original.children].indexOf(body)+1);
@@ -74,10 +74,8 @@ export function paginateModernLetter(page, limit) {
   body.replaceChildren();
   tail.forEach(node=>node.remove());
   if (!fits(page,limit))
-    throw new Error("Der Briefkopf oder das Bild ist zu hoch für eine A4-Seite. Nutze «Drucken».");
+    throw new Error("Der Briefkopf oder das Bild ist zu hoch für eine A4-Seite. Verkleinere den Briefkopf oder das Bild.");
   const next = () => {
-    if (pages.length === CV_PAGE_LIMIT)
-      throw new Error("Das Dokument überschreitet das Limit von fünf Seiten. Nutze «Drucken».");
     const created = continuation.cloneNode(true);
     pages.at(-1).after(created);
     pages.push(created);
@@ -104,12 +102,12 @@ export function paginateModernLetter(page, limit) {
     nodes.forEach(node=>node.remove());
     if(isLast&&earlyFirst)switchSurface(current,current===page?earlyFirst:earlyNext);
     if (!bodyOf(current).childElementCount)
-      throw new Error("Ein Briefabsatz passt nicht vollständig auf eine A4-Seite. Nutze «Drucken».");
+      throw new Error("Ein Briefabsatz passt nicht vollständig auf eine A4-Seite. Teile ihn in kürzere Absätze auf oder verkleinere die Schrift.");
     current = next();
     place(current);
     if(isLast&&earlyFirst)switchSurface(current,finalNext);
     if (!fits(current,limit))
-      throw new Error("Ein Briefabsatz passt nicht vollständig auf eine A4-Seite. Nutze «Drucken».");
+      throw new Error("Ein Briefabsatz passt nicht vollständig auf eine A4-Seite. Teile ihn in kürzere Absätze auf oder verkleinere die Schrift.");
   }
   // Attachment lines in the footer belong to the end, not to every page.
   for (const entry of pages.slice(0,-1)) {

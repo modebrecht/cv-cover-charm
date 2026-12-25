@@ -88,9 +88,6 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
       area.className="editor-a4-source";
       const copy=cloneSheet(source);
       if(part==="cv"&&onCvPhotoPosition)for(const photo of copy.querySelectorAll(".cv-authored-photo")){
-        // The existing native free-photo record is first-page relative.
-        // Keep a photo inside a continuation-page personal rubric there.
-        if(pageIndex>0){photo.dataset.cvPhotoContinuation="true";photo.title="Foto auf der Folgeseite gehört zu den persönlichen Angaben";continue;}
         photo.dataset.cvPhotoInteractive="true";photo.toggleAttribute("data-photo-selected",photoSelected);
         photo.tabIndex=0;photo.setAttribute("role","button");photo.setAttribute("aria-label","Foto verschieben");
         // Keep the image itself clipped, but allow the resize handle to sit
@@ -161,7 +158,7 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
   // never edited or decorated by gestures. Commit only once on pointer release.
   function physicalPhoto(photo){
     const page=photo.closest('[data-document="cv"]'),b=page.getBoundingClientRect(),r=photo.getBoundingClientRect(),k=210/b.width;
-    return {x:(r.x-b.x)*k,y:(r.y-b.y)*k,width:r.width*k,ratio:r.height/r.width,k};
+    return {x:(r.x-b.x)*k,y:(r.y-b.y)*k,width:r.width*k,ratio:r.height/r.width,k,page:Number(page.dataset.cvPage??1)};
   }
   sheets.addEventListener("pointerdown",e=>{
     const photo=e.target.closest("[data-cv-photo-interactive]");
@@ -180,7 +177,7 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
     const dx=(e.clientX-g.clientX)*g.start.k,dy=(e.clientY-g.clientY)*g.start.k;
     const width=g.resize?Math.max(15,Math.min(90,210-g.start.x,(297-g.start.y)/g.start.ratio,g.start.width+dx)):g.start.width;
     const x=Math.max(0,Math.min(210-width,g.start.x+(g.resize?0:dx))),y=Math.max(0,Math.min(297-width*g.start.ratio,g.start.y+(g.resize?0:dy)));
-    g.next={x,y,width};
+    g.next={x,y,width,page:g.start.page};
     // Translate the editor copy without changing the authored A4 flow.
     // The default template pose remains untouched until the actual gesture ends.
     Object.assign(g.photo.style,{transform:`translate(${(x-g.start.x)*100/210}cqw,${(y-g.start.y)*100/210}cqw)`,width:width*100/210+"cqw",height:width*g.start.ratio*100/210+"cqw",zIndex:6});
@@ -195,8 +192,8 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
     const photo=e.target.closest("[data-cv-photo-interactive]");if(!photo||part!=="cv"||!onCvPhotoPosition)return;
     const step=e.shiftKey?.5:2,deltas={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]},d=deltas[e.key];if(!d)return;
     e.preventDefault();const box=physicalPhoto(photo);photoSelected=true;
-    if(e.target.closest(".photo-resize-handle"))onCvPhotoPosition({x:box.x,y:box.y,width:box.width+(d[0]||d[1])});
-    else onCvPhotoPosition({x:box.x+d[0],y:box.y+d[1],width:box.width});
+    if(e.target.closest(".photo-resize-handle"))onCvPhotoPosition({x:box.x,y:box.y,width:box.width+(d[0]||d[1]),page:box.page});
+    else onCvPhotoPosition({x:box.x+d[0],y:box.y+d[1],width:box.width,page:box.page});
   });
   let rubricGesture=null;
   const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));

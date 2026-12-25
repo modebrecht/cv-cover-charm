@@ -61,12 +61,10 @@ await longDocx.saveAs(file.replace(/\.pdf$/,'-long.docx'));
 console.log((variant || 'Modern')+' letter pages: '+letterCount);
 longer.letter.data.text=Array.from({length:250},(_,i)=>'Absatz '+i+': Das ist eine Testzeile.').join('\n\n');
 await importProject(longer);
-let extraDownloads=0;
-p.on('download',()=>extraDownloads++);
-await button.evaluate(el=>el.click());
-await p.locator("#status").filter({hasText:"Limit von fünf Seiten"}).waitFor();
-assert.equal(extraDownloads,0);
+await p.waitForFunction(()=>document.querySelectorAll('#preview [data-document="letter"][data-letter-pagination="ready"]').length>5);
+const [extraDownload]=await Promise.all([p.waitForEvent("download",{timeout:120000}),button.evaluate(el=>el.click())]);
+await extraDownload.saveAs(file.replace(/\.pdf$/,"-extra-long.pdf"));
 assert.deepEqual(errs,[]);
 assert.equal(requests.filter(url=>!url.startsWith(origin)&&!url.startsWith('data:')&&!url.startsWith('blob:')).length,0);
-console.log('PASS: mobile subfolder, mixed template blocked, PDF downloaded, overflow refused, no outbound requests.');
+console.log('PASS: mobile subfolder, mixed template blocked, PDF downloaded, long export accepted, no outbound requests.');
 }finally{await b.close();}

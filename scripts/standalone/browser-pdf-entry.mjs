@@ -11,13 +11,12 @@ import cabinBoldItalic from "../../public/fonts/Cabin-BoldItalic.ttf";
 const cabinFonts={"Cabin-Regular.ttf":cabinRegular,"Cabin-Bold.ttf":cabinBold,
   "Cabin-Italic.ttf":cabinItalic,"Cabin-BoldItalic.ttf":cabinBoldItalic};
 
-import {paginateModernCv,createA4MeasureFrame,settleA4Frame,CV_PAGE_LIMIT,hasExplicitCvPageBreak} from "../../standalone/paginate-modern-cv.mjs";
+import {paginateModernCv,createA4MeasureFrame,settleA4Frame,hasExplicitCvPageBreak} from "../../standalone/paginate-modern-cv.mjs";
 
 import {paginateModernLetter} from "../../standalone/paginate-modern-letter.mjs";
 
 import {templateSupported} from "../../standalone/template-support.mjs";
 
-const PAGE_LIMIT = CV_PAGE_LIMIT;
 
 // Break in whitespace rather than through letters or photographs.
 function verticalSlices(page, height, pageHeight, margin) {
@@ -37,8 +36,6 @@ function verticalSlices(page, height, pageHeight, margin) {
   }
   const pages = [];
   for (let from=0; from<height;) {
-    if (pages.length === PAGE_LIMIT)
-      throw new Error("Das Dokument überschreitet das Limit von fünf Seiten. Nutze «Drucken / als PDF speichern».");
     const inset = from ? margin : 0;
     let to = Math.min(height, Math.floor(from+pageHeight-inset-(height>pageHeight ? margin : 0)));
     if (to < height) {
@@ -50,7 +47,7 @@ function verticalSlices(page, height, pageHeight, margin) {
       }
     }
     if (to <= from)
-      throw new Error("Ein Abschnitt passt nicht vollständig auf eine A4-Seite. Nutze «Drucken / als PDF speichern».");
+      throw new Error("Ein Abschnitt passt nicht vollständig auf eine A4-Seite. Teile ihn auf oder passe seine Gestaltung an.");
     pages.push({from,to,inset});
     from = to;
   }
@@ -140,7 +137,7 @@ async function preparePdfJobs(preview,part) {
   const groups=kinds.map(kind=>children.filter(page=>page.dataset.document===kind));
   const valid=groups.every((pages,i)=>{
     const kind=kinds[i];
-    return pages.length>0&&pages.length<=(kind==="cover"?1:PAGE_LIMIT)&&
+    return pages.length>0&&(kind!=="cover"||pages.length===1)&&
       pages.every(page=>templateSupported(kind,page.dataset.template))&&
       (pages.length===1||pages.every((page,j)=>page.dataset[kind+"Pagination"]==="ready"&&page.dataset[kind+"Page"]===String(j+1)));
   });
@@ -171,7 +168,7 @@ async function preparePdfJobs(preview,part) {
     const margin = Math.round(width*12/210);
     const exportPages = pages.flatMap(page => page.dataset.cvContinuation &&
         page.dataset.cvPagination!=="ready" && (Math.ceil(page.getBoundingClientRect().height)>a4Height || hasExplicitCvPageBreak(page))
-      ? paginateModernCv(page,a4Height,PAGE_LIMIT)
+      ? paginateModernCv(page,a4Height)
       : page.matches(".paper-letter-authored") && page.dataset.letterPagination!=="ready"
         ? paginateModernLetter(page,a4Height) : [page]);
     for(const page of exportPages)materializePhotoFrames(page);
@@ -183,8 +180,6 @@ async function preparePdfJobs(preview,part) {
         throw new Error("Die Web-Seiteneinteilung des Lebenslaufs passt nicht in den A4-Export.");
       if (page.matches(".paper-letter-authored") && height>a4Height)
         throw new Error("Die Web-Seiteneinteilung des Briefs passt nicht in den A4-Export.");
-      if (height > a4Height*PAGE_LIMIT)
-        throw new Error("Das Dokument überschreitet das Limit von fünf Seiten. Nutze «Drucken / als PDF speichern».");
       return {page,height,slices:height <= a4Height ? [{from:0,to:height,inset:0}]
         : verticalSlices(page,height,a4Height,margin)};
     });

@@ -67,8 +67,9 @@ try {
       await upload(tooLong);
       await open.click();
       await dialog.locator(".export-check summary").click();
-      await dialog.locator("#export-check-items").getByText(/Limit von fünf Seiten/).first().waitFor();
-      assert.equal(await dialog.getByRole("button",{name:"PDF herunterladen",exact:true}).isEnabled(),false);
+      await page.waitForFunction(()=>document.querySelectorAll('#preview [data-document="letter"][data-letter-pagination="ready"]').length>5);
+      await page.waitForFunction(()=>!document.querySelector("#export-submit").disabled);
+      assert.equal(await dialog.getByRole("button",{name:"PDF herunterladen",exact:true}).isEnabled(),true);
       assert.equal(await dialog.locator("#export-save-draft").isEnabled(),true);
       assert.equal(await close.isEnabled(),true);
       await close.click();

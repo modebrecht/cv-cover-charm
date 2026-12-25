@@ -234,7 +234,8 @@ function portableCvSettings(value: unknown): boolean {
         record(placement) &&
         optional(placement.mode, choice("auto", "left", "right", "frei")) &&
         fields(placement, ["xMm", "yMm", "widthMm"], numericInput) &&
-        optional(placement.frameColor, nullable(text)),
+        optional(placement.frameColor, nullable(text)) &&
+        optional(placement.page, value => typeof value === "number" && Number.isSafeInteger(value) && value >= 1),
     )
   );
 }

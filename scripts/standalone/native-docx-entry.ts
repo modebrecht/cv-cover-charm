@@ -7312,6 +7312,7 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       }
     }
   }
+  let laterFreeCvPhoto:ImageBlock|undefined;
   if(freeCvPhoto&&(!part||part==="cv")){
     if(separatePersonPortrait){
       // Remove the temporary auto-portrait used for body calibration;
@@ -7335,7 +7336,8 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       zoom:style.style.zoom,xPct:style.style.x,yPct:style.style.y,borderWidthMm:border,borderColor:nativeHex(style.color,"000000")}};
     // Anchor outside the first continuous sidebar row, avoiding Writer's
     // cell-relative offset. Classic uses the first real text paragraph.
-    if(model.cv.layout.mode==="sidebar"){
+    if(freeCvPhoto.page>1){laterFreeCvPhoto=image;}
+    else if(model.cv.layout.mode==="sidebar"){
       image.nativeOwner="page-picture";image.standalonePageAnchor=true;image.standaloneFreeOverlay=true;
       image.measuredPageAnchor=true;image.verticalOrigin="margin";
       image.sourceLayout={xMm:box.x,yMm:box.y,widthMm:box.w,minimumHeightMm:box.h};
@@ -7482,9 +7484,10 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       }
     }
   }
-  const portableSidebarFlow=authored?.template&&model.cv.layout.mode==="sidebar"&&!measuredSidebarHalf&&(!part||part==="cv")?contactHeaderWitness?.cvFlow:undefined;
+  const portableSidebarFlow=(authored?.template||(contactHeaderWitness?.cvFlow?.length??0)>2)&&model.cv.layout.mode==="sidebar"&&!measuredSidebarHalf&&(!part||part==="cv")?contactHeaderWitness?.cvFlow:undefined;
   if(portableSidebarFlow&&portableSidebarFlow.length>1&&!model.cv.blocks.some(b=>b.kind==="page-break"&&b.continuationMargin)){
     footerMeasured=projectMeasuredCvMargins(model.cv,portableSidebarFlow,!!authored?.portableStudio)||footerMeasured;
+    if(!authored?.template&&portableSidebarFlow.length>2&&portableSidebarFlow[0].main)model.cv.page.margins.bottom=Math.max(0,portableSidebarFlow[0].main.bottom);
   }
   // For a restored Sidebar the physical rail can start below the main
   // story (e.g. Edge or Citrus). Its measured automatic picture is owned
@@ -7952,6 +7955,12 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       if(base||direct)run.style={...run.style,...base,...direct};
     }
   }
+  if(laterFreeCvPhoto&&freeCvPhoto){
+    const seams=model.cv.blocks.flatMap((b,i)=>b.kind==="page-break"&&b.pageBreakBefore?[i]:[]);
+    const seam=seams[freeCvPhoto.page-2];
+    if(seam===undefined)throw Error("Die Fotoposition auf dieser Folgeseite konnte für Word nicht sicher übernommen werden. PDF bleibt verfügbar.");
+    model.cv.blocks.splice(seam+1,0,laterFreeCvPhoto);
+  }
   const blob = await renderDossierDocx(model, {
     ...(part ? {part} : {}),
     allowUnacceptedModelIssues:sharedSidebar || sharedLetter || !!coverMetrics || citrusRubricRules || briefRubricRules || footerMeasured,
@@ -7997,7 +8006,7 @@ export function patchStandalonePhotoFrameColor(project:any,part:"cover"|"cv",col
   if(color!==null&&!/^#[0-9a-f]{6}$/i.test(color))return project;
   if(part==="cover")return color?patchCoverPhotoBlock(project,{borderColor:color}):patchCoverPhotoBlock(project,{},["borderColor"]);
   const place=normalizeCvPhotoPlacement(project.cv.portableState?.photoPlacement);
-  return {...project,cv:{...project.cv,portableState:{...project.cv.portableState,photoPlacement:{...place,frameColor:color}}}};
+  return {...project,cv:{...project.cv,portableState:{...project.cv.portableState,photoPlacement:{...project.cv.portableState?.photoPlacement,...place,frameColor:color}}}};
 }
 export function standaloneCvPhotoPlacementSettings(project:any){
   const cv=cvPdfDocumentFromSaved(project.cv);if(!cv)return null;
@@ -8006,9 +8015,9 @@ export function standaloneCvPhotoPlacementSettings(project:any){
     mirrored=raw.infoPosition==="mirrored"||(raw.infoPosition===undefined&&raw.mirrored===true),
     position=resolveCvPhotoPosition(place,{template:cv.design.template,layout,legacyMirrored:mirrored}),
     style=normalizeDossierPhotoStyle(raw.photoStyle),physicalX=position==="free"&&layout==="modern"&&mirrored?210-place.xMm-place.widthMm:place.xMm;
-  return {place,layout,mirrored,position,physicalX,ratio:dossierPhotoRatio(style.shape),border:style.borderWidth,min:CV_PHOTO_MIN_MM,max:CV_PHOTO_MAX_MM};
+  return {place,page:Math.max(1,Number.isSafeInteger(raw.photoPlacement?.page)?raw.photoPlacement.page:1),layout,mirrored,position,physicalX,ratio:dossierPhotoRatio(style.shape),border:style.borderWidth,min:CV_PHOTO_MIN_MM,max:CV_PHOTO_MAX_MM};
 }
-export function patchStandaloneCvPhotoPlacement(project:any,patch:{mode?:"auto"|"frei";x?:number;y?:number;width?:number;mirrored?:boolean}){
+export function patchStandaloneCvPhotoPlacement(project:any,patch:{mode?:"auto"|"frei";x?:number;y?:number;width?:number;mirrored?:boolean;page?:number}){
   const current=standaloneCvPhotoPlacementSettings(project);if(!current)return project;
   const {place,ratio,border,layout}=current,raw={...project.cv.portableState};
   if(patch.mirrored!==undefined){raw.infoPosition=patch.mirrored?"mirrored":"standard";raw.mirrored=patch.mirrored;}
@@ -8020,7 +8029,8 @@ export function patchStandaloneCvPhotoPlacement(project:any,patch:{mode?:"auto"|
     const min=Math.ceil(border*2)/2,xMax=Math.floor((210-width-border)*2)/2,yMax=Math.floor((297-width*ratio-border)*2)/2;
     const x=half(Math.min(xMax,Math.max(min,finite(patch.x,current.physicalX)))),y=half(Math.min(yMax,Math.max(min,finite(patch.y,place.yMm))));
     const logicalX=layout==="modern"&&(patch.mirrored??current.mirrored)?210-x-width:x;
-    raw.photoPlacement=normalizeCvPhotoPlacement({...place,mode:"frei",xMm:logicalX,yMm:y,widthMm:width});
+    const page=Math.max(1,Number.isSafeInteger(patch.page)?patch.page!:current.page);
+    raw.photoPlacement={...normalizeCvPhotoPlacement({...place,mode:"frei",xMm:logicalX,yMm:y,widthMm:width}),...(page>1?{page}:{})};
   }
   return {...project,cv:{...project.cv,portableState:raw}};
 }
@@ -8501,7 +8511,7 @@ export function modernAuthoredCv(project: Parameters<typeof modernSidebarProbeSn
     sideSmall:(sidebar.veryCompact ? 8.2 : sidebar.compact ? 8.6 : 9.1)*1.2*(design.bodyScale ?? 1),
     sectionGap:normalizeCvSectionGapMm(state?.sectionGapMm), alignment:state?.textAlign === "justify" ? "justify" : "left",
     personalInfo:cvPersonalInfoLines(p,design),
-    photo:{position:sidebarPhoto ? "sidebar" : position === "free" ? "free" : "main",
+    photo:{position:sidebarPhoto ? "sidebar" : position === "free" ? "free" : "main",page:state?.photoPlacement?.page??1,
       src:p.foto,shape:shape.shape,ratio:dossierPhotoRatio(shape.shape),crop:dossierPhotoCropStyle(shape),
       width:sidebarPhoto ? Math.min((["ribbon","studio2","blockig","studio"].includes(template)?(sidebar.veryCompact?25:28):cvSidebarPhotoWidthMm(frame,design.sidebarPct,sidebar.veryCompact)),template!=="modern"&&Math.abs((design.sidebarPct??.3)-.3)>.0001?pageGeometry(0).sideText.widthMm:Infinity) : place.widthMm,
       sideGap:sidebar.compact ? 3.8 : 5.3,
@@ -9608,7 +9618,7 @@ export function supportedAuthoredCv(project: Parameters<typeof modernSidebarProb
     personalInfoAligned:design.personalInfoAligned!==false,
     docTitleStyle:{color:design.docTitleColor,bold:design.docTitleBold,italic:design.docTitleItalic,underline:design.docTitleUnderline},
     sectionGap:normalizeCvSectionGapMm(state?.sectionGapMm),
-    photo:{src:p.foto,shape:shape.shape,width:position==="free"?photoPlace.widthMm:30*(["studio3","studio2","edelDark"].includes(template) ? 1 : citrus || template==="modern" || template==="serioes" || template==="human" || template==="warm2" || template==="aurora" || template==="orbit" || template==="ribbon" || template==="cove" || template==="ledger" || template==="prism" || template==="terracotta" || template==="neon" || template==="verlauf" || template==="klassisch" || template==="freundlich" || ["edel","welle","pastell","sonne","studio"].includes(template) ? .9 : .995),gapMm:7*(["studio3","studio2","edelDark"].includes(template) ? 1 : citrus || template==="modern" || template==="serioes" || template==="human" || template==="warm2" || template==="aurora" || template==="orbit" || template==="ledger" || template==="prism" || template==="klassisch" || template==="freundlich" || ["edel","welle","pastell","sonne","studio"].includes(template) ? .9 : .995),ratio:dossierPhotoRatio(shape.shape),crop:dossierPhotoCropStyle(shape),
+    photo:{src:p.foto,page:state?.photoPlacement?.page??1,shape:shape.shape,width:position==="free"?photoPlace.widthMm:30*(["studio3","studio2","edelDark"].includes(template) ? 1 : citrus || template==="modern" || template==="serioes" || template==="human" || template==="warm2" || template==="aurora" || template==="orbit" || template==="ribbon" || template==="cove" || template==="ledger" || template==="prism" || template==="terracotta" || template==="neon" || template==="verlauf" || template==="klassisch" || template==="freundlich" || ["edel","welle","pastell","sonne","studio"].includes(template) ? .9 : .995),gapMm:7*(["studio3","studio2","edelDark"].includes(template) ? 1 : citrus || template==="modern" || template==="serioes" || template==="human" || template==="warm2" || template==="aurora" || template==="orbit" || template==="ledger" || template==="prism" || template==="klassisch" || template==="freundlich" || ["edel","welle","pastell","sonne","studio"].includes(template) ? .9 : .995),ratio:dossierPhotoRatio(shape.shape),crop:dossierPhotoCropStyle(shape),
       borderWidth:shape.borderWidth,borderColor:photoPlace.frameColor,frameExplicit:state?.photoStyle?.borderWidth!=null||!!photoPlace.frameColor,position,x:photoPlace.xMm,y:photoPlace.yMm},
   };
   return template==="modern" ? {...model,template:"modern" as const} : citrus ? {...model,template:"citrus" as const} :

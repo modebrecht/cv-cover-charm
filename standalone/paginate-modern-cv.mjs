@@ -1,19 +1,20 @@
 import {standaloneClassicCv} from "./template-support.mjs";
 const mm = value => `${value*100/210}cqw`;
-export const CV_PAGE_LIMIT=5;
-export const hasExplicitCvPageBreak=page=>!!page.querySelector('[data-cv-start-page="2"],[data-cv-free-page="2"]');
-const overflow = () => new Error("Ein Lebenslauf-Abschnitt passt nicht vollständig auf eine A4-Seite. Nutze «Drucken».");
+export const hasExplicitCvPageBreak=page=>!!page.querySelector('[data-cv-start-page="2"],[data-cv-free-page="2"],[data-cv-photo-page]:not([data-cv-photo-page="1"])');
+const overflow = () => new Error("Ein Lebenslauf-Abschnitt passt nicht vollständig auf eine A4-Seite. Kürze den Abschnitt oder passe seine Gestaltung an.");
 
 // The rail and main content are independent stories, not stripes from one
 // tall screenshot. Move each intact entry into the next page of its own story.
-export function paginateModernCv(page, pageHeight, pageLimit) {
+export function paginateModernCv(page, pageHeight) {
   const free=[...page.querySelectorAll(":scope > [data-cv-free-section]")];
   free.forEach(el=>el.remove());
   const geometry = JSON.parse(page.dataset.cvContinuation);
   const stories = [...page.querySelectorAll(":scope > [data-cv-story]")];
   const classic=standaloneClassicCv(page.dataset.template,page.dataset.cvLayout);
-  // The page-owned free portrait remains on the opening page as an overlay.
-  // Never copy it to the continuation or count it as story content.
+  // Keep a page-owned free portrait out of the text flow. A portrait on a
+  // continuation stays on that physical page rather than jumping to page one.
+  const laterPhoto=page.querySelector(':scope > [data-cv-photo-page]:not([data-cv-photo-page="1"])');
+  if(laterPhoto)laterPhoto.remove();
   if (page.querySelector(":scope > .cv-authored-photo:not([data-cv-photo-free])") || stories.length !== (classic ? 1 : 2)) throw overflow();
   const continuation = page.cloneNode(false);
   const rail = page.querySelector(".cv-authored-rail")?.cloneNode(false);
@@ -42,8 +43,6 @@ export function paginateModernCv(page, pageHeight, pageLimit) {
   }
   const pages = [page];
   const at = index => {
-    if (index === pageLimit)
-      throw new Error("Das Dokument überschreitet das Limit von fünf Seiten. Nutze «Drucken».");
     if (!pages[index]) {
       pages[index] = continuation.cloneNode(true);
       pages[index-1].after(pages[index]);
@@ -165,6 +164,7 @@ export function paginateModernCv(page, pageHeight, pageLimit) {
     }
   }
   for(const el of free)at(Number(el.dataset.cvFreePage??1)-1).append(el);
+  if(laterPhoto){const target=pages[Number(laterPhoto.dataset.cvPhotoPage)-1];if(!target)throw Error("Die Fotoseite ist nicht mehr vorhanden. Setze die Fotoposition zurück.");target.append(laterPhoto);}
   layoutFreeRubrics(pages);
   return pages;
 }
@@ -290,7 +290,7 @@ export async function paginateVisibleModernCv(cv) {
       if(ready!==cv)cv.replaceWith(ready);
       return;
     }
-    const pages=paginateModernCv(clone,a4Height,CV_PAGE_LIMIT);
+    const pages=paginateModernCv(clone,a4Height);
     for (const [index,page] of pages.entries()) {
       page.dataset.cvPagination="ready";
       page.dataset.cvPage=String(index+1);

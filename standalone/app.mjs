@@ -241,9 +241,9 @@ function refreshPreview() {
     cvPagesNote.hidden=false;if(cvWarning){cvWarning.textContent=cvPagesNote.textContent;cvWarning.hidden=false;}
   }
   const cvSheet=preview.querySelector('[data-document="cv"][data-cv-continuation]');
-  if (cvSheet) pendingFree.push(paginateVisibleModernCv(cvSheet).catch(() => {
+  if (cvSheet) pendingFree.push(paginateVisibleModernCv(cvSheet).catch(error => {
     if (cvSheet.parentElement!==preview) return;
-    cvPagesNote.textContent="Der Lebenslauf passt nicht in die automatische A4-Einteilung. Alle Einträge bleiben unten sichtbar.";
+    cvPagesNote.textContent=error?.message||"Der Lebenslauf passt nicht in die automatische A4-Einteilung. Alle Einträge bleiben gespeichert.";
     cvPagesNote.hidden=false;
     const warning=document.querySelector("#cv-form-page-error");if(warning){warning.textContent=cvPagesNote.textContent;warning.hidden=false;}
   }).then(()=>paintElements("cv")));else paintElements("cv");
@@ -935,10 +935,10 @@ function drawPhotoStyle(group,part,module){
     const place=row("Fotoposition");
     const control=(id,text,action,host=place.box)=>{const b=document.createElement("button");b.type="button";b.id="cv-photo-position-"+id;b.textContent=text;b.addEventListener("click",action);host.append(b);return b};
     const getPhysical=()=>{
-      const sheet=preview.querySelector('[data-document="cv"]'),frame=sheet?.querySelector('img[alt="Bewerbungsfoto"]')?.parentElement;
+      const frame=preview.querySelector('[data-document="cv"] .cv-authored-photo'),sheet=frame?.closest('[data-document="cv"]');
       if(!sheet||!frame)return null;
       const b=sheet.getBoundingClientRect(),r=frame.getBoundingClientRect(),k=210/b.width;
-      return b.width>0?{x:(r.x-b.x)*k,y:(r.y-b.y)*k,width:r.width*k}:null;
+      return b.width>0?{x:(r.x-b.x)*k,y:(r.y-b.y)*k,width:r.width*k,page:Number(sheet.dataset.cvPage??1)}:null;
     };
     const change=(patch,reason)=>{const v=module.standaloneCvPhotoPlacementSettings(project),physical=getPhysical();if(!v||!physical)return;save(module.patchStandaloneCvPhotoPlacement(project,{mode:"frei",...physical,...patch}),reason);};
     const options=document.createElement("div");options.className="photo-position-grid";place.box.append(options);const fields={};
@@ -953,8 +953,7 @@ function drawPhotoStyle(group,part,module){
     resetPos.className="design-reset";
     syncPlacement=(force=false)=>{
       const v=module.standaloneCvPhotoPlacementSettings(project);if(!v)return;
-      const physical=getPhysical(),continuation=!physical&&!!preview.querySelector('[data-document="cv"] img[alt="Bewerbungsfoto"]');options.hidden=!physical;hint.hidden=!physical&&!continuation;
-      hint.textContent=continuation?"Das Foto auf der Folgeseite gehört zu den persönlichen Angaben. Verschiebe diese Rubrik oder füge ein eigenes freies Bild hinzu.":"Klicke das Foto im Seitenbild an. Ziehe es oder ändere die Grösse am Eckgriff. Pfeiltasten bewegen es; Shift = 0,5 mm.";
+      const physical=getPhysical();options.hidden=!physical;hint.hidden=!physical;
       if(!physical)return;
       for(const [key,input] of Object.entries(fields)){
         input.min=key==="width"?v.min:Math.ceil(v.border*2)/2;
@@ -2932,7 +2931,7 @@ async function nativeExportBlob(selected,part,root=preview){
     source={...selected};
     for(const sibling of ["cover","cv","letter"])if(sibling!==part&&!technicalReady("docx",sibling))source[sibling]=blank[sibling];
   }
-  return module.renderModernSidebarProbe(source,measureStudioCvRail(root.querySelector('[data-document="cv"][data-template="studio"]')),part,measureExplicitCvContinuation(root),part==="cover"||part==="cv"?undefined:await measureLetterColumns(root),part==="cover"||part==="cv"||!module.needsStandaloneLetterRoleFlow(source)?undefined:await measureLetterRoleFlow(root),part==="cover"||!module.needsStandaloneContactHeaders(source)?undefined:await measureContactHeaders(root),part==="cover"||!module.needsStandaloneFooters(source)?undefined:await measureDossierFooters(root),module.captureStandaloneFreeElements(root));
+  return module.renderModernSidebarProbe(source,measureStudioCvRail(root.querySelector('[data-document="cv"][data-template="studio"]')),part,measureExplicitCvContinuation(root),part==="cover"||part==="cv"?undefined:await measureLetterColumns(root),part==="cover"||part==="cv"||!module.needsStandaloneLetterRoleFlow(source)?undefined:await measureLetterRoleFlow(root),part==="cover"||(!module.needsStandaloneContactHeaders(source)&&root.querySelectorAll('[data-document="cv"]').length<=2)?undefined:await measureContactHeaders(root),part==="cover"||!module.needsStandaloneFooters(source)?undefined:await measureDossierFooters(root),module.captureStandaloneFreeElements(root));
 }
 // For the selected snapshot and scope, measure the actual PDF page jobs or
 // prepare the actual editable Word document. No file is downloaded by a
@@ -3203,7 +3202,7 @@ async function fitCv(mode){
       }
       sections.person=person;
       let pages;
-      try{pages=Math.ceil(page.getBoundingClientRect().height)<=a4Height&&!hasExplicitCvPageBreak(page)?[page]:paginateModernCv(page,a4Height,5);}
+      try{pages=Math.ceil(page.getBoundingClientRect().height)<=a4Height&&!hasExplicitCvPageBreak(page)?[page]:paginateModernCv(page,a4Height);}
       catch{return {sections,count:6,pass:false};}
       for(const [i,p] of pages.entries()){p.dataset.cvPagination="ready";p.dataset.cvPage=String(i+1);}
       if(target&&pages.length===target){

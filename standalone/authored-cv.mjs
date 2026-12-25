@@ -411,7 +411,7 @@ export function paintAuthoredCv(page,data,cv) {
     Object.assign(photo.style,{float:cv.geometry.side === "left" ? "right" : "left",margin:mm(2)});
     main.append(photo);
   } else if (photo) {
-    Object.assign(photo.style,{position:"absolute",left:mm(cv.photo.x),top:mm(cv.photo.y),zIndex:6});photo.dataset.cvPhotoFree="true";
+    Object.assign(photo.style,{position:"absolute",left:mm(cv.photo.x),top:mm(cv.photo.y),zIndex:6});photo.dataset.cvPhotoFree="true";photo.dataset.cvPhotoPage=String(cv.photo.page??1);
     page.append(photo);
   }
   let identity=main;
@@ -786,7 +786,7 @@ export function paintClassicCv(page,data,cv) {
   if (photo) {
     if(cv.photo.position==="free"){
       Object.assign(photo.style,{position:"absolute",left:mm(cv.photo.x),top:mm(cv.photo.y),zIndex:6});
-      photo.dataset.cvPhotoFree="true";page.append(photo);
+      photo.dataset.cvPhotoFree="true";photo.dataset.cvPhotoPage=String(cv.photo.page??1);page.append(photo);
     }else{
       if (cv.photo.position==="right"){if(stackedClassicPortrait)photo.style.alignSelf="flex-end";else header.style.flexDirection="row-reverse";}
       header.append(photo);
