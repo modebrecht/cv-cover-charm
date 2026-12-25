@@ -120,3 +120,17 @@ Edel Dark: das Titelblatt trägt nun das gleiche goldene Familienmotiv mit weiss
 | Studio | 9,3 | 9,6 | 1,9 / 1,9 / 1,9 / 1,9 / 2,0 | 0,972 |
 
 8/8 Dossiers je 3 Seiten, 408/408 Anker pro Vergleich bei 1 mm, Web/PDF/Writer-Sichtprüfung. **38/38 gestalterisch mindestens 9,5/10** (vorläufig bis Endmatrix). Finaler Volltest 76 Dossiers neu gestartet; alle 15 heute nachgeschärften Vorlagen jeweils separat bestandene 1-mm-Messung. Keine Live-Veröffentlichung. Das finale Vorher-Nachher-PDF und die vollständige Endabnahme sind noch offen.
+
+## Endabnahme – bestanden
+
+Geprüfter Anwendungscode: `6c21366a7a75541cc6daeec7eeed25694931e1db` (Runde 5). Die anschliessende Dokumentationsänderung enthält zusätzlich den PDF-Berichtsgenerator und eine stabilisierte Wartebedingung des Überlauf-Tests; keine weitere Änderung des Anwendungscodes.
+
+- **38/38** sichtbare Vorlagen erreichen meine gestalterische Bewertung von mindestens 9,5/10. Die Bewertung ist ein fachliches Urteil, kein objektiver Messwert. 15 Vorlagen gezielt verbessert; 23 über alle sechs Ansichten pixelidentisch zur Baseline. Keine Änderung um der Änderung willen.
+- **76/76** Standarddossiers (38 Vorlagen mit je Kompakt- und Kontaktheader), gleichbleibende Seitenzahl: je 3 Seiten; keine Browserfehler.
+- **Web ↔ PDF:** 3’876/3’876 Textpositionen innerhalb 1 mm, 100 %, Maximum 0,447 mm.
+- **Web ↔ DOCX:** 3’876/3’876, 100 %, Maximum 0,992 mm.
+- **PDF ↔ DOCX:** 3’876/3’876, 100 %, Maximum 0,999 mm.
+- **70/70 Unit-Tests**, **14/14 Browser-Testskripte** bestanden: Dossierbibliothek, Cover/CV-Persistenz, Bewerbungsstatus, Brief-Persistenz, Beilagen, schliessbare Meldungen, Elementverlauf, Fotoposition, Exportdialog, responsives Dossierlayout, Exportwiederherstellung, langer Lebenslauf (8 PDF- und DOCX-Seiten), Entwurfsexport sowie physisch abgeschnittener Text (Korrekturhinweis und Sicherungsoption). Der letzte Test musste auf Abschluss der asynchronen Prüfung warten, weil die Anwendung die Details selbst öffnet; die tatsächliche Sperre bei ausserhalb des Papiers liegendem Text und der sichtbare Hinweis wurden erfolgreich nachgewiesen.
+- DOCX in LibreOffice Writer gerendert; Microsoft Word Desktop und physisches iPad wurden nicht geprüft. Die Zahlen beschreiben die getesteten Standarddossiers, nicht jede denkbare Spezialgestaltung.
+
+Vorher-Nachher-PDF: 115 Seiten, 38 direkt anwählbare Einzelbewertungen und je drei tatsächliche Web-Dokumentvergleiche; Kontaktheader zusätzlich bei Lebenslauf und Brief. Erzeugung aus den identischen synthetischen Fixtures mit `scripts/standalone/premium-before-after-report.py <baseline-renderordner> <final-renderordner> docs/qa/standalone-premium-abnahme-2026-12-25.md <ausgabe.pdf>`. Baseline `93863b39d9a383970c9dcd820d5a2de12d82a981`, finale Renderbasis wie oben. Die vollständige Messmatrix ist abgeschlossen; die in den vorangehenden Runden als offen bezeichneten Schritte sind damit erledigt. Main, Dev, Render und der veröffentlichte Standalone-Branch sind unverändert.
