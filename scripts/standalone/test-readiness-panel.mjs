@@ -22,14 +22,14 @@ try {
   const open=()=>p.locator("#home-download").click();
   await upload(createBlankModernProject());
   await open();await check.getByText(/Titelblatt: noch nicht ausgefüllt/).waitFor();
-  assert.equal(await submit.isDisabled(),true);assert.equal(await check.locator('[data-severity="blocked"]').count(),3);
+  await p.waitForFunction(()=>!document.querySelector("#export-submit").disabled);assert.equal(await check.locator('[data-severity="advisory"]').count(),3);
   const savedBlank=p.waitForEvent("download");await modal.locator("#export-save-draft").click();assert.equal((await savedBlank).suggestedFilename(),"cvcc-dossier.json");
   assert.equal(await letterWarning.isVisible(),false);
   const f=modernQaFixture();
   const d=f.letter.data;d.bodyMode="unified-v1";d.text="Guten Tag\n\nIch bewerbe mich für eine Lehrstelle.\n\nFreundliche Grüsse\nLea Müller";d.richTextHtml="";d.datum="";d.betreff="";
   await upload(f);await letterWarning.waitFor();assert.match(await letterWarning.innerText(),/Datum/);assert.match(await letterWarning.innerText(),/Betreff/);
   assert.equal(await p.locator('[data-open-part="letter"]').getAttribute("aria-describedby"),"home-letter-missing");
-  await open();await check.getByText(/Motivationsschreiben noch nicht versandbereit/).waitFor();assert.equal(await submit.isDisabled(),true);assert.equal(await modal.locator("#export-save-draft").isEnabled(),true);
+  await open();await check.getByText(/Motivationsschreiben noch nicht versandbereit/).waitFor();await p.waitForFunction(()=>!document.querySelector("#export-submit").disabled);assert.equal(await modal.locator("#export-save-draft").isEnabled(),true);
   await close.click();
   await p.locator('[data-open-part="cover"]').click();
   await p.locator("#editor-download").click();
@@ -67,13 +67,11 @@ try {
    near(await panelWidth(),Math.min(1100,width-220));
    await grip.press("Home");near(await panelWidth(),start);
   }
-  // An explicitly requested incomplete single letter is a draft, not a full dossier.
+  // A missing date is a nonblocking draft hint, not a consent gate.
   await p.locator("#editor-download").click();
-  const consent=modal.locator("#export-advisory-consent");await consent.waitFor();
-  assert.equal(await submit.isDisabled(),true);
-  await consent.check();await close.click();
-  await p.locator("#editor-download").click();assert.equal(await consent.isChecked(),false);assert.equal(await submit.isDisabled(),true);
-  await consent.check();assert.equal(await download("pdf","draft-letter"),"motivationsschreiben.pdf");
+  const draft=modal.locator("#export-advisory-text");await draft.waitFor();
+  await p.waitForFunction(()=>!document.querySelector("#export-submit").disabled);
+  assert.equal(await download("pdf","draft-letter"),"motivationsschreiben.pdf");
   // Complete the two mandatory fields through their actual form controls.
   for(const [id,value] of [["#letter-datum","24.12.2026"],["#letter-betreff","Bewerbung als Informatikerin"]]){
    const input=p.locator(id),group=input.locator("xpath=ancestor::details[1]");
@@ -82,12 +80,12 @@ try {
   }
   await p.waitForFunction(()=>document.body.dataset.dossierSaveState==="saved");
   await p.locator("#editor-download").click();await modal.locator("#export-all").click();
-  await submit.waitFor();await p.waitForFunction(()=>!document.querySelector("#export-submit").disabled);assert.equal(await consent.isVisible(),false);
+  await submit.waitFor();await p.waitForFunction(()=>!document.querySelector("#export-submit").disabled);assert.equal(await draft.isVisible(),false);
   await close.click();
   const edited=await savedDossier(p);assert.equal(edited.letter.data.betreff,"Bewerbung als Informatikerin");
   await upload(edited);assert.equal(await letterWarning.isVisible(),false);
   assert.deepEqual(errors,[]);assert.deepEqual(outside,[]);
-  console.log(JSON.stringify({width,blankDraft:true,missingFields:true,independentCover:true,letterConsent:true,completion:true,resize:width>=768?"drag/keyboard/bounds/reset/reload/responsive":"hidden",noExternalRequests:true}));
+  console.log(JSON.stringify({width,blankDraft:true,missingFields:true,independentCover:true,letterDraft:true,completion:true,resize:width>=768?"drag/keyboard/bounds/reset/reload/responsive":"hidden",noExternalRequests:true}));
   await p.close();
  }
 }finally{await browser.close();}

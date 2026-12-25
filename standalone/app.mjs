@@ -1,3 +1,4 @@
+import {exportFailureMessage} from "./export-messages.mjs";
 import {cvPersonFieldIds,letterFieldIds,cvRowFieldId,editFieldTypography,mountFieldTypography} from "./field-typography.mjs";
 import {paintAuthoredBlock} from "./authored-cover.mjs";
 import {mountFreeElementInspector,openCoverCopyDialog} from "./free-element-inspector.mjs";
@@ -169,11 +170,12 @@ function syncDossierReadiness(selected){
   const missingParts=content?Object.keys(partLabels).filter(k=>!content[k]).map(k=>partLabels[k]):[];
   homeNote.hidden=!started||!missingParts.length;
   homeNote.textContent=homeNote.hidden?"":"Noch nicht ausgefüllt: "+joinMissing(missingParts)+".";
-  homeDownload.title=dossierReadiness?.complete?"Gesamtdossier als PDF oder Word herunterladen":"Dossier prüfen oder Zwischenstand speichern";
+  homeDownload.title=dossierReadiness?.complete?"Gesamtdossier als PDF oder Word herunterladen":"Dossier-Entwurf herunterladen";
 }
+// Readiness is advice about sending an application, not about downloading it.
 function contentAllows(scope){
-  if(!dossierReadiness)return false;
-  return scope==="dossier"?dossierReadiness.complete:!!dossierReadiness.content[scope];
+  if(!project)return false;
+  return scope==="dossier"?Object.keys(partLabels).every(part=>!!project[part]):!!project[scope];
 }
 function updateEditorDownload(){
   const available=exportAvailability[workArea.dataset.editorPart]??{};
@@ -282,8 +284,8 @@ function refreshPreview() {
   syncExportDialog();
   if(exportDialog.open)queueMicrotask(()=>{if(exportDialog.open)prepareExportChecks();});
 }
-print.addEventListener("click",()=>{if(!print.disabled){const scope=contentAllows("dossier")?"dossier":workArea.dataset.editorPart;
-  if(needsDraftConsent(scope)){openExport(document.querySelector("#editor-download"));return;}void printChecked(scope);}});
+print.addEventListener("click",()=>{if(!print.disabled){const scope=dossierReadiness?.complete&&contentAllows("dossier")?"dossier":workArea.dataset.editorPart||"dossier";
+  void printChecked(scope);}});
 let project = null;
 let loadRevision = 0;
 let dossierStore=null,activeId=null,activeSession=null,legacyMode=false;
@@ -2894,24 +2896,26 @@ const scopePart=exportDialog.querySelector("#export-part"),scopeAll=exportDialog
 const exportSaveDraft=exportDialog.querySelector("#export-save-draft");
 const docLabels=partLabels;
 const busy=()=>pdfBusy||nativeBusy;
-const exportItems=document.querySelector("#export-check-items"),exportConsent=document.querySelector("#export-advisory-consent");
-const consentRow=document.querySelector("#export-advisory-confirmation"),consentText=document.querySelector("#export-advisory-text");
+const exportItems=document.querySelector("#export-check-items"),draftNotice=document.querySelector("#export-advisory-text");
 let exportGeneration=0,exportChecks=new Map();
 function invalidateExportChecks(){
-  exportGeneration++;exportChecks.clear();exportConsent.checked=false;
+  exportGeneration++;exportChecks.clear();
 }
 function technicalReady(format,scope=exportScope){return !!exportAvailability[scope]?.[format];}
 function canExport(format,scope=exportScope){return technicalReady(format,scope)&&contentAllows(scope);}
 function checkKey(scope,format){return scope+":"+format;}
 function checkFor(scope,format){return exportChecks.get(checkKey(scope,format));}
-function needsDraftConsent(scope){return scope==="letter"&&!!dossierReadiness?.letter.started&&!dossierReadiness.letter.readyToSend;}
+function isDraftScope(scope){
+  const d=dossierReadiness;
+  if(!d)return false;
+  return scope==="dossier"?!d.complete:scope==="letter"?!d.letter.readyToSend:!d.content[scope];
+}
 function basicExportIssue(scope){
-  if(!dossierReadiness)return "Die Vollständigkeit wird noch geprüft.";
+  if(!project)return "Öffne oder erstelle zuerst ein Dossier.";
   if(scope==="dossier"){
-    const absent=Object.keys(docLabels).filter(k=>!dossierReadiness.content[k]).map(k=>docLabels[k]);
-    if(absent.length)return "Noch ausfüllen: "+joinMissing(absent)+".";
-    if(!dossierReadiness.letter.readyToSend)return "Motivationsschreiben: "+joinMissing(dossierReadiness.letter.missing)+" ergänzen.";
-  }else if(!dossierReadiness.content[scope])return docLabels[scope]+" ist noch leer.";
+    const absent=Object.keys(docLabels).filter(k=>!project[k]).map(k=>docLabels[k]);
+    if(absent.length)return "Dieses Dossier enthält nicht alle Dokumente. Öffne ein vorhandenes Dokument im Editor und lade es einzeln herunter.";
+  }else if(!project[scope])return docLabels[scope]+" ist in diesem Dossier nicht vorhanden.";
   return "";
 }
 function currentLayoutIssue(scope){
@@ -2948,7 +2952,7 @@ function ensureExportCheck(scope,format){
       await freePreviewReady;
       if(!current())return {state:"stale"};
       const issue=currentLayoutIssue(scope);
-      if(issue)throw Error(issue);
+      if(issue)throw Object.assign(Error(issue),{code:"physical-overflow",userFacing:true});
       let result;
       if(format==="pdf"){
         const {inspectBrowserPdf}=await import("./browser-pdf.mjs");
@@ -2969,8 +2973,8 @@ function ensureExportCheck(scope,format){
         message:format==="pdf"?"A4-Seiten geprüft.":"Bearbeitbare Word-Datei vorbereitet."});
     }catch(error){
       if(!current())return {state:"stale"};
-      Object.assign(entry,{state:"blocked",message:error instanceof Error?error.message:String(error),code:error?.code});
-    }finally{if(current())syncExportDialog();}
+      Object.assign(entry,{state:"blocked",message:exportFailureMessage(error,format,{trusted:error?.userFacing===true,otherReady:checked(scope,format==="pdf"?"docx":"pdf"),otherBlocked:checkFor(scope,format==="pdf"?"docx":"pdf")?.state==="blocked"}),code:error?.code});
+    }finally{if(current()){if(entry.state==="blocked"&&exportDialog.open&&scope===exportScope&&format===exportFormat)exportDialog.querySelector(".export-check").open=true;syncExportDialog();}}
     return entry;
   })();
   syncExportDialog();return entry.promise;
@@ -2984,7 +2988,7 @@ function prepareExportChecks(){
 }
 function checked(scope,format){return checkFor(scope,format)?.state==="ready";}
 function canSubmit(format,scope=exportScope){
-  return canExport(format,scope)&&checked(scope,format)&&(!needsDraftConsent(scope)||exportConsent.checked);
+  return canExport(format,scope)&&checked(scope,format);
 }
 function optionStatus(format){
   if(!canExport(format))return basicExportIssue(exportScope)||"Diese Vorlage ist für dieses Format nicht verfügbar.";
@@ -3002,10 +3006,10 @@ function renderExportCheck(){
   const add=(severity,text)=>rows.push({severity,text});
   const d=dossierReadiness;
   if(d){
-    if(exportScope==="dossier")for(const k of Object.keys(docLabels))if(!d.content[k])add("blocked",docLabels[k]+": noch nicht ausgefüllt.");
+    if(exportScope==="dossier")for(const k of Object.keys(docLabels))if(!project?.[k])add("blocked",docLabels[k]+": nicht vorhanden. Lade ein vorhandenes Dokument einzeln herunter.");else if(!d.content[k])add("advisory",docLabels[k]+": noch nicht ausgefüllt.");
     if((exportScope==="dossier"||exportScope==="letter")&&d.letter.started&&!d.letter.readyToSend)
-      add(exportScope==="dossier"?"blocked":"advisory","Motivationsschreiben noch nicht versandbereit: "+joinMissing(d.letter.missing)+" ergänzen.");
-    if(exportScope!=="dossier"&&!d.content[exportScope])add("blocked",docLabels[exportScope]+": noch leer.");
+      add("advisory","Motivationsschreiben noch nicht versandbereit: "+joinMissing(d.letter.missing)+" ergänzen.");
+    if(exportScope!=="dossier"&&!d.content[exportScope])add(project?.[exportScope]?"advisory":"blocked",docLabels[exportScope]+": noch leer.");
     if((exportScope==="dossier"||exportScope==="cv")&&d.coverChanged)add("advisory","Titelblatt seit der letzten Übernahme in den Lebenslauf verändert.");
   }else add("pending","Vollständigkeit wird geprüft.");
   if(exportScope==="dossier"||exportScope==="cv")for(const message of cvLayoutWarnings)add("advisory",message);
@@ -3031,15 +3035,15 @@ function renderExportCheck(){
 function syncExportDialog() {
   if (!exportDialog.open) return;
   scopePart.disabled=busy()||!editorExportPart||!project?.[editorExportPart];
-  scopeAll.disabled=busy()||!project;
+  scopeAll.disabled=busy()||!contentAllows("dossier");
   scopePart.setAttribute("aria-pressed",String(exportScope!=="dossier"));
   scopeAll.setAttribute("aria-pressed",String(exportScope==="dossier"));
   const focusedOption=exportOptions.find(option=>document.activeElement===option);
   exportOptions.forEach(option=>{
     const format=option.dataset.exportFormat;
     option.querySelector("strong").textContent=exportScope==="dossier"
-      ?format==="pdf"?"Fertiges Dossier (PDF)":"Bearbeitbares Dossier (DOCX)"
-      :format==="pdf"?"PDF-Dokument":"Word-Dokument (DOCX)";
+      ?format==="pdf"?(isDraftScope(exportScope)?"Dossier-Entwurf (PDF)":"Fertiges Dossier (PDF)"):(isDraftScope(exportScope)?"Dossier-Entwurf (DOCX)":"Bearbeitbares Dossier (DOCX)")
+      :format==="pdf"?(isDraftScope(exportScope)?"PDF-Entwurf":"PDF-Dokument"):(isDraftScope(exportScope)?"Word-Entwurf (DOCX)":"Word-Dokument (DOCX)");
     option.disabled=busy()||!canExport(format)||checkFor(exportScope,format)?.state==="blocked";
     option.setAttribute("aria-checked",String(format===exportFormat));
     option.tabIndex=format===exportFormat&&!option.disabled?0:-1;
@@ -3050,10 +3054,8 @@ function syncExportDialog() {
     const first=exportOptions.find(option=>!option.disabled);if(first)first.tabIndex=0;
   }
   if(focusedOption?.disabled)(exportOptions.find(option=>!option.disabled)??exportClose).focus({preventScroll:true});
-  const needsConsent=needsDraftConsent(exportScope);
-  consentRow.hidden=!needsConsent;
-  if(needsConsent)consentText.textContent="Ich möchte das unvollständige Motivationsschreiben als Entwurf herunterladen.";
-  exportConsent.disabled=busy()||!needsConsent;
+  draftNotice.hidden=!isDraftScope(exportScope)||!contentAllows(exportScope);
+  draftNotice.textContent="Entwurf: Angaben fehlen noch. Fehlende Angaben verhindern den Download nicht.";
   exportSubmit.disabled=busy()||!canSubmit(exportFormat);
   exportSubmit.textContent=labels[exportFormat][(exportFormat==="pdf"?pdfBusy:nativeBusy)?1:0];
   exportClose.disabled=busy();
@@ -3061,7 +3063,6 @@ function syncExportDialog() {
   exportSaveDraft.disabled=busy()||!project;
   renderExportCheck();
 }
-exportConsent.addEventListener("change",syncExportDialog);
 let exportTrigger=homeDownload;
 function openExport(trigger) {
   if(trigger.disabled||exportDialog.open)return;
@@ -3071,10 +3072,9 @@ function openExport(trigger) {
   scopePart.textContent=docLabels[editorExportPart]??"Dieses Dokument";
   // Keep the existing full-dossier default for a complete project. For an
   // imported single document, open directly on that document instead.
-  exportScope=editorExportPart&&!contentAllows("dossier")?editorExportPart:"dossier";
+  exportScope=editorExportPart&&!dossierReadiness?.complete?editorExportPart:contentAllows("dossier")?"dossier":editorExportPart??Object.keys(docLabels).find(k=>contentAllows(k))??"dossier";
   exportFormat=canExport("pdf")||!canExport("docx")?"pdf":"docx";
-  exportConsent.checked=false;
-  exportDialog.querySelector(".export-check").open=!!dossierReadiness&&!contentAllows(exportScope);
+  exportDialog.querySelector(".export-check").open=isDraftScope(exportScope)||!contentAllows(exportScope);
   exportError.hidden=true;
   exportError.textContent="";
   exportDialog.showModal();
@@ -3085,7 +3085,7 @@ function changeExportScope(scope){
   if(busy())return;
   if(!scope)return;
   exportScope=scope;exportFormat=canExport("pdf")||!canExport("docx")?"pdf":"docx";
-  exportConsent.checked=false;exportDialog.querySelector(".export-check").open=!!dossierReadiness&&!contentAllows(exportScope);
+  exportDialog.querySelector(".export-check").open=isDraftScope(exportScope)||!contentAllows(exportScope);
   exportError.hidden=true;exportError.textContent="";syncExportDialog();prepareExportChecks();
 }
 scopePart.addEventListener("click",()=>changeExportScope(editorExportPart));
@@ -3120,7 +3120,6 @@ exportDialog.addEventListener("click",event=>{
 async function printChecked(scope){
   const selected=project,result=await ensureExportCheck(scope,"pdf");
   if(selected!==project||result.state!=="ready"){if(result.message)announce(result.message);return;}
-  if(needsDraftConsent(scope)&&!exportConsent.checked)return;
   if(exportDialog.open)exportDialog.close();
   requestPrint(scope==="dossier"?undefined:scope);
 }
@@ -3130,7 +3129,6 @@ browserPdf.addEventListener("click",()=>void runExport("pdf",false,"dossier"));
 nativeDocx.addEventListener("click",()=>void runExport("docx",false,"dossier"));
 async function runExport(format,fromDialog,scope="dossier") {
   if (busy()||!canExport(format,scope)||(fromDialog&&!canSubmit(format,scope))) return;
-  if(needsDraftConsent(scope)&&(!fromDialog||!exportConsent.checked))return;
   const part=scope==="dossier"?undefined:scope;
   const selected=project;
   const revision=loadRevision;
@@ -3147,7 +3145,7 @@ async function runExport(format,fromDialog,scope="dossier") {
   try {
     const check=await ensureExportCheck(scope,format);
     if(selected!==project||revision!==loadRevision)return;
-    if(check.state!=="ready")throw Error(check.message??"Die Exportansicht wurde geändert. Bitte erneut prüfen.");
+    if(check.state!=="ready")throw Object.assign(Error(check.message??"Die Exportansicht wurde geändert. Bitte erneut prüfen."),{userFacing:true});
     let blob;
     if(pdf){
       const {renderBrowserPdf}=await import("./browser-pdf.mjs");
@@ -3162,7 +3160,7 @@ async function runExport(format,fromDialog,scope="dossier") {
     success=true;
   } catch (error) {
     if (selected===project&&revision===loadRevision) {
-      const message=(pdf?"PDF-Direktdownload: ":"Word-Export fehlgeschlagen: ")+error.message;
+      const message=exportFailureMessage(error,format,{trusted:error?.userFacing===true,otherReady:checked(scope,pdf?"docx":"pdf"),otherBlocked:checkFor(scope,pdf?"docx":"pdf")?.state==="blocked"});
       announce(message);
       if (fromDialog) {
         exportError.textContent=message;

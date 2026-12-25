@@ -226,10 +226,9 @@ dialog button.dossier-close:disabled {opacity:.6;cursor:not-allowed}
 
 .home-letter-label{min-width:0;display:block;overflow-wrap:anywhere}
 #home-letter-missing{display:block;color:var(--home-muted-fg);font-size:.68rem;font-weight:400;line-height:1.35;margin-top:.25rem}
-#home-letter-missing[hidden],.home-dossier-readiness[hidden],#export-advisory-confirmation[hidden]{display:none}
+#home-letter-missing[hidden],.home-dossier-readiness[hidden],#export-advisory-text[hidden]{display:none}
 .home-nav:has(#home-letter-missing:not([hidden])) button{align-items:center}
 .home-dossier-readiness{font-size:.75rem;line-height:1.4;text-align:center;color:var(--home-muted-fg);margin:.4rem auto 0;max-width:36rem}
 #export-check-items{padding-left:1.1rem;margin:0 0 .5rem;display:grid;gap:.3rem}
 #export-check-items [data-severity="blocked"]{color:var(--home-fg);font-weight:600}
-#export-advisory-confirmation{display:flex;align-items:flex-start;gap:.5rem;border:1px solid var(--color-border);padding:.65rem;margin-top:.7rem;border-radius:.5rem;font-size:.8rem;color:var(--home-fg)}
-#export-advisory-consent{flex:none;margin:.1rem 0 0}
+#export-advisory-text{display:block;border:1px solid var(--color-border);padding:.65rem;margin-top:.7rem;border-radius:.5rem;font-size:.8rem;color:var(--home-fg)}

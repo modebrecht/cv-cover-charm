@@ -157,13 +157,13 @@
           <ul id="export-check-items" aria-live="polite"></ul>
           <p>Prüfe vor dem Versenden Inhalt, Rechtschreibung, Kontaktdaten und die Darstellung.</p>
           <p>Der PDF-Download erhält die sichtbare Gestaltung und enthält eine durchsuchbare Textebene. Alternativ im Druckdialog «Als PDF speichern» wählen: A4, 100 %, ohne Kopf- und Fusszeilen.</p>
-          <p>Word-Dateien bleiben bearbeitbar.</p>
+          <p>Word-Dateien bleiben bearbeitbar. Mit «Dossier-Datei speichern» kannst du deine Angaben später wieder in der App öffnen.</p>
           <button type="button" id="export-print">Drucken</button>
         </div>
       </details>
-      <label id="export-advisory-confirmation" hidden><input id="export-advisory-consent" type="checkbox"> <span id="export-advisory-text"></span></label>
+      <p id="export-advisory-text" role="status" hidden></p>
       <div class="export-actions">
-        <button type="button" id="export-save-draft">Zwischenstand speichern</button>
+        <button type="button" id="export-save-draft" title="Dossier-Datei zum Weiterbearbeiten speichern">Dossier-Datei speichern</button>
         <button type="button" id="export-submit">PDF herunterladen</button>
       </div>
       <p id="export-error" role="alert" hidden></p>
