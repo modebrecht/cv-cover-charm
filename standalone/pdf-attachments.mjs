@@ -61,7 +61,7 @@ export function connectPdfAttachments(root,onChange,storageKey){
     unsupported.hidden=enabled||total===0;root.hidden=!available||(!enabled&&!total);
     privacy.textContent=temporary?
       "Dieser Browser erlaubt gerade keine dauerhafte Speicherung. Die Beilagen stehen nur in diesem Tab zur Verfügung.":
-      "Einmal hinzufügen, für alle Dossiers in diesem Browser verwenden. Nur angehakte Dateien werden exportiert. Kein Upload.";
+      "Einmal hinzufügen, für alle Dossiers in diesem Browser verwenden. Nur angehakte Dateien werden exportiert.";
     list.replaceChildren();
     if(enabled)attachments.forEach((a,index)=>{
       const li=document.createElement("li");li.dataset.attachmentId=a.id;li.draggable=!busy&&!loading;

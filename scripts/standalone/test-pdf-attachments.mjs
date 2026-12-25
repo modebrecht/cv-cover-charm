@@ -40,6 +40,7 @@ try{
   await p.waitForFunction(()=>document.querySelectorAll("#pdf-attachments-list li").length===2&&!document.querySelector("#pdf-attachments-add").disabled);
   assert.match(await dialog.locator("#pdf-attachments-status").innerText(),/kaputt\.pdf.*nicht gelesen werden/);
   assert.equal(await dialog.locator("#pdf-attachments-summary").innerText(),"2 von 2 Beilagen · 3 Seiten");
+  assert.doesNotMatch(await dialog.innerText(),/kein upload/i);
   if(width===390)await dialog.getByRole("button",{name:"Schnupperbericht.pdf nach oben"}).click();
   else await dialog.locator("#pdf-attachments-list li").nth(1).dragTo(dialog.locator("#pdf-attachments-list li").first());
   await p.waitForFunction(()=>document.querySelector(".pdf-attachment-detail strong")?.textContent==="Schnupperbericht.pdf"&&!document.querySelector("#pdf-attachments-add").disabled);
