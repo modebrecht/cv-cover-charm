@@ -3539,7 +3539,10 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       if (Number.isFinite(authoredTracking) && authoredTracking<(run.style.trackingPt ?? 0))
         run.style.trackingPt=authoredTracking;
       // CSS ink is slightly wider than Word’s single-line centered Arial.
-      if (!hasUserStyle(title,"tracking") && run.style.font==="Arial") run.style.trackingPt=(run.style.trackingPt??0)+.32;
+      const stockOptical=project.cover.font==="sans"&&run.style.font==="Arial"&&
+        !["x","y","w","align","size","font","weight","tracking","lineHeight","follows","gap"].some(k=>hasUserStyle(title,k as "y"));
+      if (!hasUserStyle(title,"tracking") && run.style.font==="Arial") run.style.trackingPt=(run.style.trackingPt??0)+(stockOptical?.72:.32);
+      if(stockOptical)frame.yMm-=.55;
     }
   }
   if (source.cover.template==="brief" && coverMetrics?.blocks.beruf?.lines===1) {
@@ -3615,6 +3618,16 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     if(field?.kind==="text"&&frame?.kind==="paragraph-frame"&&
       !["x","y","w","align","size","font","weight","tracking","lineHeight","follows","gap"].some(k=>hasUserStyle(field,k as "y")))
       frame.yMm-=source.cover.template==="brief"?.45:.3;
+  }
+  // Stock Ribbon and Freundlich cover frames have different native ascent.
+  if(["ribbon","freundlich"].includes(source.cover.template)&&project.cover.font==="sans"&&coverMetrics){
+    for(const id of source.cover.template==="ribbon"?["lehrbeginn","kontakt"]:["lehrbeginn"]){
+      const field=source.cover.blocks.find(b=>b.id===id);
+      const frame=model.cover.blocks.find(b=>b.id==="cover."+id+".frame");
+      if(field?.kind==="text"&&frame?.kind==="paragraph-frame"&&
+        !["x","y","w","align","size","font","weight","tracking","lineHeight","follows","gap"].some(k=>hasUserStyle(field,k as "y")))
+        frame.yMm-=id==="kontakt"?.4:source.cover.template==="ribbon"?.7:.45;
+    }
   }
   if(source.cover.template==="forestFlow"&&coverMetrics?.blocks.lehrbeginn?.lines===1){
     const field=source.cover.blocks.find(b=>b.id==="lehrbeginn");
@@ -6034,6 +6047,49 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     if(school?.kind==="section" && school.heading && !school.heading.position)
       school.heading.afterMm=Math.max(0,school.heading.afterMm-.42);
   }
+  if(citrusRubricSurface&&!citrusMeasured&&source.cv.design.font==="sans"&&
+      !source.settings.margins?.cv&&!source.cv.design.useElements&&
+      source.settings.cvSectionGapMm===undefined&&
+      normalizeCvPhotoPlacement(source.settings.cvPhotoPlacement).mode==="auto"&&
+      source.settings.cvContinuationTopMarginMm===undefined&&
+      (cvDesign.bodyScale??1)===1&&(cvDesign.headingScale??1)===1&&
+      !Object.keys(source.settings.fieldStyles??{}).some(id=>id.startsWith("cv."))&&
+      !Object.keys(source.cv.elementStyles??{}).length&&
+      !Object.values(citrusRubricSurface.sectionTitle).some(v=>v!=null)&&
+      !Object.keys(citrusRubricSurface.nameStyle??{}).length&&
+      !citrusRubricSurface.rubric.pill&&!citrusRubricSurface.rubric.horizontalOverride&&
+      !citrusRubricSurface.chromePages[0].chrome.headerDifferentFirstPage&&
+      cvSectionOrder(data).every(key=>cvSectionLayout(data,key).page===1)&&
+      (!contactHeaderWitness?.cvFlow||contactHeaderWitness.cvFlow.length===1)){
+    const mode=citrusRubricSurface.chromePages[0].geometry.effectiveHeaderMode;
+    const name=cv.blocks.find(b=>b.id==="cv.person.name");
+    const person=cv.blocks.find(b=>b.kind==="section"&&b.id==="cv.section.person");
+    const details=person?.kind==="section"?person.blocks.find(b=>b.id==="cv.person.details"):undefined;
+    const adjustHeading=(key:string,lead:number,pitch:number)=>{
+      const b=cv.blocks.find(b=>b.kind==="section"&&b.id==="cv.section."+key);
+      if(b?.kind==="section"&&b.heading&&!b.heading.position){
+        b.heading.beforeMm=Math.max(0,b.heading.beforeMm+lead);
+        b.heading.lineHeight=Math.max(.9,b.heading.lineHeight+pitch);
+      }
+    };
+    if(mode==="compact"){
+      if(name?.kind==="paragraph")name.afterMm+=1;
+      adjustHeading("custom:familie",-.65,0);
+      adjustHeading("schule",-.45,-.08);
+      const school=cv.blocks.find(b=>b.kind==="section"&&b.id==="cv.section.schule");
+      if(school?.kind==="section"&&school.heading&&!school.heading.position)
+        school.heading.afterMm=Math.max(0,school.heading.afterMm-.35);
+      adjustHeading("sprachen",.55,0);
+    }else if(mode==="contact"){
+      if(name?.kind==="paragraph")name.afterMm=Math.max(0,name.afterMm-.85);
+      if(details?.kind==="table")details.afterMm=(details.afterMm??0)+.4;
+      adjustHeading("schule",-.25,-.08);
+      adjustHeading("erfahrung",.45,-.08);
+      adjustHeading("sprachen",.5,0);
+      adjustHeading("staerken",-.25,0);
+      adjustHeading("referenzen",-.25,0);
+    }
+  }
   // Standalone CV rubric defaults are calm and left-aligned for ALL
   // templates: remove decorative leading vertical bars after native profile
   // projection (retaining font, colour, horizontal rule and custom offsets).
@@ -6252,6 +6308,64 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
         if(name?.kind==="paragraph")name.afterMm+=mm;
         if(grid?.kind==="table")grid.afterMm=Math.max(0,(grid.afterMm??0)-mm);
       };
+      // Stock Classic profiles: align the actual flow leads of identity,
+      // date rails and list rows independently, preserving editable runs.
+      const headingPitch=(key:string,delta:number)=>{
+        const h=heading(key);
+        if(h&&!h.position&&!h.exactLineHeightPt&&!h.minimumLineHeightPt)
+          h.lineHeight=Math.max(.85,h.lineHeight+delta);
+      };
+      if(plainCv.template==="blockig"&&source.cv.design.font==="sans"&&(compact||contact)){
+        if(compact){
+          lead("custom:familie",-1);lead("schule",-.35);
+          lead("sprachen",.9);lead("hobbys",1.55);lead("staerken",.45);lead("referenzen",.25);
+        }else{
+          birthLead(-.5);
+          if(grid?.kind==="table")grid.afterMm=Math.max(0,(grid.afterMm??0)-.35);
+          lead("custom:familie",-.65);
+          lead("hobbys",.75);lead("staerken",.55);
+          lead("referenzen",.25);
+        }
+      }
+      if(plainCv.template==="prism"&&source.cv.design.font==="sans"&&(compact||contact)){
+        if(compact){
+          if(title?.kind==="paragraph")title.afterMm=Math.max(0,title.afterMm-.85);
+          headingPitch("schule",-.12);
+          datePitch("schule",.65);
+          lead("erfahrung",.55);
+          lead("sprachen",1.45);
+          lead("hobbys",-.7);lead("staerken",.5);
+        }else{
+          headingPitch("custom:familie",-.12);
+          lead("schule",-.3);headingPitch("schule",-.15);
+          datePitch("schule",.8);
+          lead("erfahrung",.55);headingPitch("erfahrung",-.15);datePitch("erfahrung",.65);
+          lead("sprachen",.35);
+          headingPitch("hobbys",-.13);
+          headingPitch("staerken",-.1);
+          headingPitch("referenzen",-.1);lead("referenzen",.45);
+        }
+      }
+      if(plainCv.template==="ribbon"&&source.cv.design.font==="sans"&&(compact||contact)){
+        if(compact){
+          lead("custom:familie",-.35);
+          datePitch("schule",.75);datePitch("erfahrung",.65);
+          lead("sprachen",.4);lead("hobbys",-.6);lead("referenzen",-.55);
+        }else{
+          birthLead(-.55);
+          datePitch("schule",.45);datePitch("erfahrung",.45);
+          lead("sprachen",.1);lead("hobbys",-.75);lead("referenzen",-.65);
+        }
+      }
+      if(plainCv.template==="freundlich"&&source.cv.design.font==="sans"&&(compact||contact)){
+        if(compact){
+          if(title?.kind==="paragraph")title.afterMm=Math.max(0,title.afterMm-1.5);
+          datePitch("schule",.65);datePitch("erfahrung",.6);
+        }else{
+          datePitch("schule",.65);datePitch("erfahrung",.65);
+          lead("erfahrung",-.35);lead("sprachen",-.6);lead("hobbys",-.25);
+        }
+      }
       if(plainCv.template==="glow"&&source.cv.design.font==="sans"&&(compact||contact)){
         if(compact){
           if(grid?.kind==="table")grid.afterMm=(grid.afterMm??0)+.55;
