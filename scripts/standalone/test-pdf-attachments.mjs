@@ -16,6 +16,10 @@ async function fixture(name,sizes,rotation=0){
 }
 const z=await fixture("Zeugnis",[[300,400],[400,300]]),s=await fixture("Schnupperbericht",[[500,350]],90);
 const broken={name:"kaputt.pdf",mimeType:"application/pdf",buffer:Buffer.from("%PDF invalid")};
+const formDoc=await PDFDocument.create(),formPage=formDoc.addPage([400,250]),form=formDoc.getForm();
+const formField=form.createTextField("Test");formField.setText("Formularinhalt bleibt sichtbar");
+formField.addToPage(formPage,{x:20,y:120,width:300,height:30});form.updateFieldAppearances();
+const filled={name:"Formular.pdf",mimeType:"application/pdf",buffer:Buffer.from(await formDoc.save())};
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE?pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href:"playwright");
 const browser=await chromium.launch(process.env.CHROMIUM_BIN?{executablePath:process.env.CHROMIUM_BIN}:{});
 try{
@@ -56,7 +60,20 @@ try{
   assert.equal(result.getPageCount(),base.getPageCount()+3);
   assert.deepEqual(result.getPages().slice(0,base.getPageCount()).map(x=>x.getSize()),base.getPages().map(x=>x.getSize()));
   assert.deepEqual(result.getPages().slice(-3).map(p=>[p.getWidth(),p.getHeight(),p.getRotation().angle]),[[500,350,90],[300,400,0],[400,300,0]]);
-  await open.click();assert.match(await dialog.locator("#pdf-attachments-summary").innerText(),/optional/);await dialog.locator("#export-close").click();
+  await open.click();assert.match(await dialog.locator("#pdf-attachments-summary").innerText(),/optional/);
+  if(width===390){
+    await dialog.locator("#pdf-attachments summary").click();await files.setInputFiles([filled]);
+    await p.waitForFunction(()=>document.querySelectorAll("#pdf-attachments-list li").length===1&&!document.querySelector("#export-submit").disabled);
+    const [filledDownload]=await Promise.all([p.waitForEvent("download"),submit.click()]);
+    const filledPath=join(out,"merged-filled-form.pdf");await filledDownload.saveAs(filledPath);await dialog.waitFor({state:"hidden"});
+    const filledResult=await PDFDocument.load(await readFile(filledPath));
+    assert.equal(filledResult.getPageCount(),base.getPageCount()+1);
+    const page=filledResult.getPages().at(-1),annotations=page.node.Annots();
+    if(annotations)for(let i=0;i<annotations.size();i++)assert.ok(filledResult.context.lookup(annotations.get(i)),"Dangling PDF annotation");
+    assert.ok(page.node.Resources().lookup(require("pdf-lib").PDFName.of("XObject")),"Flattened form appearance missing");
+    await open.click();
+  }
+  await dialog.locator("#export-close").click();
   await p.locator('[data-open-part="cover"]').click();await p.locator("#editor-download").click();
   await dialog.locator("#export-part").click();assert.equal(await dialog.locator("#pdf-attachments").isVisible(),false);
   await dialog.locator("#export-close").click();

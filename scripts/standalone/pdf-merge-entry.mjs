@@ -35,7 +35,20 @@ export async function appendPdfAttachments(dossierBlob,attachments){
     try{
       const acro=doc.catalog.lookupMaybe(PDFName.of("AcroForm"),PDFDict);
       if(acro?.has(PDFName.of("XFA")))throw Error("Dynamic form");
-      if(acro){const form=doc.getForm();if(form.getFields().length)form.flatten({updateFieldAppearances:false});}
+      if(acro){
+        const form=doc.getForm();
+        if(form.getFields().length){
+          form.flatten({updateFieldAppearances:false});
+          // pdf-lib may leave dangling widget references after flatten().
+          // Only remove references that no longer exist; keep real links
+          // and other document annotations intact.
+          for(const page of doc.getPages()){
+            const annotations=page.node.Annots();
+            if(!annotations)continue;
+            for(let i=annotations.size()-1;i>=0;i--)if(!doc.context.lookup(annotations.get(i)))annotations.remove(i);
+          }
+        }
+      }
       const pages=await result.copyPages(doc,doc.getPageIndices());
       for(const page of pages)result.addPage(page);
       expected+=attachment.pages;
