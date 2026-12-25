@@ -1,3 +1,4 @@
+export {renderStandaloneFlowWord} from "./word-compatibility";
 import { projectStockClassicBulletTrack } from "../../src/lib/docx-next/cv-measured-hobby-numbering";
 import {NATIVE_BOUNDARY_HEIGHT_MM} from "../../src/lib/docx-next/flow-boundaries";
 import {normalizeDossierFieldTypographyState} from "../../src/lib/dossier-field-typography";
@@ -2806,7 +2807,7 @@ export function needsStandaloneLetterRoleFlow(project:any):boolean {
     !!normalizeDossierPageMarginsState(project.pageMargins).letter||d.continuationTopMarginMm!=null
   );
 }
-export async function renderModernSidebarProbe(project: Parameters<typeof modernSidebarProbeSnapshot>[0],studioRail?:{topMm:number;heightMm:number},part?:DocumentPart["id"],explicitContinuation?:{key?:string;inkTopMm?:number;natural?:true},letterColumns?:{count:number;strings:string[];gapMm:number}[],letterRoleWitness?:LetterRoleWitness,contactHeaderWitness?:ContactHeaderWitness,footerWitness?:FooterWitness,freeWitness?:FreeWitness[]) {
+export async function renderModernSidebarProbe(project: Parameters<typeof modernSidebarProbeSnapshot>[0],studioRail?:{topMm:number;heightMm:number},part?:DocumentPart["id"],explicitContinuation?:{key?:string;inkTopMm?:number;natural?:true},letterColumns?:{count:number;strings:string[];gapMm:number}[],letterRoleWitness?:LetterRoleWitness,contactHeaderWitness?:ContactHeaderWitness,footerWitness?:FooterWitness,freeWitness?:FreeWitness[],compatibilityWarnings?:string[]) {
   const issues: string[] = [];
   const originalCv=cvPdfDocumentFromSaved(project.cv);
   const rawLegacy=(project.cv as any)?.portableState;
@@ -7348,10 +7349,10 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
   }
   if(freeCover){
     const custom=freeCover.blocks.filter(b=>b.custom);
-    model.cover.blocks.push(...standaloneFreeNativeBlocks(model.cover,custom as any,freeWitness??[],freeCover.colors.bg));
+    model.cover.blocks.push(...standaloneFreeNativeBlocks(model.cover,custom as any,freeWitness??[],freeCover.colors.bg,1,compatibilityWarnings));
   }
-  if(freeCv)attachStandaloneInteriorFreeElements(model.cv,freeCv.blocks as any,freeWitness??[],freeCv.colors.bg);
-  if(freeLetter)attachStandaloneInteriorFreeElements(model.letter,freeLetter.blocks as any,freeWitness??[],freeLetter.colors.bg);
+  if(freeCv)attachStandaloneInteriorFreeElements(model.cv,freeCv.blocks as any,freeWitness??[],freeCv.colors.bg,compatibilityWarnings);
+  if(freeLetter)attachStandaloneInteriorFreeElements(model.letter,freeLetter.blocks as any,freeWitness??[],freeLetter.colors.bg,compatibilityWarnings);
   // The explicit choice is independent of template default painting. Do this
   // after native calibration so a stock profile cannot restore an old border.
   const halfKeys=new Set([...originalHalfLayouts,...originalFreeLayouts].map(([key])=>"cv.section."+key+".heading"));
@@ -7960,6 +7961,19 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     const seam=seams[freeCvPhoto.page-2];
     if(seam===undefined)throw Error("Die Fotoposition auf dieser Folgeseite konnte für Word nicht sicher übernommen werden. PDF bleibt verfügbar.");
     model.cv.blocks.splice(seam+1,0,laterFreeCvPhoto);
+  }
+  // Convert only the actual picture asset, not a page screenshot. Word
+  // receives a normal editable picture with transparent pixels. The stored
+  // photo and the author's geometry remain untouched.
+  if(compatibilityWarnings)for(const target of [model.cover,model.letter,model.cv]){
+    if(part&&target.id!==part)continue;
+    for(const image of walkBlocks(target.blocks)){
+      if(image.kind!=="image"||image.opacity===undefined||image.opacity===1)continue;
+      const decoded=new Image();decoded.src=image.source;await decoded.decode();
+      const canvas=document.createElement("canvas");canvas.width=decoded.naturalWidth;canvas.height=decoded.naturalHeight;
+      const ctx=canvas.getContext("2d");if(!ctx)throw Error("Das Bild konnte nicht für Word vorbereitet werden.");
+      ctx.globalAlpha=image.opacity;ctx.drawImage(decoded,0,0);image.source=canvas.toDataURL("image/png");delete image.opacity;canvas.width=canvas.height=0;
+    }
   }
   const blob = await renderDossierDocx(model, {
     ...(part ? {part} : {}),

@@ -2927,7 +2927,7 @@ function currentLayoutIssue(scope){
     return "Ein eigenes Element ist einer nicht vorhandenen Seite zugeordnet. Korrigiere die Seitenzuordnung.";
   return "";
 }
-async function nativeExportBlob(selected,part,root=preview){
+async function nativeExportBlob(selected,part,root=preview,compatibilityWarnings){
   const module=await originalRenderer();await document.fonts.ready;
   let source=selected;
   if(part){
@@ -2935,7 +2935,7 @@ async function nativeExportBlob(selected,part,root=preview){
     source={...selected};
     for(const sibling of ["cover","cv","letter"])if(sibling!==part&&!technicalReady("docx",sibling))source[sibling]=blank[sibling];
   }
-  return module.renderModernSidebarProbe(source,measureStudioCvRail(root.querySelector('[data-document="cv"][data-template="studio"]')),part,measureExplicitCvContinuation(root),part==="cover"||part==="cv"?undefined:await measureLetterColumns(root),part==="cover"||part==="cv"||!module.needsStandaloneLetterRoleFlow(source)?undefined:await measureLetterRoleFlow(root),part==="cover"||(!module.needsStandaloneContactHeaders(source)&&root.querySelectorAll('[data-document="cv"]').length<=2)?undefined:await measureContactHeaders(root),part==="cover"||!module.needsStandaloneFooters(source)?undefined:await measureDossierFooters(root),module.captureStandaloneFreeElements(root));
+  return module.renderModernSidebarProbe(source,measureStudioCvRail(root.querySelector('[data-document="cv"][data-template="studio"]')),part,measureExplicitCvContinuation(root),part==="cover"||part==="cv"?undefined:await measureLetterColumns(root),part==="cover"||part==="cv"||!module.needsStandaloneLetterRoleFlow(source)?undefined:await measureLetterRoleFlow(root),part==="cover"||(!module.needsStandaloneContactHeaders(source)&&root.querySelectorAll('[data-document="cv"]').length<=2)?undefined:await measureContactHeaders(root),part==="cover"||!module.needsStandaloneFooters(source)?undefined:await measureDossierFooters(root),module.captureStandaloneFreeElements(root),compatibilityWarnings);
 }
 // For the selected snapshot and scope, measure the actual PDF page jobs or
 // prepare the actual editable Word document. No file is downloaded by a
@@ -2966,15 +2966,33 @@ function ensureExportCheck(scope,format){
           if(!current())return {state:"stale"};
           if(pdfCheck.code==="physical-overflow")throw Object.assign(Error(pdfCheck.message),{code:pdfCheck.code});
         }
-        result=await nativeExportBlob(selected,part);
+        // Try the exact native layout first. Word-only limitations are not
+        // a reason to take away a normal editable download.
+        try{result={blob:await nativeExportBlob(selected,part)};}
+        catch(nativeError){
+          if(!current())return {state:"stale"};
+          const specific=/Bilddeckkraft|Hintergrundebene für freien Text|mehrzeilige freie Textpillen/.test(String(nativeError?.message??""));
+          if(specific){
+            const warnings=[];
+            try{result={blob:await nativeExportBlob(selected,part,preview,warnings),warnings};}
+            catch{/* Use the content-preserving flow below. */}
+          }
+          if(!current())return {state:"stale"};
+          if(!result){
+            const renderer=await originalRenderer();
+            if(!current())return {state:"stale"};
+            result={blob:await renderer.renderStandaloneFlowWord(preview,part,dossierPdfMeta(selected,part)),
+              warnings:["Word übernimmt die Inhalte und Bilder in einem einfacheren Layout. Prüfe die Darstellung vor dem Versenden."]};
+          }
+        }
       }
       if(!current())return {state:"stale"};
-      Object.assign(entry,{state:"ready",...(format==="pdf"?{counts:result.counts}:{blob:result}),
+      Object.assign(entry,{state:"ready",...(format==="pdf"?{counts:result.counts}:{blob:result.blob,warnings:result.warnings??[]}),
         message:format==="pdf"?"A4-Seiten geprüft.":"Bearbeitbare Word-Datei vorbereitet."});
     }catch(error){
       if(!current())return {state:"stale"};
       Object.assign(entry,{state:"blocked",message:exportFailureMessage(error,format,{trusted:error?.userFacing===true,otherReady:checked(scope,format==="pdf"?"docx":"pdf"),otherBlocked:checkFor(scope,format==="pdf"?"docx":"pdf")?.state==="blocked"}),code:error?.code});
-    }finally{if(current()){if(entry.state==="blocked"&&exportDialog.open&&scope===exportScope&&format===exportFormat)exportDialog.querySelector(".export-check").open=true;syncExportDialog();}}
+    }finally{if(current()){if((entry.state==="blocked"||entry.warnings?.length)&&exportDialog.open&&scope===exportScope&&format===exportFormat)exportDialog.querySelector(".export-check").open=true;syncExportDialog();}}
     return entry;
   })();
   syncExportDialog();return entry.promise;
@@ -2996,7 +3014,7 @@ function optionStatus(format){
   if(c?.state==="blocked")return c.message;
   if(c?.state==="pending")return "Layout wird geprüft…";
   if(c?.state==="ready"){
-    if(format!=="pdf")return "Bearbeitbare Word-Datei vorbereitet";
+    if(format!=="pdf")return c.warnings?.length?"Bereit · Gestaltung kann abweichen":"Bearbeitbare Word-Datei vorbereitet";
     const n=Object.values(c.counts).reduce((a,b)=>a+b,0);return "Bereit · "+n+" "+(n===1?"Seite":"Seiten");
   }
   return "Bei Auswahl prüfen";
@@ -3022,6 +3040,7 @@ function renderExportCheck(){
     else if(c?.state==="ready"){
       const counts=format==="pdf"?Object.entries(c.counts).filter(([,count])=>count).map(([part,count])=>docLabels[part]+": "+count+" "+(count===1?"Seite":"Seiten")):[];
       add("ready",label+": "+c.message+(counts.length?" "+counts.join(" · "):""));
+      for(const text of new Set(c.warnings??[]))add("advisory",label+": "+text);
     }else add(c?.state==="pending"?"pending":"note",label+": "+(c?.state==="pending"?"Layout wird geprüft.":"Wird bei Auswahl geprüft."));
   }
   const fingerprint=JSON.stringify(rows);

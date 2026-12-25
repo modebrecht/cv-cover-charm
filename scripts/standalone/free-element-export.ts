@@ -5,7 +5,7 @@ import type {Block} from "../../src/components/cover/types";
 import type {DocBlock,DocumentPart,TextStyle} from "../../src/lib/docx-next/model";
 
 type Rect={x:number;y:number;w:number;h:number};
-export type FreeWitness=Rect & {id:string;part:"cover"|"cv"|"letter";page:number;badges:Rect[];overlappingText?:boolean};
+export type FreeWitness=Rect & {id:string;part:"cover"|"cv"|"letter";page:number;badges:Rect[];overlappingText?:boolean;overlappingImage?:boolean};
 export function captureStandaloneFreeElements(preview:HTMLElement):FreeWitness[]{
  const counts:Record<string,number>={};
  return [...preview.querySelectorAll<HTMLElement>(':scope > [data-document]')].flatMap(page=>{
@@ -15,7 +15,7 @@ export function captureStandaloneFreeElements(preview:HTMLElement):FreeWitness[]
   const rect=(node:Element)=>{const r=node.getBoundingClientRect();return {x:(r.x-b.x)*scale,y:(r.y-b.y)*scale,w:r.width*scale,h:r.height*scale};};
   return [...page.querySelectorAll<HTMLElement>("[data-free-element]")].map(el=>{
    const box=rect(el);
-   const overlappingText=el.dataset.freeKind==="text"&&!!el.querySelector("img")&&(part==="cover"?[...page.querySelectorAll<HTMLElement>('[data-cover-kind="text"]')].filter(other=>other!==el).some(other=>{
+   const overlappingText=el.dataset.freeKind==="text"&&(part==="cover"?[...page.querySelectorAll<HTMLElement>('[data-cover-kind="text"]')].filter(other=>other!==el).some(other=>{
      const range=document.createRange();range.selectNodeContents(other);return [...range.getClientRects()].some(r=>{const q={x:(r.x-b.x)*scale,y:(r.y-b.y)*scale,w:r.width*scale,h:r.height*scale};return q.w>0&&q.h>0&&Math.min(box.x+box.w,q.x+q.w)-Math.max(box.x,q.x)>.2&&Math.min(box.y+box.h,q.y+q.h)-Math.max(box.y,q.y)>.2;});
    }):(()=>{
      const intersects=(r:Rect)=>r.w>0&&r.h>0&&Math.min(box.x+box.w,r.x+r.w)-Math.max(box.x,r.x)>.2&&Math.min(box.y+box.h,r.y+r.h)-Math.max(box.y,r.y)>.2;
@@ -30,7 +30,12 @@ export function captureStandaloneFreeElements(preview:HTMLElement):FreeWitness[]
      }
      return false;
    })());
-   return {id:el.dataset.freeElement!,part,page:index,...box,badges:[...el.querySelectorAll("[data-free-badge]")].map(rect),...(overlappingText?{overlappingText:true}:{})};
+   const overlappingImage=el.dataset.freeKind==="text"&&[...page.querySelectorAll<HTMLImageElement>("img")].some(img=>{
+     if(el.contains(img)||!/^data:image\/(png|jpe?g|webp|gif);base64,/i.test(img.src))return false;
+     const owner=img.closest<HTMLElement>('[data-free-element],[data-cover-block],.cv-authored-photo')??img;
+     const q=rect(owner);return q.w>0&&q.h>0&&Math.min(box.x+box.w,q.x+q.w)-Math.max(box.x,q.x)>.2&&Math.min(box.y+box.h,q.y+q.h)-Math.max(box.y,q.y)>.2;
+   });
+   return {id:el.dataset.freeElement!,part,page:index,...box,...(overlappingImage?{overlappingImage:true}:{}),badges:[...el.querySelectorAll("[data-free-badge]")].map(rect),...(overlappingText?{overlappingText:true}:{})};
   });
  });
 }
@@ -41,7 +46,7 @@ const bounded=(r:Rect)=>({x:round(r.x),y:round(r.y),w:Math.min(round(r.w),210-ro
 /** Use page-relative geometry actually painted by the browser. Text and
  * pictures remain independent Word objects, never a screenshot of a page.
  * Decorative shapes are rendered individually by the existing paint engine. */
-export function standaloneFreeNativeBlocks(part:DocumentPart,blocks:ResolvedBlock[],witnesses:FreeWitness[],paper:string,targetPage=1):DocBlock[]{
+export function standaloneFreeNativeBlocks(part:DocumentPart,blocks:ResolvedBlock[],witnesses:FreeWitness[],paper:string,targetPage=1,compatibilityWarnings?:string[]):DocBlock[]{
  const result:DocBlock[]=[];
  for(const b of blocks){
   const s=b.style;
@@ -58,8 +63,9 @@ export function standaloneFreeNativeBlocks(part:DocumentPart,blocks:ResolvedBloc
    continue;
   }
   if(b.kind==="image"&&b.src){
-   if(s.opacity!==1)throw Error("Word unterstützt die Bilddeckkraft dieses Elements noch nicht. Wähle 100 % oder PDF.");
-   result.push({kind:"image",id,source:b.src,alt:b.label,widthMm:r.w,maxHeightMm:r.h,placement:"free",coordinateOrigin:"page",wrapMode:"none",
+   if(s.opacity!==1&&!compatibilityWarnings)throw Error("Word unterstützt die Bilddeckkraft dieses Elements noch nicht. Wähle 100 % oder PDF.");
+   if(s.opacity!==1)compatibilityWarnings?.push("Die Bildtransparenz wurde für Word übernommen.");
+   result.push({kind:"image",id,source:b.src,alt:b.label,...(s.opacity!==1?{opacity:s.opacity}:{}),widthMm:r.w,maxHeightMm:r.h,placement:"free",coordinateOrigin:"page",wrapMode:"none",
     xMm:r.x,yMm:r.y,gapMm:0,...(s.layer==="back"?{standaloneBehindText:true as const}:{}),
     frame:{heightRatio:r.h/r.w,radiusMm:s.radius??0,zoom:s.imgZoom??1,xPct:s.imgX??50,yPct:s.imgY??50,borderWidthMm:s.borderWidth??0,borderColor:hex(s.borderColor??s.color,"111111")}});
    continue;
@@ -67,22 +73,34 @@ export function standaloneFreeNativeBlocks(part:DocumentPart,blocks:ResolvedBloc
   if(b.kind!=="text")continue;
   if(b.src){
    if(raw.overlappingText&&s.layer!=="back")throw Error("Das Hintergrundbild des Textfelds überdeckt anderen Text. Word kann diese Ebenen nicht sicher übernehmen. Verschiebe das Element oder verwende PDF.");
-   if(s.opacity!==1)throw Error("Word unterstützt die Bilddeckkraft dieses Elements noch nicht. Wähle 100 % oder PDF.");
+   if(s.opacity!==1&&!compatibilityWarnings)throw Error("Word unterstützt die Bilddeckkraft dieses Elements noch nicht. Wähle 100 % oder PDF.");
+   if(s.opacity!==1)compatibilityWarnings?.push("Die Bildtransparenz wurde für Word übernommen.");
    // The native picture is separate from the text frame; do not flatten or
    // discard an uploaded background. The measured box owns both.
    const border=s.borderWidth??0,w=r.w-2*border,h=r.h-2*border;
    if(w<=0||h<=0)throw Error("Das Hintergrundbild des Textfelds ist für Word zu klein.");
-   result.push({kind:"image",id:id+".background-image",source:b.src,alt:b.label,widthMm:w,maxHeightMm:h,placement:"free",coordinateOrigin:"page",wrapMode:"none",
+   result.push({kind:"image",id:id+".background-image",source:b.src,alt:b.label,...(s.opacity!==1?{opacity:s.opacity}:{}),widthMm:w,maxHeightMm:h,placement:"free",coordinateOrigin:"page",wrapMode:"none",
     xMm:r.x+border,yMm:r.y+border,gapMm:0,standaloneBehindText:true,
     frame:{heightRatio:h/w,radiusMm:s.boxRadius??0,zoom:s.imgZoom??1,xPct:s.imgX??50,yPct:s.imgY??50,borderWidthMm:0,borderColor:hex(s.borderColor??s.color,"111111")}});
    if(!b.lines.some(line=>line.some(seg=>seg.t.trim())))continue;
   }
-  if(s.layer==="back")throw Error("Word unterstützt die Hintergrundebene für freien Text noch nicht. Wähle «Vor Text» oder PDF.");
+  if(s.layer==="back"){
+   if(!compatibilityWarnings||raw.overlappingText||raw.overlappingImage)throw Error("Word unterstützt die Hintergrundebene für freien Text noch nicht. Wähle «Vor Text» oder PDF.");
+   compatibilityWarnings.push("Freier Hintergrundtext wird in Word als normaler bearbeitbarer Text platziert.");
+  }
   const context={fontScale:1,font:"Arial",colors:{},ink:"111111",paper:hex(paper,"FFFFFF"),color:hex,
    style:(_id:string,patch:Partial<TextStyle>={})=>({font:wordFont(s.font,"Arial"),sizePt:b.size,color:hex(s.color,"111111"),bold:false,italic:false,underline:false,...patch})};
   const native=textElement({...b,style:{...s,size:b.size}},id,context,{beforeMm:0,afterMm:0,keepNext:false,keepLines:true});
   if(!native.length)continue;
-  if(s.bg){
+  const simpleBadge=raw.badges.length===1&&b.lines.length===1&&s.list==="none"&&native.length===1;
+  const simplifyPills=!!s.bg&&!simpleBadge&&!!compatibilityWarnings;
+  if(simplifyPills){
+   compatibilityWarnings!.push("Mehrzeilige Textpillen werden in Word ohne den farbigen Hintergrund dargestellt.");
+   // Preserve readability when the original pill used white text on dark fill.
+   const rgb=hex(paper,"FFFFFF"),light=parseInt(rgb.slice(0,2),16)*.2126+parseInt(rgb.slice(2,4),16)*.7152+parseInt(rgb.slice(4,6),16)*.0722>145;
+   for(const paragraph of native)for(const run of paragraph.runs)run.style.color=light?"111111":"FFFFFF";
+  }
+  if(s.bg&&!simplifyPills){
    // Main paints a separate shrink-to-text badge on each row. Use each
    // measured DOM badge, rather than painting the complete source field.
    if(raw.badges.length!==1||b.lines.length!==1||s.list!=="none"||native.length!==1)
@@ -110,7 +128,7 @@ export function standaloneFreeNativeBlocks(part:DocumentPart,blocks:ResolvedBloc
 
 /** A measured, explicit Word break is the only safe owner for a later page.
  * Never manufacture an extra page to accommodate an otherwise free element. */
-export function attachStandaloneInteriorFreeElements(part:DocumentPart,blocks:ResolvedBlock[],witnesses:FreeWitness[],paper:string){
+export function attachStandaloneInteriorFreeElements(part:DocumentPart,blocks:ResolvedBlock[],witnesses:FreeWitness[],paper:string,compatibilityWarnings?:string[]){
  const pages=new Map<number,ResolvedBlock[]>();
  for(const b of blocks){
    if(b.style.hidden||b.kind==="image"&&!b.src||b.kind==="text"&&!b.src&&!b.lines.some(l=>l.some(seg=>seg.t.trim())))continue;
@@ -119,7 +137,7 @@ export function attachStandaloneInteriorFreeElements(part:DocumentPart,blocks:Re
    pages.set(page,[...(pages.get(page)??[]),b]);
  }
  for(const [page,items] of [...pages.entries()].sort((a,b)=>b[0]-a[0])){
-   const native=standaloneFreeNativeBlocks(part,items,witnesses,paper,page);
+   const native=standaloneFreeNativeBlocks(part,items,witnesses,paper,page,compatibilityWarnings);
    if(page===1){part.blocks.unshift(...native);continue;}
    const seams=part.blocks.flatMap((b,i)=>b.kind==="page-break"&&b.pageBreakBefore?[i]:[]);
    const seam=seams[page-2];

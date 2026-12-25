@@ -49,15 +49,16 @@ try{
  const state=await savedDossier(q);assert.equal(state.cv.data.person.vorname,normal.cv.data.person.vorname);
  console.log("PASS PDF loading failure, clear message, Word and dossier recovery");
  await q.close();
- // Both checks fail: never claim that PDF is usable as a Word fallback.
+ // PDF preparation fails and Word needs compatible styling. Word still downloads.
  const r=await browser.newPage({viewport:{width:1280,height:900}});
  await r.route("**/browser-pdf.mjs",route=>route.abort());
  const dual=modernQaFixture(),field={id:"custom-unsupported",kind:"text",label:"Prüfelement",text:"HINTERGRUNDTEXT"};
  dual.cover.customs=[field];dual.cover.layout={modern:{[field.id]:{x:120,y:205,w:70,size:12,color:"#142135",layer:"back"}}};
  await r.goto(url);await r.locator("#load").setInputFiles({name:"both.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(dual))});
  await r.locator("#home-download").click();await r.waitForFunction(()=>document.querySelector('[data-export-note="pdf"]').textContent.includes("PDF konnte nicht erstellt werden"));
- await r.locator('[data-export-format="docx"]').click();await r.waitForFunction(()=>document.querySelector('[data-export-format="docx"]').disabled&&document.querySelector('[data-export-note="docx"]').textContent.includes("Hintergrundebene"));
+ await r.locator('[data-export-format="docx"]').click();await r.waitForFunction(()=>!document.querySelector("#export-submit").disabled);
  assert.doesNotMatch(await r.locator('[data-export-note="docx"]').textContent(),/oder PDF|PDF bleibt verfügbar/);
  assert.equal(await r.locator("#export-save-draft").isEnabled(),true);
- console.log("PASS both checks blocked, no misleading PDF fallback");await r.close();
+ const recovered=r.waitForEvent("download");await r.locator("#export-submit").click();await(await recovered).saveAs(join(out,"pdf-error-compatible-word.docx"));
+ console.log("PASS PDF blocked and Word compatibility download");await r.close();
 }finally{await browser.close();}
