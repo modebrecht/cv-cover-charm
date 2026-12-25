@@ -68,3 +68,16 @@ Vorläufig ≥9,5: 23 von 38; 15 offen (Wertung erst nach erneuter Sichtprüfung
 2. Terracotta, Ribbon und Edge priorisieren; danach markierte kleinere Konsistenzfälle. Je Änderung die identischen kompakt/Kontakt-Fixtures aus `legacy-stock-final38/{compact,contact}/standalone/<id>/fixture.json` verwenden, bei Bedarf aus früheren QA-Projekten rekonstruieren.
 3. Die Vorher-Grafiken im endgültigen PDF ausschliesslich vom oben fixierten Baseline-Commit neu rendern, wenn lokale Dateien nicht mehr vorhanden sind. Endversion genauso; Vergleich pro Vorlage pro Dokument (Cover, CV, Letter) in echter A4-Ansicht, zusätzlich Kontakt-Header und Einzelbewertung.
 4. Endabnahme erst bei 38/38 ≥9,5 **und** unverändertem 1-mm-Standardtest (Web/PDF, Web/DOCX, PDF/DOCX und Seitenzahlen). Keine neue Live-Veröffentlichung.
+
+## Runde 2 – gemeinsame Kontaktheader
+
+Weitere vier Vorlagen wurden mit konkreten sichtbaren Abweichungen korrigiert. Modern nutzt denselben Navy-Ton, Human dieselben dezenten organischen Formen, Orbit denselben Ringverlauf, Glow dieselbe Lichtspur. Nur Standardkontaktflächen; explizite benutzerdefinierte Headerflächen bleiben bestehen. Die Kopfbereiche wurden im tatsächlich gerenderten Web, PDF und LibreOffice visuell verglichen; die vier kompakt/Kontakt-Exportpaare sind alle innerhalb 1 mm.
+
+| Vorlage | Vorher | Nachher | Einzelkriterien Lesbarkeit/Hierarchie/Konsistenz/Charakter/Technik | Max. mm |
+|---|---:|---:|---|---:|
+| Modern | 9,4 | 9,6 | 2,0 / 1,9 / 1,9 / 1,8 / 2,0 | 0,977 |
+| Human | 9,3 | 9,6 | 1,9 / 1,9 / 1,9 / 1,9 / 2,0 | 0,933 |
+| Orbit | 9,3 | 9,6 | 1,9 / 1,9 / 1,9 / 1,9 / 2,0 | 0,978 |
+| Glow | 9,3 | 9,5 | 1,9 / 1,8 / 1,9 / 1,9 / 2,0 | 0,967 |
+
+8/8 Dossiers gleiche 3 Seiten, **408/408 Anker je Vergleich** bei 1 mm, keine Browserfehler. Damit vorläufig 28/38 ≥9,5; noch 10 Fälle: edelDark, ribbon, edge, colorful, monoLuxe, terracotta, neon, verlauf, sonne, studio. Die komplette Regression kommt nach weiteren Korrekturen.

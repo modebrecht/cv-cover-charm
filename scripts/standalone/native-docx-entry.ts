@@ -9044,14 +9044,14 @@ export function modernAuthoredLetter(project: Parameters<typeof modernSidebarPro
     ? design.colors.secondary ?? design.colors.accent ?? letterPalette.ink : undefined;
   const chromeTemplate=chrome.resolvedPalette?.template ?? template;
   const chromeSlots=dossierChromePaintSlots(chromeTemplate,chrome.resolvedPalette?.colors ?? design.colors);
-  const orbitMasthead=template==="orbit" && chromeTemplate==="orbit" && geometry.effectiveHeaderMode==="compact" &&
+  const orbitMasthead=template==="orbit" && chromeTemplate==="orbit" && ["compact","contact"].includes(geometry.effectiveHeaderMode) &&
     [chromeSlots.primary,chromeSlots.secondary,chromeSlots.accent].every(color=>/^#[a-f0-9]{6}$/i.test(color)) &&
     !chrome.headerBackgroundColor && !chrome.headerGradientColor
     ? {...chromeSlots,opacity:normalizeLetterMotifOpacity(design.bgOpacity)} : undefined;
   const auroraChrome=chromeTemplate==="aurora" && ["compact","contact"].includes(geometry.effectiveHeaderMode) &&
     hasStockHeaderSurface(template,design.colors,chrome) ? auroraStationerySlots(chromeSlots,geometry.effectiveHeaderMode,chrome.headerTextColor) : undefined;
   const glowChrome=template==="glow" && chromeTemplate==="glow" &&
-    geometry.effectiveHeaderMode==="compact" && hasStockHeaderSurface(template,design.colors,chrome)
+    ["compact","contact"].includes(geometry.effectiveHeaderMode) && hasStockHeaderSurface(template,design.colors,chrome)
     ? {...chromeSlots,opacity:normalizeLetterMotifOpacity(design.bgOpacity)} : undefined;
   const glowQuietFooter=template==="glow" && geometry.effectiveFooterMode==="compact";
   const auroraFoot=template==="aurora" ? dossierChromePaintSlots(template,design.colors).accent : undefined;
@@ -9194,8 +9194,11 @@ export function modernAuthoredLetter(project: Parameters<typeof modernSidebarPro
   const verlauf2Stock=["verlauf2","verlauf3"].includes(template) && chromeTemplate===template;
   const verlauf2Gradient=verlauf2Stock && geometry.effectiveHeaderMode==="contact" &&
     !chrome.headerBackgroundColor && !chrome.headerGradientColor ? chromeSlots.secondary : undefined;
-  const header=chrome.headerBackgroundColor ?? (coveChrome && !chrome.headerGradientColor ? coveChrome.primary : undefined) ?? orbitMasthead?.primary ?? (verlauf2Stock ? chromeSlots.primary : undefined) ?? (template==="diagonal" ? design.colors.primary ?? "#156082" : horizonMasthead ? horizonPrimary : defaults.header);
   const savedLetterColors=(project.letter as {design?:{colors?:Record<string,string>}})?.design?.colors;
+  const modernContactHeader=template==="modern"&&geometry.effectiveHeaderMode==="contact"&&
+    !chrome.headerBackgroundColor&&!chrome.headerGradientColor
+    ? savedLetterColors?.primary ?? "#1f2937" : undefined;
+  const header=chrome.headerBackgroundColor ?? modernContactHeader ?? (coveChrome && !chrome.headerGradientColor ? coveChrome.primary : undefined) ?? orbitMasthead?.primary ?? (verlauf2Stock ? chromeSlots.primary : undefined) ?? (template==="diagonal" ? design.colors.primary ?? "#156082" : horizonMasthead ? horizonPrimary : defaults.header);
   const modernContactFooter=template==="modern"&&geometry.effectiveHeaderMode==="contact"&&geometry.effectiveFooterMode==="compact"&&
     !chrome.footerBackgroundColor&&!chrome.footerGradientColor
     ? savedLetterColors?.primary ?? "#1f2937" : undefined;
@@ -9273,6 +9276,9 @@ export function modernAuthoredLetter(project: Parameters<typeof modernSidebarPro
     data,design,fieldStyles:standaloneFieldStyles(project,"letter"),attachmentIds,chrome:{...chrome,...(verlauf2Gradient?{headerGradientColor:verlauf2Gradient}:{}),...(design.senderTypography?.font?{headerFontOverride:design.senderTypography.font}:{}),...(design.attachmentsFont?{footerFontOverride:design.attachmentsFont}:{})},contact,chromeContent,geometry,
     diagonalMotifs:template==="diagonal" ? diagonalCornerPaint(
       registeredAppLetterProfile(template)?.baseMotifs,design.colors.primary ?? "#156082",paper) : undefined,
+    humanMasthead:template==="human" && chromeTemplate==="human" && geometry.effectiveHeaderMode==="contact" &&
+      hasStockHeaderSurface(template,design.colors,chrome)
+      ? {secondary:chromeSlots.secondary,paper:"#ffffff",opacity:normalizeLetterMotifOpacity(design.bgOpacity)} : undefined,
     humanMotifs:template==="human" ? (registeredAppLetterProfile(template)?.motifs ?? []).map(motif=>({
       xMm:motif.xFraction*210,yMm:motif.topMm,widthMm:motif.widthFraction*210,heightMm:motif.heightMm,
       opacity:(motif.opacity??1)*normalizeLetterMotifOpacity(design.bgOpacity),
