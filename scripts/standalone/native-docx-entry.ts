@@ -3545,6 +3545,13 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
       if(stockOptical)frame.yMm-=.55;
     }
   }
+  if(source.cover.template==="pastell"&&project.cover.font==="times"&&coverMetrics?.blocks.beruf?.lines===1){
+    const profession=source.cover.blocks.find(b=>b.id==="beruf");
+    const frame=model.cover.blocks.find(b=>b.id==="cover.profession.frame");
+    if(profession?.kind==="text"&&frame?.kind==="paragraph-frame"&&frame.paragraphs.length===1&&
+       !["x","y","w","align","size","font","weight","tracking","lineHeight"].some(k=>hasUserStyle(profession,k as "y")))
+      frame.yMm-=.65;
+  }
   if (source.cover.template==="brief" && coverMetrics?.blocks.beruf?.lines===1) {
     const title=source.cover.blocks.find(b=>b.id==="beruf");
     const frame=model.cover.blocks.find(b=>b.id==="cover.profession.frame");
@@ -6326,6 +6333,76 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
         if(rubric)for(const p of walkBlocks(rubric.blocks))if(p.kind==="paragraph"&&!p.position&&!p.exactLineHeightPt&&!p.minimumLineHeightPt)
           p.lineHeight=Math.max(1,p.lineHeight+delta);
       };
+      // A flowing Gallery continuation with wrapped bullet rows needs
+      // the established multi-line rhythm rather than compact-list tuning.
+      const galleryWrappedLists=plainCv.template==="gallery"&&(()=>{
+        const ctx=document.createElement("canvas").getContext("2d");
+        if(!ctx)return true;
+        return [...lists.values()].flat().some(p=>{
+          if(p.runs.some(r=>/[\r\n\t]/.test(r.text)))return true;
+          let width=0;
+          for(const r of p.runs){
+            ctx.font=`${r.style.bold?"bold ":""}${r.style.sizePt}pt "${r.style.font}"`;
+            width+=ctx.measureText(r.text).width*25.4/96;
+          }
+          return width>plainCv.mainText.widthMm-3.8;
+        });
+      })();
+      if(["colorful","gallery"].includes(plainCv.template)&&source.cv.design.font==="sans"&&(compact||contact)&&!galleryWrappedLists&&
+          (plainCv.template!=="gallery"||(contactHeaderWitness?.cv?.length??1)===1)){
+        if(compact){
+          const gallery=plainCv.template==="gallery";
+          if(gallery&&title?.kind==="paragraph")title.afterMm+=.55;
+          if(gallery)lead("custom:familie",-.65);
+          for(const k of ["schule","erfahrung"]){
+            lead(k,gallery?-.55:-.6);headingPitch(k,-.14);after(k,-.45);datePitch(k,.8);
+          }
+          lead("schule",gallery?.45:0);lead("erfahrung",gallery?.15:.5);
+          lead("sprachen",gallery?.4:.7);lead("hobbys",.2);
+          lead("staerken",gallery?0:.45);lead("referenzen",gallery?-.55:-.1);
+        }else{
+          for(const k of ["schule","erfahrung"]){
+            lead(k,-.35);headingPitch(k,-.13);datePitch(k,.65);
+          }
+          lead("sprachen",.65);headingPitch("hobbys",-.1);lead("staerken",.35);
+          lead("referenzen",-.85);
+        }
+      }
+      if(plainCv.template==="cove"&&source.cv.design.font==="sans"&&(compact||contact)){
+        if(compact){
+          if(name?.kind==="paragraph")name.afterMm=Math.max(0,name.afterMm-.65);
+          lead("custom:familie",-.4);lead("schule",.6);
+          datePitch("schule",.75);datePitch("erfahrung",.8);
+          lead("erfahrung",.3);lead("sprachen",.1);
+          lead("hobbys",-1.3);
+        }else{
+          birthLead(-.55);
+          datePitch("schule",.45);datePitch("erfahrung",.45);
+          lead("sprachen",.1);lead("hobbys",-.75);lead("referenzen",-.65);
+        }
+      }
+      if(["edel","pastell","welle"].includes(plainCv.template)&&source.cv.design.font==="times"&&(compact||contact)){
+        if(compact){
+          const welle=plainCv.template==="welle";
+          if(welle)alignName(.7);
+          else if(title?.kind==="paragraph")title.lineHeight=Math.max(.85,title.lineHeight-.23);
+          if(name?.kind==="paragraph")name.afterMm+=welle?.8:1.55;
+          if(welle){
+            lead("custom:familie",-.65);
+            for(const k of ["schule","erfahrung"]){headingPitch(k,-.12);datePitch(k,.3);}
+            lead("schule",.28);lead("erfahrung",.3);
+            headingPitch("sprachen",-.12);lead("sprachen",.4);
+            headingPitch("hobbys",-.14);after("hobbys",-.2);
+            lead("staerken",.15);lead("referenzen",-.2);
+          }else{
+            lead("custom:familie",-.45);
+            datePitch("schule",.65);datePitch("erfahrung",.45);
+            lead("erfahrung",-.95);lead("sprachen",-.85);lead("hobbys",-.45);
+          }
+        }else{
+          datePitch("schule",.5);datePitch("erfahrung",.5);
+        }
+      }
       if(plainCv.template==="edge"&&source.cv.design.font==="sans"&&(compact||contact)){
         if(compact&&title?.kind==="paragraph"&&name?.kind==="paragraph"){
           title.afterMm+=1.0;name.afterMm=Math.max(0,name.afterMm-.9);
