@@ -151,6 +151,18 @@
           <span><strong>Bearbeitbares Dossier (DOCX)</strong><small data-export-note="docx"></small></span>
         </button>
       </div>
+      <details id="pdf-attachments" class="export-pdf-attachments" hidden>
+        <summary><span id="pdf-attachments-summary">PDF-Dateien anhängen (optional)</span><span aria-hidden="true">▾</span></summary>
+        <div id="pdf-attachments-controls">
+          <p>Zeugnisse und Schnupperberichte werden in der gewählten Reihenfolge hinter dein Dossier angehängt.</p>
+          <input type="file" id="pdf-attachments-input" accept="application/pdf,.pdf" multiple hidden>
+          <button type="button" id="pdf-attachments-add">+ PDF-Beilagen hinzufügen</button>
+          <ol id="pdf-attachments-list" aria-label="Reihenfolge der PDF-Beilagen"></ol>
+          <p class="pdf-attachment-privacy">Nur für diesen Download. Die Dateien bleiben auf deinem Gerät und werden nicht gespeichert.</p>
+          <div id="pdf-attachments-status" role="status" aria-live="polite" hidden></div>
+        </div>
+        <p id="pdf-attachments-other-format" hidden>Die gewählten Beilagen werden nur beim PDF-Download des Gesamtdossiers angehängt.</p>
+      </details>
       <details class="export-check">
         <summary><span id="export-check-label">Export prüfen</span><span aria-hidden="true">▾</span></summary>
         <div>
@@ -189,7 +201,7 @@
 <footer>PDF- und Word-Downloads mit Gestaltung unterstützen Modern für alle drei Dokumente und Citrus für das Motivationsschreiben.</footer>
 </main>
 <dialog id="dossier-library-dialog" aria-labelledby="dossier-library-title">
-  <header><div><h2 id="dossier-library-title">Meine Dossiers</h2><p>Deine Dossiers sind in diesem Browser gespeichert.</p></div><button type="button" class="dossier-close" id="library-close" aria-label="Meine Dossiers schliessen" title="Schliessen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button></header>
+  <header><div><h2 id="dossier-library-title">Meine Dossiers</h2><p>Deine Dossiers und Bewerbungsstatus sind in diesem Browser gespeichert.</p></div><button type="button" class="dossier-close" id="library-close" aria-label="Meine Dossiers schliessen" title="Schliessen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button></header>
   <div id="library-list" aria-live="polite"></div>
   <p id="library-status" role="status"></p>
   <footer class="dossier-library-footer"><button type="button" id="library-new" data-primary>+ Neues Dossier</button><button type="button" id="library-import">Dossier öffnen</button><button type="button" id="library-backup" aria-label="Alle Dossiers sichern" title="Alle Dossiers sichern">Alle sichern</button></footer>

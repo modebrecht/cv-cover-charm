@@ -1,0 +1,37 @@
+name: Standalone PDF Beilagen (Versuchsbranch)
+on:
+  push:
+    branches: [standalone-pdf-beilagen]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test-build:
+    if: github.ref == 'refs/heads/standalone-pdf-beilagen'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install static build and browser test dependencies
+        run: |
+          npm install --prefix "$RUNNER_TEMP/cvcc-build" --no-save --no-package-lock esbuild@0.28.2 jspdf@4.2.1 html2canvas-pro@2.6.9 pdf-lib@1.17.1 playwright@1.57.0
+          echo "NODE_PATH=$RUNNER_TEMP/cvcc-build/node_modules" >> "$GITHUB_ENV"
+          echo "ESBUILD_BIN=$RUNNER_TEMP/cvcc-build/node_modules/.bin/esbuild" >> "$GITHUB_ENV"
+          echo "PLAYWRIGHT_MODULE=$RUNNER_TEMP/cvcc-build/node_modules/playwright/index.mjs" >> "$GITHUB_ENV"
+          "$RUNNER_TEMP/cvcc-build/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Unit tests and build
+        run: |
+          node --test tests/standalone/*.test.mjs
+          node scripts/standalone/package-static.mjs "$RUNNER_TEMP/cvcc-pdf-beilagen"
+      - name: Browser PDF attachment test
+        run: |
+          python -m http.server 8000 --bind 127.0.0.1 --directory "$RUNNER_TEMP/cvcc-pdf-beilagen" &
+          sleep 2
+          node scripts/standalone/test-pdf-attachments.mjs http://127.0.0.1:8000/ "$RUNNER_TEMP/cvcc-beilagen-proof"
+          node scripts/standalone/test-application-status.mjs http://127.0.0.1:8000/ "$RUNNER_TEMP/cvcc-status-proof"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: standalone-pdf-beilagen
+          path: ${{ runner.temp }}/cvcc-pdf-beilagen

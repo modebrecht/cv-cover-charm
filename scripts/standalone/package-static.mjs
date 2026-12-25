@@ -11,7 +11,7 @@ if (existsSync(output)) throw new Error("Output must not exist: " + output);
 mkdirSync(dirname(output),{recursive:true});
 const stage = mkdtempSync(join(dirname(output),".cvcc-static-"));
 try {
-  for(const file of ["app.css","app.mjs","export-messages.mjs","home.css","home-stack.mjs","editor.css","editor-view.mjs","free-element-inspector.mjs","field-typography.mjs","project.mjs","local-dossiers.mjs","dossier-history.mjs","dossier-archive.mjs","cover-transfer.mjs","cover-pdf-meta.mjs","dossier-font.mjs","letter-attachments.mjs","cv-rubrics.mjs","template-support.mjs","document-model.mjs","document-view.mjs","authored-cover.mjs","authored-cv.mjs","citrus-cv-rails.mjs","authored-letter.mjs","letter-editor.mjs","paginate-modern-cv.mjs","paginate-modern-letter.mjs","docx.mjs","zip.mjs"])
+  for(const file of ["app.css","app.mjs","pdf-attachments.mjs","export-messages.mjs","home.css","home-stack.mjs","editor.css","editor-view.mjs","free-element-inspector.mjs","field-typography.mjs","project.mjs","local-dossiers.mjs","dossier-history.mjs","dossier-archive.mjs","cover-transfer.mjs","cover-pdf-meta.mjs","dossier-font.mjs","letter-attachments.mjs","cv-rubrics.mjs","template-support.mjs","document-model.mjs","document-view.mjs","authored-cover.mjs","authored-cv.mjs","citrus-cv-rails.mjs","authored-letter.mjs","letter-editor.mjs","paginate-modern-cv.mjs","paginate-modern-letter.mjs","docx.mjs","zip.mjs"])
     copyFileSync(join(root,"standalone",file),join(stage,file));
   const validator=spawnSync(process.execPath,[join(root,"scripts/standalone/build-dossier-validation.mjs"),join(stage,"dossier-validation.mjs")],{cwd:root,stdio:"inherit"});
   if(validator.error||validator.status!==0)throw validator.error??new Error("Failed to build shared import validator.");
@@ -40,6 +40,9 @@ try {
   const pdf=spawnSync(process.execPath,[join(root,"scripts/standalone/build-browser-pdf.mjs"),join(stage,"browser-pdf.mjs")],{cwd:root,stdio:"inherit"});
   if (pdf.error) throw pdf.error;
   if (pdf.status!==0) throw new Error("Failed to build static PDF engine.");
+  const merge=spawnSync(process.execPath,[join(root,"scripts/standalone/build-pdf-merge.mjs"),join(stage,"pdf-merge.mjs")],{cwd:root,stdio:"inherit"});
+  if (merge.error) throw merge.error;
+  if (merge.status!==0) throw new Error("Failed to build static PDF attachment engine.");
   if (existsSync(output)) throw new Error("Output already exists: " + output);
   renameSync(stage,output);
   console.log("Static beta package built: " + output);

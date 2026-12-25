@@ -6,6 +6,43 @@ const record = value => value !== null && typeof value === "object" &&
   !Array.isArray(value) && Object.getPrototypeOf(value) === Object.prototype;
 const own = (obj, key) => Object.hasOwn(obj, key);
 
+// Optional root-level metadata. It is never part of the exported documents;
+// ordinary dossier-v1 JSON and ZIP backups carry it without a format change.
+export const APPLICATION_STATUS_OPTIONS = Object.freeze([
+  Object.freeze(["draft","Entwurf"]),
+  Object.freeze(["sent","Versendet"]),
+  Object.freeze(["waiting","Warte auf Antwort"]),
+  Object.freeze(["invited","Einladung"]),
+  Object.freeze(["accepted","Zusage"]),
+  Object.freeze(["declined","Absage"]),
+]);
+export const APPLICATION_STATUS_LABEL_LIMIT=60;
+const applicationStatusLabels=new Map(APPLICATION_STATUS_OPTIONS);
+export function readApplicationStatus(project){
+  const value=project?.applicationStatus;
+  if(record(value)){
+    if(applicationStatusLabels.has(value.code))return {code:value.code,label:applicationStatusLabels.get(value.code)};
+    if(value.code==="custom"&&typeof value.label==="string"&&value.label.trim())return {code:"custom",label:value.label.trim().slice(0,APPLICATION_STATUS_LABEL_LIMIT)};
+  }
+  // A missing or unknown additive field does not invalidate older dossiers.
+  return {code:"draft",label:"Entwurf"};
+}
+export function setApplicationStatus(project,code,customLabel=""){
+  let status;
+  if(applicationStatusLabels.has(code))status={code};
+  else if(code==="custom"){
+    const label=typeof customLabel==="string"?customLabel.trim():"";
+    if(!label||label.length>APPLICATION_STATUS_LABEL_LIMIT)throw new Error("Gib einen eigenen Status mit maximal "+APPLICATION_STATUS_LABEL_LIMIT+" Zeichen ein.");
+    status={code,label};
+  }else throw new Error("Dieser Bewerbungsstatus ist nicht verfügbar.");
+  if(JSON.stringify(project.applicationStatus)===JSON.stringify(status))return project;
+  return {...project,applicationStatus:status};
+}
+export function resetApplicationStatus(project){
+  const next={...project};delete next.applicationStatus;return next;
+}
+
+
 /** Forward-compatible v1 draft. Unset styling is resolved by Main's normalizers. */
 export function createBlankModernProject(stamp = new Date()) {
   const person = () => ({

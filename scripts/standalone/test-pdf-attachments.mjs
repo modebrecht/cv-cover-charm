@@ -1,0 +1,67 @@
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import {pathToFileURL} from "node:url";
+import {resolve,join} from "node:path";
+import {mkdir,readFile} from "node:fs/promises";
+import {modernQaFixture} from "./modern-qa-fixture.mjs";
+const require=createRequire(import.meta.url);
+const {PDFDocument,StandardFonts,degrees}=require("pdf-lib");
+const [url,out]=process.argv.slice(2);
+if(!url?.endsWith("/"))throw Error("Pass static package URL.");
+await mkdir(out,{recursive:true});
+async function fixture(name,sizes,rotation=0){
+ const pdf=await PDFDocument.create(),font=await pdf.embedFont(StandardFonts.Helvetica);
+ sizes.forEach(([w,h],i)=>{const p=pdf.addPage([w,h]);if(rotation)p.setRotation(degrees(rotation));p.drawText(name+" PAGE "+(i+1),{x:24,y:h-45,size:16,font});});
+ return {name:name+".pdf",mimeType:"application/pdf",buffer:Buffer.from(await pdf.save())};
+}
+const z=await fixture("Zeugnis",[[300,400],[400,300]]),s=await fixture("Schnupperbericht",[[500,350]],90);
+const broken={name:"kaputt.pdf",mimeType:"application/pdf",buffer:Buffer.from("%PDF invalid")};
+const {chromium}=await import(process.env.PLAYWRIGHT_MODULE?pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href:"playwright");
+const browser=await chromium.launch(process.env.CHROMIUM_BIN?{executablePath:process.env.CHROMIUM_BIN}:{});
+try{
+ for(const width of [390,1280]){
+  const p=await browser.newPage({viewport:{width,height:width===390?844:950},hasTouch:width===390});
+  const errors=[],outbound=[];p.on("pageerror",e=>errors.push(e.message));p.on("request",req=>{if(!req.url().startsWith(url)&&!/^(blob|data):/.test(req.url()))outbound.push(req.url())});
+  await p.goto(url);
+  const f=modernQaFixture();await p.locator("#load").setInputFiles({name:"qa.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(f))});
+  const open=p.locator("#home-download");await open.click();
+  const dialog=p.getByRole("dialog",{name:"Dossier herunterladen"}),submit=dialog.locator("#export-submit");
+  await submit.waitFor();await p.waitForFunction(()=>!document.querySelector("#export-submit").disabled);
+  const [plain]=await Promise.all([p.waitForEvent("download"),submit.click()]);
+  const original=join(out,"plain-"+width+".pdf");await plain.saveAs(original);await dialog.waitFor({state:"hidden"});
+  const base=await PDFDocument.load(await readFile(original));assert.ok(base.getPageCount()>=3);
+  await open.click();await dialog.locator("#pdf-attachments summary").click();
+  const files=dialog.locator("#pdf-attachments-input");
+  await files.setInputFiles([z,broken,s]);
+  await p.waitForFunction(()=>document.querySelectorAll("#pdf-attachments-list li").length===2&&!document.querySelector("#pdf-attachments-add").disabled);
+  assert.match(await dialog.locator("#pdf-attachments-status").innerText(),/kaputt\.pdf.*nicht gelesen werden/);
+  assert.equal(await dialog.locator("#pdf-attachments-summary").innerText(),"2 Beilagen · 3 Seiten");
+  if(width===390)await dialog.getByRole("button",{name:"Schnupperbericht.pdf nach oben"}).click();
+  else await dialog.locator("#pdf-attachments-list li").nth(1).dragTo(dialog.locator("#pdf-attachments-list li").first());
+  assert.deepEqual(await dialog.locator(".pdf-attachment-detail strong").allTextContents(),["Schnupperbericht.pdf","Zeugnis.pdf"]);
+  await dialog.getByRole("button",{name:"Zeugnis.pdf entfernen"}).click();assert.equal(await dialog.locator("#pdf-attachments-list li").count(),1);
+  await files.setInputFiles([z]);await p.waitForFunction(()=>document.querySelectorAll("#pdf-attachments-list li").length===2&&!document.querySelector("#pdf-attachments-add").disabled);
+  assert.deepEqual(await dialog.locator(".pdf-attachment-detail strong").allTextContents(),["Schnupperbericht.pdf","Zeugnis.pdf"]);
+  await dialog.locator('[data-export-format="docx"]').click();
+  assert.equal(await dialog.locator("#pdf-attachments-other-format").isVisible(),true);
+  assert.equal(await dialog.locator("#pdf-attachments-controls").isVisible(),false);
+  await dialog.locator('[data-export-format="pdf"]').click();
+  await p.waitForFunction(()=>!document.querySelector("#export-submit").disabled);
+  assert.equal(await dialog.locator("#export-print").textContent(),"Drucken ohne Beilagen");
+  assert.equal(await submit.innerText(),"PDF mit Beilagen herunterladen");
+  await dialog.screenshot({path:join(out,"attachments-"+width+".png"),animations:"disabled"});
+  const [merged]=await Promise.all([p.waitForEvent("download",{timeout:90000}),submit.click()]);
+  const target=join(out,"merged-"+width+".pdf");await merged.saveAs(target);await dialog.waitFor({state:"hidden"});
+  const result=await PDFDocument.load(await readFile(target));
+  assert.equal(result.getPageCount(),base.getPageCount()+3);
+  assert.deepEqual(result.getPages().slice(0,base.getPageCount()).map(x=>x.getSize()),base.getPages().map(x=>x.getSize()));
+  assert.deepEqual(result.getPages().slice(-3).map(p=>[p.getWidth(),p.getHeight(),p.getRotation().angle]),[[500,350,90],[300,400,0],[400,300,0]]);
+  await open.click();assert.match(await dialog.locator("#pdf-attachments-summary").innerText(),/optional/);await dialog.locator("#export-close").click();
+  await p.locator('[data-open-part="cover"]').click();await p.locator("#editor-download").click();
+  await dialog.locator("#export-part").click();assert.equal(await dialog.locator("#pdf-attachments").isVisible(),false);
+  await dialog.locator("#export-close").click();
+  assert.deepEqual(errors,[]);assert.deepEqual(outbound,[]);
+  console.log(JSON.stringify({width,basePages:base.getPageCount(),mergedPages:result.getPageCount(),orientation:true,invalidRejected:true,reorder:true,remove:true,temporary:true,externalRequests:0}));
+  await p.close();
+ }
+}finally{await browser.close();}

@@ -17,8 +17,9 @@ import {templateSupported,standaloneClassicCv,standaloneSidebarMasonry,standalon
 import {paginateVisibleModernLetter,measureLetterColumns,measureLetterRoleFlow,measureContactHeaders,measureDossierFooters} from "./paginate-modern-letter.mjs";
 import {createModernTextDocx,DOCX_MIME} from "./docx.mjs";
 import {paginateVisibleModernCv,measureStudioCvRail,measureExplicitCvContinuation,createA4MeasureFrame,settleA4Frame,paginateModernCv,hasExplicitCvPageBreak} from "./paginate-modern-cv.mjs";
+import {connectPdfAttachments} from "./pdf-attachments.mjs";
 import {renderDocuments} from "./document-view.mjs";
-import {CV_LISTS,coverAttachments,createBlankModernProject,editCoverDetails,editCvList,parseProject,parseStoredProject,setText,serializeProject} from "./project.mjs";
+import {CV_LISTS,coverAttachments,createBlankModernProject,editCoverDetails,editCvList,parseProject,parseStoredProject,setText,serializeProject,APPLICATION_STATUS_OPTIONS,APPLICATION_STATUS_LABEL_LIMIT,resetApplicationStatus} from "./project.mjs";
 
 const storageKey = "cvcc-standalone:v1:" + new URL("./", location.href).pathname;
 const input = document.querySelector("#load");
@@ -2784,6 +2785,63 @@ function makeLibraryButton(label,action){
   const button=document.createElement("button");button.type="button";button.textContent=label;
   button.addEventListener("click",action);return button;
 }
+function drawApplicationStatus(item){
+  const row=document.createElement("div");row.className="library-application-status";
+  const label=document.createElement("label");label.className="library-status-label";label.textContent="Status";
+  const select=document.createElement("select");select.className="library-status-badge";
+  select.setAttribute("aria-label","Bewerbungsstatus: "+item.title);label.append(select);row.append(label);
+  let form=null;
+  function sync(){
+    select.replaceChildren();
+    for(const [code,text] of APPLICATION_STATUS_OPTIONS){
+      const option=document.createElement("option");option.value=code;option.textContent=text;select.append(option);
+    }
+    if(item.applicationStatus.code==="custom"){
+      const current=document.createElement("option");current.value="custom";current.textContent=item.applicationStatus.label;select.append(current);
+    }
+    const custom=document.createElement("option");custom.value="custom-edit";custom.textContent=item.applicationStatus.code==="custom"?"Eigenen Status ändern …":"Eigener Status …";select.append(custom);
+    select.value=item.applicationStatus.code;select.dataset.status=item.applicationStatus.code;
+  }
+  function closeForm(focus=false){form?.remove();form=null;sync();if(focus)select.focus({preventScroll:true});}
+  async function commit(code,customLabel=""){
+    select.disabled=true;
+    const ok=await transition(async()=>{
+      const session=activeSession?.id===item.id?activeSession:null;
+      const result=await dossierStore.changeApplicationStatus(item.id,code,customLabel,session?.revision??item.revision);
+      item.revision=result.revision;item.applicationStatus=result.applicationStatus;
+      if(session&&activeSession===session){
+        // The current editor remains untouched; subsequent saves/JSON export
+        // use the same status and new revision as the durable record.
+        session.revision=result.revision;project={...project,applicationStatus:result.stored};
+      }
+      delete libraryStatus.dataset.error;libraryStatus.textContent="Bewerbungsstatus gespeichert.";
+    });
+    select.disabled=false;
+    if(ok)closeForm(true);else sync();
+    return ok;
+  }
+  select.addEventListener("change",async()=>{
+    if(select.value!=="custom-edit"){await commit(select.value);return;}
+    closeForm();
+    form=document.createElement("div");form.className="library-custom-status";
+    const field=document.createElement("input");field.type="text";field.maxLength=APPLICATION_STATUS_LABEL_LIMIT;
+    field.placeholder="z.B. Schnuppertag vereinbart";field.value=item.applicationStatus.code==="custom"?item.applicationStatus.label:"";
+    field.setAttribute("aria-label","Eigener Bewerbungsstatus: "+item.title);field.required=true;
+    const fieldLabel=document.createElement("label");fieldLabel.textContent="Eigener Status";fieldLabel.append(field);
+    const buttons=document.createElement("div");buttons.className="library-rename-actions";
+    const cancel=makeLibraryButton("Abbrechen",()=>closeForm(true));
+    const save=makeLibraryButton("Speichern",async()=>{
+      field.value=field.value.trim();if(!field.reportValidity())return;
+      save.disabled=cancel.disabled=true;
+      const ok=await commit("custom",field.value);
+      if(!ok){save.disabled=cancel.disabled=false;field.focus({preventScroll:true});}
+    });
+    save.dataset.primary="";buttons.append(cancel,save);form.append(fieldLabel,buttons);row.append(form);
+    field.focus({preventScroll:true});
+    field.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();save.click();}else if(event.key==="Escape"){event.stopPropagation();closeForm(true);}});
+  });
+  sync();return row;
+}
 async function drawLibrary(){
   const host=document.querySelector("#library-list");
   const before=host.scrollTop;
@@ -2797,6 +2855,7 @@ async function drawLibrary(){
     const info=document.createElement("small");
     info.textContent=(current?"Aktiv · ":"")+new Date(item.updated).toLocaleString("de-CH",{dateStyle:"short",timeStyle:"short"});
     const actions=document.createElement("div");actions.className="library-actions";
+    const applicationStatus=drawApplicationStatus(item);
     const open=makeLibraryButton(current?"Weiterbearbeiten":"Öffnen",async()=>{
       if(current){libraryDialog.close();if(!editorView.matchHash())focusPart(["cover","cv","letter"].find(part=>Object.hasOwn(project,part)));return;}
       await transition(async()=>{
@@ -2811,25 +2870,25 @@ async function drawLibrary(){
     const indicator=document.createElement("span");indicator.setAttribute("aria-hidden","true");indicator.textContent="›";
     open.replaceChildren(content,indicator);
     actions.append(makeLibraryButton("Name ändern",()=>{
-      if(row.querySelector("input"))return;
+      if(row.querySelector(".library-rename"))return;
       const form=document.createElement("div");form.className="library-rename";
       const field=document.createElement("input");field.value=item.customTitle;field.placeholder=item.automaticTitle;
       field.maxLength=150;field.setAttribute("aria-label","Dossiername");
       const label=document.createElement("label");label.textContent="Dossiername";label.append(field);
       const buttons=document.createElement("div");buttons.className="library-rename-actions";
-      const cancel=makeLibraryButton("Abbrechen",()=>{form.remove();open.hidden=actions.hidden=false;open.focus({preventScroll:true});});
+      const cancel=makeLibraryButton("Abbrechen",()=>{form.remove();open.hidden=actions.hidden=applicationStatus.hidden=false;open.focus({preventScroll:true});});
       const save=makeLibraryButton("Speichern",async()=>{
         await transition(async()=>{await dossierStore.rename(item.id,field.value);await drawLibrary();});
       });save.dataset.primary="";
       buttons.append(cancel,save);form.append(label,buttons);
-      open.hidden=actions.hidden=true;row.append(form);field.focus({preventScroll:true});
+      open.hidden=actions.hidden=applicationStatus.hidden=true;row.append(form);field.focus({preventScroll:true});
       field.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();save.click();}else if(event.key==="Escape"){event.stopPropagation();cancel.click();}});
     }),makeLibraryButton("Kopie",async()=>{
       await transition(async()=>{
         const selected=await dossierStore.read(item.id);
         if(!selected)throw new Error("Dieses Dossier wurde bereits gelöscht.");
         parseProject(JSON.stringify(selected.project));
-        await createStored(selected.project,"Dossier kopiert.");
+        await createStored(resetApplicationStatus(selected.project),"Dossier kopiert.");
         await dossierStore.rename(activeId,item.title+" (Kopie)");
         await drawLibrary();
       });
@@ -2848,7 +2907,7 @@ async function drawLibrary(){
         await drawLibrary();await updateLibraryCount();
       }));
     }));
-    row.append(open,actions);host.append(row);
+    row.append(open,applicationStatus,actions);host.append(row);
   }
   host.scrollTop=before;
   await updateLibraryCount();
@@ -2903,6 +2962,7 @@ const docLabels=partLabels;
 const busy=()=>pdfBusy||nativeBusy;
 const exportItems=document.querySelector("#export-check-items"),draftNotice=document.querySelector("#export-advisory-text");
 let exportGeneration=0,exportChecks=new Map();
+const pdfAttachments=connectPdfAttachments(exportDialog.querySelector("#pdf-attachments"),()=>syncExportDialog());
 function invalidateExportChecks(){
   exportGeneration++;exportChecks.clear();
 }
@@ -3020,7 +3080,7 @@ function optionStatus(format){
   if(c?.state==="pending")return "Layout wird geprüft…";
   if(c?.state==="ready"){
     if(format!=="pdf")return c.warnings?.length?"Bereit · Gestaltung kann abweichen":"Bearbeitbare Word-Datei vorbereitet";
-    const n=Object.values(c.counts).reduce((a,b)=>a+b,0);return "Bereit · "+n+" "+(n===1?"Seite":"Seiten");
+    const n=Object.values(c.counts).reduce((a,b)=>a+b,0),extra=exportScope==="dossier"?pdfAttachments.state().pages:0;return "Bereit · "+(n+extra)+" "+(n+extra===1?"Seite":"Seiten")+(extra?" inkl. Beilagen":"");
   }
   return "Bei Auswahl prüfen";
 }
@@ -3037,6 +3097,7 @@ function renderExportCheck(){
   }else add("pending","Vollständigkeit wird geprüft.");
   if(exportScope==="dossier"||exportScope==="cv")for(const message of cvLayoutWarnings)add("advisory",message);
   const layout=currentLayoutIssue(exportScope);if(layout)add("blocked",layout);
+  if(exportScope==="dossier"&&exportFormat==="pdf"){const state=pdfAttachments.state();if(state.count)add("ready",state.count+(state.count===1?" PDF-Beilage":" PDF-Beilagen")+" · "+state.pages+(state.pages===1?" Seite wird":" Seiten werden")+" angehängt.");}
   for(const [format,label] of [["pdf","PDF"],["docx","Word (DOCX)"]]){
     if(!contentAllows(exportScope))continue;
     if(!technicalReady(format,exportScope)){add("blocked",label+": Diese Vorlage ist für dieses Format nicht verfügbar.");continue;}
@@ -3080,10 +3141,13 @@ function syncExportDialog() {
   if(focusedOption?.disabled)(exportOptions.find(option=>!option.disabled)??exportClose).focus({preventScroll:true});
   draftNotice.hidden=!isDraftScope(exportScope)||!contentAllows(exportScope);
   draftNotice.textContent="Entwurf: Angaben fehlen noch. Fehlende Angaben verhindern den Download nicht.";
-  exportSubmit.disabled=busy()||!canSubmit(exportFormat);
-  exportSubmit.textContent=labels[exportFormat][(exportFormat==="pdf"?pdfBusy:nativeBusy)?1:0];
+  const attachmentState=pdfAttachments.state(),includeAttachments=exportFormat==="pdf"&&exportScope==="dossier"&&canExport("pdf");
+  pdfAttachments.sync({available:includeAttachments,include:includeAttachments,busy:busy()});
+  exportSubmit.disabled=busy()||!canSubmit(exportFormat)||(includeAttachments&&attachmentState.loading);
+  exportSubmit.textContent=includeAttachments&&attachmentState.count&&!pdfBusy?"PDF mit Beilagen herunterladen":labels[exportFormat][(exportFormat==="pdf"?pdfBusy:nativeBusy)?1:0];
   exportClose.disabled=busy();
   exportPrint.disabled=busy()||!canSubmit("pdf");
+  exportPrint.textContent=exportScope==="dossier"&&attachmentState.count?"Drucken ohne Beilagen":"Drucken";
   exportSaveDraft.disabled=busy()||!project;
   renderExportCheck();
 }
@@ -3101,6 +3165,7 @@ function openExport(trigger) {
   exportDialog.querySelector(".export-check").open=isDraftScope(exportScope)||!contentAllows(exportScope);
   exportError.hidden=true;
   exportError.textContent="";
+  pdfAttachments.reset();
   exportDialog.showModal();
   syncExportDialog();prepareExportChecks();
 }
@@ -3134,7 +3199,7 @@ exportDialog.querySelector(".export-formats").addEventListener("keydown",event=>
 });
 exportClose.addEventListener("click",()=>{ if (!busy()) exportDialog.close(); });
 exportDialog.addEventListener("cancel",event=>{ if (busy()) event.preventDefault(); });
-exportDialog.addEventListener("close",()=>{invalidateExportChecks();exportTrigger.focus({preventScroll:true});});
+exportDialog.addEventListener("close",()=>{pdfAttachments.reset();invalidateExportChecks();exportTrigger.focus({preventScroll:true});});
 let backdropPress=false;
 exportDialog.addEventListener("pointerdown",event=>{ backdropPress=event.target===exportDialog; });
 exportDialog.addEventListener("click",event=>{
@@ -3157,6 +3222,8 @@ async function runExport(format,fromDialog,scope="dossier") {
   const selected=project;
   const revision=loadRevision;
   const pdf=format==="pdf";
+  const append=fromDialog&&pdf&&scope==="dossier"?pdfAttachments.selection():[];
+  if(fromDialog&&pdf&&scope==="dossier"&&pdfAttachments.state().loading)return;
   if (pdf) pdfBusy=true;
   else nativeBusy=true;
   browserPdf.disabled=nativeDocx.disabled=true;
@@ -3175,11 +3242,15 @@ async function runExport(format,fromDialog,scope="dossier") {
       const {renderBrowserPdf}=await import("./browser-pdf.mjs");
       if(selected!==project||revision!==loadRevision)return;
       blob=await renderBrowserPdf(preview,part,dossierPdfMeta(selected,part));
+      if(append.length&&selected===project&&revision===loadRevision){
+        try{blob=await pdfAttachments.append(blob,append);}
+        catch(error){throw Object.assign(Error(error.message),{userFacing:true});}
+      }
     }else blob=check.blob;
     if (selected!==project||revision!==loadRevision) return;
     const modern=selected.cover?.template==="modern"&&selected.letter?.design?.template==="modern"&&selected.cv?.design?.template==="modern";
     saveDownload(blob,(part?docLabels[part].toLowerCase():modern?"cvcc-modern-dossier-beta":"cvcc-dossier-beta")+"."+format);
-    announce(pdf?"PDF erstellt. Text ist durchsuchbar und markierbar."
+    announce(pdf?(append.length?"PDF mit "+append.length+(append.length===1?" Beilage":" Beilagen")+" erstellt.":"PDF erstellt. Text ist durchsuchbar und markierbar.")
       :"Word-Datei erstellt. Bitte prüfe die Darstellung vor dem Versenden.");
     success=true;
   } catch (error) {

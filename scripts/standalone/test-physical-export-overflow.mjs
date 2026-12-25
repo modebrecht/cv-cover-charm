@@ -14,7 +14,7 @@ try{
  await p.waitForFunction(()=>!document.querySelector("#native-docx").disabled);
  await p.locator("#home-download").click();
  const dialog=p.locator("#export-dialog");
- if(!await dialog.locator("details").evaluate(e=>e.open))await dialog.locator("summary").click();
+ if(!await dialog.locator(".export-check").evaluate(e=>e.open))await dialog.locator(".export-check summary").click();
  await dialog.locator('#export-check-items [data-severity="blocked"]').filter({hasText:/ausserhalb|abgeschnitten|passt nicht/}).first().waitFor();
  assert.equal(await dialog.locator("#export-submit").isDisabled(),true);
  assert.equal(await dialog.locator("#export-print").isDisabled(),true);

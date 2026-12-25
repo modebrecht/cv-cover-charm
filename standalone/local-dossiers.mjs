@@ -1,7 +1,7 @@
 import {updateDocumentHistory,historyDisplayEntries} from "./dossier-history.mjs";
 /* Browser-only dossier repository. The public v1 model is unchanged. Only
  * internal records omit embedded portraits; binary data lives in photos. */
-import {parseProject,parseStoredProject,serializeProject} from "./project.mjs";
+import {parseProject,parseStoredProject,serializeProject,readApplicationStatus,setApplicationStatus} from "./project.mjs";
 const request=req=>new Promise((resolve,reject)=>{
   req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
 });
@@ -155,7 +155,7 @@ export async function openDossierStore(storageKey) {
         const automatic=titleFor(model);
         const custom=title==="Unbenanntes Dossier"?"":title||"";
         const fallback=sourceName&&!/^(?:cvcc[-_ ]?dossier(?:[-_ ].*)?|unbenanntes dossier)$/i.test(sourceName)?sourceName:"Dossier "+ranks.get(id);
-        return {id,revision,title:custom||automatic||fallback,customTitle:custom,automaticTitle:automatic||fallback,updated};
+        return {id,revision,title:custom||automatic||fallback,customTitle:custom,automaticTitle:automatic||fallback,updated,applicationStatus:readApplicationStatus(model)};
       });
   }
   async function read(id){
@@ -218,6 +218,22 @@ export async function openDossierStore(storageKey) {
     await done;
     return selected;
   }
+  async function changeApplicationStatus(id,code,label,expectedRevision){
+    const tx=db.transaction("dossiers","readwrite"),done=finished(tx),store=tx.objectStore("dossiers");
+    try{
+      const old=await request(store.get(id));
+      if(!old)throw new Error("Dieses Dossier wurde bereits gelöscht.");
+      // Use the same revision guard as document editing. A stale tab cannot
+      // silently undo the status or any document changes in another tab.
+      if(old.revision!==expectedRevision)throw new Error("Das Dossier wurde geändert. Öffne die Übersicht erneut.");
+      const model=setApplicationStatus(old.model,code,label);
+      if(model===old.model){await done;return {revision:old.revision,applicationStatus:readApplicationStatus(old.model),stored:old.model.applicationStatus};}
+      const revision=old.revision+1;
+      // Status edits leave document history, photos and list order unchanged.
+      store.put({...old,revision,model});
+      await done;return {revision,applicationStatus:readApplicationStatus(model),stored:model.applicationStatus};
+    }catch(error){try{tx.abort();}catch{}await done.catch(()=>{});throw error;}
+  }
   async function rename(id,title){
     const tx=db.transaction("dossiers","readwrite"),done=finished(tx),store=tx.objectStore("dossiers");
     const old=await request(store.get(id));
@@ -241,5 +257,5 @@ export async function openDossierStore(storageKey) {
     return record?.history?.[part]?.find(entry=>entry.id===version)?.state??null;
   }
   const isMigrated=()=>request(db.transaction("meta","readonly").objectStore("meta").get("migrated"));
-  return {migrate,isMigrated,readActive,list,read,save,saveBatch,select,rename,remove,listHistory,readHistory,close:()=>db.close()};
+  return {migrate,isMigrated,readActive,list,read,save,saveBatch,select,rename,changeApplicationStatus,remove,listHistory,readHistory,close:()=>db.close()};
 }

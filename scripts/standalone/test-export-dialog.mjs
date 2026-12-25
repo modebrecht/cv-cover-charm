@@ -54,7 +54,7 @@ try {
     await dialog.waitFor({state:"hidden"});
     await open.click();
     await page.evaluate(()=>window.print=()=>document.body.dataset.printRequested="yes");
-    await dialog.locator("summary").click();
+    await dialog.locator(".export-check summary").click();
     await dialog.getByRole("button",{name:"Drucken",exact:true}).click();
     await dialog.waitFor({state:"hidden"});
     assert.equal(await page.locator("body").getAttribute("data-print-requested"),"yes");

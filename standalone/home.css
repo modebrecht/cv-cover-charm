@@ -232,3 +232,51 @@ dialog button.dossier-close:disabled {opacity:.6;cursor:not-allowed}
 #export-check-items{padding-left:1.1rem;margin:0 0 .5rem;display:grid;gap:.3rem}
 #export-check-items [data-severity="blocked"]{color:var(--home-fg);font-weight:600}
 #export-advisory-text{display:block;border:1px solid var(--color-border);padding:.65rem;margin-top:.7rem;border-radius:.5rem;font-size:.8rem;color:var(--home-fg)}
+
+
+/* Optional PDF attachments stay inside the existing download dialog. */
+#pdf-attachments { border:1px solid var(--color-border); border-radius:.5rem; background:var(--color-background); font-size:.8rem; }
+#pdf-attachments[hidden],#pdf-attachments [hidden] {display:none}
+#pdf-attachments summary {display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.7rem .75rem;font-weight:600;cursor:pointer;list-style:none}
+#pdf-attachments summary::-webkit-details-marker {display:none}
+#pdf-attachments[open] summary {border-bottom:1px solid var(--color-border)}
+#pdf-attachments-controls,#pdf-attachments-other-format {padding:.7rem .75rem}
+#pdf-attachments p {margin:0 0 .5rem;line-height:1.4}
+#pdf-attachments #pdf-attachments-add {width:100%;min-height:2.5rem;padding:.4rem .5rem;border:1px solid var(--color-border);border-radius:.45rem;color:var(--home-fg);background:var(--color-background);font-size:.8rem}
+#pdf-attachments-list {margin:.55rem 0;padding:0;list-style:none;display:grid;gap:.4rem}
+#pdf-attachments-list li {display:flex;align-items:center;gap:.4rem;padding:.4rem;border:1px solid var(--color-border);border-radius:.4rem}
+#pdf-attachments-list li[draggable=true] {cursor:grab}
+#pdf-attachments-list li.pdf-attachment-drop {outline:2px solid var(--home-fg)}
+.pdf-attachment-detail {flex:1;min-width:0}
+.pdf-attachment-detail strong {display:block;overflow-wrap:anywhere;font-weight:550}
+.pdf-attachment-detail small,.pdf-attachment-privacy {display:block;color:var(--home-muted-fg);font-size:.74rem}
+.pdf-attachment-actions {display:flex;gap:.2rem;flex:none}
+#pdf-attachments .pdf-attachment-actions button {margin:0;padding:0;width:2.2rem;height:2.2rem;min-width:2.2rem;background:var(--color-background);color:var(--home-fg);border:1px solid var(--color-border);border-radius:.4rem;font-size:1rem}
+#pdf-attachments .pdf-attachment-actions button:disabled {opacity:.36}
+#pdf-attachments-status {border:1px solid var(--color-border);border-radius:.35rem;padding:.5rem;overflow-wrap:anywhere;color:var(--home-fg)}
+#pdf-attachments-status p {margin:0}
+#pdf-attachments-status p+p {margin-top:.4rem}
+
+
+
+/* Bewerbungsübersicht: compact, accessible status badge in each dossier row. */
+.library-application-status {display:grid;gap:.45rem;min-width:0}
+.library-status-label {display:flex;align-items:center;gap:.5rem;min-width:0;font-size:.75rem;color:var(--home-muted-fg)}
+.library-status-badge {appearance:auto;max-width:100%;min-width:0;min-height:2.1rem;box-sizing:border-box;padding:.25rem .5rem;border:1px solid color-mix(in srgb,var(--home-muted-fg) 28%,transparent);border-radius:.55rem;background:var(--color-background);color:var(--home-fg);font:inherit;font-weight:650;cursor:pointer}
+.library-status-badge[data-status="sent"] {background:#e0eeff;color:#174b91;border-color:#b4d2fb}
+.library-status-badge[data-status="waiting"] {background:#fff1cc;color:#754a00;border-color:#efd28a}
+.library-status-badge[data-status="invited"] {background:#eee5fc;color:#653591;border-color:#d9c2f5}
+.library-status-badge[data-status="accepted"] {background:#dcf7e8;color:#17613d;border-color:#a5dec0}
+.library-status-badge[data-status="declined"] {background:#fce3e3;color:#94262d;border-color:#efb3b7}
+.library-status-badge[data-status="custom"] {background:#edf0f3;color:#374151;border-color:#cbd4dd}
+:root[data-home-theme="dark"] .library-status-badge[data-status="sent"] {background:#203b60;color:#cbe2ff;border-color:#456a97}
+:root[data-home-theme="dark"] .library-status-badge[data-status="waiting"] {background:#4d390e;color:#ffdfa0;border-color:#806026}
+:root[data-home-theme="dark"] .library-status-badge[data-status="invited"] {background:#45315c;color:#e7d5ff;border-color:#70528d}
+:root[data-home-theme="dark"] .library-status-badge[data-status="accepted"] {background:#204b37;color:#c3f3d9;border-color:#3e775b}
+:root[data-home-theme="dark"] .library-status-badge[data-status="declined"] {background:#5d2b30;color:#ffd1d3;border-color:#8c4a50}
+:root[data-home-theme="dark"] .library-status-badge[data-status="custom"] {background:#374151;color:#e2e8f0;border-color:#65758a}
+.library-status-badge option {background:var(--color-background);color:var(--home-fg)}
+.library-status-badge:focus-visible {outline:2px solid var(--home-muted-fg);outline-offset:2px}
+.library-custom-status {display:grid;gap:.5rem}
+.library-custom-status label {display:grid;gap:.35rem;font-size:.8rem;color:var(--home-muted-fg)}
+.library-custom-status input {width:100%;min-width:0;box-sizing:border-box;margin:0;padding:.5rem .6rem;border:1px solid var(--color-border);border-radius:.5rem;background:var(--color-background);color:var(--home-fg);font:inherit;font-size:.9rem}
