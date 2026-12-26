@@ -35,10 +35,38 @@ jobs:
           <title>CV Cover Charm</title>
           <h1>CV Cover Charm</h1>
           <p><a href="./standalone/">Standalone öffnen</a></p>
+          <p><a href="./standalone-dev/">Standalone Dev (Testversion) öffnen</a></p>
           <p><a href="https://github.com/modebrecht/cv-cover-charm">Originalprojekt und Dokumentation auf GitHub</a></p>
           </html>
           HTML
           printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/cvcc-pages/standalone/build-commit.txt"
+      # GitHub Pages replaces the entire site on each deployment. Build both
+      # variants into separate paths in the same artifact; do not overwrite
+      # the release app or share its browser-storage namespace.
+      - name: Checkout verified Standalone Dev revision
+        uses: actions/checkout@v4
+        with:
+          ref: ec9bfba3effcdf659833ae032232bfa37f042d98
+          path: preview-source
+          persist-credentials: false
+      - name: Build and test Standalone Dev
+        working-directory: preview-source
+        run: |
+          npm install --prefix "$RUNNER_TEMP/cvcc-preview-build" --no-save --no-package-lock esbuild@0.28.2 jspdf@4.2.1 html2canvas-pro@2.6.9 pdf-lib@1.17.1 pdfjs-dist@6.2.108 playwright@1.57.0
+          export NODE_PATH="$RUNNER_TEMP/cvcc-preview-build/node_modules"
+          export ESBUILD_BIN="$NODE_PATH/.bin/esbuild"
+          export PLAYWRIGHT_MODULE="$NODE_PATH/playwright/index.mjs"
+          node --test tests/standalone/*.test.mjs
+          node scripts/standalone/package-static.mjs "$RUNNER_TEMP/cvcc-pages/standalone-dev"
+          git rev-parse HEAD > "$RUNNER_TEMP/cvcc-pages/standalone-dev/build-commit.txt"
+          "$NODE_PATH/.bin/playwright" install --with-deps chromium
+          python -m http.server 8000 --bind 127.0.0.1 --directory "$RUNNER_TEMP/cvcc-pages" &
+          server=$!
+          trap 'kill "$server"' EXIT
+          sleep 2
+          node scripts/standalone/test-attachment-concurrent-choice.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-choice"
+          node scripts/standalone/test-library-premium.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-library"
+          node scripts/standalone/test-pdf-attachments.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-attachments"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
