@@ -4,6 +4,15 @@ const prefix="sha256:",validHash=value=>typeof value==="string"&&/^[0-9a-f]{64}$
 const isHashKey=value=>typeof value==="string"&&value.startsWith(prefix)&&validHash(value.slice(prefix.length));
 const fingerprintKey=row=>validHash(row?.fingerprint)?prefix+row.fingerprint:null;
 export const isAttachmentExcluded=(row,excluded)=>excluded.has(row.id)||(fingerprintKey(row)!==null&&excluded.has(fingerprintKey(row)));
+// A single checkbox is a single intent. Do not overwrite unrelated choices
+// from another open tab whose list has not yet refreshed.
+export function reviseOneAttachmentExclusion(previous,row,selected){
+  const next=new Set(previous),hash=fingerprintKey(row);
+  next.delete(row.id);
+  if(hash)next.delete(hash);
+  if(!selected)next.add(hash??row.id);
+  return [...next];
+}
 export function reviseAttachmentExclusions(previous,rows,selected){
   // References to absent original bytes must survive restoring the dossier
   // before the attachment backup. Old unmatched local IDs cannot be portable.

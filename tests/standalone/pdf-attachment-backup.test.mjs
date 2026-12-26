@@ -36,3 +36,15 @@ test("portable filenames avoid Windows devices, separators, trailing dots and ov
  assert.ok(new TextEncoder().encode(name).length<=244);
  assert.equal(name,"😀".repeat(60)+".pdf");
 });
+
+test("ambiguous duplicate archive paths and inconsistent local PDF headers are rejected",async()=>{
+ const dup=writeZipEntries([{name:"A.pdf",bytes:a},{name:"A.pdf",bytes:b}]);
+ await assert.rejects(readAttachmentBackup(asFile(dup)),/beschädigt/);
+ const cases=writeZipEntries([{name:"A.pdf",bytes:a},{name:"a.pdf",bytes:b}]);
+ assert.deepEqual((await readAttachmentBackup(asFile(cases))).map(f=>f.name),["A.pdf","a.pdf"]);
+ const zip=writeZipEntries([{name:"A.pdf",bytes:a}]);
+ const badName=zip.slice();badName[30]=66;
+ await assert.rejects(readAttachmentBackup(asFile(badName)),/beschädigt/);
+ const badSize=zip.slice();new DataView(badSize.buffer).setUint32(18,2,true);
+ await assert.rejects(readAttachmentBackup(asFile(badSize)),/beschädigt/);
+});

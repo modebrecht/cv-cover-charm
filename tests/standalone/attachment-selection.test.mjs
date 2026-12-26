@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {isAttachmentExcluded,reviseAttachmentExclusions,portableAttachmentExclusions,readPortableAttachmentExclusions,withPortableAttachmentExclusions} from "../../standalone/attachment-selection.mjs";
+import {isAttachmentExcluded,reviseOneAttachmentExclusion,reviseAttachmentExclusions,portableAttachmentExclusions,readPortableAttachmentExclusions,withPortableAttachmentExclusions} from "../../standalone/attachment-selection.mjs";
 const a="a".repeat(64),b="b".repeat(64),c="c".repeat(64);
 const r1={id:"local-a",name:"Zeugnis.pdf",fingerprint:a},r2={id:"local-b",name:"Zeugnis.pdf",fingerprint:b},r3={id:"local-c",fingerprint:c};
 test("legacy local IDs migrate to content fingerprints, not filenames",()=>{
@@ -46,4 +46,12 @@ test("HTTP fallback hashes match standard SHA-256 including block boundaries and
  // Subarray offsets are deliberately not zero.
  const bytes=new Uint8Array([1,2,3,4,5]).subarray(1,4);
  assert.equal(sha256Fallback(bytes),createHash("sha256").update(bytes).digest("hex"));
+});
+
+test("single checkbox preserves concurrent choices and legacy as well as absent references",()=>{
+ const previous=new Set([r1.id,"sha256:"+c]);
+ const refs=reviseOneAttachmentExclusion(previous,r2,false);
+ assert.deepEqual(refs,[r1.id,"sha256:"+c,"sha256:"+b]);
+ assert.deepEqual(reviseOneAttachmentExclusion(new Set(refs),r1,true),["sha256:"+c,"sha256:"+b]);
+ assert.equal(isAttachmentExcluded(r2,new Set(refs)),true);
 });

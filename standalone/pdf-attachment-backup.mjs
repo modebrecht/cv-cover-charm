@@ -50,20 +50,27 @@ export async function readAttachmentBackup(file){
   if(end<0||u16(end+4)||u16(end+6)||u16(end+8)!==u16(end+10))throw invalid();
   const count=u16(end+10),dir=u32(end+16),dirSize=u32(end+12);
   if(count>1000||dir+dirSize!==end)throw invalid();
-  let cursor=dir,total=0;const files=[];
+  let cursor=dir,total=0;const files=[],seenPaths=new Set(),ranges=[];
   for(let i=0;i<count;i++){
     if(cursor+46>end||u32(cursor)!==0x02014b50)throw invalid();
     const flags=u16(cursor+8),method=u16(cursor+10),crc=u32(cursor+16),packed=u32(cursor+20),size=u32(cursor+24);
-    const nameLen=u16(cursor+28),extra=u16(cursor+30),comment=u16(cursor+32),local=u32(cursor+42),next=cursor+46+nameLen+extra+comment;
+    const nameLen=u16(cursor+28),extra=u16(cursor+30),comment=u16(cursor+32),disk=u16(cursor+34),local=u32(cursor+42),next=cursor+46+nameLen+extra+comment;
     if(next>end)throw invalid();
     let path;try{path=decoder.decode(bytes.subarray(cursor+46,cursor+46+nameLen)).replaceAll("\\","/");}catch{throw invalid();}
     cursor=next;
     const name=path.split("/").at(-1);
     if(!/\.pdf$/i.test(name)||path.startsWith("__MACOSX/"))continue;
     if(path.startsWith("/")||/^[A-Za-z]:/.test(path)||path.split("/").some(part=>part===".."||part==="."))throw invalid();
-    if(flags&1||![0,8].includes(method)||local+30>dir||u32(local)!==0x04034b50||u16(local+8)!==method)throw invalid();
-    const start=local+30+u16(local+26)+u16(local+28);
-    if(start+packed>dir)throw invalid();
+    const pathKey=path;
+    if(seenPaths.has(pathKey))throw invalid();seenPaths.add(pathKey);
+    if(disk||flags&1||![0,8].includes(method)||local+30>dir||u32(local)!==0x04034b50||u16(local+6)!==flags||u16(local+8)!==method)throw invalid();
+    const localNameLength=u16(local+26),start=local+30+localNameLength+u16(local+28);
+    if(start+packed>dir||ranges.some(([a,b])=>local<b&&start+packed>a))throw invalid();
+    let localPath;try{localPath=decoder.decode(bytes.subarray(local+30,local+30+localNameLength)).replaceAll("\\","/");}catch{throw invalid();}
+    if(localPath!==path)throw invalid();
+    // With a data descriptor (bit 3), CRC and lengths are in the central directory.
+    if(!(flags&8)&&(u32(local+14)!==crc||u32(local+18)!==packed||u32(local+22)!==size))throw invalid();
+    ranges.push([local,start+packed]);
     total+=size;if(total>MAX_BYTES||files.length>=MAX_FILES)throw oversized();
     files.push({name:safePdfName(name),method,crc,size,packed:bytes.subarray(start,start+packed)});
   }

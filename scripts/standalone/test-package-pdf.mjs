@@ -14,7 +14,15 @@ try{
 const p=await b.newPage({viewport:{width:390,height:844}});
 const requests=[],errs=[];
 p.on('request',r=>requests.push(r.url()));p.on('pageerror',e=>errs.push(e.message));
-p.on('console',m=>{if(['error','warning'].includes(m.type())) errs.push(m.text())});
+p.on('console',m=>{
+  // Chromium may emit a readback performance advisory when html2canvas
+  // rasterizes a long document. Keep it visible, but distinguish it from
+  // actual application warnings or errors; all output assertions still run.
+  if(m.type()==='warning' && m.text().startsWith('Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true.')){
+    console.log('Chromium performance advisory: '+m.text());return;
+  }
+  if(['error','warning'].includes(m.type())) errs.push(m.text());
+});
 await p.goto(origin);
 const button=p.locator('#browser-pdf');
 assert.equal(await button.count(),1);
