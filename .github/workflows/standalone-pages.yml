@@ -46,7 +46,7 @@ jobs:
       - name: Checkout verified Standalone Dev revision
         uses: actions/checkout@v4
         with:
-          ref: 2e53e916facac743890041b616411b7f62bed5de
+          ref: 567793f7bbf7770c1d2892eb8cbe42dd7841e0b0
           path: preview-source
           persist-credentials: false
       - name: Build and test Standalone Dev
