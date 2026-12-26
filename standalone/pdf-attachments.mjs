@@ -323,6 +323,8 @@ export function connectPdfAttachments(root,onChange,storageKey,saveDownload){
   }
   manage.addEventListener("click",()=>openManager(manage,true));
   libraryTrigger.addEventListener("click",()=>openManager(libraryTrigger,false));
+  const homeTrigger=document.querySelector("#home-attachments");
+  homeTrigger.addEventListener("click",()=>openManager(homeTrigger,false));
   managerClose.addEventListener("click",closeManager);
   manager.addEventListener("cancel",event=>{if(loading||busy)event.preventDefault();});
   manager.addEventListener("close",()=>{

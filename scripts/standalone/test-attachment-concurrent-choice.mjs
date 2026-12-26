@@ -15,7 +15,7 @@ const files=await Promise.all(["A","B","C","D"].map(fixture));
 const {chromium}=await import(pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href);
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_BIN});
 const dialog=p=>p.locator("#export-dialog"),manager=p=>p.locator("#pdf-attachment-manager-dialog");
-async function open(p){await p.locator("#home-download").click();await dialog(p).waitFor();await p.waitForFunction(()=>!document.querySelector("#pdf-attachments-manage").disabled);}
+async function open(p){await p.locator("#home-download").click();await p.locator('[data-export-format="pdf-with-attachments"]').click();await dialog(p).waitFor();await p.waitForFunction(()=>!document.querySelector("#pdf-attachments-manage").disabled);}
 async function manage(p){if(!await dialog(p).locator("#pdf-attachments").evaluate(e=>e.open))await dialog(p).locator("#pdf-attachments summary").click();await dialog(p).locator("#pdf-attachments-manage").click();await manager(p).waitFor();await p.waitForFunction(()=>!document.querySelector("#pdf-attachments-add").disabled);}
 async function add(p,entries,n){await manager(p).locator("#pdf-attachments-input").setInputFiles(entries);await p.waitForFunction(n=>document.querySelectorAll("#pdf-attachments-list li").length===n&&!document.querySelector("#pdf-attachments-add").disabled,n);}
 async function closeManager(p){await manager(p).locator("#pdf-attachment-manager-close").click();await manager(p).waitFor({state:"hidden"});await dialog(p).locator("#pdf-attachments-list").waitFor();}

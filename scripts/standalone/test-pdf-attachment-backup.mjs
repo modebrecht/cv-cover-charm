@@ -55,7 +55,7 @@ try{
  assert.match(await qm.locator("#pdf-attachments-status").innerText(),/kaputt.zip.*beschädigt/);
  assert.deepEqual(await qm.locator(".pdf-attachment-file strong").allTextContents(),["Bericht.pdf","Zeugnis.pdf","Zeugnis.pdf"]);
  await qm.getByRole("button",{name:"Beilagenhinweise schliessen"}).click();await close(q,qm,ql);
- await q.locator("#home-download").click();const dialog=q.locator("#export-dialog");
+ await q.locator("#home-download").click();await q.locator('[data-export-format="pdf-with-attachments"]').click();const dialog=q.locator("#export-dialog");
  await q.waitForFunction(()=>document.querySelectorAll("#pdf-attachments-list input:checked").length===3);
  assert.equal(await dialog.locator("#pdf-attachments-summary").innerText(),"3 von 3 Beilagen · 4 Seiten");
  await dialog.getByRole("button",{name:"Alle abwählen",exact:true}).click();
@@ -66,7 +66,7 @@ try{
  await q.screenshot({path:join(out,"backup-selection.png")});
  const dl=q.waitForEvent("download",{timeout:90000});await dialog.locator("#export-submit").click();await(await dl).saveAs(join(out,"restored-dossier.pdf"));
  const merged=await PDFDocument.load(await readFile(join(out,"restored-dossier.pdf")));assert.equal(merged.getPageCount(),7);
- await dialog.waitFor({state:"hidden"});await q.locator("#home-download").click();
+ await dialog.waitFor({state:"hidden"});await q.locator("#home-download").click();await q.locator('[data-export-format="pdf-with-attachments"]').click();
  await q.waitForFunction(()=>document.querySelectorAll("#pdf-attachments-list input:checked").length===3);
  const secondTab=await q.context().newPage();await secondTab.goto(url);
  await secondTab.waitForFunction(()=>!document.querySelector("#home-library").disabled);

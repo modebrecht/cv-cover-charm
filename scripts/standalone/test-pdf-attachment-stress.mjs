@@ -28,7 +28,7 @@ try{
  const open=p.locator("#home-download"),dialog=p.locator("#export-dialog"),submit=dialog.locator("#export-submit"),manager=p.locator("#pdf-attachment-manager-dialog"),status=manager.locator("#pdf-attachments-status"),input=manager.locator("#pdf-attachments-input");
  const manage=async()=>{await dialog.locator("#pdf-attachments-manage").click();await manager.waitFor();await p.waitForFunction(()=>!document.querySelector("#pdf-attachments-add").disabled);};
  const closeManager=async()=>{await manager.locator("#pdf-attachment-manager-close").click();await manager.waitFor({state:"hidden"});};
- await open.click();await dialog.locator("#pdf-attachments summary").click();
+ await open.click();await p.locator('[data-export-format="pdf-with-attachments"]').click();if(!await dialog.locator("#pdf-attachments").evaluate(e=>e.open))await dialog.locator("#pdf-attachments summary").click();
  await manage();const start=Date.now();await input.setInputFiles([scan,encrypted,broken,xfa,unrendered]);
  await p.waitForFunction(()=>!document.querySelector("#pdf-attachments-add").disabled&&document.querySelectorAll("#pdf-attachments-list li").length===2,{},{timeout:120000});
  const importMs=Date.now()-start;
@@ -49,7 +49,7 @@ try{
  assert.equal(combined.getPageCount(),15);
  assert.deepEqual(combined.getPages().slice(-12).map(p=>[p.getWidth(),p.getHeight(),p.getRotation().angle]),orig.getPages().map(p=>[p.getWidth(),p.getHeight(),p.getRotation().angle]));
  // Duplicate copies under a different filename are not appended twice.
- await p.reload();await open.click();await p.waitForFunction(()=>document.querySelectorAll("#pdf-attachments-list li").length===2&&!document.querySelector("#pdf-attachments-manage").disabled);
+ await p.reload();await open.click();await p.locator('[data-export-format="pdf-with-attachments"]').click();await p.waitForFunction(()=>document.querySelectorAll("#pdf-attachments-list li").length===2&&!document.querySelector("#pdf-attachments-manage").disabled);
  await manage();await input.setInputFiles([{...scan,name:"Scan-Kopie.pdf"}]);await p.waitForFunction(()=>!document.querySelector("#pdf-attachments-add").disabled&&document.querySelectorAll("#pdf-attachments-list li").length===2);
  assert.match(await status.innerText(),/bereits in deiner Sammlung/);await manager.getByRole("button",{name:"Beilagenhinweise schliessen"}).click();await closeManager();
  assert.equal(await dialog.locator("#pdf-attachments-summary").innerText(),"1 von 2 Beilagen · 12 Seiten");
@@ -70,8 +70,8 @@ try{
  });
  await q.goto(url);
  await q.locator("#load").setInputFiles({name:"qa.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(modernQaFixture()))});
- await q.locator("#home-download").click();
- const qd=q.locator("#export-dialog");await qd.locator("#pdf-attachments summary").click();
+ await q.locator("#home-download").click();await q.locator('[data-export-format="pdf-with-attachments"]').click();
+ const qd=q.locator("#export-dialog");if(!await qd.locator("#pdf-attachments").evaluate(e=>e.open))await qd.locator("#pdf-attachments summary").click();
  const qm=q.locator("#pdf-attachment-manager-dialog");await qd.locator("#pdf-attachments-manage").click();await qm.waitFor();await q.waitForFunction(()=>!document.querySelector("#pdf-attachments-add").disabled);
  await qm.locator("#pdf-attachments-input").setInputFiles([unrendered]);
  await q.waitForFunction(()=>document.querySelectorAll("#pdf-attachments-list li").length===1&&!document.querySelector("#pdf-attachments-add").disabled);
@@ -80,7 +80,7 @@ try{
  await(await tempDownload).saveAs(join(out,"session-only.pdf"));
  await qd.waitFor({state:"hidden"});
  assert.equal((await PDFDocument.load(await readFile(join(out,"session-only.pdf")))).getPageCount(),4);
- await q.reload();await q.locator("#home-download").click();await q.waitForFunction(()=>!document.querySelector("#pdf-attachments-manage").disabled);
+ await q.reload();await q.locator("#home-download").click();await q.locator('[data-export-format="pdf-with-attachments"]').click();await q.waitForFunction(()=>!document.querySelector("#pdf-attachments-manage").disabled);
  assert.equal(await qd.locator("#pdf-attachments-list li").count(),0);
  await qd.locator("#export-close").click();await q.close();
  assert.deepEqual(errors,[]);assert.deepEqual(outbound,[]);

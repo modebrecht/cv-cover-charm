@@ -585,3 +585,24 @@
 #documents .cv-column-toggle-buttons button {min-height:1.9rem;padding:.3rem .45rem;margin:0;border:0;border-radius:0;font-size:.6875rem;color:var(--home-muted-fg);background:var(--color-background)}
 #documents .cv-column-toggle-buttons button[aria-pressed="true"] {background:var(--home-primary);color:var(--home-primary-ink)}
 #documents .cv-column-toggle-buttons button[aria-pressed="false"]:hover {background:var(--color-accent)}
+
+/* Consistent square toolbar actions at every responsive breakpoint. */
+@media screen {
+  .editor-bar .editor-toolbar :is(#editor-download,#editor-menu,#home-theme),
+  .editor-bar #editor-history > summary,
+  .editor-bar > #editor-form-toggle {
+    display:grid;place-items:center;box-sizing:border-box;flex:none;width:2.75rem;height:2.75rem;
+    min-width:2.75rem;min-height:2.75rem;padding:0;border-radius:.5rem
+  }
+  .editor-bar .editor-toolbar :is(#editor-download,#editor-menu,#home-theme) svg,
+  .editor-bar #editor-history > summary svg,
+  .editor-bar > #editor-form-toggle svg {width:1.25rem;height:1.25rem}
+  .editor-bar #editor-history .history-title,.editor-bar #editor-history .history-chevron,
+  .editor-bar #editor-download span {display:none}
+  .editor-bar > #editor-home {height:2.75rem;box-sizing:border-box}
+  .editor-bar .editor-zoom select {height:2.75rem;box-sizing:border-box}
+  body[data-editor-active] .editor-menu-open #standalone-actions {top:calc(2.75rem + 1rem + 1px + .25rem)}
+  @media (min-width:640px) {
+    body[data-editor-active] .editor-menu-open #standalone-actions {top:calc(2.75rem + 1.25rem + 1px + .25rem)}
+  }
+}

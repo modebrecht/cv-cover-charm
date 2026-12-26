@@ -35,7 +35,7 @@ try{
       var shaBefore=await readHash();
    }
    await manager.locator("#pdf-attachment-manager-close").click();await manager.waitFor({state:"hidden"});await library.locator("#library-close").click();
-   await p.locator("#home-download").click();await p.waitForFunction(()=>document.querySelectorAll("#pdf-attachments-list input:checked").length===2);
+   await p.locator("#home-download").click();await p.locator('[data-export-format="pdf-with-attachments"]').click();await p.waitForFunction(()=>document.querySelectorAll("#pdf-attachments-list input:checked").length===2);
    assert.equal(await dialog.locator(".pdf-attachment-actions").count(),0);
    await dialog.getByRole("checkbox",{name:"SCAN_001.pdf anhängen",exact:true}).uncheck();
    await dialog.locator("#pdf-attachments-manage").click();await manager.waitFor();await p.waitForFunction(()=>!document.querySelector("#pdf-attachments-add").disabled);
@@ -74,14 +74,14 @@ try{
    await dialog.locator("#export-submit").click();const path=join(out,"renamed-"+width+(temporary?"-temp":"")+".pdf");await(await download).saveAs(path);await dialog.waitFor({state:"hidden"});
    assert.equal((await PDFDocument.load(await readFile(path))).getPageCount(),4);
    if(!temporary){
-     await p.reload();await p.locator("#home-download").click();await p.waitForFunction(()=>document.querySelectorAll("#pdf-attachments-list li").length===2);
+     await p.reload();await p.locator("#home-download").click();await p.locator('[data-export-format="pdf-with-attachments"]').click();await p.waitForFunction(()=>document.querySelectorAll("#pdf-attachments-list li").length===2);
      assert.equal(await first.locator("strong").textContent(),"Schnupperbericht – Informatik.pdf");assert.equal(await first.getAttribute("data-attachment-id"),id);
      await dialog.locator("#export-close").click();
-     const next=structuredClone(project);next.cover.data.lehrbetrieb="Firma B";await p.locator("#load").setInputFiles(pageFile("next.json",next));await p.locator("#home-download").click();
+     const next=structuredClone(project);next.cover.data.lehrbetrieb="Firma B";await p.locator("#load").setInputFiles(pageFile("next.json",next));await p.locator("#home-download").click();await p.locator('[data-export-format="pdf-with-attachments"]').click();
      await p.waitForFunction(()=>document.querySelectorAll("#pdf-attachments-list li").length===2);
      assert.equal(await first.locator("strong").textContent(),"Schnupperbericht – Informatik.pdf");
    }else{
-     await p.locator("#home-download").click();await p.waitForFunction(()=>document.querySelectorAll("#pdf-attachments-list li").length===2);
+     await p.locator("#home-download").click();await p.locator('[data-export-format="pdf-with-attachments"]').click();await p.waitForFunction(()=>document.querySelectorAll("#pdf-attachments-list li").length===2);
      assert.equal(await first.locator("strong").textContent(),"Schnupperbericht – Informatik.pdf");
    }
    const overflow=await dialog.evaluate(d=>[...d.querySelectorAll("#pdf-attachments-list,.pdf-attachment-actions,.pdf-attachment-detail")].some(e=>e.scrollWidth>e.clientWidth+2));

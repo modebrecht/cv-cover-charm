@@ -470,3 +470,26 @@ dialog button.dossier-close:disabled {opacity:.6;cursor:not-allowed}
 #pdf-preview-zoom[aria-pressed="true"]{background:var(--color-accent)}
 #pdf-preview-stage[data-zoomed]{justify-items:start}
 #pdf-preview-stage[data-zoomed] canvas{max-width:none}
+
+/* Three explicit download choices; compact enough for a phone, equally sized on desktop. */
+.export-formats button[hidden] {display:none}
+.export-formats button {min-height:4.5rem}
+.export-formats [data-export-note] {font-size:.7rem;margin-top:.15rem}
+@media (min-width:640px) {
+  .export-formats:has([data-export-format="pdf-with-attachments"]:not([hidden])) {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .export-formats:has([data-export-format="pdf-with-attachments"]:not([hidden])) button {flex-direction:column;align-items:flex-start;gap:.3rem}
+}
+
+/* Home's three icon actions share precisely the same hit area and glyph size. */
+.home-bar .home-bar-inner > :is(#home-attachments,#home-download,#home-theme) {
+  box-sizing:border-box;display:grid;place-items:center;flex:0 0 2.75rem;
+  width:2.75rem;height:2.75rem;padding:0;border:1px solid var(--color-border);border-radius:.5rem
+}
+.home-bar #home-attachments {background:var(--color-background);color:var(--home-fg)}
+.home-bar #home-attachments:hover {background:var(--color-accent)}
+.home-bar .home-bar-inner > :is(#home-attachments,#home-download,#home-theme) svg {width:1.25rem;height:1.25rem}
+.home-bar #home-download span {display:none}
+@media (width<370px) {
+  .home-bar-inner {gap:.25rem;padding-inline:.5rem}
+  .home-bar .home-open {gap:.35rem;padding-inline:.45rem;min-width:0;white-space:nowrap}
+}

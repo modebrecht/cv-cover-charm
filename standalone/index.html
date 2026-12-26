@@ -18,6 +18,9 @@
     <h1 class="home-sr-only">Bewerbungsdossier</h1>
     <button type="button" id="home-open" class="home-open"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v2"/><path d="M4 17l3-7h14l-2 7a2 2 0 0 1-2 2H4"/></svg>Dossier öffnen</button>
     <input type="file" id="load" accept=".json,.zip,application/json,application/zip" multiple hidden>
+    <button type="button" id="home-attachments" aria-label="Beilagen verwalten" title="Beilagen verwalten">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 11.5-9.2 9.2a5.5 5.5 0 0 1-7.8-7.8l10.5-10.5a3.5 3.5 0 0 1 5 5L9 17.9a1.5 1.5 0 0 1-2.1-2.1l9.2-9.2"/></svg>
+    </button>
     <button type="button" id="home-download" class="home-download" aria-label="Gesamtdossier herunterladen" title="Gesamtdossier herunterladen" disabled>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg><span>Download</span>
     </button>
@@ -64,8 +67,8 @@
   <summary aria-label="Verlauf" title="Verlauf"><span data-editor-menu-label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 1 2.5 6.25M3 4v8h8M12 7v5l3 2"/></svg><span class="history-title">Verlauf</span></span><svg class="history-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
   <div id="history-entries" aria-live="polite"></div>
 </details>
-    <button type="button" id="editor-download" aria-label="Dossier herunterladen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg><span>Download</span></button>
-    <button type="button" id="editor-menu" aria-label="Menü" aria-expanded="false" aria-controls="standalone-actions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <button type="button" id="editor-download" aria-label="Dossier herunterladen" title="Dossier herunterladen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg><span>Download</span></button>
+    <button type="button" id="editor-menu" aria-label="Menü" title="Menü" aria-expanded="false" aria-controls="standalone-actions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   </div>
 </header>
 <div id="editor-notice" hidden></div>
@@ -139,7 +142,16 @@
             <rect x="4" y="24" width="32" height="14" rx="4" fill="currentColor"/>
             <text x="20" y="33.3" text-anchor="middle" fill="var(--home-primary-ink)" font-size="8.5" font-weight="700" letter-spacing=".3">PDF</text>
           </svg>
-          <span><strong>Fertiges Dossier (PDF)</strong><small data-export-note="pdf"></small></span>
+          <span><strong>PDF</strong><small>Ohne Beilagen</small><small data-export-note="pdf"></small></span>
+        </button>
+        <button type="button" role="radio" aria-checked="false" data-export-format="pdf-with-attachments">
+          <svg viewBox="0 0 40 48" aria-hidden="true" focusable="false">
+            <path d="M7 3.5h18l8 8V43a1.5 1.5 0 0 1-1.5 1.5h-24A1.5 1.5 0 0 1 6 43V5A1.5 1.5 0 0 1 7.5 3.5Z" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M14 14h12m-6-6v12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M25 3.8V12h8" fill="none" stroke="currentColor" stroke-width="1.6"/>
+            <rect x="4" y="24" width="32" height="14" rx="4" fill="currentColor"/>
+            <text x="20" y="33.3" text-anchor="middle" fill="var(--home-primary-ink)" font-size="8.5" font-weight="700" letter-spacing=".3">PDF</text>
+          </svg>
+          <span><strong>PDF mit Beilagen</strong><small>Für deine Bewerbung</small><small data-export-note="pdf-with-attachments"></small></span>
         </button>
         <button type="button" role="radio" aria-checked="false" data-export-format="docx">
           <svg viewBox="0 0 40 48" aria-hidden="true" focusable="false">
@@ -148,7 +160,7 @@
             <rect x="4" y="24" width="32" height="14" rx="4" fill="currentColor"/>
             <text x="20" y="33.3" text-anchor="middle" fill="var(--home-primary-ink)" font-size="7.2" font-weight="700" letter-spacing=".3">Word</text>
           </svg>
-          <span><strong>Bearbeitbares Dossier (DOCX)</strong><small data-export-note="docx"></small></span>
+          <span><strong>Word (DOCX)</strong><small>Bearbeitbar, ohne Beilagen</small><small data-export-note="docx"></small></span>
         </button>
       </div>
       <details id="pdf-attachments" class="export-pdf-attachments" hidden>
@@ -164,7 +176,7 @@
           <ol id="pdf-attachments-list" aria-label="Reihenfolge der PDF-Beilagen"></ol>
           <p class="pdf-attachment-privacy">Einmal hinzufügen, in allen Dossiers dieses Browsers verwenden.</p>
         </div>
-        <p id="pdf-attachments-other-format" hidden>Die gewählten Beilagen werden nur beim PDF-Download des Gesamtdossiers angehängt.</p>
+        <p id="pdf-attachments-other-format" hidden>Beilagen werden nur bei «PDF mit Beilagen» angehängt.</p>
       </details>
       <details class="export-check">
         <summary><span id="export-check-label">Export prüfen</span><span aria-hidden="true">▾</span></summary>

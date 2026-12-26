@@ -46,8 +46,8 @@ try{
   await p.screenshot({path:join(out,"premium-library-dark-"+width+".png")});
   await library.locator("#library-close").click();
   const d=p.locator("#export-dialog");
-  await p.locator("#home-download").click();
-  await d.locator("#pdf-attachments summary").click();
+  await p.locator("#home-download").click();await p.locator('[data-export-format="pdf-with-attachments"]').click();
+  if(!await d.locator("#pdf-attachments").evaluate(e=>e.open))await d.locator("#pdf-attachments summary").click();
   const manager=p.locator("#pdf-attachment-manager-dialog");await d.locator("#pdf-attachments-manage").click();await manager.waitFor();await p.waitForFunction(()=>!document.querySelector("#pdf-attachments-add").disabled);
   const secondPdf=await PDFDocument.create();secondPdf.addPage();secondPdf.addPage();
   await manager.locator("#pdf-attachments-input").setInputFiles([{name:"Schnupperbericht.pdf",mimeType:"application/pdf",buffer:bytes},{name:"Semesterzeugnis_mit_einem_besonders_langen_Dateinamen.pdf",mimeType:"application/pdf",buffer:Buffer.from(await secondPdf.save())}]);
@@ -62,7 +62,7 @@ try{
   assert.equal(await d.locator("#export-submit").evaluate(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===e;}),true);
   await p.screenshot({path:join(out,"premium-attachments-dark-"+width+".png")});
   await d.locator("#export-close").click();await p.locator("#home-theme").click();
-  await p.locator("#home-download").click();
+  await p.locator("#home-download").click();await p.locator('[data-export-format="pdf-with-attachments"]').click();
   await p.waitForFunction(()=>document.querySelectorAll("#pdf-attachments-list input:checked").length===2&&!document.querySelector("#pdf-attachments-manage").disabled);
   await checkLayout(d);
   assert.equal(await d.locator("#export-submit").evaluate(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===e;}),true);

@@ -3005,7 +3005,10 @@ const exportPrint=exportDialog.querySelector("#export-print");
 const exportError=exportDialog.querySelector("#export-error");
 const exportCheck=exportDialog.querySelector("#export-check-label");
 const labels={pdf:["PDF herunterladen","PDF wird erstellt…"],docx:["DOCX herunterladen","DOCX wird erstellt…"]};
-let exportFormat="pdf",exportScope="dossier",editorExportPart;
+let exportFormat="pdf",exportChoice="pdf",exportScope="dossier",editorExportPart;
+const formatForChoice=choice=>choice==="pdf-with-attachments"?"pdf":choice;
+const wantsAttachments=()=>exportScope==="dossier"&&exportChoice==="pdf-with-attachments";
+function selectExportChoice(choice){exportChoice=choice;exportFormat=formatForChoice(choice);if(wantsAttachments())exportDialog.querySelector("#pdf-attachments").open=true;}
 const scopePanel=exportDialog.querySelector("#export-scope");
 const scopePart=exportDialog.querySelector("#export-part"),scopeAll=exportDialog.querySelector("#export-all");
 const exportSaveDraft=exportDialog.querySelector("#export-save-draft");
@@ -3124,14 +3127,15 @@ function checked(scope,format){return checkFor(scope,format)?.state==="ready";}
 function canSubmit(format,scope=exportScope){
   return canExport(format,scope)&&checked(scope,format);
 }
-function optionStatus(format){
+function optionStatus(choice){
+  const format=formatForChoice(choice);
   if(!canExport(format))return basicExportIssue(exportScope)||"Diese Vorlage ist für dieses Format nicht verfügbar.";
   const c=checkFor(exportScope,format);
   if(c?.state==="blocked")return c.message;
   if(c?.state==="pending")return "Layout wird geprüft…";
   if(c?.state==="ready"){
     if(format!=="pdf")return c.warnings?.length?"Bereit · Gestaltung kann abweichen":"Bearbeitbare Word-Datei vorbereitet";
-    const n=Object.values(c.counts).reduce((a,b)=>a+b,0),extra=exportScope==="dossier"?pdfAttachments.state().pages:0;return "Bereit · "+(n+extra)+" "+(n+extra===1?"Seite":"Seiten")+(extra?" inkl. Beilagen":"");
+    const n=Object.values(c.counts).reduce((a,b)=>a+b,0),extra=choice==="pdf-with-attachments"?pdfAttachments.state().pages:0;return choice==="pdf-with-attachments"&&pdfAttachments.state().loading?"Beilagen werden geladen…": "Bereit · "+(n+extra)+" "+(n+extra===1?"Seite":"Seiten")+(extra?" inkl. Beilagen":choice==="pdf-with-attachments"?" · Keine Beilagen ausgewählt":"");
   }
   return "Bei Auswahl prüfen";
 }
@@ -3148,7 +3152,7 @@ function renderExportCheck(){
   }else add("pending","Vollständigkeit wird geprüft.");
   if(exportScope==="dossier"||exportScope==="cv")for(const message of cvLayoutWarnings)add("advisory",message);
   const layout=currentLayoutIssue(exportScope);if(layout)add("blocked",layout);
-  if(exportScope==="dossier"&&exportFormat==="pdf"){const state=pdfAttachments.state();if(state.count)add("ready",state.count+(state.count===1?" PDF-Beilage":" PDF-Beilagen")+" · "+state.pages+(state.pages===1?" Seite wird":" Seiten werden")+" angehängt.");}
+  if(wantsAttachments()){const state=pdfAttachments.state();if(state.count)add("ready",state.count+(state.count===1?" PDF-Beilage":" PDF-Beilagen")+" · "+state.pages+(state.pages===1?" Seite wird":" Seiten werden")+" angehängt.");}
   for(const [format,label] of [["pdf","PDF"],["docx","Word (DOCX)"]]){
     if(!contentAllows(exportScope))continue;
     if(!technicalReady(format,exportScope)){add("blocked",label+": Diese Vorlage ist für dieses Format nicht verfügbar.");continue;}
@@ -3176,15 +3180,13 @@ function syncExportDialog() {
   scopeAll.setAttribute("aria-pressed",String(exportScope==="dossier"));
   const focusedOption=exportOptions.find(option=>document.activeElement===option);
   exportOptions.forEach(option=>{
-    const format=option.dataset.exportFormat;
-    option.querySelector("strong").textContent=exportScope==="dossier"
-      ?format==="pdf"?(isDraftScope(exportScope)?"Dossier-Entwurf (PDF)":"Fertiges Dossier (PDF)"):(isDraftScope(exportScope)?"Dossier-Entwurf (DOCX)":"Bearbeitbares Dossier (DOCX)")
-      :format==="pdf"?(isDraftScope(exportScope)?"PDF-Entwurf":"PDF-Dokument"):(isDraftScope(exportScope)?"Word-Entwurf (DOCX)":"Word-Dokument (DOCX)");
-    option.disabled=busy()||!canExport(format)||checkFor(exportScope,format)?.state==="blocked";
-    option.setAttribute("aria-checked",String(format===exportFormat));
-    option.tabIndex=format===exportFormat&&!option.disabled?0:-1;
+    const choice=option.dataset.exportFormat,format=formatForChoice(choice);
+    option.hidden=choice==="pdf-with-attachments"&&exportScope!=="dossier";
+    option.disabled=option.hidden||busy()||!canExport(format)||checkFor(exportScope,format)?.state==="blocked";
+    option.setAttribute("aria-checked",String(choice===exportChoice));
+    option.tabIndex=choice===exportChoice&&!option.disabled?0:-1;
     option.querySelector("[data-export-note]").textContent=
-      (format==="pdf"?pdfBusy:nativeBusy)?"Wird erstellt…":optionStatus(format);
+      (format==="pdf"?pdfBusy:nativeBusy)?"Wird erstellt…":optionStatus(choice);
   });
   if(!exportOptions.some(option=>option.tabIndex===0)){
     const first=exportOptions.find(option=>!option.disabled);if(first)first.tabIndex=0;
@@ -3192,8 +3194,8 @@ function syncExportDialog() {
   if(focusedOption?.disabled)(exportOptions.find(option=>!option.disabled)??exportClose).focus({preventScroll:true});
   draftNotice.hidden=!isDraftScope(exportScope)||!contentAllows(exportScope);
   draftNotice.textContent="Entwurf: Angaben fehlen noch. Fehlende Angaben verhindern den Download nicht.";
-  const attachmentState=pdfAttachments.state(),includeAttachments=exportFormat==="pdf"&&exportScope==="dossier"&&canExport("pdf");
-  pdfAttachments.sync({available:exportScope==="dossier"&&technicalReady("pdf","dossier"),include:includeAttachments,busy:busy()});
+  const attachmentState=pdfAttachments.state(),includeAttachments=wantsAttachments()&&canExport("pdf");
+  pdfAttachments.sync({available:includeAttachments,include:includeAttachments,busy:busy()});
   exportSubmit.disabled=busy()||!canSubmit(exportFormat)||(includeAttachments&&attachmentState.loading);
   exportSubmit.textContent=includeAttachments&&attachmentState.count&&!pdfBusy?"PDF mit Beilagen herunterladen":labels[exportFormat][(exportFormat==="pdf"?pdfBusy:nativeBusy)?1:0];
   exportClose.disabled=busy();
@@ -3212,7 +3214,7 @@ function openExport(trigger) {
   // Keep the existing full-dossier default for a complete project. For an
   // imported single document, open directly on that document instead.
   exportScope=editorExportPart&&!dossierReadiness?.complete?editorExportPart:contentAllows("dossier")?"dossier":editorExportPart??Object.keys(docLabels).find(k=>contentAllows(k))??"dossier";
-  exportFormat=canExport("pdf")||!canExport("docx")?"pdf":"docx";
+  selectExportChoice(canExport("pdf")||!canExport("docx")?"pdf":"docx");
   exportDialog.querySelector(".export-check").open=isDraftScope(exportScope)||!contentAllows(exportScope);
   exportError.hidden=true;
   exportError.textContent="";
@@ -3225,7 +3227,7 @@ homeDownload.addEventListener("click",()=>openExport(homeDownload));
 function changeExportScope(scope){
   if(busy())return;
   if(!scope)return;
-  exportScope=scope;exportFormat=canExport("pdf")||!canExport("docx")?"pdf":"docx";
+  exportScope=scope;selectExportChoice(canExport("pdf")||!canExport("docx")?"pdf":"docx");
   exportDialog.querySelector(".export-check").open=isDraftScope(exportScope)||!contentAllows(exportScope);
   exportError.hidden=true;exportError.textContent="";syncExportDialog();prepareExportChecks();
 }
@@ -3233,7 +3235,7 @@ scopePart.addEventListener("click",()=>changeExportScope(editorExportPart));
 scopeAll.addEventListener("click",()=>changeExportScope("dossier"));
 exportSaveDraft.addEventListener("click",()=>{if(!busy()&&project){saveProjectJson();exportDialog.close();}});
 for (const option of exportOptions) option.addEventListener("click",()=>{
-  exportFormat=option.dataset.exportFormat;
+  selectExportChoice(option.dataset.exportFormat);
   syncExportDialog();prepareExportChecks();
 });
 exportDialog.querySelector(".export-formats").addEventListener("keydown",event=>{
@@ -3245,7 +3247,7 @@ exportDialog.querySelector(".export-formats").addEventListener("keydown",event=>
   const direction=/Down|Right/.test(event.key)?1:-1;
   const next=event.key==="Home"?available[0]:event.key==="End"?available.at(-1)
     :available[(index+direction+available.length)%available.length];
-  exportFormat=next.dataset.exportFormat;
+  selectExportChoice(next.dataset.exportFormat);
   syncExportDialog();prepareExportChecks();
   next.focus({preventScroll:true});
 });
@@ -3265,17 +3267,17 @@ async function printChecked(scope){
   requestPrint(scope==="dossier"?undefined:scope);
 }
 exportPrint.addEventListener("click",()=>{if(!exportPrint.disabled)void printChecked(exportScope);});
-exportSubmit.addEventListener("click",()=>void runExport(exportFormat,true,exportScope));
+exportSubmit.addEventListener("click",()=>void runExport(exportFormat,true,exportScope,wantsAttachments()));
 browserPdf.addEventListener("click",()=>void runExport("pdf",false,"dossier"));
 nativeDocx.addEventListener("click",()=>void runExport("docx",false,"dossier"));
-async function runExport(format,fromDialog,scope="dossier") {
+async function runExport(format,fromDialog,scope="dossier",includeAttachments=false) {
   if (busy()||!canExport(format,scope)||(fromDialog&&!canSubmit(format,scope))) return;
   const part=scope==="dossier"?undefined:scope;
   const selected=project;
   const revision=loadRevision;
   const pdf=format==="pdf";
-  const append=fromDialog&&pdf&&scope==="dossier"?pdfAttachments.selection():[];
-  if(fromDialog&&pdf&&scope==="dossier"&&pdfAttachments.state().loading)return;
+  const append=includeAttachments?pdfAttachments.selection():[];
+  if(includeAttachments&&pdfAttachments.state().loading)return;
   if (pdf) pdfBusy=true;
   else nativeBusy=true;
   browserPdf.disabled=nativeDocx.disabled=true;
@@ -3286,7 +3288,7 @@ async function runExport(format,fromDialog,scope="dossier") {
   syncExportDialog();
   let success=false;
   try {
-    if(fromDialog&&pdf&&scope==="dossier"){
+    if(includeAttachments){
       try{if(!await pdfAttachments.verifySelection(append))return;}
       catch(error){throw Object.assign(error,{userFacing:true});}
     }

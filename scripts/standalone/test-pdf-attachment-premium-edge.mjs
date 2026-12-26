@@ -16,7 +16,7 @@ try{
  await p.waitForFunction(()=>document.querySelector("#load").files.length===0&&!document.querySelector("#native-docx").disabled);
  const d=p.locator("#export-dialog"),m=p.locator("#pdf-attachment-manager-dialog");
  async function waitManager(page,n){await page.waitForFunction(n=>document.querySelectorAll("#pdf-attachments-list li").length===n&&!document.querySelector("#pdf-attachments-add").disabled,n);}
- async function open(){await p.locator("#home-download").click();await d.waitFor();await p.waitForFunction(()=>!document.querySelector("#pdf-attachments-manage").disabled);}
+ async function open(){await p.locator("#home-download").click();await p.locator('[data-export-format="pdf-with-attachments"]').click();await d.waitFor();await p.waitForFunction(()=>!document.querySelector("#pdf-attachments-manage").disabled);}
  async function manager(){if(!await d.locator("#pdf-attachments").evaluate(e=>e.open))await d.locator("#pdf-attachments summary").click();await d.locator("#pdf-attachments-manage").click();await m.waitFor();await p.waitForFunction(()=>!document.querySelector("#pdf-attachments-add").disabled);}
  async function closeManager(){await m.locator("#pdf-attachment-manager-close").click();await m.waitFor({state:"hidden"});await d.locator("#pdf-attachments-list").waitFor();}
  async function add(files,n){await m.locator("#pdf-attachments-input").setInputFiles(files);await waitManager(p,n);}

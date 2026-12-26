@@ -19,7 +19,7 @@ try{
   p.on("pageerror",error=>errors.push(error.message));context.on("request",r=>{requests.push(r.url());if(!r.url().startsWith(url)&&!/^(blob|data):/.test(r.url()))external.push(r.url());});
   await p.goto(url);await p.locator("#load").setInputFiles({name:"dossier.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(modernQaFixture()))});
   await p.waitForFunction(()=>!document.querySelector("#native-docx").disabled&&document.querySelector("#load").files.length===0);
-  await p.locator("#home-download").click();const exportDialog=p.locator("#export-dialog");
+  await p.locator("#home-download").click();await p.locator('[data-export-format="pdf-with-attachments"]').click();const exportDialog=p.locator("#export-dialog");
   await p.waitForFunction(()=>!document.querySelector("#pdf-attachments-manage").disabled);
   if(!await exportDialog.locator("#pdf-attachments").evaluate(e=>e.open))await exportDialog.locator("#pdf-attachments summary").click();
   await exportDialog.locator("#pdf-attachments-manage").click();const m=p.locator("#pdf-attachment-manager-dialog");await m.waitFor();

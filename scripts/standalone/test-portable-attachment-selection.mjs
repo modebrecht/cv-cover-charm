@@ -18,7 +18,7 @@ const waitReady=p=>p.waitForFunction(()=>document.body.dataset.dossierSaveState=
 const save=async(p,control,path)=>{const [dl]=await Promise.all([p.waitForEvent("download",{timeout:90000}),control.click()]);await dl.saveAs(path);return dl.suggestedFilename();};
 async function home(p){if(await p.locator("#editor-home").isVisible())await p.locator("#editor-home").click();}
 async function openLibrary(p){await home(p);await p.locator("#home-library").click();await library(p).waitFor();}
-async function openExport(p){await home(p);await p.locator("#home-download").click();await dialog(p).waitFor();await p.waitForFunction(()=>!document.querySelector("#pdf-attachments-manage").disabled);}
+async function openExport(p){await home(p);await p.locator("#home-download").click();await p.locator('[data-export-format="pdf-with-attachments"]').click();await dialog(p).waitFor();await p.waitForFunction(()=>!document.querySelector("#pdf-attachments-manage").disabled);}
 async function openManager(p,fromExport=false){
  if(fromExport){
   if(!await dialog(p).locator("#pdf-attachments").evaluate(e=>e.open))await dialog(p).locator("#pdf-attachments summary").click();

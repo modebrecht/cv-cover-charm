@@ -36,6 +36,7 @@ jobs:
           node scripts/standalone/test-pdf-attachments.mjs http://127.0.0.1:8000/ "$RUNNER_TEMP/cvcc-beilagen-proof"
           node scripts/standalone/test-application-status.mjs http://127.0.0.1:8000/ "$RUNNER_TEMP/cvcc-status-proof"
           node scripts/standalone/test-library-premium.mjs http://127.0.0.1:8000/ "$RUNNER_TEMP/cvcc-library-premium"
+          node scripts/standalone/test-toolbar-actions.mjs http://127.0.0.1:8000/ "$RUNNER_TEMP/cvcc-toolbar-proof"
       - uses: actions/upload-artifact@v4
         with:
           name: standalone-pdf-beilagen

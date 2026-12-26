@@ -35,7 +35,7 @@ try{
  await originalRow.locator(".library-open").click();await l.waitFor({state:"hidden"});
  await p.locator("#editor-home").click();
  const d=p.locator("#export-dialog"),m=p.locator("#pdf-attachment-manager-dialog");
- await p.locator("#home-download").click();await p.waitForFunction(()=>!document.querySelector("#pdf-attachments-manage").disabled);
+ await p.locator("#home-download").click();await p.locator('[data-export-format="pdf-with-attachments"]').click();await p.waitForFunction(()=>!document.querySelector("#pdf-attachments-manage").disabled);
  if(!await d.locator("#pdf-attachments").evaluate(e=>e.open))await d.locator("#pdf-attachments summary").click();
  await d.locator("#pdf-attachments-manage").click();await p.waitForFunction(()=>!document.querySelector("#pdf-attachments-add").disabled);
  await m.locator("#pdf-attachments-input").setInputFiles([a,b]);await p.waitForFunction(()=>document.querySelectorAll("#pdf-attachments-list li").length===2&&!document.querySelector("#pdf-attachments-add").disabled);
@@ -49,7 +49,7 @@ try{
  assert.ok(copied&&copied.id!==original.id);assert.equal(copied.applicationStatus.code,"draft");
  const zip=join(out,"custom.zip");await save(p,l.locator("#library-backup"),zip);
  await l.locator("#library-close").click();
- await p.locator("#home-download").click();await p.waitForFunction(()=>document.querySelectorAll("#export-dialog #pdf-attachments-list input:checked").length===1);
+ await p.locator("#home-download").click();await p.locator('[data-export-format="pdf-with-attachments"]').click();await p.waitForFunction(()=>document.querySelectorAll("#export-dialog #pdf-attachments-list input:checked").length===1);
  assert.equal(await d.getByRole("checkbox",{name:"Bericht.pdf anhängen"}).isChecked(),false);
  const final=join(out,"copy.pdf"),filename=await save(p,d.locator("#export-submit"),final);
  assert.equal(filename,"Bewerbungsdossier – Mira Müller – Firma A.pdf");
