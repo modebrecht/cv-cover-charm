@@ -16,7 +16,7 @@ jobs:
           node-version: '22'
       - name: Install static build and browser test dependencies
         run: |
-          npm install --prefix "$RUNNER_TEMP/cvcc-build" --no-save --no-package-lock esbuild@0.28.2 jspdf@4.2.1 html2canvas-pro@2.6.9 pdf-lib@1.17.1 playwright@1.57.0
+          npm install --prefix "$RUNNER_TEMP/cvcc-build" --no-save --no-package-lock esbuild@0.28.2 jspdf@4.2.1 html2canvas-pro@2.6.9 pdf-lib@1.17.1 pdfjs-dist@6.2.108 playwright@1.57.0
           echo "NODE_PATH=$RUNNER_TEMP/cvcc-build/node_modules" >> "$GITHUB_ENV"
           echo "ESBUILD_BIN=$RUNNER_TEMP/cvcc-build/node_modules/.bin/esbuild" >> "$GITHUB_ENV"
           echo "PLAYWRIGHT_MODULE=$RUNNER_TEMP/cvcc-build/node_modules/playwright/index.mjs" >> "$GITHUB_ENV"
@@ -29,6 +29,7 @@ jobs:
         run: |
           python -m http.server 8000 --bind 127.0.0.1 --directory "$RUNNER_TEMP/cvcc-pdf-beilagen" &
           sleep 2
+          node scripts/standalone/test-pdf-attachment-preview.mjs http://127.0.0.1:8000/ "$RUNNER_TEMP/cvcc-preview-proof"
           node scripts/standalone/test-pdf-attachments.mjs http://127.0.0.1:8000/ "$RUNNER_TEMP/cvcc-beilagen-proof"
           node scripts/standalone/test-application-status.mjs http://127.0.0.1:8000/ "$RUNNER_TEMP/cvcc-status-proof"
           node scripts/standalone/test-library-premium.mjs http://127.0.0.1:8000/ "$RUNNER_TEMP/cvcc-library-premium"

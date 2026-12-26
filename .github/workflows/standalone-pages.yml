@@ -21,7 +21,7 @@ jobs:
           node-version: '22'
       - name: Install tested static build dependencies
         run: |
-          npm install --prefix "$RUNNER_TEMP/cvcc-build" --no-save --no-package-lock esbuild@0.28.2 jspdf@4.2.1 html2canvas-pro@2.6.9 pdf-lib@1.17.1
+          npm install --prefix "$RUNNER_TEMP/cvcc-build" --no-save --no-package-lock esbuild@0.28.2 jspdf@4.2.1 html2canvas-pro@2.6.9 pdf-lib@1.17.1 pdfjs-dist@6.2.108
           echo "NODE_PATH=$RUNNER_TEMP/cvcc-build/node_modules" >> "$GITHUB_ENV"
           echo "ESBUILD_BIN=$RUNNER_TEMP/cvcc-build/node_modules/.bin/esbuild" >> "$GITHUB_ENV"
       - name: Test and build standalone

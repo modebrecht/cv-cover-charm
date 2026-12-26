@@ -217,6 +217,11 @@
   <header><h2 id="pdf-attachment-manager-title">Meine Beilagen</h2><button type="button" class="dossier-close" id="pdf-attachment-manager-close" aria-label="Beilagenverwaltung schliessen" title="Schliessen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button></header>
   <div id="pdf-attachment-manager-content"></div>
 </dialog>
+<dialog id="pdf-attachment-preview-dialog" class="dossier-confirm-dialog" aria-labelledby="pdf-preview-title">
+  <header><div><h2 id="pdf-preview-title">Beilagenvorschau</h2><p>Originaldokument</p></div><button type="button" class="dossier-close" id="pdf-preview-close" aria-label="Beilagenvorschau schliessen" title="Schliessen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button></header>
+  <div id="pdf-preview-stage"><p id="pdf-preview-status" role="status">Beilage wird geladen …</p><canvas hidden role="img" aria-label="PDF-Seite"></canvas></div>
+  <footer><div class="pdf-preview-pages"><button type="button" id="pdf-preview-prev" aria-label="Vorherige Seite">‹</button><span id="pdf-preview-page" role="status"></span><button type="button" id="pdf-preview-next" aria-label="Nächste Seite">›</button></div><div class="pdf-preview-action-row"><button type="button" id="pdf-preview-zoom" aria-pressed="false">Vergrössern</button><button type="button" id="pdf-preview-save">Original sichern</button></div></footer>
+</dialog>
 <dialog id="delete-dossier-dialog" class="dossier-confirm-dialog" aria-labelledby="delete-dossier-title">
   <header><h2 id="delete-dossier-title">Dossier löschen?</h2><button type="button" class="dossier-close" id="delete-dossier-close" aria-label="Löschen abbrechen" title="Schliessen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button></header>
   <div class="dossier-dialog-body"><p id="delete-dossier-description"></p></div>

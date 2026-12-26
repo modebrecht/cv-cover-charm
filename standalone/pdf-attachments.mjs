@@ -1,4 +1,5 @@
 import {openPdfAttachmentLibrary,createTemporaryPdfAttachmentLibrary} from "./pdf-attachment-library.mjs";
+import {connectAttachmentPreview} from "./pdf-attachment-preview.mjs";
 import {safePdfName} from "./pdf-attachment-backup.mjs";
 
 // Temporarily-selected PDFs come from a persistent browser-only collection.
@@ -15,6 +16,8 @@ export function connectPdfAttachments(root,onChange,storageKey,saveDownload){
   const manage=root.querySelector("#pdf-attachments-manage"),selectToolbar=root.querySelector("#pdf-attachments-select-toolbar"),instruction=root.querySelector("#pdf-attachments-instruction"),rootSummary=root.querySelector("summary");
   const manager=document.querySelector("#pdf-attachment-manager-dialog"),managerHost=document.querySelector("#pdf-attachment-manager-content"),managerClose=document.querySelector("#pdf-attachment-manager-close"),libraryTrigger=document.querySelector("#library-attachments");
   const exportParent=root.parentNode,exportNext=root.nextSibling;
+  const preview=connectAttachmentPreview(document.querySelector("#pdf-attachment-preview-dialog"),
+    async id=>(await getLibrary()).read(id),(bytes,name)=>saveDownload(new Blob([bytes],{type:"application/pdf"}),safePdfName(name)));
   let managing=false,managerTrigger=null,returnToExport=false,wasExpanded=false;
   let attachments=[],selected=new Set(),errors=[],loading=false,enabled=false,busy=false,generation=0,dragId=null,deleteId=null,available=false;
   let libraryPromise,library,temporary=false,renameId=null,renameValue="",selectionKey=null;
@@ -48,7 +51,7 @@ export function connectPdfAttachments(root,onChange,storageKey,saveDownload){
   function notify(){onChange(state());}
   function button(label,aria,fn,disabled=false){
     const b=document.createElement("button");b.type="button";b.textContent=label;
-    const paths={"↑":"M12 19V5m-6 6 6-6 6 6","↓":"M12 5v14m-6-6 6 6 6-6","×":"M6 6l12 12M18 6 6 18","✎":"M12 20H4v-4L15.5 4.5a2 2 0 0 1 3 3L7 19M14 6l4 4","⇩":"M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"};
+    const paths={"↑":"M12 19V5m-6 6 6-6 6 6","↓":"M12 5v14m-6-6 6 6 6-6","×":"M6 6l12 12M18 6 6 18","✎":"M12 20H4v-4L15.5 4.5a2 2 0 0 1 3 3L7 19M14 6l4 4","⇩":"M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4","V":"M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"};
     if(paths[label]){
       const icon=document.createElementNS("http://www.w3.org/2000/svg","svg");icon.setAttribute("viewBox","0 0 24 24");icon.setAttribute("aria-hidden","true");icon.setAttribute("fill","none");icon.setAttribute("stroke","currentColor");icon.setAttribute("stroke-width","1.8");icon.setAttribute("stroke-linecap","round");icon.setAttribute("stroke-linejoin","round");
       const path=document.createElementNS(icon.namespaceURI,"path");path.setAttribute("d",paths[label]);icon.append(path);b.replaceChildren(icon);
@@ -140,6 +143,9 @@ export function connectPdfAttachments(root,onChange,storageKey,saveDownload){
       const count=document.createElement("small");count.textContent=pageLabel(a.pages)+(managing?" · "+sizeLabel(a.size):"");info.append(name,count);
       if(a.signed){const warning=document.createElement("small");warning.textContent="Digitale Signatur: Original behalten, die Signatur bleibt in der zusammengefügten Datei nicht gültig.";info.append(warning);}
       if(!managing)detail.append(check);detail.append(info);li.append(detail);
+      const view=button("V",a.name+" ansehen",()=>void preview.open(a,view));
+      view.classList.add("pdf-attachment-preview-button");
+      li.append(view);
       if(managing){
       const actions=document.createElement("div");actions.className="pdf-attachment-actions";
       const pencil=button("✎",a.name+" umbenennen",()=>{
@@ -238,7 +244,7 @@ export function connectPdfAttachments(root,onChange,storageKey,saveDownload){
       const bytes=await store.read(row.id);
       if(token===generation)saveDownload(new Blob([bytes],{type:"application/pdf"}),safePdfName(row.name));
     }catch{if(token===generation)errors.push("«"+row.name+"» konnte nicht gesichert werden. Prüfe die Sammlung und versuche es erneut.");}
-    finally{if(token===generation){loading=false;render();notify();list.querySelector('[data-attachment-id="'+row.id+'"] button')?.focus({preventScroll:true});}}
+    finally{if(token===generation){loading=false;render();notify();list.querySelector('[data-attachment-id="'+row.id+'"] .pdf-attachment-actions button')?.focus({preventScroll:true});}}
   }
   backup.addEventListener("click",()=>void saveBackup());
   selectAll.addEventListener("click",()=>{
