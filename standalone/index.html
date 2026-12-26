@@ -157,9 +157,9 @@
           <p>Wähle die Beilagen, die ans Dossier angehängt werden sollen.</p>
           <input type="file" id="pdf-attachments-input" accept="application/pdf,.pdf" multiple hidden>
           <button type="button" id="pdf-attachments-add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>PDF-Beilagen hinzufügen</button>
+          <div id="pdf-attachments-status" role="status" aria-live="polite" hidden></div>
           <ol id="pdf-attachments-list" aria-label="Reihenfolge der PDF-Beilagen"></ol>
           <p class="pdf-attachment-privacy">Einmal hinzufügen, in allen Dossiers dieses Browsers verwenden.</p>
-          <div id="pdf-attachments-status" role="status" aria-live="polite" hidden></div>
         </div>
         <p id="pdf-attachments-other-format" hidden>Die gewählten Beilagen werden nur beim PDF-Download des Gesamtdossiers angehängt.</p>
       </details>

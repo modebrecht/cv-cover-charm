@@ -1,6 +1,6 @@
 // Bundled only for the experimental browser-only PDF attachment workflow.
 // Importing a PDF does not execute its scripts or fetch external resources.
-import {PDFDocument,PDFDict,PDFName,PDFSignature} from "pdf-lib";
+import {PDFDocument,PDFDict,PDFName,PDFSignature,PDFBool,EncryptedPDFError,PDFTextField} from "pdf-lib";
 
 function attachmentError(file){
   return new Error("«"+file+"» konnte nicht gelesen werden. Prüfe, ob es eine unbeschädigte, nicht passwortgeschützte PDF-Datei ist.");
@@ -8,9 +8,46 @@ function attachmentError(file){
 async function readPdf(bytes,name) {
   try{
     const doc=await PDFDocument.load(bytes,{updateMetadata:false,throwOnInvalidObject:true});
-    if(doc.isEncrypted||!doc.getPageCount())throw Error("Invalid PDF");
+    if(doc.isEncrypted)throw Error("Encrypted PDF");
+    if(!doc.getPageCount())throw Error("Invalid PDF");
     return doc;
-  }catch{throw attachmentError(name);}
+  }catch(error){
+    if(error instanceof EncryptedPDFError||error.message==="Encrypted PDF"||/^Input document to .* is encrypted\./.test(error.message))
+      throw Error("«"+name+"» ist passwortgeschützt. Speichere eine entsperrte Kopie als PDF und füge sie erneut hinzu.");
+    throw attachmentError(name);
+  }
+}
+// Preserve existing appearances; rebuild missing ones, or those a PDF reader
+// was explicitly asked to refresh. Work only on the temporary parsed copy.
+function prepareForm(doc,acro){
+  if(!acro)return false;
+  const form=doc.getForm(),fields=form.getFields();
+  const signed=fields.some(field=>field instanceof PDFSignature);
+  if(!fields.length)return signed;
+  const refresh=acro.lookupMaybe(PDFName.of("NeedAppearances"),PDFBool)?.asBoolean()===true;
+  if(refresh)for(const field of fields)if(!(field instanceof PDFSignature))form.markFieldAsDirty(field.ref);
+  if(refresh||fields.some(field=>field.needsAppearancesUpdate())){
+    // The built-in appearance generator otherwise retains stale fixed font
+    // sizes from empty fields, which can clip the newly restored text.
+    for(const field of fields)if(field instanceof PDFTextField&&field.needsAppearancesUpdate()){
+      for(const target of [field.acroField,...field.acroField.getWidgets()]){
+        const da=target.getDefaultAppearance();
+        if(da)target.setDefaultAppearance(da.replace(/(\/[^\s]+\s+)[+-]?(?:\d+\.?\d*|\.\d+)(\s+Tf\b)/g,(_,prefix,suffix)=>prefix+"0"+suffix));
+      }
+    }
+    form.updateFieldAppearances();
+  }
+  form.flatten({updateFieldAppearances:false});
+  // Remove only widget references that were invalidated by flattening.
+  for(const page of doc.getPages()){
+    const annotations=page.node.Annots();
+    if(!annotations)continue;
+    for(let i=annotations.size()-1;i>=0;i--)if(!doc.context.lookup(annotations.get(i)))annotations.remove(i);
+  }
+  return signed;
+}
+function formError(name){
+  return Error("«"+name+"» enthält ein PDF-Formular, dessen Darstellung nicht zuverlässig übernommen werden kann. Speichere es über den Druckdialog als normales PDF und füge es erneut hinzu.");
 }
 export async function inspectAttachment(file){
   if(!file.size)throw attachmentError(file.name);
@@ -18,7 +55,8 @@ export async function inspectAttachment(file){
   const doc=await readPdf(bytes,file.name);
   const acro=doc.catalog.lookupMaybe(PDFName.of("AcroForm"),PDFDict);
   if(acro?.has(PDFName.of("XFA")))throw Error("«"+file.name+"» enthält ein dynamisches Formular. Speichere es über den Druckdialog als normales PDF und füge es erneut hinzu.");
-  const signed=!!acro&&doc.getForm().getFields().some(field=>field instanceof PDFSignature);
+  let signed;
+  try{signed=prepareForm(doc,acro);}catch{throw formError(file.name);}
   return {name:file.name,size:file.size,pages:doc.getPageCount(),signed,bytes};
 }
 export async function appendPdfAttachments(dossierBlob,attachments){
@@ -35,20 +73,7 @@ export async function appendPdfAttachments(dossierBlob,attachments){
     try{
       const acro=doc.catalog.lookupMaybe(PDFName.of("AcroForm"),PDFDict);
       if(acro?.has(PDFName.of("XFA")))throw Error("Dynamic form");
-      if(acro){
-        const form=doc.getForm();
-        if(form.getFields().length){
-          form.flatten({updateFieldAppearances:false});
-          // pdf-lib may leave dangling widget references after flatten().
-          // Only remove references that no longer exist; keep real links
-          // and other document annotations intact.
-          for(const page of doc.getPages()){
-            const annotations=page.node.Annots();
-            if(!annotations)continue;
-            for(let i=annotations.size()-1;i>=0;i--)if(!doc.context.lookup(annotations.get(i)))annotations.remove(i);
-          }
-        }
-      }
+      prepareForm(doc,acro);
       const pages=await result.copyPages(doc,doc.getPageIndices());
       for(const page of pages)result.addPage(page);
       expected+=attachment.pages;

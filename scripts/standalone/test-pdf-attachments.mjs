@@ -39,6 +39,9 @@ try{
   await files.setInputFiles([z,broken,s]);
   await p.waitForFunction(()=>document.querySelectorAll("#pdf-attachments-list li").length===2&&!document.querySelector("#pdf-attachments-add").disabled);
   assert.match(await dialog.locator("#pdf-attachments-status").innerText(),/kaputt\.pdf.*nicht gelesen werden/);
+  assert.equal(await dialog.locator("#pdf-attachments-summary").innerText(),"2 von 2 Beilagen · 3 Seiten · 1 Hinweis");
+  await dialog.getByRole("button",{name:"Beilagenhinweise schliessen"}).click();
+  assert.equal(await dialog.locator("#pdf-attachments-status").isVisible(),false);
   assert.equal(await dialog.locator("#pdf-attachments-summary").innerText(),"2 von 2 Beilagen · 3 Seiten");
   assert.doesNotMatch(await dialog.innerText(),/kein upload/i);
   if(width===390)await dialog.getByRole("button",{name:"Schnupperbericht.pdf nach oben"}).click();

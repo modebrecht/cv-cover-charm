@@ -61,7 +61,8 @@ export function connectPdfAttachments(root,onChange,storageKey){
   }
   function render(){
     const {count,total,pages}=state(),focus=list.contains(document.activeElement)?document.activeElement.getAttribute("aria-label"):null;
-    summary.textContent=total?count+" von "+total+" "+(total===1?"Beilage":"Beilagen")+" · "+pageLabel(pages):"Optional";
+    summary.textContent=(total?count+" von "+total+" "+(total===1?"Beilage":"Beilagen")+" · "+pageLabel(pages):"Optional")+(errors.length?" · "+errors.length+(errors.length===1?" Hinweis":" Hinweise"):"");
+    summary.toggleAttribute("data-warning",errors.length>0);
     add.disabled=busy||loading||!enabled;input.disabled=add.disabled;
     root.querySelector("#pdf-attachments-controls").hidden=!enabled;
     unsupported.hidden=enabled||total===0;root.hidden=!available||(!enabled&&!total);
@@ -96,7 +97,12 @@ export function connectPdfAttachments(root,onChange,storageKey){
     report.hidden=!loading&&!errors.length;
     report.replaceChildren();
     if(loading)report.append(document.createTextNode("Beilagen werden vorbereitet …"));
-    for(const error of errors){const line=document.createElement("p");line.textContent=error;report.append(line);}
+    if(errors.length){
+      const messages=document.createElement("div");messages.className="pdf-attachment-messages";
+      for(const error of errors){const line=document.createElement("p");line.textContent=error;messages.append(line);}
+      report.append(messages);
+      if(!loading){const close=button("×","Beilagenhinweise schliessen",()=>{errors=[];render();notify();add.focus({preventScroll:true});});close.classList.add("pdf-attachment-status-dismiss");report.append(close);}
+    }
   }
   async function load(files){
     if(loading||busy||!enabled||!files.length)return;
