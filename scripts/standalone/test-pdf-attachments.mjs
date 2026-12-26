@@ -30,7 +30,7 @@ try{
   const f=modernQaFixture();await p.locator("#load").setInputFiles({name:"qa.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(f))});
   const open=p.locator("#home-download");await open.click();
   const dialog=p.getByRole("dialog",{name:"Dossier herunterladen"}),submit=dialog.locator("#export-submit"),manager=p.locator("#pdf-attachment-manager-dialog");
-  const manage=async()=>{await dialog.locator("#pdf-attachments-manage").click();await manager.waitFor();};
+  const manage=async()=>{await dialog.locator("#pdf-attachments-manage").click();await manager.waitFor();await p.waitForFunction(()=>!document.querySelector("#pdf-attachments-add").disabled);};
   const closeManager=async()=>{await manager.locator("#pdf-attachment-manager-close").click();await manager.waitFor({state:"hidden"});};
   await submit.waitFor();await p.waitForFunction(()=>!document.querySelector("#export-submit").disabled);
   const [plain]=await Promise.all([p.waitForEvent("download"),submit.click()]);
@@ -97,7 +97,8 @@ try{
     if(annotations)for(let i=0;i<annotations.size();i++)assert.ok(filledResult.context.lookup(annotations.get(i)),"Dangling PDF annotation");
     assert.ok(page.node.Resources().lookup(require("pdf-lib").PDFName.of("XObject")),"Flattened form appearance missing");
     await open.click();
-    await p.waitForFunction(()=>document.querySelectorAll("#pdf-attachments-list input:checked").length===3);
+    await p.waitForFunction(()=>document.querySelectorAll("#pdf-attachments-list input:checked").length===1);
+    assert.equal(await dialog.getByRole("checkbox",{name:"Formular.pdf anhängen",exact:true}).isChecked(),true);
     await manage();await manager.getByRole("button",{name:"Formular.pdf aus Sammlung entfernen",exact:true}).click();
     await manager.getByRole("button",{name:"Formular.pdf endgültig aus Sammlung entfernen",exact:true}).click();
     await p.waitForFunction(()=>document.querySelectorAll("#pdf-attachments-list li").length===2&&!document.querySelector("#pdf-attachments-add").disabled);await closeManager();

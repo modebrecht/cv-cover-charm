@@ -1,30 +1,44 @@
 import {openPdfAttachmentLibrary,createTemporaryPdfAttachmentLibrary} from "./pdf-attachment-library.mjs";
 
 // Temporarily-selected PDFs come from a persistent browser-only collection.
-// A new download dialog selects all saved attachments by default.
-export function connectPdfAttachments(root,onChange,storageKey){
+// New dossiers and newly-added files are selected by default. Explicit
+// exclusions stay with the relevant dossier, not the global collection.
+export function connectPdfAttachments(root,onChange,storageKey,saveDownload){
   const input=root.querySelector("#pdf-attachments-input");
-  const add=root.querySelector("#pdf-attachments-add");
+  const add=root.querySelector("#pdf-attachments-add"),backup=root.querySelector("#pdf-attachments-backup"),selectAll=root.querySelector("#pdf-attachments-select-all");
   const list=root.querySelector("#pdf-attachments-list");
   const summary=root.querySelector("#pdf-attachments-summary");
   const report=root.querySelector("#pdf-attachments-status");
   const unsupported=root.querySelector("#pdf-attachments-other-format");
   const privacy=root.querySelector(".pdf-attachment-privacy");
-  const manage=root.querySelector("#pdf-attachments-manage"),instruction=root.querySelector("#pdf-attachments-instruction"),rootSummary=root.querySelector("summary");
+  const manage=root.querySelector("#pdf-attachments-manage"),selectToolbar=root.querySelector("#pdf-attachments-select-toolbar"),instruction=root.querySelector("#pdf-attachments-instruction"),rootSummary=root.querySelector("summary");
   const manager=document.querySelector("#pdf-attachment-manager-dialog"),managerHost=document.querySelector("#pdf-attachment-manager-content"),managerClose=document.querySelector("#pdf-attachment-manager-close"),libraryTrigger=document.querySelector("#library-attachments");
   const exportParent=root.parentNode,exportNext=root.nextSibling;
   let managing=false,managerTrigger=null,returnToExport=false,wasExpanded=false;
   let attachments=[],selected=new Set(),errors=[],loading=false,enabled=false,busy=false,generation=0,dragId=null,deleteId=null,available=false;
-  let libraryPromise,library,temporary=false,renameId=null,renameValue="";
+  let libraryPromise,library,temporary=false,renameId=null,renameValue="",selectionKey=null;
+  const sessionExclusions=new Map(),failedSelectionWrites=new Set();
   const url=()=>import("./pdf-merge.mjs");
   const pageLabel=n=>n+(n===1?" Seite":" Seiten");
   const interactive=()=>managing||enabled;
   function selection(){return attachments.filter(a=>selected.has(a.id));}
+  function exclusionsFor(key){
+    if(!key)return new Set();
+    try{if(!failedSelectionWrites.has(key)){const raw=localStorage.getItem(key);if(raw===null)return new Set();const ids=JSON.parse(raw);if(Array.isArray(ids))return new Set(ids);}}
+    catch{}
+    return new Set(sessionExclusions.get(key)??[]);
+  }
+  function rememberSelection(){
+    if(!selectionKey)return;
+    const excluded=attachments.filter(a=>!selected.has(a.id)).map(a=>a.id);
+    sessionExclusions.set(selectionKey,excluded);
+    try{if(excluded.length)localStorage.setItem(selectionKey,JSON.stringify(excluded));else localStorage.removeItem(selectionKey);failedSelectionWrites.delete(selectionKey);}catch{failedSelectionWrites.add(selectionKey);}
+  }
   function state(){const chosen=selection();return {loading,count:chosen.length,total:attachments.length,pages:chosen.reduce((n,a)=>n+a.pages,0)};}
   function notify(){onChange(state());}
   function button(label,aria,fn,disabled=false){
     const b=document.createElement("button");b.type="button";b.textContent=label;
-    const paths={"↑":"M12 19V5m-6 6 6-6 6 6","↓":"M12 5v14m-6-6 6 6 6-6","×":"M6 6l12 12M18 6 6 18","✎":"M12 20H4v-4L15.5 4.5a2 2 0 0 1 3 3L7 19M14 6l4 4"};
+    const paths={"↑":"M12 19V5m-6 6 6-6 6 6","↓":"M12 5v14m-6-6 6 6 6-6","×":"M6 6l12 12M18 6 6 18","✎":"M12 20H4v-4L15.5 4.5a2 2 0 0 1 3 3L7 19M14 6l4 4","⇩":"M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"};
     if(paths[label]){
       const icon=document.createElementNS("http://www.w3.org/2000/svg","svg");icon.setAttribute("viewBox","0 0 24 24");icon.setAttribute("aria-hidden","true");icon.setAttribute("fill","none");icon.setAttribute("stroke","currentColor");icon.setAttribute("stroke-width","1.8");icon.setAttribute("stroke-linecap","round");icon.setAttribute("stroke-linejoin","round");
       const path=document.createElementNS(icon.namespaceURI,"path");path.setAttribute("d",paths[label]);icon.append(path);b.replaceChildren(icon);
@@ -35,13 +49,14 @@ export function connectPdfAttachments(root,onChange,storageKey){
     if(!libraryPromise)libraryPromise=openPdfAttachmentLibrary(storageKey).catch(()=>{temporary=true;return createTemporaryPdfAttachmentLibrary();});
     library=await libraryPromise;return library;
   }
-  async function begin(){
+  async function begin(dossierId=null){
     reset();
+    selectionKey=dossierId?storageKey+":attachment-exclusions:"+dossierId:null;
     const token=generation;loading=true;render();notify();
     try{
       const store=await getLibrary();const rows=await store.list();
       if(token!==generation)return;
-      attachments=rows;selected=new Set(rows.map(a=>a.id));
+      attachments=rows;const excluded=exclusionsFor(selectionKey);selected=new Set(rows.filter(a=>!excluded.has(a.id)).map(a=>a.id));
       if(rows.length)root.open=true;
     }catch{if(token===generation){errors.push("Gespeicherte Beilagen konnten nicht gelesen werden. Öffne die Beilagenverwaltung erneut.");}}
     finally{if(token===generation){loading=false;render();notify();}}
@@ -60,7 +75,7 @@ export function connectPdfAttachments(root,onChange,storageKey){
     if(busy||loading||!managing)return;
     const token=generation,attachment=attachments.find(a=>a.id===id);
     loading=true;deleteId=null;render();notify();
-    try{await library.remove(id);if(token===generation){attachments=attachments.filter(a=>a.id!==id);selected.delete(id);}}
+    try{await library.remove(id);if(token===generation){attachments=attachments.filter(a=>a.id!==id);selected.delete(id);rememberSelection();}}
     catch{if(token===generation)errors.push("«"+attachment?.name+"» konnte nicht aus der Sammlung entfernt werden.");}
     finally{if(token===generation){loading=false;render();notify();}}
   }
@@ -91,20 +106,22 @@ export function connectPdfAttachments(root,onChange,storageKey){
     summary.toggleAttribute("data-warning",errors.length>0);
     add.disabled=busy||loading||!managing;input.disabled=add.disabled;add.hidden=!managing;manage.hidden=managing;
     manage.disabled=busy||loading;managerClose.disabled=loading||busy;
+    backup.hidden=!managing||total===0;backup.disabled=busy||loading||!total;
+    selectToolbar.hidden=managing;selectAll.hidden=managing||total<2;selectAll.disabled=busy||loading;selectAll.textContent=count===total?"Alle abwählen":"Alle auswählen";
     rootSummary.hidden=managing;
-    instruction.textContent=managing?"Füge PDFs hinzu, benenne sie um oder ändere ihre Reihenfolge.":"Wähle die Beilagen für dieses Dossier.";
+    instruction.textContent=managing?"Füge PDFs hinzu oder öffne eine Beilagensicherung.":"Wähle die Beilagen für dieses Dossier.";
     root.querySelector("#pdf-attachments-controls").hidden=!interactive();
     unsupported.hidden=interactive()||total===0;root.hidden=!managing&&(!available||(!enabled&&!total));
     if(managing)root.open=true;
     privacy.textContent=temporary?
       "Dieser Browser erlaubt gerade keine dauerhafte Speicherung. Die Beilagen stehen nur in diesem Tab zur Verfügung.":
-      "Einmal hinzufügen, in allen Dossiers dieses Browsers verwenden.";
+      managing?"Die Beilagen bleiben in diesem Browser gespeichert. Sichere sie separat, wenn du das Gerät wechselst.":selectionKey?"Deine Auswahl bleibt für dieses Dossier gespeichert.":"Einmal hinzufügen, in allen Dossiers dieses Browsers verwenden.";
     list.replaceChildren();
     if(interactive())attachments.forEach((a,index)=>{
       const li=document.createElement("li");li.dataset.attachmentId=a.id;li.toggleAttribute("data-selected",!managing&&selected.has(a.id));li.draggable=managing&&!busy&&!loading&&renameId!==a.id;
       const detail=document.createElement(managing?"div":"label");detail.className="pdf-attachment-detail";
       const check=document.createElement("input");check.type="checkbox";check.checked=selected.has(a.id);check.disabled=busy||loading;check.setAttribute("aria-label",a.name+" anhängen");
-      check.addEventListener("change",()=>{if(check.checked)selected.add(a.id);else selected.delete(a.id);render();notify();});
+      check.addEventListener("change",()=>{if(check.checked)selected.add(a.id);else selected.delete(a.id);rememberSelection();render();notify();});
       const info=document.createElement("div");info.className="pdf-attachment-file";
       const name=document.createElement("strong");name.textContent=a.name;
       const count=document.createElement("small");count.textContent=pageLabel(a.pages);info.append(name,count);
@@ -117,7 +134,7 @@ export function connectPdfAttachments(root,onChange,storageKey){
         deleteId=null;renameId=a.id;renameValue=a.name;
         render();const field=list.querySelector(".pdf-attachment-rename input");field?.focus();field?.select();
       });pencil.classList.add("pdf-attachment-pencil");pencil.setAttribute("aria-expanded",String(renameId===a.id));
-      actions.append(pencil,button("↑",a.name+" nach oben",()=>void reorder(a.id,index-1),index===0),
+      actions.append(button("⇩",a.name+" einzeln sichern",()=>void saveOriginal(a)),pencil,button("↑",a.name+" nach oben",()=>void reorder(a.id,index-1),index===0),
         button("↓",a.name+" nach unten",()=>void reorder(a.id,index+1),index===attachments.length-1),
         button("×",a.name+" aus Sammlung entfernen",()=>{renameId=null;renameValue="";deleteId=a.id;render();}));
       li.append(actions);
@@ -153,7 +170,7 @@ export function connectPdfAttachments(root,onChange,storageKey){
       const messages=document.createElement("div");messages.className="pdf-attachment-messages";
       for(const error of errors){const line=document.createElement("p");line.textContent=error;messages.append(line);}
       report.append(messages);
-      if(!loading){const close=button("×","Beilagenhinweise schliessen",()=>{errors=[];render();notify();add.focus({preventScroll:true});});close.classList.add("pdf-attachment-status-dismiss");report.append(close);}
+      if(!loading){const close=button("×","Beilagenhinweise schliessen",()=>{errors=[];render();notify();(managing?add:manage).focus({preventScroll:true});});close.classList.add("pdf-attachment-status-dismiss");report.append(close);}
     }
   }
   async function load(files){
@@ -161,7 +178,12 @@ export function connectPdfAttachments(root,onChange,storageKey){
     const token=generation;loading=true;errors=[];root.open=true;render();notify();
     try{
       const module=await url(),store=await getLibrary();
-      for(const file of files){
+      for(const source of files){
+        if(token!==generation)return;
+        let inputs;
+        try{inputs=/\.zip$/i.test(source.name)?await (await import("./pdf-attachment-backup.mjs")).readAttachmentBackup(source):[source];}
+        catch(error){if(token===generation)errors.push("«"+source.name+"»: "+error.message);continue;}
+        for(const file of inputs){
         if(token!==generation)return;
         try{
           const a=await module.inspectAttachment(file);
@@ -175,16 +197,56 @@ export function connectPdfAttachments(root,onChange,storageKey){
           if(!attachments.some(x=>x.id===meta.id))attachments.push(meta);
           selected.add(meta.id);
         }catch(error){if(token===generation)errors.push(error.message);}
+        }
       }
-      if(token===generation){const rows=await store.list();if(token===generation)attachments=rows;}
+      if(token===generation){const rows=await store.list();if(token===generation){attachments=rows;rememberSelection();}}
     }catch{if(token===generation)errors.push("PDF-Beilagen konnten nicht vorbereitet werden. Lade die Seite neu und versuche es nochmals.");}
+    finally{if(token===generation){loading=false;render();notify();}}
+  }
+  async function saveBackup(){
+    if(loading||busy||!managing||!attachments.length)return;
+    const token=generation,rows=attachments.slice();
+    loading=true;render();notify();
+    try{
+      const {createAttachmentBackup,assertAttachmentBackupSize}=await import("./pdf-attachment-backup.mjs"),store=await getLibrary();
+      assertAttachmentBackupSize(rows);
+      const entries=[];
+      for(const row of rows){if(token!==generation)return;entries.push({name:row.name,bytes:await store.read(row.id)});}
+      const blob=createAttachmentBackup(entries);
+      if(token===generation)saveDownload(blob,"cvcc-beilagen-"+new Date().toISOString().slice(0,10)+".zip");
+    }catch(error){if(token===generation)errors.push(error.message||"Die Beilagen konnten nicht gesichert werden.");}
+    finally{if(token===generation){loading=false;render();notify();backup.focus({preventScroll:true});}}
+  }
+  async function saveOriginal(row){
+    if(loading||busy||!managing)return;
+    const token=generation;loading=true;render();notify();
+    try{
+      const {safePdfName}=await import("./pdf-attachment-backup.mjs"),store=await getLibrary();
+      const bytes=await store.read(row.id);
+      if(token===generation)saveDownload(new Blob([bytes],{type:"application/pdf"}),safePdfName(row.name));
+    }catch{if(token===generation)errors.push("«"+row.name+"» konnte nicht gesichert werden. Prüfe die Sammlung und versuche es erneut.");}
+    finally{if(token===generation){loading=false;render();notify();list.querySelector('[data-attachment-id="'+row.id+'"] button')?.focus({preventScroll:true});}}
+  }
+  backup.addEventListener("click",()=>void saveBackup());
+  selectAll.addEventListener("click",()=>{
+    if(loading||busy||managing)return;
+    selected=state().count===attachments.length?new Set():new Set(attachments.map(a=>a.id));rememberSelection();render();notify();
+  });
+  async function refreshManager(){
+    const token=generation;loading=true;render();notify();
+    try{
+      const store=await getLibrary(),rows=await store.list();if(token!==generation)return;
+      const ids=new Set(rows.map(a=>a.id)),missing=[...selected].some(id=>!ids.has(id));
+      selected=new Set([...selected].filter(id=>ids.has(id)));attachments=rows;
+      if(missing)errors.push("Eine zuvor gewählte Beilage wurde in einem anderen Fenster entfernt. Prüfe die Auswahl vor dem Download.");
+    }catch{if(token===generation)errors.push("Die Beilagen konnten nicht aktualisiert werden. Versuche es erneut.");}
     finally{if(token===generation){loading=false;render();notify();}}
   }
   function openManager(trigger,fromExport){
     if(manager.open||busy||loading)return;
     managerTrigger=trigger;returnToExport=fromExport;wasExpanded=root.open;managing=true;
     managerHost.append(root);root.open=true;manager.showModal();render();
-    if(!fromExport)void begin();
+    if(fromExport)void refreshManager();else void begin();
   }
   function closeManager(){
     if(loading||busy)return;
@@ -205,7 +267,7 @@ export function connectPdfAttachments(root,onChange,storageKey){
   input.addEventListener("change",()=>{const files=[...input.files];input.value="";void load(files);});
   root.addEventListener("dragover",event=>{if(managing&&!busy&&!loading&&event.dataTransfer?.types.includes("Files"))event.preventDefault();});
   root.addEventListener("drop",event=>{if(managing&&event.dataTransfer?.files.length){event.preventDefault();void load([...event.dataTransfer.files]);}});
-  function reset(){generation++;attachments=[];selected=new Set();errors=[];input.value="";loading=false;dragId=null;deleteId=null;renameId=null;renameValue="";root.open=false;render();}
+  function reset(){generation++;attachments=[];selected=new Set();errors=[];input.value="";loading=false;dragId=null;deleteId=null;renameId=null;renameValue="";selectionKey=null;root.open=false;render();}
   function sync({available:nextAvailable,include,busy:locked}){
     const changed=available!==nextAvailable||enabled!==include||busy!==locked;
     available=nextAvailable;enabled=include;busy=locked;

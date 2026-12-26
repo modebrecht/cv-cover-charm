@@ -48,7 +48,7 @@ try{
   const d=p.locator("#export-dialog");
   await p.locator("#home-download").click();
   await d.locator("#pdf-attachments summary").click();
-  const manager=p.locator("#pdf-attachment-manager-dialog");await d.locator("#pdf-attachments-manage").click();await manager.waitFor();
+  const manager=p.locator("#pdf-attachment-manager-dialog");await d.locator("#pdf-attachments-manage").click();await manager.waitFor();await p.waitForFunction(()=>!document.querySelector("#pdf-attachments-add").disabled);
   const secondPdf=await PDFDocument.create();secondPdf.addPage();secondPdf.addPage();
   await manager.locator("#pdf-attachments-input").setInputFiles([{name:"Schnupperbericht.pdf",mimeType:"application/pdf",buffer:bytes},{name:"Semesterzeugnis_mit_einem_besonders_langen_Dateinamen.pdf",mimeType:"application/pdf",buffer:Buffer.from(await secondPdf.save())}]);
   await p.waitForFunction(()=>document.querySelectorAll("#pdf-attachments-list li").length===2&&!document.querySelector("#pdf-attachments-add").disabled);

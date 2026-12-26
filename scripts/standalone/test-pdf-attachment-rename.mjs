@@ -21,7 +21,7 @@ try{
    await p.goto(url);
    const project=modernQaFixture();await p.locator("#load").setInputFiles(pageFile("test.json",project));const dialog=p.locator("#export-dialog"),manager=p.locator("#pdf-attachment-manager-dialog"),library=p.locator("#dossier-library-dialog");
    await p.waitForFunction(()=>document.querySelector("#load").files.length===0&&!document.querySelector("#native-docx").disabled);
-   await p.locator("#home-library").click();await library.locator("#library-attachments").click();await manager.waitFor();
+   await p.locator("#home-library").click();await library.locator("#library-attachments").click();await manager.waitFor();await p.waitForFunction(()=>!document.querySelector("#pdf-attachments-add").disabled);
    const input=manager.locator("#pdf-attachments-input");await input.setInputFiles([file,other]);
    await p.waitForFunction(()=>document.querySelectorAll("#pdf-attachments-list li").length===2&&!document.querySelector("#pdf-attachments-add").disabled);
    const first=p.locator("#pdf-attachments-list li").first(),id=await first.getAttribute("data-attachment-id");
@@ -38,7 +38,7 @@ try{
    await p.locator("#home-download").click();await p.waitForFunction(()=>document.querySelectorAll("#pdf-attachments-list input:checked").length===2);
    assert.equal(await dialog.locator(".pdf-attachment-actions").count(),0);
    await dialog.getByRole("checkbox",{name:"SCAN_001.pdf anhängen",exact:true}).uncheck();
-   await dialog.locator("#pdf-attachments-manage").click();await manager.waitFor();
+   await dialog.locator("#pdf-attachments-manage").click();await manager.waitFor();await p.waitForFunction(()=>!document.querySelector("#pdf-attachments-add").disabled);
    assert.equal(await manager.locator("#pdf-attachments-list input[type=checkbox]").count(),0);
    await manager.getByRole("button",{name:"SCAN_001.pdf umbenennen",exact:true}).click();
    const field=manager.getByRole("textbox",{name:"Name der Beilage",exact:true});assert.equal(await field.inputValue(),"SCAN_001.pdf");
@@ -59,7 +59,7 @@ try{
    assert.equal(await first.locator("input[type=checkbox]").isChecked(),false);
    assert.equal(await dialog.locator("#pdf-attachments-summary").innerText(),"1 von 2 Beilagen · 1 Seite");
    assert.equal(await dialog.locator(".pdf-attachment-actions").count(),0);
-   await dialog.locator("#pdf-attachments-manage").click();await manager.waitFor();
+   await dialog.locator("#pdf-attachments-manage").click();await manager.waitFor();await p.waitForFunction(()=>!document.querySelector("#pdf-attachments-add").disabled);
    // Importing the same bytes must keep the chosen name and the original ID.
    await input.setInputFiles([{...file,name:"copy.pdf"}]);
    await p.waitForFunction(()=>!document.querySelector("#pdf-attachments-add").disabled&&document.querySelectorAll("#pdf-attachments-list li").length===2);

@@ -26,12 +26,14 @@ try{
  const errors=[],outbound=[];p.on("pageerror",e=>errors.push(e.message));p.on("request",r=>{if(!r.url().startsWith(url)&&!/^(blob|data):/.test(r.url()))outbound.push(r.url())});
  await p.goto(url);await p.locator("#load").setInputFiles({name:"qa.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(modernQaFixture()))});
  const open=p.locator("#home-download"),dialog=p.locator("#export-dialog"),submit=dialog.locator("#export-submit"),manager=p.locator("#pdf-attachment-manager-dialog"),status=manager.locator("#pdf-attachments-status"),input=manager.locator("#pdf-attachments-input");
- const manage=async()=>{await dialog.locator("#pdf-attachments-manage").click();await manager.waitFor();};
+ const manage=async()=>{await dialog.locator("#pdf-attachments-manage").click();await manager.waitFor();await p.waitForFunction(()=>!document.querySelector("#pdf-attachments-add").disabled);};
  const closeManager=async()=>{await manager.locator("#pdf-attachment-manager-close").click();await manager.waitFor({state:"hidden"});};
  await open.click();await dialog.locator("#pdf-attachments summary").click();
  await manage();const start=Date.now();await input.setInputFiles([scan,encrypted,broken,xfa,unrendered]);
  await p.waitForFunction(()=>!document.querySelector("#pdf-attachments-add").disabled&&document.querySelectorAll("#pdf-attachments-list li").length===2,{},{timeout:120000});
  const importMs=Date.now()-start;
+ const backupDl=p.waitForEvent("download",{timeout:90000});await manager.getByRole("button",{name:"Alle Beilagen sichern"}).click();await(await backupDl).saveAs(join(out,"stress-backup.zip"));
+ await p.waitForFunction(()=>!document.querySelector("#pdf-attachments-add").disabled);
  const statusText=await status.innerText();assert.match(statusText,/Passwort.pdf.*passwortgeschützt/);assert.match(statusText,/Kaputt.pdf/);assert.match(statusText,/Dynamisches Formular.pdf/);
  assert.equal(await manager.locator("#pdf-attachments-summary").textContent(),"2 von 2 Beilagen · 13 Seiten · 3 Hinweise");
  await p.screenshot({path:join(out,"stress-mobile-errors.png")});
@@ -49,7 +51,8 @@ try{
  // Duplicate copies under a different filename are not appended twice.
  await p.reload();await open.click();await p.waitForFunction(()=>document.querySelectorAll("#pdf-attachments-list li").length===2&&!document.querySelector("#pdf-attachments-manage").disabled);
  await manage();await input.setInputFiles([{...scan,name:"Scan-Kopie.pdf"}]);await p.waitForFunction(()=>!document.querySelector("#pdf-attachments-add").disabled&&document.querySelectorAll("#pdf-attachments-list li").length===2);await closeManager();
- assert.equal(await dialog.locator("#pdf-attachments-summary").innerText(),"2 von 2 Beilagen · 13 Seiten");
+ assert.equal(await dialog.locator("#pdf-attachments-summary").innerText(),"1 von 2 Beilagen · 12 Seiten");
+ await dialog.getByRole("checkbox",{name:"Formular ohne Darstellung.pdf anhängen"}).check();
  await dialog.getByRole("checkbox",{name:"Mehrseitiger Scan.pdf anhängen"}).uncheck();
  assert.equal(await dialog.locator("#pdf-attachments-summary").innerText(),"1 von 2 Beilagen · 1 Seite");
  const formDl=Promise.race([p.waitForEvent("download",{timeout:90000}),dialog.locator("#export-error").waitFor({state:"visible",timeout:90000}).then(async()=>{throw Error(await dialog.locator("#export-error").innerText())})]);await p.waitForFunction(()=>!document.querySelector("#export-submit").disabled);await submit.click();
@@ -68,7 +71,7 @@ try{
  await q.locator("#load").setInputFiles({name:"qa.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(modernQaFixture()))});
  await q.locator("#home-download").click();
  const qd=q.locator("#export-dialog");await qd.locator("#pdf-attachments summary").click();
- const qm=q.locator("#pdf-attachment-manager-dialog");await qd.locator("#pdf-attachments-manage").click();await qm.waitFor();
+ const qm=q.locator("#pdf-attachment-manager-dialog");await qd.locator("#pdf-attachments-manage").click();await qm.waitFor();await q.waitForFunction(()=>!document.querySelector("#pdf-attachments-add").disabled);
  await qm.locator("#pdf-attachments-input").setInputFiles([unrendered]);
  await q.waitForFunction(()=>document.querySelectorAll("#pdf-attachments-list li").length===1&&!document.querySelector("#pdf-attachments-add").disabled);
  assert.match(await qm.locator(".pdf-attachment-privacy").innerText(),/nur in diesem Tab/);await qm.locator("#pdf-attachment-manager-close").click();await qm.waitFor({state:"hidden"});

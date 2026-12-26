@@ -155,9 +155,10 @@
         <summary><span class="pdf-attachments-heading"><span>Meine PDF-Beilagen</span><span id="pdf-attachments-summary">Optional</span></span><svg class="pdf-attachments-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
         <div id="pdf-attachments-controls">
           <p id="pdf-attachments-instruction">Wähle die Beilagen, die ans Dossier angehängt werden sollen.</p>
-          <input type="file" id="pdf-attachments-input" accept="application/pdf,.pdf" multiple hidden>
-          <button type="button" id="pdf-attachments-manage">Beilagen verwalten <span aria-hidden="true">›</span></button>
+          <input type="file" id="pdf-attachments-input" accept="application/pdf,.pdf,application/zip,.zip" multiple hidden>
+          <div id="pdf-attachments-select-toolbar"><button type="button" id="pdf-attachments-manage">Beilagen verwalten <span aria-hidden="true">›</span></button><button type="button" id="pdf-attachments-select-all" hidden>Alle abwählen</button></div>
           <button type="button" id="pdf-attachments-add" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>PDF-Beilagen hinzufügen</button>
+          <button type="button" id="pdf-attachments-backup" hidden>Alle Beilagen sichern</button>
           <div id="pdf-attachments-status" role="status" aria-live="polite" hidden></div>
           <ol id="pdf-attachments-list" aria-label="Reihenfolge der PDF-Beilagen"></ol>
           <p class="pdf-attachment-privacy">Einmal hinzufügen, in allen Dossiers dieses Browsers verwenden.</p>
@@ -208,7 +209,7 @@
   <div class="library-attachments-link"><button type="button" id="library-attachments">Meine Beilagen <span aria-hidden="true">›</span></button></div>
   <div id="library-list" aria-live="polite"></div>
   <p id="library-status" role="status"></p>
-  <footer class="dossier-library-footer"><button type="button" id="library-new" data-primary>+ Neues Dossier</button><button type="button" id="library-import">Dossier öffnen</button><button type="button" id="library-backup" aria-label="Alle Dossiers sichern" title="Alle Dossiers sichern">Alle sichern</button></footer>
+  <footer class="dossier-library-footer"><button type="button" id="library-new" data-primary>+ Neues Dossier</button><button type="button" id="library-import">Dossier öffnen</button><button type="button" id="library-backup" aria-label="Alle Dossiers sichern" title="Alle Dossiers sichern (ohne PDF-Beilagen)">Dossiers sichern</button></footer>
 </dialog>
 <dialog id="pdf-attachment-manager-dialog" class="dossier-confirm-dialog" aria-labelledby="pdf-attachment-manager-title">
   <header><h2 id="pdf-attachment-manager-title">Meine Beilagen</h2><button type="button" class="dossier-close" id="pdf-attachment-manager-close" aria-label="Beilagenverwaltung schliessen" title="Schliessen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button></header>

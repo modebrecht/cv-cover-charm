@@ -2958,7 +2958,7 @@ document.querySelector("#library-backup").addEventListener("click",async()=>{
       items.push({title:entry.title,project:record.project});
     }
     saveDownload(await exportDossierZip(items),"cvcc-dossiers-"+new Date().toISOString().slice(0,10)+".zip");
-    delete libraryStatus.dataset.error;libraryStatus.textContent=items.length+" Dossiers gesichert.";
+    delete libraryStatus.dataset.error;libraryStatus.textContent=items.length+" Dossiers gesichert. PDF-Beilagen kannst du separat unter «Meine Beilagen» sichern.";
   });
 });
 docx.addEventListener("click", () => {
@@ -2984,7 +2984,7 @@ const docLabels=partLabels;
 const busy=()=>pdfBusy||nativeBusy;
 const exportItems=document.querySelector("#export-check-items"),draftNotice=document.querySelector("#export-advisory-text");
 let exportGeneration=0,exportChecks=new Map();
-const pdfAttachments=connectPdfAttachments(exportDialog.querySelector("#pdf-attachments"),()=>syncExportDialog(),storageKey);
+const pdfAttachments=connectPdfAttachments(exportDialog.querySelector("#pdf-attachments"),()=>syncExportDialog(),storageKey,saveDownload);
 function invalidateExportChecks(){
   exportGeneration++;exportChecks.clear();
 }
@@ -3190,7 +3190,7 @@ function openExport(trigger) {
   pdfAttachments.reset();
   exportDialog.showModal();
   syncExportDialog();prepareExportChecks();
-  void pdfAttachments.begin();
+  void pdfAttachments.begin(activeId);
 }
 homeDownload.addEventListener("click",()=>openExport(homeDownload));
 function changeExportScope(scope){
