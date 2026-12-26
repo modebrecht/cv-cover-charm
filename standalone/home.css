@@ -493,3 +493,17 @@ dialog button.dossier-close:disabled {opacity:.6;cursor:not-allowed}
   .home-bar-inner {gap:.25rem;padding-inline:.5rem}
   .home-bar .home-open {gap:.35rem;padding-inline:.45rem;min-width:0;white-space:nowrap}
 }
+
+/* The order in the collection determines the sequence in the finished PDF. */
+#pdf-attachment-manager-content .pdf-attachment-order {
+  flex:0 0 2.25rem;min-width:2.25rem;height:2.25rem;display:grid;place-items:center;
+  border-radius:.5rem;background:var(--color-accent);color:var(--home-fg);
+  font-size:1.25rem;font-weight:700;font-variant-numeric:tabular-nums
+}
+#pdf-attachment-manager-content .pdf-attachment-detail {cursor:default}
+#pdf-attachments #pdf-attachments-backup:not([hidden]) {
+  display:flex;align-items:center;justify-content:center;gap:.6rem;margin:.85rem 0 0;
+  min-height:2.75rem;text-align:center;line-height:1.3
+}
+#pdf-attachments #pdf-attachments-backup svg {width:1.35rem;height:1.35rem;flex:none}
+#pdf-attachments #pdf-attachments-backup span {min-width:0;overflow-wrap:break-word}

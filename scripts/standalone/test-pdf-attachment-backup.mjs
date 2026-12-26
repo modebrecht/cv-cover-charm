@@ -35,7 +35,7 @@ try{
  await p.waitForFunction(()=>document.querySelector("#pdf-attachments-list li strong").textContent==="Bericht.pdf"&&!document.querySelector("#pdf-attachments-add").disabled);
  const single=p.waitForEvent("download");await m.getByRole("button",{name:"Bericht.pdf einzeln sichern"}).click();const sd=await single;
  await sd.saveAs(join(out,"original.pdf"));assert.equal(sd.suggestedFilename(),"Bericht.pdf");assert.deepEqual(await readFile(join(out,"original.pdf")),b.buffer);
- const backup=p.waitForEvent("download");await m.getByRole("button",{name:"Alle Beilagen sichern"}).click();const bd=await backup;
+ const backup=p.waitForEvent("download");await m.getByRole("button",{name:"Alle Beilagen als ZIP-Archiv herunterladen"}).click();const bd=await backup;
  const backupPath=join(out,"Beilagen.zip");await bd.saveAs(backupPath);
  const backupBytes=await readFile(backupPath),decoded=await readAttachmentBackup(new File([backupBytes],bd.suggestedFilename()));
  assert.deepEqual(decoded.map(x=>x.name),["Bericht.pdf","Zeugnis.pdf","Zeugnis.pdf"]);

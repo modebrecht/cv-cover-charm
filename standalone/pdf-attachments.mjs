@@ -179,7 +179,7 @@ export function connectPdfAttachments(root,onChange,storageKey,saveDownload){
     if(managing)root.open=true;
     privacy.textContent=failedSelectionWrites.has(selectionKey)?"Die Auswahl ist nur in diesem Tab gespeichert. Sichere die Dossier-Datei, um sie zu behalten.":temporary?
       "Dieser Browser erlaubt gerade keine dauerhafte Speicherung. Die Beilagen stehen nur in diesem Tab zur Verfügung.":
-      managing?"Die Beilagen bleiben in diesem Browser gespeichert. Sichere sie separat, wenn du das Gerät wechselst.":selectionKey?"Deine Auswahl bleibt für dieses Dossier gespeichert, auch beim Sichern der Dossier-Datei.":"Einmal hinzufügen, in allen Dossiers dieses Browsers verwenden.";
+      managing?"Die Beilagen bleiben in diesem Browser gespeichert. Lade das ZIP-Archiv herunter, wenn du das Gerät wechselst.":selectionKey?"Deine Auswahl bleibt für dieses Dossier gespeichert, auch beim Sichern der Dossier-Datei.":"Einmal hinzufügen, in allen Dossiers dieses Browsers verwenden.";
     list.replaceChildren();
     if(interactive())attachments.forEach((a,index)=>{
       const li=document.createElement("li");li.dataset.attachmentId=a.id;li.toggleAttribute("data-selected",!managing&&selected.has(a.id));li.draggable=managing&&!busy&&!loading&&renameId!==a.id;
@@ -187,10 +187,12 @@ export function connectPdfAttachments(root,onChange,storageKey,saveDownload){
       const check=document.createElement("input");check.type="checkbox";check.checked=selected.has(a.id);check.disabled=busy||loading;check.setAttribute("aria-label",a.name+" anhängen");
       check.addEventListener("change",()=>{if(check.checked)selected.add(a.id);else selected.delete(a.id);rememberOne(a,check.checked);render();notify();});
       const info=document.createElement("div");info.className="pdf-attachment-file";
-      const name=document.createElement("strong");name.textContent=a.name;
+      const name=document.createElement("strong"),extension=a.name.match(/\.pdf$/i);if(extension)name.append(a.name.slice(0,-extension[0].length),document.createElement("wbr"),extension[0]);else name.textContent=a.name;
       const count=document.createElement("small");count.textContent=pageLabel(a.pages)+(managing?" · "+sizeLabel(a.size):"");info.append(name,count);
       if(a.signed){const warning=document.createElement("small");warning.textContent="Digitale Signatur: Original behalten, die Signatur bleibt in der zusammengefügten Datei nicht gültig.";info.append(warning);}
-      if(!managing)detail.append(check);detail.append(info);li.append(detail);
+      if(managing){const order=document.createElement("span");order.className="pdf-attachment-order";order.textContent=String(index+1);order.setAttribute("aria-hidden","true");detail.append(order);}
+      else detail.append(check);
+      detail.append(info);li.append(detail);
       const view=button("V",a.name+" ansehen",()=>void preview.open(a,view));
       view.classList.add("pdf-attachment-preview-button");
       li.append(view);

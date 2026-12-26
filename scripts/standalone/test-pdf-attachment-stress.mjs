@@ -32,7 +32,7 @@ try{
  await manage();const start=Date.now();await input.setInputFiles([scan,encrypted,broken,xfa,unrendered]);
  await p.waitForFunction(()=>!document.querySelector("#pdf-attachments-add").disabled&&document.querySelectorAll("#pdf-attachments-list li").length===2,{},{timeout:120000});
  const importMs=Date.now()-start;
- const backupDl=p.waitForEvent("download",{timeout:90000});await manager.getByRole("button",{name:"Alle Beilagen sichern"}).click();await(await backupDl).saveAs(join(out,"stress-backup.zip"));
+ const backupDl=p.waitForEvent("download",{timeout:90000});await manager.getByRole("button",{name:"Alle Beilagen als ZIP-Archiv herunterladen"}).click();await(await backupDl).saveAs(join(out,"stress-backup.zip"));
  await p.waitForFunction(()=>!document.querySelector("#pdf-attachments-add").disabled);
  const statusText=await status.innerText();assert.match(statusText,/Passwort.pdf.*passwortgeschützt/);assert.match(statusText,/Kaputt.pdf/);assert.match(statusText,/Dynamisches Formular.pdf/);
  assert.equal(await manager.locator("#pdf-attachments-summary").textContent(),"2 von 2 Beilagen · 13 Seiten · 3 Hinweise");

@@ -52,6 +52,15 @@ try{
   const secondPdf=await PDFDocument.create();secondPdf.addPage();secondPdf.addPage();
   await manager.locator("#pdf-attachments-input").setInputFiles([{name:"Schnupperbericht.pdf",mimeType:"application/pdf",buffer:bytes},{name:"Semesterzeugnis_mit_einem_besonders_langen_Dateinamen.pdf",mimeType:"application/pdf",buffer:Buffer.from(await secondPdf.save())}]);
   await p.waitForFunction(()=>document.querySelectorAll("#pdf-attachments-list li").length===2&&!document.querySelector("#pdf-attachments-add").disabled);
+  assert.equal(await manager.locator("#pdf-attachments-instruction").isVisible(),false);
+  assert.deepEqual(await manager.locator(".pdf-attachment-order").allTextContents(),["1","2"]);
+  assert.equal(await manager.locator("#pdf-attachments-controls").evaluate(e=>e.lastElementChild.id),"pdf-attachments-backup");
+  assert.equal(await manager.locator("#pdf-attachments-backup svg").count(),1);
+  await manager.getByRole("button",{name:"Semesterzeugnis_mit_einem_besonders_langen_Dateinamen.pdf nach oben"}).click();
+  await p.waitForFunction(()=>document.querySelector("#pdf-attachments-list li strong")?.textContent==="Semesterzeugnis_mit_einem_besonders_langen_Dateinamen.pdf"&&!document.querySelector("#pdf-attachments-add").disabled);
+  assert.deepEqual(await manager.locator(".pdf-attachment-order").allTextContents(),["1","2"]);
+  await manager.getByRole("button",{name:"Semesterzeugnis_mit_einem_besonders_langen_Dateinamen.pdf nach unten"}).click();
+  await p.waitForFunction(()=>document.querySelector("#pdf-attachments-list li strong")?.textContent==="Schnupperbericht.pdf"&&!document.querySelector("#pdf-attachments-add").disabled);
   await checkLayout(manager);await p.screenshot({path:join(out,"premium-management-dark-"+width+".png")});
   await manager.locator("#pdf-attachment-manager-close").click();await manager.waitFor({state:"hidden"});
   // The dialog close event moves the attachment list back into the exporter.
