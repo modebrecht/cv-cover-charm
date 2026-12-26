@@ -79,6 +79,7 @@ try{
  await q.waitForFunction(()=>document.querySelectorAll("#pdf-attachments-list li").length===2&&!document.querySelector("#pdf-attachments-add").disabled);
  assert.match(await qm2.locator("#pdf-attachments-status").innerText(),/anderen Fenster entfernt/);
  await qm2.locator("#pdf-attachment-manager-close").click();await qm2.waitFor({state:"hidden"});
+ await q.waitForFunction(()=>document.querySelectorAll("#export-dialog #pdf-attachments-list input:checked").length===2);
  assert.equal(await dialog.locator("#pdf-attachments-list input:checked").count(),2);
  console.log("PASS: single original exact bytes; backup order/duplicate names/bytes; both archives restored in a fresh context; corrupted backup isolated; select all/none; 7-page PDF; changed collection in another tab reconciled.");
 }finally{await browser.close();}

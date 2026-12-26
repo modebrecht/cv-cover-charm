@@ -3257,6 +3257,10 @@ async function runExport(format,fromDialog,scope="dossier") {
   syncExportDialog();
   let success=false;
   try {
+    if(fromDialog&&pdf&&scope==="dossier"){
+      try{if(!await pdfAttachments.verifySelection(append))return;}
+      catch(error){throw Object.assign(error,{userFacing:true});}
+    }
     const check=await ensureExportCheck(scope,format);
     if(selected!==project||revision!==loadRevision)return;
     if(check.state!=="ready")throw Object.assign(Error(check.message??"Die Exportansicht wurde geändert. Bitte erneut prüfen."),{userFacing:true});

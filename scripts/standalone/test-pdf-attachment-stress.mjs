@@ -50,7 +50,8 @@ try{
  assert.deepEqual(combined.getPages().slice(-12).map(p=>[p.getWidth(),p.getHeight(),p.getRotation().angle]),orig.getPages().map(p=>[p.getWidth(),p.getHeight(),p.getRotation().angle]));
  // Duplicate copies under a different filename are not appended twice.
  await p.reload();await open.click();await p.waitForFunction(()=>document.querySelectorAll("#pdf-attachments-list li").length===2&&!document.querySelector("#pdf-attachments-manage").disabled);
- await manage();await input.setInputFiles([{...scan,name:"Scan-Kopie.pdf"}]);await p.waitForFunction(()=>!document.querySelector("#pdf-attachments-add").disabled&&document.querySelectorAll("#pdf-attachments-list li").length===2);await closeManager();
+ await manage();await input.setInputFiles([{...scan,name:"Scan-Kopie.pdf"}]);await p.waitForFunction(()=>!document.querySelector("#pdf-attachments-add").disabled&&document.querySelectorAll("#pdf-attachments-list li").length===2);
+ assert.match(await status.innerText(),/bereits in deiner Sammlung/);await manager.getByRole("button",{name:"Beilagenhinweise schliessen"}).click();await closeManager();
  assert.equal(await dialog.locator("#pdf-attachments-summary").innerText(),"1 von 2 Beilagen · 12 Seiten");
  await dialog.getByRole("checkbox",{name:"Formular ohne Darstellung.pdf anhängen"}).check();
  await dialog.getByRole("checkbox",{name:"Mehrseitiger Scan.pdf anhängen"}).uncheck();

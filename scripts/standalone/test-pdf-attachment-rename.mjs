@@ -52,7 +52,7 @@ try{
    await p.waitForFunction(()=>document.querySelector("#pdf-attachments-list li strong")?.textContent==="Schnupperbericht – Informatik.pdf"&&!document.querySelector("#pdf-attachments-add").disabled);
    assert.equal(await first.getAttribute("data-attachment-id"),id);
 
-   assert.equal(await first.locator("small").textContent(),"1 Seite");
+   assert.match(await first.locator("small").textContent(),/^1 Seite · [0-9]+ KB$/);
 
    if(!temporary)assert.equal(await readHash(),shaBefore);
    await manager.locator("#pdf-attachment-manager-close").click();await manager.waitFor({state:"hidden"});
@@ -65,6 +65,8 @@ try{
    await p.waitForFunction(()=>!document.querySelector("#pdf-attachments-add").disabled&&document.querySelectorAll("#pdf-attachments-list li").length===2);
    assert.equal(await first.locator("strong").textContent(),"Schnupperbericht – Informatik.pdf");
    assert.equal(await first.getAttribute("data-attachment-id"),id);
+   assert.match(await manager.locator("#pdf-attachments-status").innerText(),/bereits in deiner Sammlung/);
+   await manager.getByRole("button",{name:"Beilagenhinweise schliessen"}).click();
    await manager.locator("#pdf-attachment-manager-close").click();await manager.waitFor({state:"hidden"});
    await dialog.getByRole("checkbox",{name:"Zeugnis.pdf anhängen",exact:true}).uncheck();
    await dialog.getByRole("checkbox",{name:"Schnupperbericht – Informatik.pdf anhängen",exact:true}).check();

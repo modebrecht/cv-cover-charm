@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {deflateRawSync} from "node:zlib";
 import {writeZipEntries} from "../../standalone/zip.mjs";
-import {createAttachmentBackup,readAttachmentBackup,assertAttachmentBackupSize} from "../../standalone/pdf-attachment-backup.mjs";
+import {createAttachmentBackup,readAttachmentBackup,assertAttachmentBackupSize,safePdfName} from "../../standalone/pdf-attachment-backup.mjs";
 
 const a=new Uint8Array([37,80,68,70,1]),b=new Uint8Array([37,80,68,70,2]);
 const asFile=(blob,name="Beilagen.zip")=>new File([blob],name,{type:"application/zip"});
@@ -25,4 +25,14 @@ test("corrupt checksum, truncated, unrelated, traversal and oversized archives a
  await assert.rejects(readAttachmentBackup(asFile(writeZipEntries([{name:"Dossier.json",bytes:a}]))),/keine PDF-Beilagen/);
  await assert.rejects(readAttachmentBackup(asFile(writeZipEntries([{name:"../A.pdf",bytes:a}]))),/beschädigt/);
  assert.throws(()=>assertAttachmentBackupSize([{size:201*1024*1024}]),/zu gross/);
+});
+
+test("portable filenames avoid Windows devices, separators, trailing dots and overlong UTF-8 names",()=>{
+ assert.equal(safePdfName("CON.pdf"),"_CON.pdf");
+ assert.equal(safePdfName("LPT1.test.pdf"),"_LPT1.test.pdf");
+ assert.equal(safePdfName("Prüfung.pdf"),"Prüfung.pdf");
+ assert.equal(safePdfName("Schule/Zeugnis..pdf"),"Schule Zeugnis.pdf");
+ const name=safePdfName("😀".repeat(200)+".pdf");
+ assert.ok(new TextEncoder().encode(name).length<=244);
+ assert.equal(name,"😀".repeat(60)+".pdf");
 });

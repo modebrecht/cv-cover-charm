@@ -422,3 +422,12 @@ dialog button.dossier-close:disabled {opacity:.6;cursor:not-allowed}
 #pdf-attachments #pdf-attachments-select-all {display:block;flex:none;min-height:2.75rem;margin:0;padding:.35rem .55rem;border:0;border-radius:.45rem;background:transparent;color:var(--home-fg);font-size:.8rem;font-weight:600}
 #pdf-attachments #pdf-attachments-select-all:hover {background:var(--color-accent)}
 #pdf-attachment-manager-content .pdf-attachment-actions {flex-wrap:wrap;justify-content:flex-end;min-width:0}
+
+/* Keep the manager's storage summary and keyboard focus visible. */
+#pdf-attachments #pdf-attachments-collection-info {margin:0 0 .4rem;font-size:.8rem;font-weight:600;color:var(--home-fg)}
+#pdf-attachments button:focus-visible,#pdf-attachments input:focus-visible {outline:2px solid var(--home-fg);outline-offset:2px}
+@media(max-width:350px){
+  #pdf-attachments-select-toolbar {flex-wrap:wrap}
+  #pdf-attachments-select-toolbar #pdf-attachments-manage {flex-basis:100%}
+  #pdf-attachments #pdf-attachments-select-all {margin-left:auto}
+}
