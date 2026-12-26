@@ -1,3 +1,4 @@
+import {dossierDownloadName,portableFileStem} from "./download-names.mjs";
 import {exportFailureMessage} from "./export-messages.mjs";
 import {cvPersonFieldIds,letterFieldIds,cvRowFieldId,editFieldTypography,mountFieldTypography} from "./field-typography.mjs";
 import {paintAuthoredBlock} from "./authored-cover.mjs";
@@ -19,7 +20,7 @@ import {createModernTextDocx,DOCX_MIME} from "./docx.mjs";
 import {paginateVisibleModernCv,measureStudioCvRail,measureExplicitCvContinuation,createA4MeasureFrame,settleA4Frame,paginateModernCv,hasExplicitCvPageBreak} from "./paginate-modern-cv.mjs";
 import {connectPdfAttachments} from "./pdf-attachments.mjs";
 import {renderDocuments} from "./document-view.mjs";
-import {CV_LISTS,coverAttachments,createBlankModernProject,editCoverDetails,editCvList,parseProject,parseStoredProject,setText,serializeProject,APPLICATION_STATUS_OPTIONS,APPLICATION_STATUS_LABEL_LIMIT,resetApplicationStatus} from "./project.mjs";
+import {CV_LISTS,coverAttachments,createBlankModernProject,editCoverDetails,editCvList,parseProject,parseStoredProject,setText,serializeProject,APPLICATION_STATUS_OPTIONS,APPLICATION_STATUS_LABEL_LIMIT,resetApplicationStatus,readDossierTitle,withDossierTitle} from "./project.mjs";
 
 const storageKey = "cvcc-standalone:v1:" + new URL("./", location.href).pathname;
 const input = document.querySelector("#load");
@@ -290,7 +291,7 @@ print.addEventListener("click",()=>{if(!print.disabled){const scope=dossierReadi
   void printChecked(scope);}});
 let project = null;
 let loadRevision = 0;
-let dossierStore=null,activeId=null,activeSession=null,legacyMode=false;
+let dossierStore=null,activeId=null,activeSession=null,activeTitle="",legacyMode=false;
 let storeTail=Promise.resolve(),saveSequence=0,unsaved=false,transitioning=false;
 const pendingPhotoReads=new Set();
 let announcementVersion=0;
@@ -313,7 +314,10 @@ recoverySave.addEventListener("click",()=>{
 });
 document.querySelector("#recovery-retry").addEventListener("click",()=>{if(!project)location.reload();});
 const libraryDialog=document.querySelector("#dossier-library-dialog");
-const libraryStatus=document.querySelector("#library-status");
+const libraryStatus=document.querySelector("#library-status"),libraryMessage=document.querySelector("#library-message");
+const syncLibraryMessage=()=>{libraryMessage.hidden=!libraryStatus.textContent.trim();libraryMessage.toggleAttribute("data-error",libraryStatus.hasAttribute("data-error"));};
+new MutationObserver(syncLibraryMessage).observe(libraryStatus,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:["data-error"]});
+document.querySelector("#library-message-close").addEventListener("click",()=>{libraryStatus.textContent="";delete libraryStatus.dataset.error;document.querySelector("#library-import").focus({preventScroll:true});});
 const warnUnsaved=event=>{event.preventDefault();event.returnValue="";};
 function setSaveState(state){
   document.body.dataset.dossierSaveState=state;
@@ -350,16 +354,18 @@ function activateStored(record) {
   if(record)parseProject(JSON.stringify(record.project));
   dismissRecovery();
   ++loadRevision;++saveSequence;activeId=record?.id??null;activeSession=record?{id:record.id,revision:record.revision}:null;
-  project=record?.project??null;unsaved=false;setSaveState("saved");
+  project=record?.project??null;activeTitle=record?.title??readDossierTitle(project);unsaved=false;setSaveState("saved");
   lastCoverModel=null;clearFreeSelections();render();editorView.resetPosition();
   const part=editorView.matchHash();
   if(part&&!Object.hasOwn(project??{},part))editorView.show(null);
   else if(part&&!workArea.dataset.editorPart)focusPart(part);
   updateLibraryCount();
 }
-async function createStored(next,message,part,{importName}={}) {
+async function createStored(next,message,part,{importName,title,copySelectionFrom}={}) {
   parseProject(JSON.stringify(next));
+  const customTitle=title===undefined?readDossierTitle(next):readDossierTitle({dossierTitle:title});
   if(!dossierStore){
+    activeTitle=customTitle;
     ++loadRevision;
     saveLocal(next,message);clearFreeSelections();render();editorView.resetPosition();
     if(part)focusPart(part);
@@ -367,9 +373,10 @@ async function createStored(next,message,part,{importName}={}) {
   }
   const id=newDossierId();
   let revision;
-  try{revision=await dossierStore.save(id,next,0,{select:true});}catch(error){if(importName)throw importFailure(error,false,importName);throw error;}
+  try{revision=await dossierStore.save(id,next,0,{select:true,title:customTitle});}catch(error){if(importName)throw importFailure(error,false,importName);throw error;}
   // Switch the in-memory document only after the durable write succeeds.
-  activateStored({id,revision,project:next});announce(message);
+  if(copySelectionFrom)pdfAttachments.copySelection(copySelectionFrom,id);
+  activateStored({id,revision,project:next,title:customTitle});announce(message);
   if(part)focusPart(part);
 }
 const announce = message => {
@@ -2607,7 +2614,7 @@ function saveDownload(blob,filename) {
   setTimeout(()=>URL.revokeObjectURL(url),2000);
 }
 function saveProjectJson() {
-  if (project) saveDownload(new Blob([serializeProject(project)],{type:"application/json"}),"cvcc-dossier.json");
+  if (project) saveDownload(new Blob([serializeProject(withDossierTitle(project,activeTitle||(!dossierStore?readDossierTitle(project):"")))],{type:"application/json"}),activeTitle?portableFileStem(activeTitle)+".json":"cvcc-dossier.json");
 }
 download.addEventListener("click",saveProjectJson);
 const historyPanel=document.querySelector("#editor-history");
@@ -2842,11 +2849,24 @@ function drawApplicationStatus(item,onChange){
   });
   sync();return {element:row,cancel:()=>closeForm()};
 }
+const librarySearch=document.querySelector("#library-search"),librarySearchGroup=document.querySelector("#library-search-group"),librarySearchCount=document.querySelector("#library-search-count");
+function focusLibraryPencil(id){document.querySelector('[data-dossier-id="'+CSS.escape(id)+'"] .library-pencil')?.focus({preventScroll:true});}
+const searchText=value=>String(value??"").normalize("NFD").replace(/\p{Diacritic}/gu,"").toLocaleLowerCase("de-CH");
+function filterLibrary(){
+  const rows=[...document.querySelectorAll("#library-list .library-row")],query=searchText(librarySearch.value.trim());
+  let matches=0;
+  for(const row of rows){const match=!query||searchText(row.dataset.searchText).includes(query);row.hidden=!match;if(match)matches++;}
+  librarySearchCount.textContent=query?matches+" von "+rows.length+" Dossiers":"";
+  const empty=document.querySelector("#library-no-matches");if(empty)empty.hidden=!query||matches>0;
+}
+librarySearch.addEventListener("input",filterLibrary);
+document.querySelector("#library-search-clear").addEventListener("click",()=>{librarySearch.value="";filterLibrary();librarySearch.focus();});
 async function drawLibrary(){
   const host=document.querySelector("#library-list");
   const before=host.scrollTop;
   host.replaceChildren();
   const list=await dossierStore.list();
+  librarySearchGroup.hidden=list.length<4&&!librarySearch.value;
   if(!list.length){const empty=document.createElement("p");empty.textContent="Noch keine Dossiers. Erstelle ein neues Dossier oder öffne einen gespeicherten Stand.";host.append(empty);}
   for(const item of list){
     const row=document.createElement("article");row.className="library-row";row.dataset.dossierId=item.id;
@@ -2856,7 +2876,7 @@ async function drawLibrary(){
     info.textContent=(current?"Aktiv · ":"Zuletzt bearbeitet · ")+new Date(item.updated).toLocaleString("de-CH",{dateStyle:"short",timeStyle:"short"});
     const actions=document.createElement("div");actions.className="library-actions";
     const badge=document.createElement("span");badge.className="library-status-badge library-status-readonly";
-    const syncBadge=()=>{badge.textContent=item.applicationStatus.label;badge.dataset.status=item.applicationStatus.code;};
+    const syncBadge=()=>{badge.textContent=item.applicationStatus.label;badge.dataset.status=item.applicationStatus.code;row.dataset.searchText=[item.title,item.automaticTitle,item.applicationStatus.label].join(" ");if(librarySearch.value)filterLibrary();};
     syncBadge();
     const applicationStatus=drawApplicationStatus(item,syncBadge);
     const editPanel=document.createElement("div");editPanel.className="library-edit-panel";editPanel.id="library-edit-"+item.id;editPanel.hidden=true;
@@ -2898,7 +2918,7 @@ async function drawLibrary(){
       const buttons=document.createElement("div");buttons.className="library-rename-actions";
       const cancel=makeLibraryButton("Abbrechen",()=>{form.remove();actions.hidden=applicationStatus.element.hidden=false;pencil.focus({preventScroll:true});});
       const save=makeLibraryButton("Speichern",async()=>{
-        await transition(async()=>{await dossierStore.rename(item.id,field.value);await drawLibrary();});
+        await transition(async()=>{await dossierStore.rename(item.id,field.value);if(item.id===activeId)activeTitle=field.value.trim().slice(0,150);await drawLibrary();focusLibraryPencil(item.id);delete libraryStatus.dataset.error;libraryStatus.textContent="Dossiername gespeichert.";});
       });save.dataset.primary="";
       buttons.append(cancel,save);form.append(label,buttons);
       actions.hidden=applicationStatus.element.hidden=true;editPanel.append(form);field.focus({preventScroll:true});
@@ -2908,13 +2928,12 @@ async function drawLibrary(){
         const selected=await dossierStore.read(item.id);
         if(!selected)throw new Error("Dieses Dossier wurde bereits gelöscht.");
         parseProject(JSON.stringify(selected.project));
-        await createStored(resetApplicationStatus(selected.project),"Dossier kopiert.");
-        await dossierStore.rename(activeId,item.title+" (Kopie)");
-        await drawLibrary();
+        await createStored(resetApplicationStatus(selected.project),"Dossier kopiert.",undefined,{title:item.title+" (Kopie)",copySelectionFrom:item.id});
+        await drawLibrary();focusLibraryPencil(activeId);delete libraryStatus.dataset.error;libraryStatus.textContent="Dossier kopiert.";
       });
     }),makeLibraryButton("Löschen",()=>{
       confirmDelete(item.title,()=>transition(async()=>{
-        await dossierStore.remove(item.id);
+        await dossierStore.remove(item.id);pdfAttachments.forgetSelection(item.id);
         if(current){
           const remaining=await dossierStore.list();
           let next=null;
@@ -2924,20 +2943,21 @@ async function drawLibrary(){
           activateStored(next);
           if(!next){editorView.show(null);workArea.hidden=false;}
         }
-        await drawLibrary();await updateLibraryCount();
+        await drawLibrary();await updateLibraryCount();delete libraryStatus.dataset.error;libraryStatus.textContent="Dossier gelöscht.";
       }));
     }));
     const heading=document.createElement("div");heading.className="library-row-heading";heading.append(open,pencil);
     editPanel.append(applicationStatus.element,actions);
     row.append(heading,editPanel);host.append(row);
   }
-  host.scrollTop=before;
+  const noMatches=document.createElement("p");noMatches.id="library-no-matches";noMatches.hidden=true;noMatches.textContent="Keine passenden Dossiers gefunden.";host.append(noMatches);
+  filterLibrary();host.scrollTop=before;
   await updateLibraryCount();
 }
 async function openLibrary(trigger) {
   await ready;
   if(!dossierStore||libraryDialog.open)return;
-  libraryStatus.textContent="";delete libraryStatus.dataset.error;
+  librarySearch.value="";libraryStatus.textContent="";delete libraryStatus.dataset.error;
   try{await flushDossier();await drawLibrary();libraryDialog.showModal();}
   catch(error){announce(error.message);return;}
   libraryDialog.addEventListener("close",()=>(trigger.id==="editor-library"?document.querySelector("#editor-menu"):trigger).focus({preventScroll:true}),{once:true});
@@ -2955,7 +2975,7 @@ document.querySelector("#library-backup").addEventListener("click",async()=>{
     for(const entry of entries){
       const record=await dossierStore.read(entry.id);
       if(!record)throw new Error("Ein Dossier wurde während der Sicherung geändert. Bitte erneut versuchen.");
-      items.push({title:entry.title,project:record.project});
+      items.push({title:entry.title,project:withDossierTitle(record.project,record.title??"")});
     }
     saveDownload(await exportDossierZip(items),"cvcc-dossiers-"+new Date().toISOString().slice(0,10)+".zip");
     delete libraryStatus.dataset.error;libraryStatus.textContent=items.length+" Dossiers gesichert. PDF-Beilagen kannst du separat unter «Meine Beilagen» sichern.";
@@ -3275,8 +3295,7 @@ async function runExport(format,fromDialog,scope="dossier") {
       }
     }else blob=check.blob;
     if (selected!==project||revision!==loadRevision) return;
-    const modern=selected.cover?.template==="modern"&&selected.letter?.design?.template==="modern"&&selected.cv?.design?.template==="modern";
-    saveDownload(blob,(part?docLabels[part].toLowerCase():modern?"cvcc-modern-dossier-beta":"cvcc-dossier-beta")+"."+format);
+    saveDownload(blob,part?docLabels[part].toLowerCase()+"."+format:dossierDownloadName(selected,format));
     announce(pdf?(append.length?"PDF mit "+append.length+(append.length===1?" Beilage":" Beilagen")+" erstellt.":"PDF erstellt. Text ist durchsuchbar und markierbar.")
       :"Word-Datei erstellt. Bitte prüfe die Darstellung vor dem Versenden.");
     success=true;

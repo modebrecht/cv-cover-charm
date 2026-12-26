@@ -140,7 +140,7 @@ try {
       await page.locator("#editor-download").click();
       const [file]=await Promise.all([page.waitForEvent("download"),
         page.getByRole("button",{name:"PDF herunterladen",exact:true}).click()]);
-      assert.equal(file.suggestedFilename(),"cvcc-dossier-beta.pdf");
+      assert.match(file.suggestedFilename(),/^Bewerbungsdossier – .*QA Betrieb\.pdf$/);
       await page.getByRole("dialog",{name:"Dossier herunterladen"}).waitFor({state:"hidden"});
     }
     await page.locator("#editor-home").click();

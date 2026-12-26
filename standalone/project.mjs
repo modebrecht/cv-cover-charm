@@ -6,6 +6,16 @@ const record = value => value !== null && typeof value === "object" &&
   !Array.isArray(value) && Object.getPrototypeOf(value) === Object.prototype;
 const own = (obj, key) => Object.hasOwn(obj, key);
 
+// Optional display name travels with the editable dossier, never with the
+// rendered document. Older v1 files remain valid and keep automatic names.
+export function readDossierTitle(project){
+  return typeof project?.dossierTitle==="string"?project.dossierTitle.trim().slice(0,150):"";
+}
+export function withDossierTitle(project,title){
+  const next={...project},name=readDossierTitle({dossierTitle:title});
+  if(name)next.dossierTitle=name;else delete next.dossierTitle;
+  return next;
+}
 // Optional root-level metadata. It is never part of the exported documents;
 // ordinary dossier-v1 JSON and ZIP backups carry it without a format change.
 export const APPLICATION_STATUS_OPTIONS = Object.freeze([

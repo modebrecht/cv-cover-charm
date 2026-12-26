@@ -1,3 +1,4 @@
+import {dossierDownloadName} from "../../standalone/download-names.mjs";
 import assert from "node:assert/strict";
 import {pathToFileURL} from "node:url";
 import {resolve} from "node:path";
@@ -43,13 +44,13 @@ try {
     await open.click();
     if (width===390) {
       const [download]=await Promise.all([page.waitForEvent("download"),dialog.getByRole("button",{name:"PDF herunterladen",exact:true}).click()]);
-      assert.equal(download.suggestedFilename(),"cvcc-dossier-beta.pdf");
+      assert.equal(download.suggestedFilename(),dossierDownloadName(valid,"pdf"));
     } else {
       await options.first().focus();
       await page.keyboard.press("ArrowRight");
       assert.equal(await options.last().getAttribute("aria-checked"),"true");
       const [download]=await Promise.all([page.waitForEvent("download"),dialog.getByRole("button",{name:"DOCX herunterladen",exact:true}).click()]);
-      assert.equal(download.suggestedFilename(),"cvcc-dossier-beta.docx");
+      assert.equal(download.suggestedFilename(),dossierDownloadName(valid,"docx"));
     }
     await dialog.waitFor({state:"hidden"});
     await open.click();

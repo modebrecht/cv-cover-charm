@@ -431,3 +431,16 @@ dialog button.dossier-close:disabled {opacity:.6;cursor:not-allowed}
   #pdf-attachments-select-toolbar #pdf-attachments-manage {flex-basis:100%}
   #pdf-attachments #pdf-attachments-select-all {margin-left:auto}
 }
+
+#library-search-group{flex:none;padding:.5rem .75rem 0}
+.library-search-field{display:flex;align-items:center;min-width:0;border:1px solid var(--color-border);border-radius:.55rem;background:var(--color-background)}
+.library-search-field:focus-within{outline:2px solid var(--home-muted-fg);outline-offset:1px}
+#library-search{min-width:0;flex:1;min-height:2.75rem;border:0;background:transparent;color:var(--home-fg);font:inherit;padding:.5rem .65rem;outline:none}
+#library-search::-webkit-search-cancel-button{display:none}
+#library-search-clear{min-width:2.75rem;min-height:2.75rem;border:0;background:transparent;color:var(--home-fg);font-size:1.35rem}
+#library-search-count{display:block;color:var(--home-muted-fg);font-size:.78rem;padding:.15rem .25rem}
+#library-message{max-height:35dvh;overflow:auto;display:flex;align-items:flex-start;gap:.55rem;padding:.5rem .75rem;flex:none;border-top:1px solid var(--color-border)}
+#library-message #library-status{flex:1;min-width:0;padding:0;margin:0;background:transparent;border:none;overflow-wrap:anywhere}
+#library-message[data-error]{background:color-mix(in srgb,#e63b3b 9%,var(--color-background))}
+#dossier-library-dialog #library-message-close{display:grid;place-items:center;width:2.75rem;height:2.75rem;min-width:2.75rem;border:0;border-radius:50%;background:#c10007;color:white;font-size:1.45rem;font-weight:600;padding:0}
+#library-no-matches{color:var(--home-muted-fg);padding:.5rem}

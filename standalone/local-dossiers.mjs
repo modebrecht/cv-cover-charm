@@ -1,7 +1,7 @@
 import {updateDocumentHistory,historyDisplayEntries} from "./dossier-history.mjs";
 /* Browser-only dossier repository. The public v1 model is unchanged. Only
  * internal records omit embedded portraits; binary data lives in photos. */
-import {parseProject,parseStoredProject,serializeProject,readApplicationStatus,setApplicationStatus} from "./project.mjs";
+import {parseProject,parseStoredProject,serializeProject,readApplicationStatus,setApplicationStatus,readDossierTitle} from "./project.mjs";
 const request=req=>new Promise((resolve,reject)=>{
   req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
 });
@@ -132,7 +132,7 @@ export async function openDossierStore(storageKey) {
         if(encoded){
           const id=newDossierId();
           for(const photo of encoded.photos)tx.objectStore("photos").put(photo);
-          tx.objectStore("dossiers").add({id,revision:1,title:"",label:titleFor(legacy),created:Date.now(),updated:Date.now(),model:encoded.model,photoRefs:encoded.photoRefs});
+          tx.objectStore("dossiers").add({id,revision:1,title:readDossierTitle(legacy),label:titleFor(legacy),created:Date.now(),updated:Date.now(),model:encoded.model,photoRefs:encoded.photoRefs});
           meta.put(id,"active");
         }
         meta.put(true,"migrated");
@@ -162,7 +162,7 @@ export async function openDossierStore(storageKey) {
     const tx=db.transaction(["dossiers","photos"],"readonly");
     return hydrate(await request(tx.objectStore("dossiers").get(id)),tx);
   }
-  async function save(id,project,expectedRevision,{select=false,historyReason,recordHistory=true,requireHistoryPart}={}){
+  async function save(id,project,expectedRevision,{select=false,historyReason,recordHistory=true,requireHistoryPart,title}={}){
     const encoded=await encode(project);
     const tx=db.transaction(["meta","photos","dossiers"],"readwrite"),done=finished(tx);
     try{
@@ -180,7 +180,7 @@ export async function openDossierStore(storageKey) {
       const versions=old&&recordHistory?updateDocumentHistory(old.model,encoded.model,old.history,old.historyBurst,revision,Date.now(),historyReason)
         :{history:old?.history??{},burst:old?.historyBurst??{}};
       if(requireHistoryPart&&!versions.history[requireHistoryPart]?.some(entry=>entry.id===revision+"-"+requireHistoryPart))throw new Error("Dieser Stand konnte nicht im Verlauf gesichert werden. Der bisherige Inhalt bleibt erhalten.");
-      dossiers.put({id,revision,title:old?.title??"",sourceName:old?.sourceName??"",label:titleFor(project),created:old?.created??old?.updated??Date.now(),updated:Date.now(),model:encoded.model,photoRefs:encoded.photoRefs,history:versions.history,historyBurst:versions.burst});
+      dossiers.put({id,revision,title:title===undefined?(old?.title??readDossierTitle(project)):readDossierTitle({dossierTitle:title}),sourceName:old?.sourceName??"",label:titleFor(project),created:old?.created??old?.updated??Date.now(),updated:Date.now(),model:encoded.model,photoRefs:encoded.photoRefs,history:versions.history,historyBurst:versions.burst});
       if(select)tx.objectStore("meta").put(id,"active");
       // Only scan/collect when portrait references actually changed.
       if(old&&JSON.stringify(old.photoRefs)!==JSON.stringify(encoded.photoRefs))await collectUnreferenced(tx);
@@ -197,12 +197,12 @@ export async function openDossierStore(storageKey) {
       const photos=tx.objectStore("photos"),dossiers=tx.objectStore("dossiers");
       for(const item of entries){
         for(const pic of item.encoded.photos)if(!await request(photos.getKey(pic.id)))photos.add(pic);
-        dossiers.add({id:item.id,revision:1,title:"",sourceName:item.title,label:titleFor(item.project),created:Date.now(),updated:Date.now(),model:item.encoded.model,photoRefs:item.encoded.photoRefs});
+        dossiers.add({id:item.id,revision:1,title:readDossierTitle(item.project),sourceName:item.title,label:titleFor(item.project),created:Date.now(),updated:Date.now(),model:item.encoded.model,photoRefs:item.encoded.photoRefs});
       }
       tx.objectStore("meta").put(entries[0].id,"active");
       await done;
     }catch(error){try{tx.abort();}catch{}await done.catch(()=>{});throw error;}
-    return entries.map(({id,title,project})=>({id,title,revision:1,project}));
+    return entries.map(({id,project})=>({id,title:readDossierTitle(project),revision:1,project}));
   }
   async function select(id,{validateEditor=false}={}){
     const selected=await read(id);
@@ -237,7 +237,8 @@ export async function openDossierStore(storageKey) {
   async function rename(id,title){
     const tx=db.transaction("dossiers","readwrite"),done=finished(tx),store=tx.objectStore("dossiers");
     const old=await request(store.get(id));
-    if(old)store.put({...old,title:title.trim().slice(0,150)});
+    if(!old){await done;throw Error("Dieses Dossier wurde bereits gelöscht.");}
+    store.put({...old,title:readDossierTitle({dossierTitle:title})});
     await done;
   }
   async function remove(id){

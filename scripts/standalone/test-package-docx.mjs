@@ -1,3 +1,4 @@
+import {dossierDownloadName} from "../../standalone/download-names.mjs";
 import {citrusQaFixture} from "./citrus-qa-fixture.mjs";
 import {writeFileSync} from "node:fs";
 import {captureModernWebAnchors,CITRUS_ANCHORS} from "./modern-anchor-probes.mjs";
@@ -14,7 +15,7 @@ try{
 const p=await b.newPage({viewport:{width:390,height:844}});
 const requests=[],errs=[];
 p.on('request',r=>requests.push(r.url()));p.on('pageerror',e=>errs.push(e.message));
-p.on('console',m=>{if(['error','warning'].includes(m.type())) errs.push(m.text())});
+p.on('console',m=>{if(['error','warning'].includes(m.type())&&!m.text().startsWith('Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true.')) errs.push(m.text())});
 await p.goto(origin);
 const button=p.locator('#native-docx');
 assert.equal(await button.count(),1);
@@ -29,9 +30,9 @@ await p.locator('[data-open-part="cover"]').click();
 await p.locator('#cover-beruf').fill('Informatikerin EFZ');
 await p.locator('#editor-home').click();
 const [download]=await Promise.all([p.waitForEvent('download',{timeout:10000}).catch(async error=>{console.error(await p.locator("#status").textContent());throw error}),button.evaluate(el=>el.click())]);
-assert.equal(download.suggestedFilename(),'cvcc-modern-dossier-beta.docx');
+assert.equal(download.suggestedFilename(),dossierDownloadName(fixture,"docx"));
 await download.saveAs(file);
-await p.getByText('Word-Dossier erstellt.').waitFor({state:"attached"});
+await p.getByText('Word-Datei erstellt.').waitFor({state:"attached"});
 const mixed=citrusQaFixture({mixedOnly:true});
 await importProject(mixed);
 await p.locator('#preview [data-document="letter"][data-template="citrus"]').waitFor();
@@ -45,7 +46,7 @@ assert.equal(await p.locator('#preview [data-document="cv"][data-template="moder
 await p.waitForFunction(()=>!document.querySelector("#native-docx").disabled && !document.querySelector("#browser-pdf").disabled);
 for (const [selector,ext] of [['#native-docx','docx'],['#browser-pdf','pdf']]) {
   const [result]=await Promise.all([p.waitForEvent('download',{timeout:10000}).catch(async error=>{console.error(await p.locator("#status").textContent());throw error}),p.locator(selector).evaluate(el=>el.click())]);
-  assert.equal(result.suggestedFilename(),"cvcc-dossier-beta."+ext);
+  assert.equal(result.suggestedFilename(),dossierDownloadName(mixed,ext));
   await result.saveAs(file.replace(/\.docx$/,'-mixed.'+ext));
 }
 // Browser print keeps searchable text for position comparison with Writer.
@@ -118,8 +119,10 @@ const [noRulesDocx]=await Promise.all([p.waitForEvent('download',{timeout:15000}
 await noRulesDocx.saveAs(file.replace(/\.docx$/,'-citrus-no-rules.docx'));
 citrus.cv.portableState.layout='modern';
 await importProject(citrus);
-await p.waitForFunction(()=>document.querySelector("#native-docx").disabled && document.querySelector("#browser-pdf").disabled);
-assert.equal(await citrusCv.count(),0);
+// The later standalone releases support Citrus with the Modern/Sidebar layout.
+await p.waitForFunction(()=>document.querySelector('[data-document="cv"][data-template="citrus"]')&&!document.querySelector("#native-docx").disabled&&!document.querySelector("#browser-pdf").disabled);
+const [sidebarDocx]=await Promise.all([p.waitForEvent('download',{timeout:15000}),p.locator('#native-docx').evaluate(el=>el.click())]);
+await sidebarDocx.saveAs(file.replace(/\.docx$/,'-citrus-modern.docx'));
 const settings=await p.evaluate(async project=>{
  const {modernSidebarProbeSnapshot}=await import('./native-docx.mjs');
  const a=modernSidebarProbeSnapshot(project);
@@ -130,5 +133,5 @@ const settings=await p.evaluate(async project=>{
 assert.deepEqual(settings,{defaultSide:'left',mirrored:'right',left:25,layout:'sidebar'});
 assert.deepEqual(errs,[]);
 assert.equal(requests.filter(url=>!url.startsWith(origin)&&!url.startsWith('data:')&&!url.startsWith('blob:')).length,0);
-console.log('PASS: package in subfolder, mobile, supported mix exported, unsupported template blocked, editable DOCX downloaded, portable settings projected and no outbound requests.');
+console.log('PASS: package in subfolder, mobile, supported mix and Citrus Modern exported, editable DOCX downloaded, portable settings projected and no outbound requests.');
 }finally{await b.close();}

@@ -1,11 +1,14 @@
 /* Portable ZIP of ordinary v1 JSON files. No filesystem writes, no network.
  * Central-directory offsets are checked before decompression. */
 import {crc32,writeZipEntries} from "./zip.mjs";
+import {portableFileStem} from "./download-names.mjs";
 import {parseProject,serializeProject} from "./project.mjs";
 export const MAX_DOSSIERS=100;
 const MAX_ENTRY=20*1024*1024,MAX_TOTAL=100*1024*1024;
 const decoder=new TextDecoder("utf-8",{fatal:true}),encoder=new TextEncoder();
-const cleanName=value=>String(value??"Dossier").replace(/[\\/:*?"<>|\u0000-\u001f]/g," ").trim().slice(0,120)||"Dossier";
+// Hidden metadata files are ignored by the importer, so a user-provided
+// title beginning with a dot must never become a hidden dossier entry.
+const cleanName=value=>{const stem=portableFileStem(value,"Dossier",220);return stem.startsWith(".")?"_"+stem:stem;};
 function fail(){throw new Error("Das ZIP ist beschädigt oder verwendet ein nicht unterstütztes Format.");}
 async function unzipJson(buffer,budget=MAX_TOTAL) {
   const bytes=new Uint8Array(buffer),v=new DataView(buffer);

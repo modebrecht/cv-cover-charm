@@ -31,11 +31,18 @@ export function connectPdfAttachments(root,onChange,storageKey,saveDownload){
     catch{}
     return new Set(sessionExclusions.get(key)??[]);
   }
+  const storageSelectionKey=id=>id?storageKey+":attachment-exclusions:"+id:null;
+  function writeExclusions(key,excluded){
+    if(!key)return;
+    sessionExclusions.set(key,excluded);
+    try{if(excluded.length)localStorage.setItem(key,JSON.stringify(excluded));else localStorage.removeItem(key);failedSelectionWrites.delete(key);}catch{failedSelectionWrites.add(key);}
+  }
+  function copySelection(from,to){writeExclusions(storageSelectionKey(to),[...exclusionsFor(storageSelectionKey(from))]);}
+  function forgetSelection(id){const key=storageSelectionKey(id);if(!key)return;try{localStorage.removeItem(key);}catch{}sessionExclusions.delete(key);failedSelectionWrites.delete(key);}
   function rememberSelection(){
     if(!selectionKey)return;
     const excluded=attachments.filter(a=>!selected.has(a.id)).map(a=>a.id);
-    sessionExclusions.set(selectionKey,excluded);
-    try{if(excluded.length)localStorage.setItem(selectionKey,JSON.stringify(excluded));else localStorage.removeItem(selectionKey);failedSelectionWrites.delete(selectionKey);}catch{failedSelectionWrites.add(selectionKey);}
+    writeExclusions(selectionKey,excluded);
   }
   function state(){const chosen=selection();return {loading,count:chosen.length,total:attachments.length,pages:chosen.reduce((n,a)=>n+a.pages,0)};}
   function notify(){onChange(state());}
@@ -54,7 +61,7 @@ export function connectPdfAttachments(root,onChange,storageKey,saveDownload){
   }
   async function begin(dossierId=null){
     reset();
-    selectionKey=dossierId?storageKey+":attachment-exclusions:"+dossierId:null;
+    selectionKey=storageSelectionKey(dossierId);
     const token=generation;loading=true;render();notify();
     try{
       const store=await getLibrary();const rows=await store.list();
@@ -307,5 +314,5 @@ export function connectPdfAttachments(root,onChange,storageKey,saveDownload){
     }
     return module.appendPdfAttachments(blob,files);
   }
-  return {state,begin,reset,sync,selection,verifySelection,append};
+  return {state,begin,reset,sync,selection,verifySelection,append,copySelection,forgetSelection};
 }

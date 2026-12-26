@@ -1,3 +1,4 @@
+import {dossierDownloadName} from "../../standalone/download-names.mjs";
 import {citrusQaFixture} from "./citrus-qa-fixture.mjs";
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -28,7 +29,7 @@ await p.locator('[data-open-part="cover"]').click();
 await p.locator('#cover-beruf').fill('Informatikerin EFZ');
 await p.locator('#editor-home').click();
 const [download]=await Promise.all([p.waitForEvent('download'),button.evaluate(el=>el.click())]);
-assert.equal(download.suggestedFilename(),'cvcc-modern-dossier-beta.pdf');
+assert.equal(download.suggestedFilename(),dossierDownloadName(fixture,"pdf"));
 await download.saveAs(file);
 await p.getByText('PDF erstellt.').waitFor({state:"attached"});
 const longer=variant === "citrus" ? citrusQaFixture() : structuredClone(fixture);
