@@ -154,9 +154,10 @@
       <details id="pdf-attachments" class="export-pdf-attachments" hidden>
         <summary><span class="pdf-attachments-heading"><span>Meine PDF-Beilagen</span><span id="pdf-attachments-summary">Optional</span></span><svg class="pdf-attachments-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
         <div id="pdf-attachments-controls">
-          <p>Wähle die Beilagen, die ans Dossier angehängt werden sollen.</p>
+          <p id="pdf-attachments-instruction">Wähle die Beilagen, die ans Dossier angehängt werden sollen.</p>
           <input type="file" id="pdf-attachments-input" accept="application/pdf,.pdf" multiple hidden>
-          <button type="button" id="pdf-attachments-add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>PDF-Beilagen hinzufügen</button>
+          <button type="button" id="pdf-attachments-manage">Beilagen verwalten <span aria-hidden="true">›</span></button>
+          <button type="button" id="pdf-attachments-add" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>PDF-Beilagen hinzufügen</button>
           <div id="pdf-attachments-status" role="status" aria-live="polite" hidden></div>
           <ol id="pdf-attachments-list" aria-label="Reihenfolge der PDF-Beilagen"></ol>
           <p class="pdf-attachment-privacy">Einmal hinzufügen, in allen Dossiers dieses Browsers verwenden.</p>
@@ -204,9 +205,14 @@
 </main>
 <dialog id="dossier-library-dialog" aria-labelledby="dossier-library-title">
   <header><div><h2 id="dossier-library-title">Meine Dossiers</h2><p>Deine Bewerbungen auf einen Blick.</p></div><button type="button" class="dossier-close" id="library-close" aria-label="Meine Dossiers schliessen" title="Schliessen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button></header>
+  <div class="library-attachments-link"><button type="button" id="library-attachments">Meine Beilagen <span aria-hidden="true">›</span></button></div>
   <div id="library-list" aria-live="polite"></div>
   <p id="library-status" role="status"></p>
   <footer class="dossier-library-footer"><button type="button" id="library-new" data-primary>+ Neues Dossier</button><button type="button" id="library-import">Dossier öffnen</button><button type="button" id="library-backup" aria-label="Alle Dossiers sichern" title="Alle Dossiers sichern">Alle sichern</button></footer>
+</dialog>
+<dialog id="pdf-attachment-manager-dialog" class="dossier-confirm-dialog" aria-labelledby="pdf-attachment-manager-title">
+  <header><h2 id="pdf-attachment-manager-title">Meine Beilagen</h2><button type="button" class="dossier-close" id="pdf-attachment-manager-close" aria-label="Beilagenverwaltung schliessen" title="Schliessen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button></header>
+  <div id="pdf-attachment-manager-content"></div>
 </dialog>
 <dialog id="delete-dossier-dialog" class="dossier-confirm-dialog" aria-labelledby="delete-dossier-title">
   <header><h2 id="delete-dossier-title">Dossier löschen?</h2><button type="button" class="dossier-close" id="delete-dossier-close" aria-label="Löschen abbrechen" title="Schliessen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button></header>

@@ -19,11 +19,12 @@ try{
    const errors=[],outbound=[];p.on("pageerror",e=>errors.push(e.message));p.on("request",r=>{if(!r.url().startsWith(url)&&!/^(blob|data):/.test(r.url()))outbound.push(r.url())});
    if(temporary)await p.addInitScript(()=>{const open=IDBFactory.prototype.open;IDBFactory.prototype.open=function(name,...a){if(name.endsWith(":pdf-attachments"))throw new DOMException("Storage blocked","SecurityError");return open.call(this,name,...a);};});
    await p.goto(url);
-   const project=modernQaFixture();await p.locator("#load").setInputFiles(pageFile("test.json",project));await p.locator("#home-download").click();const dialog=p.locator("#export-dialog");
-   await dialog.locator("#pdf-attachments summary").click();
-   const input=dialog.locator("#pdf-attachments-input");await input.setInputFiles([file,other]);
+   const project=modernQaFixture();await p.locator("#load").setInputFiles(pageFile("test.json",project));const dialog=p.locator("#export-dialog"),manager=p.locator("#pdf-attachment-manager-dialog"),library=p.locator("#dossier-library-dialog");
+   await p.waitForFunction(()=>document.querySelector("#load").files.length===0&&!document.querySelector("#native-docx").disabled);
+   await p.locator("#home-library").click();await library.locator("#library-attachments").click();await manager.waitFor();
+   const input=manager.locator("#pdf-attachments-input");await input.setInputFiles([file,other]);
    await p.waitForFunction(()=>document.querySelectorAll("#pdf-attachments-list li").length===2&&!document.querySelector("#pdf-attachments-add").disabled);
-   const first=dialog.locator("#pdf-attachments-list li").first(),id=await first.getAttribute("data-attachment-id");
+   const first=p.locator("#pdf-attachments-list li").first(),id=await first.getAttribute("data-attachment-id");
    if(!temporary){
       var readHash=()=>p.evaluate(async id=>{
         const dbName=(await indexedDB.databases()).find(x=>x.name.endsWith(":pdf-attachments")).name;
@@ -33,27 +34,38 @@ try{
       },id);
       var shaBefore=await readHash();
    }
+   await manager.locator("#pdf-attachment-manager-close").click();await manager.waitFor({state:"hidden"});await library.locator("#library-close").click();
+   await p.locator("#home-download").click();await p.waitForFunction(()=>document.querySelectorAll("#pdf-attachments-list input:checked").length===2);
+   assert.equal(await dialog.locator(".pdf-attachment-actions").count(),0);
    await dialog.getByRole("checkbox",{name:"SCAN_001.pdf anhängen",exact:true}).uncheck();
-   await dialog.getByRole("button",{name:"SCAN_001.pdf umbenennen",exact:true}).click();
-   const field=dialog.getByRole("textbox",{name:"Name der Beilage",exact:true});assert.equal(await field.inputValue(),"SCAN_001.pdf");
+   await dialog.locator("#pdf-attachments-manage").click();await manager.waitFor();
+   assert.equal(await manager.locator("#pdf-attachments-list input[type=checkbox]").count(),0);
+   await manager.getByRole("button",{name:"SCAN_001.pdf umbenennen",exact:true}).click();
+   const field=manager.getByRole("textbox",{name:"Name der Beilage",exact:true});assert.equal(await field.inputValue(),"SCAN_001.pdf");
    await field.fill("  ");await field.press("Enter");assert.equal(await field.evaluate(e=>e.validity.valid),false);
-   await field.fill("Nicht speichern");await field.press("Escape");assert.equal(await dialog.isVisible(),true);
+   await field.fill("Nicht speichern");await field.press("Escape");assert.equal(await manager.isVisible(),true);
    assert.equal(await first.locator("strong").innerText(),"SCAN_001.pdf");
-   await dialog.getByRole("button",{name:"SCAN_001.pdf umbenennen",exact:true}).click();
+   await manager.getByRole("button",{name:"SCAN_001.pdf umbenennen",exact:true}).click();
    await field.fill("Schnupperbericht – Informatik.pdf");
    await p.screenshot({path:join(out,"rename-"+width+(temporary?"-temp":"")+".png")});
-   await dialog.getByRole("button",{name:"Beilage umbenennen speichern",exact:true}).click();
+   await manager.getByRole("button",{name:"Beilage umbenennen speichern",exact:true}).click();
    await p.waitForFunction(()=>document.querySelector("#pdf-attachments-list li strong")?.textContent==="Schnupperbericht – Informatik.pdf"&&!document.querySelector("#pdf-attachments-add").disabled);
    assert.equal(await first.getAttribute("data-attachment-id"),id);
-   assert.equal(await first.locator("input[type=checkbox]").isChecked(),false);
+
    assert.equal(await first.locator("small").textContent(),"1 Seite");
-   assert.equal(await dialog.locator("#pdf-attachments-summary").innerText(),"1 von 2 Beilagen · 1 Seite");
+
    if(!temporary)assert.equal(await readHash(),shaBefore);
+   await manager.locator("#pdf-attachment-manager-close").click();await manager.waitFor({state:"hidden"});
+   assert.equal(await first.locator("input[type=checkbox]").isChecked(),false);
+   assert.equal(await dialog.locator("#pdf-attachments-summary").innerText(),"1 von 2 Beilagen · 1 Seite");
+   assert.equal(await dialog.locator(".pdf-attachment-actions").count(),0);
+   await dialog.locator("#pdf-attachments-manage").click();await manager.waitFor();
    // Importing the same bytes must keep the chosen name and the original ID.
    await input.setInputFiles([{...file,name:"copy.pdf"}]);
    await p.waitForFunction(()=>!document.querySelector("#pdf-attachments-add").disabled&&document.querySelectorAll("#pdf-attachments-list li").length===2);
    assert.equal(await first.locator("strong").textContent(),"Schnupperbericht – Informatik.pdf");
    assert.equal(await first.getAttribute("data-attachment-id"),id);
+   await manager.locator("#pdf-attachment-manager-close").click();await manager.waitFor({state:"hidden"});
    await dialog.getByRole("checkbox",{name:"Zeugnis.pdf anhängen",exact:true}).uncheck();
    await dialog.getByRole("checkbox",{name:"Schnupperbericht – Informatik.pdf anhängen",exact:true}).check();
    const download=p.waitForEvent("download",{timeout:90000});await p.waitForFunction(()=>!document.querySelector("#export-submit").disabled);
