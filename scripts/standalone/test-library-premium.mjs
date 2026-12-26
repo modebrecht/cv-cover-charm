@@ -54,6 +54,8 @@ try{
   await p.waitForFunction(()=>document.querySelectorAll("#pdf-attachments-list li").length===2&&!document.querySelector("#pdf-attachments-add").disabled);
   await checkLayout(manager);await p.screenshot({path:join(out,"premium-management-dark-"+width+".png")});
   await manager.locator("#pdf-attachment-manager-close").click();await manager.waitFor({state:"hidden"});
+  // The dialog close event moves the attachment list back into the exporter.
+  await d.locator("#pdf-attachments-list").waitFor({state:"visible"});
   assert.equal(await d.locator(".pdf-attachment-actions").count(),0);
   assert.equal(await d.locator("#pdf-attachments-list input:checked").count(),2);
   await checkLayout(d);
