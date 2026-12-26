@@ -169,7 +169,8 @@ export function connectPdfAttachments(root,onChange,storageKey,saveDownload){
     backup.hidden=!managing||total===0;backup.disabled=busy||loading||!total;
     selectToolbar.hidden=managing;selectAll.hidden=managing||total<2;selectAll.disabled=busy||loading;selectAll.textContent=count===total?"Alle abwählen":"Alle auswählen";
     rootSummary.hidden=managing;
-    instruction.textContent=managing?"Füge PDFs hinzu oder öffne eine Beilagensicherung.":"Wähle die Beilagen für dieses Dossier.";
+    instruction.hidden=managing;
+    instruction.textContent="Wähle die Beilagen für dieses Dossier.";
     const collection=root.querySelector("#pdf-attachments-collection-info");
     collection.hidden=!managing||!total;
     collection.textContent=total+" "+(total===1?"Beilage":"Beilagen")+" · "+pageLabel(attachments.reduce((n,a)=>n+a.pages,0))+" · "+sizeLabel(attachments.reduce((n,a)=>n+a.size,0));
