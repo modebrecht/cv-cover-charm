@@ -406,7 +406,7 @@ dialog button.dossier-close:disabled {opacity:.6;cursor:not-allowed}
 #pdf-attachment-manager-dialog {width:min(42rem,calc(100% - 1rem));max-height:calc(100dvh - 1rem);padding:0;overflow:hidden}
 #pdf-attachment-manager-dialog[open] {display:flex;flex-direction:column}
 #pdf-attachment-manager-dialog header {flex:none;align-items:center}
-#pdf-attachment-manager-content {min-height:0;overflow:auto;overscroll-behavior:contain;padding:.75rem}
+#pdf-attachment-manager-content {min-height:0;overflow:auto;overscroll-behavior:contain;overflow-anchor:none;padding:.75rem}
 #pdf-attachment-manager-content #pdf-attachments {margin:0;border:0;background:transparent}
 #pdf-attachment-manager-content #pdf-attachments-controls {padding:0}
 #pdf-attachment-manager-content #pdf-attachments-list li {border-color:var(--color-border)}

@@ -20,7 +20,7 @@ export function connectPdfAttachments(root,onChange,storageKey,saveDownload){
   const exportParent=root.parentNode,exportNext=root.nextSibling;
   const preview=connectAttachmentPreview(document.querySelector("#pdf-attachment-preview-dialog"),
     async id=>(await getLibrary()).read(id),(bytes,name)=>saveDownload(new Blob([bytes],{type:"application/pdf"}),safePdfName(name)));
-  let managing=false,managerTrigger=null,returnToExport=false,wasExpanded=false;
+  let managing=false,managerTrigger=null,returnToExport=false,wasExpanded=false,reordering=false;
   let attachments=[],selected=new Set(),errors=[],loading=false,enabled=false,busy=false,generation=0,dragId=null,deleteId=null,available=false;
   let libraryPromise,library,temporary=false,renameId=null,renameValue="",selectionKey=null;
   const sessionExclusions=new Map(),failedSelectionWrites=new Set();
@@ -126,10 +126,20 @@ export function connectPdfAttachments(root,onChange,storageKey,saveDownload){
     const prev=attachments.findIndex(a=>a.id===id);if(prev<0||index<0||index>=attachments.length||prev===index)return;
     const focus=document.activeElement?.getAttribute("aria-label"),token=generation;
     const order=attachments.slice(),[item]=order.splice(prev,1);order.splice(index,0,item);
-    loading=true;render();notify();
+    // Reordering only changes positions. Do not insert the loading notice
+    // or resize the modal while the IndexedDB write is pending.
+    reordering=true;loading=true;render();notify();
     try{const rows=await library.reorder(order.map(a=>a.id));if(token===generation)attachments=rows;}
     catch{if(token===generation)errors.push("Die neue Reihenfolge konnte nicht gespeichert werden.");}
-    finally{if(token===generation){loading=false;render();notify();if(focus)[...list.querySelectorAll("button")].find(el=>el.getAttribute("aria-label")===focus&&!el.disabled)?.focus({preventScroll:true});}}
+    finally{if(token===generation){
+      loading=false;render();reordering=false;notify();
+      if(focus){
+        const moved=list.querySelector('[data-attachment-id="'+id+'"]');
+        const buttons=[...moved?.querySelectorAll("button")??[]];
+        (buttons.find(el=>el.getAttribute("aria-label")===focus&&!el.disabled)
+          ??buttons.find(el=>/ nach (oben|unten)$/.test(el.getAttribute("aria-label")??"")&&!el.disabled))?.focus({preventScroll:true});
+      }
+    }}
   }
   async function remove(id){
     if(busy||loading||!managing)return;
@@ -161,6 +171,7 @@ export function connectPdfAttachments(root,onChange,storageKey,saveDownload){
     }
   }
   function render(){
+    const scrollPosition=reordering&&managing?managerHost.scrollTop:null;
     const {count,total,pages}=state(),active=document.activeElement,focus=list.contains(active)?active.getAttribute("aria-label"):null,focusId=active?.closest("[data-attachment-id]")?.dataset.attachmentId;
     summary.textContent=(total?count+" von "+total+" "+(total===1?"Beilage":"Beilagen")+" · "+pageLabel(pages):"Optional")+(errors.length?" · "+errors.length+(errors.length===1?" Hinweis":" Hinweise"):"");
     summary.toggleAttribute("data-warning",errors.length>0);
@@ -180,7 +191,7 @@ export function connectPdfAttachments(root,onChange,storageKey,saveDownload){
     privacy.textContent=failedSelectionWrites.has(selectionKey)?"Die Auswahl ist nur in diesem Tab gespeichert. Sichere die Dossier-Datei, um sie zu behalten.":temporary?
       "Dieser Browser erlaubt gerade keine dauerhafte Speicherung. Die Beilagen stehen nur in diesem Tab zur Verfügung.":
       managing?"Die Beilagen bleiben in diesem Browser gespeichert. Lade das ZIP-Archiv herunter, wenn du das Gerät wechselst.":selectionKey?"Deine Auswahl bleibt für dieses Dossier gespeichert, auch beim Sichern der Dossier-Datei.":"Einmal hinzufügen, in allen Dossiers dieses Browsers verwenden.";
-    list.replaceChildren();
+    const rowsFragment=document.createDocumentFragment();
     if(interactive())attachments.forEach((a,index)=>{
       const li=document.createElement("li");li.dataset.attachmentId=a.id;li.toggleAttribute("data-selected",!managing&&selected.has(a.id));li.draggable=managing&&!busy&&!loading&&renameId!==a.id;
       const detail=document.createElement(managing?"div":"label");detail.className="pdf-attachment-detail";
@@ -228,19 +239,22 @@ export function connectPdfAttachments(root,onChange,storageKey,saveDownload){
       li.addEventListener("drop",event=>{if(dragId){event.preventDefault();event.stopPropagation();void reorder(dragId,index);dragId=null;}});
       li.addEventListener("dragend",()=>{dragId=null;li.classList.remove("pdf-attachment-drop");});
       }
-      list.append(li);
+      rowsFragment.append(li);
     });
-    if(interactive()&&!attachments.length&&!loading){const empty=document.createElement("p");empty.className="pdf-attachment-empty";empty.textContent=managing?"Noch keine Beilagen gespeichert.":"Noch keine Beilagen vorhanden.";list.append(empty);}
+    if(interactive()&&!attachments.length&&!loading){const empty=document.createElement("p");empty.className="pdf-attachment-empty";empty.textContent=managing?"Noch keine Beilagen gespeichert.":"Noch keine Beilagen vorhanden.";rowsFragment.append(empty);}
+    list.replaceChildren(rowsFragment);
     if(focus)[...list.querySelectorAll("input,button")].find(x=>x.getAttribute("aria-label")===focus&&!x.disabled&&(!focusId||x.closest("[data-attachment-id]")?.dataset.attachmentId===focusId))?.focus({preventScroll:true});
-    report.hidden=!loading&&!errors.length;
+    const showLoading=loading&&!reordering;
+    report.hidden=!showLoading&&!errors.length;
     report.replaceChildren();
-    if(loading)report.append(document.createTextNode("Beilagen werden vorbereitet …"));
+    if(showLoading)report.append(document.createTextNode("Beilagen werden vorbereitet …"));
     if(errors.length){
       const messages=document.createElement("div");messages.className="pdf-attachment-messages";
       for(const error of errors){const line=document.createElement("p");line.textContent=error;messages.append(line);}
       report.append(messages);
-      if(!loading){const close=button("×","Beilagenhinweise schliessen",()=>{errors=[];render();notify();(managing?add:manage).focus({preventScroll:true});});close.classList.add("pdf-attachment-status-dismiss");report.append(close);}
+      if(!showLoading){const close=button("×","Beilagenhinweise schliessen",()=>{errors=[];render();notify();(managing?add:manage).focus({preventScroll:true});});close.classList.add("pdf-attachment-status-dismiss");report.append(close);}
     }
+    if(scrollPosition!==null)managerHost.scrollTop=scrollPosition;
   }
   async function load(files){
     if(loading||busy||!managing||!files.length)return;
@@ -341,7 +355,7 @@ export function connectPdfAttachments(root,onChange,storageKey,saveDownload){
   input.addEventListener("change",()=>{const files=[...input.files];input.value="";void load(files);});
   root.addEventListener("dragover",event=>{if(managing&&!busy&&!loading&&event.dataTransfer?.types.includes("Files"))event.preventDefault();});
   root.addEventListener("drop",event=>{if(managing&&event.dataTransfer?.files.length){event.preventDefault();void load([...event.dataTransfer.files]);}});
-  function reset(){generation++;attachments=[];selected=new Set();errors=[];input.value="";loading=false;dragId=null;deleteId=null;renameId=null;renameValue="";selectionKey=null;root.open=false;render();}
+  function reset(){generation++;reordering=false;attachments=[];selected=new Set();errors=[];input.value="";loading=false;dragId=null;deleteId=null;renameId=null;renameValue="";selectionKey=null;root.open=false;render();}
   function sync({available:nextAvailable,include,busy:locked}){
     const changed=available!==nextAvailable||enabled!==include||busy!==locked;
     available=nextAvailable;enabled=include;busy=locked;
