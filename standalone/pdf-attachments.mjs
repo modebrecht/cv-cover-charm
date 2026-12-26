@@ -1,4 +1,6 @@
 import {openPdfAttachmentLibrary,createTemporaryPdfAttachmentLibrary} from "./pdf-attachment-library.mjs";
+import {isAttachmentExcluded,reviseAttachmentExclusions,portableAttachmentExclusions,readPortableAttachmentExclusions} from "./attachment-selection.mjs";
+import {fingerprintPdf} from "./attachment-fingerprint.mjs";
 import {connectAttachmentPreview} from "./pdf-attachment-preview.mjs";
 import {safePdfName} from "./pdf-attachment-backup.mjs";
 
@@ -38,13 +40,36 @@ export function connectPdfAttachments(root,onChange,storageKey,saveDownload){
   function writeExclusions(key,excluded){
     if(!key)return;
     sessionExclusions.set(key,excluded);
-    try{if(excluded.length)localStorage.setItem(key,JSON.stringify(excluded));else localStorage.removeItem(key);failedSelectionWrites.delete(key);}catch{failedSelectionWrites.add(key);}
+    try{localStorage.setItem(key,JSON.stringify(excluded));failedSelectionWrites.delete(key);}catch{failedSelectionWrites.add(key);}
   }
   function copySelection(from,to){writeExclusions(storageSelectionKey(to),[...exclusionsFor(storageSelectionKey(from))]);}
+  function restoreSelection(id,project){writeExclusions(storageSelectionKey(id),readPortableAttachmentExclusions(project));}
+  function ensureSelection(id,project){
+    const key=storageSelectionKey(id),refs=readPortableAttachmentExclusions(project);
+    if(!key||!refs.length||sessionExclusions.has(key))return;
+    try{const raw=localStorage.getItem(key);if(raw!==null&&Array.isArray(JSON.parse(raw)))return;}catch{}
+    writeExclusions(key,refs);
+  }
+  async function exportSelections(ids){
+    // Convert existing local-ID references using metadata only, without
+    // transferring or reading the original PDF blobs.
+    const values=new Map(ids.map(id=>[id,exclusionsFor(storageSelectionKey(id))]));
+    let rows=[];
+    if([...values.values()].some(set=>set.size>0)){
+      try{
+        const store=await getLibrary();rows=await store.list();
+        const oldIds=new Set([...values.values()].flatMap(set=>[...set]));
+        for(const row of rows)if(!row.fingerprint&&oldIds.has(row.id)){
+          try{row.fingerprint=await fingerprintPdf(await store.read(row.id));}catch{}
+        }
+      }catch{}
+    }
+    return new Map([...values].map(([id,excluded])=>[id,portableAttachmentExclusions(excluded,rows)]));
+  }
   function forgetSelection(id){const key=storageSelectionKey(id);if(!key)return;try{localStorage.removeItem(key);}catch{}sessionExclusions.delete(key);failedSelectionWrites.delete(key);}
   function rememberSelection(){
     if(!selectionKey)return;
-    const excluded=attachments.filter(a=>!selected.has(a.id)).map(a=>a.id);
+    const excluded=reviseAttachmentExclusions(exclusionsFor(selectionKey),attachments,selected);
     writeExclusions(selectionKey,excluded);
   }
   function state(){const chosen=selection();return {loading,count:chosen.length,total:attachments.length,pages:chosen.reduce((n,a)=>n+a.pages,0)};}
@@ -58,6 +83,19 @@ export function connectPdfAttachments(root,onChange,storageKey,saveDownload){
       if(label==="×")b.classList.add("pdf-attachment-remove");
     }b.setAttribute("aria-label",aria);b.title=aria;b.disabled=disabled||busy||loading;b.addEventListener("click",fn);return b;
   }
+  async function readRows(store,upgrade=false){
+    let rows=await store.list();
+    // Old collections on non-HTTPS hosts may lack fingerprints. Upgrade
+    // only those records, without rewriting names or original PDF bytes.
+    if(upgrade){
+      let changed=false;
+      for(const row of rows)if(!row.fingerprint){
+        try{await store.setFingerprint(row.id,await fingerprintPdf(await store.read(row.id)));changed=true;}catch{}
+      }
+      if(changed)rows=await store.list();
+    }
+    return rows;
+  }
   async function getLibrary(){
     if(!libraryPromise)libraryPromise=openPdfAttachmentLibrary(storageKey).catch(()=>{temporary=true;return createTemporaryPdfAttachmentLibrary();});
     library=await libraryPromise;return library;
@@ -67,9 +105,9 @@ export function connectPdfAttachments(root,onChange,storageKey,saveDownload){
     selectionKey=storageSelectionKey(dossierId);
     const token=generation;loading=true;render();notify();
     try{
-      const store=await getLibrary();const rows=await store.list();
+      const store=await getLibrary();const rows=await readRows(store,true);
       if(token!==generation)return;
-      attachments=rows;const excluded=exclusionsFor(selectionKey);selected=new Set(rows.filter(a=>!excluded.has(a.id)).map(a=>a.id));
+      attachments=rows;const excluded=exclusionsFor(selectionKey);selected=new Set(rows.filter(a=>!isAttachmentExcluded(a,excluded)).map(a=>a.id));
       if(rows.length)root.open=true;
     }catch{if(token===generation){errors.push("Gespeicherte Beilagen konnten nicht gelesen werden. Öffne die Beilagenverwaltung erneut.");}}
     finally{if(token===generation){loading=false;render();notify();}}
@@ -129,9 +167,9 @@ export function connectPdfAttachments(root,onChange,storageKey,saveDownload){
     root.querySelector("#pdf-attachments-controls").hidden=!interactive();
     unsupported.hidden=interactive()||total===0;root.hidden=!managing&&(!available||(!enabled&&!total));
     if(managing)root.open=true;
-    privacy.textContent=temporary?
+    privacy.textContent=failedSelectionWrites.has(selectionKey)?"Die Auswahl ist nur in diesem Tab gespeichert. Sichere die Dossier-Datei, um sie zu behalten.":temporary?
       "Dieser Browser erlaubt gerade keine dauerhafte Speicherung. Die Beilagen stehen nur in diesem Tab zur Verfügung.":
-      managing?"Die Beilagen bleiben in diesem Browser gespeichert. Sichere sie separat, wenn du das Gerät wechselst.":selectionKey?"Deine Auswahl bleibt für dieses Dossier gespeichert.":"Einmal hinzufügen, in allen Dossiers dieses Browsers verwenden.";
+      managing?"Die Beilagen bleiben in diesem Browser gespeichert. Sichere sie separat, wenn du das Gerät wechselst.":selectionKey?"Deine Auswahl bleibt für dieses Dossier gespeichert, auch beim Sichern der Dossier-Datei.":"Einmal hinzufügen, in allen Dossiers dieses Browsers verwenden.";
     list.replaceChildren();
     if(interactive())attachments.forEach((a,index)=>{
       const li=document.createElement("li");li.dataset.attachmentId=a.id;li.toggleAttribute("data-selected",!managing&&selected.has(a.id));li.draggable=managing&&!busy&&!loading&&renameId!==a.id;
@@ -196,7 +234,7 @@ export function connectPdfAttachments(root,onChange,storageKey,saveDownload){
     if(loading||busy||!managing||!files.length)return;
     const token=generation;loading=true;errors=[];root.open=true;render();notify();
     try{
-      const module=await url(),store=await getLibrary();
+      const module=await url(),store=await getLibrary();await readRows(store,true);
       for(const source of files){
         if(token!==generation)return;
         let inputs;
@@ -207,18 +245,18 @@ export function connectPdfAttachments(root,onChange,storageKey,saveDownload){
         try{
           const a=await module.inspectAttachment(file);
           if(token!==generation)return;
-          if(globalThis.crypto?.subtle)try{const digest=await crypto.subtle.digest("SHA-256",a.bytes);a.fingerprint=[...new Uint8Array(digest)].map(v=>v.toString(16).padStart(2,"0")).join("");}catch{}
+          a.fingerprint=await fingerprintPdf(a.bytes);
           if(token!==generation)return;
           let meta;
           try{meta=await store.add(a);}
           catch{errors.push("«"+file.name+"» konnte nicht im Browser gespeichert werden. Prüfe den verfügbaren Speicher und versuche es erneut.");continue;}
           if(token!==generation)return;
-          if(!attachments.some(x=>x.id===meta.id)){attachments.push(meta);selected.add(meta.id);}
+          if(!attachments.some(x=>x.id===meta.id)){attachments.push(meta);if(!isAttachmentExcluded(meta,exclusionsFor(selectionKey)))selected.add(meta.id);}
           else errors.push("«"+file.name+"» ist bereits in deiner Sammlung. Deine Auswahl bleibt unverändert.");
         }catch(error){if(token===generation)errors.push(error.message);}
         }
       }
-      if(token===generation){const rows=await store.list();if(token===generation){const known=new Set(attachments.map(a=>a.id));for(const row of rows)if(!known.has(row.id))selected.add(row.id);attachments=rows;rememberSelection();}}
+      if(token===generation){const rows=await store.list();if(token===generation){const known=new Set(attachments.map(a=>a.id));for(const row of rows)if(!known.has(row.id)&&!isAttachmentExcluded(row,exclusionsFor(selectionKey)))selected.add(row.id);attachments=rows;rememberSelection();}}
     }catch{if(token===generation)errors.push("PDF-Beilagen konnten nicht vorbereitet werden. Lade die Seite neu und versuche es nochmals.");}
     finally{if(token===generation){loading=false;render();notify();}}
   }
@@ -254,11 +292,11 @@ export function connectPdfAttachments(root,onChange,storageKey,saveDownload){
   async function refreshManager(){
     const token=generation;loading=true;render();notify();
     try{
-      const store=await getLibrary(),rows=await store.list();if(token!==generation)return;
+      const store=await getLibrary(),rows=await readRows(store,true);if(token!==generation)return;
       const ids=new Set(rows.map(a=>a.id)),missing=[...selected].some(id=>!ids.has(id));
       const known=new Set(attachments.map(a=>a.id));
       const excluded=exclusionsFor(selectionKey);
-      selected=new Set(rows.filter(a=>selectionKey?!excluded.has(a.id):known.has(a.id)?selected.has(a.id):true).map(a=>a.id));attachments=rows;
+      selected=new Set(rows.filter(a=>selectionKey?!isAttachmentExcluded(a,excluded):known.has(a.id)?selected.has(a.id):true).map(a=>a.id));attachments=rows;
       if(missing)errors.push("Eine zuvor gewählte Beilage wurde in einem anderen Fenster entfernt. Prüfe die Auswahl vor dem Download.");
       if(rows.some(a=>!known.has(a.id)))errors.push("Neue Beilagen aus einem anderen Fenster wurden hinzugefügt. Prüfe die Auswahl vor dem Download.");
     }catch{if(token===generation)errors.push("Die Beilagen konnten nicht aktualisiert werden. Versuche es erneut.");}
@@ -302,7 +340,7 @@ export function connectPdfAttachments(root,onChange,storageKey,saveDownload){
     try{rows=await (await getLibrary()).list();}
     catch{if(chosen.length)throw Error("Die Beilagen konnten nicht geprüft werden. Öffne die Beilagenverwaltung erneut oder lade das Dossier ohne Beilagen herunter.");return true;}
     if(token!==generation)return false;
-    const excluded=exclusionsFor(selectionKey),current=rows.filter(a=>!excluded.has(a.id));
+    const excluded=exclusionsFor(selectionKey),current=rows.filter(a=>!isAttachmentExcluded(a,excluded));
     if(signature(rows)===signature(attachments)&&signature(current)===signature(chosen))return true;
     attachments=rows;selected=new Set(current.map(a=>a.id));root.open=true;
     errors.push("Die Beilagen oder ihre Auswahl wurden in einem anderen Fenster geändert. Prüfe die aktuelle Auswahl und starte den Download erneut.");
@@ -320,5 +358,5 @@ export function connectPdfAttachments(root,onChange,storageKey,saveDownload){
     }
     return module.appendPdfAttachments(blob,files);
   }
-  return {state,begin,reset,sync,selection,verifySelection,append,copySelection,forgetSelection};
+  return {state,begin,reset,sync,selection,verifySelection,append,copySelection,forgetSelection,restoreSelection,ensureSelection,exportSelections};
 }

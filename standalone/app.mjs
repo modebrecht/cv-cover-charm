@@ -1,3 +1,4 @@
+import {withPortableAttachmentExclusions,readPortableAttachmentExclusions,portableAttachmentExclusions} from "./attachment-selection.mjs";
 import {dossierDownloadName,portableFileStem} from "./download-names.mjs";
 import {exportFailureMessage} from "./export-messages.mjs";
 import {cvPersonFieldIds,letterFieldIds,cvRowFieldId,editFieldTypography,mountFieldTypography} from "./field-typography.mjs";
@@ -354,7 +355,7 @@ function activateStored(record) {
   if(record)parseProject(JSON.stringify(record.project));
   dismissRecovery();
   ++loadRevision;++saveSequence;activeId=record?.id??null;activeSession=record?{id:record.id,revision:record.revision}:null;
-  project=record?.project??null;activeTitle=record?.title??readDossierTitle(project);unsaved=false;setSaveState("saved");
+  project=record?.project??null;activeTitle=record?.title??readDossierTitle(project);pdfAttachments.ensureSelection(activeId,project);unsaved=false;setSaveState("saved");
   lastCoverModel=null;clearFreeSelections();render();editorView.resetPosition();
   const part=editorView.matchHash();
   if(part&&!Object.hasOwn(project??{},part))editorView.show(null);
@@ -376,6 +377,7 @@ async function createStored(next,message,part,{importName,title,copySelectionFro
   try{revision=await dossierStore.save(id,next,0,{select:true,title:customTitle});}catch(error){if(importName)throw importFailure(error,false,importName);throw error;}
   // Switch the in-memory document only after the durable write succeeds.
   if(copySelectionFrom)pdfAttachments.copySelection(copySelectionFrom,id);
+  else pdfAttachments.restoreSelection(id,next);
   activateStored({id,revision,project:next,title:customTitle});announce(message);
   if(part)focusPart(part);
 }
@@ -2589,6 +2591,7 @@ input.addEventListener("change", async () => {
     if(batch){
       let imported;
       try{imported=await dossierStore.saveBatch(items);}catch(error){throw importFailure(error,true,null);}
+      for(const record of imported)pdfAttachments.restoreSelection(record.id,record.project);
       activateStored(imported[0]);
       announce(imported.length+" Dossiers geöffnet.");
       await drawLibrary();
@@ -2613,8 +2616,14 @@ function saveDownload(blob,filename) {
   link.click();
   setTimeout(()=>URL.revokeObjectURL(url),2000);
 }
-function saveProjectJson() {
-  if (project) saveDownload(new Blob([serializeProject(withDossierTitle(project,activeTitle||(!dossierStore?readDossierTitle(project):"")))],{type:"application/json"}),activeTitle?portableFileStem(activeTitle)+".json":"cvcc-dossier.json");
+async function saveProjectJson() {
+  if(!project)return;
+  // Capture the current dossier before asynchronous metadata lookup; closing
+  // a dialog or editing another dossier cannot change the file being saved.
+  const snapshot=withDossierTitle(project,activeTitle||(!dossierStore?readDossierTitle(project):"")),id=activeId;
+  const filename=activeTitle?portableFileStem(activeTitle)+".json":"cvcc-dossier.json";
+  const hashes=id?(await pdfAttachments.exportSelections([id])).get(id):portableAttachmentExclusions(new Set(readPortableAttachmentExclusions(snapshot)));
+  saveDownload(new Blob([serializeProject(withPortableAttachmentExclusions(snapshot,hashes??[]))],{type:"application/json"}),filename);
 }
 download.addEventListener("click",saveProjectJson);
 const historyPanel=document.querySelector("#editor-history");
@@ -2971,11 +2980,11 @@ document.querySelector("#library-backup").addEventListener("click",async()=>{
   await transition(async()=>{
     const entries=await dossierStore.list();
     if(!entries.length){libraryStatus.textContent="Noch keine Dossiers zum Sichern.";return;}
-    const items=[];
+    const items=[],selections=await pdfAttachments.exportSelections(entries.map(e=>e.id));
     for(const entry of entries){
       const record=await dossierStore.read(entry.id);
       if(!record)throw new Error("Ein Dossier wurde während der Sicherung geändert. Bitte erneut versuchen.");
-      items.push({title:entry.title,project:withDossierTitle(record.project,record.title??"")});
+      items.push({title:entry.title,project:withPortableAttachmentExclusions(withDossierTitle(record.project,record.title??""),selections.get(entry.id)??[])});
     }
     saveDownload(await exportDossierZip(items),"cvcc-dossiers-"+new Date().toISOString().slice(0,10)+".zip");
     delete libraryStatus.dataset.error;libraryStatus.textContent=items.length+" Dossiers gesichert. PDF-Beilagen kannst du separat unter «Meine Beilagen» sichern.";
@@ -3481,7 +3490,7 @@ ready=(async()=>{
     if(record){
       try{
         parseProject(JSON.stringify(record.project));
-        activeId=record.id;activeSession={id:record.id,revision:record.revision};project=record.project;
+        activeId=record.id;activeSession={id:record.id,revision:record.revision};project=record.project;activeTitle=record.title??readDossierTitle(project);pdfAttachments.ensureSelection(activeId,project);
         announce("Gespeichertes Dossier geladen.");
       }catch(error){
         // Do not replace or activate a damaged older record. Other dossiers
@@ -3501,7 +3510,7 @@ ready=(async()=>{
     // backup as the current dossier or overwrite it with stale edits.
     legacyMode=!dossierStore&&!hasMigrated&&!legacyError;
     if(legacyMode&&legacy){
-      try{parseProject(JSON.stringify(legacy));project=legacy;}catch{legacyMode=false;showRecovery("Der ältere Entwurf ist beschädigt. Bestehende Daten wurden nicht verändert.",legacy);}
+      try{parseProject(JSON.stringify(legacy));project=legacy;activeTitle=readDossierTitle(legacy);}catch{legacyMode=false;showRecovery("Der ältere Entwurf ist beschädigt. Bestehende Daten wurden nicht verändert.",legacy);}
     }
     if(recoveryPanel.hidden){
       const warning=legacyMode?"Lokaler Mehrdossierspeicher nicht verfügbar. Der bisherige Entwurf bleibt erhalten.":"Der Dossierspeicher konnte nicht geöffnet werden. Bestehende Daten wurden nicht verändert.";
