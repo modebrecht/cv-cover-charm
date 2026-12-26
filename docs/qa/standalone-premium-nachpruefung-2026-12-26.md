@@ -34,3 +34,11 @@ Import und Download des 21-MB-Scans benötigten in der letzten parallelen Cloud-
 4. `python scripts/standalone/pdf-attachment-stress-fixtures.py <fixture-dir> <download-dir>` prüft alle zwölf gerenderten Scanseiten und den vollständigen Formulartext.
 
 Keine Live-Veröffentlichung; Main, Dev, Render und standalone-php unverändert.
+
+## Ergänzung – Textebene und Umbenennen
+
+Nachträgliche Stichprobe der fünf zusammengefügten PDFs (normal, mobiler Export, 21-MB-Scan, zwei Formularfälle): 1’360 Wortpositionsvergleiche der drei CVCC-Dokumente (vor und nach dem Zusammenfügen), maximale Koordinatenänderung 0,00 mm. Alle 272 Wortmarkierungen der drei Seiten einer Modern-Testvorlage zusätzlich über das gerenderte PDF gelegt und visuell geprüft. Titelblatt, Motivationsschreiben, Lebenslauf und textbasierte Beilagen sind weiterhin durchsuchbar; reine Bildscans ohne OCR nicht.
+
+Umbenennen von Beilagen: eigener Bleistift pro Datei, Inline-Eingabe mit Speichern/Abbrechen (Enter/Escape), Dateiendung wird bei Bedarf ergänzt. Nur Metadaten im Browser ändern sich; ID, Fingerabdruck, Reihenfolge, Auswahl und PDF-Dateibytes bleiben bestehen. Kein neues Modal. Die temporäre Speicherung bei blockiertem IndexedDB unterstützt die gleiche Bedienung.
+
+`test-pdf-attachment-rename.mjs` bestanden bei 320/390/768/1280 px und mit blockiertem IndexedDB (5/5 Fälle): leere Eingabe, Abbrechen, Umbenennen, Auswahl, identischer Datei-Hash (4 persistente Fälle), Duplikatimport, Reload/Dossierwechsel, tatsächliches 4-seitiges PDF mit textbasierter Beilage. In allen fünf Downloads waren auch die CVCC-Textpositionen unverändert. Bestehende Beilagen- und Premium-Layouttests bestanden (2/2 Exportfälle, 8/8 responsive Theme-Kombinationen); 70/70 Unit-Tests grün. Nur drei Dateien des statischen Pakets verändert: `home.css`, `pdf-attachment-library.mjs`, `pdf-attachments.mjs`. Dokumentrenderer und Vorlagen unverändert.

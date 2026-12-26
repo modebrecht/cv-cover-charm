@@ -381,3 +381,17 @@ dialog button.dossier-close:disabled {opacity:.6;cursor:not-allowed}
 .pdf-attachment-status-dismiss svg {width:1.1rem;height:1.1rem}
 :root[data-home-theme="dark"] #pdf-attachments-summary[data-warning] {color:#ffd0b9}
 :root[data-home-theme="dark"] #pdf-attachments-status {background:color-mix(in srgb,#8d4e24 20%,var(--color-background));border-color:#865a44}
+/* Rename collection metadata inline; the source PDF and its bytes stay intact. */
+.pdf-attachment-pencil[aria-expanded="true"] {background:var(--color-accent)!important}
+.pdf-attachment-rename {grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem;padding:.65rem 0 0;border-top:1px solid var(--color-border)}
+.pdf-attachment-rename label {grid-column:1/-1;display:grid;gap:.3rem;font-size:.78rem;font-weight:550;min-width:0}
+.pdf-attachment-name-input {display:flex;align-items:center;min-width:0;border:1px solid var(--color-border);border-radius:.5rem;background:var(--color-background);overflow:hidden}
+.pdf-attachment-name-input input {min-width:0;flex:1;width:100%;padding:.65rem .55rem;min-height:2.75rem;border:0;background:transparent;color:var(--home-fg);font:inherit;font-size:.875rem;font-weight:400;box-shadow:none;outline:none}
+.pdf-attachment-name-input:focus-within {outline:2px solid var(--home-muted-fg);outline-offset:1px}
+#pdf-attachments .pdf-attachment-rename button {min-height:2.75rem;margin:0;padding:.3rem .45rem;border:1px solid var(--color-border);border-radius:.5rem;background:var(--color-background);color:var(--home-fg);font-size:.8rem;font-weight:600}
+#pdf-attachments .pdf-attachment-rename button:last-child {background:var(--home-primary);color:var(--home-primary-ink);border-color:var(--home-primary)}
+@media(max-width:479px){
+  #pdf-attachments-list li {grid-template-columns:minmax(0,1fr)}
+  .pdf-attachment-actions {justify-content:flex-end}
+  #pdf-attachments .pdf-attachment-actions button {width:2.75rem;min-width:2.75rem;height:2.75rem}
+}

@@ -43,12 +43,19 @@ export async function openPdfAttachmentLibrary(storageKey){
       return order.map((a,position)=>({...a,position}));
     }catch(error){try{tx.abort();}catch{}await done.catch(()=>{});throw error;}
   }
+  async function rename(id,name){
+    const tx=db.transaction("entries","readwrite"),done=finished(tx),store=tx.objectStore("entries");
+    try{
+      const entry=await request(store.get(id));if(!entry)throw Error("Diese Beilage ist nicht mehr in der Sammlung.");
+      const updated={...entry,name};store.put(updated);await done;return updated;
+    }catch(error){try{tx.abort();}catch{}await done.catch(()=>{});throw error;}
+  }
   async function read(id){
     const tx=db.transaction("files","readonly"),r=await request(tx.objectStore("files").get(id));
     if(!r?.blob)throw Error("Diese Beilage ist nicht mehr in der Sammlung.");
     return new Uint8Array(await r.blob.arrayBuffer());
   }
-  return {list,add,remove,reorder,read};
+  return {list,add,remove,reorder,rename,read};
 }
 // Private browsing/storage errors do not stop a normal PDF export. This
 // explicit fallback keeps valid files for this tab only, until it reloads.
@@ -61,6 +68,7 @@ export function createTemporaryPdfAttachmentLibrary(){
       const {bytes,...info}=a,meta={...info,id:makeId(),position:rows.length};rows.push(meta);files.set(meta.id,bytes);return meta;
     },
     remove:async id=>{rows=rows.filter(a=>a.id!==id);files.delete(id);},
+    rename:async (id,name)=>{const i=rows.findIndex(a=>a.id===id);if(i<0)throw Error("Diese Beilage ist nicht mehr in der Sammlung.");rows[i]={...rows[i],name};return rows[i];},
     reorder:async ids=>{const rest=new Map(rows.map(a=>[a.id,a])),order=[];for(const id of ids)if(rest.has(id)){order.push(rest.get(id));rest.delete(id);}rows=[...order,...rest.values()].map((a,position)=>({...a,position}));return rows.slice();},
     read:async id=>{if(!files.has(id))throw Error("Diese Beilage ist nicht mehr in der Sammlung.");return files.get(id);},
   };
