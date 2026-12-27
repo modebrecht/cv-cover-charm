@@ -2866,6 +2866,7 @@ function filterLibrary(){
   let matches=0;
   for(const row of rows){const match=!query||searchText(row.dataset.searchText).includes(query);row.hidden=!match;if(match)matches++;}
   librarySearchCount.textContent=query?matches+" von "+rows.length+" Dossiers":"";
+  document.querySelector("#library-search-clear").disabled=!librarySearch.value;
   const empty=document.querySelector("#library-no-matches");if(empty)empty.hidden=!query||matches>0;
 }
 librarySearch.addEventListener("input",filterLibrary);
@@ -2876,11 +2877,18 @@ async function drawLibrary(){
   host.replaceChildren();
   const list=await dossierStore.list();
   librarySearchGroup.hidden=list.length<4&&!librarySearch.value;
-  if(!list.length){const empty=document.createElement("p");empty.textContent="Noch keine Dossiers. Erstelle ein neues Dossier oder öffne einen gespeicherten Stand.";host.append(empty);}
+  libraryDialog.toggleAttribute("data-many",!librarySearchGroup.hidden);
+  document.querySelector("#library-count").textContent=list.length===1?"1 Dossier":list.length+" Dossiers";
+  document.querySelector("#library-backup").disabled=!list.length;
+  if(!list.length){const empty=document.createElement("p");empty.className="library-empty";empty.textContent="Noch keine Dossiers. Erstelle ein neues Dossier oder öffne eine gespeicherte Datei.";host.append(empty);}
   for(const item of list){
     const row=document.createElement("article");row.className="library-row";row.dataset.dossierId=item.id;
     const current=item.id===activeId;row.toggleAttribute("data-active",current);
-    const title=document.createElement("strong");title.textContent=item.title;
+    const title=document.createElement("strong");
+    const identity=document.createElement("span");identity.className="library-identity";
+    title.textContent=item.customTitle||item.company||item.job||item.title;
+    identity.textContent=item.customTitle?(item.job||item.company?item.automaticTitle:""):(item.company&&item.job&&item.job!==item.company?item.job:"");
+    identity.hidden=!identity.textContent;
     const info=document.createElement("small");
     info.textContent=(current?"Aktiv · ":"Zuletzt bearbeitet · ")+new Date(item.updated).toLocaleString("de-CH",{dateStyle:"short",timeStyle:"short"});
     const actions=document.createElement("div");actions.className="library-actions";
@@ -2915,7 +2923,9 @@ async function drawLibrary(){
       });
     });
     open.className="library-open";open.setAttribute("aria-label",(current?"Weiterbearbeiten: ":"Öffnen: ")+item.title);
-    const content=document.createElement("span");content.append(title,info,badge);
+    const content=document.createElement("span");content.className="library-card-content";
+    const metadata=document.createElement("span");metadata.className="library-card-meta";metadata.append(info,badge);
+    content.append(title,identity,metadata);
     const indicator=document.createElement("span");indicator.setAttribute("aria-hidden","true");indicator.textContent="›";
     open.replaceChildren(content,indicator);
     actions.append(makeLibraryButton("Name ändern",()=>{

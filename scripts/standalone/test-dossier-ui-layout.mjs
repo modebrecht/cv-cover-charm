@@ -50,7 +50,9 @@ try{
   await p.locator("#editor-home").click();await p.locator("#home-library").click();
   const library=p.locator("#dossier-library-dialog");await library.waitFor();
   const labels=await library.locator(".library-row strong").allTextContents();
-  assert.ok(labels.includes("Informatikerin EFZ · Muster AG"),labels.join(","));
+  assert.ok(labels.includes("Muster AG"),labels.join(","));
+  assert.equal(await library.locator(".library-row").filter({hasText:"Muster AG"}).locator(".library-identity").innerText(),"Informatikerin EFZ");
+  assert.ok(await library.getByRole("button",{name:"Öffnen: Informatikerin EFZ · Muster AG"}).isVisible());
   assert.ok(labels.some(t=>/^Dossier \d+$/.test(t)),labels.join(","));
   assert.doesNotMatch(await library.innerText(),/Unbenanntes Dossier|JSON|ZIP/);
   const footer=await equalRow(library.locator("footer button"),3);

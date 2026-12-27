@@ -26,7 +26,7 @@ const dataUrl=blob=>new Promise((resolve,reject)=>{
   const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.readAsDataURL(blob);
 });
 const cleanText=value=>typeof value==="string"?value.trim().replace(/\s+/g," "):"";
-export function automaticDossierTitle(project) {
+function dossierIdentity(project) {
   const cover=project?.cover?.data,letter=project?.letter?.data;
   let job=cleanText(cover?.beruf);
   if(!job){
@@ -37,6 +37,10 @@ export function automaticDossierTitle(project) {
     job=match?match[1].trim():"";
   }
   const company=cleanText(cover?.lehrbetrieb)||cleanText(letter?.empfaengerFirma);
+  return {job,company};
+}
+export function automaticDossierTitle(project) {
+  const {job,company}=dossierIdentity(project);
   return [...new Set([job,company].filter(Boolean))].join(" · ");
 }
 const titleFor=automaticDossierTitle;
@@ -155,7 +159,7 @@ export async function openDossierStore(storageKey) {
         const automatic=titleFor(model);
         const custom=title==="Unbenanntes Dossier"?"":title||"";
         const fallback=sourceName&&!/^(?:cvcc[-_ ]?dossier(?:[-_ ].*)?|unbenanntes dossier)$/i.test(sourceName)?sourceName:"Dossier "+ranks.get(id);
-        return {id,revision,title:custom||automatic||fallback,customTitle:custom,automaticTitle:automatic||fallback,updated,applicationStatus:readApplicationStatus(model)};
+        return {id,revision,title:custom||automatic||fallback,customTitle:custom,automaticTitle:automatic||fallback,...dossierIdentity(model),updated,applicationStatus:readApplicationStatus(model)};
       });
   }
   async function read(id){

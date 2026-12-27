@@ -603,3 +603,23 @@ dialog button.dossier-close:disabled {opacity:.6;cursor:not-allowed}
   .dossier-home-controls svg {width:.9rem;height:.9rem}
   .dossier-home-controls #dossier-count {padding-inline:.25rem}
 }
+
+/* Dossier overview: the employer is the primary scan target; occupation and
+   timestamps are secondary, and custom titles keep their original context. */
+#dossier-library-dialog h2 {margin-bottom:.15rem}
+#library-count {font-variant-numeric:tabular-nums}
+.library-card-content {flex:1;min-width:0}
+.library-identity {font-size:.82rem;line-height:1.25;color:var(--home-muted-fg);overflow-wrap:anywhere}
+.library-card-meta {display:flex;align-items:center;flex-wrap:wrap;gap:.3rem .6rem;min-width:0}
+.library-card-meta small {font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.library-card-meta .library-status-readonly {max-width:100%}
+#dossier-library-dialog .library-open {min-height:2.75rem}
+#library-list .library-empty {padding:1.1rem .75rem;text-align:center;border:1px dashed var(--color-border);border-radius:.65rem}
+#library-search-count:empty {display:none}
+#dossier-library-dialog #library-search-clear:disabled {opacity:.35;cursor:default}
+#dossier-library-dialog .dossier-library-footer button:disabled {opacity:.45;cursor:default}
+#dossier-library-dialog .library-row-heading .library-open > span:last-child {flex:none}
+
+/* Keep the header/search/footer in place when results are filtered or edited. */
+#dossier-library-dialog[data-many] {height:min(52rem,calc(100dvh - 1rem))}
+#dossier-library-dialog[data-many] #library-list {flex:1;align-content:start}
