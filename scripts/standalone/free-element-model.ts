@@ -1,3 +1,4 @@
+import {clampShapeAxis} from "../../standalone/free-element-geometry.mjs";
 import {coverCopyChoices,copyCoverElements} from "../../src/components/dossier/cover-element-copy";
 import {lineText} from "../../src/components/cover/types";
 import {newDrawnElement,newImageElement,newRuleElement,newShapeElement,newTextElement} from "../../src/components/cover/new-element";
@@ -71,10 +72,21 @@ function stylePatch(raw:any,base:BlockStyle,kind:string,shape?:string,slots:stri
    if((target.w!==undefined||target.ratio!==undefined)&&(target.w??base.w)*ratio>297)target.w=Math.max(1,Math.floor(297/ratio*100)/100);
  }
  const w=target.w??base.w, height=kind==="text"?(target.h??base.h??Math.max(5,base.size*base.lineHeight*.45)):shape==="line"?Math.max(.2,target.strokeWidth??base.strokeWidth??.8):w*(target.ratio??base.ratio??1);
- if(typeof raw.x==="number"&&Number.isFinite(raw.x))target.x=Math.round(Math.max(0,Math.min(210-w,raw.x))*10)/10;
- if(typeof raw.y==="number"&&Number.isFinite(raw.y))target.y=Math.round(Math.max(0,Math.min(297-height,raw.y))*10)/10;
- if(target.w!==undefined&&target.x===undefined&&base.x+w>210)target.x=Math.max(0,210-w);
- if((target.w!==undefined||target.h!==undefined||target.ratio!==undefined)&&target.y===undefined&&base.y+height>297)target.y=Math.max(0,297-height);
+ // Decorative geometry is deliberately allowed to bleed on every paper.
+ // Preserve a visible piece and never normalise a stock overhang during resize.
+ const roundPosition=(n:number)=>Math.round(n*10)/10;
+ if(kind==="shape"){
+   const changed=target.w!==undefined||target.ratio!==undefined||target.strokeWidth!==undefined;
+   if(typeof raw.x==="number"&&Number.isFinite(raw.x))target.x=roundPosition(clampShapeAxis(raw.x,w,210,shape));
+   else if(changed){const x=roundPosition(clampShapeAxis(base.x,w,210,shape));if(x!==base.x)target.x=x;}
+   if(typeof raw.y==="number"&&Number.isFinite(raw.y))target.y=roundPosition(clampShapeAxis(raw.y,height,297,shape));
+   else if(changed){const y=roundPosition(clampShapeAxis(base.y,height,297,shape));if(y!==base.y)target.y=y;}
+ }else{
+   if(typeof raw.x==="number"&&Number.isFinite(raw.x))target.x=roundPosition(Math.max(0,Math.min(210-w,raw.x)));
+   if(typeof raw.y==="number"&&Number.isFinite(raw.y))target.y=roundPosition(Math.max(0,Math.min(297-height,raw.y)));
+   if(target.w!==undefined&&target.x===undefined&&base.x+w>210)target.x=Math.max(0,210-w);
+   if((target.w!==undefined||target.h!==undefined||target.ratio!==undefined)&&target.y===undefined&&base.y+height>297)target.y=Math.max(0,297-height);
+ }
  return target;
 }
 

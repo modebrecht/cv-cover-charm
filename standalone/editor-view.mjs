@@ -1,4 +1,5 @@
 import {cloneSheet} from "./home-stack.mjs";
+import {clampShapeAxis,shapeSizeBounds} from "./free-element-geometry.mjs";
 
 const editors={
   cover:["titelblatt","Titelblatt"],
@@ -142,12 +143,16 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
       wrapper.append(area);
       const rect=source.getBoundingClientRect();
       const width=rect.width;
-      const height=Math.max(rect.height,source.scrollHeight);
+      // Only an actual decorative bleed may extend scrollHeight; do not
+      // mask ordinary overflowing content from legacy/long documents.
+      const shapeBottom=Math.max(0,...[...source.querySelectorAll('[data-cover-kind="shape"],[data-free-kind="shape"]')].map(el=>el.getBoundingClientRect().bottom-rect.top));
+      const height=shapeBottom>rect.height+.5&&shapeBottom>=source.scrollHeight-1?rect.height:Math.max(rect.height,source.scrollHeight);
       wrapper.style.setProperty("--editor-paper-height",`${width>0?Math.max(HEIGHT,height*WIDTH/width):HEIGHT}px`);
       return wrapper;
     });
     sheets.replaceChildren(...copies);
     scale();
+    for(const box of sheets.querySelectorAll("[data-free-selected]"))placeFreeHandle(box);
     viewport.scrollTop=previousTop;viewport.scrollLeft=previousLeft;
     if(restorePhotoFocus){const next=sheets.querySelector("[data-cv-photo-interactive]");(photoResizeFocus?next?.querySelector(".photo-resize-handle")??next:next)?.focus({preventScroll:true});}
     if(rubricFocusId){const next=sheets.querySelector('[data-cv-free-section="'+CSS.escape(rubricFocusId)+'"]');(rubricResizeFocus?next?.querySelector(".free-rubric-resize")??next:next)?.focus({preventScroll:true});}
@@ -275,6 +280,15 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
     const page=box.closest("[data-document]"),b=page.getBoundingClientRect(),r=box.getBoundingClientRect(),k=210/b.width;
     return {x:(r.x-b.x)*k,y:(r.y-b.y)*k,w:r.width*k,h:r.height*k,k};
   }
+  function placeFreeHandle(box){
+    if(box.dataset.freeKind!=="shape")return;
+    const handle=box.querySelector(":scope > .free-element-resize"),r=freePhysical(box);
+    if(!handle||!Number.isFinite(r.k)||!r.k)return;
+    const mm=n=>n*100/210+"cqw";
+    // The grip is at the visible corner, even when its true corner is off-page.
+    handle.style.right="max(-4px, calc("+mm(r.x+r.w-210)+" + 8px))";
+    handle.style.bottom="max(-4px, calc("+mm(r.y+r.h-297)+" + 8px))";
+  }
   function selectFreeElement(scope,id){
     freeSelected[scope]=id;updateSelectionBar();
     // A selection never re-renders the active pointer target mid-gesture.
@@ -282,6 +296,7 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
       const on=box.dataset.freeElement===id&&scope===part;box.toggleAttribute("data-free-selected",on);
       const old=box.querySelector(":scope > .free-element-resize");
       if(on&&!old){const handle=document.createElement("button");handle.type="button";handle.className="free-element-resize";handle.setAttribute("aria-label","Element skalieren");box.append(handle);}else if(!on)old?.remove();
+      if(on)placeFreeHandle(box);
     }
   }
   function beginFreeDrawing(scope){
@@ -315,16 +330,24 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
     const mm=n=>n*100/210+"cqw";
     if(g.resize){
       const kind=g.box.dataset.freeKind,shape=g.box.dataset.freeShape,locked=g.box.dataset.freeRatioLocked==="true";
-      const maxW=locked&&shape!=="line"?Math.min(210-s.x,(297-s.y)*s.w/s.h):210-s.x;
+      const isShape=kind==="shape";
+      const maxW=isShape?shapeSizeBounds(s.h/s.w,locked,shape).maxWidth:locked&&shape!=="line"?Math.min(210-s.x,(297-s.y)*s.w/s.h):210-s.x;
       const w=Math.max(kind==="text"?10:1,Math.min(maxW,s.w+dx));
       let h=shape==="line"?s.h:locked?w*s.h/s.w:Math.max(1,s.h+dy);
-      if(s.y+h>297){h=297-s.y;}
+      if(!isShape&&s.y+h>297){h=297-s.y;}
+      if(isShape&&shape!=="line")h=Math.min(297,Math.max(w*.05,Math.min(w*10,h)));
       g.patch={w,...(kind==="text"?{h}:shape==="line"?{}:{ratio:h/w})};
       g.box.style.width=mm(w);if(kind==="text")g.box.style.minHeight=mm(h);else g.box.style.height=mm(h);
+      if(isShape){
+        const x=clampShapeAxis(s.x,w,210,shape),y=clampShapeAxis(s.y,h,297,shape);
+        if(Math.abs(x-s.x)>.05)g.patch.x=x;if(Math.abs(y-s.y)>.05)g.patch.y=y;
+        Object.assign(g.box.style,{left:mm(x),top:mm(y)});placeFreeHandle(g.box);
+      }
     }else{
-      const x=Math.max(0,Math.min(210-s.w,s.x+dx)),y=Math.max(0,Math.min(297-s.h,s.y+dy));
+      const shape=g.box.dataset.freeShape,allow=g.box.dataset.freeKind==="shape";
+      const x=allow?clampShapeAxis(s.x+dx,s.w,210,shape):Math.max(0,Math.min(210-s.w,s.x+dx)),y=allow?clampShapeAxis(s.y+dy,s.h,297,shape):Math.max(0,Math.min(297-s.h,s.y+dy));
       g.patch={x,y,follows:null,above:null,anchorBottom:false};
-      Object.assign(g.box.style,{left:mm(x),top:mm(y)});
+      Object.assign(g.box.style,{left:mm(x),top:mm(y)});placeFreeHandle(g.box);
     }
   });
   sheets.addEventListener("pointerup",e=>{
@@ -339,7 +362,9 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
     const n=e.shiftKey?.5:2,d={ArrowLeft:[-n,0],ArrowRight:[n,0],ArrowUp:[0,-n],ArrowDown:[0,n]}[e.key];if(!d)return;
     e.preventDefault();const r=freePhysical(box);
     if(e.target.closest(".free-element-resize")){
-      const w=Math.max(1,Math.min(210-r.x,r.w+(d[0]||d[1])));onFreeElementGeometry?.(part,box.dataset.freeElement,{w,...(box.dataset.freeRatioLocked==="true"?{}:{ratio:r.h/w})});
+      const locked=box.dataset.freeRatioLocked==="true",shape=box.dataset.freeShape;
+      const width=box.dataset.freeKind==="shape"?shapeSizeBounds(r.h/r.w,locked,shape).maxWidth:210-r.x;
+      const w=Math.max(1,Math.min(width,r.w+(d[0]||d[1])));onFreeElementGeometry?.(part,box.dataset.freeElement,{w,...(locked?{}:{ratio:r.h/w})});
     }else onFreeElementGeometry?.(part,box.dataset.freeElement,{x:r.x+d[0],y:r.y+d[1],follows:null,above:null,anchorBottom:false});
   });
   function setPanel(open) {

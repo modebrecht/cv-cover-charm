@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {pathToFileURL} from "node:url";
 import {resolve,join} from "node:path";
 import {readFile,mkdir,writeFile} from "node:fs/promises";
-import {savedDossier} from "./persisted-dossier.mjs";
+import {savedDossier,waitForPersisted} from "./persisted-dossier.mjs";
 const [url,out,fixtureRoot]=process.argv.slice(2);
 const {chromium}=await import(pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href);
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_BIN});
@@ -32,7 +32,7 @@ try{
   await p.reload();await p.waitForFunction(()=>document.body.dataset.dossierSaveState==="saved");assert.deepEqual((await savedDossier(p)).cover.layout,after.cover.layout);
   const history=p.locator("#editor-history");if(!await history.evaluate(e=>e.open))await history.locator("summary").click();
   const undo=history.locator("[data-history-version]").filter({hasText:"Vor dem Ausrichten von Kontakt und Beilagen"}).first();
-  await undo.waitFor({state:"visible"});await undo.click();await p.waitForFunction(()=>document.body.dataset.dossierSaveState==="saved");
+  await undo.waitFor({state:"visible"});await undo.click();await waitForPersisted(p,v=>JSON.stringify(v.cover.layout)===JSON.stringify(before.cover.layout));
   assert.deepEqual((await savedDossier(p)).cover.layout,before.cover.layout);assert.deepEqual(errors,[]);
   console.log(JSON.stringify({template,width,base,moved,restored}));await p.close();
  }

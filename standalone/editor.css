@@ -642,3 +642,32 @@
   #editor-save-text {position:static;width:auto;height:auto;clip-path:none;padding:0;margin:0;text-overflow:ellipsis;font-size:.7rem}
   #editor-save-status {gap:.25rem}
 }
+
+/* The element inspector uses equal, compact selection cards rather than
+   variable-width rows with unused space. Full labels wrap when needed. */
+.free-element-list,.free-stock-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem}
+.free-element-list>small,.free-element-list>.free-stock-list{grid-column:1/-1}
+.free-stock-list>summary{cursor:pointer;min-height:2.75rem;display:flex;align-items:center;gap:.5rem;font-size:.875rem;font-weight:600}
+.free-stock-list>summary::before,.free-inspector-group>summary::before{content:"›";font-size:1.1rem;color:var(--home-muted-fg);flex:none}
+.free-stock-list[open]>summary::before,.free-inspector-group[open]>summary::before{transform:rotate(90deg)}
+.free-stock-list>summary::-webkit-details-marker,.free-inspector-group>summary::-webkit-details-marker{display:none}
+#documents .free-element-choice{box-sizing:border-box;width:100%;min-width:0;min-height:2.75rem;margin:0;padding:.4rem .5rem;align-items:center;line-height:1.2;font-size:.8rem}
+.free-choice-icon{flex:0 0 1rem;text-align:center;color:var(--home-muted-fg)}
+.free-choice-label{min-width:0;overflow-wrap:anywhere}
+#documents .free-element-choice[aria-pressed="true"]{background:var(--color-accent);border-color:var(--home-primary);font-weight:600}
+#documents .free-inspector-heading{scroll-margin-top:3.75rem;gap:.5rem}
+#documents .free-inspector-heading strong{min-width:0;overflow-wrap:anywhere}
+#documents .free-close{flex:none;min-width:2.75rem;min-height:2.75rem;padding:0;display:grid;place-items:center}
+.free-inspector-group>summary{min-height:2.75rem;display:flex;align-items:center;gap:.5rem}
+#documents .free-element-choice:focus-visible,#documents .free-inspector-group>summary:focus-visible,#documents .free-stock-list>summary:focus-visible{outline:2px solid var(--home-primary);outline-offset:2px}
+/* Keep color choice and its picker on one aligned row, including in dark
+   mode. Native selects must not collapse into tiny browser-default strips. */
+#documents .free-color-control{grid-template-columns:minmax(0,1fr) 2.75rem;gap:.4rem}
+#documents .free-color-control>.free-control{grid-column:1}
+#documents .free-inspector-controls select{box-sizing:border-box;min-height:2.75rem;padding:.45rem .55rem;border:1px solid var(--color-border);border-radius:.5rem;background:var(--color-background);color:var(--home-fg);font:inherit;font-size:.85rem}
+#documents .free-color-control>input[type=color]{width:2.75rem;height:2.75rem;min-height:2.75rem;box-sizing:border-box;padding:.35rem;margin:0}
+#documents .free-inspector-controls input[type=number],#documents .free-inspector-controls input[type=text],#documents .free-inspector-controls .free-toggle{min-height:2.75rem;box-sizing:border-box}
+@media screen and (width<360px){
+ #documents .free-element-choice{padding:.35rem .4rem;font-size:.75rem;gap:.3rem}
+ .free-choice-icon{flex-basis:.85rem}
+}

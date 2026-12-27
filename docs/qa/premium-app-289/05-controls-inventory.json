@@ -1,0 +1,1460 @@
+{
+  "controls": {
+    "fields": [
+      {
+        "id": "",
+        "type": "SUMMARY",
+        "label": "Bewerbung2 / 2",
+        "disabled": false
+      },
+      {
+        "id": "cover-transfer",
+        "type": "BUTTON",
+        "label": "Alles übernehmen",
+        "disabled": false
+      },
+      {
+        "id": "cover-kicker",
+        "type": "INPUT",
+        "label": "Titelzeile",
+        "disabled": false
+      },
+      {
+        "id": "cover-beruf",
+        "type": "INPUT",
+        "label": "Lehrberuf",
+        "disabled": false
+      },
+      {
+        "id": "cover-eyebrow",
+        "type": "INPUT",
+        "label": "Kopfzeile",
+        "disabled": false
+      },
+      {
+        "id": "cover-lehrbeginn",
+        "type": "INPUT",
+        "label": "Lehrbeginn",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "SUMMARY",
+        "label": "Firma / Lehrbetriebausgeblendet",
+        "disabled": false
+      },
+      {
+        "id": "cover-showBetriebOnCover",
+        "type": "INPUT",
+        "label": "Auf Titelblatt anzeigen",
+        "disabled": false
+      },
+      {
+        "id": "cover-lehrbetrieb",
+        "type": "INPUT",
+        "label": "Firma",
+        "disabled": false
+      },
+      {
+        "id": "cover-ansprechperson",
+        "type": "INPUT",
+        "label": "Ansprechperson",
+        "disabled": false
+      },
+      {
+        "id": "cover-betriebAdresse",
+        "type": "INPUT",
+        "label": "Adresse",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "SUMMARY",
+        "label": "Persönliche Angaben7 / 7",
+        "disabled": false
+      },
+      {
+        "id": "cover-vorname",
+        "type": "INPUT",
+        "label": "Vorname",
+        "disabled": false
+      },
+      {
+        "id": "cover-nachname",
+        "type": "INPUT",
+        "label": "Nachname",
+        "disabled": false
+      },
+      {
+        "id": "cover-adresse",
+        "type": "INPUT",
+        "label": "Adresse",
+        "disabled": false
+      },
+      {
+        "id": "cover-plzOrt",
+        "type": "INPUT",
+        "label": "PLZ und Ort",
+        "disabled": false
+      },
+      {
+        "id": "cover-telefon",
+        "type": "INPUT",
+        "label": "Telefon",
+        "disabled": false
+      },
+      {
+        "id": "cover-email",
+        "type": "INPUT",
+        "label": "E-Mail",
+        "disabled": false
+      },
+      {
+        "id": "cover-geburtsdatum",
+        "type": "INPUT",
+        "label": "Geburtsdatum",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "SUMMARY",
+        "label": "Fotooptional",
+        "disabled": false
+      },
+      {
+        "id": "cover-photo",
+        "type": "INPUT",
+        "label": "Bewerbungsfoto",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Foto entfernen",
+        "disabled": true
+      },
+      {
+        "id": "cover-photo-shape-rect",
+        "type": "BUTTON",
+        "label": "Rechteck",
+        "disabled": false
+      },
+      {
+        "id": "cover-photo-shape-square",
+        "type": "BUTTON",
+        "label": "Quadrat",
+        "disabled": false
+      },
+      {
+        "id": "cover-photo-shape-portrait",
+        "type": "BUTTON",
+        "label": "Hochportrait",
+        "disabled": false
+      },
+      {
+        "id": "cover-photo-shape-circle",
+        "type": "BUTTON",
+        "label": "Kreis",
+        "disabled": false
+      },
+      {
+        "id": "cover-photo-frame-off",
+        "type": "BUTTON",
+        "label": "Ohne",
+        "disabled": false
+      },
+      {
+        "id": "cover-photo-frame-on",
+        "type": "BUTTON",
+        "label": "Mit",
+        "disabled": false
+      },
+      {
+        "id": "cover-photo-frame-width",
+        "type": "INPUT",
+        "label": "Rahmenstärke",
+        "disabled": false
+      },
+      {
+        "id": "cover-photo-frame-color",
+        "type": "INPUT",
+        "label": "Rahmenfarbe",
+        "disabled": false
+      },
+      {
+        "id": "cover-photo-frame-color-reset",
+        "type": "BUTTON",
+        "label": "Wie Vorlage",
+        "disabled": true
+      },
+      {
+        "id": "cover-photo-style-reset",
+        "type": "BUTTON",
+        "label": "Fotogestaltung zurücksetzen",
+        "disabled": true
+      },
+      {
+        "id": "",
+        "type": "SUMMARY",
+        "label": "Beilagenangezeigt",
+        "disabled": false
+      },
+      {
+        "id": "cover-showBeilagenOnCover",
+        "type": "INPUT",
+        "label": "Auf Titelblatt anzeigen",
+        "disabled": false
+      },
+      {
+        "id": "cover-beilage-0",
+        "type": "INPUT",
+        "label": "Beilage 1",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Beilage 1: Nach oben",
+        "disabled": true
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Beilage 1: Nach unten",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Beilage 1: Entfernen",
+        "disabled": false
+      },
+      {
+        "id": "cover-beilage-1",
+        "type": "INPUT",
+        "label": "Beilage 2",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Beilage 2: Nach oben",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Beilage 2: Nach unten",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Beilage 2: Entfernen",
+        "disabled": false
+      },
+      {
+        "id": "cover-beilage-2",
+        "type": "INPUT",
+        "label": "Beilage 3",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Beilage 3: Nach oben",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Beilage 3: Nach unten",
+        "disabled": true
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Beilage 3: Entfernen",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Beilage hinzufügen",
+        "disabled": false
+      },
+      {
+        "id": "cover-realign-footer",
+        "type": "BUTTON",
+        "label": "Kontakt & Beilagen neu ausrichten",
+        "disabled": false
+      }
+    ],
+    "controls": [
+      {
+        "id": "",
+        "type": "SUMMARY",
+        "label": "VorlageWarm",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Aurora",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Blockig",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Brief",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Citrus",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Cove",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Diagonal",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Edel",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Edel Dark",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Edge",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Editorial",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Forest Flow",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Gallery",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Glow",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Horizon",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Horizont",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Human",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Kolumne",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Ledger",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Modern",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Mono Luxe",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Neon",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Orbit",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Petrol",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Prism",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Rahmen",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Ribbon",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Seriös",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Sonne",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Studio",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Studio 2",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Studio 3",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Sunrise",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Verlauf",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Verlauf 2",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Verlauf 3",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Violet Pulse",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Warm",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Warm 2",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "SUMMARY",
+        "label": "Farben4",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Farbset Original",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Farbset Kühl",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Farbset Türkis",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Farbset Grün",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Farbset Blaugrau",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Farbset Salbei",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Farbset Sand",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Farbset Rosé",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Farbset Lavendel",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Farbset Eis",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Farbset Pfirsich",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Farbset Olive",
+        "disabled": false
+      },
+      {
+        "id": "cover-color-primary",
+        "type": "INPUT",
+        "label": "Hauptform#0f766e",
+        "disabled": false
+      },
+      {
+        "id": "cover-color-secondary",
+        "type": "INPUT",
+        "label": "Zweite Form#f59e0b",
+        "disabled": false
+      },
+      {
+        "id": "cover-color-ink",
+        "type": "INPUT",
+        "label": "Text#0b1f24",
+        "disabled": false
+      },
+      {
+        "id": "cover-color-bg",
+        "type": "INPUT",
+        "label": "Hintergrund#fff9ef",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Farben zurücksetzen",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "SUMMARY",
+        "label": "Dokumentfarben",
+        "disabled": false
+      },
+      {
+        "id": "cover-document-color-coverPaper",
+        "type": "INPUT",
+        "label": "Seitenhintergrund",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Automatisch",
+        "disabled": true
+      },
+      {
+        "id": "cover-document-color-coverInk",
+        "type": "INPUT",
+        "label": "Textfarbe",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Automatisch",
+        "disabled": true
+      },
+      {
+        "id": "",
+        "type": "INPUT",
+        "label": "Textfarbe des Titelblatts als Hex-Code",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Dokumentfarben zurücksetzen",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "SUMMARY",
+        "label": "Schrift und Layout83 %",
+        "disabled": false
+      },
+      {
+        "id": "cover-design-font",
+        "type": "SELECT",
+        "label": "Schriftart gesamtes Dossier",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "100 %",
+        "disabled": false
+      },
+      {
+        "id": "cover-design-fontScale",
+        "type": "INPUT",
+        "label": "Schriftgrösse gesamt 83 %",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Gestaltung zurücksetzen",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "SUMMARY",
+        "label": "Eigene Elemente",
+        "disabled": false
+      },
+      {
+        "id": "cover-element-add",
+        "type": "BUTTON",
+        "label": "+ Element ▾",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "SUMMARY",
+        "label": "Vorlagenelemente",
+        "disabled": false
+      },
+      {
+        "id": "cover-free-choice-decor-top-field",
+        "type": "BUTTON",
+        "label": "▭Kopffläche",
+        "disabled": false
+      },
+      {
+        "id": "cover-free-choice-decor-large-circle",
+        "type": "BUTTON",
+        "label": "○Grosse Kreisfläche",
+        "disabled": false
+      },
+      {
+        "id": "cover-free-choice-decor-small-circle",
+        "type": "BUTTON",
+        "label": "○Kleine Kreisfläche",
+        "disabled": false
+      },
+      {
+        "id": "cover-free-choice-eyebrow",
+        "type": "BUTTON",
+        "label": "TKopfzeile",
+        "disabled": false
+      },
+      {
+        "id": "cover-free-choice-ortDatum",
+        "type": "BUTTON",
+        "label": "TOrt / Datum",
+        "disabled": false
+      },
+      {
+        "id": "cover-free-choice-foto",
+        "type": "BUTTON",
+        "label": "▣Foto",
+        "disabled": false
+      },
+      {
+        "id": "cover-free-choice-name",
+        "type": "BUTTON",
+        "label": "TName",
+        "disabled": false
+      },
+      {
+        "id": "cover-free-choice-beruf",
+        "type": "BUTTON",
+        "label": "TTitel (Beruf)",
+        "disabled": false
+      },
+      {
+        "id": "cover-free-choice-lehrbeginn",
+        "type": "BUTTON",
+        "label": "TLehrbeginn",
+        "disabled": false
+      },
+      {
+        "id": "cover-free-choice-kontaktTitel",
+        "type": "BUTTON",
+        "label": "TTitel Kontakt",
+        "disabled": false
+      },
+      {
+        "id": "cover-free-choice-kontakt",
+        "type": "BUTTON",
+        "label": "TKontaktangaben",
+        "disabled": false
+      },
+      {
+        "id": "cover-free-choice-anTitel",
+        "type": "BUTTON",
+        "label": "TTitel Empfänger",
+        "disabled": false
+      },
+      {
+        "id": "cover-free-choice-empfaenger",
+        "type": "BUTTON",
+        "label": "TEmpfänger",
+        "disabled": false
+      },
+      {
+        "id": "cover-free-choice-beilagenTitel",
+        "type": "BUTTON",
+        "label": "TTitel Beilagen",
+        "disabled": false
+      },
+      {
+        "id": "cover-free-choice-beilagen",
+        "type": "BUTTON",
+        "label": "TBeilagen",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "SUMMARY",
+        "label": "PDF-Angaben",
+        "disabled": false
+      },
+      {
+        "id": "cover-pdf-meta-title",
+        "type": "INPUT",
+        "label": "Titel",
+        "disabled": false
+      },
+      {
+        "id": "cover-pdf-meta-author",
+        "type": "INPUT",
+        "label": "Autor/in",
+        "disabled": false
+      },
+      {
+        "id": "cover-pdf-meta-subject",
+        "type": "INPUT",
+        "label": "Betreff",
+        "disabled": false
+      },
+      {
+        "id": "cover-pdf-meta-keywords",
+        "type": "INPUT",
+        "label": "Stichwörter",
+        "disabled": false
+      }
+    ],
+    "inspectorControls": [
+      {
+        "id": "cover-element-add",
+        "type": "BUTTON",
+        "label": "+ Element ▾",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "SUMMARY",
+        "label": "Vorlagenelemente",
+        "disabled": false
+      },
+      {
+        "id": "cover-free-choice-decor-top-field",
+        "type": "BUTTON",
+        "label": "▭Kopffläche",
+        "disabled": false
+      },
+      {
+        "id": "cover-free-choice-decor-large-circle",
+        "type": "BUTTON",
+        "label": "○Grosse Kreisfläche",
+        "disabled": false
+      },
+      {
+        "id": "cover-free-choice-decor-small-circle",
+        "type": "BUTTON",
+        "label": "○Kleine Kreisfläche",
+        "disabled": false
+      },
+      {
+        "id": "cover-free-choice-eyebrow",
+        "type": "BUTTON",
+        "label": "TKopfzeile",
+        "disabled": false
+      },
+      {
+        "id": "cover-free-choice-ortDatum",
+        "type": "BUTTON",
+        "label": "TOrt / Datum",
+        "disabled": false
+      },
+      {
+        "id": "cover-free-choice-foto",
+        "type": "BUTTON",
+        "label": "▣Foto",
+        "disabled": false
+      },
+      {
+        "id": "cover-free-choice-name",
+        "type": "BUTTON",
+        "label": "TName",
+        "disabled": false
+      },
+      {
+        "id": "cover-free-choice-beruf",
+        "type": "BUTTON",
+        "label": "TTitel (Beruf)",
+        "disabled": false
+      },
+      {
+        "id": "cover-free-choice-lehrbeginn",
+        "type": "BUTTON",
+        "label": "TLehrbeginn",
+        "disabled": false
+      },
+      {
+        "id": "cover-free-choice-kontaktTitel",
+        "type": "BUTTON",
+        "label": "TTitel Kontakt",
+        "disabled": false
+      },
+      {
+        "id": "cover-free-choice-kontakt",
+        "type": "BUTTON",
+        "label": "TKontaktangaben",
+        "disabled": false
+      },
+      {
+        "id": "cover-free-choice-anTitel",
+        "type": "BUTTON",
+        "label": "TTitel Empfänger",
+        "disabled": false
+      },
+      {
+        "id": "cover-free-choice-empfaenger",
+        "type": "BUTTON",
+        "label": "TEmpfänger",
+        "disabled": false
+      },
+      {
+        "id": "cover-free-choice-beilagenTitel",
+        "type": "BUTTON",
+        "label": "TTitel Beilagen",
+        "disabled": false
+      },
+      {
+        "id": "cover-free-choice-beilagen",
+        "type": "BUTTON",
+        "label": "TBeilagen",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "BUTTON",
+        "label": "Element abwählen",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "SUMMARY",
+        "label": "Position und Grösse",
+        "disabled": false
+      },
+      {
+        "id": "cover-element-x",
+        "type": "INPUT",
+        "label": "Von links (mm)",
+        "disabled": false
+      },
+      {
+        "id": "cover-element-y",
+        "type": "INPUT",
+        "label": "Von oben (mm)",
+        "disabled": false
+      },
+      {
+        "id": "cover-element-w",
+        "type": "INPUT",
+        "label": "Breite (mm)",
+        "disabled": false
+      },
+      {
+        "id": "cover-element-height",
+        "type": "INPUT",
+        "label": "Höhe (mm)",
+        "disabled": false
+      },
+      {
+        "id": "cover-element-lockRatio",
+        "type": "BUTTON",
+        "label": "Proportionen sperren",
+        "disabled": false
+      },
+      {
+        "id": "",
+        "type": "SUMMARY",
+        "label": "Form und Farbe",
+        "disabled": false
+      },
+      {
+        "id": "cover-element-fill-slot",
+        "type": "SELECT",
+        "label": "FüllungOhneHauptformZweite FormTextHintergrundEigene Farbe",
+        "disabled": false
+      },
+      {
+        "id": "cover-element-fill",
+        "type": "INPUT",
+        "label": "Füllung frei wählen",
+        "disabled": false
+      },
+      {
+        "id": "cover-element-color-slot",
+        "type": "SELECT",
+        "label": "LinienfarbeHauptformZweite FormTextHintergrundEigene Farbe",
+        "disabled": false
+      },
+      {
+        "id": "cover-element-color",
+        "type": "INPUT",
+        "label": "Linienfarbe frei wählen",
+        "disabled": false
+      },
+      {
+        "id": "cover-element-strokeWidth",
+        "type": "INPUT",
+        "label": "Linienstärke (mm)",
+        "disabled": false
+      },
+      {
+        "id": "cover-element-gradFrom-slot",
+        "type": "SELECT",
+        "label": "Verlauf StartfarbeOhneHauptformZweite FormTextHintergrundEigene Farbe",
+        "disabled": false
+      },
+      {
+        "id": "cover-element-gradFrom",
+        "type": "INPUT",
+        "label": "Verlauf Startfarbe frei wählen",
+        "disabled": true
+      },
+      {
+        "id": "",
+        "type": "SUMMARY",
+        "label": "Ebene",
+        "disabled": false
+      },
+      {
+        "id": "cover-element-opacity",
+        "type": "INPUT",
+        "label": "Deckkraft (%)",
+        "disabled": false
+      },
+      {
+        "id": "cover-element-reset",
+        "type": "BUTTON",
+        "label": "Element zurücksetzen",
+        "disabled": false
+      },
+      {
+        "id": "cover-element-remove",
+        "type": "BUTTON",
+        "label": "Ausblenden",
+        "disabled": false
+      }
+    ]
+  },
+  "viewports": [
+    {
+      "width": 320,
+      "fillControls": 48,
+      "designControls": 92,
+      "stockButtons": 15,
+      "stockGeometry": [
+        {
+          "x": 37,
+          "y": 133.671875,
+          "w": 120.796875,
+          "h": 44
+        },
+        {
+          "x": 164.1875,
+          "y": 133.671875,
+          "w": 120.8125,
+          "h": 44
+        },
+        {
+          "x": 37,
+          "y": 184.0625,
+          "w": 120.796875,
+          "h": 44
+        },
+        {
+          "x": 164.1875,
+          "y": 184.0625,
+          "w": 120.8125,
+          "h": 44
+        },
+        {
+          "x": 37,
+          "y": 234.453125,
+          "w": 120.796875,
+          "h": 44
+        },
+        {
+          "x": 164.1875,
+          "y": 234.453125,
+          "w": 120.8125,
+          "h": 44
+        },
+        {
+          "x": 37,
+          "y": 284.84375,
+          "w": 120.796875,
+          "h": 44
+        },
+        {
+          "x": 164.1875,
+          "y": 284.84375,
+          "w": 120.8125,
+          "h": 44
+        },
+        {
+          "x": 37,
+          "y": 335.234375,
+          "w": 120.796875,
+          "h": 44
+        },
+        {
+          "x": 164.1875,
+          "y": 335.234375,
+          "w": 120.8125,
+          "h": 44
+        },
+        {
+          "x": 37,
+          "y": 385.625,
+          "w": 120.796875,
+          "h": 44
+        },
+        {
+          "x": 164.1875,
+          "y": 385.625,
+          "w": 120.8125,
+          "h": 44
+        },
+        {
+          "x": 37,
+          "y": 436.015625,
+          "w": 120.796875,
+          "h": 44
+        },
+        {
+          "x": 164.1875,
+          "y": 436.015625,
+          "w": 120.8125,
+          "h": 44
+        },
+        {
+          "x": 37,
+          "y": 486.40625,
+          "w": 120.796875,
+          "h": 44
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "fillControls": 48,
+      "designControls": 92,
+      "stockButtons": 15,
+      "stockGeometry": [
+        {
+          "x": 37,
+          "y": 133.859375,
+          "w": 155.796875,
+          "h": 44
+        },
+        {
+          "x": 199.1875,
+          "y": 133.859375,
+          "w": 155.8125,
+          "h": 44
+        },
+        {
+          "x": 37,
+          "y": 184.25,
+          "w": 155.796875,
+          "h": 44
+        },
+        {
+          "x": 199.1875,
+          "y": 184.25,
+          "w": 155.8125,
+          "h": 44
+        },
+        {
+          "x": 37,
+          "y": 234.640625,
+          "w": 155.796875,
+          "h": 44
+        },
+        {
+          "x": 199.1875,
+          "y": 234.640625,
+          "w": 155.8125,
+          "h": 44
+        },
+        {
+          "x": 37,
+          "y": 285.03125,
+          "w": 155.796875,
+          "h": 44
+        },
+        {
+          "x": 199.1875,
+          "y": 285.03125,
+          "w": 155.8125,
+          "h": 44
+        },
+        {
+          "x": 37,
+          "y": 335.421875,
+          "w": 155.796875,
+          "h": 44
+        },
+        {
+          "x": 199.1875,
+          "y": 335.421875,
+          "w": 155.8125,
+          "h": 44
+        },
+        {
+          "x": 37,
+          "y": 385.8125,
+          "w": 155.796875,
+          "h": 44
+        },
+        {
+          "x": 199.1875,
+          "y": 385.8125,
+          "w": 155.8125,
+          "h": 44
+        },
+        {
+          "x": 37,
+          "y": 436.203125,
+          "w": 155.796875,
+          "h": 44
+        },
+        {
+          "x": 199.1875,
+          "y": 436.203125,
+          "w": 155.8125,
+          "h": 44
+        },
+        {
+          "x": 37,
+          "y": 486.59375,
+          "w": 155.796875,
+          "h": 44
+        }
+      ]
+    },
+    {
+      "width": 768,
+      "fillControls": 48,
+      "designControls": 92,
+      "stockButtons": 15,
+      "stockGeometry": [
+        {
+          "x": 27,
+          "y": 113.859375,
+          "w": 123.296875,
+          "h": 45.46875
+        },
+        {
+          "x": 156.6875,
+          "y": 113.859375,
+          "w": 123.3125,
+          "h": 45.46875
+        },
+        {
+          "x": 27,
+          "y": 165.71875,
+          "w": 123.296875,
+          "h": 45.46875
+        },
+        {
+          "x": 156.6875,
+          "y": 165.71875,
+          "w": 123.3125,
+          "h": 45.46875
+        },
+        {
+          "x": 27,
+          "y": 217.578125,
+          "w": 123.296875,
+          "h": 44
+        },
+        {
+          "x": 156.6875,
+          "y": 217.578125,
+          "w": 123.3125,
+          "h": 44
+        },
+        {
+          "x": 27,
+          "y": 267.96875,
+          "w": 123.296875,
+          "h": 44
+        },
+        {
+          "x": 156.6875,
+          "y": 267.96875,
+          "w": 123.3125,
+          "h": 44
+        },
+        {
+          "x": 27,
+          "y": 318.359375,
+          "w": 123.296875,
+          "h": 44
+        },
+        {
+          "x": 156.6875,
+          "y": 318.359375,
+          "w": 123.3125,
+          "h": 44
+        },
+        {
+          "x": 27,
+          "y": 368.75,
+          "w": 123.296875,
+          "h": 45.46875
+        },
+        {
+          "x": 156.6875,
+          "y": 368.75,
+          "w": 123.3125,
+          "h": 45.46875
+        },
+        {
+          "x": 27,
+          "y": 420.609375,
+          "w": 123.296875,
+          "h": 44
+        },
+        {
+          "x": 156.6875,
+          "y": 420.609375,
+          "w": 123.3125,
+          "h": 44
+        },
+        {
+          "x": 27,
+          "y": 471,
+          "w": 123.296875,
+          "h": 44
+        }
+      ]
+    },
+    {
+      "width": 1280,
+      "fillControls": 48,
+      "designControls": 92,
+      "stockButtons": 15,
+      "stockGeometry": [
+        {
+          "x": 27,
+          "y": 113.859375,
+          "w": 173.296875,
+          "h": 44
+        },
+        {
+          "x": 206.6875,
+          "y": 113.859375,
+          "w": 173.3125,
+          "h": 44
+        },
+        {
+          "x": 27,
+          "y": 164.25,
+          "w": 173.296875,
+          "h": 44
+        },
+        {
+          "x": 206.6875,
+          "y": 164.25,
+          "w": 173.3125,
+          "h": 44
+        },
+        {
+          "x": 27,
+          "y": 214.640625,
+          "w": 173.296875,
+          "h": 44
+        },
+        {
+          "x": 206.6875,
+          "y": 214.640625,
+          "w": 173.3125,
+          "h": 44
+        },
+        {
+          "x": 27,
+          "y": 265.03125,
+          "w": 173.296875,
+          "h": 44
+        },
+        {
+          "x": 206.6875,
+          "y": 265.03125,
+          "w": 173.3125,
+          "h": 44
+        },
+        {
+          "x": 27,
+          "y": 315.421875,
+          "w": 173.296875,
+          "h": 44
+        },
+        {
+          "x": 206.6875,
+          "y": 315.421875,
+          "w": 173.3125,
+          "h": 44
+        },
+        {
+          "x": 27,
+          "y": 365.8125,
+          "w": 173.296875,
+          "h": 44
+        },
+        {
+          "x": 206.6875,
+          "y": 365.8125,
+          "w": 173.3125,
+          "h": 44
+        },
+        {
+          "x": 27,
+          "y": 416.203125,
+          "w": 173.296875,
+          "h": 44
+        },
+        {
+          "x": 206.6875,
+          "y": 416.203125,
+          "w": 173.3125,
+          "h": 44
+        },
+        {
+          "x": 27,
+          "y": 466.59375,
+          "w": 173.296875,
+          "h": 44
+        }
+      ]
+    }
+  ]
+}

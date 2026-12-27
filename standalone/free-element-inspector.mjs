@@ -1,3 +1,4 @@
+import {shapeAxisBounds} from "./free-element-geometry.mjs";
 // Framework-free editor for Main's portable custom fields and element overrides.
 // All writes go through the shared model; controls never manufacture a second
 // element schema or a screenshot-only document.
@@ -37,23 +38,30 @@ export function mountFreeElementInspector(root,{scope,getState,getSelected,choos
  const copyButton=node("button","design-reset","Freie Elemente vom Titelblatt");copyButton.type="button";copyButton.id=scope+"-copy-cover";copyButton.hidden=true;
  if(scope!=="cover"&&getCopyChoices)copyButton.addEventListener("click",()=>openCoverCopyDialog(scope,copyButton,getCopyChoices(),action,scope==="cv"&&getState()?.fields.length&&!getState()?.enabled));
  root.replaceChildren(menuButton,menu,copyButton,list,undo,inspector);
- let focusId=null;
+ let focusId=null,lastSelected=null;
  function refresh(){
   const state=getState();if(!state)return;
   const scroll=root.closest("[data-editor-form-scroll]"),top=scroll?.scrollTop??0;
   focusId=root.contains(document.activeElement)?document.activeElement.id:null;
   const selected=getSelected(),block=state.blocks.find(b=>b.id===selected);
+  const same=selected===lastSelected,stockWasOpen=list.querySelector(".free-stock-list")?.open;
+  const groupStates=same?new Map([...inspector.querySelectorAll(".free-inspector-group")].map(d=>[d.querySelector(":scope > summary")?.textContent,d.open])):new Map();
+  lastSelected=selected;
   const fields=state.fields??[];
+  const makeChoice=(id,label,icon)=>{
+    const b=node("button","free-element-choice");b.type="button";b.dataset.freeChoice=id;b.id=scope+"-free-choice-"+id;
+    const glyph=node("span","free-choice-icon",icon);glyph.setAttribute("aria-hidden","true");
+    b.append(glyph,node("span","free-choice-label",label));b.setAttribute("aria-pressed",String(selected===id));b.addEventListener("click",()=>choose(id));return b;
+  };
   list.replaceChildren();undo.hidden=!getUndo();copyButton.hidden=scope==="cover"||!getCopyChoices?.().length;
   if(!fields.length)list.append(node("small","muted","Noch keine eigenen Elemente. Füge Text, Bilder oder Formen hinzu."));
-  for(const field of fields){
-   const b=node("button","free-element-choice",icons[field.kind]??icons[field.shape]??"•");b.type="button";b.dataset.freeChoice=field.id;b.id=scope+"-free-choice-"+field.id;
-   const caption=node("span","",field.label||"Eigenes Element");b.append(caption);b.setAttribute("aria-pressed",String(selected===field.id));b.addEventListener("click",()=>choose(field.id));list.append(b);
-  }
+  for(const field of fields)list.append(makeChoice(field.id,field.label||"Eigenes Element",icons[field.kind]??icons[field.shape]??"•"));
   if(scope==="cover"){
-   const stock=node("details","free-stock-list"),caption=node("summary","","Vorlagenelemente");stock.open=state.blocks.some(b=>!b.custom&&b.id===selected);stock.append(caption);
+   const stock=node("details","free-stock-list"),caption=node("summary","","Vorlagenelemente"),grid=node("div","free-stock-grid");
+   const isStock=state.blocks.some(b=>!b.custom&&b.id===selected);
+   stock.open=same?(stockWasOpen??isStock):isStock||!!stockWasOpen;stock.append(caption,grid);
    for(const item of state.blocks.filter(b=>!b.custom)){
-    const b=node("button","free-element-choice",item.kind==="photo"?"▣":"•");b.type="button";b.dataset.freeChoice=item.id;b.id=scope+"-free-choice-"+item.id;b.append(node("span","",item.label+(item.style.hidden?" (ausgeblendet)":"")));b.setAttribute("aria-pressed",String(selected===item.id));b.addEventListener("click",()=>choose(item.id));stock.append(b);
+    grid.append(makeChoice(item.id,item.label+(item.style.hidden?" (ausgeblendet)":""),item.kind==="photo"?"▣":icons[item.shape]??icons[item.kind]??"•"));
    }
    list.append(stock);
   }
@@ -65,7 +73,7 @@ export function mountFreeElementInspector(root,{scope,getState,getSelected,choos
   close.type="button";close.setAttribute("aria-label","Element abwählen");close.addEventListener("click",()=>{choose(null);(document.getElementById(scope+"-free-choice-"+block.id)??menuButton).focus({preventScroll:true});});header.append(title,close);inspector.append(header);
   function group(text){
    const details=node("details","free-inspector-group"),summary=node("summary","",text),box=node("div","free-inspector-controls");
-   details.open=true;details.append(summary,box);inspector.append(details);return box;
+   details.open=groupStates.get(text)??true;details.append(summary,box);inspector.append(details);return box;
   }
   function label(parent,key,text,el){const l=node("label","free-control"),caption=node("span","",text);el.id=part+key;l.htmlFor=el.id;l.append(caption,el);parent.append(l);return el;}
   function number(parent,key,text,value,min,max,step=1,commit=(v)=>patch({[key]:v})){
@@ -116,7 +124,12 @@ export function mountFreeElementInspector(root,{scope,getState,getSelected,choos
   }
   const geometry=group("Position und Grösse");
   const shape=block.shape,hasTextImage=block.kind==="text"&&!!field?.src,ratio=s.ratio??(hasTextImage?.6:1),locked=s.lockRatio??(block.kind==="image"||shape==="circle");
-  number(geometry,"x","Von links (mm)",s.x,0,210,.5);number(geometry,"y","Von oben (mm)",block.resolvedY??s.y,0,297,.5,v=>patch({y:v,follows:null,above:null,anchorBottom:false}));
+  const shapeHeight=shape==="line"?Math.max(.2,s.strokeWidth??.8):s.w*ratio;
+  const xBounds=block.kind==="shape"?shapeAxisBounds(s.w,210,shape):{min:0,max:210};
+  const yBounds=block.kind==="shape"?shapeAxisBounds(shapeHeight,297,shape):{min:0,max:297};
+  number(geometry,"x","Von links (mm)",s.x,xBounds.min,xBounds.max,.1);
+  number(geometry,"y","Von oben (mm)",block.resolvedY??s.y,yBounds.min,yBounds.max,.1,v=>patch({y:v,follows:null,above:null,anchorBottom:false}));
+  if(block.kind==="shape"){const hint=node("small","muted","Formen können über den Rand ragen. Der überstehende Teil wird abgeschnitten.");hint.style.gridColumn="1/-1";geometry.append(hint);}
   number(geometry,"w","Breite (mm)",s.w,block.kind==="text"?(5):1,210,.5,v=>patch({w:v,...((block.kind!=="text"||hasTextImage)&&!locked&&shape!=="line"?{ratio:s.w*ratio/v}:{})}));
   if(shape!=="line"&&(block.kind!=="text"||hasTextImage))number(geometry,"height","Höhe (mm)",s.w*ratio,1,297,.5,v=>patch(locked?{w:v/ratio}:{ratio:v/s.w}));
   if(block.kind==="text")number(geometry,"h","Mindesthöhe (mm)",s.h??0,0,297,.5);

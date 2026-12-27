@@ -53,9 +53,12 @@ export function standaloneFreeNativeBlocks(part:DocumentPart,blocks:ResolvedBloc
   if(s.hidden||b.kind==="image"&&!b.src||b.kind==="text"&&!b.src&&!b.lines.some(line=>line.some(seg=>seg.t.trim())))continue;
   const id=part.id+".element:"+b.id;
   const raw=witnesses.find(w=>w.id===b.id&&w.part===part.id);
-  if(!raw||!valid(raw))throw Error("Das Element «"+b.label+"» liegt ausserhalb des A4-Blatts. Verschiebe oder verkleinere es.");
+  const intersects=raw&&[raw.x,raw.y,raw.w,raw.h].every(Number.isFinite)&&raw.w>0&&raw.h>0&&raw.x<210&&raw.y<297&&raw.x+raw.w>0&&raw.y+raw.h>0;
+  if(!raw||(!valid(raw)&&!(b.kind==="shape"&&intersects)))throw Error("Das Element «"+b.label+"» liegt ausserhalb des A4-Blatts. Verschiebe oder verkleinere es.");
   if(raw.page!==targetPage)throw Error("Das Element «"+b.label+"» liegt auf einer noch nicht geprüften Word-Folgeseite. PDF bleibt verfügbar.");
-  const r=bounded(raw);
+  // Existing decoration renderer already clips the original shape to A4,
+  // preserving the ellipse/gradient instead of scaling into its intersection.
+  const r=b.kind==="shape"&&!valid(raw)?Object.fromEntries(Object.entries({x:raw.x,y:raw.y,w:raw.w,h:raw.h}).map(([key,value])=>[key,Math.round(value*1000)/1000])) as Rect:bounded(raw);
   if(b.kind==="shape"){
    const native=shapeElement({...b,style:{...s,x:r.x,y:r.y,w:r.w,ratio:r.h/r.w}},id,{colors:{},color:hex,ink:"111111"});
    // For lines use the measured width and actual painted thickness.

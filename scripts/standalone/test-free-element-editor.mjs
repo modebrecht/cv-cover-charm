@@ -47,7 +47,7 @@ try{
  await style(image,{x:146,y:111,w:21,borderWidth:.6});
  state=await add("circle",4);const circle=fields(state)[3].id;await style(circle,{x:18,y:145,w:14});
  await field("w",300);const bounded=await waitForPersisted(p,v=>styles(v)[circle].w===210);
- const bStyle=styles(bounded)[circle];assert.ok(bStyle.x+bStyle.w<=210.02&&bStyle.y+bStyle.w<=297.02);
+ const bStyle=styles(bounded)[circle];assert.ok(bStyle.x<210&&bStyle.y<297&&bStyle.x+bStyle.w>0&&bStyle.y+bStyle.w>0);
  await style(circle,{w:14,x:18,y:145});
  state=await add("rect",5);const rect=fields(state)[4].id;await style(rect,{x:40,y:145,w:20});
  state=await add("rule",6);const line=fields(state)[5].id;await style(line,{w:29,x:75,y:150,strokeWidth:1});
