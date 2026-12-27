@@ -1,3 +1,4 @@
+import {clickSaveDraft} from "./editor-action-paths.mjs";
 import assert from "node:assert/strict";
 import {pathToFileURL} from "node:url";
 import {resolve,join} from "node:path";
@@ -49,7 +50,7 @@ try{
   await p.reload();if(!await p.locator("#cv-person-display").evaluate(e=>e.open))await p.locator("#cv-person-display summary").click();assert.equal(await check.isChecked(),true);
   if(shared)await p.waitForFunction(n=>document.querySelectorAll('#preview [data-cv-shared-personal-row]').length===n,single?0:4);
   if(width===1280&&name==="sidebar"){
-    await p.locator("#editor-menu").click();const dl=p.waitForEvent("download");await p.locator("#download").click();const file=await dl,bytes=[];for await(const c of await file.createReadStream())bytes.push(c);
+    await p.locator("#editor-menu").click();const dl=p.waitForEvent("download");await clickSaveDraft(p);const file=await dl,bytes=[];for await(const c of await file.createReadStream())bytes.push(c);
     const q=await browser.newPage();await q.goto(url);await q.locator("#load").setInputFiles({name:"roundtrip.json",mimeType:"application/json",buffer:Buffer.concat(bytes)});
     const rt=await waitForPersisted(q,v=>v?.cv?.design?.personalInfoAligned===true);assert.deepEqual(rt.cv,after.cv);await q.close();
   }

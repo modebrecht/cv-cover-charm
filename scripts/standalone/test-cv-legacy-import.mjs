@@ -1,3 +1,4 @@
+import {clickSaveDraft} from "./editor-action-paths.mjs";
 import assert from "node:assert/strict";
 import {pathToFileURL} from "node:url";
 import {resolve,join} from "node:path";
@@ -30,7 +31,7 @@ try{
   await p.reload();const reloaded=await savedDossier(p);assert.deepEqual(reloaded.cv,edited.cv);
   await p.waitForFunction(v=>document.querySelector('#preview [data-document="cv"]')?.dataset.cvVariant===v,variant);
   if(!await p.locator("#editor-menu").isVisible())await p.locator('[data-open-part="cv"]').click();
-  await p.locator("#editor-menu").click();const dl=p.waitForEvent("download");await p.locator("#download").click();const file=await dl,chunks=[];for await(const c of await file.createReadStream())chunks.push(c);
+  await p.locator("#editor-menu").click();const dl=p.waitForEvent("download");await clickSaveDraft(p);const file=await dl,chunks=[];for await(const c of await file.createReadStream())chunks.push(c);
   const fresh=await browser.newPage();await fresh.goto(url);await fresh.locator("#load").setInputFiles({name:"legacy-roundtrip.json",mimeType:"application/json",buffer:Buffer.concat(chunks)});
   const imported=await waitForPersisted(fresh,j=>j?.cv.portableState.layout===variant&&j.cv.data.person.vorname==="Mira");
   assert.deepEqual(imported.cv,edited.cv);assert.deepEqual(imported.cover,edited.cover);assert.deepEqual(imported.letter,edited.letter);

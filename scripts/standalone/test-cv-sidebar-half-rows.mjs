@@ -1,3 +1,4 @@
+import {clickSaveDraft} from "./editor-action-paths.mjs";
 import {openCvRubricSettings} from "./open-cv-rubric-settings.mjs";
 import assert from "node:assert/strict";
 import {pathToFileURL} from "node:url";
@@ -38,7 +39,7 @@ try{
   await p.reload();await p.waitForFunction(()=>document.querySelectorAll('#preview [data-document="cv"] [data-cv-half-row]').length===2);
   assert.deepEqual((await savedDossier(p)).cv,edited.cv);
   if(!await p.locator("#editor-menu").isVisible())await p.locator('[data-open-part="cv"]').click();
-  await p.locator("#editor-menu").click();const dl=p.waitForEvent("download");await p.locator("#download").click();const file=await dl,chunks=[];for await(const c of await file.createReadStream())chunks.push(c);
+  await p.locator("#editor-menu").click();const dl=p.waitForEvent("download");await clickSaveDraft(p);const file=await dl,chunks=[];for await(const c of await file.createReadStream())chunks.push(c);
   const fresh=await browser.newPage();await fresh.goto(url);await fresh.locator("#load").setInputFiles({name:"sidebar-roundtrip.json",mimeType:"application/json",buffer:Buffer.concat(chunks)});
   const imported=await waitForPersisted(fresh,j=>keys.every(k=>j?.cv.data.sectionLayouts?.[k]?.width==="half"));
   assert.deepEqual(imported.cv,edited.cv);assert.deepEqual(imported.cover,edited.cover);assert.deepEqual(imported.letter,edited.letter);

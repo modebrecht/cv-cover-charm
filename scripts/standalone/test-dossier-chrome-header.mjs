@@ -1,3 +1,4 @@
+import {clickSaveDraft} from "./editor-action-paths.mjs";
 import assert from "node:assert/strict";
 import {pathToFileURL} from "node:url";
 import {resolve,join} from "node:path";
@@ -95,7 +96,7 @@ try{
   await mode("cv").selectOption("compact");const compact=await phase("compact");assert.equal(compact.web.cv[0].text,"");
   // Both document payloads and dormant scope values never change with stationery.
   s=await savedDossier(p);assert.deepEqual(s.cover,initial.cover);assert.deepEqual(s.cv,initial.cv);assert.deepEqual(s.letter,initial.letter);
-  await p.locator("#editor-menu").click();const jsonDl=p.waitForEvent("download");await p.locator("#download").click();const js=await jsonDl,bytes=[];for await(const chunk of await js.createReadStream())bytes.push(chunk);
+  await p.locator("#editor-menu").click();const jsonDl=p.waitForEvent("download");await clickSaveDraft(p);const js=await jsonDl,bytes=[];for await(const chunk of await js.createReadStream())bytes.push(chunk);
   const fresh=await browser.newPage({viewport:{width,height:900}});await fresh.goto(url);await fresh.locator("#load").setInputFiles({name:"roundtrip.json",mimeType:"application/json",buffer:Buffer.concat(bytes)});
   const imported=await waitForPersisted(fresh,j=>j?.chrome.sync===false&&j?.chrome.cv.headerMode==="compact");assert.deepEqual(imported.chrome,s.chrome);await fresh.close();
   await p.reload();await p.waitForFunction(()=>document.body.dataset.dossierSaveState==="saved");assert.deepEqual((await savedDossier(p)).chrome,s.chrome);assert.deepEqual(errors,[]);

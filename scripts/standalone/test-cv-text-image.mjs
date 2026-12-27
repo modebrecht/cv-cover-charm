@@ -1,3 +1,4 @@
+import {clickSaveDraft} from "./editor-action-paths.mjs";
 import assert from "node:assert/strict";
 import {pathToFileURL} from "node:url";
 import {resolve,join} from "node:path";
@@ -40,7 +41,7 @@ try{
  }
  await downloads("image-text");
  const before=await savedDossier(p);
- await p.locator("#editor-menu").click();const jsonDownload=p.waitForEvent("download");await p.locator("#download").click();
+ await p.locator("#editor-menu").click();const jsonDownload=p.waitForEvent("download");await clickSaveDraft(p);
  const exported=await jsonDownload,bytes=[];for await(const c of await exported.createReadStream())bytes.push(c);
  const fresh=await browser.newPage();await fresh.goto(url);await fresh.locator("#load").setInputFiles({name:"image-roundtrip.json",mimeType:"application/json",buffer:Buffer.concat(bytes)});
  const imported=await waitForPersisted(fresh,v=>v?.cv?.elements?.some(c=>c.id===id&&c.src));assert.deepEqual(imported.cv.elements,before.cv.elements);assert.deepEqual(imported.cv.elementStyles,before.cv.elementStyles);

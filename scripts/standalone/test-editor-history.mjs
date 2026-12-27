@@ -1,3 +1,4 @@
+import {clickHomeLibrary,clickHomeNew} from "./editor-action-paths.mjs";
 import assert from "node:assert/strict";
 import {pathToFileURL} from "node:url";
 import {resolve,join} from "node:path";
@@ -63,13 +64,13 @@ try{
   await panel.locator("summary").click();await fill(p,"#letter-betreff","Neue Betreffzeile");
   panel=await history(p);assert.equal(await panel.locator("[data-history-version]").count(),1);await panel.locator("summary").click();
   // A new dossier starts with an empty history even with inherited portrait.
-  await p.locator("#editor-menu").click();await p.locator("#new").click();await p.locator("#new-dossier-confirm").click();
+  await p.locator("#editor-menu").click();await clickHomeNew(p);await p.locator("#new-dossier-confirm").click();
   await p.waitForFunction(()=>document.querySelector("#cover-vorname")?.value==="");await saved(p);
   await showPart(p,"cv");panel=await history(p);assert.equal(await panel.locator("[data-history-version]").count(),0);
-  await p.locator("#editor-menu").click();await p.locator("#editor-library").click();
+  await clickHomeLibrary(p);
   const old=p.locator("#library-list .library-row:not([data-active])").first();
   await old.locator(".library-open").click();await p.waitForFunction(()=>document.querySelector("#cv-person-vorname")?.value==="Neu");
-  panel=await history(p);assert.ok(await panel.locator("[data-history-version]").count()>=3);
+  await showPart(p,"cv");panel=await history(p);assert.ok(await panel.locator("[data-history-version]").count()>=3);
   assert.deepEqual(errors,[]);assert.deepEqual(outside,[]);
   console.log(JSON.stringify({width,closed:true,noModal:true,restore:true,undoRestore:true,photoPreserved:true,siblingsPreserved:true,persistence:true,dossierIsolation:true,partIsolation:true}));
   await p.close();

@@ -1,3 +1,4 @@
+import {clickSaveDraft} from "./editor-action-paths.mjs";
 import assert from "node:assert/strict";
 import {pathToFileURL} from "node:url";
 import {resolve} from "node:path";
@@ -29,7 +30,7 @@ try{
  assert.equal((await savedDossier(b)).cover.data.vorname,"Anderer Tab");
  assert.equal(await fieldA.inputValue(),"Nicht überschreiben");
  await a.locator("#editor-menu").click();assert.equal(await a.locator("#download").isEnabled(),true);
- const download=a.waitForEvent("download");await a.locator("#download").click();
+ const download=a.waitForEvent("download");await clickSaveDraft(a);
  const stream=await (await download).createReadStream();const chunks=[];for await(const c of stream)chunks.push(c);
  assert.equal(JSON.parse(Buffer.concat(chunks).toString()).cover.data.vorname,"Nicht überschreiben");
  await context.close();

@@ -1,3 +1,4 @@
+import {clickSaveDraft} from "./editor-action-paths.mjs";
 import assert from "node:assert/strict";
 import {pathToFileURL} from "node:url";
 import {resolve,join} from "node:path";
@@ -54,7 +55,7 @@ try{await mkdir(out,{recursive:true});
   for(const fmt of ["pdf","docx"])await save(p,fmt,join(out,name+"."+fmt));
   // Actual JSON download and independent browser import, not just local reload.
   await p.locator("#editor-menu").click();
-  const jsonDownload=p.waitForEvent("download",{timeout:30000});await p.locator("#download").click();
+  const jsonDownload=p.waitForEvent("download",{timeout:30000});await clickSaveDraft(p);
   const savedFile=await jsonDownload,bytes=[];for await(const chunk of await savedFile.createReadStream())bytes.push(chunk);
   const savedJson=Buffer.concat(bytes);const fresh=await browser.newPage({viewport:{width,height:900}});
   await fresh.goto(url);await fresh.locator("#load").setInputFiles({name:"role-roundtrip.json",mimeType:"application/json",buffer:savedJson});

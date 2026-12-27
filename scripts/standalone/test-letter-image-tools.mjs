@@ -1,3 +1,4 @@
+import {clickSaveDraft} from "./editor-action-paths.mjs";
 import assert from "node:assert/strict";
 import {pathToFileURL} from "node:url";
 import {resolve,join} from "node:path";
@@ -60,7 +61,7 @@ try{
   await p.locator("#letter-image-file").setInputFiles(await image("#68b53c"));state=await waitForPersisted(p,v=>v.letter.data.images.length===2);assert.equal(state.letter.data.images[0].id,first.id);
   await writeFile(join(out,width+"-mixed.json"),JSON.stringify(state));await writeFile(join(out,width+"-mixed-web.json"),JSON.stringify(await physical()));
   if(process.env.EXPORT_IMAGES==="1")for(const fmt of ["pdf","docx"])await download(p,fmt,join(out,width+"-mixed."+fmt));
-  await p.locator("#editor-menu").click();const dl=p.waitForEvent("download");await p.locator("#download").click();const file=await dl,bytes=[];for await(const c of await file.createReadStream())bytes.push(c);
+  await p.locator("#editor-menu").click();const dl=p.waitForEvent("download");await clickSaveDraft(p);const file=await dl,bytes=[];for await(const c of await file.createReadStream())bytes.push(c);
   const fresh=await browser.newPage();await fresh.goto(url);await fresh.locator("#load").setInputFiles({name:"letter-images.json",mimeType:"application/json",buffer:Buffer.concat(bytes)});
   const imported=await waitForPersisted(fresh,v=>v?.letter.data.images?.length===2);assert.deepEqual(imported.letter.data.images,state.letter.data.images);await fresh.close();
   await p.reload();await p.waitForFunction(()=>document.body.dataset.dossierSaveState==="saved");assert.deepEqual((await savedDossier(p)).letter.data.images,state.letter.data.images);

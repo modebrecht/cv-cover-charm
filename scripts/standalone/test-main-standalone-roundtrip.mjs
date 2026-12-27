@@ -1,3 +1,4 @@
+import {clickSaveDraft} from "./editor-action-paths.mjs";
 // Synthetic document only. Both deployed Main and local Standalone run in
 // independent Playwright browser profiles; no account/session data is used.
 import assert from "node:assert/strict";
@@ -36,7 +37,7 @@ try{
  if(!(await group.evaluate(e=>e.open)))await group.locator("summary").click();
  await a.locator("#cover-vorname").fill("Rundreise Neu");await a.waitForFunction(()=>document.body.dataset.dossierSaveState==="saved");
  await a.locator("#editor-menu").click();
- const exported=await downloaded(a,()=>a.locator("#download").click());
+ const exported=await downloaded(a,()=>clickSaveDraft(a));
  assert.equal(exported.cover.data.vorname,"Rundreise Neu");
  assert.deepEqual(exported.pageMargins,f.pageMargins);
  assert.deepEqual(exported.fieldTypography,f.fieldTypography);

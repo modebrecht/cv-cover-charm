@@ -1,3 +1,4 @@
+import {clickSaveDraft} from "./editor-action-paths.mjs";
 import assert from "node:assert/strict";
 import {pathToFileURL} from "node:url";
 import {resolve,join} from "node:path";
@@ -41,7 +42,7 @@ try{
  }
  const final=await savedDossier(p);await writeFile(join(out,"fixture.json"),JSON.stringify(final,null,2));
  // Save through the normal UI, then read the real exported file in a new context.
- await p.locator("#editor-menu").click();const json=p.waitForEvent("download");await p.locator("#download").click();await(await json).saveAs(join(out,"dossier.json"));await p.keyboard.press("Escape");
+ await p.locator("#editor-menu").click();const json=p.waitForEvent("download");await clickSaveDraft(p);await(await json).saveAs(join(out,"dossier.json"));await p.keyboard.press("Escape");
  const q=await b.newPage({viewport:{width:390,height:844}});await q.goto(url);await q.locator("#load").setInputFiles({name:"dossier.json",mimeType:"application/json",buffer:await readFile(join(out,"dossier.json"))});await q.waitForFunction(()=>!document.querySelector("#native-docx").disabled);
  const restored=await savedDossier(q);for(const scope of Object.keys(ids))assert.deepEqual(styles(restored,scope)[ids[scope]],styles(final,scope)[ids[scope]]);
  await q.close();

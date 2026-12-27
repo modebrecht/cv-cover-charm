@@ -1,3 +1,4 @@
+import {clickHomeNew,clickSaveDraft} from "./editor-action-paths.mjs";
 import {savedDossier} from "./persisted-dossier.mjs";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
@@ -18,7 +19,7 @@ try {
     if(!request.url().startsWith(url)&&! /^(blob|data):/.test(request.url())) outbound.push(request.url());
   });
   const clickDownload=async (button,ext)=>{
-    const [file]=await Promise.all([page.waitForEvent("download"),page.locator(button).click()]);
+    const [file]=await Promise.all([page.waitForEvent("download"),button==="#download"?clickSaveDraft(page):page.locator(button).click()]);
     if(ext) await file.saveAs(output+"."+ext);
     return file;
   };
@@ -108,7 +109,7 @@ try {
   await selectPart("cv");
   await page.locator("#editor-menu").click();
   await clickDownload("#download","json");
-  await page.locator("#editor-menu").click();
+  await page.keyboard.press("Escape");
   const saved=parseProject(await readFile(output+".json","utf8"));
   assert.equal(saved.letter.data.empfaengerFirma,"Testwerk GmbH");
   assert.equal(saved.cv.data.person.geburtsdatum,"10.02.2011");
@@ -150,13 +151,13 @@ try {
   await page.locator('#preview [data-document="cover"] img').waitFor();
   assert.equal(await page.locator('#preview [data-document="cv"] img').count(),0);
   await selectPart("cv");
-  if (!await page.locator("#new").isVisible()) await page.locator("#editor-menu").click();
-  await page.locator("#new").click();
+
+  await clickHomeNew(page);
   await page.locator("#new-dossier-cancel").click();
   assert.equal(await page.locator("#cover-vorname").inputValue(),"Mira");
   await selectPart("cv");
-  if (!await page.locator("#new").isVisible()) await page.locator("#editor-menu").click();
-  await page.locator("#new").click();
+
+  await clickHomeNew(page);
   assert.equal(await page.locator("#new-dossier-save").isVisible(),false,
     "A non-destructive new dossier needs no redundant save button.");
   await page.locator("#new-dossier-confirm").click();

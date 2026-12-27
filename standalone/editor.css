@@ -738,3 +738,39 @@
 .letter-undo-group {border:0;padding:0;background:transparent;gap:.3rem}
 .letter-undo-group legend {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #documents button[id$="-more-tools"] {min-width:0;white-space:normal;text-align:center;margin:0;line-height:1.15}
+
+/* A short editor menu: document choices are equal tabs rather than three
+   identical full-width action rows. File management belongs on Home,
+   saving the draft and printing remain together in Download. */
+body[data-editor-active] #standalone-actions [data-editor-duplicate] {display:none!important}
+body[data-editor-active] .editor-menu-open #standalone-actions .editor-switch {
+  grid-template-columns:repeat(3,minmax(0,1fr));gap:.3rem;padding:.5rem;
+}
+body[data-editor-active] #work-area #standalone-actions .editor-switch button {
+  display:flex;min-width:0;min-height:64px;justify-content:center;text-align:center;
+  border:1px solid var(--color-border);border-radius:.5rem;padding:.35rem .15rem;background:var(--color-background);
+}
+body[data-editor-active] #work-area #standalone-actions .editor-switch button[aria-current="page"] {background:var(--home-primary);color:var(--home-primary-ink);border-color:var(--home-primary)}
+#standalone-actions .editor-switch button [data-editor-menu-label] {display:flex;flex-direction:column;justify-content:center;gap:.25rem;min-width:0;width:100%}
+#standalone-actions .editor-switch button [data-editor-menu-label] svg {width:18px;height:18px}
+#standalone-actions .editor-switch button [data-editor-menu-label] span {font-size:.72rem;font-weight:550;line-height:1.15;overflow-wrap:normal;hyphens:manual}
+#standalone-actions .editor-switch .editor-current {display:none}
+#standalone-actions .editor-menu-section-label {font-size:.72rem;font-weight:600;color:var(--home-muted-fg);margin:0;padding:.5rem .75rem .3rem;background:var(--color-accent);border-top:1px solid var(--color-border)}
+#standalone-actions .editor-view-settings {display:grid;grid-template-columns:1fr;gap:.35rem;padding:.4rem .5rem;border-top:1px solid var(--color-border)}
+#standalone-actions .editor-view-settings #editor-theme-menu {border:1px solid var(--color-border);border-radius:.45rem;min-width:0}
+#standalone-actions .editor-view-settings #editor-zoom-slot:not([hidden]) {padding:0;min-width:0}
+#standalone-actions .editor-view-settings #editor-zoom-slot .editor-zoom {margin:0;min-width:0}
+@media (width<768px){
+ #standalone-actions .editor-view-settings {grid-template-columns:repeat(2,minmax(0,1fr))}
+ #standalone-actions .editor-view-settings #editor-zoom-slot .editor-zoom {display:grid;gap:.2rem;padding:.35rem;border:1px solid var(--color-border);border-radius:.45rem}
+ #standalone-actions .editor-view-settings #editor-zoom-slot .editor-zoom select {max-width:none;width:100%;min-width:0}
+ #standalone-actions .editor-view-settings #editor-theme-menu {display:grid;gap:.2rem;padding:.35rem;text-align:left;align-content:start}
+ #standalone-actions .editor-view-settings #editor-theme-menu .editor-menu-hint {text-align:left;max-width:100%;font-size:.875rem;display:flex;align-items:center;min-height:44px;white-space:normal}
+}
+@media (min-width:1024px){#standalone-actions .editor-view-settings {display:none}}
+
+/* A compact selection palette still has clear labelled touch targets. */
+.free-selection-bar {padding:.2rem;gap:.2rem;border-radius:.55rem}
+.free-selection-bar button {min-height:36px;min-width:36px;padding:.28rem .48rem;font-size:.75rem;gap:.25rem;border-radius:.4rem}
+.free-selection-bar button svg {width:15px;height:15px}
+.free-selection-bar button[aria-label="Element abwählen"] {font-size:1.15rem}

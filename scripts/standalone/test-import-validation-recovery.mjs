@@ -1,3 +1,4 @@
+import {clickHomeLibrary} from "./editor-action-paths.mjs";
 import assert from "node:assert/strict";
 import {pathToFileURL} from "node:url";
 import {resolve} from "node:path";
@@ -54,7 +55,7 @@ try{
   await p.waitForFunction(()=>document.querySelector("#cover-vorname")?.value==="Lea");
   assert.equal(await p.locator("#dossier-storage-recovery").isVisible(),false);
   const goodActive=await state(p);assert.equal(goodActive.active,before.active);
-  await p.locator("#editor-menu").click();await p.locator("#editor-library").click();
+  await clickHomeLibrary(p);
   await p.locator(`[data-dossier-id="${brokenId}"] .library-open`).click();
   await p.locator("#library-status").getByText(/beschädigte Daten/).waitFor();
   assert.deepEqual(await state(p),goodActive);

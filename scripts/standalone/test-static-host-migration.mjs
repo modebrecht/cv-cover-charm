@@ -1,3 +1,4 @@
+import {clickHomeLibrary,clickSaveDraft} from "./editor-action-paths.mjs";
 /* Exercise real exported JSON/ZIP on two paths of the same ordinary static host.
  * No production deployment or private user data. */
 import assert from 'node:assert/strict';
@@ -14,7 +15,7 @@ const browser=await engines[engine].launch({...(binary?{executablePath:binary}:{
 const waitSaved=p=>p.waitForFunction(()=>document.body.dataset.dossierSaveState==='saved');
 const getList=p=>p.evaluate(async()=>{const key='cvcc-standalone:v1:'+new URL('./',location.href).pathname;const {openDossierStore}=await import(new URL('./local-dossiers.mjs',location.href));const store=await openDossierStore(key);try{return await store.list();}finally{store.close();}});
 const download=async(p,action)=>{const d=p.waitForEvent('download');await action();const file=await d;const chunks=[];for await(const bytes of await file.createReadStream())chunks.push(bytes);return {name:file.suggestedFilename(),data:Buffer.concat(chunks)};};
-const openLibrary=async p=>{if(await p.locator('#editor-menu').isVisible()){await p.locator('#editor-menu').click();await p.locator('#editor-library').click();}else await p.locator('#home-library').click();await p.locator('#dossier-library-dialog').waitFor();};
+const openLibrary=async p=>{if(await p.locator('#editor-menu').isVisible()){await clickHomeLibrary(p);}else await p.locator('#home-library').click();await p.locator('#dossier-library-dialog').waitFor();};
 const importFile=(p,name,data,mimeType='application/json')=>p.locator('#load').setInputFiles({name,mimeType,buffer:data});
 try{
  await mkdir(out,{recursive:true});
@@ -34,7 +35,7 @@ try{
  second.cover.data.foto=photo2;second.cv.data.person.foto=photo2;
  await importFile(a,'eins.json',Buffer.from(JSON.stringify(f)));await a.waitForFunction(()=>document.querySelector('#cover-vorname')?.value==='Gast Eins');await waitSaved(a);
  await a.locator('[data-open-part="cover"]').click();await a.locator('#editor-menu').click();
- const json=await download(a,()=>a.locator('#download').click());
+ const json=await download(a,()=>clickSaveDraft(a));
  assert.equal(JSON.parse(json.data).cover.data.foto,photo);assert.equal(JSON.parse(json.data).cv.data.person.foto,photo);
  await a.keyboard.press('Escape');
  await importFile(a,'zwei.json',Buffer.from(JSON.stringify(second)));await a.waitForFunction(()=>document.querySelector('#cover-vorname')?.value==='Gast Zwei');await waitSaved(a);

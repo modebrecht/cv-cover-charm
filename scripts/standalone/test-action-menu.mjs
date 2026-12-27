@@ -1,3 +1,4 @@
+import {clickPrint} from "./editor-action-paths.mjs";
 import {savedDossier,waitForPersisted} from "./persisted-dossier.mjs";
 import assert from "node:assert/strict";
 import {resolve} from "node:path";
@@ -20,10 +21,14 @@ try {
     const b=await menu.boundingBox();
     assert.ok(b && b.x>=7 && b.x+b.width<=width-7 && b.width<=448);
     const visible=await menu.locator("button").evaluateAll(bs=>bs.filter(b=>b.getClientRects().length).map(b=>({label:b.textContent.trim(),height:b.getBoundingClientRect().height,background:getComputedStyle(b).backgroundColor})));
-    assert.equal(visible.length,(width<1024?12:11)+(part==="cv"?3:0),JSON.stringify(visible));
+    assert.equal(visible.length,(width<1024?7:6)+(part==="cv"?3:0),JSON.stringify(visible));
     assert.equal(await menu.locator("[data-cv-fit]:visible").count(),part==="cv"?3:0);
     assert.ok(visible.every(v=>v.height>=44 && v.background!=="rgb(37, 78, 128)"));
     assert.equal(await menu.locator("#browser-pdf").isVisible(),false);
+    for(const id of ["editor-library","editor-import","download","new","print"])assert.equal(await menu.locator("#"+id).isVisible(),false);
+    const tabs=await menu.locator("[data-editor-open]").evaluateAll(es=>es.map(e=>{const r=e.getBoundingClientRect();return{w:r.width,y:r.y,active:e.getAttribute("aria-current"),background:getComputedStyle(e).backgroundColor}}));
+    assert.equal(tabs.length,3);assert.ok(tabs.every(x=>Math.abs(x.w-tabs[0].w)<=1&&x.y===tabs[0].y));
+    assert.equal(tabs.filter(t=>t.active==="page").length,1);assert.notEqual(tabs.find(t=>t.active==="page").background,tabs.find(t=>t.active!=="page").background);
     assert.equal(await menu.locator("#native-docx").isVisible(),false);
     assert.equal(await menu.locator("#docx").isVisible(),false);
     if(prefix)await p.screenshot({path:prefix+"-"+width+".png",animations:"disabled"});
@@ -37,7 +42,7 @@ try {
     assert.deepEqual(semantic(after[part].data),semantic(before[part].data));
     for(const other of ["cover","cv","letter"].filter(x=>x!==part))assert.deepEqual(after[other],before[other]);
     await p.locator("#editor-menu").click();await p.evaluate(()=>window.print=()=>document.body.dataset.printTest="yes");
-    await menu.locator("#print").click();await p.waitForFunction(()=>document.body.dataset.printTest==="yes");
+    await clickPrint(p);await p.waitForFunction(()=>document.body.dataset.printTest==="yes");
     await menu.waitFor({state:"hidden"});
     await p.locator("#editor-download").click();await p.getByRole("dialog",{name:"Dossier herunterladen"}).waitFor();
     const print=p.locator("#export-print");await p.locator(".export-check summary").click();assert.equal(await print.isVisible(),true);

@@ -1,3 +1,4 @@
+import {clickSaveDraft} from "./editor-action-paths.mjs";
 import {openCvRubricSettings} from "./open-cv-rubric-settings.mjs";
 import assert from "node:assert/strict";
 import {pathToFileURL} from "node:url";
@@ -98,7 +99,7 @@ try{
   assert.equal((await savedDossier(p)).cv.data.customSections.find(s=>s.id===key.slice(7)).title,"IT-Kenntnisse");
   if(width===1280){
    const prior=await savedDossier(p);
-   await p.locator("#editor-menu").click();const downloaded=p.waitForEvent("download");await p.locator("#download").click();const file=await downloaded;
+   await p.locator("#editor-menu").click();const downloaded=p.waitForEvent("download");await clickSaveDraft(p);const file=await downloaded;
    await file.saveAs(join(out,"roundtrip.json"));await p.keyboard.press("Escape");
    const fresh=await browser.newPage({viewport:{width:1280,height:850}});await fresh.goto(url);
    await fresh.locator("#load").setInputFiles(join(out,"roundtrip.json"));await fresh.waitForFunction(()=>!document.querySelector("#native-docx").disabled);

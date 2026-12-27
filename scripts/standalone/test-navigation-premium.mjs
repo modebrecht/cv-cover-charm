@@ -1,3 +1,4 @@
+import {clickHomeNew,clickPrint} from "./editor-action-paths.mjs";
 import assert from "node:assert/strict";
 import {pathToFileURL} from "node:url";
 import {resolve,join} from "node:path";
@@ -80,10 +81,11 @@ for(const [width,height] of sizes){
  await p.keyboard.press("Escape");
  assert.equal(await p.evaluate(()=>document.activeElement.id),"editor-menu");
  if(!baseline){
-  await openMenu(p);await p.locator("#new").click();await p.locator("#new-dossier-dialog").waitFor();await p.locator("#new-dossier-cancel").click();
-  await p.waitForFunction(()=>document.activeElement.id==="editor-menu");
-  await openMenu(p);await p.evaluate(()=>window.print=()=>{document.body.dataset.navPrinted="true";});await p.locator("#print").click();
-  await p.waitForFunction(()=>document.body.dataset.navPrinted==="true");assert.equal(await p.evaluate(()=>document.activeElement.id),"editor-menu");
+  await clickHomeNew(p);await p.locator("#new-dossier-dialog").waitFor();await p.locator("#new-dossier-cancel").click();
+  await p.waitForFunction(()=>document.activeElement.id==="home-new");
+  await p.locator('[data-open-part="letter"]').click();
+  await p.evaluate(()=>window.print=()=>{document.body.dataset.navPrinted="true";});await clickPrint(p);
+  await p.waitForFunction(()=>document.body.dataset.navPrinted==="true");assert.equal(await p.evaluate(()=>document.activeElement.id),"editor-download");
  }
  // At narrow widths, header and scrollable menu also remain usable in landscape.
  await p.locator("#editor-download").click();await p.locator("#export-dialog").waitFor();await p.locator("#export-close").click();

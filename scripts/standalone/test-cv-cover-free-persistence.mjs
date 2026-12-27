@@ -1,3 +1,4 @@
+import {clickHomeLibrary} from "./editor-action-paths.mjs";
 import assert from "node:assert/strict";
 import {pathToFileURL} from "node:url";
 import {resolve,join} from "node:path";
@@ -98,7 +99,7 @@ try{
  await writeFile(join(out,"fixture.json"),JSON.stringify(before));
  await p.reload();await p.waitForFunction(()=>document.body.dataset.dossierSaveState==="saved");assert.deepEqual(snapshots(await savedDossier(p)),snapshots(before));
  for(const part of ["cover","cv"])await p.locator('#preview [data-free-element="'+ids[part]+'"] img').waitFor({state:"attached"});
- const library=async()=>{if(await p.locator("#editor-menu").isVisible()){await p.locator("#editor-menu").click();await p.locator("#editor-library").click();}else await p.locator("#home-library").click();await p.locator("#dossier-library-dialog").waitFor();};
+ const library=async()=>{if(await p.locator("#editor-menu").isVisible()){await clickHomeLibrary(p);}else await p.locator("#home-library").click();await p.locator("#dossier-library-dialog").waitFor();};
  await library();const row=p.locator("[data-dossier-id]").filter({has:p.getByRole("button",{name:/^(?:Öffnen|Weiterbearbeiten):/})}).first(),original=await row.getAttribute("data-dossier-id");assert.ok(original);await p.locator("#library-close").click();
  const other=modernQaFixture();other.cover.data.lehrbetrieb="ANDERES DOSSIER";other.cover.customs=[];other.cv.elements=[];other.cv.elementStyles={};other.cv.design.useElements=false;
  await load(p,other,"other.json");await waitForPersisted(p,s=>s.cover.data.lehrbetrieb==="ANDERES DOSSIER");assert.equal((await savedDossier(p)).cv.elements.length,0);

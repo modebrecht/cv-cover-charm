@@ -1,3 +1,4 @@
+import {clickSaveDraft} from "./editor-action-paths.mjs";
 import assert from "node:assert/strict";
 import {pathToFileURL} from "node:url";
 import {resolve,join} from "node:path";
@@ -77,7 +78,7 @@ try{
   const state=await savedDossier(p);assert.deepEqual(state.cover,state0.cover);assert.deepEqual(state.letter,state0.letter);
   await writeFile(join(out,width+".json"),JSON.stringify(state));await writeFile(join(out,width+"-web.json"),JSON.stringify({baseline,mirror,seeded,free,dragged,nudged,resized,final},null,2));
   for(const fmt of ["pdf","docx"])await download(p,fmt,join(out,width+"."+fmt));
-  await p.locator("#editor-menu").click();const dl=p.waitForEvent("download");await p.locator("#download").click();const file=await dl,bytes=[];for await(const c of await file.createReadStream())bytes.push(c);
+  await p.locator("#editor-menu").click();const dl=p.waitForEvent("download");await clickSaveDraft(p);const file=await dl,bytes=[];for await(const c of await file.createReadStream())bytes.push(c);
   const fresh=await browser.newPage();await fresh.goto(url);await fresh.locator("#load").setInputFiles({name:"free-photo.json",mimeType:"application/json",buffer:Buffer.concat(bytes)});
   const imported=await waitForPersisted(fresh,j=>j?.cv.portableState?.photoPlacement?.mode==="frei");assert.deepEqual(imported.cv.portableState,state.cv.portableState);assert.equal(imported.cv.data.person.foto,state.cv.data.person.foto);await fresh.close();
   await p.reload();await p.waitForFunction(()=>document.body.dataset.dossierSaveState==="saved");assert.deepEqual((await savedDossier(p)).cv.portableState,state.cv.portableState);

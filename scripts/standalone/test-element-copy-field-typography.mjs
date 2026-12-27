@@ -1,3 +1,4 @@
+import {clickSaveDraft} from "./editor-action-paths.mjs";
 import assert from "node:assert/strict";
 import {pathToFileURL} from "node:url";
 import {resolve,join} from "node:path";
@@ -101,7 +102,7 @@ try{
    const file=await Promise.race([dl,page.locator("#export-dialog [role=alert]").waitFor({state:"visible",timeout:40000}).then(async()=>{throw Error(await page.locator("#export-dialog [role=alert]").innerText())})]);await file.saveAs(join(out,"dossier."+fmt));await page.locator("#export-dialog").waitFor({state:"hidden"});
  }
  // Roundtrip all selected copies and semantic styles from native save.
- await page.locator("#editor-menu").click();const download=page.waitForEvent("download");await page.locator("#download").click();const file=await download;await file.saveAs(join(out,"dossier.json"));
+ await page.locator("#editor-menu").click();const download=page.waitForEvent("download");await clickSaveDraft(page);const file=await download;await file.saveAs(join(out,"dossier.json"));
  const fresh=await browser.newPage();await fresh.goto(url);await fresh.locator("#load").setInputFiles(join(out,"dossier.json"));const restored=await waitForPersisted(fresh,v=>!!v?.fieldTypography?.cv&&v.cover.customs?.length===3);
  assert.deepEqual(restored.fieldTypography,state.fieldTypography);assert.deepEqual(restored.cover,state.cover);assert.deepEqual(restored.cv.elements,state.cv.elements);assert.deepEqual(restored.letter.design.freeElements,state.letter.design.freeElements);
  assert.deepEqual(errors,[]);assert.deepEqual(outside,[]);console.log("PASS",width,"copy selected, stock visibility/undo, semantic formatting, PDF/DOCX and JSON roundtrip");await fresh.close();

@@ -1,3 +1,4 @@
+import {clickSaveDraft} from "./editor-action-paths.mjs";
 import assert from "node:assert/strict";
 import {pathToFileURL} from "node:url";
 import {resolve,join} from "node:path";
@@ -77,7 +78,7 @@ try{
   assert.ok(following.web.cv[1].top>custom.web.cv[1].top+8);assert.ok(following.web.letter[1].top>custom.web.letter[1].top+7);
   assert.equal(following.state.chrome.sync,true);
   // Round-trip real exported JSON while non-default values are still active.
-  await p.locator("#editor-menu").click();const customDl=p.waitForEvent("download");await p.locator("#download").click();
+  await p.locator("#editor-menu").click();const customDl=p.waitForEvent("download");await clickSaveDraft(p);
   const customFile=await customDl,customBytes=[];for await(const chunk of await customFile.createReadStream())customBytes.push(chunk);
   const customFresh=await browser.newPage();await customFresh.goto(url);await customFresh.locator("#load").setInputFiles({name:"custom-roundtrip.json",mimeType:"application/json",buffer:Buffer.concat(customBytes)});
   const customImported=await waitForPersisted(customFresh,j=>j?.cv.portableState.continuationTopMarginMm===following.state.cv.portableState.continuationTopMarginMm);
@@ -100,7 +101,7 @@ try{
   const reset=await phase("reset");assert.ok(!reset.state.pageMargins.cv&&!reset.state.pageMargins.letter);
   assert.equal(reset.state.cv.portableState.continuationTopMarginMm,null);assert.equal(reset.state.letter.design.continuationTopMarginMm,null);
   assert.deepEqual(reset.state.cv.data,initial.cv.data);assert.deepEqual(reset.state.letter.data,initial.letter.data);assert.deepEqual(reset.state.cover,initial.cover);
-  await p.locator("#editor-menu").click();const dl=p.waitForEvent("download");await p.locator("#download").click();const file=await dl,bytes=[];for await(const chunk of await file.createReadStream())bytes.push(chunk);
+  await p.locator("#editor-menu").click();const dl=p.waitForEvent("download");await clickSaveDraft(p);const file=await dl,bytes=[];for await(const chunk of await file.createReadStream())bytes.push(chunk);
   const fresh=await browser.newPage();await fresh.goto(url);await fresh.locator("#load").setInputFiles({name:"roundtrip.json",mimeType:"application/json",buffer:Buffer.concat(bytes)});
   const imported=await waitForPersisted(fresh,j=>j?.cv.portableState.continuationTopMarginMm===null);assert.deepEqual(imported.pageMargins,reset.state.pageMargins);await fresh.close();
   await p.reload();await p.waitForFunction(()=>document.body.dataset.dossierSaveState==="saved");assert.deepEqual((await savedDossier(p)).pageMargins,reset.state.pageMargins);assert.deepEqual(errors,[]);

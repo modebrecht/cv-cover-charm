@@ -1,3 +1,4 @@
+import {clickSaveDraft} from "./editor-action-paths.mjs";
 import assert from "node:assert/strict";
 import {pathToFileURL} from "node:url";
 import {resolve,join} from "node:path";
@@ -119,7 +120,7 @@ await field("opacity",80);await waitForPersisted(p,v=>styles(v)[rect].opacity===
  await p.locator("#editor-download").click();await p.locator("#export-all").click();
  await p.locator('[data-export-format="pdf"]').click();const partial=p.waitForEvent("download",{timeout:45000});await p.locator("#export-submit").click();await (await partial).saveAs(join(out,"partial-opacity.pdf"));await p.locator("#export-dialog").waitFor({state:"hidden"});
  await field("opacity",100);await waitForPersisted(p,v=>styles(v)[second].opacity===1);state=await savedDossier(p);
- await p.locator("#editor-menu").click();const dl=p.waitForEvent("download");await p.locator("#download").click();const file=await dl,bytes=[];for await(const c of await file.createReadStream())bytes.push(c);
+ await p.locator("#editor-menu").click();const dl=p.waitForEvent("download");await clickSaveDraft(p);const file=await dl,bytes=[];for await(const c of await file.createReadStream())bytes.push(c);
  const fresh=await browser.newPage();await fresh.goto(url);await fresh.locator("#load").setInputFiles({name:"elements-roundtrip.json",mimeType:"application/json",buffer:Buffer.concat(bytes)});
  const imported=await waitForPersisted(fresh,v=>fields(v)?.length===9);assert.deepEqual(imported[scope],state[scope]);await fresh.close();
  assert.deepEqual(errors,[]);assert.deepEqual(outside,[]);console.log("PASS",scope,width,"all eight add types, controls, real gestures, Undo, PDF/Word, JSON roundtrip");

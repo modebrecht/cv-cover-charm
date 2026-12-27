@@ -1,3 +1,4 @@
+import {clickSaveDraft} from "./editor-action-paths.mjs";
 import assert from "node:assert/strict";
 import {pathToFileURL} from "node:url";
 import {resolve,join} from "node:path";
@@ -50,7 +51,7 @@ try{
   })));
   await writeFile(join(out,w+"-web.json"),JSON.stringify(web,null,2));
   for(const fmt of ["pdf","docx"])await exportFile(p,fmt,join(out,w+"."+fmt));
-  await p.locator("#editor-menu").click();const download=p.waitForEvent("download");await p.locator("#download").click();const file=await download,buffers=[];for await(const c of await file.createReadStream())buffers.push(c);
+  await p.locator("#editor-menu").click();const download=p.waitForEvent("download");await clickSaveDraft(p);const file=await download,buffers=[];for await(const c of await file.createReadStream())buffers.push(c);
   const fresh=await browser.newPage();await fresh.goto(url);await fresh.locator("#load").setInputFiles({name:"photo-roundtrip.json",mimeType:"application/json",buffer:Buffer.concat(buffers)});
   const imported=await waitForPersisted(fresh,j=>j?.cv.portableState?.photoStyle?.shape===shape);
   assert.deepEqual(imported.cover.layout,state.cover.layout);assert.deepEqual(imported.cv.portableState,state.cv.portableState);assert.equal(imported.cover.data.foto,state.cover.data.foto);assert.equal(imported.cv.data.person.foto,state.cv.data.person.foto);await fresh.close();

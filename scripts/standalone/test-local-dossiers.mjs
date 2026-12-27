@@ -1,3 +1,4 @@
+import {clickHomeLibrary,clickSaveDraft} from "./editor-action-paths.mjs";
 import assert from "node:assert/strict";
 import {pathToFileURL} from "node:url";
 import {resolve} from "node:path";
@@ -29,7 +30,7 @@ async function select(p,part){
 }
 async function openLibrary(p){
  if(await p.locator("#editor-menu").isVisible()){
-  await p.locator("#editor-menu").click();await p.locator("#editor-library").click();
+  await clickHomeLibrary(p);
  }else await p.locator("#home-library").click();
  await p.locator("#dossier-library-dialog").waitFor();
 }
@@ -87,7 +88,7 @@ try{
   current=await savedDossier(p);assert.notEqual(current.cover.data.foto,photo);assert.equal(current.cv.data.person.foto,null);
   // JSON download is unchanged: no internal reference IDs, complete portrait.
   await p.locator("#editor-menu").click();
-  const dl=p.waitForEvent("download");await p.locator("#download").click();const file=await dl;
+  const dl=p.waitForEvent("download");await clickSaveDraft(p);const file=await dl;
   const stream=await file.createReadStream();const chunks=[];for await(const c of stream)chunks.push(c);
   const exported=JSON.parse(Buffer.concat(chunks).toString());assert.equal(exported.cover.data.foto,current.cover.data.foto);
   assert.equal(exported.cv.data.person.foto,null);assert.equal(exported.kind,fixture.kind);

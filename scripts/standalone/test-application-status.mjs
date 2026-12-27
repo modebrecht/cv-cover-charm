@@ -1,3 +1,4 @@
+import {clickHomeLibrary,clickSaveDraft} from "./editor-action-paths.mjs";
 import assert from "node:assert/strict";
 import {pathToFileURL} from "node:url";
 import {resolve} from "node:path";
@@ -9,7 +10,7 @@ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_BIN});
 const flush=p=>p.waitForFunction(()=>document.body.dataset.dossierSaveState==="saved");
 async function openLibrary(p){
  if(await p.locator("#editor-menu").isVisible()){
-  await p.locator("#editor-menu").click();await p.locator("#editor-library").click();
+  await clickHomeLibrary(p);
  }else await p.locator("#home-library").click();
  await p.locator("#dossier-library-dialog").waitFor();
 }
@@ -24,7 +25,7 @@ async function state(p){
 }
 const row=(p,id)=>p.locator(`[data-dossier-id="${id}"]`);
 const download=async(p,sel)=>{
- const event=p.waitForEvent("download");await p.locator(sel).click();
+ const event=p.waitForEvent("download");if(sel==="#download")await clickSaveDraft(p);else await p.locator(sel).click();
  const file=await event;const chunks=[];for await(const c of await file.createReadStream())chunks.push(c);
  return Buffer.concat(chunks);
 };

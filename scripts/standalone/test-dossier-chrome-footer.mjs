@@ -1,3 +1,4 @@
+import {clickSaveDraft} from "./editor-action-paths.mjs";
 import assert from "node:assert/strict";
 import {pathToFileURL} from "node:url";
 import {resolve,join} from "node:path";
@@ -77,7 +78,7 @@ try{
   await field("letter","footer-content-offset").locator("..").getByRole("button",{name:"Standard"}).click();
   const reset=await phase("reset");assert.equal(reset.state.chrome.letter.footerHeightMm,null);assert.equal(reset.state.chrome.letter.footerContentOffsetYMm,0);assert.equal(reset.state.chrome.letter.footerTextColor,null);
   assert.deepEqual(reset.state.cover,initial.cover);assert.deepEqual(reset.state.cv,initial.cv);assert.deepEqual(reset.state.letter,initial.letter);
-  await p.locator("#editor-menu").click();const dl=p.waitForEvent("download");await p.locator("#download").click();const file=await dl,bytes=[];for await(const chunk of await file.createReadStream())bytes.push(chunk);
+  await p.locator("#editor-menu").click();const dl=p.waitForEvent("download");await clickSaveDraft(p);const file=await dl,bytes=[];for await(const chunk of await file.createReadStream())bytes.push(chunk);
   const fresh=await browser.newPage();await fresh.goto(url);await fresh.locator("#load").setInputFiles({name:"roundtrip.json",mimeType:"application/json",buffer:Buffer.concat(bytes)});
   const imported=await waitForPersisted(fresh,j=>j?.chrome.sync===false&&j?.chrome.letter.footerMode==="details");assert.deepEqual(imported.chrome,reset.state.chrome);await fresh.close();
   await p.reload();await p.waitForFunction(()=>document.body.dataset.dossierSaveState==="saved");assert.deepEqual((await savedDossier(p)).chrome,reset.state.chrome);assert.deepEqual(errors,[]);

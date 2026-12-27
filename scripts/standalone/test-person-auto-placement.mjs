@@ -1,3 +1,4 @@
+import {clickSaveDraft} from "./editor-action-paths.mjs";
 import assert from "node:assert/strict";
 import {pathToFileURL} from "node:url";
 import {resolve,join} from "node:path";
@@ -45,7 +46,7 @@ try{
     await p.locator("#export-dialog").waitFor({state:"hidden"});
   }
   await p.locator("#editor-menu").click();const pending=p.waitForEvent("download",{timeout:30000});
-  await p.locator("#download").click();await(await pending).saveAs(join(out,"dossier.json"));
+  await clickSaveDraft(p);await(await pending).saveAs(join(out,"dossier.json"));
   const fresh=await browser.newPage({viewport:{width,height:900}});
   try{
     await fresh.goto(url);await fresh.locator("#load").setInputFiles(join(out,"dossier.json"));

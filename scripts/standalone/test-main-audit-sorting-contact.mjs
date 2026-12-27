@@ -1,3 +1,4 @@
+import {clickSaveDraft} from "./editor-action-paths.mjs";
 import {openCvRubricSettings} from "./open-cv-rubric-settings.mjs";
 import assert from "node:assert/strict";
 import {pathToFileURL} from "node:url";
@@ -54,7 +55,7 @@ try{
       await p.locator("#editor-download").click();await p.locator("#export-all").click();await p.locator('[data-export-format="'+fmt+'"]').click();
       const dl=p.waitForEvent("download",{timeout:45000});await p.locator("#export-submit").click();await (await dl).saveAs(join(out,"contact."+fmt));await p.locator("#export-dialog").waitFor({state:"hidden"});
     }
-    await p.locator("#editor-menu").click();const dl=p.waitForEvent("download");await p.locator("#download").click();const file=await dl,bytes=[];for await(const c of await file.createReadStream())bytes.push(c);
+    await p.locator("#editor-menu").click();const dl=p.waitForEvent("download");await clickSaveDraft(p);const file=await dl,bytes=[];for await(const c of await file.createReadStream())bytes.push(c);
     const fresh=await browser.newPage();await fresh.goto(url);await fresh.locator("#load").setInputFiles({name:"roundtrip.json",mimeType:"application/json",buffer:Buffer.concat(bytes)});
     const imported=await waitForPersisted(fresh,v=>v?.cv?.data?.labels?.kontakt==="Meine Kontaktdaten");assert.deepEqual(imported.cv,state.cv);await fresh.close();
   }

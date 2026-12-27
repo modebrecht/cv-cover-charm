@@ -1,3 +1,4 @@
+import {clickSaveDraft} from "./editor-action-paths.mjs";
 import assert from "node:assert/strict";
 import {pathToFileURL} from "node:url";
 import {resolve,join} from "node:path";
@@ -57,7 +58,7 @@ try{
   assert.equal(await row("person").locator("[data-overview-page-select]").inputValue(),"2");
   assert.equal(await card.locator("[data-cv-overview-key]").count(),9);
   if(width===1280&&layout==="modern"){
-   const state=await savedDossier(p);await p.locator("#editor-menu").click();const dl=p.waitForEvent("download");await p.locator("#download").click();const file=await dl,bytes=[];for await(const c of await file.createReadStream())bytes.push(c);
+   const state=await savedDossier(p);await p.locator("#editor-menu").click();const dl=p.waitForEvent("download");await clickSaveDraft(p);const file=await dl,bytes=[];for await(const c of await file.createReadStream())bytes.push(c);
    const q=await browser.newPage();await q.goto(url);await q.locator("#load").setInputFiles({name:"roundtrip.json",mimeType:"application/json",buffer:Buffer.concat(bytes)});
    const rt=await waitForPersisted(q,v=>v?.cv?.data?.sectionLayouts?.person?.page===2);assert.deepEqual(rt.cv,state.cv);await q.close();
   }

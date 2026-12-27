@@ -1,3 +1,4 @@
+import {clickSaveDraft} from "./editor-action-paths.mjs";
 import assert from "node:assert/strict";
 import {pathToFileURL} from "node:url";
 import {resolve,join} from "node:path";
@@ -127,7 +128,7 @@ try{
   assert.ok(separated.web.letter.every(p=>p.header.fields.every(x=>x.text!=="Eigener CV Kopf")));
   await field("cv","header-text-enabled").uncheck();
   await field("cv","shared-font").selectOption("template");await card("cv").locator("#dossier-chrome-sync-cv").check();
-  await p.locator("#editor-menu").click();const dl=p.waitForEvent("download");await p.locator("#download").click();const file=await dl,bytes=[];for await(const chunk of await file.createReadStream())bytes.push(chunk);
+  await p.locator("#editor-menu").click();const dl=p.waitForEvent("download");await clickSaveDraft(p);const file=await dl,bytes=[];for await(const chunk of await file.createReadStream())bytes.push(chunk);
   const fresh=await browser.newPage();await fresh.goto(url);await fresh.locator("#load").setInputFiles({name:"roundtrip.json",mimeType:"application/json",buffer:Buffer.concat(bytes)});
   const imported=await waitForPersisted(fresh,j=>j?.cv.design.chromeContent?.headerText==="Eigener CV Kopf");
   assert.deepEqual(imported.cv.design.chromeContent,reset.cv.design.chromeContent);assert.deepEqual(imported.letter.design.chromeContent,reset.letter.design.chromeContent);await fresh.close();

@@ -1,3 +1,4 @@
+import {clickSaveDraft,clickHomeNew,clickPrint} from "./editor-action-paths.mjs";
 import {openCvRubricSettings} from "./open-cv-rubric-settings.mjs";
 import assert from "node:assert/strict";
 import {pathToFileURL} from "node:url";
@@ -52,14 +53,14 @@ try{
   await check("content confirmation cancel",p.locator("#editor-menu"),async()=>{await p.locator("#editor-menu").click();await p.locator("#editor-clear").click();await p.locator("#editor-content-cancel").click();await p.keyboard.press("Escape");},{setup:false});
   await check("menu open/escape",p.locator("#editor-menu"),async()=>{await p.locator("#editor-menu").click();await p.keyboard.press("Escape")},{setup:false});
   await check("panel hide/show",p.locator("#editor-form-toggle"),async()=>{await p.locator("#editor-form-toggle").click();await p.locator("#editor-form-toggle").click();},{setup:false});
-  await check("menu new cancel",p.locator("#editor-menu"),async()=>{await p.locator("#editor-menu").click();await p.locator("#new").click();await p.locator("#new-dossier-cancel").click();await p.keyboard.press("Escape");},{setup:false});
-  await check("JSON download",p.locator("#editor-menu"),async()=>{await p.locator("#editor-menu").click();const downloaded=p.waitForEvent("download");await p.locator("#download").click();await downloaded;await p.keyboard.press("Escape");},{setup:false});
+  await check("editor menu file actions hidden",p.locator("#editor-menu"),async()=>{await p.locator("#editor-menu").click();assert.equal(await p.locator("#new").isVisible(),false);assert.equal(await p.locator("#editor-library").isVisible(),false);await p.keyboard.press("Escape");},{setup:false});
+  await check("JSON download",p.locator("#editor-menu"),async()=>{await p.locator("#editor-menu").click();const downloaded=p.waitForEvent("download");await clickSaveDraft(p);await downloaded;await p.keyboard.press("Escape");},{setup:false});
   await check("menu same document",p.locator("#editor-menu"),()=>select("cv"),{setup:false});
   await check("download modal cancel",p.locator("#editor-download"),async()=>{
    await p.locator("#editor-download").click();await p.locator('[data-export-format="docx"]').click();await p.locator("#export-close").click();
   },{setup:false});
   await check("print",p.locator("#editor-menu"),async()=>{
-   await p.evaluate(()=>window.print=()=>document.body.dataset.printed="yes");await p.locator("#editor-menu").click();await p.locator("#print").click();await p.waitForFunction(()=>document.body.dataset.printed==="yes");
+   await p.evaluate(()=>window.print=()=>document.body.dataset.printed="yes");await clickPrint(p);await p.waitForFunction(()=>document.body.dataset.printed==="yes");
   },{setup:false});
   const fill=cv.getByRole("tab",{name:"Ausfüllen"}),design=cv.getByRole("tab",{name:"Gestalten"});
   await check("active tab",fill,()=>fill.click(),{setup:false});
