@@ -46,7 +46,7 @@ jobs:
       - name: Checkout verified Standalone Dev revision
         uses: actions/checkout@v4
         with:
-          ref: 0cd4e2d96d07c9525032a5e8d8ade6626e015d5b
+          ref: 285bf11b73fb4e8d39570aaa58758fffb9d720f8
           path: preview-source
           persist-credentials: false
       - name: Build and test Standalone Dev
@@ -68,6 +68,8 @@ jobs:
           node scripts/standalone/test-library-premium.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-library"
           node scripts/standalone/test-pdf-attachments.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-attachments"
           node scripts/standalone/test-toolbar-actions.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-toolbar"
+          node scripts/standalone/test-home-premium.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-home"
+          node scripts/standalone/test-home-stack.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-stack"
           node scripts/standalone/test-attachment-reorder-stability.mjs http://127.0.0.1:8000/standalone-dev/
           node scripts/standalone/test-attachment-ticket.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-ticket"
           node scripts/standalone/test-attachment-direct-order.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-direct-order"
