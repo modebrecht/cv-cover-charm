@@ -26,3 +26,6 @@ Basis vor Durchgang: 257f03d4a24e002532a407d1477856ff6fe149fc.
 - Im vorangegangenen Ticket-Layout-Test 3/3 PDF-Vorschau und je 3/6 Seiten ohne/mit Beilagen bei 390/1280 px mit intakten Originalseiten und Auswahllogik; keine Rendereränderung in diesem Durchgang.
 
 Nächster Prüfabschnitt: Startseite und 3D-Dossier, anschliessend die restlichen Bereiche aus #289.
+
+### Nachabnahme: vertikal zentrierte Zahl
+Auf Wunsch Zahl vertikal exakt mittig und vier kleine Ziehpunkte etwas darunter. Eingabe und Grip sind getrennte Bedienflächen. Alle 96 Ticket-Zeilen (12 je Breite/Theme) auf Mittelpunktabweichung ≤1 px, vier Punkte und fehlenden Überlauf geprüft; tatsächlich 0 px bei allen. Erneut direkte Eingabe, Ziehen mit Maus/Touch inkl. Autoscroll auf vier Breiten sowie 16 Pfeilbewegungen ohne Dialog-/Scrollsprung bestanden. Die Vergleichsbilder zeigen die finale Variante.

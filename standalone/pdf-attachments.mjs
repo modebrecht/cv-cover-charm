@@ -174,10 +174,11 @@ export function connectPdfAttachments(root,onChange,storageKey,saveDownload){
     const order=document.createElement("div");order.className="pdf-attachment-order";
     const aria="Position ändern: "+a.name;
     const change=button(String(index+1),aria,editPosition,attachments.length<2);
+    const digit=document.createElement("span");digit.className="pdf-attachment-position-digit";digit.textContent=String(index+1);change.replaceChildren(digit);
     change.classList.add("pdf-attachment-position");change.title="Position ändern ("+ (index+1) +" von "+attachments.length+")";
     const grip=document.createElement("span");grip.className="pdf-attachment-grip";grip.title="Beilage ziehen";grip.setAttribute("aria-hidden","true");
     const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 18 18");
-    for(const x of [6,12])for(const y of [4,9,14]){const dot=document.createElementNS(svg.namespaceURI,"circle");dot.setAttribute("cx",x);dot.setAttribute("cy",y);dot.setAttribute("r","1.5");svg.append(dot);}
+    for(const x of [6,12])for(const y of [6,12]){const dot=document.createElementNS(svg.namespaceURI,"circle");dot.setAttribute("cx",x);dot.setAttribute("cy",y);dot.setAttribute("r","1.5");svg.append(dot);}
     grip.append(svg);order.append(change,grip);
     function editPosition(){
       if(busy||loading||attachments.length<2)return;

@@ -26,13 +26,13 @@ try{
   await p.waitForFunction(n=>document.querySelectorAll("#pdf-attachments-list li").length===n&&!document.querySelector("#pdf-attachments-add").disabled,files.length);
   async function verify(theme){
    const rows=await manager.locator("#pdf-attachments-list li").evaluateAll(els=>els.map(el=>{
-    const nr=el.querySelector(".pdf-attachment-order"),b=el.getBoundingClientRect(),n=nr.getBoundingClientRect(),name=el.querySelector("strong").getBoundingClientRect(),meta=el.querySelector(".pdf-attachment-meta");
-    return {num:nr.textContent,meta:meta?.textContent??"",metaAligned:meta?Math.abs(meta.getBoundingClientRect().bottom-name.bottom)<5:false,width:n.width,left:n.left-b.left,top:n.top-b.top,heightDelta:b.height-n.height,divider:getComputedStyle(nr).borderRightWidth,aligned:name.left>n.right,overflow:el.scrollWidth>el.clientWidth+1,buttons:[...el.querySelectorAll("button")].map(button=>{const r=button.getBoundingClientRect();return {w:r.width,h:r.height}})};
+    const nr=el.querySelector(".pdf-attachment-order"),b=el.getBoundingClientRect(),n=nr.getBoundingClientRect(),name=el.querySelector("strong").getBoundingClientRect(),meta=el.querySelector(".pdf-attachment-meta"),digit=el.querySelector(".pdf-attachment-position-digit"),grip=el.querySelector(".pdf-attachment-grip"),digitRect=digit?.getBoundingClientRect(),gripRect=grip?.getBoundingClientRect();
+    return {num:nr.textContent,centerDelta:digitRect?Math.abs((digitRect.top+digitRect.bottom)/2-(n.top+n.bottom)/2):null,gripBelow:gripRect&&digitRect?gripRect.top>digitRect.bottom:false,dots:grip?.querySelectorAll("circle").length??0,meta:meta?.textContent??"",metaAligned:meta?Math.abs(meta.getBoundingClientRect().bottom-name.bottom)<5:false,width:n.width,left:n.left-b.left,top:n.top-b.top,heightDelta:b.height-n.height,divider:getComputedStyle(nr).borderRightWidth,aligned:name.left>n.right,overflow:el.scrollWidth>el.clientWidth+1,buttons:[...el.querySelectorAll("button")].map(button=>{const r=button.getBoundingClientRect();return {w:r.width,h:r.height}})};
    }));
    if(mode!=="observe"){
     assert.deepEqual(rows.map(x=>x.num),names.map((_,i)=>String(i+1)));
     if(width>=390)assert.ok(rows[0].metaAligned,JSON.stringify(rows[0]));
-    for(const r of rows){assert.ok(r.left<=1.5&&r.top<=1.5&&r.heightDelta<=2.5&&r.aligned&&!r.overflow&&r.divider==="1px",JSON.stringify(r));assert.equal(r.width,rows[0].width);assert.match(r.meta,/^\(1 Seite, [0-9]+ KB\)$/);assert.ok(r.buttons.every(b=>b.w>=35&&b.h>=43),JSON.stringify(r));}
+    for(const r of rows){assert.ok(r.left<=1.5&&r.top<=1.5&&r.heightDelta<=2.5&&r.aligned&&!r.overflow&&r.divider==="1px",JSON.stringify(r));assert.equal(r.width,rows[0].width);assert.ok(r.centerDelta<=1,JSON.stringify(r));assert.equal(r.gripBelow,true);assert.equal(r.dots,4);assert.match(r.meta,/^\(1 Seite, [0-9]+ KB\)$/);assert.ok(r.buttons.every(b=>b.w>=35&&b.h>=43),JSON.stringify(r));}
    }
    await manager.locator("#pdf-attachment-manager-content").evaluate(e=>e.scrollTop=0);
    await p.screenshot({path:join(out,"ticket-"+theme+"-"+width+".png")});
