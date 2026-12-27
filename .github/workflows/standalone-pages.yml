@@ -46,7 +46,7 @@ jobs:
       - name: Checkout verified Standalone Dev revision
         uses: actions/checkout@v4
         with:
-          ref: 6b60d1bc5a7750c6dc5c756d22e28966abc027be
+          ref: 23e0f7b79f46411d17ec07c9d714b5a3ef156c49
           path: preview-source
           persist-credentials: false
       - name: Build and test Standalone Dev
@@ -74,6 +74,10 @@ jobs:
           node scripts/standalone/test-document-titles.mjs http://127.0.0.1:8000/standalone-dev/
           node scripts/standalone/test-autozoom-responsive.mjs http://127.0.0.1:8000/standalone-dev/
           node scripts/standalone/test-action-menu.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-action-menu"
+          node scripts/standalone/test-cover-inspector-premium.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-cover-inspector"
+          node scripts/standalone/test-free-shape-overhang.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-shape-overhang"
+          node scripts/standalone/test-custom-shape-overhang.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-custom-shape-overhang"
+          CHECK_RESTORE=1 node scripts/standalone/audit-cover-overhang.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-stock-overhang.json"
           node scripts/standalone/test-toolbar-actions.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-toolbar"
           node scripts/standalone/test-home-premium.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-home"
           node scripts/standalone/test-home-stack.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-stack"
