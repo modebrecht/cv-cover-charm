@@ -61,7 +61,7 @@ try {
     async function exportPair(tag) {
       if (prefix && width===1280) for(const [format,button] of [["pdf","PDF herunterladen"],["docx","DOCX herunterladen"]]) {
         await page.locator("#editor-download").click();
-        await page.getByRole("radio",{name:format==="docx"?/DOCX/:/PDF/}).click();
+        await page.locator('[data-export-format="'+format+'"]').click();
         const [file]=await Promise.all([page.waitForEvent("download",{timeout:8000}).catch(async error=>{console.error(await page.getByRole("dialog").innerText());throw error;}),page.getByRole("button",{name:button,exact:true}).click()]);
         await file.saveAs(`${prefix}-${tag}.${format}`);
         await page.getByRole("dialog",{name:"Dossier herunterladen"}).waitFor({state:"hidden"});

@@ -6,6 +6,7 @@ export function portableFileStem(value,fallback="Dossier",maxBytes=220){
   for(const char of stem){const n=encoder.encode(char).length;if(bytes+n>maxBytes)break;result+=char;bytes+=n;}
   return result.trim().replace(/[. ]+$/g,"")||fallback;
 }
+export const safePdfName=value=>portableFileStem(String(value??"Beilage").replace(/\.pdf$/i,""),"Beilage",240)+".pdf";
 export function dossierDownloadName(project,format){
   // Never expose a private custom library label on a file intended for an employer.
   const cover=project?.cover?.data,person=project?.cv?.data?.person,letter=project?.letter?.data;

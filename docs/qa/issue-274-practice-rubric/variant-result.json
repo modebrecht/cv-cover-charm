@@ -1,0 +1,352 @@
+{
+  "citrus:contact": {
+    "before": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.04,
+        2.33,
+        2.74
+      ],
+      "endDxMm": 5.48
+    },
+    "after": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.04,
+        -0.01,
+        -0.1
+      ],
+      "endDxMm": -0.76
+    }
+  },
+  "citrus:edited": {
+    "before": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.04,
+        -0.07,
+        -0.12,
+        -0.17
+      ],
+      "endDxMm": -0.81
+    },
+    "after": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.04,
+        -0.07,
+        -0.12,
+        -0.17
+      ],
+      "endDxMm": -0.81
+    }
+  },
+  "colorful:contact": {
+    "before": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.04,
+        -3.4,
+        -3.11
+      ],
+      "endDxMm": -7.57
+    },
+    "after": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.04,
+        -0.21,
+        -0.37
+      ],
+      "endDxMm": -0.6
+    }
+  },
+  "colorful:edited": {
+    "before": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.04,
+        -4.26,
+        -6.03,
+        -6.61
+      ],
+      "endDxMm": -10.91
+    },
+    "after": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.04,
+        -0.05,
+        -0.21,
+        -0.22
+      ],
+      "endDxMm": -0.15
+    }
+  },
+  "horizon:contact": {
+    "before": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.04,
+        -1.77,
+        -2.28
+      ],
+      "endDxMm": -5.01
+    },
+    "after": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.04,
+        -0.01,
+        -0.1
+      ],
+      "endDxMm": -0.76
+    }
+  },
+  "horizon:edited": {
+    "before": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.04,
+        -2.33,
+        -3.93,
+        -4.79
+      ],
+      "endDxMm": -6.48
+    },
+    "after": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.04,
+        0.02,
+        -0.07,
+        -0.08
+      ],
+      "endDxMm": -0.31
+    }
+  },
+  "studio:contact": {
+    "before": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.03,
+        0.3,
+        0.32
+      ],
+      "endDxMm": -0.14
+    },
+    "after": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.03,
+        0.3,
+        0.32
+      ],
+      "endDxMm": -0.14
+    }
+  },
+  "studio:edited": {
+    "before": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.03,
+        0.21,
+        0.31,
+        0.37
+      ],
+      "endDxMm": -0.0
+    },
+    "after": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.03,
+        0.21,
+        0.31,
+        0.37
+      ],
+      "endDxMm": -0.0
+    }
+  },
+  "sunrise:contact": {
+    "before": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.04,
+        -7.18,
+        -7.68
+      ],
+      "endDxMm": -17.94
+    },
+    "after": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.04,
+        -0.01,
+        -0.1
+      ],
+      "endDxMm": -0.76
+    }
+  },
+  "sunrise:edited": {
+    "before": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.04,
+        -8.91,
+        -13.57,
+        -15.84
+      ],
+      "endDxMm": -23.64
+    },
+    "after": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.04,
+        0.02,
+        -0.07,
+        -0.08
+      ],
+      "endDxMm": -0.31
+    }
+  },
+  "sunrise:friendly": {
+    "before": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.04,
+        -3.04,
+        -2.79
+      ],
+      "endDxMm": -8.54
+    },
+    "after": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.04,
+        -3.04,
+        -2.79
+      ],
+      "endDxMm": -8.54
+    }
+  },
+  "warm2:contact": {
+    "before": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.03,
+        -7.19,
+        -7.69
+      ],
+      "endDxMm": -17.95
+    },
+    "after": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.03,
+        -0.02,
+        -0.11
+      ],
+      "endDxMm": -0.77
+    }
+  },
+  "warm2:edited": {
+    "before": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.03,
+        -0.08,
+        -0.13,
+        -0.18
+      ],
+      "endDxMm": -0.82
+    },
+    "after": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.03,
+        -0.08,
+        -0.13,
+        -0.18
+      ],
+      "endDxMm": -0.82
+    }
+  }
+}

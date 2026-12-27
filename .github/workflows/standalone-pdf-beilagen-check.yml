@@ -29,6 +29,7 @@ jobs:
         run: |
           python -m http.server 8000 --bind 127.0.0.1 --directory "$RUNNER_TEMP/cvcc-pdf-beilagen" &
           sleep 2
+          node scripts/standalone/test-bundled-startup.mjs http://127.0.0.1:8000/
           node scripts/standalone/test-portable-attachment-selection.mjs http://127.0.0.1:8000/ "$RUNNER_TEMP/cvcc-portable-proof"
           node scripts/standalone/test-attachment-concurrent-choice.mjs http://127.0.0.1:8000/ "$RUNNER_TEMP/cvcc-concurrent-choice-proof"
           node scripts/standalone/test-pdf-attachment-backup.mjs http://127.0.0.1:8000/ "$RUNNER_TEMP/cvcc-backup-proof"

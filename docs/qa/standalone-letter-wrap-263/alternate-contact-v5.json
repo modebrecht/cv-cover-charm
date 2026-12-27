@@ -1,0 +1,200 @@
+{
+  "baselineCommit": "f349a01d9a025bf1e50c65f0cbd172ef7069a1d4",
+  "candidate": "v5 measured native wrap",
+  "font": "Arial (Liberation Sans in LibreOffice Writer)",
+  "device": "Cloud Chromium, synthetic Contact dossiers, 1280px; actual UI PDF baseline and before/after UI DOCX downloads; separate exact final Brief at 390px with fresh PDF and DOCX",
+  "MicrosoftWordDesktopVerified": false,
+  "cases": [
+    {
+      "template": "aurora",
+      "sourceParagraphs": 3,
+      "editableExactSource": true,
+      "insertedManualBreaks": false,
+      "pages": 3,
+      "before": {
+        "words": 98,
+        "xWithin1mm": 51,
+        "baselineYWithin1mm": 96,
+        "bothWithin1mm": 51,
+        "maximumXmm": 158.36273627811008,
+        "maximumBaselineYmm": 5.7149612426757805
+      },
+      "after": {
+        "words": 98,
+        "xWithin1mm": 98,
+        "baselineYWithin1mm": 98,
+        "bothWithin1mm": 98,
+        "maximumXmm": 0.41983871459960936,
+        "maximumBaselineYmm": 0.1227961222330729
+      }
+    },
+    {
+      "template": "brief",
+      "sourceParagraphs": 3,
+      "editableExactSource": true,
+      "insertedManualBreaks": false,
+      "pages": 3,
+      "before": {
+        "words": 98,
+        "xWithin1mm": 42,
+        "baselineYWithin1mm": 88,
+        "bothWithin1mm": 42,
+        "maximumXmm": 141.49182511435615,
+        "maximumBaselineYmm": 5.740885586208766
+      },
+      "after": {
+        "words": 98,
+        "xWithin1mm": 98,
+        "baselineYWithin1mm": 98,
+        "bothWithin1mm": 98,
+        "maximumXmm": 0.9420182969835069,
+        "maximumBaselineYmm": 0.12604743109809027
+      }
+    },
+    {
+      "template": "human",
+      "sourceParagraphs": 3,
+      "editableExactSource": true,
+      "insertedManualBreaks": false,
+      "pages": 3,
+      "before": {
+        "words": 98,
+        "xWithin1mm": 51,
+        "baselineYWithin1mm": 96,
+        "bothWithin1mm": 51,
+        "maximumXmm": 158.36273627811008,
+        "maximumBaselineYmm": 5.711731465657552
+      },
+      "after": {
+        "words": 98,
+        "xWithin1mm": 98,
+        "baselineYWithin1mm": 98,
+        "bothWithin1mm": 98,
+        "maximumXmm": 0.41983871459960936,
+        "maximumBaselineYmm": 0.12604743109809027
+      }
+    },
+    {
+      "template": "modern",
+      "sourceParagraphs": 3,
+      "editableExactSource": true,
+      "insertedManualBreaks": false,
+      "pages": 3,
+      "before": {
+        "words": 98,
+        "xWithin1mm": 51,
+        "baselineYWithin1mm": 96,
+        "bothWithin1mm": 51,
+        "maximumXmm": 158.36273627811008,
+        "maximumBaselineYmm": 5.747000630696615
+      },
+      "after": {
+        "words": 98,
+        "xWithin1mm": 98,
+        "baselineYWithin1mm": 98,
+        "bothWithin1mm": 98,
+        "maximumXmm": 0.41983871459960936,
+        "maximumBaselineYmm": 0.09075673421223958
+      }
+    },
+    {
+      "template": "serioes",
+      "sourceParagraphs": 3,
+      "editableExactSource": true,
+      "insertedManualBreaks": false,
+      "pages": 3,
+      "before": {
+        "words": 98,
+        "xWithin1mm": 51,
+        "baselineYWithin1mm": 96,
+        "bothWithin1mm": 51,
+        "maximumXmm": 158.36273627811008,
+        "maximumBaselineYmm": 5.711731465657552
+      },
+      "after": {
+        "words": 98,
+        "xWithin1mm": 98,
+        "baselineYWithin1mm": 98,
+        "bothWithin1mm": 98,
+        "maximumXmm": 0.41983871459960936,
+        "maximumBaselineYmm": 0.12604743109809027
+      }
+    },
+    {
+      "template": "sonne",
+      "sourceParagraphs": 3,
+      "editableExactSource": true,
+      "insertedManualBreaks": false,
+      "pages": 3,
+      "before": {
+        "words": 98,
+        "xWithin1mm": 32,
+        "baselineYWithin1mm": 97,
+        "bothWithin1mm": 32,
+        "maximumXmm": 154.04369542863634,
+        "maximumBaselineYmm": 5.653401692708333
+      },
+      "after": {
+        "words": 98,
+        "xWithin1mm": 98,
+        "baselineYWithin1mm": 98,
+        "bothWithin1mm": 98,
+        "maximumXmm": 0.45364371405707465,
+        "maximumBaselineYmm": 0.12604743109809027
+      }
+    },
+    {
+      "template": "studio2",
+      "sourceParagraphs": 3,
+      "editableExactSource": true,
+      "insertedManualBreaks": false,
+      "pages": 3,
+      "before": {
+        "words": 98,
+        "xWithin1mm": 48,
+        "baselineYWithin1mm": 96,
+        "bothWithin1mm": 48,
+        "maximumXmm": 154.6385180791219,
+        "maximumBaselineYmm": 5.711731465657552
+      },
+      "after": {
+        "words": 98,
+        "xWithin1mm": 98,
+        "baselineYWithin1mm": 98,
+        "bothWithin1mm": 98,
+        "maximumXmm": 0.8756248474121093,
+        "maximumBaselineYmm": 0.12604743109809027
+      }
+    },
+    {
+      "template": "sunrise",
+      "sourceParagraphs": 3,
+      "editableExactSource": true,
+      "insertedManualBreaks": false,
+      "pages": 3,
+      "before": {
+        "words": 98,
+        "xWithin1mm": 48,
+        "baselineYWithin1mm": 96,
+        "bothWithin1mm": 48,
+        "maximumXmm": 155.445983865526,
+        "maximumBaselineYmm": 5.711731465657552
+      },
+      "after": {
+        "words": 98,
+        "xWithin1mm": 98,
+        "baselineYWithin1mm": 98,
+        "bothWithin1mm": 98,
+        "maximumXmm": 0.9557986789279513,
+        "maximumBaselineYmm": 0.12604743109809027
+      }
+    }
+  ],
+  "summary": {
+    "cases": 8,
+    "bothWithin1mm": 784,
+    "wordCount": 784,
+    "maxXmm": 0.9557986789279513,
+    "maxBaselineYmm": 0.12604743109809027
+  }
+}

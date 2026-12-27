@@ -298,7 +298,7 @@ async function showPreview(){
 function closeDialog(){
   if(busy)return;dialog.close();
 }
-trigger.addEventListener("click",()=>{if(dialog.open)return;dialog.showModal();paint();add.focus({preventScroll:true});});
+export function openPdfOrganizer(){if(dialog.open)return;dialog.showModal();paint();add.focus({preventScroll:true});}
 $("po-close").addEventListener("click",closeDialog);
 dialog.addEventListener("cancel",event=>{if(busy)event.preventDefault();});
 dialog.addEventListener("keydown",event=>{

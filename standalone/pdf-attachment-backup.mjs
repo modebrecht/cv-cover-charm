@@ -2,14 +2,8 @@
 // personal data other than the explicitly chosen PDF collection is included.
 import {crc32,writeZipEntries,isDeviceBackupZip} from "./zip.mjs";
 const MAX_BYTES=200*1024*1024,MAX_FILES=200;
-export const safePdfName=value=>{
-  let stem=String(value??"Beilage").replace(/\.pdf$/i,"").replace(/[\\/:*?"<>|\u0000-\u001f\u007f]/g," ").trim().replace(/[. ]+$/g,"");
-  // Windows reserves these device names even with a file extension.
-  if(/^(?:CON|PRN|AUX|NUL|COM[1-9¹²³]|LPT[1-9¹²³])(?:\.|$)/i.test(stem))stem="_"+stem;
-  let bounded="",length=0;const encoder=new TextEncoder();
-  for(const char of stem){const n=encoder.encode(char).length;if(length+n>240)break;bounded+=char;length+=n;}
-  return (bounded.trim().replace(/[. ]+$/g,"")||"Beilage")+".pdf";
-};
+import {safePdfName} from "./download-names.mjs";
+export {safePdfName};
 const oversized=()=>Error("Diese Beilagensicherung ist zu gross (maximal 200 MB oder 200 Dateien). Sichere oder öffne die PDFs einzeln.");
 const invalid=()=>Error("Die Beilagensicherung ist beschädigt oder wird nicht unterstützt. Wähle eine gültige Sicherung oder einzelne PDF-Dateien.");
 export function assertAttachmentBackupSize(entries){

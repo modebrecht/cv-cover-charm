@@ -1,0 +1,2005 @@
+{
+  "dossiers": 76,
+  "templates": 38,
+  "samePages": 76,
+  "comparisons": {
+    "web_pdf": {
+      "pass1mm": 3876,
+      "total": 3876,
+      "maxMm": 0.447
+    },
+    "web_docx": {
+      "pass1mm": 3876,
+      "total": 3876,
+      "maxMm": 0.992
+    },
+    "pdf_docx": {
+      "pass1mm": 3876,
+      "total": 3876,
+      "maxMm": 0.999
+    }
+  },
+  "fixtures": [
+    {
+      "template": "aurora",
+      "variant": "compact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.884
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.947
+        }
+      }
+    },
+    {
+      "template": "blockig",
+      "variant": "compact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.885
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.9
+        }
+      }
+    },
+    {
+      "template": "brief",
+      "variant": "compact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.919
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.9
+        }
+      }
+    },
+    {
+      "template": "citrus",
+      "variant": "compact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.746
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.901
+        }
+      }
+    },
+    {
+      "template": "colorful",
+      "variant": "compact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.447
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.847
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.883
+        }
+      }
+    },
+    {
+      "template": "cove",
+      "variant": "compact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.755
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.941
+        }
+      }
+    },
+    {
+      "template": "diagonal",
+      "variant": "compact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.78
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.893
+        }
+      }
+    },
+    {
+      "template": "edel",
+      "variant": "compact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.972
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.999
+        }
+      }
+    },
+    {
+      "template": "edelDark",
+      "variant": "compact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.972
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.999
+        }
+      }
+    },
+    {
+      "template": "edge",
+      "variant": "compact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.4
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.972
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.972
+        }
+      }
+    },
+    {
+      "template": "forestFlow",
+      "variant": "compact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.447
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.894
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.968
+        }
+      }
+    },
+    {
+      "template": "freundlich",
+      "variant": "compact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.858
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.965
+        }
+      }
+    },
+    {
+      "template": "gallery",
+      "variant": "compact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.447
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.748
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.926
+        }
+      }
+    },
+    {
+      "template": "glow",
+      "variant": "compact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.967
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.967
+        }
+      }
+    },
+    {
+      "template": "horizon",
+      "variant": "compact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.818
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.959
+        }
+      }
+    },
+    {
+      "template": "human",
+      "variant": "compact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.896
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.933
+        }
+      }
+    },
+    {
+      "template": "klassisch",
+      "variant": "compact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.97
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.97
+        }
+      }
+    },
+    {
+      "template": "ledger",
+      "variant": "compact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.829
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.92
+        }
+      }
+    },
+    {
+      "template": "modern",
+      "variant": "compact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.965
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.965
+        }
+      }
+    },
+    {
+      "template": "monoLuxe",
+      "variant": "compact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.962
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.984
+        }
+      }
+    },
+    {
+      "template": "neon",
+      "variant": "compact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.928
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.928
+        }
+      }
+    },
+    {
+      "template": "orbit",
+      "variant": "compact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.906
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.978
+        }
+      }
+    },
+    {
+      "template": "pastell",
+      "variant": "compact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.794
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.984
+        }
+      }
+    },
+    {
+      "template": "prism",
+      "variant": "compact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.823
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.86
+        }
+      }
+    },
+    {
+      "template": "ribbon",
+      "variant": "compact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.586
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.779
+        }
+      }
+    },
+    {
+      "template": "serioes",
+      "variant": "compact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.784
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.776
+        }
+      }
+    },
+    {
+      "template": "sonne",
+      "variant": "compact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.4
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.94
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.944
+        }
+      }
+    },
+    {
+      "template": "studio",
+      "variant": "compact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.847
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.972
+        }
+      }
+    },
+    {
+      "template": "studio2",
+      "variant": "compact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.74
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.88
+        }
+      }
+    },
+    {
+      "template": "studio3",
+      "variant": "compact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.96
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.96
+        }
+      }
+    },
+    {
+      "template": "sunrise",
+      "variant": "compact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.913
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.913
+        }
+      }
+    },
+    {
+      "template": "terracotta",
+      "variant": "compact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.4
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.893
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.921
+        }
+      }
+    },
+    {
+      "template": "verlauf",
+      "variant": "compact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.857
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.957
+        }
+      }
+    },
+    {
+      "template": "verlauf2",
+      "variant": "compact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.709
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.959
+        }
+      }
+    },
+    {
+      "template": "verlauf3",
+      "variant": "compact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.697
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.856
+        }
+      }
+    },
+    {
+      "template": "violetPulse",
+      "variant": "compact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.846
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.895
+        }
+      }
+    },
+    {
+      "template": "warm2",
+      "variant": "compact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.843
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.898
+        }
+      }
+    },
+    {
+      "template": "welle",
+      "variant": "compact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.978
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.975
+        }
+      }
+    },
+    {
+      "template": "aurora",
+      "variant": "contact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.743
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.879
+        }
+      }
+    },
+    {
+      "template": "blockig",
+      "variant": "contact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.706
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.9
+        }
+      }
+    },
+    {
+      "template": "brief",
+      "variant": "contact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.2
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.85
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.939
+        }
+      }
+    },
+    {
+      "template": "citrus",
+      "variant": "contact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.824
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.901
+        }
+      }
+    },
+    {
+      "template": "colorful",
+      "variant": "contact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.881
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.938
+        }
+      }
+    },
+    {
+      "template": "cove",
+      "variant": "contact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.992
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.947
+        }
+      }
+    },
+    {
+      "template": "diagonal",
+      "variant": "contact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.841
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.938
+        }
+      }
+    },
+    {
+      "template": "edel",
+      "variant": "contact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.2
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.972
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.999
+        }
+      }
+    },
+    {
+      "template": "edelDark",
+      "variant": "contact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.972
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.999
+        }
+      }
+    },
+    {
+      "template": "edge",
+      "variant": "contact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.928
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.943
+        }
+      }
+    },
+    {
+      "template": "forestFlow",
+      "variant": "contact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.4
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.977
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.977
+        }
+      }
+    },
+    {
+      "template": "freundlich",
+      "variant": "contact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.875
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.965
+        }
+      }
+    },
+    {
+      "template": "gallery",
+      "variant": "contact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.928
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.943
+        }
+      }
+    },
+    {
+      "template": "glow",
+      "variant": "contact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.838
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.884
+        }
+      }
+    },
+    {
+      "template": "horizon",
+      "variant": "contact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.935
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.959
+        }
+      }
+    },
+    {
+      "template": "human",
+      "variant": "contact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.896
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.913
+        }
+      }
+    },
+    {
+      "template": "klassisch",
+      "variant": "contact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.2
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.975
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.975
+        }
+      }
+    },
+    {
+      "template": "ledger",
+      "variant": "contact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.783
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.92
+        }
+      }
+    },
+    {
+      "template": "modern",
+      "variant": "contact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.2
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.977
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.977
+        }
+      }
+    },
+    {
+      "template": "monoLuxe",
+      "variant": "contact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.917
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.984
+        }
+      }
+    },
+    {
+      "template": "neon",
+      "variant": "contact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.865
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.865
+        }
+      }
+    },
+    {
+      "template": "orbit",
+      "variant": "contact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.778
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.978
+        }
+      }
+    },
+    {
+      "template": "pastell",
+      "variant": "contact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.794
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.984
+        }
+      }
+    },
+    {
+      "template": "prism",
+      "variant": "contact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.801
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.856
+        }
+      }
+    },
+    {
+      "template": "ribbon",
+      "variant": "contact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.992
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.947
+        }
+      }
+    },
+    {
+      "template": "serioes",
+      "variant": "contact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.88
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.845
+        }
+      }
+    },
+    {
+      "template": "sonne",
+      "variant": "contact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.4
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.875
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.944
+        }
+      }
+    },
+    {
+      "template": "studio",
+      "variant": "contact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.4
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.755
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.877
+        }
+      }
+    },
+    {
+      "template": "studio2",
+      "variant": "contact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.74
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.88
+        }
+      }
+    },
+    {
+      "template": "studio3",
+      "variant": "contact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.773
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.965
+        }
+      }
+    },
+    {
+      "template": "sunrise",
+      "variant": "contact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.706
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.862
+        }
+      }
+    },
+    {
+      "template": "terracotta",
+      "variant": "contact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.4
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.929
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.908
+        }
+      }
+    },
+    {
+      "template": "verlauf",
+      "variant": "contact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.783
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.957
+        }
+      }
+    },
+    {
+      "template": "verlauf2",
+      "variant": "contact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.4
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.897
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.959
+        }
+      }
+    },
+    {
+      "template": "verlauf3",
+      "variant": "contact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.4
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.897
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.897
+        }
+      }
+    },
+    {
+      "template": "violetPulse",
+      "variant": "contact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.884
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.895
+        }
+      }
+    },
+    {
+      "template": "warm2",
+      "variant": "contact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.929
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.898
+        }
+      }
+    },
+    {
+      "template": "welle",
+      "variant": "contact",
+      "pages": [
+        3,
+        3,
+        3
+      ],
+      "comparisons": {
+        "web_pdf": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.283
+        },
+        "web_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.975
+        },
+        "pdf_docx": {
+          "pass1mm": 51,
+          "total": 51,
+          "maxMm": 0.975
+        }
+      }
+    }
+  ],
+  "practiceRubric": {
+    "pass1mm": 76,
+    "total": 76,
+    "maxAbsWordDxMm": 0.796
+  }
+}

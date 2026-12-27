@@ -1,0 +1,158 @@
+{
+  "colorful": {
+    "before": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.04,
+        -3.4,
+        -3.11
+      ],
+      "endDxMm": -7.57
+    },
+    "after": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.04,
+        -0.21,
+        -0.37
+      ],
+      "endDxMm": -0.6
+    }
+  },
+  "warm2": {
+    "before": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.03,
+        0.09,
+        0.07
+      ],
+      "endDxMm": -0.8
+    },
+    "after": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.03,
+        0.09,
+        0.07
+      ],
+      "endDxMm": -0.8
+    }
+  },
+  "sunrise": {
+    "before": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.04,
+        -7.18,
+        -7.68
+      ],
+      "endDxMm": -17.94
+    },
+    "after": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.04,
+        -0.01,
+        -0.1
+      ],
+      "endDxMm": -0.76
+    }
+  },
+  "horizon": {
+    "before": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.04,
+        -1.77,
+        -2.28
+      ],
+      "endDxMm": -5.01
+    },
+    "after": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.04,
+        -0.01,
+        -0.1
+      ],
+      "endDxMm": -0.76
+    }
+  },
+  "citrus": {
+    "before": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.04,
+        0.1,
+        0.08
+      ],
+      "endDxMm": -0.79
+    },
+    "after": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.04,
+        0.1,
+        0.08
+      ],
+      "endDxMm": -0.79
+    }
+  },
+  "studio": {
+    "before": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.03,
+        0.3,
+        0.32
+      ],
+      "endDxMm": -0.14
+    },
+    "after": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.03,
+        0.3,
+        0.32
+      ],
+      "endDxMm": -0.14
+    }
+  }
+}

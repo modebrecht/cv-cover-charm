@@ -3,6 +3,7 @@ import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync,
 import { dirname, join, resolve } from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
+import { bundleStaticAssets } from "./bundle-static-assets.mjs";
 
 const root = fileURLToPath(new URL("../../",import.meta.url));
 const arg = process.argv[2];
@@ -50,6 +51,8 @@ try {
   for(const f of ["pdf.min.mjs","pdf.worker.min.mjs"])copyFileSync(join(pdfjs,"legacy","build",f),join(assets,f));
   copyFileSync(join(pdfjs,"LICENSE"),join(assets,"LICENSE"));
   for(const folder of ["cmaps","standard_fonts","wasm","iccs"])cpSync(join(pdfjs,folder),join(assets,folder),{recursive:true});
+  const bundledPage=bundleStaticAssets(stage,readFileSync(join(stage,"index.html"),"utf8"));
+  writeFileSync(join(stage,"index.html"),bundledPage);
   if (existsSync(output)) throw new Error("Output already exists: " + output);
   renameSync(stage,output);
   console.log("Static beta package built: " + output);

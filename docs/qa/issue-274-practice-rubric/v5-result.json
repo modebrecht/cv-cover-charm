@@ -1,0 +1,54 @@
+{
+  "compact": {
+    "before": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.04,
+        2.34,
+        2.26
+      ],
+      "endDxMm": 6.45
+    },
+    "after": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.04,
+        -0.15,
+        -0.8
+      ],
+      "endDxMm": -0.41
+    }
+  },
+  "contact": {
+    "before": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.04,
+        2.34,
+        2.26
+      ],
+      "endDxMm": 6.45
+    },
+    "after": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.04,
+        -0.15,
+        -0.8
+      ],
+      "endDxMm": -0.41
+    }
+  }
+}

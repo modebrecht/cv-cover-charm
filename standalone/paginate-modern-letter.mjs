@@ -212,13 +212,41 @@ export async function measureLetterRoleFlow(preview) {
             // present, is a stable editable soft-wrap witness.
             if(id==="body"&&child.childNodes.length===1&&child.firstChild.nodeType===Node.TEXT_NODE){
               const words=[...value.matchAll(/\S+/g)],range=document.createRange(),lines=[];
+              let fragmentedWord=false;
               for(const word of words){range.setStart(child.firstChild,word.index);range.setEnd(child.firstChild,word.index+word[0].length);
-                const rect=range.getClientRects()[0];if(!rect)continue;
+                const rects=range.getClientRects(),rect=rects[0];if(!rect)continue;
+                if(rects.length!==1)fragmentedWord=true;
                 if(!lines.length||Math.abs(rect.y-lines.at(-1).y)>1)lines.push({y:rect.y,index:word.index,count:1});
                 else lines.at(-1).count++;
               }
               if(lines.length>1&&lines.at(-1).count===1)result.trailingWordStart=lines.at(-1).index;
               if(lines.length>1)result.lineStarts=lines.slice(1).map(l=>l.index);
+              // High-size Canvas measurement removes CSS pixel hinting from
+              // the advance estimate used by the native editable run. Keep
+              // the exact measured browser line boundaries separately.
+              const c=getComputedStyle(child),pt=parseFloat(c.fontSize)*scale*72/25.4;
+              const face=/CVCC Compatible Sans|Arial/i.test(c.fontFamily)&&!/Serif|Narrow/i.test(c.fontFamily.replace(/sans-serif/ig,""))?"Arial":
+                /CVCC Compatible Serif|Times New Roman/i.test(c.fontFamily)?"Times New Roman":null;
+              if(lines.length&&!fragmentedWord&&face&&["left","justify"].includes(c.textAlign)&&
+                  Number(c.fontWeight)===400&&c.fontStyle==="normal"&&/^\S+( \S+)*$/.test(value)){
+                const ctx=document.createElement("canvas").getContext("2d");
+                if(ctx){
+                  const list=lines.map((line,i)=>value.slice(line.index,lines[i+1]?.index??value.length).trimEnd());
+                  if(list.join(" ")===value){
+                    const cssSize=parseFloat(c.fontSize);
+                    ctx.font=cssSize+"px "+c.fontFamily;
+                    const web=list.map(t=>ctx.measureText(t).width*scale*72/25.4);
+                    ctx.font=(cssSize*100)+"px "+c.fontFamily;
+                    ctx.fontKerning="none";
+                    const width=t=>ctx.measureText(t).width/100*scale*72/25.4;
+                    result.plainWrap={text:value,widthPt:result.w*72/25.4,fontSizePt:pt,face,align:c.textAlign,spacePt:width(" "),
+                      lines:list.map((t,i)=>{
+                        const next=i+1<list.length?t+" "+list[i+1].split(" ")[0]:undefined;
+                        return {text:t,advancePt:width(t),webAdvancePt:web[i],...(next?{nextText:next,nextAdvancePt:width(next)}:{})};
+                      })};
+                  }
+                }
+              }
             }
             return result;
           })};
@@ -228,6 +256,39 @@ export async function measureLetterRoleFlow(preview) {
       result.push({region:{...physical(region),bottomMm:parseFloat(getComputedStyle(region).marginBottom)*scale},boxes});
     }
     return result;
+  }finally{frame.remove();}
+}
+
+// Measure the full-width practice heading on the authored A4 page, not the
+// perspective-transformed home preview. Keep its original text and all word
+// starts; a wrapped or specially positioned heading is left untouched.
+export async function measureCvPracticeRubric(preview){
+  const pages=[...preview.querySelectorAll('[data-document="cv"][data-cv-layout="classic"]')];
+  const headings=pages.flatMap(page=>[...page.querySelectorAll('[data-dossier-field-id="cv.section.erfahrung.heading"]')]);
+  if(headings.length!==1||headings[0].closest('[data-cv-free-section],[data-cv-half-row]'))return;
+  const frame=createA4MeasureFrame(),page=headings[0].closest('[data-document="cv"]').cloneNode(true);
+  frame.append(page);document.body.append(frame);
+  try{
+    await settleA4Frame(frame);
+    const heading=page.querySelector('[data-dossier-field-id="cv.section.erfahrung.heading"]'),group=heading?.closest('[data-cv-section]');
+    if(!group||heading.childNodes.length!==1||heading.firstChild.nodeType!==Node.TEXT_NODE)return;
+    const node=heading.firstChild,text=node.textContent,style=getComputedStyle(heading);
+    if(!text||text!==text.trim()||style.textAlign!=="left"||style.textTransform!=="none"&&style.textTransform!=="uppercase")return;
+    const full=document.createRange();full.selectNodeContents(heading);
+    const boxes=[...full.getClientRects()];if(boxes.length!==1||!boxes[0].width)return;
+    const k=210/page.getBoundingClientRect().width*72/25.4,box=boxes[0];
+    const offsets=[],origins=[];
+    for(const word of text.matchAll(/\S+/gu)){
+      const r=document.createRange();r.setStart(node,word.index);r.setEnd(node,word.index+word[0].length);
+      const pos=[...r.getClientRects()];if(pos.length!==1||Math.abs(pos[0].y-box.y)>1)return;
+      offsets.push(word.index);origins.push((pos[0].x-box.x)*k);
+    }
+    const rule=group.querySelector('[data-cv-accent="section"]')?.getBoundingClientRect(),end=group.getBoundingClientRect().right;
+    return {text,caps:style.textTransform==="uppercase",bold:Number(style.fontWeight)>=600,italic:style.fontStyle!=="normal",
+      sizePt:parseFloat(style.fontSize)*k,trackingPt:(parseFloat(style.letterSpacing)||0)*k,
+      wordOffsets:offsets,originsPt:origins,widthPt:box.width*k,
+      roomPt:(Math.min(end,rule?.width>0?rule.x:end)-box.x)*k,
+      ...(rule?.width>0?{ruleStartPt:(rule.x-box.x)*k,ruleWidthPt:rule.width*k}:{})};
   }finally{frame.remove();}
 }
 

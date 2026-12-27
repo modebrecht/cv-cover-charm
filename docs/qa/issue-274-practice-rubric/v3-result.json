@@ -1,0 +1,288 @@
+{
+  "aurora:contact": {
+    "before": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.04,
+        -7.18,
+        -7.69
+      ],
+      "endDxMm": -17.94
+    },
+    "after": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.04,
+        -0.01,
+        -0.1
+      ],
+      "endDxMm": -0.76
+    }
+  },
+  "brief:contact": {
+    "before": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.04,
+        2.25,
+        2.64
+      ],
+      "endDxMm": 5.4
+    },
+    "after": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.04,
+        -0.1,
+        -0.22
+      ],
+      "endDxMm": -0.71
+    }
+  },
+  "diagonal": {
+    "before": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.04,
+        -7.18,
+        -7.68
+      ],
+      "endDxMm": -17.94
+    },
+    "after": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.04,
+        -0.01,
+        -0.1
+      ],
+      "endDxMm": -0.76
+    }
+  },
+  "diagonal:contact": {
+    "before": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.04,
+        -7.18,
+        -7.68
+      ],
+      "endDxMm": -17.94
+    },
+    "after": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.04,
+        -0.01,
+        -0.1
+      ],
+      "endDxMm": -0.76
+    }
+  },
+  "edelDark": {
+    "before": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.04,
+        0.07,
+        0.1
+      ],
+      "endDxMm": -0.28
+    },
+    "after": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.04,
+        0.07,
+        0.1
+      ],
+      "endDxMm": -0.28
+    }
+  },
+  "klassisch": {
+    "before": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.04,
+        2.46,
+        3.17
+      ],
+      "endDxMm": 7.04
+    },
+    "after": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.04,
+        -0.3,
+        -0.24
+      ],
+      "endDxMm": -0.24
+    }
+  },
+  "klassisch:contact": {
+    "before": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.04,
+        2.46,
+        3.17
+      ],
+      "endDxMm": 7.04
+    },
+    "after": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.04,
+        -0.3,
+        -0.24
+      ],
+      "endDxMm": -0.24
+    }
+  },
+  "neon": {
+    "before": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.04,
+        6.06,
+        7.18
+      ],
+      "endDxMm": 15.99
+    },
+    "after": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.04,
+        -0.15,
+        -0.35
+      ],
+      "endDxMm": -0.39
+    }
+  },
+  "verlauf": {
+    "before": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.03,
+        5.65,
+        6.69
+      ],
+      "endDxMm": 15.13
+    },
+    "after": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.03,
+        -0.24,
+        -0.43
+      ],
+      "endDxMm": -0.54
+    }
+  },
+  "welle": {
+    "before": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.04,
+        2.47,
+        3.18
+      ],
+      "endDxMm": 7.04
+    },
+    "after": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.04,
+        -0.3,
+        -0.24
+      ],
+      "endDxMm": -0.24
+    }
+  },
+  "welle:contact": {
+    "before": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.04,
+        0.17,
+        0.21
+      ],
+      "endDxMm": 0.07
+    },
+    "after": {
+      "pageCount": [
+        3,
+        3
+      ],
+      "dxMm": [
+        0.04,
+        0.17,
+        0.21
+      ],
+      "endDxMm": 0.07
+    }
+  }
+}

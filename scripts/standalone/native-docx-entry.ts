@@ -1,3 +1,5 @@
+import {projectStandaloneLetterWrap,type LetterWrapWitness} from "./letter-wrap-calibration";
+import {projectStandalonePracticeRubric,type CvPracticeRubricWitness} from "./cv-practice-rubric-fit";
 export {renderStandaloneFlowWord} from "./word-compatibility";
 import { projectStockClassicBulletTrack } from "../../src/lib/docx-next/cv-measured-hobby-numbering";
 import {NATIVE_BOUNDARY_HEIGHT_MM} from "../../src/lib/docx-next/flow-boundaries";
@@ -948,7 +950,7 @@ function addClassicRubricRules(
   return added;
 }
 
-type LetterRoleBox={x:number;y:number;w:number;h:number;lineHeightPt:number;fontSizePt:number;text:string;rule?:{y:number;h:number};children:{x:number;y:number;w:number;h:number;text:string;trailingWordStart?:number;lineStarts?:number[]}[]};
+type LetterRoleBox={x:number;y:number;w:number;h:number;lineHeightPt:number;fontSizePt:number;text:string;rule?:{y:number;h:number};children:{x:number;y:number;w:number;h:number;text:string;trailingWordStart?:number;lineStarts?:number[];plainWrap?:LetterWrapWitness}[]};
 type LetterRoleWitness={region:{x:number;y:number;w:number;h:number;bottomMm?:number};boxes:Record<string,LetterRoleBox>}[];
 type ContactHeaderBox={x:number;y:number;w:number;h:number;fontSizePt:number;lineHeightPt:number;text:string;rows:string[]};
 type CvHalfField={id:string;text:string;x:number;y:number;w:number;h:number;pt:number;lh:number;starts:number[];widths:number[]};
@@ -2818,6 +2820,10 @@ function projectMeasuredHalfRows(part:DocumentPart,flow:CvMeasuredFlow,keys:Set<
   delete part.layout.pagination;
   return true;
 }
+export function needsStandalonePlainLetterWrap(project:any):boolean {
+  const data=project?.letter?.data;
+  return !!data?.text?.trim()&&!data.richTextHtml?.trim()&&!data.images?.length;
+}
 export function needsStandaloneLetterRoleFlow(project:any):boolean {
   const d=project?.letter?.design;if(!d)return false;
   const c=normalizeDossierChromeState(project.chrome ?? dossierChromeStateFromLegacyLetter(project.letter));
@@ -2832,7 +2838,7 @@ export function needsStandaloneLetterRoleFlow(project:any):boolean {
     !!normalizeDossierPageMarginsState(project.pageMargins).letter||d.continuationTopMarginMm!=null
   );
 }
-export async function renderModernSidebarProbe(project: Parameters<typeof modernSidebarProbeSnapshot>[0],studioRail?:{topMm:number;heightMm:number},part?:DocumentPart["id"],explicitContinuation?:{key?:string;inkTopMm?:number;natural?:true},letterColumns?:{count:number;strings:string[];gapMm:number}[],letterRoleWitness?:LetterRoleWitness,contactHeaderWitness?:ContactHeaderWitness,footerWitness?:FooterWitness,freeWitness?:FreeWitness[],compatibilityWarnings?:string[]) {
+export async function renderModernSidebarProbe(project: Parameters<typeof modernSidebarProbeSnapshot>[0],studioRail?:{topMm:number;heightMm:number},part?:DocumentPart["id"],explicitContinuation?:{key?:string;inkTopMm?:number;natural?:true},letterColumns?:{count:number;strings:string[];gapMm:number}[],letterRoleWitness?:LetterRoleWitness,contactHeaderWitness?:ContactHeaderWitness,footerWitness?:FooterWitness,freeWitness?:FreeWitness[],compatibilityWarnings?:string[],practiceRubricWitness?:CvPracticeRubricWitness) {
   const issues: string[] = [];
   const originalCv=cvPdfDocumentFromSaved(project.cv);
   const rawLegacy=(project.cv as any)?.portableState;
@@ -8010,6 +8016,22 @@ export async function renderModernSidebarProbe(project: Parameters<typeof modern
     // same decorative signature as the other two parts, behind editable text.
     model.cover.headerShapes=[...(model.cover.headerShapes??[]),
       ...edelSignatureBand(source.cover.colors.accent).map(mark=>({...mark,id:"cover."+mark.id,repeat:"first" as const}))];
+  }
+  if(!part||part==="cv")projectStandalonePracticeRubric(model.cv,practiceRubricWitness);
+  // The plain, image-free letter remains native and freely reflowable. A
+  // separate exact-text witness allows a tiny, bounded run advance correction
+  // without changing the preview, PDF, authored styles or paragraph contents.
+  if((!part||part==="letter")&&needsStandalonePlainLetterWrap(project)&&letterRoleWitness?.length&&
+    !Object.keys(source.settings.fieldStyles??{}).some(id=>id.startsWith("letter.body"))){
+    const p=model.letter;
+    const width=p.page.widthMm-p.page.margins.left-p.page.margins.right;
+    const rows=walkBlocks(p.blocks).filter((b):b is Paragraph=>b.kind==="paragraph"&&b.id.startsWith("letter.body.paragraph:"));
+    const measured=letterRoleWitness.flatMap(page=>page.boxes.body?.children??[]);
+    for(const row of rows){
+      const text=row.runs.map(r=>r.text).join("");
+      const matches=measured.filter(c=>c.text===text&&c.plainWrap);
+      if(matches.length===1)projectStandaloneLetterWrap(row,matches[0].plainWrap!,width-(row.indentMm??0)-(row.rightIndentMm??0));
+    }
   }
   const blob = await renderDossierDocx(model, {
     ...(part ? {part} : {}),

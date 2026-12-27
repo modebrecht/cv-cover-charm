@@ -3,7 +3,7 @@ import {openPdfAttachmentLibrary,createTemporaryPdfAttachmentLibrary} from "./pd
 import {isAttachmentExcluded,reviseOneAttachmentExclusion,reviseAttachmentExclusions,portableAttachmentExclusions,readPortableAttachmentExclusions} from "./attachment-selection.mjs";
 import {fingerprintPdf} from "./attachment-fingerprint.mjs";
 import {connectAttachmentPreview} from "./pdf-attachment-preview.mjs";
-import {safePdfName} from "./pdf-attachment-backup.mjs";
+import {safePdfName} from "./download-names.mjs";
 
 // Temporarily-selected PDFs come from a persistent browser-only collection.
 // New dossiers and newly-added files are selected by default. Explicit
@@ -403,7 +403,7 @@ export function connectPdfAttachments(root,onChange,storageKey,saveDownload){
     if(loading||busy||!managing)return;
     const token=generation;loading=true;render();notify();
     try{
-      const {safePdfName}=await import("./pdf-attachment-backup.mjs"),store=await getLibrary();
+      const store=await getLibrary();
       const bytes=await store.read(row.id);
       if(token===generation)saveDownload(new Blob([bytes],{type:"application/pdf"}),safePdfName(row.name));
     }catch{if(token===generation)errors.push("«"+row.name+"» konnte nicht gesichert werden. Prüfe die Sammlung und versuche es erneut.");}

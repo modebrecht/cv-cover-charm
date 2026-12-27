@@ -17,7 +17,7 @@ import {cvRubrics,editCvRubric,sortExperienceNewestFirst,rubricOrder,arrangeCvRu
 import {connectEditorView} from "./editor-view.mjs";
 import {connectHomeStack} from "./home-stack.mjs";
 import {templateSupported,standaloneClassicCv,standaloneSidebarMasonry,standaloneSidebarFree} from "./template-support.mjs";
-import {paginateVisibleModernLetter,measureLetterColumns,measureLetterRoleFlow,measureContactHeaders,measureDossierFooters} from "./paginate-modern-letter.mjs";
+import {paginateVisibleModernLetter,measureLetterColumns,measureLetterRoleFlow,measureContactHeaders,measureDossierFooters,measureCvPracticeRubric} from "./paginate-modern-letter.mjs";
 import {createModernTextDocx,DOCX_MIME} from "./docx.mjs";
 import {paginateVisibleModernCv,measureStudioCvRail,measureExplicitCvContinuation,createA4MeasureFrame,settleA4Frame,paginateModernCv,hasExplicitCvPageBreak} from "./paginate-modern-cv.mjs";
 import {connectPdfAttachments} from "./pdf-attachments.mjs";
@@ -397,6 +397,22 @@ const announce = message => {
   statusNotice.hidden=!message||quiet;
 };
 document.querySelector("#status-dismiss").addEventListener("click",()=>announce(""));
+// The organizer UI and its PDF engines are requested only when needed.
+const organizerTrigger=document.querySelector("#home-pdf-organizer");
+let organizerModule;
+organizerTrigger.addEventListener("click",async()=>{
+  if(organizerTrigger.disabled)return;
+  organizerTrigger.disabled=true;
+  try{
+    organizerModule??=import("./pdf-organizer.mjs");
+    (await organizerModule).openPdfOrganizer();
+  }catch{
+    organizerModule=null;
+    announce("PDF zusammenstellen konnte nicht geöffnet werden. Versuche es erneut.");
+    organizerTrigger.focus({preventScroll:true});
+  }finally{organizerTrigger.disabled=false;}
+});
+
 function syncLetterFormHints() {
   const d=project?.letter?.data;if(!d)return;
   const notice=document.querySelector("#letter-form-readiness"),selected=project;
@@ -3099,7 +3115,7 @@ async function nativeExportBlob(selected,part,root=preview,compatibilityWarnings
     source={...selected};
     for(const sibling of ["cover","cv","letter"])if(sibling!==part&&!technicalReady("docx",sibling))source[sibling]=blank[sibling];
   }
-  return module.renderModernSidebarProbe(source,measureStudioCvRail(root.querySelector('[data-document="cv"][data-template="studio"]')),part,measureExplicitCvContinuation(root),part==="cover"||part==="cv"?undefined:await measureLetterColumns(root),part==="cover"||part==="cv"||!module.needsStandaloneLetterRoleFlow(source)?undefined:await measureLetterRoleFlow(root),part==="cover"||(!module.needsStandaloneContactHeaders(source)&&root.querySelectorAll('[data-document="cv"]').length<=2)?undefined:await measureContactHeaders(root),part==="cover"||!module.needsStandaloneFooters(source)?undefined:await measureDossierFooters(root),module.captureStandaloneFreeElements(root),compatibilityWarnings);
+  return module.renderModernSidebarProbe(source,measureStudioCvRail(root.querySelector('[data-document="cv"][data-template="studio"]')),part,measureExplicitCvContinuation(root),part==="cover"||part==="cv"?undefined:await measureLetterColumns(root),part==="cover"||part==="cv"||(!module.needsStandaloneLetterRoleFlow(source)&&!module.needsStandalonePlainLetterWrap(source))?undefined:await measureLetterRoleFlow(root),part==="cover"||(!module.needsStandaloneContactHeaders(source)&&root.querySelectorAll('[data-document="cv"]').length<=2)?undefined:await measureContactHeaders(root),part==="cover"||!module.needsStandaloneFooters(source)?undefined:await measureDossierFooters(root),module.captureStandaloneFreeElements(root),compatibilityWarnings,part==="cover"||part==="letter"?undefined:await measureCvPracticeRubric(root));
 }
 // For the selected snapshot and scope, measure the actual PDF page jobs or
 // prepare the actual editable Word document. No file is downloaded by a

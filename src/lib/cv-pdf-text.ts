@@ -208,7 +208,7 @@ function unionRects(rects: DOMRect[]): DOMRect {
 }
 
 /** Optional physical crop of a tall source, used by the static exporter. */
-type PdfTextSlice = { from: number; to: number; inset: number; pageHeight: number; preserveSpaces?: boolean };
+type PdfTextSlice = { from: number; to: number; inset: number; pageHeight: number; preserveSpaces?: boolean | "word-width" };
 function drawCvTextLayer(pdf: JsPdf, page: HTMLElement, slice?: PdfTextSlice) {
   const pageRect = page.getBoundingClientRect();
   if (pageRect.width <= 0 || pageRect.height <= 0) {
@@ -251,7 +251,7 @@ function drawCvTextLayer(pdf: JsPdf, page: HTMLElement, slice?: PdfTextSlice) {
       );
       if (!rects.length) continue;
 
-      const fragments: Array<{ text: string; rect: DOMRect }> = [];
+      const fragments: Array<{ text: string; rect: DOMRect; space?: DOMRect }> = [];
       if (rects.length === 1) {
         fragments.push({ text: token, rect: rects[0] });
       } else {
@@ -292,7 +292,10 @@ function drawCvTextLayer(pdf: JsPdf, page: HTMLElement, slice?: PdfTextSlice) {
         const last=fragments[fragments.length-1];
         range.setStart(node,end);range.setEnd(node,end+whitespace.length);
         const gap=Array.from(range.getClientRects()).find(rect=>rect.width>0&&Math.abs(rect.top-last.rect.top)<1&&rect.left>=last.rect.right-1);
-        if(gap){last.text+=" ";last.rect=unionRects([last.rect,gap]);}
+        if(gap){
+          if(slice.preserveSpaces==="word-width")last.space=gap;
+          else{last.text+=" ";last.rect=unionRects([last.rect,gap]);}
+        }
       }
       for (const fragment of fragments) {
         const x = (fragment.rect.left - pageRect.left) * mmX;
@@ -329,6 +332,13 @@ function drawCvTextLayer(pdf: JsPdf, page: HTMLElement, slice?: PdfTextSlice) {
           horizontalScale,
           renderingMode: "invisible",
         });
+        if(fragment.space){
+          const gap=fragment.space;
+          pdf.text(" ",(gap.left-pageRect.left)*mmX,baselineMm,{
+            horizontalScale:fittedHorizontalScale(pdf," ",gap.width*mmX),
+            renderingMode:"invisible",
+          });
+        }
       }
     }
 
