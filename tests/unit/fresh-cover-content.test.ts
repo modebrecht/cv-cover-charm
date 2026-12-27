@@ -28,6 +28,21 @@ describe("Fresh cover content contract", () => {
     }
   });
 
+  test("every built-in example omits redundant top labels and location/date", () => {
+    for (const { id, slots } of TEMPLATES) {
+      const blocks = buildBlocks(id, { ...DEMO_DATA, kicker: "Bewerbung um eine Lehrstelle als" }, [], {}, slots);
+      expect(blocks.find(block => block.id === "eyebrow")?.lines ?? []).toEqual([]);
+      expect(blocks.find(block => block.id === "ortDatum")?.lines ?? []).toEqual([]);
+      expect(blocks.flatMap(block => block.lines.map(lineText)).join(" ")).toContain(DEMO_DATA.beruf);
+    }
+  });
+
+  test("optional custom headings and location/date still work on existing human covers", () => {
+    const blocks = buildBlocks("human", { ...candidateData, ort: "Bern", datum: "27.12.2026" }, [], {}, slotsFor("human"));
+    expect(blocks.find(block => block.id === "eyebrow")?.lines.map(lineText)).toEqual([candidateData.eyebrow]);
+    expect(blocks.find(block => block.id === "ortDatum")?.lines.map(lineText)).toEqual(["Bern, 27.12.2026"]);
+  });
+
   test("all templates 21-42 keep application kicker and profession on separate logical lines", () => {
     for (const id of FRESH_TEMPLATE_IDS) {
       const template = id as TemplateId;

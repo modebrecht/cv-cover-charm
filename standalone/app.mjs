@@ -3177,10 +3177,10 @@ function optionStatus(choice){
   if(c?.state==="blocked")return c.message;
   if(c?.state==="pending")return "Layout wird geprüft…";
   if(c?.state==="ready"){
-    if(format!=="pdf")return c.warnings?.length?"Bereit · Gestaltung kann abweichen":"Bearbeitbare Word-Datei vorbereitet";
+    if(format!=="pdf")return c.warnings?.length?"Bereit · Gestaltung kann abweichen":"Bereit";
     const n=Object.values(c.counts).reduce((a,b)=>a+b,0),extra=choice==="pdf-with-attachments"?pdfAttachments.state().pages:0;return choice==="pdf-with-attachments"&&pdfAttachments.state().loading?"Beilagen werden geladen…": "Bereit · "+(n+extra)+" "+(n+extra===1?"Seite":"Seiten")+(extra?" inkl. Beilagen":choice==="pdf-with-attachments"?" · Keine Beilagen ausgewählt":"");
   }
-  return "Bei Auswahl prüfen";
+  return "";
 }
 function renderExportCheck(){
   const rows=[];
@@ -3213,7 +3213,7 @@ function renderExportCheck(){
     exportItems.replaceChildren(...rows.map(({severity,text})=>{const li=document.createElement("li");li.dataset.severity=severity;li.textContent=text;return li;}));
   }
   const blocked=rows.filter(r=>r.severity==="blocked").length,advisory=rows.filter(r=>r.severity==="advisory").length;
-  exportCheck.textContent=busy()?"Datei wird erstellt…":blocked?`Export prüfen · ${blocked} ${blocked===1?"Punkt":"Punkte"}`:advisory?`Export prüfen · ${advisory} Hinweis(e)`:rows.some(r=>r.severity==="pending")?"Export prüfen · läuft":rows.some(r=>r.severity==="note")?"Export prüfen":"Export geprüft";
+  exportCheck.textContent=busy()?"Datei wird erstellt…":blocked?`Export prüfen · ${blocked} ${blocked===1?"Punkt":"Punkte"}`:advisory?`Export prüfen · ${advisory} ${advisory===1?"Hinweis":"Hinweise"}`:rows.some(r=>r.severity==="pending")?"Export wird geprüft…":rows.some(r=>r.severity==="note")?"Export prüfen":"Export geprüft";
 }
 function syncExportDialog() {
   if (!exportDialog.open) return;

@@ -631,3 +631,14 @@ dialog .dossier-library-footer button:disabled,
 dialog .pdf-preview-action-row button:disabled {
   opacity:.44;cursor:not-allowed;
 }
+
+/* Compare the three download formats side by side when there is space.
+   On narrow phones they remain vertical and the primary footer stays fixed. */
+#export-dialog [data-export-note]:empty {display:none}
+@media (min-width:768px){
+ #export-dialog .export-formats {grid-template-columns:repeat(3,minmax(0,1fr))}
+ #export-dialog .export-formats:has([data-export-format="pdf-with-attachments"][hidden]) {grid-template-columns:repeat(2,minmax(0,1fr))}
+ #export-dialog .export-formats button:not([hidden]) {display:flex;flex-direction:column;align-items:flex-start;gap:.4rem;min-height:142px;padding:.65rem}
+ #export-dialog .export-formats button > span {min-width:0;max-width:100%;width:100%;overflow-wrap:anywhere}
+ #export-dialog .export-formats button svg {width:2rem;height:2.2rem}
+}

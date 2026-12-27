@@ -609,9 +609,10 @@ export function buildBlocks(
   // Titelblatt gespeichert und stehen weiterhin für das Motivationsschreiben
   // zur Übernahme bereit.
   const contentBlocks = blocks.map((block) => {
+    // An explicitly blank optional heading must never be replaced by
+    // a template-specific default, including Human's greeting.
     const demoDefaultEyebrow = block.id === "eyebrow" && data.hideDefaultEyebrow &&
-      !data.eyebrow?.trim() &&
-      block.lines.every((line) => typeof line === "string" && /^Bewerbung(?:sdossier)?$/i.test(line));
+      !data.eyebrow?.trim();
     if (demoDefaultEyebrow || (!companyVisible && (block.id === "anTitel" || block.id === "empfaenger")))
       return { ...block, lines: [] };
     return block;

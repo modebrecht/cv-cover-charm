@@ -41,6 +41,8 @@ jobs:
           node scripts/standalone/test-library-premium.mjs http://127.0.0.1:8000/ "$RUNNER_TEMP/cvcc-library-premium"
           node scripts/standalone/test-navigation-premium.mjs http://127.0.0.1:8000/ "$RUNNER_TEMP/cvcc-navigation-proof"
           node scripts/standalone/test-document-titles.mjs http://127.0.0.1:8000/
+          node scripts/standalone/test-cover-demo-minimal.mjs http://127.0.0.1:8000/ "$RUNNER_TEMP/cvcc-cover-demo"
+          node scripts/standalone/test-export-premium.mjs http://127.0.0.1:8000/ "$RUNNER_TEMP/cvcc-export-premium"
           node scripts/standalone/test-autozoom-responsive.mjs http://127.0.0.1:8000/
           node scripts/standalone/test-dialog-premium.mjs http://127.0.0.1:8000/ "$RUNNER_TEMP/cvcc-dialog-premium"
           node scripts/standalone/test-cv-history-labels.mjs http://127.0.0.1:8000/ "$RUNNER_TEMP/cvcc-cv-history"
