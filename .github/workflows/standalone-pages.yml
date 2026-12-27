@@ -46,7 +46,7 @@ jobs:
       - name: Checkout verified Standalone Dev revision
         uses: actions/checkout@v4
         with:
-          ref: 07db69529a211a550818c95a3cdb1ce5a0b4c926
+          ref: 72a28694ee47d6fe1deba360cd0e77f5dc44b0dc
           path: preview-source
           persist-credentials: false
       - name: Build and test Standalone Dev
@@ -73,6 +73,8 @@ jobs:
           node scripts/standalone/test-navigation-premium.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-navigation"
           node scripts/standalone/test-document-titles.mjs http://127.0.0.1:8000/standalone-dev/
           node scripts/standalone/test-autozoom-responsive.mjs http://127.0.0.1:8000/standalone-dev/
+          node scripts/standalone/test-dialog-premium.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-dialog-premium"
+          node scripts/standalone/test-cv-history-labels.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-cv-history"
           node scripts/standalone/test-action-menu.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-action-menu"
           node scripts/standalone/test-letter-premium.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-letter"
           node scripts/standalone/test-letter-rich-tools.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-letter-rich"
