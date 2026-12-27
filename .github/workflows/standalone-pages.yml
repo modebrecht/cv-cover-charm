@@ -46,7 +46,7 @@ jobs:
       - name: Checkout verified Standalone Dev revision
         uses: actions/checkout@v4
         with:
-          ref: edac7ecfe5f6e8722369755ed315d0b52dbb9740
+          ref: 4956be9d0aa3208d5c94811e7caaa3b4a31e82a2
           path: preview-source
           persist-credentials: false
       - name: Build and test Standalone Dev
@@ -70,6 +70,8 @@ jobs:
           node scripts/standalone/test-toolbar-actions.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-toolbar"
           node scripts/standalone/test-attachment-reorder-stability.mjs http://127.0.0.1:8000/standalone-dev/
           node scripts/standalone/test-attachment-ticket.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-ticket"
+          node scripts/standalone/test-attachment-direct-order.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-direct-order"
+          node scripts/standalone/test-pdf-attachment-rename.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-rename"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
