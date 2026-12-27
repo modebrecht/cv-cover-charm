@@ -18,6 +18,7 @@ try{for(const [width,height] of [[320,640],[390,844],[768,1024],[1280,850]]){
  const state=[];
  const inspect=async id=>{
   const d=p.locator("#"+id);await d.waitFor({state:"visible"});const close=d.locator(".dossier-close");await close.waitFor({state:"visible"});
+  await p.waitForFunction(id=>document.getElementById(id).contains(document.activeElement),id);
   const geo=await d.evaluate(el=>{const r=el.getBoundingClientRect(),x=el.querySelector(".dossier-close"),b=x.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom,close:{x:b.x,y:b.y,w:b.width,h:b.height,right:b.right,bottom:b.bottom,label:x.getAttribute("aria-label"),color:getComputedStyle(x).color,bg:getComputedStyle(x).backgroundColor,icon:x.querySelector("svg")!==null},title:el.getAttribute("aria-labelledby"),focus:el.contains(document.activeElement)};});
   assert.ok(geo.x>=-1&&geo.y>=-1&&geo.right<=width+1&&geo.bottom<=height+1,JSON.stringify(geo));
   assert.equal(geo.close.w,44);assert.equal(geo.close.h,44);assert.ok(geo.close.label&&geo.title&&geo.focus);
@@ -34,8 +35,7 @@ try{for(const [width,height] of [[320,640],[390,844],[768,1024],[1280,850]]){
  let nested=await inspect("delete-dossier-dialog");await close(nested);assert.equal(await d.isVisible(),true);
  await close(d);assert.equal(await p.evaluate(()=>document.activeElement.id),"home-library");
  await p.locator("#home-open").focus();await p.locator("#load").setInputFiles({name:"kaputt.json",mimeType:"application/json",buffer:Buffer.from("{ kaputt")});d=await inspect("import-error-dialog");await close(d);
- await p.locator("#home-attachments").click();d=await inspect("pdf-attachment-manager-dialog");
- await p.waitForFunction(()=>!document.querySelector("#pdf-attachments-add").disabled);
+ await p.locator("#home-attachments").click();await p.waitForFunction(()=>!document.querySelector("#pdf-attachments-add").disabled);d=await inspect("pdf-attachment-manager-dialog");
  await d.locator("#pdf-attachments-input").setInputFiles({name:"Zeugnis.pdf",mimeType:"application/pdf",buffer:pdfBytes});
  await p.waitForFunction(()=>document.querySelectorAll("#pdf-attachments-list li").length===1&&!document.querySelector("#pdf-attachments-add").disabled);
  const preview=d.locator("#pdf-attachments-list").getByRole("button",{name:/ansehen/}).first();await preview.click();

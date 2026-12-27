@@ -34,7 +34,7 @@ try{
    await p.screenshot({path:join(out,scope+"-"+width+".png"),animations:"disabled"});
    if(baseline){await p.close();break;}
    assert.equal(await remove.getAttribute("aria-label"),"Element löschen");
-   const rect=await remove.boundingBox();assert.ok(rect.width>=36&&rect.height>=36);
+   const rect=await remove.boundingBox();assert.ok(rect.width>=29&&rect.height>=29&&rect.height<=30);
    if(width===1280&&scope==="cv"){await shape.focus();await p.keyboard.press("Delete");}else if(width===390)await remove.tap();else await remove.click();
    const after=await waitForPersisted(p,v=>(fields(v,scope)?.length??0)===0);
    for(const other of ["cover","cv","letter"].filter(x=>x!==scope))assert.deepEqual(after[other],before[other]);

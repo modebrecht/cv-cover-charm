@@ -770,7 +770,7 @@ body[data-editor-active] #work-area #standalone-actions .editor-switch button[ar
 @media (min-width:1024px){#standalone-actions .editor-view-settings {display:none}}
 
 /* A compact selection palette still has clear labelled touch targets. */
-.free-selection-bar {padding:.2rem;gap:.2rem;border-radius:.55rem}
-.free-selection-bar button {min-height:36px;min-width:36px;padding:.28rem .48rem;font-size:.75rem;gap:.25rem;border-radius:.4rem}
-.free-selection-bar button svg {width:15px;height:15px}
-.free-selection-bar button[aria-label="Element abwählen"] {font-size:1.15rem}
+.free-selection-bar {padding:.15rem;gap:.15rem;border-radius:.45rem}
+.free-selection-bar button {min-height:29px;min-width:29px;padding:.2rem .35rem;font-size:.68rem;gap:.2rem;border-radius:.35rem}
+.free-selection-bar button svg {width:13px;height:13px}
+.free-selection-bar button[aria-label="Element abwählen"] {font-size:1rem}

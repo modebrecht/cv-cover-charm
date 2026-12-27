@@ -342,6 +342,14 @@ export function connectPdfAttachments(root,onChange,storageKey,saveDownload){
       if(!showLoading){const close=button("×","Beilagenhinweise schliessen",()=>{errors=[];render();notify();(managing?add:manage).focus({preventScroll:true});});close.classList.add("pdf-attachment-status-dismiss");report.append(close);}
     }
     if(scrollPosition!==null)managerHost.scrollTop=scrollPosition;
+    // Loading can disable the initially focused close button. Some browser
+    // versions then focus the body. Keep focus in the active modal, without
+    // stealing it from an attachment preview opened above the manager.
+    if(managing&&manager.open&&!document.querySelector("#pdf-attachment-preview-dialog").open&&!manager.contains(document.activeElement)){
+      const heading=manager.querySelector("h2");heading.tabIndex=-1;
+      (managerClose.disabled?heading:managerClose).focus({preventScroll:true});
+    }
+
   }
   async function load(files){
     if(loading||busy||!managing||!files.length)return;

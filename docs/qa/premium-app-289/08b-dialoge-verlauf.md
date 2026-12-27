@@ -20,3 +20,6 @@ Basis: 07db69529a211a550818c95a3cdb1ce5a0b4c926. Zusammen mit Abschnitt 08a ist 
 - Exportdialog drei Formatoptionen, Keyboardauswahl, PDF und Word, Druck, Schliessen und Fokus. Beilagenvorschau 320/390/1280 mit Originalbytes unverändert; Dateifehler und Schliessen beim Laden.
 - Kompakte Elementaktionen (08a): echte Touch und Tastatur/Maus je alle drei Editoren, Stock-Elemente ausblenden, keine Änderung am Rendering. 90/90 Kontrollscroll, fünf Navigation-Viewports.
 - Keine Änderung an Dokument- oder Export-Renderern; 1-mm-Matrix aus Abschnitt 05 bleibt Referenz. Nächster Schritt Export/Import/Speichern als eigener Bereich.
+
+### Nachtrag: Fokus und kompaktere Elementaktionen
+Die CI erkannte einen sporadischen Fokusverlust beim Laden der Beilagenverwaltung. Der Fokus bleibt nun im Dialog, auch solange Schliessen vorübergehend deaktiviert ist; die Beilagenvorschau wird dabei nicht gestört. Der wiederholte Browsertest prüfte 9 Dialoge in 4 Viewports. Auf Wunsch wurde die Leiste von 36 auf 29 px verkleinert (−19,4 %), mit proportional reduzierten Abständen und Symbolen. Sechs reale Selektions-/Lösch-/Verlaufs-/Reload-Tests auf Handy und Desktop bestanden. [Vorher–nachher](08-elementaktionen-29px.jpg).
