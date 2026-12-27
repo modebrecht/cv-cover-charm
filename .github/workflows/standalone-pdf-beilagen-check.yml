@@ -39,6 +39,8 @@ jobs:
           node scripts/standalone/test-toolbar-actions.mjs http://127.0.0.1:8000/ "$RUNNER_TEMP/cvcc-toolbar-proof"
           node scripts/standalone/test-attachment-reorder-stability.mjs http://127.0.0.1:8000/
           node scripts/standalone/test-attachment-ticket.mjs http://127.0.0.1:8000/ "$RUNNER_TEMP/cvcc-ticket-proof"
+          node scripts/standalone/test-attachment-direct-order.mjs http://127.0.0.1:8000/ "$RUNNER_TEMP/cvcc-direct-order-proof"
+          node scripts/standalone/test-pdf-attachment-rename.mjs http://127.0.0.1:8000/ "$RUNNER_TEMP/cvcc-rename-proof"
       - uses: actions/upload-artifact@v4
         with:
           name: standalone-pdf-beilagen

@@ -525,3 +525,34 @@ dialog button.dossier-close:disabled {opacity:.6;cursor:not-allowed}
 }
 #pdf-attachments #pdf-attachments-backup svg {width:1.35rem;height:1.35rem;flex:none}
 #pdf-attachments #pdf-attachments-backup span {min-width:0;overflow-wrap:break-word}
+
+/* Direct position editing and a dedicated mouse/touch grip. */
+#pdf-attachment-manager-content .pdf-attachment-order {
+  grid-template-rows: minmax(44px,1fr) 44px;align-items:center;justify-items:center;
+}
+#pdf-attachments .pdf-attachment-position {
+  border:0;background:transparent;color:inherit;font:inherit;font-variant-numeric:tabular-nums;
+  font-weight:700;font-size:1.4rem;min-width:44px;min-height:44px;padding:0;margin:0;border-radius:.4rem;
+}
+#pdf-attachments .pdf-attachment-position:not(:disabled):hover {background:var(--color-background)}
+#pdf-attachments .pdf-attachment-position-input {
+  box-sizing:border-box;width:calc(100% - 4px);min-width:0;height:44px;padding:0 2px;
+  border:1px solid var(--home-fg);border-radius:.4rem;background:var(--color-background);color:var(--home-fg);
+  text-align:center;font:inherit;font-size:1.1rem;font-weight:700;
+}
+#pdf-attachments .pdf-attachment-grip {
+  display:grid;place-items:center;width:44px;height:44px;touch-action:none;cursor:grab;user-select:none;
+  color:var(--home-muted-fg);border-radius:.4rem;
+}
+#pdf-attachments .pdf-attachment-grip svg {width:18px;height:18px;fill:currentColor;pointer-events:none}
+#pdf-attachments li.pdf-attachment-dragging {opacity:.55}
+#pdf-attachments li.pdf-attachment-dragging .pdf-attachment-grip {cursor:grabbing}
+
+/* Keep short metadata beside the filename; move the whole bracket to the next line when needed. */
+#pdf-attachment-manager-content .pdf-attachment-file strong {display:inline;vertical-align:baseline}
+#pdf-attachment-manager-content .pdf-attachment-meta {display:inline-block;margin-top:0;max-width:100%;white-space:nowrap;vertical-align:baseline}
+
+#pdf-attachment-manager-content .pdf-attachment-fixed-extension {
+  display:grid;place-items:center;align-self:stretch;min-width:3rem;padding:0 .55rem;
+  border-left:1px solid var(--color-border);background:var(--color-accent);color:var(--home-muted-fg);font-weight:600;user-select:none;
+}

@@ -170,6 +170,84 @@ export function connectPdfAttachments(root,onChange,storageKey,saveDownload){
       if(token===generation){loading=false;render();notify();if(renameId===id)list.querySelector(".pdf-attachment-rename input")?.focus({preventScroll:true});else focusRename(id);}
     }
   }
+  function positionControl(row,a,index){
+    const order=document.createElement("div");order.className="pdf-attachment-order";
+    const aria="Position ändern: "+a.name;
+    const change=button(String(index+1),aria,editPosition,attachments.length<2);
+    change.classList.add("pdf-attachment-position");change.title="Position ändern ("+ (index+1) +" von "+attachments.length+")";
+    const grip=document.createElement("span");grip.className="pdf-attachment-grip";grip.title="Beilage ziehen";grip.setAttribute("aria-hidden","true");
+    const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 18 18");
+    for(const x of [6,12])for(const y of [4,9,14]){const dot=document.createElementNS(svg.namespaceURI,"circle");dot.setAttribute("cx",x);dot.setAttribute("cy",y);dot.setAttribute("r","1.5");svg.append(dot);}
+    grip.append(svg);order.append(change,grip);
+    function editPosition(){
+      if(busy||loading||attachments.length<2)return;
+      row.draggable=false;
+      const field=document.createElement("input");field.type="text";field.inputMode="numeric";field.pattern="[0-9]+";field.maxLength=8;field.value=String(index+1);
+      field.className="pdf-attachment-position-input";field.setAttribute("aria-label",aria);field.title="Position 1 bis "+attachments.length;
+      change.replaceWith(field);
+      let settled=false;
+      const valid=()=>/^\d+$/.test(field.value)&&Number(field.value)>=1&&Number(field.value)<=attachments.length;
+      const restore=focus=>{if(settled)return;settled=true;field.replaceWith(change);row.draggable=!busy&&!loading&&renameId!==a.id;if(focus)change.focus({preventScroll:true});};
+      const commit=focus=>{
+        if(settled)return;
+        if(!valid()){field.setCustomValidity("Gib eine Zahl von 1 bis "+attachments.length+" ein.");field.reportValidity();return;}
+        const target=Number(field.value)-1;restore(focus);
+        if(target!==index)void reorder(a.id,target);
+      };
+      field.addEventListener("input",()=>field.setCustomValidity(""));
+      field.addEventListener("keydown",e=>{
+        if(e.key==="Enter"){e.preventDefault();commit(true);}
+        if(e.key==="Escape"){e.preventDefault();e.stopPropagation();restore(true);}
+      });
+      field.addEventListener("blur",()=>{if(settled||!field.isConnected)return;if(valid())commit(false);else restore(false);});
+      field.focus({preventScroll:true});field.select();
+    }
+    // Native HTML drag remains supported on the row. This visible grip also
+    // uses pointer capture, so the same gesture works on touchscreens.
+    grip.addEventListener("pointerdown",e=>{
+      if(busy||loading||renameId===a.id||attachments.length<2||!e.isPrimary||e.button!==0)return;
+      e.preventDefault();grip.setPointerCapture(e.pointerId);
+      const startX=e.clientX,startY=e.clientY;let y=startY,x=startX,dragging=false,target=index,raf=0,finished=false;
+      const rows=()=>[...list.querySelectorAll("li[data-attachment-id]")];
+      const clear=()=>list.querySelectorAll(".pdf-attachment-drop").forEach(el=>el.classList.remove("pdf-attachment-drop"));
+      function pick(){
+        const host=managerHost.getBoundingClientRect();
+        if(x<host.left||x>host.right||y<host.top||y>host.bottom){clear();target=-1;return;}
+        const current=rows();let hit=current.find(el=>{const r=el.getBoundingClientRect();return y>=r.top&&y<=r.bottom;});
+        // A gap between rows is also a valid drop target. During autoscroll
+        // it is easy to release on a gap instead of the highlighted card.
+        const bounds=list.getBoundingClientRect();
+        if(!hit&&y>=bounds.top&&y<=bounds.bottom&&current.length){
+          hit=current.reduce((best,el)=>{const dist=node=>{const r=node.getBoundingClientRect();return Math.min(Math.abs(y-r.top),Math.abs(y-r.bottom));};return dist(el)<dist(best)?el:best;});
+        }
+        if(hit){const next=current.indexOf(hit);if(next!==target||!hit.classList.contains("pdf-attachment-drop")){clear();target=next;if(target!==index)hit.classList.add("pdf-attachment-drop");}}
+        else{clear();target=-1;}
+      }
+      function frame(){
+        if(finished||!dragging)return;const r=managerHost.getBoundingClientRect(),edge=44;
+        if(y>=r.top&&y<=r.bottom&&x>=r.left&&x<=r.right){
+          const speed=y<r.top+edge?-Math.ceil((r.top+edge-y)/5):y>r.bottom-edge?Math.ceil((y-r.bottom+edge)/5):0;
+          if(speed)managerHost.scrollTop+=speed;
+        }pick();raf=requestAnimationFrame(frame);
+      }
+      function move(event){
+        if(event.pointerId!==e.pointerId)return;
+        x=event.clientX;y=event.clientY;
+        if(!dragging&&Math.hypot(x-startX,y-startY)>6){dragging=true;row.classList.add("pdf-attachment-dragging");row.draggable=false;raf=requestAnimationFrame(frame);}
+        if(dragging){event.preventDefault();pick();}
+      }
+      function finish(event){
+        if(event.pointerId!==e.pointerId||finished)return;
+        finished=true;cancelAnimationFrame(raf);clear();row.classList.remove("pdf-attachment-dragging");
+        row.draggable=!busy&&!loading&&renameId!==a.id;
+        grip.removeEventListener("pointermove",move);grip.removeEventListener("pointerup",finish);grip.removeEventListener("pointercancel",finish);grip.removeEventListener("lostpointercapture",finish);
+        if(grip.hasPointerCapture(e.pointerId))grip.releasePointerCapture(e.pointerId);
+        if(event.type==="pointerup"&&dragging&&target>=0&&target!==index)void reorder(a.id,target);
+      }
+      grip.addEventListener("pointermove",move);grip.addEventListener("pointerup",finish);grip.addEventListener("pointercancel",finish);grip.addEventListener("lostpointercapture",finish);
+    });
+    return order;
+  }
   function render(){
     const scrollPosition=reordering&&managing?managerHost.scrollTop:null;
     const {count,total,pages}=state(),active=document.activeElement,focus=list.contains(active)?active.getAttribute("aria-label"):null,focusId=active?.closest("[data-attachment-id]")?.dataset.attachmentId;
@@ -199,11 +277,12 @@ export function connectPdfAttachments(root,onChange,storageKey,saveDownload){
       check.addEventListener("change",()=>{if(check.checked)selected.add(a.id);else selected.delete(a.id);rememberOne(a,check.checked);render();notify();});
       const info=document.createElement("div");info.className="pdf-attachment-file";
       const name=document.createElement("strong"),extension=a.name.match(/\.pdf$/i);if(extension)name.append(a.name.slice(0,-extension[0].length),document.createElement("wbr"),extension[0]);else name.textContent=a.name;
-      const count=document.createElement("small");count.textContent=pageLabel(a.pages)+(managing?" · "+sizeLabel(a.size):"");info.append(name,count);
+      const count=document.createElement("small");count.textContent=managing?"("+pageLabel(a.pages)+", "+sizeLabel(a.size)+")":pageLabel(a.pages);
+      if(managing){count.className="pdf-attachment-meta";info.append(name,document.createTextNode(" "),count);}else info.append(name,count);
       if(a.signed){const warning=document.createElement("small");warning.textContent="Digitale Signatur: Original behalten, die Signatur bleibt in der zusammengefügten Datei nicht gültig.";info.append(warning);}
       let content=li;
       if(managing){
-        const order=document.createElement("span");order.className="pdf-attachment-order";order.textContent=String(index+1);order.setAttribute("aria-hidden","true");
+        const order=positionControl(li,a,index);
         content=document.createElement("div");content.className="pdf-attachment-ticket-content";li.append(order,content);
       }else detail.append(check);
       detail.append(info);content.append(detail);
@@ -214,7 +293,7 @@ export function connectPdfAttachments(root,onChange,storageKey,saveDownload){
       const actions=document.createElement("div");actions.className="pdf-attachment-actions";actions.append(view);
       const pencil=button("✎",a.name+" umbenennen",()=>{
         if(renameId===a.id){cancelRename(a.id);return;}
-        deleteId=null;renameId=a.id;renameValue=a.name;
+        deleteId=null;renameId=a.id;renameValue=a.name.replace(/\.pdf$/i,"");
         render();const field=list.querySelector(".pdf-attachment-rename input");field?.focus();field?.select();
       });pencil.classList.add("pdf-attachment-pencil");pencil.setAttribute("aria-expanded",String(renameId===a.id));
       actions.append(button("⇩",a.name+" einzeln sichern",()=>void saveOriginal(a)),pencil,button("↑",a.name+" nach oben",()=>void reorder(a.id,index-1),index===0),
@@ -226,12 +305,13 @@ export function connectPdfAttachments(root,onChange,storageKey,saveDownload){
         const label=document.createElement("label");label.textContent="Name der Beilage";
         const box=document.createElement("span");box.className="pdf-attachment-name-input";
         const field=document.createElement("input");field.type="text";field.value=renameValue;field.required=true;field.maxLength=250;field.disabled=busy||loading;field.setAttribute("aria-label","Name der Beilage");
-        field.addEventListener("input",()=>{renameValue=field.value;field.setCustomValidity("");});
+        field.addEventListener("input",()=>{const value=field.value.replace(/\.pdf$/i,"");if(value!==field.value)field.value=value;renameValue=value;field.setCustomValidity("");});
         field.addEventListener("keydown",event=>{
           if(event.key==="Enter"){event.preventDefault();void saveRename(a.id,field);}
           if(event.key==="Escape"){event.preventDefault();event.stopPropagation();cancelRename(a.id);}
         });
-        box.append(field);label.append(box);
+        const suffix=document.createElement("span");suffix.className="pdf-attachment-fixed-extension";suffix.textContent=".pdf";suffix.id="pdf-attachment-fixed-extension";field.setAttribute("aria-describedby",suffix.id);
+        box.append(field,suffix);label.append(box);
         panel.append(label,button("Abbrechen","Umbenennen abbrechen",()=>cancelRename(a.id)),button("Speichern","Beilage umbenennen speichern",()=>void saveRename(a.id,field)));
         content.append(panel);
       }

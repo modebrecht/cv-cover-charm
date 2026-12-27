@@ -11,7 +11,7 @@ const pdf=await PDFDocument.create(),font=await pdf.embedFont(StandardFonts.Helv
 const file={name:"SCAN_001.pdf",mimeType:"application/pdf",buffer:Buffer.from(await pdf.save())};
 const second=await PDFDocument.create();second.addPage([200,300]);const other={name:"Zeugnis.pdf",mimeType:"application/pdf",buffer:Buffer.from(await second.save())};
 const {chromium}=await import(pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href);
-const browser=await chromium.launch({executablePath:process.env.CHROMIUM_BIN});
+const browser=await chromium.launch(process.env.CHROMIUM_BIN?{executablePath:process.env.CHROMIUM_BIN}:{});
 const pageFile=(name,project)=>({name,mimeType:"application/json",buffer:Buffer.from(JSON.stringify(project))});
 try{
  for(const [width,height,temporary] of [[320,640,false],[390,844,false],[768,1024,false],[1280,850,false],[390,844,true]]){
@@ -41,18 +41,18 @@ try{
    await dialog.locator("#pdf-attachments-manage").click();await manager.waitFor();await p.waitForFunction(()=>!document.querySelector("#pdf-attachments-add").disabled);
    assert.equal(await manager.locator("#pdf-attachments-list input[type=checkbox]").count(),0);
    await manager.getByRole("button",{name:"SCAN_001.pdf umbenennen",exact:true}).click();
-   const field=manager.getByRole("textbox",{name:"Name der Beilage",exact:true});assert.equal(await field.inputValue(),"SCAN_001.pdf");
+   const field=manager.getByRole("textbox",{name:"Name der Beilage",exact:true});assert.equal(await field.inputValue(),"SCAN_001");assert.equal(await manager.locator(".pdf-attachment-fixed-extension").textContent(),".pdf");assert.equal(await manager.locator(".pdf-attachment-fixed-extension").evaluate(e=>e.matches("input,[contenteditable=true]")),false);
    await field.fill("  ");await field.press("Enter");assert.equal(await field.evaluate(e=>e.validity.valid),false);
    await field.fill("Nicht speichern");await field.press("Escape");assert.equal(await manager.isVisible(),true);
    assert.equal(await first.locator("strong").innerText(),"SCAN_001.pdf");
    await manager.getByRole("button",{name:"SCAN_001.pdf umbenennen",exact:true}).click();
-   await field.fill("Schnupperbericht – Informatik.pdf");
+   await field.fill("Schnupperbericht – Informatik.pdf");assert.equal(await field.inputValue(),"Schnupperbericht – Informatik");
    await p.screenshot({path:join(out,"rename-"+width+(temporary?"-temp":"")+".png")});
    await manager.getByRole("button",{name:"Beilage umbenennen speichern",exact:true}).click();
    await p.waitForFunction(()=>document.querySelector("#pdf-attachments-list li strong")?.textContent==="Schnupperbericht – Informatik.pdf"&&!document.querySelector("#pdf-attachments-add").disabled);
    assert.equal(await first.getAttribute("data-attachment-id"),id);
 
-   assert.match(await first.locator("small").textContent(),/^1 Seite · [0-9]+ KB$/);
+   assert.match(await first.locator("small").textContent(),/^\(1 Seite, [0-9]+ KB\)$/);
 
    if(!temporary)assert.equal(await readHash(),shaBefore);
    await manager.locator("#pdf-attachment-manager-close").click();await manager.waitFor({state:"hidden"});
