@@ -96,10 +96,14 @@ export async function captureDeviceSnapshot(storageKey,{duringRestore=false}={})
     try{
       mark(storageKey,token);marked=true;
       heartbeat=setInterval(()=>{try{if(marker(storageKey)?.token===token)mark(storageKey,token);}catch{}},2000);
-      return await captureDeviceSnapshot(storageKey,{duringRestore:true});
+      const snapshot=await captureDeviceSnapshot(storageKey,{duringRestore:true});
+      await assertTransferOwner(storageKey,token);return snapshot;
     }finally{
       if(heartbeat)clearInterval(heartbeat);
-      await journalWrite(storageKey,null,token);if(marked)clearMarker(storageKey,token);
+      if(!marked||marker(storageKey)?.token===token){
+        const claim=await journalRead(storageKey);
+        if(claim?.token===token){await journalWrite(storageKey,null,token);if(marked)clearMarker(storageKey,token);}
+      }
     }
   });
   const [d,attachments]=await Promise.all([
@@ -300,8 +304,10 @@ export function planDeviceRestore(local,incoming,mode){
   throw Error("Wähle aus, wie die Sicherung geöffnet werden soll.");
 }
 
-async function writeDossiers(key,snapshot){
+async function writeDossiers(key,snapshot,token){
+  await assertTransferOwner(key,token);
   await writing(key,"dossiers",["dossiers","photos","meta"],async tx=>{
+    assertMarkerOwner(key,token);
     const dossiers=tx.objectStore("dossiers"),photos=tx.objectStore("photos"),meta=tx.objectStore("meta");
     dossiers.clear();photos.clear();meta.delete("active");
     for(const p of snapshot.photos)photos.put({id:p.id,type:p.type,bytes:p.bytes.slice().buffer});
@@ -309,8 +315,10 @@ async function writeDossiers(key,snapshot){
     if(snapshot.active)meta.put(snapshot.active,"active");meta.put(true,"migrated");
   });
 }
-async function writeAttachments(key,snapshot){
+async function writeAttachments(key,snapshot,token){
+  await assertTransferOwner(key,token);
   await writing(key,"pdf-attachments",["entries","files"],async tx=>{
+    assertMarkerOwner(key,token);
     const entries=tx.objectStore("entries"),files=tx.objectStore("files");
     entries.clear();files.clear();
     for(const {bytes,sha256,...row} of snapshot.attachments){
@@ -318,7 +326,8 @@ async function writeAttachments(key,snapshot){
     }
   });
 }
-function writeSettings(key,snapshot,{rollback=false}={}){
+function writeSettings(key,snapshot,token,{rollback=false}={}){
+  assertMarkerOwner(key,token);
   const prefix=selectionPrefix(key),old=[];
   for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k?.startsWith(prefix))old.push(k);}
   for(const k of [key,key+":indexeddb",...Object.values(stringKeys).map(s=>key+s),...old])localStorage.removeItem(k);
@@ -330,8 +339,9 @@ function writeSettings(key,snapshot,{rollback=false}={}){
   setOrRemove(key,snapshot.legacy);
   localStorage.setItem(key+":indexeddb","1");
 }
-async function apply(key,snapshot){
-  await writeDossiers(key,snapshot);await writeAttachments(key,snapshot);writeSettings(key,snapshot,{rollback:true});
+async function apply(key,snapshot,token){
+  await writeDossiers(key,snapshot,token);await writeAttachments(key,snapshot,token);
+  await assertTransferOwner(key,token);writeSettings(key,snapshot,token,{rollback:true});
 }
 async function journalRead(key){
   return reading(key,"device-transfer-journal",["journal"],tx=>req(tx.objectStore("journal").get("pending")));
@@ -362,6 +372,14 @@ function mark(key,token){
 function clearMarker(key,token){
   if(marker(key)?.token===token)localStorage.removeItem(transferMarkerKey(key));
 }
+function assertMarkerOwner(key,token){
+  if(marker(key)?.token!==token)throw Error("Ein anderer Tab hat die Wiederherstellung übernommen.");
+}
+async function assertTransferOwner(key,token){
+  assertMarkerOwner(key,token);
+  if((await journalRead(key))?.token!==token)throw Error("Ein anderer Tab hat die Wiederherstellung übernommen.");
+  assertMarkerOwner(key,token);
+}
 
 // Separate databases cannot share one IndexedDB transaction. Save a durable
 // rollback journal before touching either database or localStorage. If the
@@ -376,8 +394,17 @@ export async function recoverDeviceRestore(key){
     // active transfer; don't start competing recovery until it expires.
     if(!lockAvailable&&Date.now()-owner.at<15000)throw Error("Eine Wiederherstellung läuft noch. Warte kurz und öffne die App erneut.");
     const pending=await journalRead(key);
-    if(pending){if(pending.snapshot)await apply(key,pending.snapshot);await journalWrite(key,null,pending.token);}
-    clearMarker(key,owner.token);
+    if(!pending){clearMarker(key,owner.token);return;}
+    // Claim recovery atomically before writing. A background tab that resumes
+    // after a lease expired cannot continue its import or perform rollback:
+    // the journal token changes, including when Web Locks are unavailable.
+    const token=randomId();await journalWrite(key,{...pending,token,at:Date.now()},pending.token);
+    mark(key,token);
+    const heartbeat=setInterval(()=>{try{if(marker(key)?.token===token)mark(key,token);}catch{}},2000);
+    try{
+      if(pending.snapshot)await apply(key,pending.snapshot,token);
+      await assertTransferOwner(key,token);await journalWrite(key,null,token);clearMarker(key,token);
+    }finally{clearInterval(heartbeat);}
   });
 }
 function storageError(error){
@@ -398,18 +425,22 @@ export async function restoreDeviceBackup(key,incoming,mode,expectedSignature,{f
       const plan=planDeviceRestore(old,incoming,mode);
       if(marker(key)?.token!==token)throw Error("Ein anderer Tab hat die Wiederherstellung unterbrochen.");
       await journalWrite(key,{token,at:Date.now(),snapshot:old},token);journaled=true;
-      await writeDossiers(key,plan.snapshot);
+      await writeDossiers(key,plan.snapshot,token);
       if(failureHook)await failureHook("dossiers");
-      await writeAttachments(key,plan.snapshot);
+      await writeAttachments(key,plan.snapshot,token);
       if(failureHook)await failureHook("attachments");
-      writeSettings(key,plan.snapshot);localStorage.setItem(transferGenerationKey(key),token);
+      await assertTransferOwner(key,token);writeSettings(key,plan.snapshot,token);localStorage.setItem(transferGenerationKey(key),token);
       if(failureHook)await failureHook("settings");
-      await journalWrite(key,null,token);journaled=false;committed=true;clearMarker(key,token);marked=false;
+      await assertTransferOwner(key,token);await journalWrite(key,null,token);journaled=false;committed=true;clearMarker(key,token);marked=false;
       return snapshotSummary(plan.snapshot);
     }catch(error){
       if(committed)throw Error("Die Sicherung wurde wiederhergestellt. Lade die App neu, um die übertragenen Daten zu öffnen.");
+      // Once recovery has a different token, only that owner may write or
+      // rollback; the stale tab must never clear its marker or journal.
+      if(marked&&(marker(key)?.token!==token||(await journalRead(key))?.token!==token))
+        throw Error("Ein anderer Tab hat die Wiederherstellung übernommen. Öffne die App erneut.");
       if(journaled){
-        try{await apply(key,old);await journalWrite(key,null,token);journaled=false;}
+        try{await apply(key,old,token);await assertTransferOwner(key,token);await journalWrite(key,null,token);journaled=false;}
         catch{throw Error("Die Wiederherstellung wurde unterbrochen. Deine bisherigen Daten sind als lokale Sicherheitskopie erhalten. Lade die App erneut, um sie wiederherzustellen.");}
       }
       await journalWrite(key,null,token);if(marked)clearMarker(key,token);

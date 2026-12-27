@@ -1,0 +1,12 @@
+{
+  "engine": "webkit",
+  "tests": [
+    "fresh context/different host path; 2 dossiers/status/title/active, photos, history, all original PDF hashes and selected order, settings; actual six-page PDF with right text and Word download",
+    "corrupted/foreign ZIP and wrong entry point leave all data unchanged",
+    "merge preserves local conflicting dossier and creates incoming copy, deduplicates PDF; backup before replace and cancel",
+    "transaction failures after each store and settings rolled back without marker",
+    "actual tab interruption after dossier write and final LS write is rolled back on the next launch",
+    "explicit replace restores original; stale tab cannot modify transferred settings or dossiers",
+    "no page errors or network requests outside original host path"
+  ]
+}

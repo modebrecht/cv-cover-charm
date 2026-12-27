@@ -1,0 +1,12 @@
+{
+  "staleLeaseOwnerFenced": true,
+  "webLocks": false,
+  "existingDossierAndImportedSelectionsIsolated": true,
+  "unrelatedLocalStorageAndStableNamespaceUntouched": true,
+  "originalScanBytes": 28448010,
+  "completeZIPBytes": 28482109,
+  "sha256": "f5ebf1b445f749d270bc31aac70f1dde61c89c190e7cb78cc0ed8eeaba233de6",
+  "restoredOriginalHash": "f5ebf1b445f749d270bc31aac70f1dde61c89c190e7cb78cc0ed8eeaba233de6",
+  "allRecordsEqual": true,
+  "temporaryLibraryExplicitFailure": true
+}

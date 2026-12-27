@@ -117,11 +117,18 @@ try{
  const words=execFileSync("pdftotext",[join(out,"restored.pdf"),"-"],{encoding:"utf8"});assert.ok(words.includes("ONLY COMPANY B")&&words.includes("SHARED CERTIFICATE")&&!words.includes("ONLY COMPANY A"));
  assert.ok(words.indexOf("ONLY COMPANY B")<words.indexOf("SHARED CERTIFICATE"));
  d=await openOptions(q,"docx");const word=await receiveDownload(q,"#export-submit","restored.docx");assert.equal(word.subarray(0,2).toString(),"PK");
+ const wordXml=execFileSync("unzip",["-p",join(out,"restored.docx"),"word/document.xml"],{encoding:"utf8",maxBuffer:10*1024*1024});assert.match(wordXml,/<w:t[ >]/);assert.match(wordXml,/Firma B/);
  // Actual UI history is still accessible in the restored first dossier.
  await q.locator("#home-library").click();await library.waitFor();await library.locator(".library-row").filter({hasText:"Firma A"}).locator(".library-open").click();
  await q.locator("#editor-history summary").click();await q.locator("#history-entries [data-history-version]").first().waitFor();
- await q.screenshot({path:join(out,"restored-history-mobile.png")});await home(q);
- result.tests.push("fresh context/different host path; 2 dossiers/status/title/active, photos, history, all original PDF hashes and selected order, settings; actual six-page PDF with right text and Word download");
+ await q.screenshot({path:join(out,"restored-history-mobile.png")});
+ await q.locator("#history-entries [data-history-version]").first().click();await q.waitForFunction(value=>document.querySelector("#cover-vorname")?.value===value,a.cover.data.vorname);await saved(q);
+ const hydrated=await q.evaluate(async()=>{
+   const {openDossierStore}=await import(new URL("./local-dossiers.mjs",location.href)),store=await openDossierStore("cvcc-standalone:v1:"+new URL("./",location.href).pathname);
+   const record=await store.readActive();store.close();return record.project;
+ });
+ assert.equal(hydrated.cover.data.vorname,a.cover.data.vorname);assert.equal(hydrated.cover.data.foto,photo);assert.equal(hydrated.cv.data.person.foto,photo);await home(q);
+ result.tests.push("fresh context/different host path; 2 dossiers/status/title/active, photos, usable history, all original PDF hashes and selected order, settings; actual searchable six-page PDF with right text and editable DOCX content");
  // Ordinary and corrupted ZIPs are rejected with no writes.
  const beforeInvalid=await snap(q);modal=await transferOpen(q);
  const damaged=Buffer.from(backup);damaged[70]^=1;

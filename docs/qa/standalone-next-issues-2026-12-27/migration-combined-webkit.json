@@ -1,0 +1,37 @@
+{
+  "engine": "webkit",
+  "browserVersion": "26.5",
+  "source": "http://127.0.0.1:8892/source/",
+  "target": "http://127.0.0.1:8892/target/",
+  "sourceDossiers": 2,
+  "targetDossiers": 3,
+  "jsonWithPhoto": true,
+  "zipWithTwoDossiers": true,
+  "pathIsolation": true,
+  "reload": true,
+  "pdfDocx": true,
+  "photoStorage": [
+    {
+      "representation": "bytes",
+      "size": 791,
+      "type": "image/jpeg"
+    },
+    {
+      "representation": "bytes",
+      "size": 791,
+      "type": "image/jpeg"
+    }
+  ],
+  "mime": {
+    "http://127.0.0.1:8892/source/app.mjs": "text/javascript",
+    "http://127.0.0.1:8892/source/native-docx.mjs": "text/javascript",
+    "http://127.0.0.1:8892/source/browser-pdf.mjs": "text/javascript",
+    "http://127.0.0.1:8892/source/dossier-validation.mjs": "text/javascript",
+    "http://127.0.0.1:8892/target/app.mjs": "text/javascript",
+    "http://127.0.0.1:8892/target/native-docx.mjs": "text/javascript",
+    "http://127.0.0.1:8892/target/browser-pdf.mjs": "text/javascript",
+    "http://127.0.0.1:8892/target/dossier-validation.mjs": "text/javascript"
+  },
+  "external": [],
+  "errors": []
+}
