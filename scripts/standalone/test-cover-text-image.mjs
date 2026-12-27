@@ -47,12 +47,15 @@ try{
  await fresh.locator('#preview [data-free-element="'+id+'"] img').waitFor({state:"attached"});await fresh.close();
  await set("text","");await waitForPersisted(p,s=>s.cover.customs[0].text==="");
  await field.locator("img").waitFor({state:"attached"});await downloads("image-only");
- // An intentionally foreground image covering stock text must never be
- // silently sent behind it in Word. PDF remains available.
+ // A foreground image overlapping stock text must not block Word export.
+ // A compatibility note in the UI explains the simpler Word layout.
  await set("y",135);await waitForPersisted(p,v=>v.cover.layout.modern[id].y===135);
  await p.locator("#editor-download").click();await p.locator("#export-part").click();await p.locator('[data-export-format="docx"]').click();
- await p.waitForFunction(()=>document.querySelector("#export-check-items")?.textContent.includes("überdeckt anderen Text")&&document.querySelector('[data-export-format="docx"]')?.disabled===true);
- await p.locator('[data-export-format="pdf"]').click();await p.waitForFunction(()=>!document.querySelector("#export-submit").disabled);
+ await p.waitForFunction(()=>!document.querySelector("#export-submit").disabled);
+ const check=p.locator("#export-check-items");assert.match(await check.textContent(),/einfacheren Layout|überdeckt anderen Text/);
+ assert.equal(await p.locator('[data-export-format="docx"]').isDisabled(),false);
+ const word=p.waitForEvent("download",{timeout:40000});await p.locator("#export-submit").click();await(await word).saveAs(join(out,"overlap.docx"));await p.locator("#export-dialog").waitFor({state:"hidden"});
+ await p.locator("#editor-download").click();await p.locator("#export-part").click();await p.locator('[data-export-format="pdf"]').click();await p.waitForFunction(()=>!document.querySelector("#export-submit").disabled);
  const pdf=p.waitForEvent("download",{timeout:40000});await p.locator("#export-submit").click();await (await pdf).saveAs(join(out,"overlap.pdf"));await p.locator("#export-dialog").waitFor({state:"hidden"});
  await set("y",40);await waitForPersisted(p,v=>v.cover.layout.modern[id].y===40);
  await tools.getByRole("button",{name:"Bild leeren",exact:true}).click();await waitForPersisted(p,s=>s.cover.customs[0].src===null);

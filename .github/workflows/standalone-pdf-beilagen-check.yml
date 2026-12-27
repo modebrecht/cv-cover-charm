@@ -45,6 +45,7 @@ jobs:
           node scripts/standalone/test-action-menu.mjs http://127.0.0.1:8000/ "$RUNNER_TEMP/cvcc-action-menu"
           node scripts/standalone/test-cover-inspector-premium.mjs http://127.0.0.1:8000/ "$RUNNER_TEMP/cvcc-cover-inspector"
           node scripts/standalone/test-free-shape-overhang.mjs http://127.0.0.1:8000/ "$RUNNER_TEMP/cvcc-shape-overhang"
+          node scripts/standalone/test-cover-text-image.mjs http://127.0.0.1:8000/ "$RUNNER_TEMP/cvcc-cover-text-image"
           node scripts/standalone/test-custom-shape-overhang.mjs http://127.0.0.1:8000/ "$RUNNER_TEMP/cvcc-custom-shape-overhang"
           CHECK_RESTORE=1 node scripts/standalone/audit-cover-overhang.mjs http://127.0.0.1:8000/ "$RUNNER_TEMP/cvcc-stock-overhang.json"
           node scripts/standalone/test-toolbar-actions.mjs http://127.0.0.1:8000/ "$RUNNER_TEMP/cvcc-toolbar-proof"
