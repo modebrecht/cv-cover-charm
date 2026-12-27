@@ -33,6 +33,7 @@ try {
   await select(0);await p.locator('input[aria-label="Schriftfarbe"]').evaluate(el=>{el.value="#224466";el.dispatchEvent(new Event("input",{bubbles:true}));});
   await waitForPersisted(p,j=>j?.letter.data.richTextHtml.includes('data-letter-text-color="#224466"'));
   await select(0);await btn("Formatierung entfernen").click();await waitForPersisted(p,j=>!j?.letter.data.richTextHtml.includes("<strong>")&&!j?.letter.data.richTextHtml.includes("data-letter-text-color"));
+  const more=btn("Weitere Werkzeuge");assert.equal(await more.getAttribute("aria-expanded"),"false");await more.click();assert.equal(await more.getAttribute("aria-expanded"),"true");
   await btn("Linksbündig").click();await waitForPersisted(p,j=>j?.letter.data.richTextHtml.includes('data-align="left"'));
   await btn("Blocksatz").click();await waitForPersisted(p,j=>!j?.letter.data.richTextHtml.includes('data-align="left"'));
   await select(1);await btn("3 Spalten").click();await waitForPersisted(p,j=>j?.letter.data.richTextHtml.includes('data-columns="3"'));

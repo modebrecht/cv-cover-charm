@@ -33,6 +33,9 @@ export function createLetterEditor({module,project,onEdit,onError,id="letter-tex
   const root=document.createElement("div");root.className="letter-rich-control";
   const toolbar=document.createElement("div");toolbar.className="letter-rich-toolbar";
   toolbar.setAttribute("role","toolbar");toolbar.setAttribute("aria-label","Text formatieren");
+  const primary=document.createElement("div"),advanced=document.createElement("div");
+  primary.className="letter-primary-tools";advanced.className="letter-advanced-tools";advanced.id=id+"-advanced-tools";advanced.hidden=true;
+  toolbar.append(primary,advanced);
   const popover=document.createElement("div");popover.className="letter-rich-menu";popover.hidden=true;
   const editor=document.createElement("div");editor.id=id;editor.className="letter-rich-input";
   editor.contentEditable="true";editor.setAttribute("role","textbox");editor.setAttribute("aria-multiline","true");
@@ -123,9 +126,9 @@ export function createLetterEditor({module,project,onEdit,onError,id="letter-tex
     for(const d of paths){const path=document.createElementNS(ns,"path");path.setAttribute("d",d);svg.append(path);}
     button.replaceChildren(svg);button.classList.add("letter-icon-tool");return button;
   };
-  const group=(legend)=>{
+  const group=(legend,parent=primary)=>{
     const f=document.createElement("fieldset");f.className="letter-tool-group";
-    const l=document.createElement("legend");l.textContent=legend;f.append(l);toolbar.append(f);return f;
+    const l=document.createElement("legend");l.textContent=legend;f.append(l);parent.append(f);return f;
   };
   const apply=(command,value)=>{
     if(!restoreRange())return;
@@ -134,7 +137,7 @@ export function createLetterEditor({module,project,onEdit,onError,id="letter-tex
     document.execCommand("styleWithCSS",false,false);
     remember();commit();
   };
-  const fmt=group("Text");
+  const fmt=group("Text");fmt.classList.add("letter-format-group");
   function clearFormatting(){
     const range=restoreRange(false);if(!range||range.collapsed){apply("removeFormat");return;}
     const chosen=[];
@@ -159,7 +162,7 @@ export function createLetterEditor({module,project,onEdit,onError,id="letter-tex
       const selection=window.getSelection();selection.removeAllRanges();selection.addRange(r);savedRange=r.cloneRange();commit();
     }
   }
-  button(fmt,"Text","Formatierung entfernen",clearFormatting);
+  toolbarIcon(button(fmt,"Tx","Formatierung entfernen",clearFormatting),["M4 4h12","M10 4v13","M6 17h8","M16 13l5 5m0-5-5 5"]);
   for(const [caption,name,cmd] of [["B","Fett","bold"],["I","Kursiv","italic"],["U","Unterstrichen","underline"]]){
     const b=button(fmt,caption,name,()=>apply(cmd));b.dataset.format=cmd;commands.set(cmd,b);
   }
@@ -187,11 +190,11 @@ export function createLetterEditor({module,project,onEdit,onError,id="letter-tex
     }
   }
   colorInput.addEventListener("input",()=>setColor(colorInput.value));fmt.append(colorInput);
-  const align=group("Textausrichtung");
+  const align=group("Ausrichtung",advanced);
   for(const [value,caption,name] of [["left","≡","Linksbündig"],["justify","▤","Blocksatz"]]){
     const b=button(align,caption,name,()=>{for(const block of blocks(editor)){block.dataset.align=value;if(value==="justify")delete block.dataset.columns;}commit();});toolbarIcon(b,value==="left"?["M4 6h16","M4 10h10","M4 14h16","M4 18h10"]:["M4 6h16","M4 10h16","M4 14h16","M4 18h16"]);alignment.set(value,b);
   }
-  const cols=group("Spalten");
+  const cols=group("Spalten",advanced);
   for(const n of [1,2,3]){
     const b=button(cols,String(n),n===1?"1 Spalte":n+" Spalten",()=>{
       const selected=validRange(savedRange)?selectedBlocks(restoreRange(false)):blocks(editor);
@@ -199,7 +202,7 @@ export function createLetterEditor({module,project,onEdit,onError,id="letter-tex
       commit();
     });columnButtons.set(n,b);
   }
-  const inserts=group("Einfügen");
+  const inserts=group("Einfügen",advanced);
   function closeMenu(focus=false){if(menuOwner){menuOwner.setAttribute("aria-expanded","false");if(focus)menuOwner.focus({preventScroll:true});}menuOwner=null;popover.hidden=true;popover.replaceChildren();}
   function toggleMenu(owner,draw){
     if(menuOwner===owner){closeMenu(true);return;}closeMenu();
@@ -252,10 +255,19 @@ export function createLetterEditor({module,project,onEdit,onError,id="letter-tex
   toolbarIcon(tableButton,["M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z","M4 10h16","M10 4v16"]);
   tableButton.setAttribute("aria-expanded","false");
   toolbarIcon(button(inserts,"─","Trennlinie einfügen",()=>{const range=restoreRange();const hr=document.createElement("hr");const paragraph=siblingAfterSelection(hr,range);moveCaret(paragraph);commit();}),["M4 12h16"]);
-  const historyGroup=group("Verlauf");
+  const historyGroup=group("Rückgängig / Wiederholen");historyGroup.classList.add("letter-undo-group");
   undoControls=toolbarIcon(button(historyGroup,"↶","Rückgängig",()=>undo(-1)),["M9 14 4 9l5-5","M4 9h10a5 5 0 0 1 0 10h-2"]);
   redoControls=toolbarIcon(button(historyGroup,"↷","Wiederholen",()=>undo(1)),["m15 14 5-5-5-5","M20 9H10a5 5 0 0 0 0 10h2"]);
-  root.addEventListener("keydown",event=>{if(event.key==="Escape"&&menuOwner){event.stopPropagation();closeMenu(true);}});
+  const more=button(primary,"Mehr Werkzeuge","Weitere Werkzeuge",()=>{
+    const open=advanced.hidden;advanced.hidden=!open;more.setAttribute("aria-expanded",String(open));
+    if(!open)closeMenu();
+  });
+  more.id=id+"-more-tools";more.setAttribute("aria-expanded","false");more.setAttribute("aria-controls",advanced.id);
+  root.addEventListener("keydown",event=>{
+    if(event.key!=="Escape")return;
+    if(menuOwner){event.stopPropagation();closeMenu(true);}
+    else if(!advanced.hidden&&toolbar.contains(event.target)){event.stopPropagation();advanced.hidden=true;more.setAttribute("aria-expanded","false");more.focus({preventScroll:true});}
+  });
   // A paste/drop must never introduce active nodes or remote images. Import
   // only Main's whitelist, and preserve selection and local edit history.
   editor.addEventListener("paste",event=>{

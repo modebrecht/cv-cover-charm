@@ -714,3 +714,27 @@
 .free-selection-bar button:not(.free-selection-remove) {background:var(--color-background);color:var(--home-fg);border:1px solid var(--color-border)}
 .free-selection-bar button:not(.free-selection-remove):hover {background:var(--color-accent)}
 .free-selection-bar button[aria-label="Element abwählen"] {font-size:1.3rem;line-height:1}
+
+/* The tools most students need stay immediately visible. Paragraph/table
+   tools can expand without replacing the editor or losing its selection. */
+.letter-rich-toolbar {display:grid;gap:.4rem;padding:.4rem}
+.letter-primary-tools,.letter-advanced-tools {display:flex;flex-wrap:wrap;align-items:center;gap:.35rem;min-width:0}
+.letter-advanced-tools[hidden] {display:none}
+.letter-advanced-tools {padding-top:.4rem;border-top:1px solid var(--color-border)}
+.letter-tool-group {padding:.15rem .2rem .2rem;gap:.2rem}
+.letter-tool-group legend {text-transform:none;letter-spacing:0;font-size:.66rem}
+#documents .letter-tool-group button {min-height:44px;min-width:44px;padding:.25rem;font-size:.875rem}
+#documents .letter-tool-group .letter-icon-tool {width:44px;padding:0}
+#documents .letter-tool-group .letter-icon-tool svg {width:18px;height:18px}
+#documents .letter-tool-group input[type="color"] {width:44px;min-width:44px;height:44px;min-height:44px!important}
+#documents button[id$="-more-tools"] {min-height:44px;flex:1 1 auto;display:inline-flex;justify-content:center;align-items:center;gap:.45rem;padding:.4rem .55rem;font-weight:600;font-size:.8rem}
+#documents button[id$="-more-tools"]::after {content:"›";font-size:1.1rem;line-height:1;transform:rotate(90deg)}
+#documents button[id$="-more-tools"][aria-expanded="true"]::after {transform:rotate(-90deg)}
+#documents .letter-rich-menu > button {min-height:44px}
+#documents .letter-rich-input {min-height:24rem}
+@media(max-width:359px){#documents .letter-tool-group button,#documents .letter-tool-group .letter-icon-tool,#documents .letter-tool-group input[type="color"] {min-width:40px;width:40px}}
+.letter-primary-tools {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:.35rem}
+.letter-format-group {grid-column:1/-1;justify-content:flex-start}
+.letter-undo-group {border:0;padding:0;background:transparent;gap:.3rem}
+.letter-undo-group legend {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#documents button[id$="-more-tools"] {min-width:0;white-space:normal;text-align:center;margin:0;line-height:1.15}

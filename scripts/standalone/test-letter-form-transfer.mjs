@@ -13,9 +13,9 @@ try {
   const panel=p.locator('#editor-panel [data-editor-part="letter"]'),transfer=panel.locator("#letter-transfer-card");
   assert.equal(await panel.locator("#letter-text").count(),1);await panel.locator(".letter-rich-input").waitFor();
   const before=await savedDossier(p);const originalBody=await panel.locator(".letter-rich-input").innerText();
-  for(const g of ["brief","person","employer","attachments"])assert.equal(await panel.locator('[data-letter-form-group="'+g+'"]').locator("..").evaluate(e=>e.open),g==="brief");
+  for(const g of ["brief","person","employer","images","attachments"])assert.equal(await panel.locator('[data-letter-form-group="'+g+'"]').locator("..").evaluate(e=>e.open),g==="brief");
   const headings=await panel.locator(".editor-form-card > summary").evaluateAll(els=>els.filter(e=>e.closest("details").getClientRects().length).map(e=>e.querySelector(".cover-form-caption")?.textContent??e.textContent));
-  assert.deepEqual(headings,["Briefinhalt","Vom Dossier übernehmen","Meine Kontaktdaten","Firma / Lehrbetrieb","Beilagen"]);
+  assert.deepEqual(headings,["Briefinhalt","Vom Dossier übernehmen","Meine Kontaktdaten","Firma / Lehrbetrieb","Bilder","Beilagen"]);
   assert.equal(await panel.locator("#letter-anrede,#letter-gruss,#letter-unterschrift").count(),0);
   assert.ok(await panel.locator(".letter-rich-input").evaluate(e=>e.getBoundingClientRect().height>=350));
   await panel.locator("#letter-form-readiness").waitFor({state:"visible"});assert.match(await panel.locator("#letter-form-readiness").innerText(),/Datum/);

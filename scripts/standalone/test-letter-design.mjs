@@ -66,10 +66,10 @@ try {
     if (width===1280 && prefix) {
       for (const [format,button] of [["pdf","PDF herunterladen"],["docx","DOCX herunterladen"]]) {
         await page.locator("#editor-download").click();
-        await page.getByRole("radio",{name:format==="docx"?/DOCX/:/PDF/}).click();
+        await page.locator('[data-export-format="'+format+'"]').click();
         const [file]=await Promise.all([page.waitForEvent("download",{timeout:10000}).catch(async error=>{
           console.error(await page.getByRole("dialog").innerText());throw error;
-        }),page.getByRole("button",{name:button,exact:true}).click()]);
+        }),page.locator("#export-submit").click()]);
         await file.saveAs(`${prefix}-switched.${format}`);
         await page.getByRole("dialog",{name:"Dossier herunterladen"}).waitFor({state:"hidden"});
       }

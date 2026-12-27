@@ -43,6 +43,8 @@ jobs:
           node scripts/standalone/test-document-titles.mjs http://127.0.0.1:8000/
           node scripts/standalone/test-autozoom-responsive.mjs http://127.0.0.1:8000/
           node scripts/standalone/test-action-menu.mjs http://127.0.0.1:8000/ "$RUNNER_TEMP/cvcc-action-menu"
+          node scripts/standalone/test-letter-premium.mjs http://127.0.0.1:8000/ "$RUNNER_TEMP/cvcc-premium-letter"
+          node scripts/standalone/test-letter-rich-tools.mjs http://127.0.0.1:8000/ "$RUNNER_TEMP/cvcc-letter-rich"
           node scripts/standalone/test-cv-premium.mjs http://127.0.0.1:8000/ "$RUNNER_TEMP/cvcc-premium-cv"
           node scripts/standalone/test-cv-rubrics.mjs http://127.0.0.1:8000/ "$RUNNER_TEMP/cvcc-cv-rubrics"
           node scripts/standalone/test-free-element-direct-remove.mjs http://127.0.0.1:8000/ "$RUNNER_TEMP/cvcc-direct-remove"

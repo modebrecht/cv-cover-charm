@@ -2467,7 +2467,7 @@ function render() {
         fieldHost(path[0]).append(cell);
       } else fieldHost(path[0]).append(caption,field);
       if (isBody && hasNativePackage) {
-        const bodyLabel=combinedLetter?"Brieftext (inkl. Anrede und Gruss)":label;
+        const bodyLabel=combinedLetter?"Brieftext":label;
         caption.textContent=bodyLabel;
         const format=document.createElement("button");format.type="button";
         format.className="letter-format-start";format.textContent="Text formatieren";
