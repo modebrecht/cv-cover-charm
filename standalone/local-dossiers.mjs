@@ -1,3 +1,4 @@
+import {assertDeviceWritable,readDeviceGeneration,withDeviceWriteLock} from "./device-transfer-lock.mjs";
 import {updateDocumentHistory,historyDisplayEntries} from "./dossier-history.mjs";
 /* Browser-only dossier repository. The public v1 model is unchanged. Only
  * internal records omit embedded portraits; binary data lives in photos. */
@@ -67,7 +68,8 @@ export async function openDossierStore(storageKey) {
     opening.onblocked=()=>reject(new Error("Lokaler Speicher ist durch einen anderen Tab blockiert."));
   });
   db.onversionchange=()=>db.close();
-  const cache=new Map();
+  const cache=new Map(),generation=readDeviceGeneration(storageKey);
+  const write=fn=>(...args)=>withDeviceWriteLock(storageKey,generation,()=>fn(...args));
   let photoBlobSupport;
   // Some WebKit engines can clone Blobs in memory yet abort an IndexedDB
   // transaction when persisting one. Test the actual storage capability
@@ -129,6 +131,7 @@ export async function openDossierStore(storageKey) {
   }
   async function migrate(legacy) {
     const encoded=legacy?await encode(legacy):null;
+    assertDeviceWritable(storageKey,generation);
     const tx=db.transaction(["meta","photos","dossiers"],"readwrite"),done=finished(tx);
     try{
       const meta=tx.objectStore("meta");
@@ -168,6 +171,7 @@ export async function openDossierStore(storageKey) {
   }
   async function save(id,project,expectedRevision,{select=false,historyReason,recordHistory=true,requireHistoryPart,title}={}){
     const encoded=await encode(project);
+    assertDeviceWritable(storageKey,generation);
     const tx=db.transaction(["meta","photos","dossiers"],"readwrite"),done=finished(tx);
     try{
       const dossiers=tx.objectStore("dossiers");
@@ -196,6 +200,7 @@ export async function openDossierStore(storageKey) {
     if(!items.length)return [];
     const entries=[];
     for(const item of items)entries.push({id:newDossierId(),title:item.title?.trim().slice(0,150)??"",project:item.project,encoded:await encode(item.project)});
+    assertDeviceWritable(storageKey,generation);
     const tx=db.transaction(["dossiers","photos","meta"],"readwrite"),done=finished(tx);
     try{
       const photos=tx.objectStore("photos"),dossiers=tx.objectStore("dossiers");
@@ -212,6 +217,7 @@ export async function openDossierStore(storageKey) {
     const selected=await read(id);
     if(!selected)return null;
     if(validateEditor)parseProject(JSON.stringify(selected.project));
+    assertDeviceWritable(storageKey,generation);
     const tx=db.transaction(["dossiers","meta"],"readwrite"),done=finished(tx);
     const record=await request(tx.objectStore("dossiers").get(id));
     if(!record||record.revision!==selected.revision){
@@ -223,6 +229,7 @@ export async function openDossierStore(storageKey) {
     return selected;
   }
   async function changeApplicationStatus(id,code,label,expectedRevision){
+    assertDeviceWritable(storageKey,generation);
     const tx=db.transaction("dossiers","readwrite"),done=finished(tx),store=tx.objectStore("dossiers");
     try{
       const old=await request(store.get(id));
@@ -239,6 +246,7 @@ export async function openDossierStore(storageKey) {
     }catch(error){try{tx.abort();}catch{}await done.catch(()=>{});throw error;}
   }
   async function rename(id,title){
+    assertDeviceWritable(storageKey,generation);
     const tx=db.transaction("dossiers","readwrite"),done=finished(tx),store=tx.objectStore("dossiers");
     const old=await request(store.get(id));
     if(!old){await done;throw Error("Dieses Dossier wurde bereits gelöscht.");}
@@ -246,6 +254,7 @@ export async function openDossierStore(storageKey) {
     await done;
   }
   async function remove(id){
+    assertDeviceWritable(storageKey,generation);
     const tx=db.transaction(["dossiers","photos","meta"],"readwrite"),done=finished(tx);
     const meta=tx.objectStore("meta"),dossiers=tx.objectStore("dossiers");
     dossiers.delete(id);
@@ -262,5 +271,5 @@ export async function openDossierStore(storageKey) {
     return record?.history?.[part]?.find(entry=>entry.id===version)?.state??null;
   }
   const isMigrated=()=>request(db.transaction("meta","readonly").objectStore("meta").get("migrated"));
-  return {migrate,isMigrated,readActive,list,read,save,saveBatch,select,rename,changeApplicationStatus,remove,listHistory,readHistory,close:()=>db.close()};
+  return {migrate:write(migrate),isMigrated,readActive,list,read,save:write(save),saveBatch:write(saveBatch),select:write(select),rename:write(rename),changeApplicationStatus:write(changeApplicationStatus),remove:write(remove),listHistory,readHistory,close:()=>db.close()};
 }

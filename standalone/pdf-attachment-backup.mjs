@@ -1,6 +1,6 @@
 // Portable, browser-only backups of original PDF bytes. No dossier JSON or
 // personal data other than the explicitly chosen PDF collection is included.
-import {crc32,writeZipEntries} from "./zip.mjs";
+import {crc32,writeZipEntries,isDeviceBackupZip} from "./zip.mjs";
 const MAX_BYTES=200*1024*1024,MAX_FILES=200;
 export const safePdfName=value=>{
   let stem=String(value??"Beilage").replace(/\.pdf$/i,"").replace(/[\\/:*?"<>|\u0000-\u001f\u007f]/g," ").trim().replace(/[. ]+$/g,"");
@@ -41,8 +41,11 @@ async function decompress(packed,size){
   return bytes;
 }
 export async function readAttachmentBackup(file){
+  if(isDeviceBackupZip(await file.slice(0,160).arrayBuffer()))throw Error("Das ist eine vollständige Gerätesicherung. Öffne sie unter «Gerätewechsel».");
   if(file.size>MAX_BYTES+1024*1024)throw oversized();
-  const buffer=await file.arrayBuffer(),bytes=new Uint8Array(buffer),v=new DataView(buffer),decoder=new TextDecoder("utf-8",{fatal:true});
+  const buffer=await file.arrayBuffer();
+  if(isDeviceBackupZip(buffer))throw Error("Das ist eine vollständige Gerätesicherung. Öffne sie unter «Gerätewechsel».");
+  const bytes=new Uint8Array(buffer),v=new DataView(buffer),decoder=new TextDecoder("utf-8",{fatal:true});
   const u16=p=>{if(p<0||p+2>bytes.length)throw invalid();return v.getUint16(p,true);};
   const u32=p=>{if(p<0||p+4>bytes.length)throw invalid();return v.getUint32(p,true);};
   let end=-1;

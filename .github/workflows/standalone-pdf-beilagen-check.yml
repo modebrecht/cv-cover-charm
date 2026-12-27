@@ -65,6 +65,16 @@ jobs:
           node scripts/standalone/test-attachment-ticket.mjs http://127.0.0.1:8000/ "$RUNNER_TEMP/cvcc-ticket-proof"
           node scripts/standalone/test-attachment-direct-order.mjs http://127.0.0.1:8000/ "$RUNNER_TEMP/cvcc-direct-order-proof"
           node scripts/standalone/test-pdf-attachment-rename.mjs http://127.0.0.1:8000/ "$RUNNER_TEMP/cvcc-rename-proof"
+          node scripts/standalone/test-tablet-print-menu.mjs http://127.0.0.1:8000/ "$RUNNER_TEMP/cvcc-tablet-print"
+          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+          node scripts/standalone/test-pdf-organizer.mjs http://127.0.0.1:8000/ "$RUNNER_TEMP/cvcc-pdf-organizer-proof"
+          mkdir -p "$RUNNER_TEMP/cvcc-transfer-host"
+          ln -s "$RUNNER_TEMP/cvcc-pdf-beilagen" "$RUNNER_TEMP/cvcc-transfer-host/source"
+          ln -s "$RUNNER_TEMP/cvcc-pdf-beilagen" "$RUNNER_TEMP/cvcc-transfer-host/target"
+          python -m http.server 8001 --bind 127.0.0.1 --directory "$RUNNER_TEMP/cvcc-transfer-host" &
+          sleep 2
+          node scripts/standalone/test-device-backup.mjs http://127.0.0.1:8001/source/ http://127.0.0.1:8001/target/ "$RUNNER_TEMP/cvcc-device-backup-proof"
+          node scripts/standalone/test-static-host-migration.mjs http://127.0.0.1:8001/source/ http://127.0.0.1:8001/target/ "$RUNNER_TEMP/cvcc-static-host-proof"
       - uses: actions/upload-artifact@v4
         with:
           name: standalone-pdf-beilagen

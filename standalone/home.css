@@ -642,3 +642,19 @@ dialog .pdf-preview-action-row button:disabled {
  #export-dialog .export-formats button > span {min-width:0;max-width:100%;width:100%;overflow-wrap:anywhere}
  #export-dialog .export-formats button svg {width:2rem;height:2.2rem}
 }
+
+
+/* The separate local backup tool is less prominent than dossier editing. */
+.device-backup-body > div,.device-backup-body #device-backup-preview {display:grid;gap:.75rem;min-width:0}
+.device-backup-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.device-backup-actions button:only-child {grid-column:1/-1}
+.device-backup-small {color:var(--home-muted-fg);font-size:.8rem!important}
+.device-backup-summary {display:grid;gap:.3rem;padding:.75rem;border:1px solid var(--color-border);border-radius:.5rem;background:var(--color-muted)}
+.device-backup-summary strong {font-size:.875rem;overflow-wrap:anywhere}
+.device-backup-summary p {font-size:.8rem;color:var(--home-muted-fg)}
+#device-backup-confirm-panel {padding:.75rem;border:1px solid var(--color-border);border-radius:.5rem;display:grid;gap:.75rem}
+#device-backup-status {padding:.65rem .75rem;border:1px solid var(--color-border);border-radius:.5rem;background:var(--color-muted)}
+#device-backup-status[data-error] {color:#b32626;background:color-mix(in srgb,#e63b3b 9%,var(--color-background))}
+:root[data-home-theme="dark"] #device-backup-status[data-error] {color:#ffb2b2}
+#device-backup-dialog button:disabled {opacity:.6;cursor:not-allowed}
+.device-backup-actions:has(#device-backup-replace[hidden]) #device-backup-merge {grid-column:1/-1}

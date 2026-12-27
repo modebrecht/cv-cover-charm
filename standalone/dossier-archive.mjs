@@ -1,6 +1,6 @@
 /* Portable ZIP of ordinary v1 JSON files. No filesystem writes, no network.
  * Central-directory offsets are checked before decompression. */
-import {crc32,writeZipEntries} from "./zip.mjs";
+import {crc32,writeZipEntries,isDeviceBackupZip} from "./zip.mjs";
 import {portableFileStem} from "./download-names.mjs";
 import {parseProject,serializeProject} from "./project.mjs";
 export const MAX_DOSSIERS=100;
@@ -11,6 +11,7 @@ const decoder=new TextDecoder("utf-8",{fatal:true}),encoder=new TextEncoder();
 const cleanName=value=>{const stem=portableFileStem(value,"Dossier",220);return stem.startsWith(".")?"_"+stem:stem;};
 function fail(){throw new Error("Das ZIP ist beschädigt oder verwendet ein nicht unterstütztes Format.");}
 async function unzipJson(buffer,budget=MAX_TOTAL) {
+  if(isDeviceBackupZip(buffer))throw Error("Das ist eine vollständige Gerätesicherung. Öffne sie unter «Gerätewechsel».");
   const bytes=new Uint8Array(buffer),v=new DataView(buffer);
   const u16=p=>{if(p<0||p+2>v.byteLength)fail();return v.getUint16(p,true)};
   const u32=p=>{if(p<0||p+4>v.byteLength)fail();return v.getUint32(p,true)};
@@ -64,6 +65,7 @@ async function unzipJson(buffer,budget=MAX_TOTAL) {
 }
 export async function importDossierFiles(files) {
   if(!files.length)return [];
+  for(const file of files)if(/\.zip$/i.test(file.name)&&isDeviceBackupZip(await file.slice(0,160).arrayBuffer()))throw Error("Das ist eine vollständige Gerätesicherung. Öffne sie unter «Gerätewechsel».");
   if(files.length>MAX_DOSSIERS||files.reduce((n,f)=>n+f.size,0)>MAX_TOTAL+1024*1024)throw new Error("Maximal 100 Dossiers bzw. 100 MB pro Import.");
   const items=[];let used=0;
   for(const file of files){

@@ -1,3 +1,4 @@
+import {assertDeviceWritable,readDeviceGeneration} from "./device-transfer-lock.mjs";
 import {openPdfAttachmentLibrary,createTemporaryPdfAttachmentLibrary} from "./pdf-attachment-library.mjs";
 import {isAttachmentExcluded,reviseOneAttachmentExclusion,reviseAttachmentExclusions,portableAttachmentExclusions,readPortableAttachmentExclusions} from "./attachment-selection.mjs";
 import {fingerprintPdf} from "./attachment-fingerprint.mjs";
@@ -8,6 +9,7 @@ import {safePdfName} from "./pdf-attachment-backup.mjs";
 // New dossiers and newly-added files are selected by default. Explicit
 // exclusions stay with the relevant dossier, not the global collection.
 export function connectPdfAttachments(root,onChange,storageKey,saveDownload){
+  const deviceGeneration=readDeviceGeneration(storageKey);
   const input=root.querySelector("#pdf-attachments-input");
   const add=root.querySelector("#pdf-attachments-add"),backup=root.querySelector("#pdf-attachments-backup"),selectAll=root.querySelector("#pdf-attachments-select-all");
   const list=root.querySelector("#pdf-attachments-list");
@@ -39,6 +41,7 @@ export function connectPdfAttachments(root,onChange,storageKey,saveDownload){
   const storageSelectionKey=id=>id?storageKey+":attachment-exclusions:"+id:null;
   function writeExclusions(key,excluded){
     if(!key)return;
+    try{assertDeviceWritable(storageKey,deviceGeneration);}catch(error){errors.push(error.message);return;}
     sessionExclusions.set(key,excluded);
     try{localStorage.setItem(key,JSON.stringify(excluded));failedSelectionWrites.delete(key);}catch{failedSelectionWrites.add(key);}
   }
@@ -66,7 +69,7 @@ export function connectPdfAttachments(root,onChange,storageKey,saveDownload){
     }
     return new Map([...values].map(([id,excluded])=>[id,portableAttachmentExclusions(excluded,rows)]));
   }
-  function forgetSelection(id){const key=storageSelectionKey(id);if(!key)return;try{localStorage.removeItem(key);}catch{}sessionExclusions.delete(key);failedSelectionWrites.delete(key);}
+  function forgetSelection(id){const key=storageSelectionKey(id);if(!key)return;try{assertDeviceWritable(storageKey,deviceGeneration);localStorage.removeItem(key);}catch{}sessionExclusions.delete(key);failedSelectionWrites.delete(key);}
   function refreshSelected(){
     const excluded=exclusionsFor(selectionKey);
     selected=new Set(attachments.filter(a=>!isAttachmentExcluded(a,excluded)).map(a=>a.id));
@@ -106,6 +109,7 @@ export function connectPdfAttachments(root,onChange,storageKey,saveDownload){
     return rows;
   }
   async function getLibrary(){
+    assertDeviceWritable(storageKey,deviceGeneration);
     if(!libraryPromise)libraryPromise=openPdfAttachmentLibrary(storageKey).catch(()=>{temporary=true;return createTemporaryPdfAttachmentLibrary();});
     library=await libraryPromise;return library;
   }
@@ -481,5 +485,9 @@ export function connectPdfAttachments(root,onChange,storageKey,saveDownload){
     }
     return module.appendPdfAttachments(blob,files);
   }
-  return {state,begin,reset,sync,selection,verifySelection,append,copySelection,forgetSelection,restoreSelection,ensureSelection,exportSelections};
+  async function assertDeviceTransferReady(){
+    await getLibrary();
+    if(temporary||failedSelectionWrites.size)throw Error("Ein Teil deiner Beilagen oder ihrer Auswahl ist nur vorübergehend in diesem Tab gespeichert. Sichere die Beilagen einzeln, bevor du den Browser wechselst.");
+  }
+  return {assertDeviceTransferReady,state,begin,reset,sync,selection,verifySelection,append,copySelection,forgetSelection,restoreSelection,ensureSelection,exportSelections};
 }

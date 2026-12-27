@@ -16,15 +16,24 @@ try {
  await p.waitForFunction(()=>!document.querySelector("#browser-pdf").disabled &&
    [...document.querySelectorAll('#preview [data-document="cv"]')].every(x=>x.dataset.cvPagination==="ready"));
  await p.locator('[data-open-part="cv"]').click();
- await p.locator("#editor-menu").click();
- const menu=p.locator("#standalone-actions");await menu.waitFor();
+ // The print fallback now lives in the download dialog, not the editor menu.
+ await p.locator("#editor-download").click();
+ const modal=p.locator("#export-dialog");await modal.waitFor();
+ await modal.locator("#export-all").click();
+ const check=modal.locator(".export-check");
+ if(!await check.evaluate(e=>e.open))await check.locator("summary").click();
+ await p.waitForFunction(()=>!document.querySelector("#export-print").disabled);
  await p.evaluate(()=>window.print=()=>document.body.dataset.printCalled="true");
- await menu.getByRole("button",{name:"Drucken"}).click();
+ await modal.locator("#export-print").click();
  await p.waitForFunction(()=>document.body.dataset.printCalled==="true");
- await menu.waitFor({state:"hidden"});
+ await modal.waitFor({state:"hidden"});
  await p.pdf({path:prefix+"-print.pdf",printBackground:true,preferCSSPageSize:true});
+ await p.locator("#editor-download").click();
+ await modal.locator("#export-all").click();
+ await modal.locator('[data-export-format="pdf"]').click();
+ await p.waitForFunction(()=>!document.querySelector("#export-submit").disabled);
  const dl=p.waitForEvent("download",{timeout:90000});
- await p.locator("#browser-pdf").evaluate(e=>e.click());await (await dl).saveAs(prefix+"-direct.pdf");
+ await modal.locator("#export-submit").click();await (await dl).saveAs(prefix+"-direct.pdf");
  assert.deepEqual(errors,[]);assert.deepEqual(outside,[]);
- console.log("PASS tablet action menu print button, actual Chromium Print-to-PDF and direct PDF.");
+ console.log("PASS tablet download dialog print fallback, actual Chromium Print-to-PDF and direct PDF.");
 }finally{await browser.close()}

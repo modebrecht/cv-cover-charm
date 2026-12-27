@@ -83,3 +83,35 @@ export async function appendPdfAttachments(dossierBlob,attachments){
   try{const bytes=await result.save();return new Blob([bytes],{type:"application/pdf"});}
   catch{throw Error("Das PDF mit Beilagen konnte nicht gespeichert werden. Versuche den Download nochmals.");}
 }
+
+// Organizer: read only the referenced source files, flatten their visual form
+// appearances once, copy each source's selected pages, then assemble the copy
+// in the exact user-specified order. Text streams and page boxes are preserved.
+export async function assemblePdfPages(plan){
+  if(!plan.length)throw Error("Wähle mindestens eine Seite für dein PDF aus.");
+  const groups=new Map();
+  plan.forEach(({file,index},position)=>{
+    if(!file?.id||!Number.isInteger(index)||index<0)throw Error("Eine Seite konnte nicht zugeordnet werden.");
+    if(!groups.has(file.id))groups.set(file.id,{file,entries:[]});
+    groups.get(file.id).entries.push({index,position});
+  });
+  const result=await PDFDocument.create(),copied=new Array(plan.length);
+  for(const {file,entries} of groups.values()){
+    const source=await readPdf(file.bytes,file.name);
+    try{
+      const acro=source.catalog.lookupMaybe(PDFName.of("AcroForm"),PDFDict);
+      if(acro?.has(PDFName.of("XFA")))throw Error("Dynamic form");
+      prepareForm(source,acro);
+      if(entries.some(({index})=>index>=source.getPageCount()))throw Error("Invalid page");
+      const pages=await result.copyPages(source,entries.map(({index})=>index));
+      entries.forEach(({position},i)=>{copied[position]=pages[i];});
+    }catch{
+      throw Error("«"+file.name+"» konnte nicht übernommen werden. Speichere die Datei zuerst als normales PDF und füge sie erneut hinzu.");
+    }
+  }
+  try{
+    for(const page of copied)result.addPage(page);
+    if(result.getPageCount()!==plan.length)throw Error("Page count changed");
+    return new Blob([await result.save()],{type:"application/pdf"});
+  }catch{throw Error("Das PDF konnte nicht gespeichert werden. Versuche es nochmals.");}
+}

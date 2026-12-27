@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="./app.css">
 <link rel="stylesheet" href="./home.css">
 <link rel="stylesheet" href="./editor.css">
+<link rel="stylesheet" href="./pdf-organizer.css">
 <link rel="stylesheet" href="./editor-panel-intro.css">
 <link rel="stylesheet" href="./home-sheet-stack.css">
 <title>CV Cover Charm Standalone</title>
@@ -52,6 +53,10 @@
     <button type="button" data-open-part="cv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><circle cx="12" cy="9" r="2"/><path d="M8 17a4 4 0 0 1 8 0"/></svg>Lebenslauf</button>
     <button type="button" data-open-part="letter" aria-label="Motivationsschreiben"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-8.97 5.7a2 2 0 0 1-2.06 0L2 6"/></svg><span class="home-letter-label">Motivations&shy;schreiben</span></button>
   </nav>
+  <div class="home-pdf-tools" role="group" aria-label="Weitere Werkzeuge">
+    <button type="button" id="home-pdf-organizer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="13" height="17" rx="2"/><path d="M8 8h4m-4 4h4m-4 4h4m7-9h2v14a1 1 0 0 1-1 1H8"/></svg><span>PDF zusammenstellen</span></button>
+    <button type="button" id="home-device-backup" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="13" height="9" rx="1.5"/><path d="M8 15h3m-1.5-3v3M15 10h5a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-3m2 2h3M4 20h7m-2-2 2 2-2 2"/></svg><span>Gerätewechsel</span></button>
+  </div>
   <div class="home-readiness"><p id="home-letter-missing" hidden role="status"></p><p id="home-dossier-readiness" class="home-dossier-readiness" hidden role="status"></p></div>
   <div id="status-notice" hidden><p id="status" role="status"></p><button type="button" id="status-dismiss" aria-label="Meldung schliessen" title="Meldung schliessen"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg></button></div>
 </div>
@@ -242,8 +247,74 @@
   <div class="dossier-dialog-body"><p id="delete-dossier-description"></p></div>
   <footer class="dossier-dialog-actions"><button type="button" id="delete-dossier-cancel" autofocus>Abbrechen</button><button type="button" id="delete-dossier-confirm" data-danger>Löschen</button></footer>
 </dialog>
+<dialog id="device-backup-dialog" class="dossier-confirm-dialog" aria-labelledby="device-backup-title">
+  <header><h2 id="device-backup-title">Gerätewechsel</h2><button type="button" id="device-backup-close" class="dossier-close" aria-label="Gerätewechsel schliessen" title="Schliessen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button></header>
+  <div class="dossier-dialog-body device-backup-body">
+    <div id="device-backup-actions">
+      <p>Übertrage alle Dossiers, Fotos, Beilagen, den Verlauf und deine Einstellungen mit einer einzigen Datei auf ein anderes Gerät.</p>
+      <div class="device-backup-actions">
+        <button type="button" data-primary id="device-backup-save">Alles sichern</button>
+        <button type="button" id="device-backup-open">Sicherung öffnen</button>
+      </div>
+      <p class="device-backup-small">Deine Daten bleiben im Browser. Bewahre die Sicherungsdatei mit deinen persönlichen Angaben sicher auf.</p>
+    </div>
+    <input type="file" id="device-backup-input" accept=".zip,application/zip" hidden>
+    <div id="device-backup-preview" hidden>
+      <div class="device-backup-summary">
+        <strong id="device-backup-name"></strong>
+        <p id="device-backup-details"></p>
+      </div>
+      <p id="device-backup-advice"></p>
+      <div class="device-backup-actions">
+        <button type="button" data-primary id="device-backup-merge">Zusammenführen</button>
+        <button type="button" id="device-backup-replace">Alles ersetzen</button>
+      </div>
+      <button type="button" id="device-backup-protect">Bisherige Daten sichern</button>
+      <button type="button" id="device-backup-other">Andere Datei wählen</button>
+      <div id="device-backup-confirm-panel" hidden>
+        <p><strong>Alle bisherigen Daten in dieser App ersetzen?</strong> Dossiers, Beilagen und Einstellungen, die nicht in der Sicherung enthalten sind, werden entfernt. Nutze zuvor «Bisherige Daten sichern».</p>
+        <div class="device-backup-actions"><button type="button" id="device-backup-replace-cancel">Abbrechen</button><button type="button" data-danger id="device-backup-replace-confirm">Daten ersetzen</button></div>
+      </div>
+    </div>
+    <p id="device-backup-status" role="status" aria-live="polite" hidden></p>
+  </div>
+</dialog>
 <dialog id="import-error-dialog" class="dossier-confirm-dialog" aria-labelledby="import-error-title">
   <header><h2 id="import-error-title">Dossier kann nicht geöffnet werden</h2><button type="button" class="dossier-close" id="import-error-x" aria-label="Fehlermeldung schliessen" title="Schliessen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button></header>
   <div class="dossier-dialog-body"><p id="import-error-detail" role="alert"></p><p>Wähle eine Datei, die du zuvor mit dieser App gesichert hast.</p></div>
   <footer class="dossier-dialog-actions"><button type="button" id="import-error-close" autofocus>OK</button><button type="button" id="import-error-retry" data-primary>Andere Datei wählen</button></footer>
-</dialog><script type="module" src="./app.mjs"></script></body></html>
+</dialog>
+<dialog id="pdf-organizer-dialog" aria-labelledby="pdf-organizer-title">
+  <div class="po-shell">
+    <header class="po-header"><div><h2 id="pdf-organizer-title">PDF zusammenstellen</h2><p>PDFs verbinden, Seiten sortieren und entfernen.</p></div><button type="button" class="po-close" id="po-close" aria-label="PDF zusammenstellen schliessen" title="Schliessen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+    <div id="po-scroll" class="po-content">
+      <p id="po-status" role="status" aria-live="polite"></p>
+      <div id="po-errors" role="alert" hidden></div>
+      <section class="po-files-panel" aria-labelledby="po-files-heading">
+        <div class="po-section-heading"><h3 id="po-files-heading">Dateien <span id="po-file-count"></span></h3><button type="button" id="po-add">+ PDFs hinzufügen</button></div>
+        <input type="file" id="po-input" accept=".pdf,application/pdf" multiple hidden>
+        <div id="po-drop" class="po-drop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 17V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg><span>PDFs hier ablegen oder auswählen</span></div>
+        <ol id="po-files" aria-label="Quelldateien"></ol>
+        <p class="po-help" id="po-file-help" hidden>Dateien verschieben bündelt ihre übrigen Seiten. Einzelne Seiten unten frei sortieren.</p>
+      </section>
+      <section class="po-pages-panel" aria-labelledby="po-pages-heading">
+        <div class="po-section-heading"><h3 id="po-pages-heading">Seitenreihenfolge <span id="po-page-count"></span></h3><span id="po-selected-count" aria-live="polite"></span></div>
+        <div class="po-actions" id="po-selection-actions" hidden><button type="button" id="po-select-all">Alle auswählen</button><button type="button" id="po-remove-selected" aria-label="Ausgewählte Seiten entfernen" data-danger>Entfernen</button><button type="button" id="po-undo">Rückgängig</button></div>
+        <p class="po-empty" id="po-empty">Hier erscheinen die Seiten deiner PDFs.</p>
+        <ol id="po-pages" aria-label="Seiten im fertigen PDF"></ol>
+      </section>
+    </div>
+    <footer class="po-footer">
+      <div class="po-result-name"><label for="po-filename">Dateiname</label><div><input id="po-filename" type="text" maxlength="150" value="Zusammengestelltes PDF"><span>.pdf</span></div></div>
+      <div class="po-download-actions"><button type="button" id="po-preview">Vorschau</button><button type="button" id="po-download" data-primary>PDF herunterladen</button></div>
+      <p class="po-help">Alles bleibt auf diesem Gerät. Arbeitsstand bis zum Neuladen.</p>
+    </footer>
+  </div>
+</dialog>
+<dialog id="po-preview-dialog" aria-labelledby="po-preview-title">
+  <div class="po-shell"><header class="po-header"><h2 id="po-preview-title">Vorschau des fertigen PDFs</h2><button type="button" class="po-close" id="po-preview-close" aria-label="PDF-Vorschau schliessen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+    <div id="po-preview-stage"><p id="po-preview-status" role="status"></p><canvas hidden role="img" aria-label="Seite des fertigen PDFs"></canvas></div>
+    <footer class="po-preview-footer"><button type="button" id="po-preview-prev" aria-label="Vorherige Seite">‹</button><span id="po-preview-counter"></span><button type="button" id="po-preview-next" aria-label="Nächste Seite">›</button><button type="button" id="po-preview-download" data-primary>PDF herunterladen</button></footer>
+  </div>
+</dialog>
+<script type="module" src="./app.mjs"></script><script type="module" src="./pdf-organizer.mjs"></script></body></html>

@@ -1,3 +1,4 @@
+import {assertDeviceWritable,readDeviceGeneration} from "./device-transfer-lock.mjs";
 import {cloneSheet} from "./home-stack.mjs";
 import {clampShapeAxis,shapeSizeBounds} from "./free-element-geometry.mjs";
 
@@ -406,12 +407,12 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
   // Same bounds, persistence key, reset and keyboard increments as Main.
   // A desktop resize never modifies the project, page or form scroll.
   const panel=workArea.querySelector("#editor-panel"),resizeHandle=panel.querySelector("[data-editor-panel-resize-handle]");
-  const WIDTH_KEY="bewerbungsdossier:editor-panel-width",MIN_PANEL=220,MAX_PANEL=1100,PREVIEW_MIN=220;
+  const DEVICE_KEY="cvcc-standalone:v1:"+new URL("./",location.href).pathname,WIDTH_KEY=DEVICE_KEY+":editor-panel-width",LEGACY_WIDTH_KEY="bewerbungsdossier:editor-panel-width",DEVICE_GENERATION=readDeviceGeneration(DEVICE_KEY),MIN_PANEL=220,MAX_PANEL=1100,PREVIEW_MIN=220;
   const maxWidth=()=>Math.max(MIN_PANEL,Math.min(MAX_PANEL,window.innerWidth-PREVIEW_MIN));
   const clampWidth=n=>Math.round(Math.min(maxWidth(),Math.max(MIN_PANEL,n)));
   let customWidth=null,resizeDrag=null;
-  try{const value=Number(localStorage.getItem(WIDTH_KEY));if(Number.isFinite(value)&&value>=MIN_PANEL)customWidth=Math.min(MAX_PANEL,value);}catch{}
-  const writeWidth=()=>{try{if(customWidth===null)localStorage.removeItem(WIDTH_KEY);else localStorage.setItem(WIDTH_KEY,String(customWidth));}catch{}};
+  try{const value=Number(localStorage.getItem(WIDTH_KEY)??localStorage.getItem(LEGACY_WIDTH_KEY));if(Number.isFinite(value)&&value>=MIN_PANEL)customWidth=Math.min(MAX_PANEL,value);}catch{}
+  const writeWidth=()=>{try{assertDeviceWritable(DEVICE_KEY,DEVICE_GENERATION);if(customWidth===null)localStorage.setItem(WIDTH_KEY,"");else localStorage.setItem(WIDTH_KEY,String(customWidth));}catch{}};
   function syncPanelWidth(){
     if(customWidth!==null&&!mobile.matches)panel.style.setProperty("--editor-panel-width",clampWidth(customWidth)+"px");
     else panel.style.removeProperty("--editor-panel-width");

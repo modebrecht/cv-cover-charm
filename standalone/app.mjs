@@ -1,3 +1,4 @@
+import {assertDeviceWritable,readDeviceGeneration,transferMarkerKey,transferGenerationKey} from "./device-transfer-lock.mjs";
 import {withPortableAttachmentExclusions,readPortableAttachmentExclusions,portableAttachmentExclusions} from "./attachment-selection.mjs";
 import {dossierDownloadName,portableFileStem} from "./download-names.mjs";
 import {exportFailureMessage} from "./export-messages.mjs";
@@ -24,6 +25,7 @@ import {renderDocuments} from "./document-view.mjs";
 import {CV_LISTS,coverAttachments,createBlankModernProject,editCoverDetails,editCvList,parseProject,parseStoredProject,setText,serializeProject,APPLICATION_STATUS_OPTIONS,APPLICATION_STATUS_LABEL_LIMIT,resetApplicationStatus,readDossierTitle,withDossierTitle} from "./project.mjs";
 
 const storageKey = "cvcc-standalone:v1:" + new URL("./", location.href).pathname;
+const deviceGeneration=readDeviceGeneration(storageKey);
 const input = document.querySelector("#load");
 document.querySelector("#home-open").addEventListener("click",()=>input.click());
 const homeDownload = document.querySelector("#home-download");
@@ -56,7 +58,7 @@ catch { applyHomeTheme("light"); }
 theme.addEventListener("click",()=>{
   const next=theme.dataset.nextTheme;
   applyHomeTheme(next);
-  try { localStorage.setItem(themeStorageKey,next); } catch {}
+  try { assertDeviceWritable(storageKey,deviceGeneration);localStorage.setItem(themeStorageKey,next); } catch {}
 });
 document.querySelector("#editor-theme-menu").addEventListener("click",()=>theme.click());
 const documents = document.querySelector("#documents");
@@ -472,7 +474,7 @@ function saveLocal(next, message, historyOptions={}) {
   if(!dossierStore) {
     try {
       if(!legacyMode)throw new Error("Speicher nicht verfügbar");
-      localStorage.setItem(storageKey,serializeProject(next));
+      assertDeviceWritable(storageKey,deviceGeneration);localStorage.setItem(storageKey,serializeProject(next));
       unsaved=false;setSaveState("saved");announce(message);
     } catch {unsaved=true;setSaveState("error");announce("Browser-Speicher nicht verfügbar oder voll. Sichere deinen Zwischenstand.");}
     return;
@@ -581,7 +583,7 @@ function renderCvList(key, label, fields, refreshRubrics) {
     options.replaceChildren();
     if(key==="erfahrung"){
       const auto=check("Automatisch nach Datum sortieren",experienceAutoSort,v=>{
-        experienceAutoSort=v;try{localStorage.setItem(experienceSortKey,String(v));}catch{}
+        experienceAutoSort=v;try{assertDeviceWritable(storageKey,deviceGeneration);localStorage.setItem(experienceSortKey,String(v));}catch{}
         const hint=auto.querySelector("small");hint.textContent=v?" (neueste zuerst)":" (manuell per Drag & Drop)";
         sortExperience();draw();
       });
@@ -3511,7 +3513,20 @@ const editorView=connectEditorView({preview,workArea,theme,onPart:openPart,
     const tools=document.querySelector("#"+scope+"-element-tools");if(!tools)return;tools.parentElement.open=true;tools.refresh?.();const inspector=tools.querySelector(".free-inspector-heading");(inspector??tools).scrollIntoView({block:"start",inline:"nearest"});inspector?.querySelector("button")?.focus({preventScroll:true});
   },onFreeElementRemove:(scope,id)=>{void editFreeElement(scope,{type:"remove",id});},onFreeElementGeometry:(scope,id,style)=>{void editFreeElement(scope,{type:"patch",id,style});},onFreeElementDraw:(scope,points,page)=>{void editFreeElement(scope,{type:"add",kind:"path",points,page});}});
 connectHomeStack(document.querySelector("[data-dossier-sheet-stack]"),preview,openPart);
+// Run recovery before exposing any potentially interrupted restore state.
 ready=(async()=>{
+  try{
+    if(localStorage.getItem(transferMarkerKey(storageKey))){
+      await (await import("./device-backup.mjs")).recoverDeviceRestore(storageKey);
+      if(readDeviceGeneration(storageKey)!==deviceGeneration){location.reload();return;}
+    }
+  }catch(error){
+    // Access to localStorage itself can be disabled while IndexedDB works.
+    if(error.name!=="SecurityError"){
+      showRecovery(error.message+" Öffne die App danach erneut.");
+      setSaveState("unavailable");render();return;
+    }
+  }
   let legacy=null,legacyError=null,legacyRaw=null,hasMigrated=false;
   try{
     hasMigrated=localStorage.getItem(storageKey+":indexeddb")==="1";
@@ -3580,6 +3595,34 @@ ready=(async()=>{
   }
   render();
 })();
-ready.then(()=>{const initial=editorView.matchHash();if(initial&&recoveryPanel.hidden)openPart(initial);});
+ready.then(()=>{
+  const initial=editorView.matchHash();if(initial&&recoveryPanel.hidden)openPart(initial);
+  const trigger=document.querySelector("#home-device-backup");
+  trigger.disabled=!dossierStore||!recoveryPanel.hidden;
+  try{const notice=sessionStorage.getItem(storageKey+":device-restore-notice");
+    if(notice){sessionStorage.removeItem(storageKey+":device-restore-notice");announce(notice);}
+  }catch{}
+});
+let deviceBackupView;
+document.querySelector("#home-device-backup").addEventListener("click",async event=>{
+  const trigger=event.currentTarget;
+  try{
+    await ready;await flushDossier();
+    if(!dossierStore)throw Error("Der Browserspeicher ist nicht verfügbar. Sichere dein aktuelles Dossier einzeln.");
+    if(!deviceBackupView){
+      const {connectDeviceBackup}=await import("./device-backup-view.mjs");
+      deviceBackupView=connectDeviceBackup(document.querySelector("#device-backup-dialog"),{storageKey,flush:flushDossier,
+        checkStorage:()=>pdfAttachments.assertDeviceTransferReady(),saveDownload,onRestored:message=>{
+          try{sessionStorage.setItem(storageKey+":device-restore-notice",message);}catch{}
+          location.reload();
+        }});
+    }
+    deviceBackupView.open(trigger);
+  }catch(error){announce(error.message);}
+});
+window.addEventListener("storage",event=>{
+  if(event.key===transferMarkerKey(storageKey)&&event.newValue)announce("In einem anderen Tab werden Browserdaten wiederhergestellt. Öffne die App danach neu.");
+  if(event.key===transferGenerationKey(storageKey)&&event.newValue!==deviceGeneration)announce("Die Browserdaten wurden in einem anderen Tab wiederhergestellt. Öffne die App neu.");
+});
 
 mountFieldTypography({getProject:()=>project,save:saveLocal,refresh:refreshPreview,root:documents});

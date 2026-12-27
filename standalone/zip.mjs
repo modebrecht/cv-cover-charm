@@ -85,3 +85,18 @@ export function writeZipEntries(entries            ) {
   writeU32(end, 16, localOffset);
   return concat([...localParts, directory, end]);
 }
+
+// Complete browser backups start with a stored manifest. This lightweight
+// detection helps the existing single-purpose import dialogs route users
+// correctly without parsing or mutating unrelated archive contents.
+export function isDeviceBackupZip(buffer){
+  try{
+    const bytes=buffer instanceof Uint8Array?buffer:new Uint8Array(buffer),view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+    if(bytes.length<30||view.getUint32(0,true)!==0x04034b50||view.getUint16(8,true)!==0)return false;
+    const nameLen=view.getUint16(26,true),extraLen=view.getUint16(28,true),size=view.getUint32(18,true),start=30+nameLen+extraLen;
+    if(start>bytes.length||nameLen!==13||new TextDecoder().decode(bytes.subarray(30,30+nameLen))!=="manifest.json")return false;
+    // Check only a short prefix; the other import tools can now direct even
+    // very large complete backups to the right screen without loading them.
+    return new TextDecoder().decode(bytes.subarray(start,Math.min(start+size,start+80))).startsWith('{"kind":"cvcc-browser-backup",');
+  }catch{return false;}
+}
