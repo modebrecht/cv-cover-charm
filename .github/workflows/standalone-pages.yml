@@ -46,7 +46,7 @@ jobs:
       - name: Checkout verified Standalone Dev revision
         uses: actions/checkout@v4
         with:
-          ref: 360108977202ae7d63e003e346ffb4e38d132dc2
+          ref: 5f1b891b2077a8551b1dff24f32b7f29bc1f5ba3
           path: preview-source
           persist-credentials: false
       - name: Build and test Standalone Dev
@@ -74,6 +74,9 @@ jobs:
           node scripts/standalone/test-document-titles.mjs http://127.0.0.1:8000/standalone-dev/
           node scripts/standalone/test-autozoom-responsive.mjs http://127.0.0.1:8000/standalone-dev/
           node scripts/standalone/test-action-menu.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-action-menu"
+          node scripts/standalone/test-cv-premium.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-cv"
+          node scripts/standalone/test-cv-rubrics.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-cv-rubrics"
+          node scripts/standalone/test-free-element-direct-remove.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-direct-remove"
           node scripts/standalone/test-cover-inspector-premium.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-cover-inspector"
           node scripts/standalone/test-free-shape-overhang.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-shape-overhang"
           node scripts/standalone/test-cover-text-image.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-cover-text-image"
