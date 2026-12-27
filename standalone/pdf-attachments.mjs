@@ -201,14 +201,17 @@ export function connectPdfAttachments(root,onChange,storageKey,saveDownload){
       const name=document.createElement("strong"),extension=a.name.match(/\.pdf$/i);if(extension)name.append(a.name.slice(0,-extension[0].length),document.createElement("wbr"),extension[0]);else name.textContent=a.name;
       const count=document.createElement("small");count.textContent=pageLabel(a.pages)+(managing?" · "+sizeLabel(a.size):"");info.append(name,count);
       if(a.signed){const warning=document.createElement("small");warning.textContent="Digitale Signatur: Original behalten, die Signatur bleibt in der zusammengefügten Datei nicht gültig.";info.append(warning);}
-      if(managing){const order=document.createElement("span");order.className="pdf-attachment-order";order.textContent=String(index+1);order.setAttribute("aria-hidden","true");detail.append(order);}
-      else detail.append(check);
-      detail.append(info);li.append(detail);
+      let content=li;
+      if(managing){
+        const order=document.createElement("span");order.className="pdf-attachment-order";order.textContent=String(index+1);order.setAttribute("aria-hidden","true");
+        content=document.createElement("div");content.className="pdf-attachment-ticket-content";li.append(order,content);
+      }else detail.append(check);
+      detail.append(info);content.append(detail);
       const view=button("V",a.name+" ansehen",()=>void preview.open(a,view));
       view.classList.add("pdf-attachment-preview-button");
-      li.append(view);
+      if(!managing)li.append(view);
       if(managing){
-      const actions=document.createElement("div");actions.className="pdf-attachment-actions";
+      const actions=document.createElement("div");actions.className="pdf-attachment-actions";actions.append(view);
       const pencil=button("✎",a.name+" umbenennen",()=>{
         if(renameId===a.id){cancelRename(a.id);return;}
         deleteId=null;renameId=a.id;renameValue=a.name;
@@ -217,7 +220,7 @@ export function connectPdfAttachments(root,onChange,storageKey,saveDownload){
       actions.append(button("⇩",a.name+" einzeln sichern",()=>void saveOriginal(a)),pencil,button("↑",a.name+" nach oben",()=>void reorder(a.id,index-1),index===0),
         button("↓",a.name+" nach unten",()=>void reorder(a.id,index+1),index===attachments.length-1),
         button("×",a.name+" aus Sammlung entfernen",()=>{renameId=null;renameValue="";deleteId=a.id;render();list.querySelector(".pdf-attachment-confirm button:last-child")?.focus({preventScroll:true});}));
-      li.append(actions);
+      content.append(actions);
       if(renameId===a.id){
         const panel=document.createElement("div");panel.className="pdf-attachment-rename";
         const label=document.createElement("label");label.textContent="Name der Beilage";
@@ -230,9 +233,9 @@ export function connectPdfAttachments(root,onChange,storageKey,saveDownload){
         });
         box.append(field);label.append(box);
         panel.append(label,button("Abbrechen","Umbenennen abbrechen",()=>cancelRename(a.id)),button("Speichern","Beilage umbenennen speichern",()=>void saveRename(a.id,field)));
-        li.append(panel);
+        content.append(panel);
       }
-      if(deleteId===a.id){const confirm=document.createElement("div");confirm.className="pdf-attachment-confirm";const note=document.createElement("span");note.textContent="Aus der Sammlung und allen Dossiers entfernen? Die Originaldatei auf deinem Gerät bleibt erhalten.";confirm.append(note,button("Entfernen",a.name+" endgültig aus Sammlung entfernen",()=>void remove(a.id)),button("Abbrechen","Entfernen abbrechen",()=>{deleteId=null;render();list.querySelector('[data-attachment-id="'+a.id+'"] .pdf-attachment-remove')?.focus({preventScroll:true});}));li.append(confirm);}
+      if(deleteId===a.id){const confirm=document.createElement("div");confirm.className="pdf-attachment-confirm";const note=document.createElement("span");note.textContent="Aus der Sammlung und allen Dossiers entfernen? Die Originaldatei auf deinem Gerät bleibt erhalten.";confirm.append(note,button("Entfernen",a.name+" endgültig aus Sammlung entfernen",()=>void remove(a.id)),button("Abbrechen","Entfernen abbrechen",()=>{deleteId=null;render();list.querySelector('[data-attachment-id="'+a.id+'"] .pdf-attachment-remove')?.focus({preventScroll:true});}));content.append(confirm);}
       li.addEventListener("dragstart",event=>{if(busy||loading||renameId===a.id){event.preventDefault();return;}dragId=a.id;event.dataTransfer?.setData("text/plain",a.id);});
       li.addEventListener("dragover",event=>{if(dragId&&!busy&&!loading){event.preventDefault();li.classList.add("pdf-attachment-drop");}});
       li.addEventListener("dragleave",()=>li.classList.remove("pdf-attachment-drop"));

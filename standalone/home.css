@@ -495,12 +495,30 @@ dialog button.dossier-close:disabled {opacity:.6;cursor:not-allowed}
 }
 
 /* The order in the collection determines the sequence in the finished PDF. */
-#pdf-attachment-manager-content .pdf-attachment-order {
-  flex:0 0 2.25rem;min-width:2.25rem;height:2.25rem;display:grid;place-items:center;
-  border-radius:.5rem;background:var(--color-accent);color:var(--home-fg);
-  font-size:1.25rem;font-weight:700;font-variant-numeric:tabular-nums
+#pdf-attachment-manager-content #pdf-attachments-list li {
+  grid-template-columns:3rem minmax(0,1fr);gap:0;padding:0;align-items:stretch;
 }
-#pdf-attachment-manager-content .pdf-attachment-detail {cursor:default}
+#pdf-attachment-manager-content .pdf-attachment-order {
+  min-width:0;display:grid;place-items:center;align-self:stretch;
+  border-radius:calc(.6rem - 1px) 0 0 calc(.6rem - 1px);border-right:1px solid var(--color-border);
+  background:color-mix(in srgb,var(--color-accent) 72%,var(--color-background));color:var(--home-fg);
+  font-size:1.4rem;font-weight:700;font-variant-numeric:tabular-nums;
+}
+#pdf-attachment-manager-content .pdf-attachment-ticket-content {
+  min-width:0;display:grid;gap:.35rem;padding:.55rem .6rem;
+}
+#pdf-attachment-manager-content .pdf-attachment-detail {cursor:default;min-height:0}
+#pdf-attachment-manager-content .pdf-attachment-actions {
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.25rem;width:min(100%,18rem);
+  justify-self:start;
+}
+#pdf-attachment-manager-content #pdf-attachments .pdf-attachment-actions button {
+  width:100%;min-width:0;height:2.75rem;
+}
+@media(max-width:369px) {
+  #pdf-attachment-manager-content .pdf-attachment-actions {grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,12rem)}
+}
+
 #pdf-attachments #pdf-attachments-backup:not([hidden]) {
   display:flex;align-items:center;justify-content:center;gap:.6rem;margin:.85rem 0 0;
   min-height:2.75rem;text-align:center;line-height:1.3
