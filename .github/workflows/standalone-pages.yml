@@ -46,7 +46,7 @@ jobs:
       - name: Checkout verified Standalone Dev revision
         uses: actions/checkout@v4
         with:
-          ref: 5f1b891b2077a8551b1dff24f32b7f29bc1f5ba3
+          ref: 85a0cba089b2965d423263203ea2a8c5adfb6c47
           path: preview-source
           persist-credentials: false
       - name: Build and test Standalone Dev
@@ -74,6 +74,8 @@ jobs:
           node scripts/standalone/test-document-titles.mjs http://127.0.0.1:8000/standalone-dev/
           node scripts/standalone/test-autozoom-responsive.mjs http://127.0.0.1:8000/standalone-dev/
           node scripts/standalone/test-action-menu.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-action-menu"
+          node scripts/standalone/test-letter-premium.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-letter"
+          node scripts/standalone/test-letter-rich-tools.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-letter-rich"
           node scripts/standalone/test-cv-premium.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-cv"
           node scripts/standalone/test-cv-rubrics.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-cv-rubrics"
           node scripts/standalone/test-free-element-direct-remove.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-direct-remove"
