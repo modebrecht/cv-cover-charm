@@ -106,14 +106,14 @@ txt(32,H-77,'Am finalen Stand erneut geprüft, nicht lediglich aus alten Tests �
 y=H-116
 pairs=matrix['totals']
 for key, label in [('web_pdf','Web ↔ PDF'),('web_docx','Web ↔ Word'),('pdf_docx','PDF ↔ Word')]:
- r=pairs[key];txt(32,y,label,14,True);txt(230,y,f"{r['within_1_mm']:,}/{r['count']:,} innerhalb 1 mm".replace(',','’'),14,True,green);txt(580,y,f"Max. {r['max_mm']:.3f} mm".replace('.',','),12,False,slate);y-=31
+ r=pairs[key];txt(32,y,label,14,True);txt(230,y,f"{r['within_1_mm']:,}/{r['count']:,} innerhalb 1 mm".replace(',','’'),14,True,green);txt(580,y,"Max. "+f"{r['max_mm']:.3f}".replace('.',',')+" mm",12,False,slate);y-=31
 txt(32,y-6,f"{matrix['equal_page_counts']}/76 identische Seitenzahlen  ·  {matrix['templates_passing']}/38 Vorlagen bestanden",14,True,green);y-=42
 notes=[
 '87/87 Standalone-Unit-Tests; 14 zusätzliche Export-/Import-Regressionsskripte bestanden.',
-'52 Accessibility-Snapshots: keine namenlosen identifizierten interaktiven Controls. 12/12 gemessene Farbpaare ≥ 4,5:1 in Hell/Grau/Dunkel.',
+'52 geprüfte Ansichten: keine interaktiven Bedienelemente ohne zugänglichen Namen gefunden. 12/12 gemessene Farbpaare ≥ 4,5:1 in Hell/Grau/Dunkel.',
 '9 Dialoge × 4 Viewports: Fokus, Escape, rotes X, Abbrechen. 90 Scrolltests und 44-px-Hauptnavigation.',
 '38 Titelblatt-Beispiele ohne redundante Kopfzeile und Ort/Datum. Bestehende eigene Angaben bleiben möglich.',
-'Bewusst unverändert: Dokumentdaten, Browserlagerung, vorhandene Vorlagengestaltungen, 13 Zoomstufen, PDF-Suche, Word-Bearbeitbarkeit.',
+'Bewusst unverändert: Dokumentdaten, lokale Speicherung im Browser, vorhandene Vorlagengestaltungen, 13 Zoomstufen, PDF-Suche, Word-Bearbeitbarkeit.',
 'Grenze: Word-Ausgabe in LibreOffice Writer geprüft, nicht in Microsoft Word Desktop. Kein physisches iPad und kein echtes Klassenzimmer getestet.'
 ]
 for s in notes:y=lines(46,y,s,W-94,11.5,15)-11
