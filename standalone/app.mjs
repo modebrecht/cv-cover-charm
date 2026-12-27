@@ -535,7 +535,12 @@ function renderCvList(key, label, fields, refreshRubrics) {
   list.id = "cv-list-" + encodeURIComponent(key);
   const options=document.createElement("div");
   options.className="cv-rubric-options";
-  details.append(summary,options,list);
+  const settings=document.createElement("details");
+  settings.className="cv-rubric-settings";
+  settings.dataset.rubricSettings=key;
+  const settingsTitle=document.createElement("summary");settingsTitle.textContent="Rubrik einstellen";
+  settings.append(settingsTitle,options);
+  details.append(summary,settings,list);
   const rubric=()=>cvRubrics(project).find(r=>r.key===key);
   function syncSummary(){
     const r=rubric();if(!r)return;
@@ -572,6 +577,7 @@ function renderCvList(key, label, fields, refreshRubrics) {
   }
   function drawOptions(){
     const r=rubric();if(!r)return;
+    const familyDisplayOpen=options.querySelector("details")?.open??false;
     options.replaceChildren();
     if(key==="erfahrung"){
       const auto=check("Automatisch nach Datum sortieren",experienceAutoSort,v=>{
@@ -603,7 +609,7 @@ function renderCvList(key, label, fields, refreshRubrics) {
         const posLabel=document.createElement("label"),position=document.createElement("select");
         posLabel.textContent="Positionierung";position.dataset.rubricPosition="true";position.setAttribute("aria-label",r.title+" Positionierung");
         const masonryCapable=standaloneClassicCv(project.cv.design.template,project.cv.portableState?.layout);
-        for(const [v,t] of [["flow","Automatisch"],["masonry","Kompakte Spalten (Masonry)"],["free","Frei platzieren"]]){const o=document.createElement("option");o.value=v;o.textContent=t;o.disabled=v==="masonry"&&!masonryCapable;position.append(o);}
+        for(const [v,t] of [["flow","Automatisch"],["masonry","Kompakte Spalten"],["free","Frei platzieren"]]){const o=document.createElement("option");o.value=v;o.textContent=t;o.disabled=v==="masonry"&&!masonryCapable;position.append(o);}
         position.value=pageLayout.positioning==="free"?"free":masonryCapable&&pageLayout.width==="half"&&pageLayout.packing==="masonry"?"masonry":"flow";
         position.addEventListener("change",()=>{
           const group=[...preview.querySelectorAll("[data-cv-section]")].find(n=>n.dataset.cvSection===key),page=group?.closest('[data-document="cv"]');
@@ -645,11 +651,11 @@ function renderCvList(key, label, fields, refreshRubrics) {
       }
     }
     if(pageLayout.width==="half"&&pageLayout.packing==="masonry"&&!standaloneSidebarMasonry(project.cv.design.template)&&!standaloneClassicCv(project.cv.design.template,project.cv.portableState?.layout)){
-      const msg=document.createElement("small");msg.textContent="Die kompakte Spaltenanordnung ist gespeichert. Dieser Sidebar-Aufbau unterstützt sie noch nicht.";
+      const msg=document.createElement("small");msg.textContent="Die kompakte Anordnung bleibt gespeichert. Wähle für diese Vorlage die Zeilenanordnung.";
       options.append(msg,btn("Nebeneinander in Zeilen",{type:"packing",value:"rows"}));
     }
     if(pageLayout.positioning==="free"&&!freeCapable){
-      const msg=document.createElement("small");msg.textContent="Die freie Position ist gespeichert. Dieser Aufbau unterstützt sie noch nicht.";
+      const msg=document.createElement("small");msg.textContent="Die freie Position bleibt gespeichert. Wähle für diese Vorlage die automatische Positionierung.";
       options.append(msg,btn("Automatische Positionierung",{type:"positioning",value:"flow"}));
     }
     const order=cvRubrics(project),i=order.findIndex(x=>x.key===key);
@@ -669,7 +675,7 @@ function renderCvList(key, label, fields, refreshRubrics) {
     }
     options.append(actions);
     if(r.family){
-      const layout=document.createElement("details");const title=document.createElement("summary");title.textContent="Darstellung der Einträge";layout.append(title);
+      const layout=document.createElement("details");layout.open=familyDisplayOpen;const title=document.createElement("summary");title.textContent="Darstellung der Einträge";layout.append(title);
       const update=patch=>apply({type:"layout",value:patch});
       layout.append(check("Doppelpunkte anzeigen",r.rowLayout.showColons,v=>update({showColons:v})),check("Gemeinsamer Abstand",r.rowLayout.aligned,v=>update({aligned:v})));
       for(const [k,text] of [["columnGapMm","Abstand zwischen Bezug und Name"],["rowGapMm","Abstand zwischen Personen"]]){
@@ -712,7 +718,7 @@ function renderCvList(key, label, fields, refreshRubrics) {
     list.replaceChildren();
     syncSummary();
     if (!Array.isArray(rows)) {
-      list.textContent = "Importierte Daten bleiben unverändert.";
+      list.textContent = "Diese Einträge können hier nicht bearbeitet werden. Sie bleiben erhalten.";
       return;
     }
     rows.forEach((row,index) => {
@@ -747,9 +753,10 @@ function renderCvList(key, label, fields, refreshRubrics) {
       const actions = document.createElement("div");
       actions.className = "cv-row-actions";
       const manual=key!=="erfahrung"||!experienceAutoSort;
-      if(manual)actions.append(button("Nach oben",{type:"move",index,direction:-1},index === 0),
+      if(manual&&rows.length>1)actions.append(button("Nach oben",{type:"move",index,direction:-1},index === 0),
         button("Nach unten",{type:"move",index,direction:1},index === rows.length - 1));
       actions.append(button("Entfernen",{type:"remove",index}));
+      actions.classList.toggle("cv-single-row-actions",!manual||rows.length<2);
       const handle=document.createElement("button");handle.type="button";handle.textContent="↕ Ziehen";handle.draggable=true;handle.setAttribute("aria-label",`Eintrag ${index+1} ziehen`);
       handle.addEventListener("dragstart",ev=>{ev.stopPropagation();ev.dataTransfer.setData("application/x-cv-entry",JSON.stringify({key,index}));ev.dataTransfer.effectAllowed="move";});
       touchReorder(handle,"[data-row]",target=>{
@@ -761,7 +768,7 @@ function renderCvList(key, label, fields, refreshRubrics) {
       group.addEventListener("drop",ev=>{let payload;try{payload=JSON.parse(ev.dataTransfer?.getData("application/x-cv-entry")||"null");}catch{return;}if(!manual||payload?.key!==key||payload.index===index||!Number.isInteger(payload.index))return;ev.preventDefault();ev.stopPropagation();const top=list.closest("[data-editor-form-scroll]")?.scrollTop??0;
         if(apply({type:"moveTo",index:payload.index,target:index})){draw();restoreListAction(list,{type:"moveTo"},null,list.querySelector(`[data-row="${index}"]`),top);}
       });
-      if(manual)actions.append(handle);group.append(actions);
+      if(manual&&rows.length>1)actions.append(handle);group.append(actions);
       list.append(group);
     });
     const add = button(r.family?"Familienmitglied hinzufügen":"Eintrag hinzufügen",{type:"add"});
@@ -781,8 +788,8 @@ async function commitRubricDeletion(key){
 }
 function renderCvRubrics(){
  const host=document.createElement("div");host.className="cv-rubric-list";
- const refresh=(selected)=>{const scroll=host.closest("[data-editor-form-scroll]"),top=scroll?.scrollTop??0;const opened=new Map([...host.querySelectorAll("[data-cv-rubric]")].map(el=>[el.dataset.cvRubric,el.open]));host.replaceChildren();
- for(const r of cvRubrics(project)){const card=renderCvList(r.key,r.title,r.fields,refresh);card.open=opened.get(r.key)??r.key===selected;host.append(card);}
+ const refresh=(selected)=>{const scroll=host.closest("[data-editor-form-scroll]"),top=scroll?.scrollTop??0;const opened=new Map([...host.querySelectorAll("[data-cv-rubric]")].map(el=>[el.dataset.cvRubric,el.open]));const settingsOpened=new Map([...host.querySelectorAll("[data-rubric-settings]")].map(el=>[el.dataset.rubricSettings,el.open]));host.replaceChildren();
+ for(const r of cvRubrics(project)){const card=renderCvList(r.key,r.title,r.fields,refresh);card.open=opened.get(r.key)??r.key===selected;card.querySelector("[data-rubric-settings]").open=settingsOpened.get(r.key)??r.key===selected;host.append(card);}
  const add=document.createElement("div");add.className="cv-row-actions";for(const [value,label] of [["digitale-kenntnisse","Digitale Kenntnisse hinzufügen"],["eigene-rubrik","Eigene Rubrik hinzufügen"]]){const b=document.createElement("button");b.type="button";b.textContent=label;b.addEventListener("click",()=>{try{const next=editCvRubric(project,"",{type:"create",value});const key="custom:"+next.cv.data.customSections.at(-1).id;saveLocal(next,"Änderung im Browser gespeichert.");refreshPreview();refresh(key);const card=[...host.querySelectorAll("[data-cv-rubric]")].find(n=>n.dataset.cvRubric===key);card?.querySelector("input")?.focus({preventScroll:true});card?.scrollIntoView({block:"nearest"});}catch(error){announce(error.message);}});add.append(b);}host.append(add);if(scroll)scroll.scrollTop=top;
  };refresh();return host;
 }
@@ -1661,7 +1668,7 @@ function drawCvLayoutPicker(host,module){
 function drawCvRubricOverview(panel,module){
   const card=designCard(panel,"Rubriken anordnen","cv-rubric-overview");
   card.parentElement.open=false;
-  const help=document.createElement("p");help.textContent="Ziehe ganze Rubriken in die gewünschte Reihenfolge oder verschiebe sie auf die andere Seite.";card.append(help);
+  const help=document.createElement("p");help.textContent="Ziehe Rubriken oder nutze die Pfeile. Wähle rechts die Seite.";card.append(help);
   const error=document.createElement("p");error.hidden=true;error.setAttribute("role","alert");card.append(error);
   const lists=document.createElement("div");lists.className="cv-rubric-overview-lists";card.append(lists);
   async function commit(key,action,focus){
@@ -2286,7 +2293,8 @@ async function editFreeElement(scope,action){
     }
     const result=module.editStandaloneElement(project,scope,action);
     const historyReason=describeFreeElementHistory(state,module.standaloneElementSettings(result.project,scope),action,result.id);
-    saveLocal(result.project,"Element im Browser gespeichert.",{historyReason});
+    const message=action.type==="remove"?(state.fields.some(f=>f.id===action.id)?"Element gelöscht. Im Verlauf wiederherstellbar.":"Element ausgeblendet. Im Verlauf wiederherstellbar."):"Element im Browser gespeichert.";
+    saveLocal(result.project,message,{historyReason});
     refreshPreview();chooseFreeElement(scope,result.id??null);if(scope==="cv")syncCvFreeVisibility();
   }catch(error){announce(error.message);}
 }
@@ -2664,7 +2672,7 @@ historyPanel.addEventListener("toggle",()=>{
   if(historyPanel.open)void drawHistory();
   else{++historyRequest;historyEntries.replaceChildren();}
 });
-function formDetailsKey(el){const summary=el.querySelector(":scope > summary");return (summary?.querySelector(".cover-form-caption")?.textContent??summary?.textContent)?.trim().replace(/\s*\(\d+\)$/,"");}
+function formDetailsKey(el){if(el.dataset.rubricSettings)return "cv-rubric-settings:"+el.dataset.rubricSettings;if(el.dataset.cvRubric)return "cv-rubric:"+el.dataset.cvRubric;const summary=el.querySelector(":scope > summary");return (summary?.querySelector(".cover-form-caption")?.textContent??summary?.textContent)?.trim().replace(/\s*\(\d+\)$/,"");}
 function currentFormState(part){
   const section=documents.querySelector(`[data-editor-part="${part}"]`);
   const scroll=document.querySelector("[data-editor-form-scroll]");
@@ -3489,7 +3497,7 @@ const editorView=connectEditorView({preview,workArea,theme,onPart:openPart,
     if(tab?.getAttribute("aria-selected")!=="true")tab?.click();
     await originalRenderer();await Promise.resolve();
     const tools=document.querySelector("#"+scope+"-element-tools");if(!tools)return;tools.parentElement.open=true;tools.refresh?.();const inspector=tools.querySelector(".free-inspector-heading");(inspector??tools).scrollIntoView({block:"start",inline:"nearest"});inspector?.querySelector("button")?.focus({preventScroll:true});
-  },onFreeElementGeometry:(scope,id,style)=>{void editFreeElement(scope,{type:"patch",id,style});},onFreeElementDraw:(scope,points,page)=>{void editFreeElement(scope,{type:"add",kind:"path",points,page});}});
+  },onFreeElementRemove:(scope,id)=>{void editFreeElement(scope,{type:"remove",id});},onFreeElementGeometry:(scope,id,style)=>{void editFreeElement(scope,{type:"patch",id,style});},onFreeElementDraw:(scope,points,page)=>{void editFreeElement(scope,{type:"add",kind:"path",points,page});}});
 connectHomeStack(document.querySelector("[data-dossier-sheet-stack]"),preview,openPart);
 ready=(async()=>{
   let legacy=null,legacyError=null,legacyRaw=null,hasMigrated=false;

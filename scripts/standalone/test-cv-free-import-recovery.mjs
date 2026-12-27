@@ -1,3 +1,4 @@
+import {openCvRubricSettings} from "./open-cv-rubric-settings.mjs";
 import assert from "node:assert/strict";
 import {pathToFileURL} from "node:url";
 import {resolve} from "node:path";
@@ -19,7 +20,7 @@ try{
   const raw=await savedDossier(p);assert.deepEqual(raw.cv.data.sectionLayouts[key],f.cv.data.sectionLayouts[key]);
   if(key==="person")await p.getByRole("button",{name:"Persönliche Angaben automatisch platzieren"}).click();
   else {
-    const card=p.locator('[data-cv-rubric="hobbys"]');if(!await card.evaluate(e=>e.open))await card.locator("summary").click();
+    const card=p.locator('[data-cv-rubric="hobbys"]');await openCvRubricSettings(card);
     await card.getByRole("button",{name:"Automatische Positionierung"}).click();
   }
   await p.waitForFunction(()=>!document.querySelector("#native-docx").disabled);

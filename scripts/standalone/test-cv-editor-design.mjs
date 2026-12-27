@@ -83,9 +83,9 @@ try {
         await p.screenshot({path:`${output}-vorlagen-${width}.png`,animations:"disabled"});
         if (width===1280) for (const [ext,button] of [["pdf","PDF herunterladen"],["docx","DOCX herunterladen"]]) {
           await p.locator("#editor-download").click();
-          await p.getByRole("radio",{name:ext==="docx"?/DOCX/:/PDF/}).click();
+          await p.locator('[data-export-format="'+ext+'"]').click();
           const [file]=await Promise.all([
-            p.waitForEvent("download",{timeout:15000}),p.getByRole("button",{name:button,exact:true}).click(),
+            p.waitForEvent("download",{timeout:15000}),p.locator("#export-submit").click(),
           ]);
           await file.saveAs(`${output}-switched.${ext}`);
           await p.getByRole("dialog",{name:"Dossier herunterladen"}).waitFor({state:"hidden"});

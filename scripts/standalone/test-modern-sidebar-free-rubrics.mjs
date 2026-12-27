@@ -1,3 +1,4 @@
+import {openCvRubricSettings} from "./open-cv-rubric-settings.mjs";
 import assert from "node:assert/strict";
 import {pathToFileURL} from "node:url";
 import {resolve,join} from "node:path";
@@ -23,7 +24,7 @@ try{
    const initial=await savedDossier(p);
    const key=process.env.FREE_KEY??"hobbys";
    const card=p.locator('[data-cv-rubric="'+key+'"]');
-   if(!await card.evaluate(e=>e.open))await card.locator(":scope > summary").click();
+   await openCvRubricSettings(card);
    await card.locator("[data-rubric-width]").selectOption(process.env.FREE_PRESET??"half");
    await card.locator("[data-rubric-position]").selectOption("free");
    const set=async(k,value)=>{const n=card.locator('[data-rubric-free-field="'+k+'"]');await n.fill(String(value));await n.press("Tab");};
@@ -31,7 +32,7 @@ try{
    for(const [k,v] of Object.entries(requested))await set(k,v);
    const pageNo=process.env.FREE_PAGE??"2";await card.locator("[data-rubric-page]").selectOption(pageNo);
    if(process.env.FREE_MULTI==="1"){
-     const other=p.locator('[data-cv-rubric="staerken"]');if(!await other.evaluate(e=>e.open))await other.locator(":scope > summary").click();
+     const other=p.locator('[data-cv-rubric="staerken"]');await openCvRubricSettings(other);
      await other.locator("[data-rubric-width]").selectOption("half");await other.locator("[data-rubric-position]").selectOption("free");
      for(const [k,v] of Object.entries({x:110,y:90,widthMm:70,heightMm:22})){
        const n=other.locator('[data-rubric-free-field="'+k+'"]');await n.fill(String(v));await n.press("Tab");
@@ -93,7 +94,7 @@ try{
       if(!await p.locator("#editor-form-toggle").isVisible())await p.locator('[data-open-part="cv"]').click();
       if(await p.locator("#editor-form-toggle").getAttribute("aria-expanded")==="false")await p.locator("#editor-form-toggle").click();
       const second=p.locator('[data-cv-rubric="staerken"]');
-      if(!await second.evaluate(e=>e.open))await second.locator(":scope > summary").click();
+      await openCvRubricSettings(second);
       await second.locator("[data-rubric-width]").selectOption("half");await second.locator("[data-rubric-position]").selectOption("free");
       for(const [k,v] of Object.entries({x:restored.cv.data.sectionLayouts[key].x,y:restored.cv.data.sectionLayouts[key].y,widthMm:70,heightMm:18})){
         const n=second.locator('[data-rubric-free-field="'+k+'"]');await n.fill(String(v));await n.press("Tab");

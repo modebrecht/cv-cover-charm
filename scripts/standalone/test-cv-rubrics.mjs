@@ -1,3 +1,4 @@
+import {openCvRubricSettings} from "./open-cv-rubric-settings.mjs";
 import assert from "node:assert/strict";
 import {pathToFileURL} from "node:url";
 import {resolve,join} from "node:path";
@@ -49,7 +50,7 @@ try{
     await family.locator('[data-row="0"]').getByRole("button",{name:"Nach unten"}).click();await saved();
   }
 
-  await family.locator('.cv-rubric-options details>summary').click();
+  await openCvRubricSettings(family);await family.locator('.cv-rubric-options details>summary').click();
   await family.getByRole("checkbox",{name:"Gemeinsamer Abstand"}).uncheck();await saved();
   assert.equal((await savedDossier(p)).cv.data.customSections.find(s=>s.id==="familie").rowLayout.aligned,false);
   await family.getByRole("checkbox",{name:"Gemeinsamer Abstand"}).check();await saved();
@@ -58,7 +59,7 @@ try{
   await family.getByRole("slider",{name:"Abstand zwischen Personen"}).fill("3");await saved();
   await p.getByRole("button",{name:"Digitale Kenntnisse hinzufügen"}).click();await saved();
   let d=await savedDossier(p),key="custom:"+d.cv.data.customSections.at(-1).id;
-  const custom=card(key);await open(custom);
+  const custom=card(key);await openCvRubricSettings(custom);
   await custom.locator(".cv-rubric-options input").first().fill("IT-Kenntnisse");
   await custom.locator('[id="cv-'+key+'-0-titel"]').fill("HTML");
   await custom.locator('[id="cv-'+key+'-0-beschreibung"]').fill("Eigene Website programmiert");
@@ -85,7 +86,7 @@ try{
   await references.locator("#cv-referenzen-1-kontakt").fill("079 555 12 34\nzweite@example.com");
   await references.locator("#cv-referenzen-1-email").fill("zweite@example.com");await saved();
   await p.waitForFunction(()=>document.querySelector("#preview .cv-reference-pair")?.children.length===2);
-  await references.getByRole("checkbox",{name:"Referenzen nebeneinander"}).uncheck();await saved();
+  await openCvRubricSettings(references);await references.getByRole("checkbox",{name:"Referenzen nebeneinander"}).uncheck();await saved();
   await p.waitForFunction(()=>!document.querySelector("#preview .cv-reference-pair"));
   await references.getByRole("checkbox",{name:"Referenzen nebeneinander"}).check();await saved();
   let after=await savedDossier(p);assert.deepEqual(after.cover,initial.cover);assert.deepEqual(after.letter,initial.letter);
@@ -110,7 +111,7 @@ try{
     await p.locator("#export-dialog").waitFor({state:"hidden"});
    }
   }
-  await open(card(key));await card(key).getByRole("button",{name:"Rubrik löschen"}).click();
+  await openCvRubricSettings(card(key));await card(key).getByRole("button",{name:"Rubrik löschen"}).click();
   await card(key).getByRole("button",{name:"Abbrechen",exact:true}).click();assert.equal(await card(key).count(),1);
   await card(key).getByRole("button",{name:"Rubrik löschen"}).click();await card(key).getByRole("button",{name:"Löschen",exact:true}).click();
   await card(key).waitFor({state:"detached"});await saved();

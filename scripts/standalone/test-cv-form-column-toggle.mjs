@@ -1,3 +1,4 @@
+import {openCvRubricSettings} from "./open-cv-rubric-settings.mjs";
 import assert from "node:assert/strict";
 import {pathToFileURL} from "node:url";
 import {resolve,join} from "node:path";
@@ -21,7 +22,7 @@ try{
   await contact.locator('[data-cv-column-value="side"]').click();
   await p.waitForFunction(()=>document.body.dataset.dossierSaveState==="saved");
   assert.equal((await savedDossier(p)).cv.portableState.placements.kontakt,"side");
-  const before=await savedDossier(p),card=p.locator('[data-cv-rubric="sprachen"]');if(!await card.evaluate(e=>e.open))await card.locator("summary").first().click();
+  const before=await savedDossier(p),card=p.locator('[data-cv-rubric="sprachen"]');await openCvRubricSettings(card);
   const toggle=card.locator('[data-cv-column-toggle="sprachen"]');assert.equal(await toggle.locator('[data-cv-column-value="side"]').getAttribute("aria-pressed"),"true");
   const btn=toggle.locator('[data-cv-column-value="main"]');await btn.scrollIntoViewIfNeeded();const top=await p.locator("[data-editor-form-scroll]").evaluate(e=>e.scrollTop);await btn.click();
   await p.waitForFunction(()=>document.body.dataset.dossierSaveState==="saved");

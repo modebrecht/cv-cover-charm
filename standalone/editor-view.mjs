@@ -11,7 +11,7 @@ const editors={
 const WIDTH=210*96/25.4,HEIGHT=297*96/25.4;
 
 /** Framework-free editor shell. The scaled copies never participate in export or measurement. */
-export function connectEditorView({preview,workArea,theme,onPart,onDownload,onImport,onCvPhotoPosition,onCvRubricGeometry,onLetterImagePosition,onFreeElementSelect,onFreeElementGeometry,onFreeElementDraw,onFreeElementInspect}) {
+export function connectEditorView({preview,workArea,theme,onPart,onDownload,onImport,onCvPhotoPosition,onCvRubricGeometry,onLetterImagePosition,onFreeElementSelect,onFreeElementGeometry,onFreeElementDraw,onFreeElementInspect,onFreeElementRemove}) {
   const bar=workArea.querySelector(".editor-bar");
   const home=bar.querySelector("#editor-home");
   const toggle=bar.querySelector("#editor-form-toggle");
@@ -50,9 +50,33 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
   let photoGesture=null,photoSelected=false;
   let freeDrawing=null,freeGesture=null;const freeSelected={cover:null,cv:null,letter:null};
   const selectionBar=document.createElement("div");selectionBar.className="free-selection-bar";selectionBar.hidden=true;
-  const editSelection=document.createElement("button"),clearSelection=document.createElement("button");editSelection.type=clearSelection.type="button";editSelection.textContent="Element bearbeiten";editSelection.id="edit-selected-element";clearSelection.textContent="×";clearSelection.setAttribute("aria-label","Element abwählen");selectionBar.append(editSelection,clearSelection);workArea.append(selectionBar);
-  const updateSelectionBar=()=>{selectionBar.hidden=!part||!freeSelected[part]||!!freeDrawing||(matchMedia("(max-width:767px)").matches&&toggle.getAttribute("aria-expanded")==="true");};
+  const editSelection=document.createElement("button"),removeSelection=document.createElement("button"),clearSelection=document.createElement("button");
+  editSelection.type=removeSelection.type=clearSelection.type="button";editSelection.textContent="Bearbeiten";editSelection.id="edit-selected-element";editSelection.setAttribute("aria-label","Element bearbeiten");
+  removeSelection.id="remove-selected-element";removeSelection.className="free-selection-remove";
+  removeSelection.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m5 4v6m4-6v6"/></svg><span>Löschen</span>';
+  clearSelection.textContent="×";clearSelection.setAttribute("aria-label","Element abwählen");
+  selectionBar.append(editSelection,removeSelection,clearSelection);workArea.append(selectionBar);
+  const selectedBox=()=>part&&freeSelected[part]?sheets.querySelector('[data-free-element="'+CSS.escape(freeSelected[part])+'"]'):null;
+  const positionSelectionBar=()=>{
+    if(selectionBar.hidden)return;
+    const box=selectedBox();if(!box)return;
+    const area=viewport.getBoundingClientRect(),r=box.getBoundingClientRect(),w=selectionBar.offsetWidth,h=selectionBar.offsetHeight;
+    const left=Math.max(8,area.left+8),right=Math.min(innerWidth-8,area.right-8),top=Math.max(8,area.top+8),bottom=Math.min(innerHeight-8,area.bottom-8);
+    if(right-left<w||bottom-top<h){selectionBar.style.removeProperty("left");selectionBar.style.removeProperty("top");return;}
+    const x=Math.max(left,Math.min(right-w,r.left+(r.width-w)/2));
+    // Keep actions next to the visible selection, never on the resize handle.
+    const above=Math.min(bottom-h,r.top-h-8),below=Math.max(top,r.bottom+8);
+    const y=above>=top?above:below+h<=bottom?below:bottom-h;
+    selectionBar.style.left=x+"px";selectionBar.style.top=y+"px";
+  };
+  viewport.addEventListener("scroll",positionSelectionBar,{passive:true});
+  window.addEventListener("resize",positionSelectionBar,{passive:true});
+  const updateSelectionBar=()=>{
+    const box=selectedBox();selectionBar.hidden=!part||!box||!!freeDrawing||(matchMedia("(max-width:767px)").matches&&toggle.getAttribute("aria-expanded")==="true");
+    if(box){const stock=box.dataset.stockElement==="true",label=stock?"Ausblenden":"Löschen";removeSelection.querySelector("span").textContent=label;removeSelection.setAttribute("aria-label","Element "+label.toLowerCase());removeSelection.title=label;positionSelectionBar();}
+  };
   editSelection.addEventListener("click",()=>{const id=freeSelected[part];if(id){setPanel(true);onFreeElementInspect?.(part,id);}});
+  removeSelection.addEventListener("click",()=>{const box=selectedBox();if(box)onFreeElementRemove?.(part,box.dataset.freeElement);});
   clearSelection.addEventListener("click",()=>{if(part)onFreeElementSelect?.(part,null);});
 
   let menuOpen=false;
@@ -358,6 +382,7 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
   sheets.addEventListener("keydown",e=>{
     const box=e.target.closest("[data-free-element]");if(e.key==="Escape"){if(freeDrawing)cancelFreeDrawing();else if(box)onFreeElementSelect?.(part,null);return;}
     if(!box)return;
+    if((e.key==="Delete"||e.key==="Backspace")&&freeSelected[part]===box.dataset.freeElement){e.preventDefault();onFreeElementRemove?.(part,box.dataset.freeElement);return;}
     if(e.key==="Enter"||e.key===" "){e.preventDefault();onFreeElementSelect?.(part,box.dataset.freeElement);if(e.key==="Enter"){setPanel(true);onFreeElementInspect?.(part,box.dataset.freeElement);}return;}
     const n=e.shiftKey?.5:2,d={ArrowLeft:[-n,0],ArrowRight:[n,0],ArrowUp:[0,-n],ArrowDown:[0,n]}[e.key];if(!d)return;
     e.preventDefault();const r=freePhysical(box);

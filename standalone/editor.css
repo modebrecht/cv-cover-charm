@@ -671,3 +671,46 @@
  #documents .free-element-choice{padding:.35rem .4rem;font-size:.75rem;gap:.3rem}
  .free-choice-icon{flex-basis:.85rem}
 }
+
+/* CV form: ordinary entries first; layout decisions stay available on demand. */
+#documents .cv-edit-list > .cv-rubric-settings {margin:.65rem .75rem 0;border:1px solid var(--color-border);border-radius:.55rem;background:var(--color-background)}
+#documents .cv-rubric-settings > summary {list-style:none;display:flex;align-items:center;gap:.5rem;padding:.55rem .65rem;min-height:44px;box-sizing:border-box;font-size:.82rem;font-weight:600;color:var(--home-fg)}
+#documents .cv-rubric-settings > summary::-webkit-details-marker {display:none}
+#documents .cv-rubric-settings > summary::before {content:"›";font-size:1.15rem;line-height:1;color:var(--home-muted-fg)}
+#documents .cv-rubric-settings[open] > summary::before {transform:rotate(90deg)}
+#documents .cv-rubric-settings[open] > summary {border-bottom:1px solid var(--color-border);background:var(--color-accent)}
+#documents .cv-rubric-settings .cv-rubric-options {border:0;background:transparent;margin:0;padding:.65rem;gap:.45rem;min-width:0}
+#documents .cv-rubric-options > label {margin:.15rem 0 0}
+#documents .cv-edit-list fieldset {border-color:var(--color-border);padding:.65rem;margin:.5rem 0 .75rem}
+#documents .cv-edit-list fieldset legend {font-size:.84rem;font-weight:600;color:var(--home-fg);padding-inline:.25rem}
+#documents .cv-edit-list .cv-row-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem;margin:.5rem 0 0}
+#documents .cv-edit-list .cv-row-actions button {min-height:44px;margin:0;padding:.35rem .25rem;white-space:normal;line-height:1.15;font-size:.75rem;border:1px solid var(--color-border);background:var(--color-background);color:var(--home-fg);border-radius:.45rem}
+#documents .cv-edit-list .cv-row-actions button:hover:not(:disabled) {background:var(--color-accent)}
+#documents .cv-edit-list .cv-row-actions button:disabled {opacity:.45}
+#documents .cv-edit-list .cv-row-actions button:is([data-list-action^="remove:"],[data-rubric-action^="delete:"]) {color:var(--color-destructive,#b91c1c)}
+#documents .cv-edit-list [data-add],#documents .cv-rubric-list > .cv-row-actions button {min-height:44px}
+#documents .cv-edit-list .cv-rubric-delete {grid-column:1/-1;box-sizing:border-box}
+#documents .cv-overview-name {white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+#documents .cv-overview-row {gap:.2rem;padding:.2rem}
+#documents .cv-overview-row button {min-width:32px;min-height:44px;padding:.2rem}
+#documents .cv-overview-row select {min-height:44px;flex:none}
+#documents .cv-column-toggle-buttons button {min-height:44px}
+#documents .cv-overview-page {padding:.35rem}
+:root[data-home-theme="dark"] #documents .cv-edit-list .cv-row-actions button[data-list-action^="remove:"] {color:#ffb2b2}
+#documents .cv-edit-list .cv-row-actions.cv-single-row-actions {display:flex;justify-content:flex-end}
+#documents .cv-edit-list .cv-single-row-actions button {min-width:7rem}
+#documents .cv-edit-list [data-add] {width:100%;margin-top:.15rem}
+#documents .cv-overview-row button {min-width:44px}
+#documents .cv-edit-list > summary,#documents .cv-rubric-settings > summary,#documents details:has(> #cv-rubric-overview) > summary {scroll-margin-top:3.5rem}
+
+/* The selected object's primary actions are available directly on the page. */
+.free-selection-bar {max-width:calc(100% - 1rem);box-sizing:border-box;right:.5rem}
+.free-selection-bar button {display:inline-flex;align-items:center;justify-content:center;gap:.35rem;min-height:44px;min-width:44px;padding:.4rem .6rem;border-radius:.5rem}
+.free-selection-bar button svg {width:18px;height:18px;flex:none}
+.free-selection-bar .free-selection-remove {background:#b91c1c;color:white;border:1px solid #b91c1c}
+.free-selection-bar .free-selection-remove:hover {background:#991b1b}
+.free-selection-bar button:focus-visible {outline:2px solid var(--home-primary);outline-offset:2px}
+.free-selection-bar[style*="left:"] {right:auto;bottom:auto}
+.free-selection-bar button:not(.free-selection-remove) {background:var(--color-background);color:var(--home-fg);border:1px solid var(--color-border)}
+.free-selection-bar button:not(.free-selection-remove):hover {background:var(--color-accent)}
+.free-selection-bar button[aria-label="Element abwählen"] {font-size:1.3rem;line-height:1}

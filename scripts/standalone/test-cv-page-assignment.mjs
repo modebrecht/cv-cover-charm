@@ -1,3 +1,4 @@
+import {openCvRubricSettings} from "./open-cv-rubric-settings.mjs";
 import assert from "node:assert/strict";
 import {pathToFileURL} from "node:url";
 import {resolve,join} from "node:path";
@@ -13,7 +14,7 @@ try{
   await p.waitForFunction(()=>!document.querySelector("#native-docx").disabled);const initial=await savedDossier(p);
   await p.locator('[data-open-part="cv"]').click();if(await p.locator("#editor-form-toggle").getAttribute("aria-expanded")==="false")await p.locator("#editor-form-toggle").click();
   for(const key of ["staerken","referenzen"]){
-    const card=p.locator('[data-cv-rubric="'+key+'"]');if(!await card.evaluate(e=>e.open))await card.locator(":scope>summary").click();await card.locator("select").selectOption("2");
+    const card=p.locator('[data-cv-rubric="'+key+'"]');await openCvRubricSettings(card);await card.locator("[data-rubric-page]").selectOption("2");
   }
   await p.waitForFunction(()=>document.querySelectorAll('#preview [data-document="cv"]').length===2&&!!document.querySelector('#preview [data-cv-page="2"] [data-cv-section="referenzen"]'));
   await p.waitForFunction(()=>document.body.dataset.dossierSaveState==="saved");const d=await savedDossier(p);assert.equal(d.cv.data.sectionLayouts.staerken.page,2);assert.equal(d.cv.data.sectionLayouts.referenzen.page,2);
@@ -23,7 +24,7 @@ try{
   for(const format of ["pdf","docx"]){await p.locator("#editor-download").click();await p.locator("#export-all").click();await p.locator(`[data-export-format="${format}"]`).click();const dl=p.waitForEvent("download",{timeout:90000});await p.locator("#export-submit").click();await(await dl).saveAs(join(out,id+"."+format));await p.locator("#export-dialog").waitFor({state:"hidden"});}
   await p.reload();await p.waitForFunction(()=>document.querySelectorAll('#preview [data-document="cv"]').length===2);if(!await p.locator("#editor-menu").isVisible())await p.locator('[data-open-part="cv"]').click();
   if(await p.locator("#editor-form-toggle").getAttribute("aria-expanded")==="false")await p.locator("#editor-form-toggle").click();
-  for(const key of ["staerken","referenzen"]){const card=p.locator('[data-cv-rubric="'+key+'"]');if(!await card.evaluate(e=>e.open))await card.locator(":scope>summary").click();await card.locator("select").selectOption("1");}
+  for(const key of ["staerken","referenzen"]){const card=p.locator('[data-cv-rubric="'+key+'"]');await openCvRubricSettings(card);await card.locator("[data-rubric-page]").selectOption("1");}
   await p.waitForFunction(()=>document.querySelectorAll('#preview [data-document="cv"]').length===1);
   assert.deepEqual(errors,[]);console.log(id,width,"2 pages assigned, reset to original flow");await p.close();
  }

@@ -43,6 +43,9 @@ jobs:
           node scripts/standalone/test-document-titles.mjs http://127.0.0.1:8000/
           node scripts/standalone/test-autozoom-responsive.mjs http://127.0.0.1:8000/
           node scripts/standalone/test-action-menu.mjs http://127.0.0.1:8000/ "$RUNNER_TEMP/cvcc-action-menu"
+          node scripts/standalone/test-cv-premium.mjs http://127.0.0.1:8000/ "$RUNNER_TEMP/cvcc-premium-cv"
+          node scripts/standalone/test-cv-rubrics.mjs http://127.0.0.1:8000/ "$RUNNER_TEMP/cvcc-cv-rubrics"
+          node scripts/standalone/test-free-element-direct-remove.mjs http://127.0.0.1:8000/ "$RUNNER_TEMP/cvcc-direct-remove"
           node scripts/standalone/test-cover-inspector-premium.mjs http://127.0.0.1:8000/ "$RUNNER_TEMP/cvcc-cover-inspector"
           node scripts/standalone/test-free-shape-overhang.mjs http://127.0.0.1:8000/ "$RUNNER_TEMP/cvcc-shape-overhang"
           node scripts/standalone/test-cover-text-image.mjs http://127.0.0.1:8000/ "$RUNNER_TEMP/cvcc-cover-text-image"

@@ -78,7 +78,7 @@ try{
  await selectField("letter","letter.subject",[["italic",true],["bold",true],["bold",false],["underline",true]]);
  await page.locator('[data-letter-form-group="employer"]').locator("..").locator("summary").click();
  await selectField("letter","letter.recipient.company",[["italic",true],["clear",null],["bold",true]]);
- await goto("cv");await page.locator("#cv-tab-fill").click();await page.locator('[data-cv-rubric="schule"] summary').click();
+ await goto("cv");await page.locator("#cv-tab-fill").click();await page.locator('[data-cv-rubric="schule"] > summary').click();
  const id="cv.entry.schule:"+entry+".title",otherId="cv.entry.schule:"+other+".title";
  await selectField("cv",id,[["italic",true],["underline",true],["bold",true],["bold",false]]);
  await page.locator('input[data-dossier-field-id="'+id+'"]').first().fill("SEKUNDARSCHULE TEST");

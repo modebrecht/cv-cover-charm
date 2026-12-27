@@ -1,3 +1,4 @@
+import {openCvRubricSettings} from "./open-cv-rubric-settings.mjs";
 import assert from "node:assert/strict";
 import {pathToFileURL} from "node:url";
 import {resolve} from "node:path";
@@ -18,7 +19,7 @@ try{
   if(await p.locator("#editor-form-toggle").getAttribute("aria-expanded")==="false")await p.locator("#editor-form-toggle").click();
   for(const key of keysToTest){
    const card=p.locator('[data-editor-part="cv"] [data-cv-rubric="'+key+'"]');
-   if(!await card.evaluate(e=>e.open))await card.locator("summary").click();
+   await openCvRubricSettings(card);
    const select=card.locator('[data-rubric-width]');
    if(!await select.isVisible()){
     const options=card.locator(".cv-rubric-options");
@@ -44,19 +45,20 @@ try{
   await fresh.close();assert.deepEqual(errors,[]);assert.deepEqual(outside,[]);
   console.log("PASS",width,"main and side half pairs, reload, JSON roundtrip, siblings, no network");await p.close();
  }
- // An unsupported stored Masonry arrangement must not silently export as
- // an ordinary pair. Only an explicit user recovery may change the raw ID.
+ // Modern Sidebar now supports Masonry: imported arrangement should be
+ // rendered and exportable, and can explicitly return to ordinary rows.
  for(const width of [390,768,1280]){
   const p=await browser.newPage({viewport:{width,height:900},hasTouch:width===390});
   const f=structuredClone(source);f.cv.data.sectionLayouts={schule:{width:"half",page:1,positioning:"flow",packing:"masonry"}};
   await p.goto(url);await p.locator("#load").setInputFiles({name:"masonry.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(f))});
   await waitForPersisted(p,j=>j?.cv.data.sectionLayouts?.schule?.packing==="masonry");
-  await p.waitForFunction(()=>document.querySelector("#native-docx").disabled&&document.querySelector("#browser-pdf").disabled);
+  await p.waitForFunction(()=>!document.querySelector("#native-docx").disabled&&!document.querySelector("#browser-pdf").disabled);
+  await p.waitForFunction(()=>!!document.querySelector('#preview [data-cv-masonry-balanced] [data-cv-section="schule"]'));
   await p.locator('[data-open-part="cv"]').click();if(await p.locator("#editor-form-toggle").getAttribute("aria-expanded")==="false")await p.locator("#editor-form-toggle").click();
-  const card=p.locator('[data-editor-part="cv"] [data-cv-rubric="schule"]');if(!await card.evaluate(e=>e.open))await card.locator("summary").click();
-  await card.getByRole("button",{name:"Nebeneinander in Zeilen"}).click();
+  const card=p.locator('[data-editor-part="cv"] [data-cv-rubric="schule"]');await openCvRubricSettings(card);
+  const packing=card.locator("[data-rubric-packing]");assert.equal(await packing.inputValue(),"masonry");await packing.selectOption("rows");
   await waitForPersisted(p,j=>j?.cv.data.sectionLayouts?.schule?.packing==="rows");
   await p.waitForFunction(()=>!document.querySelector("#native-docx").disabled&&!document.querySelector("#browser-pdf").disabled);
-  console.log("PASS",width,"unsupported Masonry preserved, explicit recovery enables both exports");await p.close();
+  console.log("PASS",width,"supported Masonry preserved, explicit row selection stays exportable");await p.close();
  }
 }finally{await browser.close()}

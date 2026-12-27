@@ -1,3 +1,4 @@
+import {openCvRubricSettings} from "./open-cv-rubric-settings.mjs";
 import assert from "node:assert/strict";
 import {pathToFileURL} from "node:url";
 import {resolve} from "node:path";
@@ -40,7 +41,7 @@ try{
   if(await checkbox.count())await check("cover visibility",checkbox,()=>checkbox.click());
   await select("cv");
   const cv=section("cv"),list=cv.locator("#cv-list-erfahrung"),details=list.locator("xpath=ancestor::details[1]");
-  await details.locator("summary").click();
+  await openCvRubricSettings(details);
   await p.locator("#cv-experience-auto-sort").uncheck();
   await check("CV move",list.locator("[data-row]").nth(5).getByRole("button",{name:"Nach oben"}),undefined,{keyboard:true});
   await check("CV delete",list.locator("[data-row]").nth(5).getByRole("button",{name:"Entfernen"}),undefined,{keyboard:true});
@@ -84,8 +85,8 @@ try{
   await fill.click();
   await list.locator("[data-add]").click();
   assert.match(await p.evaluate(()=>document.activeElement?.id),/^cv-erfahrung-/);
-  await check("accordion collapse",details.locator("summary"));
-  await check("accordion reopen",details.locator("summary"));
+  await check("accordion collapse",details.locator(":scope > summary"));
+  await check("accordion reopen",details.locator(":scope > summary"));
   await select("letter");
   const letter=section("letter");
   const rich=letter.locator(".letter-rich-input");

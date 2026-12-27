@@ -1,3 +1,4 @@
+import {openCvRubricSettings} from "./open-cv-rubric-settings.mjs";
 import assert from "node:assert/strict";
 import {pathToFileURL} from "node:url";
 import {resolve,join} from "node:path";
@@ -23,7 +24,7 @@ try{
   await p.waitForFunction(()=>!document.querySelector("#native-docx").disabled);
   assert.deepEqual(ids(await savedDossier(p)),ids(f),"home import must preserve order");
   await p.locator('[data-open-part="cv"]').click();
-  const practice=p.locator('[data-cv-rubric="erfahrung"]');await practice.locator("summary").click();
+  const practice=p.locator('[data-cv-rubric="erfahrung"]');await openCvRubricSettings(practice);
   const auto=p.locator("#cv-experience-auto-sort");assert.equal(await auto.isChecked(),true);
   await waitForPersisted(p,v=>ids(v).join(",")==="current,new,old,unknown");
   assert.equal(await practice.getByRole("button",{name:"Nach oben",exact:true}).count(),0);
@@ -33,7 +34,7 @@ try{
   await auto.uncheck();
   await practice.locator('[data-row="1"]').getByRole("button",{name:"Nach oben",exact:true}).click();
   await waitForPersisted(p,v=>ids(v).join(",")==="old,current,new,unknown");
-  await p.reload();if(!await practice.evaluate(e=>e.open))await practice.locator("summary").click();assert.equal(await auto.isChecked(),false);
+  await p.reload();await openCvRubricSettings(practice);assert.equal(await auto.isChecked(),false);
   assert.deepEqual(ids(await savedDossier(p)),["old","current","new","unknown"]);
   await auto.check();await waitForPersisted(p,v=>ids(v).join(",")==="current,old,new,unknown");
   await p.locator("#cv-person-display summary").click();

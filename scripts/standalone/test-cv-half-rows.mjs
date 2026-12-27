@@ -1,3 +1,4 @@
+import {openCvRubricSettings} from "./open-cv-rubric-settings.mjs";
 import assert from "node:assert/strict";
 import {pathToFileURL} from "node:url";
 import {resolve,join} from "node:path";
@@ -25,7 +26,7 @@ try{
    if(await p.locator("#editor-form-toggle").getAttribute("aria-expanded")==="false")await p.locator("#editor-form-toggle").click();
    const initial=await savedDossier(p);
    for(const key of keys){
-    const card=p.locator('[data-cv-rubric="'+key+'"]');if(!await card.evaluate(e=>e.open))await card.locator(":scope > summary").click();
+    const card=p.locator('[data-cv-rubric="'+key+'"]');await openCvRubricSettings(card);
     await card.locator("[data-rubric-width]").selectOption("half");
     if(process.env.HALF_PAGE2==="1")await card.locator("[data-rubric-page]").selectOption("2");
    }
@@ -64,7 +65,7 @@ try{
       if(!await p.locator("#editor-form-toggle").isVisible())await p.locator('[data-open-part="cv"]').click();
       if(await p.locator("#editor-form-toggle").getAttribute("aria-expanded")==="false")await p.locator("#editor-form-toggle").click();
       for(const key of keys){
-        const card=p.locator('[data-cv-rubric="'+key+'"]');if(!await card.evaluate(e=>e.open))await card.locator(":scope > summary").click();
+        const card=p.locator('[data-cv-rubric="'+key+'"]');await openCvRubricSettings(card);
         assert.equal(await card.locator("[data-rubric-width]").inputValue(),"half");
         await card.locator("[data-rubric-width]").selectOption("full");
       }
