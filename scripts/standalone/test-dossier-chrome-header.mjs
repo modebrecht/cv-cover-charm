@@ -76,7 +76,7 @@ try{
   await mode("cv").selectOption("none");const separate=await phase("separate");assert.equal(separate.state.chrome.cv.headerMode,"none");assert.equal(separate.state.chrome.letter.headerMode,"contact");assert.equal(separate.web.cv[0].header,false);assert.match(separate.web.letter[0].text,/Lea Müller/);
   // Restore a prior state from the document-specific history; sibling is unchanged.
   await p.locator("#editor-history summary").click();
-  const version=p.locator("#history-entries button").filter({hasText:"Vor Header-Wechsel"}).first();
+  const version=p.locator("#history-entries button").filter({hasText:"Vor Kopfzeilenwechsel"}).first();
   await version.waitFor();await version.click();
   const restored=await waitForPersisted(p,j=>j?.chrome.cv.headerMode==="contact"&&j?.chrome.cv.headerTextLayout==="inline");
   assert.deepEqual(restored.chrome.letter,separate.state.chrome.letter);

@@ -5,7 +5,7 @@
   --color-border: oklch(0.929 0.013 255.508);
   --home-primary: oklch(0.208 0.042 265.755);
   --home-fg: oklch(0.129 0.042 264.695);
-  --home-muted-fg: oklch(0.554 0.046 257.417);
+  --home-muted-fg: oklch(0.49 0.046 257.417);
   background:linear-gradient(to bottom,var(--color-background) 70%,color-mix(in oklab,var(--color-accent) 20%,var(--color-background)));
 }
 .home-sr-only { position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap }
@@ -13,7 +13,7 @@
   background:color-mix(in oklab,var(--color-background) 95%,transparent); box-shadow:0 1px 2px rgb(0 0 0 / .05) }
 .home-bar-inner { box-sizing:border-box; max-width:72rem; margin:auto; display:flex; gap:.5rem; align-items:center; padding:.625rem .75rem }
 .home-bar button,.home-nav button { margin:0; cursor:pointer; color:var(--home-fg); font-weight:600 }
-.home-bar button:focus-visible,.home-nav button:focus-visible { outline:2px solid oklch(.704 .04 256.788); outline-offset:2px }
+.home-bar button:focus-visible,.home-nav button:focus-visible { outline:2px solid var(--home-primary); outline-offset:2px }
 .home-bar .home-open { margin-right:auto; background:var(--color-accent); font-size:.875rem; min-height:2.75rem }
 .home-bar .home-download { display:grid; place-items:center; width:2.75rem; height:2.75rem; padding:0;
   background:var(--home-primary); color:white }
@@ -58,7 +58,7 @@ body { min-height:100vh }
 }
 :root[data-home-theme="dark"] {
   --color-background:oklch(.265 .009 255); --color-border:oklch(.44 .011 255);
-  --color-accent:oklch(.375 .013 255); --home-fg:oklch(.95 .006 255); --home-muted-fg:oklch(.76 .01 255);
+  --color-accent:oklch(.375 .013 255); --home-fg:oklch(.95 .006 255); --home-muted-fg:oklch(.76 .01 255); --color-destructive:#ffb2b2;
 }
 [data-editor-part] { scroll-margin-top:1rem }
 
@@ -85,7 +85,7 @@ body:has(#export-dialog[open]) [data-dossier-sheet-stack] > * { visibility:hidde
 .export-scroll { overflow:auto; overscroll-behavior:contain; min-height:0; padding:.75rem 1rem 1rem }
 .export-formats { display:grid; gap:.5rem }
 #export-dialog button { margin:0; cursor:pointer }
-#export-dialog button:focus-visible,.export-check summary:focus-visible { outline:2px solid oklch(.704 .04 256.788); outline-offset:2px }
+#export-dialog button:focus-visible,.export-check summary:focus-visible { outline:2px solid var(--home-primary); outline-offset:2px }
 #export-dialog button:disabled { cursor:not-allowed; opacity:.6 }
 #export-close { width:2.75rem; height:2.75rem; display:grid; place-items:center; flex:none;
   color:white; background:#c10007; border-radius:.375rem; padding:0 }
@@ -111,7 +111,7 @@ body:has(#export-dialog[open]) [data-dossier-sheet-stack] > * { visibility:hidde
 #export-submit,#export-print { font-size:.875rem; font-weight:500; border-radius:.375rem; padding:.5rem 1rem }
 #export-submit { color:var(--home-primary-ink); background:var(--home-primary) }
 #export-dialog #export-print { margin-top:.5rem; border:1px solid var(--color-border); background:var(--color-background); color:var(--home-fg) }
-#export-error { color:#c10007; margin:.75rem 0 0; font-size:.875rem }
+#export-error { color:var(--color-destructive,#c10007); margin:.75rem 0 0; font-size:.875rem }
 @media (min-width:640px) {
   #export-dialog { width:calc(100vw - 2rem); max-height:min(calc(100dvh - 2rem),100%) }
   .export-panel { max-height:calc(100dvh - 2rem - 2px) }

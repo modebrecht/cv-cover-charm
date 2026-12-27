@@ -215,7 +215,7 @@
 .letter-rich-toolbar [data-format="italic"] { font-style:italic }
 .letter-rich-toolbar [data-format="underline"] { text-decoration:underline }
 .letter-rich-input { min-height:22rem; padding:.75rem; color:var(--home-fg,#192435);font-size:.875rem;line-height:1.55;overflow-wrap:anywhere; outline:none }
-.letter-rich-input:focus { box-shadow:inset 0 0 0 2px #9ad9f2 }
+.letter-rich-input:focus { box-shadow:inset 0 0 0 2px var(--home-primary) }
 .letter-rich-input :is(div,p) { min-height:1.55em; margin:0 }
 .letter-rich-input [data-align="left"] { text-align:left }
 .letter-rich-input [data-align="center"] { text-align:center }
@@ -774,3 +774,8 @@ body[data-editor-active] #work-area #standalone-actions .editor-switch button[ar
 .free-selection-bar button {min-height:29px;min-width:29px;padding:.2rem .35rem;font-size:.68rem;gap:.2rem;border-radius:.35rem}
 .free-selection-bar button svg {width:13px;height:13px}
 .free-selection-bar button[aria-label="Element abwählen"] {font-size:1rem}
+
+/* Respect the system motion preference without changing document layout. */
+@media (prefers-reduced-motion: reduce) {
+  #editor-history .history-chevron { transition:none }
+}

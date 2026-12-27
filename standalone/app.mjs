@@ -1337,7 +1337,7 @@ function drawTemplateChoices(panel,part,templates,active,choose) {
   }
   const scope=document.createElement("p");
   scope.textContent=part==="cover" ? "Diese Auswahl gilt für das Titelblatt."
-    : `Die Vorlage gilt für ${part==="cv"?"den Lebenslauf":"das Motivationsschreiben"}. Synchronisierte Kopfzeilen bleiben gekoppelt.`;
+    : `Die Vorlage gilt für ${part==="cv"?"den Lebenslauf":"das Motivationsschreiben"}. Gemeinsam gestaltete Kopf- und Fusszeilen bleiben verbunden.`;
   choices.append(scope);
 }
 
@@ -1971,7 +1971,7 @@ function drawLetterLayout(panel,module) {
     const formats=document.createElement("div");formats.className="letter-layout-format";
     for(const [key,txt,fallback] of [["bold","Fett",defaultBold],["italic","Kursiv",false],["underline","Unterstrichen",false]]){const b=document.createElement("button");b.type="button";b.textContent=txt;b.setAttribute("aria-label",label+" "+txt);b.addEventListener("click",()=>{patchLetterDesign({[key]:!(project.letter.design[role]?.[key]??fallback)},role);sync();});buttons.push([key,b,fallback]);formats.append(b);}
     box.append(title,note,row,formats,reset);card.append(box);sync();
-    if(role==="senderTypography"&&module.modernAuthoredLetter(project)?.geometry.effectiveHeaderMode==="contact"){const help=document.createElement("small");help.className="muted";help.textContent="Die eigene Anschrift ist im Kontakt-Header integriert. Dort gelten die Einstellungen aus Header & Footer.";card.append(help);}
+    if(role==="senderTypography"&&module.modernAuthoredLetter(project)?.geometry.effectiveHeaderMode==="contact"){const help=document.createElement("small");help.className="muted";help.textContent="Deine Anschrift steht in der Kopfzeile. Dort kannst du die Darstellung ändern.";card.append(help);}
   }
   const title=document.createElement("strong");title.textContent="Trennlinien im Kopf";card.append(title);
   for(const [key,caption] of [["ruleAfterSender","Nach meinen Kontaktdaten"],["ruleAfterRecipient","Nach Firma / Lehrbetrieb"],["ruleAfterSubject","Nach Titel / Betreff"]]){
@@ -1979,10 +1979,10 @@ function drawLetterLayout(panel,module) {
   }
 }
 
-// The shared Header & Footer panel keeps the exact portable Main chrome
+// The shared Kopf- und Fusszeile panel keeps the exact portable Main chrome
 // state. Scope changes are deliberate and backed up in dossier history.
 function drawDossierChrome(panel,scope,module) {
-  const card=designCard(panel,"Header & Footer",scope+"-dossier-chrome");
+  const card=designCard(panel,"Kopf- und Fusszeile",scope+"-dossier-chrome");
   card.parentElement.open=false;card.dataset.dossierChromeControls=scope;
   const state=()=>module.standaloneChromeState(project);
   const current=()=>{const s=state();return s.sync?s.shared:s[scope];};
@@ -1993,7 +1993,7 @@ function drawDossierChrome(panel,scope,module) {
   const syncLabel=document.createElement("label");syncLabel.className="chrome-sync-label";
   const sync=document.createElement("input");sync.type="checkbox";sync.id="dossier-chrome-sync-"+scope;sync.dataset.dossierChromeSync="";
   const syncText=document.createElement("span"),syncTitle=document.createElement("strong"),syncHint=document.createElement("small");
-  syncTitle.textContent="Header & Footer synchron halten";syncText.append(syncTitle,syncHint);syncLabel.append(sync,syncText);card.append(syncLabel);
+  syncTitle.textContent="Kopf- und Fusszeile gemeinsam gestalten";syncText.append(syncTitle,syncHint);syncLabel.append(sync,syncText);card.append(syncLabel);
   const block=document.createElement("div");block.className="chrome-option-block";card.append(block);
   const thisName=scope==="cv"?"Lebenslauf":"Motivationsschreiben",otherName=scope==="cv"?"Motivationsschreiben":"Lebenslauf";
   const syncStatus=()=>{sync.checked=state().sync;syncHint.textContent=sync.checked?`Änderungen gelten für ${thisName} und ${otherName}.`:`Nur ${thisName} wird geändert. Beim Aktivieren wird dessen Gestaltung übernommen.`;};
@@ -2011,24 +2011,24 @@ function drawDossierChrome(panel,scope,module) {
       const wrapper=document.createElement("label"),input=document.createElement("input");wrapper.className="cover-visibility";input.type="checkbox";input.id=scope+"-chrome-"+key;input.checked=!!value;input.setAttribute("aria-label",label);
       input.addEventListener("change",()=>onChange(input.checked,input.id));wrapper.append(input,document.createTextNode(label));host.append(wrapper);
     };
-    const heading=document.createElement("strong");heading.textContent="Header";block.append(heading);
-    select("header-mode","Header",[
-      ["compact","Header kompakt"],["contact-stacked","Kontaktdaten in Zeilen"],["contact-inline","Kontaktdaten waagrecht"],["none","Kein Header"]
+    const heading=document.createElement("strong");heading.textContent="Kopfzeile";block.append(heading);
+    select("header-mode","Kopfzeile",[
+      ["compact","Kompakte Kopfzeile"],["contact-stacked","Kontaktdaten in Zeilen"],["contact-inline","Kontaktdaten waagrecht"],["none","Keine Kopfzeile"]
     ],o.headerMode==="contact"?"contact-"+o.headerTextLayout:o.headerMode,(v,id)=>{
-      change(v.startsWith("contact-")?{headerMode:"contact",headerTextLayout:v==="contact-inline"?"inline":"stacked",headerHeightMm:null,...(!o.headerInlineSeparator||o.headerInlineSeparator==="icons"?{headerInlineSeparator:"dot"}:{})}:{headerMode:v,headerHeightMm:null},"Vor Header-Wechsel");redraw(id);
+      change(v.startsWith("contact-")?{headerMode:"contact",headerTextLayout:v==="contact-inline"?"inline":"stacked",headerHeightMm:null,...(!o.headerInlineSeparator||o.headerInlineSeparator==="icons"?{headerInlineSeparator:"dot"}:{})}:{headerMode:v,headerHeightMm:null},"Vor Kopfzeilenwechsel");redraw(id);
     });
-    const hint=document.createElement("small");hint.className="muted";hint.textContent="Kompakt zeigt nur das Designband. Im Kontaktheader können Angaben gezielt ein- und ausgeblendet werden.";block.append(hint);
+    const hint=document.createElement("small");hint.className="muted";hint.textContent="Kompakt zeigt nur das Farbband. Bei der Kopfzeile mit Kontaktdaten wählst du die sichtbaren Angaben.";block.append(hint);
     if(o.headerMode!=="none" || o.headerDifferentFirstPage){
       const continuation=document.createElement("div");continuation.className="chrome-option-subblock";block.append(continuation);
-      check("different-first-page","Erste Seite anders",o.headerDifferentFirstPage,(v,id)=>{change({headerDifferentFirstPage:v},"Vor Folgeseiten-Header");redraw(id);},continuation);
+      check("different-first-page","Erste Seite anders",o.headerDifferentFirstPage,(v,id)=>{change({headerDifferentFirstPage:v},"Vor Kopfzeile auf Folgeseiten");redraw(id);},continuation);
       if(o.headerDifferentFirstPage){
-        select("continuation-mode","Header ab Seite 2",[["legacy","Automatisch wie bisher"],["compact","Header kompakt"],["contact","Kontaktdaten"],["none","Kein Header"]],o.headerContinuationMode??"legacy",(v,id)=>{
-          change({headerContinuationMode:v==="legacy"?undefined:v},"Vor Folgeseiten-Header");redraw(id);
+        select("continuation-mode","Kopfzeile ab Seite 2",[["legacy","Automatisch wie bisher"],["compact","Kompakte Kopfzeile"],["contact","Kontaktdaten"],["none","Keine Kopfzeile"]],o.headerContinuationMode??"legacy",(v,id)=>{
+          change({headerContinuationMode:v==="legacy"?undefined:v},"Vor Kopfzeile auf Folgeseiten");redraw(id);
         },continuation);
       }
-      const note=document.createElement("small");note.className="muted";note.textContent=o.headerDifferentFirstPage?"Die Auswahl gilt nur für Seite 2 und folgende. Automatisch übernimmt die bisherige reduzierte Kontaktzeile.":"Derselbe Header wird auf allen Seiten verwendet. Die Folgeseitenwahl bleibt gespeichert.";continuation.append(note);
+      const note=document.createElement("small");note.className="muted";note.textContent=o.headerDifferentFirstPage?"Die Auswahl gilt nur für Seite 2 und folgende. Automatisch übernimmt die bisherige reduzierte Kontaktzeile.":"Alle Seiten haben dieselbe Kopfzeile. Deine Einstellung für Folgeseiten bleibt gespeichert.";continuation.append(note);
       if(o.headerDifferentFirstPage&&o.headerMode!=="contact"&&o.headerContinuationMode==="contact"){
-        const warning=document.createElement("small");warning.className="muted";warning.textContent="Der grössere Kontakt-Header ab Seite 2 ist im PDF verfügbar. Für Word muss auch Seite 1 den Kontakt-Header verwenden.";continuation.append(warning);
+        const warning=document.createElement("small");warning.className="muted";warning.textContent="Im PDF kann die Kopfzeile ab Seite 2 mehr Kontaktdaten zeigen. In Word muss dafür auch Seite 1 die Kontaktdaten in der Kopfzeile haben.";continuation.append(warning);
       }
     }
     const slider=(key,label,min,max,defaultValue,value,patch,unit="mm",host=block)=>{
@@ -2041,11 +2041,11 @@ function drawDossierChrome(panel,scope,module) {
     };
     if(o.headerMode!=="none"||(o.headerDifferentFirstPage&&o.headerContinuationMode==="contact")){
       const isContact=o.headerMode==="contact"||o.headerContinuationMode==="contact";
-      if(isContact)slider("header-content-offset","Header-Inhalt – vertikale Position",-12,12,0,()=>current().headerContentOffsetYMm,v=>({headerContentOffsetYMm:v??0}));
+      if(isContact)slider("header-content-offset","Inhalt der Kopfzeile verschieben",-12,12,0,()=>current().headerContentOffsetYMm,v=>({headerContentOffsetYMm:v??0}));
       const defaultHeight=o.headerMode==="contact"?(o.headerTextLayout==="inline"?26:32):4;
       const minimum=o.headerMode==="contact"?(o.headerTextLayout==="inline"?10:18):1;
-      slider("header-height","Headerhöhe",minimum,80,defaultHeight,()=>current().headerHeightMm,v=>({headerHeightMm:v}));
-      slider("header-gap",scope==="cv"?"Abstand zum Seiteninhalt":"Freiraum unter dem Header",0,40,12,()=>current().headerGapMm,v=>({headerGapMm:v??12}));
+      slider("header-height","Höhe der Kopfzeile",minimum,80,defaultHeight,()=>current().headerHeightMm,v=>({headerHeightMm:v}));
+      slider("header-gap",scope==="cv"?"Abstand zum Seiteninhalt":"Abstand unter der Kopfzeile",0,40,12,()=>current().headerGapMm,v=>({headerGapMm:v??12}));
     }
     if(o.headerMode==="contact"||(o.headerDifferentFirstPage!==false&&o.headerContinuationMode==="contact")){
       const options=document.createElement("div");options.className="chrome-field-grid";block.append(options);
@@ -2066,67 +2066,67 @@ function drawDossierChrome(panel,scope,module) {
         row.append(document.createTextNode(label));input.type="color";input.id=scope+"-chrome-"+key;input.setAttribute("aria-label",label);input.value=value;
         input.addEventListener("input",()=>onChange(input.value));row.append(input);host.append(row);
       };
-      select("header-background-mode","Header-Hintergrund",[["template","Wie Vorlage"],["custom","Eigene Farbe"]],custom?"custom":"template",(v,id)=>{
+      select("header-background-mode","Hintergrund Kopfzeile",[["template","Wie Vorlage"],["custom","Eigene Farbe"]],custom?"custom":"template",(v,id)=>{
         change(v==="template"?{headerBackgroundColor:null,headerGradientColor:null}:{headerBackgroundColor:o.headerBackgroundColor??"#334155"});redraw(id);
       },surface);
       if(custom){
-        colorField("header-color","Header-Hintergrund erste Farbe",o.headerBackgroundColor??"#334155",v=>change({headerBackgroundColor:v}),surface);
+        colorField("header-color","Hintergrund Kopfzeile erste Farbe",o.headerBackgroundColor??"#334155",v=>change({headerBackgroundColor:v}),surface);
         check("header-gradient","Verlauf mit zweiter Farbe",!!o.headerGradientColor,(v,id)=>{change({headerGradientColor:v?"#ffffff":null});redraw(id);},surface);
-        if(o.headerGradientColor)colorField("header-gradient-color","Header-Hintergrund zweite Farbe",o.headerGradientColor,v=>change({headerGradientColor:v}),surface);
+        if(o.headerGradientColor)colorField("header-gradient-color","Hintergrund Kopfzeile zweite Farbe",o.headerGradientColor,v=>change({headerGradientColor:v}),surface);
       }
       const text=document.createElement("div");text.className="chrome-option-subblock";block.append(text);
-      select("header-text-mode","Header-Schriftfarbe",[["automatic","Automatisch"],["custom","Eigene Farbe"]],o.headerTextColor?"custom":"automatic",(v,id)=>{
+      select("header-text-mode","Schriftfarbe Kopfzeile",[["automatic","Automatisch"],["custom","Eigene Farbe"]],o.headerTextColor?"custom":"automatic",(v,id)=>{
         change({headerTextColor:v==="custom"?o.headerTextColor??"#ffffff":null});redraw(id);
       },text);
-      if(o.headerTextColor)colorField("header-text-color","Header-Schriftfarbe eigene Farbe",o.headerTextColor,v=>change({headerTextColor:v}),text);
+      if(o.headerTextColor)colorField("header-text-color","Schriftfarbe Kopfzeile eigene Farbe",o.headerTextColor,v=>change({headerTextColor:v}),text);
       const line=document.createElement("label"),cap=document.createElement("span"),size=document.createElement("input"),reset=document.createElement("button"),note=document.createElement("small");
-      line.className="chrome-option-field";size.type="range";size.min=6;size.max=30;size.step=.5;size.id=scope+"-chrome-header-font-size";size.setAttribute("aria-label","Header-Schriftgrösse");
+      line.className="chrome-option-field";size.type="range";size.min=6;size.max=30;size.step=.5;size.id=scope+"-chrome-header-font-size";size.setAttribute("aria-label","Schriftgrösse Kopfzeile");
       reset.type="button";reset.className="design-reset";reset.textContent="Wie Vorlage";note.className="muted";
-      const update=()=>{const v=current().headerFontSizePt;size.value=v??14;cap.textContent="Header-Schriftgrösse: "+size.value+" pt";reset.disabled=v==null;note.textContent=v==null?"Automatisch passend zur Vorlage":"";};
+      const update=()=>{const v=current().headerFontSizePt;size.value=v??14;cap.textContent="Schriftgrösse Kopfzeile: "+size.value+" pt";reset.disabled=v==null;note.textContent=v==null?"Automatisch passend zur Vorlage":"";};
       size.addEventListener("input",()=>{change({headerFontSizePt:Number(size.value)});update();});
       reset.addEventListener("click",()=>{change({headerFontSizePt:null});update();});line.append(cap,size,reset,note);block.append(line);update();
     }
     const footer=document.createElement("div");footer.className="chrome-option-subblock";block.append(footer);
-    const footerHeading=document.createElement("strong");footerHeading.textContent="Footer";footer.append(footerHeading);
-    select("footer-mode","Footer",[["compact","Footerband kompakt"],["details","Footerband mit Details"],["none","Kein Footer"]],o.footerMode,(v,id)=>{
-      change({footerMode:v,footerHeightMm:null},"Vor Footer-Wechsel");redraw(id);
+    const footerHeading=document.createElement("strong");footerHeading.textContent="Fusszeile";footer.append(footerHeading);
+    select("footer-mode","Fusszeile",[["compact","Kompakte Fusszeile"],["details","Fusszeile mit Angaben"],["none","Keine Fusszeile"]],o.footerMode,(v,id)=>{
+      change({footerMode:v,footerHeightMm:null},"Vor Fusszeilenwechsel");redraw(id);
     },footer);
-    const footerHint=document.createElement("small");footerHint.className="muted";footerHint.textContent="Kompakt zeigt das Designband. Mit Details stehen im Lebenslauf der Name und im Motivationsschreiben die Beilagen auf der letzten Seite.";footer.append(footerHint);
+    const footerHint=document.createElement("small");footerHint.className="muted";footerHint.textContent="Kompakt zeigt nur das Farbband. Mit Angaben erscheint dein Name im Lebenslauf und die Beilagenliste auf der letzten Briefseite.";footer.append(footerHint);
     if(o.footerMode!=="none"){
       if(o.footerMode==="details"){
-        slider("footer-content-offset","Footer-Inhalt – vertikale Position",-8,8,0,()=>current().footerContentOffsetYMm,v=>({footerContentOffsetYMm:v??0}),"mm",footer);
+        slider("footer-content-offset","Inhalt der Fusszeile verschieben",-8,8,0,()=>current().footerContentOffsetYMm,v=>({footerContentOffsetYMm:v??0}),"mm",footer);
         select("footer-layout","Anordnung der Angaben",[["inline","Alle Angaben nebeneinander"],["stacked","Alle Angaben untereinander"]],o.footerTextLayout,v=>change({footerTextLayout:v}),footer);
       }
-      slider("footer-height","Footerhöhe",o.footerMode==="details"?4:1,o.footerMode==="details"?40:18,o.footerMode==="details"?10:4,()=>current().footerHeightMm,v=>({footerHeightMm:v}),"mm",footer);
+      slider("footer-height","Höhe der Fusszeile",o.footerMode==="details"?4:1,o.footerMode==="details"?40:18,o.footerMode==="details"?10:4,()=>current().footerHeightMm,v=>({footerHeightMm:v}),"mm",footer);
       const custom=o.footerBackgroundColor!=null||o.footerGradientColor!=null;
       const colorField=(key,label,value,onChange,host)=>{
         const row=document.createElement("label"),input=document.createElement("input");row.className="cv-typography-color";
         row.append(document.createTextNode(label));input.type="color";input.id=scope+"-chrome-"+key;input.setAttribute("aria-label",label);input.value=value;
         input.addEventListener("input",()=>onChange(input.value));row.append(input);host.append(row);
       };
-      select("footer-background-mode","Footer-Hintergrund",[["template","Wie Vorlage"],["custom","Eigene Farbe"]],custom?"custom":"template",(v,id)=>{
+      select("footer-background-mode","Hintergrund Fusszeile",[["template","Wie Vorlage"],["custom","Eigene Farbe"]],custom?"custom":"template",(v,id)=>{
         change(v==="template"?{footerBackgroundColor:null,footerGradientColor:null}:{footerBackgroundColor:o.footerBackgroundColor??"#64748b"});redraw(id);
       },footer);
       if(custom){
-        colorField("footer-color","Footer-Hintergrund erste Farbe",o.footerBackgroundColor??"#64748b",v=>change({footerBackgroundColor:v}),footer);
+        colorField("footer-color","Hintergrund Fusszeile erste Farbe",o.footerBackgroundColor??"#64748b",v=>change({footerBackgroundColor:v}),footer);
         check("footer-gradient","Verlauf mit zweiter Farbe",!!o.footerGradientColor,(v,id)=>{change({footerGradientColor:v?"#ffffff":null});redraw(id);},footer);
-        if(o.footerGradientColor)colorField("footer-gradient-color","Footer-Hintergrund zweite Farbe",o.footerGradientColor,v=>change({footerGradientColor:v}),footer);
+        if(o.footerGradientColor)colorField("footer-gradient-color","Hintergrund Fusszeile zweite Farbe",o.footerGradientColor,v=>change({footerGradientColor:v}),footer);
       }
-      select("footer-text-mode","Footer-Schriftfarbe",[["automatic","Automatisch"],["custom","Eigene Farbe"]],o.footerTextColor?"custom":"automatic",(v,id)=>{
+      select("footer-text-mode","Schriftfarbe Fusszeile",[["automatic","Automatisch"],["custom","Eigene Farbe"]],o.footerTextColor?"custom":"automatic",(v,id)=>{
         change({footerTextColor:v==="custom"?o.footerTextColor??"#ffffff":null});redraw(id);
       },footer);
-      if(o.footerTextColor)colorField("footer-text-color","Footer-Schriftfarbe eigene Farbe",o.footerTextColor,v=>change({footerTextColor:v}),footer);
+      if(o.footerTextColor)colorField("footer-text-color","Schriftfarbe Fusszeile eigene Farbe",o.footerTextColor,v=>change({footerTextColor:v}),footer);
       const row=document.createElement("label"),title=document.createElement("span"),input=document.createElement("input"),reset=document.createElement("button");
-      row.className="chrome-option-field";input.type="range";input.min=6;input.max=30;input.step=.5;input.id=scope+"-chrome-footer-font-size";input.setAttribute("aria-label","Footer-Schriftgrösse");
+      row.className="chrome-option-field";input.type="range";input.min=6;input.max=30;input.step=.5;input.id=scope+"-chrome-footer-font-size";input.setAttribute("aria-label","Schriftgrösse Fusszeile");
       reset.type="button";reset.className="design-reset";reset.textContent="Wie Vorlage";
-      const update=()=>{const v=current().footerFontSizePt;input.value=v??(current().footerMode==="details"?8.5:6.5);title.textContent="Footer-Schriftgrösse: "+input.value+" pt";reset.disabled=v==null;};
+      const update=()=>{const v=current().footerFontSizePt;input.value=v??(current().footerMode==="details"?8.5:6.5);title.textContent="Schriftgrösse Fusszeile: "+input.value+" pt";reset.disabled=v==null;};
       input.addEventListener("input",()=>{change({footerFontSizePt:Number(input.value)});update();});reset.addEventListener("click",()=>{change({footerFontSizePt:null});update();});row.append(title,input,reset);footer.append(row);update();
     }
     if(o.headerMode!=="none"||o.footerMode!=="none"||o.headerDifferentFirstPage){
       const shared=document.createElement("div");shared.className="chrome-option-subblock";block.append(shared);
-      select("shared-font","Schrift in Header & Footer",[["template","Wie Vorlage"],...module.standaloneFontChoices],o.textFont??"template",v=>change({textFont:v==="template"?null:v}),shared);
+      select("shared-font","Schrift in Kopf- und Fusszeile",[["template","Wie Vorlage"],...module.standaloneFontChoices],o.textFont??"template",v=>change({textFont:v==="template"?null:v}),shared);
       check("border-enabled","Rahmen aktiv",o.borderEnabled,(v,id)=>{change({borderEnabled:v,borderOverride:true});redraw(id);},shared);
-      const lineHint=document.createElement("small");lineHint.className="muted";lineHint.textContent="Eine gemeinsame Linie für beide: Header unten, Footer oben.";shared.append(lineHint);
+      const lineHint=document.createElement("small");lineHint.className="muted";lineHint.textContent="Trennlinie unter der Kopfzeile und über der Fusszeile.";shared.append(lineHint);
       if(o.borderEnabled){
         const label=document.createElement("label"),color=document.createElement("input"),reset=document.createElement("button");
         label.className="cv-typography-color";label.append(document.createTextNode("Rahmenfarbe"));color.id=scope+"-chrome-border-color";color.type="color";color.value=o.borderColor??"#64748b";color.setAttribute("aria-label","Rahmenfarbe");
@@ -2146,7 +2146,7 @@ function drawDossierChrome(panel,scope,module) {
       const d=project[scope];const next={...project,[scope]:{...d,design:{...d.design,chromeContent:{...docContent(),...patch}}}};saveLocal(input?updateTypographyValue(next,scope,input):next,"Änderung im Browser gespeichert.",reason?{historyReason:reason}:{});
       refreshPreview();refreshLetterTypeControls();
     };
-    for(const [area,caption] of [["header","Inhalt im Header"],["footer","Inhalt im Footer"]]){
+    for(const [area,caption] of [["header","Inhalt der Kopfzeile"],["footer","Inhalt der Fusszeile"]]){
       const section=document.createElement("div"),title=document.createElement("strong");section.className="chrome-option-subblock";title.textContent=caption;section.append(title);block.append(section);
       for(const [kind,label] of [["Title","Titel anzeigen"],["Text","Eigener Text"]]){
         const key=area+kind,enabled=key+"Enabled",id=area+"-"+kind.toLowerCase();
@@ -2165,7 +2165,7 @@ function drawDossierChrome(panel,scope,module) {
     if(focus)document.getElementById(focus)?.focus({preventScroll:true});
   }
   sync.addEventListener("change",()=>{
-    saveLocal(module.setStandaloneChromeSync(project,scope,sync.checked),"Änderung im Browser gespeichert.",{historyReason:"Vor Header-/Footer-Synchronisierung"});
+    saveLocal(module.setStandaloneChromeSync(project,scope,sync.checked),"Änderung im Browser gespeichert.",{historyReason:"Vor gemeinsamer Kopf- und Fusszeile"});
     refreshPreview();refreshLetterTypeControls();redraw(sync.id);
   });
   redraw();
@@ -2196,7 +2196,7 @@ function drawPageMargins(panel,scope,module){
   }
   const sketch=document.createElement("div"),paper=document.createElement("div"),body=document.createElement("div"),legend=document.createElement("small");
   sketch.className="margin-diagram";paper.className="margin-diagram-paper";body.className="margin-diagram-body";body.setAttribute("aria-hidden","true");paper.append(body);sketch.append(paper,legend);legend.textContent="Tatsächlicher Inhaltsbereich inklusive geschützter Kopf- und Fusszeile.";card.append(sketch);
-  const note=document.createElement("small");note.className="muted";note.textContent=scope==="cv"?"Der untere CV-Seitenrand ist fest auf 1 mm gesetzt. Header- und Footer-Abstände bleiben separat geschützt.":"Der Standard unten ist 1 mm. Footer-Abstand und Vorlagenschutz werden separat berücksichtigt.";card.append(note);
+  const note=document.createElement("small");note.className="muted";note.textContent=scope==="cv"?"Der untere CV-Seitenrand ist fest auf 1 mm gesetzt. Die Abstände der Kopf- und Fusszeile kannst du separat ändern.":"Der Standard unten ist 1 mm. Die Fusszeile behält ihren eigenen Abstand.";card.append(note);
   const reset=document.createElement("button");reset.type="button";reset.className="design-reset";reset.id=scope+"-page-margin-reset";reset.textContent="Vorlage wiederherstellen";
   reset.addEventListener("click",()=>{save(module.resetStandalonePageMargins(project,scope),"Vor Seitenrand-Reset");card.syncMarginValues?.(true);});card.append(reset);
   const cont=document.createElement("div");cont.className="chrome-option-subblock";card.append(cont);
@@ -2209,7 +2209,7 @@ function drawPageMargins(panel,scope,module){
   cont.append(rangeLabel,range,contHint,effective,contReset);
   // Existing controls remain only once in their established cards.
   const jump=document.createElement("button");jump.type="button";jump.className="design-reset";
-  jump.textContent=scope==="cv"?"Zusätzlicher Abstand nach Header":"Firma / Lehrbetrieb – vertikale Position";
+  jump.textContent=scope==="cv"?"Zusätzlicher Abstand nach der Kopfzeile":"Firma / Lehrbetrieb – vertikale Position";
   jump.addEventListener("click",()=>{const target=document.getElementById(scope==="cv"?"cv-chrome-header-gap":"letter-recipient-offset");if(!target)return;for(let p=target.parentElement;p&&p!==panel;p=p.parentElement)if(p.tagName==="DETAILS")p.open=true;target.focus({preventScroll:true});target.scrollIntoView({block:"nearest",behavior:"instant"});});cont.append(jump);
   card.syncMarginValues=(force=false)=>{
     const current=state();if(!current)return;
@@ -2224,7 +2224,7 @@ function drawPageMargins(panel,scope,module){
     legend.textContent=`Inhaltsbereich: ${Math.round(g.left*10)/10} / ${Math.round(g.top*10)/10} mm (links / oben).`;
     const v=current.continuation??current.continuationDefault;range.value=v;rangeLabel.textContent="Oberer Rand ab Seite 2: "+Number(range.value).toFixed(Number(range.value)%1?1:0)+" mm";
     effective.textContent=Math.abs(current.effectiveTop-v)>.05?"Geschützter Inhaltsbeginn: "+Math.round(current.effectiveTop*10)/10+" mm":"";
-    contReset.textContent=(current.continuation===null?"Standard aktiv: ":"Standard: ")+"gleicher Headerabstand ("+Math.round(current.continuationDefault*10)/10+" mm)";
+    contReset.textContent=(current.continuation===null?"Standard aktiv: ":"Standard: ")+"gleicher Kopfzeilenabstand ("+Math.round(current.continuationDefault*10)/10+" mm)";
     contReset.disabled=current.continuation===null;
   };
   card.syncMarginValues(true);
@@ -2420,7 +2420,7 @@ function render() {
       groups.employer.append(coverVisibility("showBetriebOnCover", project.cover.data.showBetriebOnCover === true));
       groups.attachments.append(coverVisibility("showBeilagenOnCover", project.cover.data.showBeilagenOnCover !== false),
         renderCoverAttachments());
-      const realign=document.createElement("button");realign.type="button";realign.className="design-reset";realign.id="cover-realign-footer";realign.textContent="Kontakt & Beilagen neu ausrichten";
+      const realign=document.createElement("button");realign.type="button";realign.className="design-reset";realign.id="cover-realign-footer";realign.textContent="Kontakt und Beilagen neu ausrichten";
       const note=document.createElement("p");note.className="editor-form-hint";note.textContent="Nur Position und Grösse dieser beiden Bereiche werden auf die Vorlage zurückgesetzt.";
       realign.addEventListener("click",async()=>{const active=project;try{const module=await originalRenderer();if(project!==active)return;saveLocal(module.realignStandaloneCoverFooter(project),"Kontakt und Beilagen passend zur Vorlage neu ausgerichtet.",{historyReason:"Vor dem Ausrichten von Kontakt und Beilagen"});lastCoverModel=null;refreshPreview();}catch(error){announce(error.message);}});
       groups.attachments.append(realign,note);
