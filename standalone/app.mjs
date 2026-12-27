@@ -166,7 +166,7 @@ function syncDossierReadiness(selected){
   const letterButton=document.querySelector('[data-open-part="letter"]');
   const letter=dossierReadiness?.letter;
   const missingFields=letter?.started&&!letter.readyToSend?letter.missing:[];
-  missing.textContent=missingFields.length?joinMissing(missingFields)+(missingFields.length===1?" fehlt noch.":" fehlen noch."):"";
+  missing.textContent=missingFields.length?"Motivationsschreiben: "+joinMissing(missingFields)+(missingFields.length===1?" fehlt noch.":" fehlen noch."):"";
   missing.hidden=!missingFields.length;
   if(missingFields.length)letterButton.setAttribute("aria-describedby",missing.id);else letterButton.removeAttribute("aria-describedby");
   const content=dossierReadiness?.content;

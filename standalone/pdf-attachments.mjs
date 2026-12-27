@@ -297,10 +297,13 @@ export function connectPdfAttachments(root,onChange,storageKey,saveDownload){
         deleteId=null;renameId=a.id;renameValue=a.name.replace(/\.pdf$/i,"");
         render();const field=list.querySelector(".pdf-attachment-rename input");field?.focus();field?.select();
       });pencil.classList.add("pdf-attachment-pencil");pencil.setAttribute("aria-expanded",String(renameId===a.id));
-      actions.append(button("⇩",a.name+" einzeln sichern",()=>void saveOriginal(a)),pencil,button("↑",a.name+" nach oben",()=>void reorder(a.id,index-1),index===0),
-        button("↓",a.name+" nach unten",()=>void reorder(a.id,index+1),index===attachments.length-1),
+      actions.append(button("⇩",a.name+" einzeln sichern",()=>void saveOriginal(a)),pencil,
         button("×",a.name+" aus Sammlung entfernen",()=>{renameId=null;renameValue="";deleteId=a.id;render();list.querySelector(".pdf-attachment-confirm button:last-child")?.focus({preventScroll:true});}));
       content.append(actions);
+      const sort=document.createElement("div");sort.className="pdf-attachment-sort";
+      sort.append(button("↑",a.name+" nach oben",()=>void reorder(a.id,index-1),index===0),
+        button("↓",a.name+" nach unten",()=>void reorder(a.id,index+1),index===attachments.length-1));
+      li.append(sort);
       if(renameId===a.id){
         const panel=document.createElement("div");panel.className="pdf-attachment-rename";
         const label=document.createElement("label");label.textContent="Name der Beilage";

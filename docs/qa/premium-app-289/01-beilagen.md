@@ -29,3 +29,8 @@ Nächster Prüfabschnitt: Startseite und 3D-Dossier, anschliessend die restliche
 
 ### Nachabnahme: vertikal zentrierte Zahl
 Auf Wunsch Zahl vertikal exakt mittig und vier kleine Ziehpunkte etwas darunter. Eingabe und Grip sind getrennte Bedienflächen. Alle 96 Ticket-Zeilen (12 je Breite/Theme) auf Mittelpunktabweichung ≤1 px, vier Punkte und fehlenden Überlauf geprüft; tatsächlich 0 px bei allen. Erneut direkte Eingabe, Ziehen mit Maus/Touch inkl. Autoscroll auf vier Breiten sowie 16 Pfeilbewegungen ohne Dialog-/Scrollsprung bestanden. Die Vergleichsbilder zeigen die finale Variante.
+
+### Nachabnahme: eigener Sortierstreifen rechts
+Auf Wunsch zwei Sortierpfeile nicht mehr unter dem Dateinamen, sondern als schmale rechte Ticketspalte. 36 px gegenüber 48 px links; Pfeile teilen die Höhe exakt 50/50. Dezent getrennt mit Linien, disabled-Zustand an erster/letzter Position bleibt klar. Die anderen vier Aktionen sind gebündelt und unverändert (auf sehr kleinem Handy zwei mal zwei). Zahl, vier Ziehpunkte, direkte Eingabe, ursprüngliche PDFs und Dateiendung bleiben erhalten.
+- [Vorher/Nachher 390 px hell](beilagen-sort-390-light.jpg) · [320 px dunkel](beilagen-sort-320-dark.jpg)
+- 96 Ticket-Zeilen geprüft, Pfeilhöhen gleich (0 px Differenz), kein Überlauf, mittige Zahl. Vier echte Maus-/Touch-/Autoscroll-Fälle, 16 Pfeilbewegungen ohne Sprung, 4 Library-Premium-Fälle, erneuter Umbenennen- und PDF-Exporttest.

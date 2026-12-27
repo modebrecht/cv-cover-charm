@@ -14,7 +14,23 @@ export function cloneSheet(source) {
 export function connectHomeStack(scene, preview, openPart) {
   const sheets = [...scene.querySelectorAll("[data-stack-part]")];
   let gesture, activation, frame = 0, lastType = "";
-  const width = () => {const value=String(scene.clientWidth/(210*96/25.4));if(scene.style.getPropertyValue("--scene-to-paper")!==value)scene.style.setProperty("--scene-to-paper",value);};
+  const home=scene.parentElement,bar=document.querySelector(".home-bar"),controls=home.querySelector(".dossier-home-controls"),nav=home.querySelector(".home-nav");
+  const set=(key,value)=>{value=String(value);if(scene.style.getPropertyValue(key)!==value)scene.style.setProperty(key,value);};
+  // Keep the width-based A4 scene, but cap its height only when a normal
+  // laptop/tablet viewport would otherwise hide the three editor buttons.
+  // Status messages sit below those buttons and never change this scale.
+  const width = () => {
+    if(!scene.clientWidth)return;
+    set("--scene-to-paper",scene.clientWidth/(210*96/25.4));
+    if(innerWidth<640||innerHeight<600){set("--home-height-scale",1);return;}
+    const css=getComputedStyle(home),px=value=>parseFloat(value)||0,
+      rem=px(getComputedStyle(document.documentElement).fontSize)||16,
+      reserved=bar.getBoundingClientRect().height+controls.getBoundingClientRect().height+
+        nav.getBoundingClientRect().height+px(css.paddingTop)+px(css.paddingBottom)+2*px(css.rowGap),
+      inset=(innerWidth>=900?8:5.25)*rem,
+      maxScale=Math.max(.20,(innerHeight-reserved-inset-2)/(297*96/25.4));
+    set("--home-height-scale",maxScale.toFixed(5));
+  };
   const sync = () => {
     frame=0;
     for (const sheet of sheets) {
@@ -36,7 +52,8 @@ export function connectHomeStack(scene, preview, openPart) {
   };
   let widthFrame=0;
   const observer=new ResizeObserver(()=>{if(!widthFrame)widthFrame=requestAnimationFrame(()=>{widthFrame=0;width();});});
-  observer.observe(scene);
+  [scene,bar,controls,nav].forEach(el=>observer.observe(el));
+  window.addEventListener("resize",()=>{if(!widthFrame)widthFrame=requestAnimationFrame(()=>{widthFrame=0;width();});});
   width();
   const changes=new MutationObserver(()=>{
     if (!frame) frame=requestAnimationFrame(sync);
