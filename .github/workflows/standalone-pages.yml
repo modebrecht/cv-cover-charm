@@ -46,7 +46,7 @@ jobs:
       - name: Checkout verified Standalone Dev revision
         uses: actions/checkout@v4
         with:
-          ref: 285bf11b73fb4e8d39570aaa58758fffb9d720f8
+          ref: e4ff0013cbd266d32488c6a7e95daed54089cbf0
           path: preview-source
           persist-credentials: false
       - name: Build and test Standalone Dev
@@ -65,6 +65,9 @@ jobs:
           trap 'kill "$server"' EXIT
           sleep 2
           node scripts/standalone/test-attachment-concurrent-choice.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-choice"
+          node scripts/standalone/test-dossier-overview-premium.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-overview"
+          node scripts/standalone/test-dossier-ui-layout.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-dossier-ui"
+          node scripts/standalone/test-library-workflow-premium.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-library-workflow"
           node scripts/standalone/test-library-premium.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-library"
           node scripts/standalone/test-pdf-attachments.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-attachments"
           node scripts/standalone/test-toolbar-actions.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-toolbar"
