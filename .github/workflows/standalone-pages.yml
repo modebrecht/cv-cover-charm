@@ -46,7 +46,7 @@ jobs:
       - name: Checkout verified Standalone Dev revision
         uses: actions/checkout@v4
         with:
-          ref: e4ff0013cbd266d32488c6a7e95daed54089cbf0
+          ref: 6b60d1bc5a7750c6dc5c756d22e28966abc027be
           path: preview-source
           persist-credentials: false
       - name: Build and test Standalone Dev
@@ -70,6 +70,10 @@ jobs:
           node scripts/standalone/test-library-workflow-premium.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-library-workflow"
           node scripts/standalone/test-library-premium.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-library"
           node scripts/standalone/test-pdf-attachments.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-attachments"
+          node scripts/standalone/test-navigation-premium.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-navigation"
+          node scripts/standalone/test-document-titles.mjs http://127.0.0.1:8000/standalone-dev/
+          node scripts/standalone/test-autozoom-responsive.mjs http://127.0.0.1:8000/standalone-dev/
+          node scripts/standalone/test-action-menu.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-action-menu"
           node scripts/standalone/test-toolbar-actions.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-toolbar"
           node scripts/standalone/test-home-premium.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-home"
           node scripts/standalone/test-home-stack.mjs http://127.0.0.1:8000/standalone-dev/ "$RUNNER_TEMP/cvcc-preview-stack"
