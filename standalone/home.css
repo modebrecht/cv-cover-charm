@@ -623,3 +623,11 @@ dialog button.dossier-close:disabled {opacity:.6;cursor:not-allowed}
 /* Keep the header/search/footer in place when results are filtered or edited. */
 #dossier-library-dialog[data-many] {height:min(52rem,calc(100dvh - 1rem))}
 #dossier-library-dialog[data-many] #library-list {flex:1;align-content:start}
+
+/* Disabled modal actions should never look ready to run. The primary colour
+   returns as soon as a selection makes the action available. */
+dialog .dossier-dialog-actions button:disabled,
+dialog .dossier-library-footer button:disabled,
+dialog .pdf-preview-action-row button:disabled {
+  opacity:.44;cursor:not-allowed;
+}

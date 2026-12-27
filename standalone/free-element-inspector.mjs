@@ -8,16 +8,19 @@ const node=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.class
 export function openCoverCopyDialog(scope,copyButton,choices,action,willReveal=false){
 if(!choices.length)return;
   const box=node("dialog","dossier-confirm-dialog");box.id=scope+"-copy-dialog";
-  const head=node("header"),heading=node("h2","","Freie Elemente vom Titelblatt"),close=node("button","dossier-close","×");
-  heading.id=box.id+"-title";box.setAttribute("aria-labelledby",heading.id);close.type="button";close.setAttribute("aria-label","Schliessen");close.addEventListener("click",()=>box.close());head.append(heading,close);
-  const body=node("div","dossier-dialog-body");body.append(node("p","",`Wähle, was du in das Dokument «${scope==="cv"?"Lebenslauf":"Motivationsschreiben"}» kopieren möchtest. Das Titelblatt bleibt unverändert. Spätere Änderungen werden nicht zwischen den Dokumenten übernommen.`));
+  const head=node("header"),heading=node("h2","","Freie Elemente vom Titelblatt"),close=node("button","dossier-close");
+  heading.id=box.id+"-title";box.setAttribute("aria-labelledby",heading.id);close.type="button";close.setAttribute("aria-label","Schliessen");close.title="Schliessen";
+  const ns="http://www.w3.org/2000/svg",icon=document.createElementNS(ns,"svg"),path=document.createElementNS(ns,"path");
+  icon.setAttribute("viewBox","0 0 24 24");icon.setAttribute("fill","none");icon.setAttribute("stroke","currentColor");icon.setAttribute("stroke-width","2");icon.setAttribute("stroke-linecap","round");icon.setAttribute("aria-hidden","true");path.setAttribute("d","m18 6-12 12M6 6l12 12");icon.append(path);close.append(icon);
+  close.addEventListener("click",()=>box.close());head.append(heading,close);
+  const body=node("div","dossier-dialog-body");body.append(node("p","",`Wähle Elemente für das Dokument «${scope==="cv"?"Lebenslauf":"Motivationsschreiben"}». Das Titelblatt bleibt unverändert. Kopien sind unabhängig.`));
   const fieldset=node("fieldset","free-copy-choices"),legend=node("legend","","Elemente auswählen");fieldset.append(legend);
   const selectedIds=new Set();const footer=node("footer","dossier-dialog-actions"),cancel=node("button","","Abbrechen"),submit=node("button","","Kopieren");cancel.type=submit.type="button";submit.dataset.primary="";submit.disabled=true;
   for(const item of choices){const label=node("label","free-copy-choice"),check=node("input");check.type="checkbox";check.setAttribute("aria-label",item.label);check.value=item.id;
     const caption=node("span"),name=node("strong","",item.label),description=node("small","muted",item.description);caption.append(name,description);label.append(check,caption);fieldset.append(label);
     check.addEventListener("change",()=>{check.checked?selectedIds.add(item.id):selectedIds.delete(item.id);submit.disabled=!selectedIds.size;submit.textContent=selectedIds.size?selectedIds.size+" kopieren":"Kopieren";});
   }
-  body.append(fieldset);if(willReveal)body.append(node("p","muted","Beim Kopieren werden ausgeblendete freie Elemente im CV wieder angezeigt."));
+  body.append(fieldset);if(willReveal)body.append(node("p","muted","Ausgeblendete Elemente im Lebenslauf werden beim Kopieren wieder sichtbar."));
   cancel.addEventListener("click",()=>box.close());submit.addEventListener("click",()=>{if(selectedIds.size){action({type:"import-cover",ids:[...selectedIds]});box.close();}});
   footer.append(cancel,submit);box.append(head,body,footer);document.body.append(box);
   box.addEventListener("close",()=>{box.remove();copyButton.focus({preventScroll:true});},{once:true});box.showModal();

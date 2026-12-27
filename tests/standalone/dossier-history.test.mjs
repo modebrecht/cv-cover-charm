@@ -118,3 +118,24 @@ test("legacy per-document history labels are derived conservatively and stored s
   assert.deepEqual(restoredElements,[field]);
  }
 });
+
+test("CV history identifies the rubric, entry, operation and existing versions",()=>{
+ const a=createBlankModernProject(),b=structuredClone(a);
+ a.cv.data.schule=[{id:"s",zeit:"2020",titel:"Schule",ort:"Bern",beschreibung:""}];
+ b.cv.data.schule=structuredClone(a.cv.data.schule);b.cv.data.schule[0].zeit="2021";
+ const one=updateDocumentHistory(a,b,{}, {},2,1000);
+ assert.equal(one.history.cv[0].label,"Schulbildung: Eintrag 1 – Zeitraum geändert");
+ const c=structuredClone(b);c.cv.data.schule.push({id:"t",zeit:"2022",titel:"Schule 2",ort:"Bern",beschreibung:""});
+ const two=updateDocumentHistory(b,c,one.history,one.burst,3,2000);
+ assert.equal(two.history.cv[0].label,"Schulbildung: Eintrag hinzugefügt");
+ const d=structuredClone(c);d.cv.data.schule.reverse();
+ const three=updateDocumentHistory(c,d,two.history,two.burst,4,10000);
+ assert.equal(three.history.cv[0].label,"Schulbildung: Einträge neu angeordnet");
+ const e=structuredClone(d);e.cv.data.schule.pop();
+ const four=updateDocumentHistory(d,e,three.history,three.burst,5,20000);
+ assert.equal(four.history.cv[0].label,"Schulbildung: Eintrag entfernt");
+ const old=four.history.cv.map(x=>({...x,label:"Lebenslaufangaben"}));
+ const shown=historyDisplayEntries(e,"cv",old);
+ assert.deepEqual(shown.map(x=>x.label),four.history.cv.map(x=>x.label));
+ assert.ok(old.every(x=>x.label==="Lebenslaufangaben"));
+});

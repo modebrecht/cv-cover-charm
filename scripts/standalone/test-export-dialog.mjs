@@ -27,7 +27,7 @@ try {
     const dialog=page.getByRole("dialog",{name:"Dossier herunterladen"});
     const close=dialog.getByRole("button",{name:"Download-Dialog schliessen"});
     const options=dialog.getByRole("radio");
-    assert.equal(await options.count(),2);
+    assert.equal(await options.count(),3);
     assert.equal(await options.first().getAttribute("aria-checked"),"true");
     const header=await dialog.locator("header").boundingBox();
     const buttons=await options.first().boundingBox();
@@ -43,13 +43,15 @@ try {
     assert.equal(await dialog.count(),0);
     await open.click();
     if (width===390) {
-      const [download]=await Promise.all([page.waitForEvent("download"),dialog.getByRole("button",{name:"PDF herunterladen",exact:true}).click()]);
+      const [download]=await Promise.all([page.waitForEvent("download"),dialog.locator("#export-submit").click()]);
       assert.equal(download.suggestedFilename(),dossierDownloadName(valid,"pdf"));
     } else {
       await options.first().focus();
       await page.keyboard.press("ArrowRight");
+      assert.equal(await options.nth(1).getAttribute("aria-checked"),"true");
+      await page.keyboard.press("ArrowRight");
       assert.equal(await options.last().getAttribute("aria-checked"),"true");
-      const [download]=await Promise.all([page.waitForEvent("download"),dialog.getByRole("button",{name:"DOCX herunterladen",exact:true}).click()]);
+      const [download]=await Promise.all([page.waitForEvent("download"),dialog.locator("#export-submit").click()]);
       assert.equal(download.suggestedFilename(),dossierDownloadName(valid,"docx"));
     }
     await dialog.waitFor({state:"hidden"});

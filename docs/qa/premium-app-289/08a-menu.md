@@ -10,3 +10,5 @@ Zwischenstand zum Bereich Dialoge, Menüs, Verlauf (#289, Abschnitt 8). Dialoge 
 - Regressionsprüfung: Rubriken/JSON-Roundtrip/PDF/DOCX, Bewerbungstatus und ZIP, freie Formen und Export/JSON, Speicherfehler und nicht gespeicherte Daten via Download, Cover Text/Bild. 86/86 Unit. Keine Änderung am Dokument-Rendering.
 
 Nächster Schritt: alle Dialoge, X-Schliessen/Abbrechen, Fokus, Verlaufseinträge auf verständliche Aktionen prüfen. Danach Export/Import/Speichern separat.
+
+Die zunächst automatische Veröffentlichung wurde von der exakten Titelprüfung angehalten: der weiche Trennstrich im Menütitel änderte den DOM-Text. In 08b durch ein reines Umbruch-Element ersetzt; der vollständige Titel bleibt in DOM und aria-label unverändert.

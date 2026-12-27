@@ -349,9 +349,9 @@ async function transition(action) {
   transitioning=true;documents.inert=true;
   try{await flushDossier();await action();return true;}
   catch(error){
-    announce(error.message);
-    if(error.importFailure)showImportError(error.message);
-    else if(libraryDialog.open){libraryStatus.textContent=error.message;libraryStatus.dataset.error="true";}
+    if(error.importFailure){announce("");showImportError(error.message);}
+    else if(libraryDialog.open){announce("");libraryStatus.textContent=error.message;libraryStatus.dataset.error="true";}
+    else announce(error.message);
     return false;
   }
   finally{transitioning=false;documents.inert=false;}
@@ -390,7 +390,7 @@ const announce = message => {
   ++announcementVersion;
   if (message) workArea.hidden=false;
   status.textContent=message;
-  const quiet=/^(Änderung im Browser gespeichert|Foto im Browser gespeichert|Gespeichertes Dossier geladen|Dossier geöffnet|Leeres Modern-Dossier angelegt)/.test(message);
+  const quiet=/^(Änderung im Browser gespeichert|Foto im Browser gespeichert|Element im Browser gespeichert|Gespeichertes Dossier geladen|Dossier geöffnet|Leeres Modern-Dossier angelegt)/.test(message);
   status.classList.toggle("editor-status-quiet",quiet);
   statusNotice.hidden=!message||quiet;
 };
@@ -2293,7 +2293,7 @@ async function editFreeElement(scope,action){
     }
     const result=module.editStandaloneElement(project,scope,action);
     const historyReason=describeFreeElementHistory(state,module.standaloneElementSettings(result.project,scope),action,result.id);
-    const message=action.type==="remove"?(state.fields.some(f=>f.id===action.id)?"Element gelöscht. Im Verlauf wiederherstellbar.":"Element ausgeblendet. Im Verlauf wiederherstellbar."):"Element im Browser gespeichert.";
+    const message=action.type==="remove"?(state.fields.some(f=>f.id===action.id)?"Element gelöscht. Im Verlauf wiederherstellbar." :"Element ausgeblendet. Im Verlauf wiederherstellbar."):action.type==="add"?"Element hinzugefügt.":"Element im Browser gespeichert.";
     saveLocal(result.project,message,{historyReason});
     refreshPreview();chooseFreeElement(scope,result.id??null);if(scope==="cv")syncCvFreeVisibility();
   }catch(error){announce(error.message);}
@@ -2655,7 +2655,7 @@ async function drawHistory(){
     const versions=await dossierStore.listHistory(id,part);
     if(request!==historyRequest||!historyPanel.open||activeId!==id||workArea.dataset.editorPart!==part)return;
     const heading=document.createElement("h2");heading.textContent="Verlauf ("+versions.length+"/30)";
-    historyEntries.replaceChildren(heading,historyNote(versions.length?"Wähle eine Änderung, um den Stand direkt davor wiederherzustellen. Dein Foto bleibt erhalten.":"Es gibt noch keine früheren Stände."));
+    historyEntries.replaceChildren(heading,historyNote(versions.length?"Wähle eine Änderung, um zum Stand davor zurückzukehren. "+(part==="letter"?"Deine Bilder bleiben erhalten.":"Dein Foto bleibt erhalten."):"Es gibt noch keine früheren Stände."));
     for(const entry of versions){
       const button=document.createElement("button");button.type="button";button.dataset.historyVersion=entry.id;
       const label=document.createElement("span");label.textContent=entry.label;
@@ -2705,7 +2705,7 @@ async function restoreHistory(id,part,version){
     session.revision=await dossierStore.save(id,next,session.revision,{historyReason:"Vor Wiederherstellung",requireHistoryPart:part});
     ++loadRevision;++saveSequence;project=next;setSaveState("saved");
     await restoreFormAfterReplacement(part,previous);
-    announce("Früherer Stand wiederhergestellt. Dein Foto bleibt erhalten.");
+    announce("Früherer Stand wiederhergestellt. "+(part==="letter"?"Deine Bilder bleiben erhalten.":"Dein Foto bleibt erhalten."));
   });
 }
 const contentConfirm=document.querySelector("#editor-content-confirm");
@@ -2747,6 +2747,18 @@ contentApply.addEventListener("click",async()=>{
   });
   contentApply.disabled=false;contentConfirm.hidden=true;contentChoice=null;
   document.querySelector("#editor-menu").focus({preventScroll:true});
+});
+// Native dialogs already make the background inert. Complete the Tab loop
+// inside the active dialog so the keyboard never disappears into browser chrome.
+document.addEventListener("keydown",event=>{
+  if(event.key!=="Tab"||event.defaultPrevented)return;
+  const dialog=event.target.closest?.("dialog[open]");if(!dialog)return;
+  const focusable=[...dialog.querySelectorAll("button,input,select,textarea,a[href],summary,[tabindex],[contenteditable=true]")]
+    .filter(el=>el.tabIndex>=0&&!el.disabled&&!el.closest("[hidden],[inert]")&&el.getClientRects().length);
+  if(!focusable.length)return;
+  const first=focusable[0],last=focusable.at(-1),active=document.activeElement;
+  if(event.shiftKey&&active===first){event.preventDefault();last.focus({preventScroll:true});}
+  else if(!event.shiftKey&&active===last){event.preventDefault();first.focus({preventScroll:true});}
 });
 const newDialog=document.querySelector("#new-dossier-dialog");
 let newDialogTrigger=null;

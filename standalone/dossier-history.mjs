@@ -1,5 +1,6 @@
 /* Bounded, local, per-document version history. Portraits and attached
  * pictures stay current; project JSON and exported files never contain this. */
+import {CV_LISTS} from "./project.mjs";
 const PARTS=["cover","cv","letter"],LIMIT=30,MAX_BYTES=1024*1024,BURST_MS=4500;
 const own=(o,k)=>Object.hasOwn(o??{},k);
 function stateFor(model,part){
@@ -24,13 +25,67 @@ function changedPaths(a,b,path="",out=[]){
   }
   return out;
 }
-function category(part,paths){
+// CV versions should say which rubric changed instead of repeating
+// "Lebenslaufangaben". Compare actual saved rows, not arbitrary field values.
+const cvLabel=(data,key)=>{
+  if(key==="person")return "Persönliche Angaben";
+  if(key.startsWith("custom:"))return String(data.customSections?.find(s=>"custom:"+s.id===key)?.title||"Eigene Rubrik").slice(0,80);
+  return String(data.labels?.[key]||CV_LISTS[key]?.[0]||key).slice(0,80);
+};
+const rowName={zeit:"Zeitraum",titel:"Titel",ort:"Ort / Name",beschreibung:"Ergänzung",name:"Name",niveau:"Niveau",funktion:"Funktion",kontakt:"Kontakt",email:"E-Mail",zusatz:"Zusatz"};
+function rowHistory(name,a,b){
+  if(!Array.isArray(a)||!Array.isArray(b)||JSON.stringify(a)===JSON.stringify(b))return null;
+  if(b.length>a.length)return name+": "+(b.length-a.length===1?"Eintrag":(b.length-a.length)+" Einträge")+" hinzugefügt";
+  if(b.length<a.length)return name+": "+(a.length-b.length===1?"Eintrag":(a.length-b.length)+" Einträge")+" entfernt";
+  if(JSON.stringify(a.map(v=>JSON.stringify(v)).sort())===JSON.stringify(b.map(v=>JSON.stringify(v)).sort()))return name+": Einträge neu angeordnet";
+  const indexes=a.map((v,i)=>JSON.stringify(v)!==JSON.stringify(b[i])?i:-1).filter(i=>i>=0);
+  if(indexes.length!==1)return name+": Einträge geändert";
+  const i=indexes[0],old=a[i],next=b[i];
+  const fields=old&&next&&typeof old==="object"&&typeof next==="object"?changedKeys(old,next):[];
+  return name+": Eintrag "+(i+1)+(fields.length===1&&rowName[fields[0]]?" – "+rowName[fields[0]]+" geändert":" geändert");
+}
+function cvHistoryLabel(beforeDoc,afterDoc){
+  if(!beforeDoc?.data||!afterDoc?.data)return null;
+  const withoutPhoto=d=>{const copy={...d,person:{...d.person}};delete copy.person.foto;return copy;};
+  const a=withoutPhoto(beforeDoc.data),b=withoutPhoto(afterDoc.data);
+  const changed=changedKeys(a,b);
+  if(!changed.length)return null;
+  const rowKeys=Object.keys(CV_LISTS).filter(k=>changed.includes(k));
+  if(rowKeys.length===1&&changed.length===1)return rowHistory(cvLabel(b,rowKeys[0]),a[rowKeys[0]],b[rowKeys[0]]);
+  if(changed.includes("customSections")){
+    const old=Array.isArray(a.customSections)?a.customSections:[],next=Array.isArray(b.customSections)?b.customSections:[];
+    const added=next.filter(x=>!old.some(y=>y.id===x.id)&&x.id!=="familie"),removed=old.filter(x=>!next.some(y=>y.id===x.id)&&x.id!=="familie");
+    if(added.length===1&&removed.length===0)return cvLabel(b,"custom:"+added[0].id)+" hinzugefügt";
+    if(removed.length===1&&added.length===0)return cvLabel(a,"custom:"+removed[0].id)+" gelöscht";
+    const changedSections=next.filter(x=>old.some(y=>y.id===x.id&&JSON.stringify(y)!==JSON.stringify(x)));
+    if(changedSections.length===1){const n=changedSections[0],o=old.find(x=>x.id===n.id),name=cvLabel(b,"custom:"+n.id);
+      if(o.title!==n.title)return name+": Rubriktitel geändert";
+      const rows=rowHistory(name,o.entries,n.entries);if(rows)return rows;
+      if(JSON.stringify(o.rowLayout)!==JSON.stringify(n.rowLayout))return name+": Darstellung geändert";
+    }
+  }
+  for(const field of ["hidden","labels","sectionLayouts"]){
+    if(!changed.includes(field))continue;
+    const keys=changedKeys(a[field],b[field]);if(keys.length!==1)continue;
+    const k=keys[0],name=cvLabel(b,k);
+    if(field==="hidden")return name+(b.hidden?.[k]===true?" ausgeblendet":" eingeblendet");
+    if(field==="labels")return name+": Rubriktitel geändert";
+    const old=a.sectionLayouts?.[k]??{},next=b.sectionLayouts?.[k]??{};
+    if(old.page!==next.page&&next.page)return name+" auf Seite "+next.page+" verschoben";
+    if(old.x!==next.x||old.y!==next.y)return name+": Position geändert";
+    return name+": Anordnung geändert";
+  }
+  if(changed.includes("sectionOrder"))return "Rubriken neu angeordnet";
+  return null;
+}
+function category(part,paths,before,after){
   const first=paths[0]??"";
   if(paths.length===1){
     const field=first.split(".").at(-1);
     const names={vorname:"Vorname",nachname:"Nachname",adresse:"Adresse",plzOrt:"PLZ und Ort",telefon:"Telefonnummer",email:"E-Mail",geburtsdatum:"Geburtsdatum",geburtsort:"Geburtsort",heimatort:"Heimatort",nationalitaet:"Nationalität",untertitel:"Untertitel",beruf:"Berufsbezeichnung",lehrbetrieb:"Lehrbetrieb",empfaengerFirma:"Lehrbetrieb",betreff:"Betreff",template:"Vorlage",font:"Schriftart",fontOverride:"Schriftart",fontScale:"Schriftgrösse",titleScale:"Schriftgrösse",bodyFontSizePt:"Schriftgrösse"};
     if(names[field])return "Vor Änderung: "+names[field];
   }
+  if(part==="cv"){const cv=cvHistoryLabel(before?.document,after?.document);if(cv)return cv;}
   if(paths.some(p=>/^(?:document\.(?:design|template|layout|colors|font)|chrome|margins|fieldTypography)/.test(p)))return "Gestaltung";
   if(part==="letter"&&paths.some(p=>/document\.data\.(?:text|richTextHtml|importedBody|bodyMode|anrede|gruss|unterschrift)/.test(p)))return "Brieftext";
   if(paths.some(p=>/\.(?:beruf|betreff)(?:\.|$)/.test(p)))return "Berufsbezeichnung / Betreff";
@@ -140,6 +195,10 @@ function legacyElementSettings(doc,part){
 export function historyDisplayEntries(model,part,entries=[]){
   return entries.map((entry,index)=>{
     const basic={id:entry.id,at:entry.at,label:entry.label};
+    if(part==="cv"&&entry.label==="Lebenslaufangaben"){
+      const prev=entry.state?.document,next=index?entries[index-1]?.state?.document:model?.[part];
+      const label=cvHistoryLabel(prev,next);return label?{...basic,label}:basic;
+    }
     if(entry.label!=="Vor Elementänderung")return basic;
     const prev=entry.state?.document,next=index?entries[index-1]?.state?.document:model?.[part];
     if(!prev||!next||prev.template!==next.template||prev.design?.template!==next.design?.template)return basic;
@@ -160,7 +219,7 @@ export function updateDocumentHistory(oldModel,newModel,previous={},previousBurs
   for(const part of PARTS){
     const before=stateFor(oldModel,part),after=stateFor(newModel,part);
     if(!before||!after||JSON.stringify(before)===JSON.stringify(after))continue;
-    const paths=changedPaths(before,after),label=reason||category(part,paths);
+    const paths=changedPaths(before,after),label=reason||category(part,paths,before,after);
     const key=paths.length===1?paths[0]:label==="Brieftext"?"letter-body":"";
     const last=burst[part];
     const merge=!reason&&key&&last?.key===key&&now-last.at<=BURST_MS;
