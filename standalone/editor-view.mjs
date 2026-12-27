@@ -1,9 +1,9 @@
 import {cloneSheet} from "./home-stack.mjs";
 
 const editors={
-  cover:["titelblatt","Titelblatt","Für deine Lehrstellenbewerbung"],
-  cv:["lebenslauf","Lebenslauf","Für deine Lehrstellenbewerbung"],
-  letter:["anschreiben","Motivationsschreiben","Für deine Lehrstellenbewerbung"],
+  cover:["titelblatt","Titelblatt"],
+  cv:["lebenslauf","Lebenslauf"],
+  letter:["anschreiben","Motivationsschreiben"],
 };
 // Keep the same physical CSS A4 width as the source and PDF. Rounding to
 // 794 px can rewrap a borderline justified line because its cqw font changes.
@@ -25,9 +25,18 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
   const zoomLabel=zoom.closest("label"),zoomSlot=actions.querySelector("#editor-zoom-slot");
   const zoomHome=document.createComment("zoom home");zoomLabel.after(zoomHome);
   const compactZoom=matchMedia("(max-width:767px)");
+  let lastFocusedZoom=false;
+  document.addEventListener("focusin",e=>{lastFocusedZoom=e.target===zoom;});
+  document.addEventListener("pointerdown",e=>{if(!zoom.contains(e.target))lastFocusedZoom=false;});
   const placeZoom=()=>{
+    // CSS may hide the toolbar zoom just before the resize event and blur it.
+    const focused=document.activeElement===zoom||(lastFocusedZoom&&document.activeElement===document.body);
     if(compactZoom.matches){zoomSlot.hidden=false;zoomSlot.append(zoomLabel);}
     else {zoomHome.before(zoomLabel);zoomSlot.hidden=true;}
+    if(focused){
+      const hidden=compactZoom.matches&&!workArea.classList.contains("editor-menu-open");
+      (hidden?menu:zoom).focus({preventScroll:true});
+    }
   };
   placeZoom();compactZoom.addEventListener("change",placeZoom);
   const themeHome=document.createComment("theme home");
@@ -47,6 +56,9 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
 
   let menuOpen=false;
   const historyPanel=bar.querySelector("#editor-history");
+  // Popovers and notices follow the actual responsive header height.
+  const syncBarHeight=()=>{const h=bar.getBoundingClientRect().height;if(h)workArea.style.setProperty("--editor-bar-height",h+"px");};
+  new ResizeObserver(syncBarHeight).observe(bar);
   const closeHistory=()=>{historyPanel.open=false;};
   const setMenu=(open)=>{
     menuOpen=open;
@@ -54,6 +66,7 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
     else actions.querySelector("#editor-content-confirm").hidden=true;
     workArea.classList.toggle("editor-menu-open",open);
     menu.setAttribute("aria-expanded",String(open));
+    menu.title=open?"Menü schliessen":"Menü öffnen";
   };
   const setChanged=(node,key,value)=>{if(node.style.getPropertyValue(key)!==value)node.style.setProperty(key,value)};
   const scale=()=>{
@@ -331,6 +344,8 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
   });
   function setPanel(open) {
     toggle.setAttribute("aria-expanded",String(open));
+    toggle.title=open?"Formular ausblenden":"Formular anzeigen";
+    toggle.setAttribute("aria-label",toggle.title);
     workArea.classList.toggle("editor-panel-closed",!open);
     if(!open)stopResize();
     formScroll.inert=!open;
@@ -382,10 +397,17 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
   syncPanelWidth();
   toggle.addEventListener("click",()=>setPanel(toggle.getAttribute("aria-expanded")!=="true"));
   backdrop.addEventListener("click",()=>{setPanel(false);toggle.focus({preventScroll:true})});
-  menu.addEventListener("click",()=>setMenu(!menuOpen));
+  menu.addEventListener("click",event=>{
+    setMenu(!menuOpen);
+    if(menuOpen&&event.detail===0)actions.querySelector("[data-editor-open]:not(:disabled)")?.focus({preventScroll:true});
+  });
   historyPanel.addEventListener("toggle",()=>{if(historyPanel.open)setMenu(false);});
   document.addEventListener("pointerdown",e=>{
     if (menuOpen&&!actions.contains(e.target)&&!menu.contains(e.target)) setMenu(false);
+    if(historyPanel.open&&!historyPanel.contains(e.target))closeHistory();
+  });
+  document.addEventListener("focusin",e=>{
+    if(menuOpen&&!actions.contains(e.target)&&!menu.contains(e.target))setMenu(false);
     if(historyPanel.open&&!historyPanel.contains(e.target))closeHistory();
   });
   document.addEventListener("keydown",e=>{
@@ -394,12 +416,16 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
   });
   editorDownload.addEventListener("click",()=>{setMenu(false);onDownload(editorDownload)});
   actions.querySelector("#editor-library").addEventListener("click",()=>setMenu(false));
-  actions.querySelector("#editor-import").addEventListener("click",()=>{setMenu(false);onImport()});
-  actions.querySelector("#editor-menu-reset").addEventListener("click",()=>setMenu(false));
+  actions.querySelector("#editor-import").addEventListener("click",()=>{setMenu(false);menu.focus({preventScroll:true});onImport()});
+  actions.querySelector("#new").addEventListener("click",()=>{setMenu(false);menu.focus({preventScroll:true});});
+  actions.querySelector("#editor-menu-reset").addEventListener("click",()=>{setMenu(false);menu.focus({preventScroll:true});});
   actions.querySelectorAll("[data-cv-fit]").forEach(button=>button.addEventListener("click",()=>{setMenu(false);menu.focus({preventScroll:true});}));
-  actions.querySelector("#print").addEventListener("click",()=>setMenu(false));
+  actions.querySelector("#print").addEventListener("click",()=>{setMenu(false);menu.focus({preventScroll:true});});
   for (const button of actions.querySelectorAll("[data-editor-open]"))
-    button.addEventListener("click",()=>onPart(button.dataset.editorOpen));
+    button.addEventListener("click",async()=>{
+      await onPart(button.dataset.editorOpen);
+      if(part===button.dataset.editorOpen)bar.querySelector("#editor-title").focus({preventScroll:true});
+    });
   function apply(next) {
     if (next&&!editors[next]) return;
     closeHistory();
@@ -422,11 +448,11 @@ export function connectEditorView({preview,workArea,theme,onPart,onDownload,onIm
     preview.setAttribute("aria-hidden","true");
     bar.querySelector("#editor-theme-slot").append(theme);
     notice.append(status);
-    const [,title,subtitle]=editors[part];
+    const [,title]=editors[part];
     const heading=bar.querySelector("#editor-title");
     heading.textContent=title;heading.title=title;
-    actions.querySelector("#editor-clear [data-editor-menu-label] > span").textContent=title+" leeren";
-    bar.querySelector("#editor-subtitle").textContent=subtitle;
+    actions.querySelector("#editor-clear").title=title+" leeren";
+    syncBarHeight();
     for (const button of actions.querySelectorAll("[data-editor-open]"))
       button.setAttribute("aria-current",button.dataset.editorOpen===part?"page":"false");
     viewport.scrollTop=formScroll.scrollTop=0;

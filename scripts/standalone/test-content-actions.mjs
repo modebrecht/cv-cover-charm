@@ -21,7 +21,8 @@ async function confirm(p,mode,part){
   const scroll=await p.locator("[data-editor-form-scroll]").evaluate(e=>e.scrollTop);
   await p.locator("#editor-menu").click();
   const clear=p.locator("#editor-clear");
-  assert.match(await clear.innerText(),new RegExp(names[part]+" leeren"));
+  assert.match(await clear.innerText(),/Inhalt leeren/);
+  assert.equal(await clear.getAttribute("title"),names[part]+" leeren");
   const ink=await clear.evaluate(e=>getComputedStyle(e).color);assert.equal(ink,"rgb(185, 28, 28)");
   await p.locator(mode==="demo"?"#editor-demo":"#editor-clear").click();
   assert.equal(await p.locator("[data-editor-form-scroll]").evaluate(e=>e.scrollTop),scroll);

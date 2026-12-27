@@ -20,7 +20,7 @@ try {
  const menu=p.locator("#standalone-actions");await menu.waitFor();
  await p.evaluate(()=>window.print=()=>document.body.dataset.printCalled="true");
  await menu.getByRole("button",{name:"Drucken"}).click();
- assert.equal(await p.locator("body").getAttribute("data-print-called"),"true");
+ await p.waitForFunction(()=>document.body.dataset.printCalled==="true");
  await menu.waitFor({state:"hidden"});
  await p.pdf({path:prefix+"-print.pdf",printBackground:true,preferCSSPageSize:true});
  const dl=p.waitForEvent("download",{timeout:90000});

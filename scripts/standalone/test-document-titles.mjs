@@ -15,14 +15,14 @@ try {
       await home.click();
       await p.locator("#editor-title").waitFor({state:"visible"});
       assert.equal(await p.locator("#editor-title").textContent(),title);
-      assert.equal(await p.locator("#editor-subtitle").textContent(),"Für deine Lehrstellenbewerbung");
+      assert.equal(await p.locator("#editor-subtitle").count(),0);
       await p.locator("#editor-menu").click();
       assert.equal(await p.locator(`[data-editor-open="${part}"] [data-editor-menu-label]`).textContent(),title);
       await p.keyboard.press("Escape");
       await p.locator("#editor-home").click();
     }
     assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);
-    console.log(JSON.stringify({width,titles,subtitles:"consistent",menuLabels:"consistent",homeAccessibleLabels:"consistent"}));
+    console.log(JSON.stringify({width,titles,subtitles:"removed-redundant",menuLabels:"consistent",homeAccessibleLabels:"consistent"}));
     await p.close();
   }
 } finally {await browser.close()}

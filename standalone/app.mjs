@@ -36,6 +36,8 @@ const theme = document.querySelector("#home-theme");
 const themeNames={light:"Hell",grey:"Grau",dark:"Dunkel"};
 const themeOrder=Object.keys(themeNames);
 const themeStorageKey=storageKey+":theme";
+const mobileTheme=document.querySelector("#editor-theme-menu");
+mobileTheme.querySelector("svg").replaceWith(theme.querySelector("svg").cloneNode(true));
 function applyHomeTheme(mode) {
   const current=themeOrder.includes(mode) ? mode : "light";
   const next=themeOrder[(themeOrder.indexOf(current)+1)%themeOrder.length];
@@ -43,9 +45,11 @@ function applyHomeTheme(mode) {
   theme.dataset.themeMode=current;
   theme.dataset.nextTheme=next;
   theme.setAttribute("aria-label",`Darstellung ${themeNames[current]}. Zu ${themeNames[next]} wechseln`);
-  const mobile=document.querySelector("#editor-theme-menu");
-  mobile.querySelector(".editor-menu-hint").textContent=themeNames[current];
-  mobile.setAttribute("aria-label",theme.getAttribute("aria-label"));
+  theme.title=theme.getAttribute("aria-label");
+  mobileTheme.dataset.themeMode=current;
+  mobileTheme.querySelector(".editor-menu-hint").textContent=themeNames[current];
+  mobileTheme.setAttribute("aria-label",theme.getAttribute("aria-label"));
+  mobileTheme.title=theme.title;
 }
 try { applyHomeTheme(localStorage.getItem(themeStorageKey)); }
 catch { applyHomeTheme("light"); }
@@ -324,7 +328,8 @@ function setSaveState(state){
   document.body.dataset.dossierSaveState=state;
   const indicator=document.querySelector("#editor-save-status"),label=document.querySelector("#editor-save-text");
   const copy={saving:"Speichert…",saved:"Automatisch gespeichert",error:"Nicht automatisch gespeichert",unavailable:"Browser-Speicher nicht verfügbar"}[state];
-  if(indicator&&label){indicator.hidden=!copy;indicator.dataset.state=state;indicator.title=copy??"";label.textContent=copy??"";}
+  const short={saving:"Speichert…",saved:"Gespeichert",error:"Nicht gespeichert",unavailable:"Nicht gespeichert"}[state];
+  if(indicator&&label){indicator.hidden=!copy;indicator.dataset.state=state;indicator.title=copy??"";label.textContent=short??"";}
   window.removeEventListener("beforeunload",warnUnsaved);
   if(state==="saving"||state==="error")window.addEventListener("beforeunload",warnUnsaved);
 }
@@ -2736,6 +2741,11 @@ contentApply.addEventListener("click",async()=>{
   document.querySelector("#editor-menu").focus({preventScroll:true});
 });
 const newDialog=document.querySelector("#new-dossier-dialog");
+let newDialogTrigger=null;
+newDialog.addEventListener("close",()=>{
+  const trigger=newDialogTrigger;newDialogTrigger=null;
+  trigger?.focus({preventScroll:true});
+});
 async function startBlankProject(part="cover") {
   await transition(async()=>{
     const next=photoForNewDossier(project,createBlankModernProject());
@@ -2755,7 +2765,8 @@ document.querySelector("#editor-menu-reset").addEventListener("click",async()=>{
     if(panel && !panel.hidden) ({cover:drawCoverDesign,cv:drawCvDesign,letter:drawLetterDesign})[part](panel);
   }catch(error){announce(error.message);}
 });
-async function promptNew() {
+async function promptNew(event) {
+  const trigger=event?.currentTarget;
   await ready;
   if(project){
     newDialog.toggleAttribute("data-multiple",!!dossierStore);
@@ -2769,6 +2780,7 @@ async function promptNew() {
     confirm.textContent=dossierStore?"Erstellen":"Ersetzen";
     confirm.toggleAttribute("data-danger",!dossierStore);
     confirm.toggleAttribute("data-primary",!!dossierStore);
+    newDialogTrigger=trigger?.id==="new"?document.querySelector("#editor-menu"):trigger;
     newDialog.showModal();
   }else{
     if(libraryDialog.open)libraryDialog.close();
@@ -2780,6 +2792,7 @@ document.querySelector("#new-dossier-save").addEventListener("click",saveProject
 for(const id of ["new-dossier-cancel","new-dossier-close"])document.querySelector("#"+id).addEventListener("click",()=>newDialog.close());
 document.querySelector("#new-dossier-confirm").addEventListener("click",async()=>{
   if(!newDialog.open)return;
+  newDialogTrigger=null;
   newDialog.close();
   if(libraryDialog.open)libraryDialog.close();
   await startBlankProject();
